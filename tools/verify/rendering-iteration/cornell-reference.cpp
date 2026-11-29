@@ -1,12 +1,14 @@
 // Independent diffuse transport reference for the E12 static W0 diagnostic.
 // Does not use AIR, a screen-space approximation, or the product concept image.
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <charconv>
 #include <cmath>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
@@ -58,6 +60,7 @@ struct Hit {
     double t = std::numeric_limits<double>::infinity();
     V n, reflectance;
     bool light = false;
+    int face = -1;
 };
 constexpr V white{0.73, 0.73, 0.73};
 constexpr V red{0.72, 0.07, 0.05};
@@ -113,7 +116,9 @@ V sample_cosine(V n, Random& rng) {
                 n * std::sqrt(1 - u));
 }
 
-V direct(V p, const Hit& h, Random& rng) {
+using Intersector = Hit (*)(const Ray&);
+
+V direct(V p, const Hit& h, Random& rng, Intersector hit = intersect) {
     const V light{(2 * rng.next() - 1) * light_x, light_y,
                   light_z_min + rng.next() * (light_z_max - light_z_min)};
     const V delta = light - p;
@@ -121,25 +126,26 @@ V direct(V p, const Hit& h, Random& rng) {
     const V d = unit(delta);
     const double geometry = dot(d, h.n) * d.y;
     if (dot(d, h.n) <= 0 || d.y <= 0) return {};
-    const Hit shadow = intersect({p, d});
+    const Hit shadow = hit({p, d});
     if (!shadow.light || std::abs(shadow.t - std::sqrt(dist2)) > 4 * eps) return {};
     constexpr double area = 2 * light_x * (light_z_max - light_z_min);
     return emission * h.reflectance * (geometry * area / (pi * dist2));
 }
 
-std::pair<V, V> sample(Ray r, Random& rng, int limit = bounce_count, bool visible_emitter = true) {
+std::pair<V, V> sample(Ray r, Random& rng, int limit = bounce_count, bool visible_emitter = true,
+                      Intersector hit = intersect) {
     V full{}, first{}, weight{1, 1, 1};
     // Surface-emitter hits after the eye segment are not counted: every diffuse
     // vertex already integrates the area light through next-event estimation.
     for (int bounce = 0; bounce < limit; ++bounce) {
-        const Hit h = intersect(r);
+        const Hit h = hit(r);
         if (!std::isfinite(h.t)) break;
         if (h.light) {
             if (visible_emitter && bounce == 0 && dot(h.n, r.d) < 0) return {emission, emission};
             break;
         }
         const V p = r.p + r.d * h.t + h.n * (4 * eps);
-        const V surface = direct(p, h, rng);
+        const V surface = direct(p, h, rng, hit);
         if (bounce == 0) first = surface;
         full = full + weight * surface;
         weight = weight * h.reflectance;
@@ -207,6 +213,8 @@ void bake_back_wall(const std::filesystem::path& out, uint64_t seed, uint64_t bu
         }
     }
 }
+#include "cornell-room.inc"
+
 uint64_t parse_uint(std::string_view arg) {
     uint64_t value{};
     const auto end = arg.data() + arg.size();
@@ -217,19 +225,26 @@ uint64_t parse_uint(std::string_view arg) {
 } // namespace
 
 int main(int argc, char** argv) try {
-    const bool bake = argc == 5 && std::string_view(argv[1]) == "--bake-wall";
+    const bool wall = argc == 5 && std::string_view(argv[1]) == "--bake-wall";
+    const bool room = argc == 5 && std::string_view(argv[1]) == "--bake-room";
+    const bool bake = wall || room;
     if (argc != 2 && argc != 4 && !bake)
-        throw std::runtime_error("usage: cornell-reference [--bake-wall] NEW_OUTPUT_DIRECTORY [SEED MAX_SPP]");
+        throw std::runtime_error("usage: cornell-reference [--bake-wall | --bake-room] NEW_OUTPUT_DIRECTORY [SEED MAX_SPP]");
     const bool replicate = argc >= 4;
     const uint64_t seed = replicate ? parse_uint(argv[bake ? 3 : 2]) : legacy_seed;
     const uint64_t budget = replicate ? parse_uint(argv[bake ? 4 : 3]) : 256;
     if (seed >= seed_limit || budget < 256 || budget > max_replicate_spp)
         throw std::runtime_error("Seed must be in [0, 2^31); sample budget in [256, 4096]");
+    if (room && seed >= room_seed_limit) throw std::runtime_error("Room scene v1 seed must be in [0, 2^29)");
     std::vector<int> checkpoints{1, 16, 64, 256};
     if (budget > 256) checkpoints.push_back(static_cast<int>(budget));
     const std::filesystem::path out(argv[bake ? 2 : 1]);
     if (!std::filesystem::create_directory(out)) throw std::runtime_error("Output already exists");
-    if (bake) {
+    if (room) {
+        bake_room(out, seed, budget);
+        return 0;
+    }
+    if (wall) {
         bake_back_wall(out, seed, budget);
         std::cout << "E12 32x32 back wall, seed " << seed << ", " << budget << " spp per texel, linear PF and RGBA8\n";
         return 0;

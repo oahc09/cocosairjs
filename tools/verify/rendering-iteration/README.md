@@ -522,3 +522,37 @@ The deprecated mesh bind helper is confined to the harness, not a new public
 API. This is an indirect-light transfer check on one wall of the original
 sphere-and-box diagnostic, not a matched full-room image, dynamic GI, physical
 GPU test, or formal E12 visual approval.
+
+### E12 two-box Cornell room (baked diffuse, WebGL2)
+
+```sh
+c++ -std=c++20 -O3 -ffp-contract=off \
+  tools/verify/rendering-iteration/cornell-reference.cpp -o /tmp/cornell-reference
+/tmp/cornell-reference --bake-room ./new-e12-room 20261131 256
+node tools/verify/rendering-iteration/e12-room-probe.cjs \
+  <WPE-pw_run.sh-or-chrome-headless-shell> ./new-e12-room <new-report.json>
+```
+
+This versioned engineering fixture combines two neutral boxes, five room
+walls, and a single finite rectangular emitter. The CPU baker emits a shared
+scene/camera manifest and 15 bottom-up surface charts, separately encoding direct,
+indirect and full diffuse radiance at unit receiver albedo. All three terms
+share one linear RGBA8 scale. The eye-ray integrator samples a separate RNG
+domain and includes pixel jitter; the map prediction uses exact encoded texels
+and center rays. The original sphere-and-box and back-wall CLI modes remain
+unchanged.
+
+The probe uses no realtime lamp. It renders the same meshes in native WebGL2
+and compares camera-facing geometry IDs and direct, indirect and full linear
+output on stable surface pixels. It checks the linear input/output quantization
+budget (output byte error alone amplifies near black), a dark map-off control
+and back-wall color bleed. Chart reconstruction versus the eye-ray image is
+reported separately, including a gradient-based floor shadow-edge proxy; those
+differences include sampling, texel resolution and quantization and are not a
+formal visual acceptance threshold.
+
+The fixed square view is diagnostic, not the product framing. Emitter display
+is saturated white in the non-HDR runtime test and excluded from the numeric
+lighting gate. Seven baked faces are not visible in the fixed view. The probe
+does not validate those faces' runtime values, animated casters, hardware GPUs,
+or final art approval.
