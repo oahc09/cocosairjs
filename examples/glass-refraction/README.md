@@ -34,3 +34,7 @@ node tools/verify/competitive-scenes-browser.cjs --scene=glass-refraction --brow
 Chromium、Firefox、WebKit 各 27/27，代码/规范/验证器指纹一致，零 console error。候选 SHA-256 为 `572f0a41fc0ac115e566f9596957d81137e26015d2838017624e8dfdbfd2b3f4`。报告分别记录主行为/性能执行与独立视频重放，不将两次运行拼成一次。
 
 Chromium 自包含嵌套静态产物也通过 27/27：`node tools/verify/competitive-scenes-browser.cjs --static`。独立 strict `spec-validate` 对两例为 2/2 frozen、零问题，独立 TS 检查与格式检查通过；Gallery、正典证据注册仍由集成步骤完成。
+
+## 折射模式对照
+
+追加 `?optics=projected` 切换到世界空间折射端点投影，`?optics=rough` 启用粗糙度与 IOR 控制的场景色 mip 采样，`?optics=both` 同时启用。无参数时保持原演示行为。见[液滴光学能力](../../docs/guides/liquid-optics.md)。

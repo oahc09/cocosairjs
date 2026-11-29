@@ -34,7 +34,7 @@ sRGB 格式搭配 `shader-srgb` 会重复解码，校验直接拒绝。该函数
 
 `validateAirPrefilteredEnvironment(cube, metadata)` 要求原生 `TextureCube` 已标记为 baked convolution、提供至少两个显式六面 mip level，且每级格式和尺寸正确。普通/AUTO mipmaps、仅一张打包图的资产不满足这个辅助函数的合同；它们仍可由原有原生接口使用。
 
-metadata 的 `distribution: 'ggx'`、`source` 是生产者声明，不证明像素真的经过 GGX 卷积。这里没有新增 PMREM/GGX 生成器，不能把普通缩小滤波称为预过滤。
+metadata 的 `distribution: 'ggx'`、`source` 是生产者声明，不证明像素真的经过 GGX 卷积。此校验函数不生成卷积，不能把普通缩小滤波称为预过滤。运行时 CPU GGX 生成见[液滴光学能力](../guides/liquid-optics.md)。
 
 当前原生标准 shader 的实际 LOD 是 `roughness * envmap.mipmapLevel`，不是 `roughness * (levels - 1)`。因此三个 mip 的合同是 `[0, 1/3, 2/3]`，roughness=1 的采样由纹理最大 mip 夹到末级。其他预过滤粗糙度分布需要自定义 shader，不能只换一组 metadata。
 

@@ -37,9 +37,14 @@ import {
     Rect,
     SampleCount,
     Texture,
+    TextureInfo,
+    TextureType,
+    TextureUsageBit,
+    TextureFlagBit,
 } from '../../cocos/gfx';
 import { PipelineEventType } from '../../cocos/rendering/pipeline-event';
 import { WebGL2Device } from '../../cocos/gfx/webgl2/webgl2-device';
+import { WebGL2Texture } from '../../cocos/gfx/webgl2/webgl2-texture';
 import { WebGL2Framebuffer } from '../../cocos/gfx/webgl2/webgl2-framebuffer';
 import { WebGL2CmdFuncBlitFramebuffer } from '../../cocos/gfx/webgl2/webgl2-commands';
 
@@ -55,6 +60,8 @@ export interface AirRenderTargetOptions {
     samples?: 1 | 2 | 4 | 8;
     filter?: 'nearest' | 'linear';
     sampleFallback?: 'error' | 'lower';
+    /** Generate a same-frame color pyramid after capture (and after MSAA resolve, if enabled). */
+    colorMipmaps?: boolean;
 }
 export interface AirRenderTargetInfo {
     readonly requested: Readonly<AirRenderTargetOptions>;
@@ -74,6 +81,7 @@ export interface AirRenderTargetInfo {
     readonly disposed: boolean;
     readonly supportedSamples: readonly number[];
     readonly glSamples: number;
+    readonly colorMipLevels: number;
 }
 const formats: Record<AirTargetColorFormat, Format> = {
     rgba8: Format.RGBA8,
@@ -112,6 +120,7 @@ export class AirRenderTarget {
     private generation = 0;
     private disposed = false;
     private glSamples = 0;
+    private colorPyramid: { texture: WebGL2Texture; framebuffer: WebGLFramebuffer } | null = null;
 
     constructor(options: AirRenderTargetOptions) {
         const device = director.root?.device;
@@ -131,6 +140,7 @@ export class AirRenderTarget {
                     'samples',
                     'filter',
                     'sampleFallback',
+                    'colorMipmaps',
                 ].includes(key)
             )
                 failure(
@@ -147,6 +157,10 @@ export class AirRenderTarget {
         const colorFormat = options.colorFormat ?? 'rgba8';
         const depthFormat = options.depthFormat ?? 'depth24-stencil8';
         const filter = options.filter ?? 'nearest';
+        if ('colorMipmaps' in options && typeof options.colorMipmaps !== 'boolean')
+            failure('AIR_E_RENDER_TARGET_OPTION', 'colorMipmaps must be a boolean');
+        if (options.colorMipmaps && (filter !== 'linear' || !['rgba8', 'rgba16f'].includes(colorFormat)))
+            failure('AIR_E_RENDER_TARGET_MIPS', 'colorMipmaps requires linear sampling and rgba8 or rgba16f');
         const fallback = options.sampleFallback ?? 'error';
         const scale = positive(options.scale ?? 1, 'scale');
         const samples = options.samples ?? 1;
@@ -198,7 +212,7 @@ export class AirRenderTarget {
         this.effective = Object.freeze({ colorFormat, depthFormat, filter, samples: actualSamples, scale });
         this.rendering = new RenderTexture(options.name);
         this.output = this.rendering;
-        this.texture = new AttachmentView(() => this.colorGFX(), formats[colorFormat], filter);
+        this.texture = new AttachmentView(() => this.colorGFX(), formats[colorFormat], filter, options.colorMipmaps);
         this.depthTexture =
             depthFormat === 'none' ? null : new AttachmentView(() => this.depthGFX(), Format.DEPTH_STENCIL, 'nearest');
         try {
@@ -213,7 +227,7 @@ export class AirRenderTarget {
     }
     private colorGFX(): Texture {
         this.alive();
-        return this.output.getGFXTexture()!;
+        return this.colorPyramid?.texture ?? this.output.getGFXTexture()!;
     }
     private depthGFX(): Texture {
         this.alive();
@@ -234,6 +248,7 @@ export class AirRenderTarget {
             disposed: this.disposed,
             supportedSamples: Object.freeze([...this.supportedSamples]),
             glSamples: this.glSamples,
+            colorMipLevels: this.disposed ? 0 : (this.colorPyramid?.texture.levelCount ?? 1),
         });
     }
     private pass(samples: number): RenderPassInfo {
@@ -272,6 +287,7 @@ export class AirRenderTarget {
                 ? new RenderTexture(`${this.requested.name || 'AirTarget'} resolved`)
                 : rendering;
         let glSamples: number;
+        let pyramid: typeof this.colorPyramid = null;
         try {
             rendering.initialize({
                 name: this.requested.name,
@@ -282,6 +298,7 @@ export class AirRenderTarget {
             if (output !== rendering) output.initialize({ width, height, passInfo: this.pass(1) });
             glSamples = this.checkFramebuffer(rendering);
             this.checkFramebuffer(output);
+            if (this.requested.colorMipmaps) pyramid = this.makeColorPyramid(width, height);
             if (Math.max(1, glSamples) !== this.effective.samples)
                 failure(
                     'AIR_E_RENDER_TARGET_SAMPLES',
@@ -292,6 +309,8 @@ export class AirRenderTarget {
             rendering.destroy();
             throw error;
         }
+        const oldPyramid = this.colorPyramid;
+        this.colorPyramid = pyramid;
         const oldRendering = this.rendering,
             oldOutput = this.output;
         this.rendering = rendering;
@@ -310,6 +329,7 @@ export class AirRenderTarget {
         for (const bind of this.rebind) bind();
         if (oldOutput !== oldRendering) oldOutput.destroy();
         oldRendering.destroy();
+        this.destroyColorPyramid(oldPyramid);
     }
     public attachCamera(camera: Camera, beforeRender?: () => void): () => void {
         this.alive();
@@ -324,7 +344,10 @@ export class AirRenderTarget {
             // Avoid synchronizing the GPU on every camera frame. The target and
             // resolve framebuffer were validated at allocation/resize time;
             // explicit resolve() and readColor() still check the GL error.
-            if (native === camera.camera) this.resolveInternal(false);
+            if (native === camera.camera) {
+                this.resolveInternal(false);
+                this.updateColorPyramid();
+            }
         };
         camera.targetTexture = this.renderTexture;
         events.on(PipelineEventType.RENDER_CAMERA_BEGIN, begin);
@@ -340,6 +363,7 @@ export class AirRenderTarget {
     }
     public resolve(): void {
         this.resolveInternal(true);
+        this.updateColorPyramid(true);
     }
     private resolveInternal(checkError: boolean): void {
         this.alive();
@@ -370,6 +394,66 @@ export class AirRenderTarget {
             gl.bindFramebuffer(gl.READ_FRAMEBUFFER, oldRead);
             cache.glFramebuffer = oldDraw;
             cache.glReadFramebuffer = oldRead;
+        }
+    }
+    private makeColorPyramid(width: number, height: number): NonNullable<AirRenderTarget['colorPyramid']> {
+        const gl = this.device.gl;
+        const draw = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
+        const tex = this.device.createTexture(new TextureInfo(
+            TextureType.TEX2D,
+            TextureUsageBit.SAMPLED | TextureUsageBit.COLOR_ATTACHMENT,
+            formats[this.effective.colorFormat], width, height, TextureFlagBit.NONE, 1,
+            1 + Math.floor(Math.log2(Math.max(width, height))),
+        )) as WebGL2Texture;
+        const framebuffer = gl.createFramebuffer();
+        try {
+            if (!framebuffer) failure('AIR_E_RENDER_TARGET_MIPS', 'could not create mip level zero framebuffer');
+            gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, framebuffer);
+            gl.framebufferTexture2D(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex.gpuTexture.glTexture, 0);
+            if (gl.checkFramebufferStatus(gl.DRAW_FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+                failure('AIR_E_RENDER_TARGET_MIPS', 'mip level zero framebuffer is incomplete');
+            return { texture: tex, framebuffer };
+        } catch (error) {
+            if (framebuffer) gl.deleteFramebuffer(framebuffer);
+            tex.destroy();
+            throw error;
+        } finally {
+            gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, draw);
+        }
+    }
+    private destroyColorPyramid(pyramid: AirRenderTarget['colorPyramid']): void {
+        if (!pyramid) return;
+        this.device.gl.deleteFramebuffer(pyramid.framebuffer);
+        pyramid.texture.destroy();
+    }
+    private updateColorPyramid(checkError = false): void {
+        const pyramid = this.colorPyramid;
+        if (!pyramid) return;
+        const gl = this.device.gl;
+        const read = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
+        const draw = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
+        const bound = gl.getParameter(gl.TEXTURE_BINDING_2D) as WebGLTexture | null;
+        const scissor = gl.isEnabled(gl.SCISSOR_TEST);
+        try {
+            gl.bindFramebuffer(gl.READ_FRAMEBUFFER,
+                (this.output.window!.framebuffer as WebGL2Framebuffer).getGpuFramebuffer().glFramebuffer);
+            gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, pyramid.framebuffer);
+            // Blits are clipped by the viewport scissor left by the capture pass.
+            if (scissor) gl.disable(gl.SCISSOR_TEST);
+            const { width, height } = this;
+            gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+            gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, draw);
+            gl.bindTexture(gl.TEXTURE_2D, pyramid.texture.gpuTexture.glTexture);
+            if (pyramid.texture.levelCount > 1) gl.generateMipmap(gl.TEXTURE_2D);
+            if (checkError) {
+                const error = gl.getError();
+                if (error !== gl.NO_ERROR) failure('AIR_E_RENDER_TARGET_MIPS', `mip generation failed with GL error ${error}`);
+            }
+        } finally {
+            gl.bindTexture(gl.TEXTURE_2D, bound);
+            gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, draw);
+            gl.bindFramebuffer(gl.READ_FRAMEBUFFER, read);
+            if (scissor) gl.enable(gl.SCISSOR_TEST);
         }
     }
     private bind(material: Material, property: string, view: TextureBase, passIdx?: number): () => void {
@@ -437,6 +521,8 @@ export class AirRenderTarget {
         this.disposed = true;
         this.texture.destroy();
         this.depthTexture?.destroy();
+        this.destroyColorPyramid(this.colorPyramid);
+        this.colorPyramid = null;
         if (this.output !== this.renderTexture) this.output.destroy();
         this.renderTexture.destroy();
     }

@@ -64,6 +64,7 @@ export const ATTENUATION_CONSTANT = 'airAttenuation';
 /** (width, height, 1/width, 1/height) of the bound scene-color RT; block member so the
  * capture refreshes it via material.setProperty without disturbing UBO offsets. */
 export const SCENE_INFO_CONSTANT = 'airSceneColorInfo';
+const OPTICS_CONSTANT = 'airTransmissionOptics';
 
 /** Physical samplers appended after the base standard's bindings 0..14. */
 export const PHYSICAL_SAMPLERS = [
@@ -117,7 +118,7 @@ export function gltfPhysicalEffect(): EffectAsset {
     for (const shader of effect.shaders) {
         const oldName = shader.name;
         shader.name = `${name}|${oldName.split('|').slice(1).join('|')}`;
-        shader.hash = (shader.hash ^ 0x2f6a19d4) >>> 0;
+        shader.hash = (shader.hash ^ 0x4cc68d23) >>> 0;
         shader.defines = [
             { name: 'USE_AIR_SHEEN', type: 'boolean' },
             { name: 'USE_AIR_SHEEN_COLOR_MAP', type: 'boolean' },
@@ -189,7 +190,7 @@ export function gltfPhysicalEffect(): EffectAsset {
             if (!block.members.some((m) => m.name === BUMP_CONSTANT)) {
                 block.members.push(new Uniform(BUMP_CONSTANT, Type.FLOAT4, 1));
             }
-            for (const member of [TRANSMISSION_CONSTANT, ATTENUATION_CONSTANT, SCENE_INFO_CONSTANT]) {
+            for (const member of [TRANSMISSION_CONSTANT, ATTENUATION_CONSTANT, SCENE_INFO_CONSTANT, OPTICS_CONSTANT]) {
                 if (!block.members.some((m) => m.name === member)) {
                     block.members.push(new Uniform(member, Type.FLOAT4, 1));
                 }
@@ -264,7 +265,7 @@ export function gltfPhysicalEffect(): EffectAsset {
                         nl +
                         `uniform highp vec4 ${ATTENUATION_CONSTANT};` +
                         nl +
-                        `uniform highp vec4 ${SCENE_INFO_CONSTANT};` +
+                        `uniform highp vec4 ${SCENE_INFO_CONSTANT};` + nl + `uniform highp vec4 ${OPTICS_CONSTANT};` +
                         nl +
                         frag,
                 );
@@ -292,7 +293,7 @@ export function gltfPhysicalEffect(): EffectAsset {
                             nl +
                             `vec4 ${ATTENUATION_CONSTANT};` +
                             nl +
-                            `vec4 ${SCENE_INFO_CONSTANT};` +
+                            `vec4 ${SCENE_INFO_CONSTANT};` + nl + `vec4 ${OPTICS_CONSTANT};` +
                             nl +
                             tail,
                     );
@@ -487,7 +488,28 @@ export function gltfPhysicalEffect(): EffectAsset {
             if (!frag.includes(shadingDecl)) {
                 throw new Error(`physical effect: shading fn missing in ${shader.name} [${language}]`);
             }
-            frag = frag.replace(shadingDecl, `${anisoFn}\n${iriFn}\n${shadingDecl}`);
+            const projectedOptics = [
+                '#if USE_AIR_TRANSMISSION',
+                'vec3 airTransmissionRay(vec3 v, vec3 n, float ior, float thickness) {',
+                `    return refract(-v, n, 1.0 / ior) * thickness * ${OPTICS_CONSTANT}.yzw;`,
+                '}',
+                'vec2 airProjectTransmission(vec3 origin, vec3 ray, vec2 fallbackUv) {',
+                '    vec4 clip = cc_matViewProj * vec4(origin + ray, 1.0);',
+                '    return clip.w > 1e-4 ? clip.xy / clip.w * 0.5 + 0.5 : fallbackUv;',
+                '}',
+                'vec3 airSampleTransmission(vec2 uv, float roughness, float ior) {',
+                ...(language === 'glsl1' ? [] : [
+                    `    if (${OPTICS_CONSTANT}.x >= 2.0) {`,
+                    `        float maxLod = floor(log2(max(${SCENE_INFO_CONSTANT}.x, ${SCENE_INFO_CONSTANT}.y)));`,
+                    '        float lod = maxLod * clamp(roughness, 0.0, 1.0) * clamp(2.0 * (ior - 1.0), 0.0, 1.0);',
+                    '        return textureLod(cc_sceneColorTex, uv, lod).rgb;',
+                    '    }',
+                ]),
+                language === 'glsl1' ? '    return texture2D(cc_sceneColorTex, uv).rgb;' : '    return texture(cc_sceneColorTex, uv).rgb;',
+                '}',
+                '#endif',
+            ].join(nl);
+            frag = frag.replace(shadingDecl, `${anisoFn}\n${iriFn}\n${projectedOptics}\n${shadingDecl}`);
             const emissiveAnchor = 'finalColor += s.emissive;';
             if (!frag.includes(emissiveAnchor)) {
                 throw new Error(`physical effect: '${emissiveAnchor}' missing in ${shader.name} [${language}]`);
@@ -519,15 +541,24 @@ export function gltfPhysicalEffect(): EffectAsset {
                     '.zw, vec2(1.0) - ' +
                     SCENE_INFO_CONSTANT +
                     '.zw);',
+                `bool trProjected = ${OPTICS_CONSTANT}.x == 1.0 || ${OPTICS_CONSTANT}.x == 3.0;`,
+                // The shader's reconstructed world position is used in the opt-in route.
+                'float trPath = trThick;',
+                'if (trProjected) {',
+                '  vec3 trRay = airTransmissionRay(trV, trN, trIor, airThickTex);',
+                `  trUv = clamp(airProjectTransmission(position, trRay, trUv), ${SCENE_INFO_CONSTANT}.zw * 0.5, vec2(1.0) - ${SCENE_INFO_CONSTANT}.zw * 0.5);`,
+                '  trPath = length(trRay);',
+                '}',
                 // Absorption over the path length, then refracted background sample (single tap).
                 // Beer-Lambert per spec: transmittance = attenuationColor ^ (d / attenuationDistance)
                 // (equivalently exp(-(-ln color) * d / dist); exact for dark media unlike the 1-color approximation).
                 'vec3 trAtten = pow(clamp(' +
                     ATTENUATION_CONSTANT +
-                    '.rgb, vec3(0.0), vec3(1.0)), vec3(trThick / max(' +
+                    '.rgb, vec3(0.0), vec3(1.0)), vec3(max(trPath, 1e-8) / max(' +
                     ATTENUATION_CONSTANT +
                     '.w, 1e-4)));',
-                'vec3 trColor = texture(cc_sceneColorTex, trUv).rgb * trAtten;',
+                'if (trProjected && trPath < 1e-8) trAtten = vec3(1.0);',
+                'vec3 trColor = airSampleTransmission(trUv, s.roughness, trIor) * trAtten;',
                 '#if USE_AIR_DISPERSION',
                 `float trDisp = max(${TRANSMISSION_CONSTANT}.w, 0.0);`,
                 'if (trDisp > 0.0) {',
@@ -548,8 +579,12 @@ export function gltfPhysicalEffect(): EffectAsset {
                     '.zw, vec2(1.0) - ' +
                     SCENE_INFO_CONSTANT +
                     '.zw);',
-                'trColor.r = texture(cc_sceneColorTex, uvR).r * trAtten.r;',
-                'trColor.b = texture(cc_sceneColorTex, uvB).b * trAtten.b;',
+                'if (trProjected) {',
+                `  uvR = clamp(airProjectTransmission(position, airTransmissionRay(trV, trN, trIorR, airThickTex), uvR), ${SCENE_INFO_CONSTANT}.zw * 0.5, vec2(1.0) - ${SCENE_INFO_CONSTANT}.zw * 0.5);`,
+                `  uvB = clamp(airProjectTransmission(position, airTransmissionRay(trV, trN, trIorB, airThickTex), uvB), ${SCENE_INFO_CONSTANT}.zw * 0.5, vec2(1.0) - ${SCENE_INFO_CONSTANT}.zw * 0.5);`,
+                '}',
+                'trColor.r = airSampleTransmission(uvR, s.roughness, trIorR).r * trAtten.r;',
+                'trColor.b = airSampleTransmission(uvB, s.roughness, trIorB).b * trAtten.b;',
                 '}',
                 '#endif',
                 // Transmission is a dielectric phenomenon: blend over the base by (1-metallic).
@@ -714,6 +749,7 @@ export function gltfPhysicalEffect(): EffectAsset {
             pass.properties[CLEARCOAT_CONSTANT] = { type: Type.FLOAT4, value: [1, 0, 1, 1] };
             pass.properties[ANISO_CONSTANT] = { type: Type.FLOAT4, value: [0, 1, 0, 1] };
             pass.properties[IRIDESCENCE_CONSTANT] = { type: Type.FLOAT4, value: [0, 1.3, 100, 400] };
+            pass.properties[OPTICS_CONSTANT] = { type: Type.FLOAT4, value: [0, 1, 1, 1] };
             pass.properties[BUMP_CONSTANT] = { type: Type.FLOAT4, value: [1, 0, 0, 1] };
             pass.properties.specularMap = { value: 'white', type: Type.SAMPLER2D };
             pass.properties.specularColorMap = { value: 'white', type: Type.SAMPLER2D };
