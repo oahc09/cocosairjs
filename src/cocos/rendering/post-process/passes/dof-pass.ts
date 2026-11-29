@@ -6,7 +6,9 @@ import { passContext } from '../utils/pass-context';
 
 import { getSetting, SettingPass } from './setting-pass';
 import { disablePostProcessForDebugView } from './base-pass';
-import { Vec4 } from '../../../core';
+import { Vec2, Vec4 } from '../../../core';
+import { MaterialInstance } from '../../../render-scene';
+import { airWebGL2DOFFragment } from '../../../../air/builtin/dof-depth-phase';
 import { DOF } from '../components/dof';
 
 export class DofPass extends SettingPass {
@@ -24,7 +26,17 @@ export class DofPass extends SettingPass {
     effectName = 'pipeline/post-process/dof';
     outputNames = ['DOFColor'];
 
-    public render (camera: Camera, ppl: Pipeline): void {
+    private readonly resolvedMaterials = new WeakMap<Camera, MaterialInstance>();
+
+    supportsResolvedDepth (): boolean {
+        const effect = this.material.effectAsset;
+        const shader = effect?.shaders.find((entry) => entry.name === `${this.effectName}|dof-vs|dof-coc-fs`);
+        const fragment = shader?.glsl3.frag;
+        return !!(effect && shader && fragment
+            && airWebGL2DOFFragment(effect.name, shader.name, shader.hash, fragment) !== fragment);
+    }
+
+    public render (camera: Camera, ppl: Pipeline, rasterOffset?: Readonly<Vec2>): void {
         const cameraID = getCameraUniqueID(camera);
 
         passContext.clearFlag = ClearFlagBit.COLOR;
@@ -32,7 +44,16 @@ export class DofPass extends SettingPass {
 
         const passViewport = passContext.passViewport;
 
-        passContext.material = this.material;
+        let material = this.material;
+        if (rasterOffset) {
+            let resolved = this.resolvedMaterials.get(camera);
+            if (!resolved) {
+                resolved = new MaterialInstance({ parent: material });
+                this.resolvedMaterials.set(camera, resolved);
+            }
+            material = resolved;
+        }
+        passContext.material = material;
 
         const setting = this.setting;
 
@@ -42,12 +63,17 @@ export class DofPass extends SettingPass {
         const cocParams = new Vec4(setting.focusDistance, setting.focusRange, setting.bokehRadius, 0.0);
         const mainTexTexelSize = new Vec4(1.0 / width, 1.0 / height, width, height);
 
-        this.material.setProperty('cocParams', cocParams);
-        this.material.setProperty('mainTexTexelSize', mainTexTexelSize);
+        material.setProperty('cocParams', cocParams);
+        material.setProperty('mainTexTexelSize', mainTexTexelSize);
+        if (rasterOffset) {
+            cocParams.w = 1;
+            material.setProperty('cocParams', cocParams, 0);
+            material.setProperty('mainTexTexelSize', new Vec4(-0.5 * rasterOffset.x, -0.5 * rasterOffset.y, 0, 0), 0);
+        }
 
         const slot = this.slotName(camera, 0);
         const colorTex = this.lastPass!.slotName(camera, 0);
-        const depthTex = this.lastPass!.slotName(camera, 1);
+        const depthTex = rasterOffset ? passContext.depthSlotName : this.lastPass!.slotName(camera, 1);
 
         // compute CoC
         const outputCOC = `DOF_CIRCLE_OF_CONFUSION${cameraID}`;

@@ -165,6 +165,15 @@ export class PostProcessBuilder implements PipelineBuilder  {
         passContext.isFinalCamera = false;
         passContext.isFinalPass = false;
 
+        const activeCameras = new Set(cameras.filter((camera) => !!camera.scene));
+        const taaPasses = new Set<TAAPass>();
+        for (const passes of this.pipelines.values()) {
+            for (const pass of passes) {
+                if (pass instanceof TAAPass) taaPasses.add(pass);
+            }
+        }
+        for (const pass of taaPasses) pass.beginFrame(activeCameras);
+
         let globalPP: PostProcess | undefined;
         for (let i = 0; i < PostProcess.all.length; i++) {
             const pp = PostProcess.all[i];
@@ -220,11 +229,30 @@ export class PostProcessBuilder implements PipelineBuilder  {
         const passes = this.getCameraPasses(camera);
 
         const taaPass = passes.find((p): boolean => p instanceof TAAPass) as TAAPass;
-        if (taaPass && taaPass.checkEnable(camera)) {
-            taaPass.applyCameraJitter(camera);
-            taaPass.updateSample();
+        const taaEnabled = !!taaPass && taaPass.checkEnable(camera);
+        const transparencyIndex = taaEnabled && taaPass.setting.isolateTransparentHistory
+            ? passes.findIndex((pass) => pass instanceof ForwardTransparencyPass)
+            : -1;
+        const transparency = passes[transparencyIndex];
+        const afterTransparency = transparencyIndex >= 0 && transparency.checkEnable(camera)
+            ? passes.slice(transparencyIndex + 1).filter((pass) => pass.checkEnable(camera))
+            : [];
+        const firstAfterTransparency = afterTransparency[0];
+        const dof = firstAfterTransparency instanceof DofPass
+            && Object.getPrototypeOf(firstAfterTransparency) === DofPass.prototype ? firstAfterTransparency : undefined;
+        // Only the adjacent stock DOF pass is allowed to move. An extension's pass order is not ours to change.
+        const canMoveDOF = !!dof && afterTransparency[1] === taaPass && dof.supportsResolvedDepth();
+        const allowsIsolation = !!taaPass && (afterTransparency[0] === taaPass || canMoveDOF);
+        if (taaEnabled) {
+            taaPass.prepareCamera(camera, ppl, allowsIsolation);
             this._jitteredCameras.add(camera);
-        } else if (this._jitteredCameras.delete(camera)) {
+        }
+        for (const group of this.pipelines.values()) {
+            for (const pass of group) {
+                if (pass instanceof TAAPass && (pass !== taaPass || !taaEnabled)) pass.disableCamera(camera);
+            }
+        }
+        if (!taaEnabled && this._jitteredCameras.delete(camera)) {
             // Native fov assignment invalidates projection without changing the application's field of view.
             camera.fov = camera.fov;
             camera.update(true);
@@ -232,14 +260,17 @@ export class PostProcessBuilder implements PipelineBuilder  {
 
         const floatOutputPass = passes.find((p): boolean => p instanceof FloatOutputProcessPass) as FloatOutputProcessPass;
 
+        const rasterOffset = canMoveDOF ? taaPass.getIsolatedRasterOffset(camera) : undefined;
+        const cameraPasses = rasterOffset ? passes.filter((pass) => pass !== dof) : passes;
+        if (rasterOffset) cameraPasses.splice(cameraPasses.indexOf(taaPass) + 1, 0, dof!);
         let lastPass: BasePass | undefined;
-        for (let i = 0; i < passes.length; i++) {
-            const pass = passes[i];
+        for (let i = 0; i < cameraPasses.length; i++) {
+            const pass = cameraPasses[i];
             if (!pass.checkEnable(camera)) {
                 continue;
             }
 
-            if (i === (passes.length - 1)) {
+            if (i === (cameraPasses.length - 1)) {
                 passContext.isFinalPass = true;
             }
 
@@ -249,8 +280,12 @@ export class PostProcessBuilder implements PipelineBuilder  {
                     ? '' :  floatOutputPass.getHDRInputName();
             }
 
+            if (pass === transparency && lastPass && taaEnabled && allowsIsolation) {
+                taaPass.captureOpaqueColor(camera, ppl, lastPass.slotName(camera, 0));
+            }
             pass.lastPass = lastPass;
-            pass.render(camera, ppl);
+            if (dof && pass === dof && rasterOffset) dof.render(camera, ppl, rasterOffset);
+            else pass.render(camera, ppl);
 
             lastPass = pass;
         }
