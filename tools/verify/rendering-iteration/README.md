@@ -55,6 +55,28 @@ The left neutral patch gained 0.09144 red versus 0.04159 green; the right
 gained 0.07797 green versus 0.04246 red. Cross-compiler bit identity is not
 assumed.
 
+### Independent-seed static noise diagnostic
+
+```sh
+python3 tools/verify/rendering-iteration/cornell_replicates.py <new-output-dir> --spp 1024
+```
+
+The standalone runner compiles a retained copy of the exact renderer source
+and measures two equal-budget pseudo-random replicates with disjoint seed
+and pixel counter ranges. Each full image is paired with a direct-only
+control from the same sample paths. The receipt records the linear RGB RMS
+across the two seeds at 256 spp and at the final budget, the two neutral
+back-wall region means, signed red/green bounce margins, and paired file
+hashes. It also pins the source, compiler and executable. The original
+one-argument renderer still produces the original nested diagnostic.
+
+This measures sampling disagreement within the fixed 160×160 diagnostic
+scene, not physical accuracy or a render acceptance threshold. It does not
+estimate truncation bias, match the E12 product layout, or close runtime
+GI/temporal acceptance. Bind any future runtime comparison to the same
+approved geometry, lights, linear material values, and camera before
+setting its tolerance.
+
 ## Remaining gates
 
 - W0/G0-E is partial. WA-07 exact hardware HDR remains open; the software-only

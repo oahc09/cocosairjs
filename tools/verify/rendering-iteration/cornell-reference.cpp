@@ -1,8 +1,8 @@
 // Independent diffuse transport reference for the E12 static W0 diagnostic.
 // Does not use AIR, a screen-space approximation, or the product concept image.
 #include <algorithm>
-#include <array>
 #include <bit>
+#include <charconv>
 #include <cmath>
 #include <cstdint>
 #include <filesystem>
@@ -10,14 +10,22 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <string_view>
 #include <vector>
 
 namespace {
 constexpr double pi = 3.14159265358979323846;
 constexpr double eps = 1.e-5;
 constexpr int width = 160, height = 160;
-constexpr std::array<int, 4> checkpoints{1, 16, 64, 256};
-constexpr uint64_t seed = 20261127;
+constexpr uint64_t legacy_seed = 20261127;
+constexpr uint64_t seed_limit = uint64_t{1} << 31;
+constexpr int max_replicate_spp = 4096;
+// Seed / pixel / counter = 31 / 15 / 18 bits. The generator inputs are
+// disjoint between seeded replicas and pixels, even at the largest budget.
+constexpr int bounce_count = 9;
+constexpr int pixel_bits = 15, counter_bits = 18, max_draws_per_sample = 2 + bounce_count * 4;
+static_assert(width * height <= (1 << pixel_bits));
+static_assert(max_replicate_spp * max_draws_per_sample < (1 << counter_bits));
 
 struct V {
     double x{}, y{}, z{};
@@ -35,9 +43,10 @@ V unit(V a) { return a * (1 / std::sqrt(dot(a, a))); }
 
 struct Random {
     uint64_t state;
+    uint64_t stride = 0x9e3779b97f4a7c15ULL;
     double next() {
-        // SplitMix64, fixed stream per pixel. Higher spp extends the same stream.
-        uint64_t z = (state += 0x9e3779b97f4a7c15ULL);
+        // SplitMix64 mixer. Legacy mode retains the original Weyl sequence.
+        uint64_t z = (state += stride);
         z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
         z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
         return double((z ^ (z >> 31)) >> 11) * 0x1.0p-53;
@@ -121,7 +130,7 @@ std::pair<V, V> sample(Ray r, Random& rng) {
     V full{}, first{}, weight{1, 1, 1};
     // Surface-emitter hits after the eye segment are not counted: every diffuse
     // vertex already integrates the area light through next-event estimation.
-    for (int bounce = 0; bounce < 9; ++bounce) {
+    for (int bounce = 0; bounce < bounce_count; ++bounce) {
         const Hit h = intersect(r);
         if (!std::isfinite(h.t)) break;
         if (h.light) {
@@ -161,13 +170,28 @@ void save(const std::filesystem::path& out, const std::string& name, const std::
         }
     }
 }
+uint64_t parse_uint(std::string_view arg) {
+    uint64_t value{};
+    const auto end = arg.data() + arg.size();
+    const auto result = std::from_chars(arg.data(), end, value);
+    if (result.ec != std::errc{} || result.ptr != end) throw std::runtime_error("Expected unsigned decimal");
+    return value;
+}
 } // namespace
 
 int main(int argc, char** argv) try {
-    if (argc != 2) throw std::runtime_error("usage: cornell-reference NEW_OUTPUT_DIRECTORY");
+    if (argc != 2 && argc != 4)
+        throw std::runtime_error("usage: cornell-reference NEW_OUTPUT_DIRECTORY [SEED MAX_SPP]");
+    const bool replicate = argc == 4;
+    const uint64_t seed = replicate ? parse_uint(argv[2]) : legacy_seed;
+    const uint64_t budget = replicate ? parse_uint(argv[3]) : 256;
+    if (seed >= seed_limit || budget < 256 || budget > max_replicate_spp)
+        throw std::runtime_error("Seed must be in [0, 2^31); sample budget in [256, 4096]");
+    std::vector<int> checkpoints{1, 16, 64, 256};
+    if (budget > 256) checkpoints.push_back(static_cast<int>(budget));
     const std::filesystem::path out(argv[1]);
     if (!std::filesystem::create_directory(out)) throw std::runtime_error("Output already exists");
-    std::array<std::vector<V>, checkpoints.size()> images;
+    std::vector<std::vector<V>> images(checkpoints.size());
     for (auto& a : images) a.resize(width * height);
     std::vector<V> control(width * height);
     constexpr V eye{0, 1.03, 3.1};
@@ -175,7 +199,9 @@ int main(int argc, char** argv) try {
     for (int y = 0; y < height; ++y) {
         for (int x = 0; x < width; ++x) {
             const auto i = y * width + x;
-            Random rng{seed + uint64_t(i) * 0xd1342543de82ef95ULL};
+            Random rng = replicate
+                ? Random{((seed << pixel_bits) | uint64_t(i)) << counter_bits, 1}
+                : Random{seed + uint64_t(i) * 0xd1342543de82ef95ULL};
             V full{}, first{};
             size_t next = 0;
             for (int s = 1; s <= checkpoints.back(); ++s) {
@@ -192,8 +218,9 @@ int main(int argc, char** argv) try {
     for (size_t i = 0; i < checkpoints.size(); ++i) {
         save(out, "cornell-" + std::to_string(checkpoints[i]) + "spp", images[i]);
     }
-    save(out, "cornell-direct-256spp", control);
-    std::cout << "E12 static diagnostic: 160x160, seed 20261127, 1/16/64/256 spp, RGB32F and sRGB preview\n";
+    save(out, "cornell-direct-" + std::to_string(budget) + "spp", control);
+    std::cout << "E12 static diagnostic: 160x160, seed " << seed
+              << ", final " << budget << " spp, RGB32F and sRGB preview\n";
     return 0;
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
