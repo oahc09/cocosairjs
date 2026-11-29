@@ -23,6 +23,7 @@ constexpr int max_replicate_spp = 4096;
 // Seed / pixel / counter = 31 / 15 / 18 bits. The generator inputs are
 // disjoint between seeded replicas and pixels, even at the largest budget.
 constexpr int bounce_count = 9;
+constexpr int wall_bounces = bounce_count - 1;
 constexpr int pixel_bits = 15, counter_bits = 18, max_draws_per_sample = 2 + bounce_count * 4;
 static_assert(width * height <= (1 << pixel_bits));
 static_assert(max_replicate_spp * max_draws_per_sample < (1 << counter_bits));
@@ -126,15 +127,15 @@ V direct(V p, const Hit& h, Random& rng) {
     return emission * h.reflectance * (geometry * area / (pi * dist2));
 }
 
-std::pair<V, V> sample(Ray r, Random& rng) {
+std::pair<V, V> sample(Ray r, Random& rng, int limit = bounce_count, bool visible_emitter = true) {
     V full{}, first{}, weight{1, 1, 1};
     // Surface-emitter hits after the eye segment are not counted: every diffuse
     // vertex already integrates the area light through next-event estimation.
-    for (int bounce = 0; bounce < bounce_count; ++bounce) {
+    for (int bounce = 0; bounce < limit; ++bounce) {
         const Hit h = intersect(r);
         if (!std::isfinite(h.t)) break;
         if (h.light) {
-            if (bounce == 0 && dot(h.n, r.d) < 0) return {emission, emission};
+            if (visible_emitter && bounce == 0 && dot(h.n, r.d) < 0) return {emission, emission};
             break;
         }
         const V p = r.p + r.d * h.t + h.n * (4 * eps);
@@ -170,6 +171,42 @@ void save(const std::filesystem::path& out, const std::string& name, const std::
         }
     }
 }
+// Export the irradiance divided by pi (diffuse radiance for unit albedo).
+// Start after the first receiver bounce and exclude direct emitter hits. The
+// runtime multiplies the receiver albedo once and supplies direct lighting.
+void bake_back_wall(const std::filesystem::path& out, uint64_t seed, uint64_t budget) {
+    constexpr int size = 32;
+    static_assert(width * height + size * size <= (1 << pixel_bits));
+    std::ofstream pfm(out / "back-wall-indirect.pfm", std::ios::binary);
+    std::ofstream rgba(out / "back-wall-indirect.rgba", std::ios::binary);
+    pfm.exceptions(std::ios::failbit | std::ios::badbit);
+    rgba.exceptions(std::ios::failbit | std::ios::badbit);
+    pfm << "PF\n" << size << ' ' << size << "\n"
+        << (std::endian::native == std::endian::little ? "-1.0\n" : "1.0\n");
+    const V n{0, 0, 1};
+    // Both outputs are bottom-up: UV (0,0) maps to world (-1,0,-2).
+    for (int y = 0; y < size; ++y) {
+        for (int x = 0; x < size; ++x) {
+            const auto i = width * height + y * size + x;
+            Random rng{((seed << pixel_bits) | uint64_t(i)) << counter_bits, 1};
+            const V p{2 * (x + 0.5) / size - 1, 2 * (y + 0.5) / size, -2 + 4 * eps};
+            V indirect{};
+            for (uint64_t s = 0; s < budget; ++s) {
+                const Ray bounce{p, sample_cosine(n, rng)};
+                indirect = indirect + sample(bounce, rng, wall_bounces, false).first;
+            }
+            indirect = indirect * (1.0 / double(budget));
+            const float linear[3] = {float(indirect.x), float(indirect.y), float(indirect.z)};
+            pfm.write(reinterpret_cast<const char*>(linear), sizeof(linear));
+            for (int c = 0; c < 3; ++c) {
+                const double v = indirect[c];
+                if (!(v >= 0 && v <= 1)) throw std::runtime_error("Back-wall indirect exceeds linear UNORM range");
+                rgba.put(static_cast<char>(std::lround(v * 255)));
+            }
+            rgba.put(static_cast<char>(255)); // No baked directional shadow in this diagnostic.
+        }
+    }
+}
 uint64_t parse_uint(std::string_view arg) {
     uint64_t value{};
     const auto end = arg.data() + arg.size();
@@ -180,17 +217,23 @@ uint64_t parse_uint(std::string_view arg) {
 } // namespace
 
 int main(int argc, char** argv) try {
-    if (argc != 2 && argc != 4)
-        throw std::runtime_error("usage: cornell-reference NEW_OUTPUT_DIRECTORY [SEED MAX_SPP]");
-    const bool replicate = argc == 4;
-    const uint64_t seed = replicate ? parse_uint(argv[2]) : legacy_seed;
-    const uint64_t budget = replicate ? parse_uint(argv[3]) : 256;
+    const bool bake = argc == 5 && std::string_view(argv[1]) == "--bake-wall";
+    if (argc != 2 && argc != 4 && !bake)
+        throw std::runtime_error("usage: cornell-reference [--bake-wall] NEW_OUTPUT_DIRECTORY [SEED MAX_SPP]");
+    const bool replicate = argc >= 4;
+    const uint64_t seed = replicate ? parse_uint(argv[bake ? 3 : 2]) : legacy_seed;
+    const uint64_t budget = replicate ? parse_uint(argv[bake ? 4 : 3]) : 256;
     if (seed >= seed_limit || budget < 256 || budget > max_replicate_spp)
         throw std::runtime_error("Seed must be in [0, 2^31); sample budget in [256, 4096]");
     std::vector<int> checkpoints{1, 16, 64, 256};
     if (budget > 256) checkpoints.push_back(static_cast<int>(budget));
-    const std::filesystem::path out(argv[1]);
+    const std::filesystem::path out(argv[bake ? 2 : 1]);
     if (!std::filesystem::create_directory(out)) throw std::runtime_error("Output already exists");
+    if (bake) {
+        bake_back_wall(out, seed, budget);
+        std::cout << "E12 32x32 back wall, seed " << seed << ", " << budget << " spp per texel, linear PF and RGBA8\n";
+        return 0;
+    }
     std::vector<std::vector<V>> images(checkpoints.size());
     for (auto& a : images) a.resize(width * height);
     std::vector<V> control(width * height);

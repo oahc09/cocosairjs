@@ -483,3 +483,38 @@ match the TAA-off control. The old `--expect-motion` probe still selects the
 unmodified stock fragment explicitly. This covers the fixed camera, zero-jitter,
 depth-separated geometry case; it is not previous-depth rejection, motion
 vectors, a same-depth/transparent motion fix, or a device performance result.
+
+### E12 WebGL2 back-wall indirect lightmap transfer
+
+This optional compatibility probe draws a neutral quad through native Custom
+Forward and `builtin-standard`. A synthetic chart with deliberately different
+UV0 and UV1, black-map/direct-only, half-luminance, shadow-alpha and map removal
+controls isolates the lightmap contribution. It checks the version-1 linear
+RGBA8 encoding after undoing the non-HDR shader's square-root output transform.
+A black map preserves direct light with a Stationary main-light node; setting
+the same node to Static suppresses direct light when the map is bound. The map
+alpha must be 255 for indirect-only use in the stationary-light variant.
+
+To also transfer an actual offline bake, run from the repository root after
+building the source-bound SDK:
+
+```sh
+c++ -std=c++20 -O3 -ffp-contract=off \
+  tools/verify/rendering-iteration/cornell-reference.cpp -o /tmp/cornell-reference
+/tmp/cornell-reference --bake-wall ./new-back-wall-bake 20261131 2048
+node tools/verify/rendering-iteration/e12-lightmap-probe.cjs \
+  <WPE-pw_run.sh-or-chrome-headless-shell> <new-report.json> \
+  ./new-back-wall-bake/back-wall-indirect.rgba
+```
+
+The baker evaluates indirect diffuse radiance for unit receiver albedo at fixed
+world-space texels, excluding the direct emitter term. The 32×32 PFM is linear
+float RGB; the companion bottom-up RGBA8 is linear with uninvolved shadow alpha.
+The probe uses the bake's back-wall world bounds and verifies bilinear mapped
+output and left-red/right-green color bleed before and after moving the camera.
+Its direct-light control is a directional light, not the offline area emitter.
+Omit the bake argument for the synthetic controls only.
+The deprecated mesh bind helper is confined to the harness, not a new public
+API. This is an indirect-light transfer check on one wall of the original
+sphere-and-box diagnostic, not a matched full-room image, dynamic GI, physical
+GPU test, or formal E12 visual approval.
