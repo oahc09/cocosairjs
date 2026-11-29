@@ -5,6 +5,7 @@ const mode = args.get('mode');
 const transparent = args.get('transparent') === '1';
 const dofProbe = args.get('dof') === '1';
 const sameDepth = args.get('sameDepth') === '1';
+const immutable = args.get('immutable') === '1';
 const unaligned = args.get('unaligned') === '1';
 if (!['plain-off', 'plain-taa', 'fence-off', 'fence-taa', 'fence-zero', 'fence-current', 'fence-union'].includes(mode))
     throw new Error('Invalid motion track');
@@ -60,7 +61,7 @@ taa.sampleScale = Number(args.get('jitter') ?? 0);
 taa.isolateTransparentHistory = args.get('isolate') === '1';
 taa.feedback = mode === 'fence-zero' ? 0 : 0.9;
 const mesh = m.utils.createMesh(m.primitives.box());
-function rect(name, x, y, z, w, h, tone, alpha = 255) {
+function rect(name, x, y, z, w, h, tone, alpha = 255, priority = 0) {
     const node = new m.Node(name);
     scene.addChild(node);
     node.setPosition(x, y, z);
@@ -68,7 +69,18 @@ function rect(name, x, y, z, w, h, tone, alpha = 255) {
     const model = node.addComponent(m.MeshRenderer);
     model.mesh = mesh;
     const mat = new m.Material();
-    mat.initialize({ effectName: 'builtin-unlit', technique: alpha === 255 ? 0 : 1 });
+    mat.initialize({
+        effectName: 'builtin-unlit',
+        technique: alpha === 255 ? 0 : 1,
+        ...(immutable && {
+            states: {
+                priority,
+                ...(priority > 0 && {
+                    depthStencilState: { depthTest: true, depthWrite: false, depthFunc: m.gfx.ComparisonFunc.EQUAL },
+                }),
+            },
+        }),
+    });
     mat.setProperty('mainColor', new m.Color(tone, tone, tone, alpha));
     model.setMaterial(mat, 0);
     return node;
@@ -107,7 +119,8 @@ if (args.get('referenceCamera') === '1') {
 if (dofProbe) {
     rect('Far background', 0, 0, -5, 24, 20, 0);
     rect('Focus silhouette', -1.4, 0, 0, 1.5, 3.2, 236).setRotationFromEuler(0, 0, 16);
-} else if (sameDepth) {
+} else if (immutable) rect('Immutable opaque depth plane', 0, 0, 0, width, height, 0);
+else if (sameDepth) {
     rect('Upper opaque background', 0, 29, 0, width, 38, 0);
     rect('Lower opaque background', 0, -29, 0, width, 38, 0);
 } else if (!transparent) rect('Black opaque reference', 0, 0, -1, width, height, 0);
@@ -138,8 +151,12 @@ function tileMotionRow(x) {
         start = right;
     }
 }
-const mover = rect('Moving bright piece', -7, 0, 0, 4, 20, 236, transparent ? 128 : 255);
-if (!transparent && mode.startsWith('fence')) rect('Stationary fence', -4.5, 0, 0, 1, sameDepth ? 20 : 24, 236);
+// EQUAL draws after the immutable plane; visible color is a GPU depth-equality witness.
+const moverDepth = Number(args.get('moverDepth') ?? 0);
+const mover = rect('Moving bright piece', -7, 0, moverDepth, 4, 20, 236, transparent ? 128 : 255, 2);
+if (immutable) rect('Removal control stripe', 3.5, 0, 0, 1, 20, 236, 255, 1);
+if (!transparent && mode.startsWith('fence'))
+    rect('Stationary fence', -4.5, 0, 0, 1, sameDepth || immutable ? 20 : 24, 236, 255, 1);
 if (dofProbe) mover.setScale(0.26, 0.95, 0.05);
 mover.active = args.get('opaqueOnly') !== '1';
 const masked = ['fence-current', 'fence-union'].includes(mode);
@@ -159,8 +176,9 @@ function setMask(frame) {
     const mark = (lo, hi) => {
         for (let y = 38; y < 58; y++) for (let x = lo; x < hi; x++) bytes[(y * width + x) * 4] = 255;
     };
-    mark(71 + 8 * frame, 75 + 8 * frame);
+    if (!immutable || frame < 2) mark(71 + 8 * frame, 75 + 8 * frame);
     if (mode === 'fence-union' && frame === 1) mark(71, 75);
+    if (immutable && mode === 'fence-union' && frame === 2) mark(79, 83);
     maskTexture.uploadData(bytes);
 }
 const uploads = new WeakMap();
@@ -172,13 +190,17 @@ m.Material.prototype.setProperty = function (name, value, ...rest) {
     return setProperty.call(this, name, value, ...rest);
 };
 
-const stable =
-    args.get('stable') === '1'
-        ? rect('Stable depth animated color', 30, 24, sameDepth ? 0.5 : -0.5, 24, 12, 236)
-              .getComponent(m.MeshRenderer)
-              .getMaterialInstance(0)
-        : null;
-if (stable) rect('Same-depth bright reference', 42.5, 24, sameDepth ? 0.5 : -0.5, 1, 12, 236);
+const stable = immutable
+    ? rect('Stationary same-row history patch', 10, 0, 0, 8, 20, 236, 255, 1)
+          .getComponent(m.MeshRenderer)
+          .getMaterialInstance(0)
+    : args.get('stable') === '1'
+      ? rect('Stable depth animated color', 30, 24, sameDepth ? 0.5 : -0.5, 24, 12, 236)
+            .getComponent(m.MeshRenderer)
+            .getMaterialInstance(0)
+      : null;
+if (immutable) rect('Stationary same-row reference stripe', 14.5, 0, 0, 1, 20, 236, 255, 1);
+else if (stable) rect('Same-depth bright reference', 42.5, 24, sameDepth ? 0.5 : -0.5, 1, 12, 236);
 const cut = args.get('cut') === '1';
 const resize = args.get('resize') === '1';
 
@@ -333,7 +355,7 @@ function getDOFSamples(width, height, rgba) {
 window.__probe = async () => {
     const records = [];
     try {
-        const count = dofProbe ? 10 : resize ? 3 : 2;
+        const count = dofProbe ? 10 : immutable ? 4 : resize ? 3 : 2;
         for (let i = 0; i < count; i++) {
             const resized = resize && (dofProbe ? i >= 9 : i === 2);
             const readWidth = resized ? 192 : width;
@@ -343,7 +365,8 @@ window.__probe = async () => {
                 camera.orthoHeight = readHeight / 2;
             }
             if (dofProbe) mover.setPosition(i === 0 ? 0.35 : 1.4, 0, -0.7);
-            else mover.setPosition(-7 + Math.min(i, 1) * 8, 0, 0);
+            else mover.setPosition(-7 + Math.min(i, 1) * 8, 0, moverDepth);
+            if (immutable && i === 2) mover.active = false;
             tileMotionRow(mover.position.x);
             setMask(i);
             if (stable && i === 1) stable.setProperty('mainColor', new m.Color(116, 116, 116, 255));
@@ -361,12 +384,20 @@ window.__probe = async () => {
             const rgbaSha256 = Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('');
             const stableScan = Array.from(
                 { length: 5 },
-                (_, j) => rgba[((readHeight / 2 + 24) * readWidth + (readWidth - width) / 2 + 119 + j) * 4],
+                (_, j) =>
+                    rgba[
+                        ((readHeight / 2 + (immutable ? 0 : 24)) * readWidth +
+                            (readWidth - width) / 2 +
+                            (immutable ? 90 : 119) +
+                            j) *
+                            4
+                    ],
             );
             records.push({
                 frame,
                 draws: active,
                 worldX: mover.position.x,
+                ...(immutable && { moverActive: mover.active }),
                 scan,
                 rgbaSha256,
                 stableScan,

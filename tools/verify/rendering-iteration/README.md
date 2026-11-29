@@ -300,6 +300,19 @@ scanline while a separate control retains useful TAA history. Neither the
 fixture mask (zero jitter) nor the depth/transparent adjustments implement
 automatic opaque motion vectors or prove the production mask-camera path.
 
+For an automatic fix, also run `--expect-immutable-depth-control`. This
+companion leaves all background geometry immutable. The opaque plane
+writes depth first; the sprite-like opaque plate and stripes draw later
+with depth test `EQUAL` and writes disabled. The framebuffer must show the
+plate only at the exact stored depth, not with either signed depth offset.
+An independent reload must give the same pixels. The test compares
+movement and removal (plus the following stationary frame), and checks
+active accumulation at a stationary patch on the same scanline outside
+both mover footprints. Only this patch's color changes, as an independent
+history signal. This prevents a later implementation from passing by
+invalidating the whole row. The current and previous-footprint masks here
+are still fixture diagnostics at zero jitter, not the proposed engine fix.
+
 ### E12 camera-only reprojection coordinates
 
 ```sh

@@ -326,6 +326,44 @@ const sameDepthCases = {
     union: { mode: 'fence-union', sameDepth: '1', stable: '1' },
 };
 
+const immutableCases = Object.fromEntries(
+    Object.entries(sameDepthCases).map(([name, { mode }]) => [name, { mode, immutable: '1' }]),
+);
+immutableCases.offRepeat = { ...immutableCases.off };
+immutableCases.nearDepthControl = { ...immutableCases.off, moverDepth: '0.25' };
+immutableCases.farDepthControl = { ...immutableCases.off, moverDepth: '-0.25' };
+
+function inspectImmutable(tracks) {
+    const at = (name, frame, x) => tracks[name].records[frame].scan[x - 69][0];
+    const control = (name, frame) => tracks[name].records[frame].stableScan[3];
+    for (const track of Object.values(tracks)) {
+        if (track.records.some((frame, i) => frame.moverActive !== i < 2))
+            throw Error('Missing immutable fixture removal frame');
+    }
+    if (tracks.off.records.some((frame, i) => frame.rgbaSha256 !== tracks.offRepeat.records[i].rgbaSha256))
+        throw Error('Immutable fixture did not repeat across independent page loads');
+    if (
+        at('off', 0, 74) < 200 ||
+        at('off', 1, 82) < 200 ||
+        at('off', 1, 74) !== 0 ||
+        at('off', 2, 82) !== 0 ||
+        ['nearDepthControl', 'farDepthControl'].some((name) => at(name, 0, 74) !== 0 || at(name, 1, 82) !== 0)
+    )
+        throw Error('Equality-only coplanar draw did not distinguish matched/offset hardware depth');
+    if (
+        at('baseline', 1, 74) < 150 ||
+        at('current', 1, 74) !== at('baseline', 1, 74) ||
+        at('baseline', 2, 82) < 100 ||
+        at('current', 2, 82) < 100 ||
+        [0, 1, 2, 3].some(
+            (i) => JSON.stringify(tracks.union.records[i].scan) !== JSON.stringify(tracks.off.records[i].scan),
+        ) ||
+        control('baseline', 1) <= control('off', 1) + 30 ||
+        [1, 2, 3].some((i) => control('union', i) !== control('baseline', i))
+    )
+        throw Error('Immutable coplanar motion/removal or same-row history control did not reproduce');
+}
+
 function inspectSameDepth(tracks) {
     const scan = (name, frame) => tracks[name].records[frame].scan.map((pixel) => pixel[0]);
     const [oldEdge, newEdge] = [74 - 69, 79 - 69];
@@ -465,17 +503,20 @@ async function main([executable, output, flag, ...rest]) {
                 '--expect-runtime',
                 '--expect-dof-isolation',
                 '--expect-same-depth-control',
+                '--expect-immutable-depth-control',
             ].includes(flag))
     )
         throw new Error(
-            'Usage: node taa-native-probe.cjs <WPE or Chrome headless shell executable> <new-report.json> [--expect-baseline|--expect-isolation|--expect-jitter|--expect-motion|--expect-depth-clamp|--expect-transparent|--expect-transparent-isolation|--expect-runtime|--expect-dof-isolation|--expect-same-depth-control]',
+            'Usage: node taa-native-probe.cjs <WPE or Chrome headless shell executable> <new-report.json> [--expect-baseline|--expect-isolation|--expect-jitter|--expect-motion|--expect-depth-clamp|--expect-transparent|--expect-transparent-isolation|--expect-runtime|--expect-dof-isolation|--expect-same-depth-control|--expect-immutable-depth-control]',
         );
     const depthClamp = flag === '--expect-depth-clamp';
     const transparent = flag === '--expect-transparent';
     const isolation = flag === '--expect-transparent-isolation';
     const dof = flag === '--expect-dof-isolation';
     const sameDepth = flag === '--expect-same-depth-control';
-    const motionProbe = dof || sameDepth || depthClamp || transparent || isolation || flag === '--expect-motion';
+    const immutable = flag === '--expect-immutable-depth-control';
+    const motionProbe =
+        dof || sameDepth || immutable || depthClamp || transparent || isolation || flag === '--expect-motion';
     const binding = verifySourceBinding(root, files['/build/cocosair.module.js'][1]);
     if (!binding.matches) throw new Error('Native probe requires an SDK bound to the current src bytes');
     const hashes = {};
@@ -502,8 +543,8 @@ async function main([executable, output, flag, ...rest]) {
         });
         result.browserVersion = browser.version();
         const modes =
-            dof || sameDepth
-                ? Object.keys(dof ? dofCases : sameDepthCases)
+            dof || sameDepth || immutable
+                ? Object.keys(dof ? dofCases : immutable ? immutableCases : sameDepthCases)
                 : isolation
                   ? Object.keys(isolationCases)
                   : depthClamp
@@ -531,8 +572,8 @@ async function main([executable, output, flag, ...rest]) {
             try {
                 const query = dof
                     ? { ...dofCases[mode], transparent: '1' }
-                    : sameDepth
-                      ? sameDepthCases[mode]
+                    : sameDepth || immutable
+                      ? (immutable ? immutableCases : sameDepthCases)[mode]
                       : isolation
                         ? { ...isolationCases[mode], transparent: '1', stable: '1' }
                         : depthClamp
@@ -549,7 +590,8 @@ async function main([executable, output, flag, ...rest]) {
                     data.mode !== query.mode ||
                     !data.webgl2 ||
                     !data.rgba16f ||
-                    data.records.length !== (dof ? 10 : motionProbe ? (query.resize === '1' ? 3 : 2) : 5)
+                    data.records.length !==
+                        (dof ? 10 : immutable ? 4 : motionProbe ? (query.resize === '1' ? 3 : 2) : 5)
                 )
                     throw new Error(`Incomplete or unsupported track: ${mode}`);
                 result.tracks[mode] = {
@@ -572,13 +614,14 @@ async function main([executable, output, flag, ...rest]) {
             writeFileSync(output, JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
         }
     }
-    if (dof || sameDepth) {
+    if (dof || sameDepth || immutable) {
         if (
             result.errors.length ||
             Object.values(result.tracks).some((t) => t.consoleErrors.length || t.transportErrors.length)
         )
             throw Error('Native DOF or same-depth capture failed: ' + result.errors.join('; '));
         if (dof) inspectDOF(result.tracks);
+        else if (immutable) inspectImmutable(result.tracks);
         else inspectSameDepth(result.tracks);
         return;
     }
