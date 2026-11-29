@@ -26,6 +26,7 @@ import { gemDocument } from './gem-gltf.js';
 
 const canvas = document.querySelector('#GameCanvas') as HTMLCanvasElement;
 const stateLabel = document.querySelector('#state') as HTMLElement;
+const optics = new URLSearchParams(location.search).get('optics');
 const palettes = [
     ['diamond', '#e8eef2', [0.93, 0.96, 1]],
     ['ruby', '#d6323f', [0.9, 0.06, 0.1]],
@@ -139,6 +140,9 @@ async function main(): Promise<void> {
         captureNode = new Node('Scene color capture');
         scene.addChild(captureNode);
         capture = captureNode.addComponent(AirTransmissionCapture);
+        if (optics === 'projected' || optics === 'rough' || optics === 'both') {
+            capture.configureOptics({ projected: optics !== 'rough', roughnessMipmaps: optics !== 'projected' });
+        }
         capture.mainCamera = camera;
         asset = await new GLTFLoader().parseAsync(generated.json);
         asset.addRef();

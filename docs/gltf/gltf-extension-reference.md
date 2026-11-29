@@ -103,7 +103,7 @@ metadata+告警。同一 light def 多节点=独立组件。相机仅保留描�
 （`renderer.getMaterialInstance(0)`，非共享模板材质）；renderer 归属由 capture 所有权表管理
 （多 capture 不互相覆写；destroy/disable 释放引用）。
 **T5/T6 材质统一限制**：透射排序按透明队列 BACK_TO_FRONT，相交玻璃体次序不保证；折射为当前帧
-scene color 单采样（无逐物体递归、无 roughness mip 链）。
+scene color 默认单采样（无逐物体递归）；可选的投影折射与粗糙透射 mip 见[液滴光学能力](../guides/liquid-optics.md)。
 
 ## 官方对照
 

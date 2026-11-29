@@ -105,6 +105,26 @@ describe('AirRenderTarget CPU option validation and explicit simulated fallback'
         expect(device.createWindow).not.toHaveBeenCalled();
     });
 
+    test('color pyramids require explicit boolean, supported format and linear filtering', () => {
+        const device = simulatedDevice();
+        expect(() => createAirRenderTarget({ width: 64, height: 32, colorMipmaps: 1 } as any)).toThrow(
+            /AIR_E_RENDER_TARGET_OPTION/,
+        );
+        expect(() => createAirRenderTarget({ width: 64, height: 32, colorMipmaps: true })).toThrow(
+            /AIR_E_RENDER_TARGET_MIPS/,
+        );
+        expect(() =>
+            createAirRenderTarget({
+                width: 64,
+                height: 32,
+                colorMipmaps: true,
+                filter: 'linear',
+                colorFormat: 'srgb8-alpha8',
+            }),
+        ).toThrow(/AIR_E_RENDER_TARGET_MIPS/);
+        expect(device.createWindow).not.toHaveBeenCalled();
+    });
+
     test('nonfinite/nonpositive sizes and scale reject before allocation', () => {
         const device = simulatedDevice();
         for (const value of [0, -1, NaN, Infinity]) {

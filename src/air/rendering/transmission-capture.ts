@@ -40,6 +40,8 @@ import { Camera } from '../../cocos/misc/camera-component';
 import { API, deviceManager } from '../../cocos/gfx';
 import { builtinResMgr } from '../../cocos/asset/asset-manager/builtin-res-mgr';
 import { Texture2D } from '../../cocos/asset/assets/texture-2d';
+import { TextureBase } from '../../cocos/asset/assets/texture-base';
+import { AirRenderTarget, createAirRenderTarget } from './render-target';
 import { RenderTexture } from '../../cocos/asset/assets/render-texture';
 import { Material } from '../../cocos/asset/assets/material';
 import { MeshRenderer } from '../../cocos/3d/framework/mesh-renderer';
@@ -50,7 +52,13 @@ import { setTransmissionPipelineAvailable } from '../assets/gltf/material/transm
 export const TRANSMISSION_LAYER = 1 << 26;
 
 const active = new Set<AirTransmissionCapture>();
-interface TransmissionSlotState { material: Material; sceneColor: unknown; sceneInfo: unknown; }
+interface TransmissionSlotState { material: Material; sceneColor: unknown; sceneInfo: unknown; optics: unknown; }
+export interface AirTransmissionOptics {
+    /** Project the refracted ray endpoint instead of adding a view-space UV offset. */
+    projected?: boolean;
+    /** Opt in to a same-frame, roughness-selected filterable scene color mip chain. */
+    roughnessMipmaps?: boolean;
+}
 interface TransmissionOwner {
     capture: AirTransmissionCapture;
     originalLayer: number;
@@ -95,14 +103,30 @@ function webgl2Capable (): boolean {
 @ccclass('air.AirTransmissionCapture')
 export class AirTransmissionCapture extends Component {
     private _main: Camera | null = null;
+    private _optics = 0;
+    private _target: AirRenderTarget | null = null;
+
+    /** Configure before assigning mainCamera. Legacy optical behavior remains the default. */
+    public configureOptics(options: AirTransmissionOptics): void {
+        if (this._main || this._off) throw new Error('[AIR_E_TRANSMISSION_OPTICS] configure before assigning mainCamera');
+        if (!options || Object.keys(options).some((key) => !['projected', 'roughnessMipmaps'].includes(key))
+            || Object.values(options).some((value) => typeof value !== 'boolean'))
+            throw new Error('[AIR_E_TRANSMISSION_OPTICS] expected projected/roughnessMipmaps booleans');
+        this._optics = Number(options.projected ?? false) + 2 * Number(options.roughnessMipmaps ?? false);
+    }
 
     /** The on-screen camera that draws the transmission meshes. Assigning arms the capture
      * even when the component enabled earlier (node activation ordering in Code First apps). */
     public get mainCamera (): Camera | null { return this._main; }
     public set mainCamera (value: Camera | null) {
+        if (this._optics && this._off && value !== this._main) {
+            throw new Error('[AIR_E_TRANSMISSION_OPTICS] dispose the opt-in capture before changing its camera');
+        }
+        const previous = this._main;
         this._main = value;
         if (value && this.enabledInHierarchy && !this._off) {
-            this._ensure();
+            try { this._ensure(); }
+            catch (error) { this._main = previous; throw error; }
             if (this._off && webgl2Capable()) { setTransmissionPipelineAvailable(true, 'scene-color capture active'); }
         }
     }
@@ -115,7 +139,9 @@ export class AirTransmissionCapture extends Component {
     private _bound: MeshRenderer[] = [];
     private _prevVisibility: number | null = null;
 
-    get sceneColor (): RenderTexture | null { return this._rt; }
+    get sceneColor (): RenderTexture | null { return this._target?.renderTexture ?? this._rt; }
+    /** Borrow the currently sampled native texture; mipmapped when requested. */
+    get sampledSceneColor(): TextureBase | null { return this._target?.texture ?? this._rt; }
 
     public onEnable (): void {
         // Single-capture enforcement: the material instance carries ONE scene-color binding, so
@@ -127,8 +153,8 @@ export class AirTransmissionCapture extends Component {
                     + '(material instances carry a single scene-color binding; multi-camera is not yet implemented).');
             }
         }
-        active.add(this);
         this._ensure();
+        active.add(this);
         if (this._off) { this._off.enabled = true; } // resume offscreen rendering on re-enable
         if (this._off && webgl2Capable()) { setTransmissionPipelineAvailable(true, 'scene-color capture active'); }
     }
@@ -160,11 +186,14 @@ export class AirTransmissionCapture extends Component {
     public lateUpdate (): void {
         const main = this.mainCamera;
         if (!main || !this._off || !this._rt) { return; }
+        this._assertOpticsCamera(main);
+        if (this._optics) this._rescan(main);
         const mw = main.camera.window;
         const w = mw ? mw.width : 0;
         const h = mw ? mw.height : 0;
         if (w > 0 && h > 0 && (w !== this._w || h !== this._h)) {
-            this._rt.resize(w, h);
+            if (this._target) { this._target.resize(w, h); this._rt = this._target.renderTexture; }
+            else this._rt.resize(w, h);
             this._w = w; this._h = h;
         }
         // Bind the live scene color + inverse dimensions into every transmission renderer's
@@ -187,9 +216,15 @@ export class AirTransmissionCapture extends Component {
                         material,
                         sceneColor: material.getProperty('cc_sceneColorTex'),
                         sceneInfo: material.getProperty('airSceneColorInfo'),
+                        optics: material.getProperty('airTransmissionOptics'),
                     });
                 }
-                material.setProperty('cc_sceneColorTex', this._rt);
+                material.setProperty('cc_sceneColorTex', this.sampledSceneColor);
+                if (this._optics) {
+                    const scale = renderer.node.worldScale;
+                    material.setProperty('airTransmissionOptics',
+                        new Vec4(this._optics, Math.abs(scale.x), Math.abs(scale.y), Math.abs(scale.z)));
+                }
                 material.setProperty('airSceneColorInfo', info);
             }
         }
@@ -202,6 +237,11 @@ export class AirTransmissionCapture extends Component {
             offNode.setWorldRotation(mainNode.worldRotation);
         }
         this._off.fov = main.fov;
+        if (this._optics) {
+            this._off.fovAxis = main.fovAxis;
+            this._off.clearColor = main.clearColor;
+            this._off.clearFlags = main.clearFlags;
+        }
         this._off.near = main.near;
         this._off.far = main.far;
         this._off.visibility = main.visibility & ~TRANSMISSION_LAYER;
@@ -245,26 +285,40 @@ export class AirTransmissionCapture extends Component {
                 if (!state.material.isValid) { continue; }
                 state.material.setProperty('cc_sceneColorTex', (state.sceneColor ?? defaultTex) as never);
                 state.material.setProperty('airSceneColorInfo', (state.sceneInfo ?? new Vec4(1, 1, 1, 1)) as never);
+                if (this._optics) state.material.setProperty('airTransmissionOptics', (state.optics ?? new Vec4(0, 1, 1, 1)) as never);
             }
         }
         this._bound.length = 0;
     }
 
+    private _assertOpticsCamera(main: Camera): void {
+        if (!this._optics) return;
+        const { x, y, width, height } = main.rect;
+        if (!webgl2Capable() || main.projection !== Camera.ProjectionType.PERSPECTIVE
+            || x !== 0 || y !== 0 || width !== 1 || height !== 1)
+            throw new Error('[AIR_E_TRANSMISSION_OPTICS] opt-in capture needs a full-viewport WebGL2 perspective camera');
+    }
     private _ensure (): void {
         if (this._off) { return; }
         const scene = this.node && this.node.scene;
         const main = this._main;
         if (!scene || !main) { return; }
+        this._assertOpticsCamera(main);
+        const mw = main.camera.window;
+        const width = Math.max(mw ? mw.width : 1, 1), height = Math.max(mw ? mw.height : 1, 1);
+        if (this._optics >= 2) {
+            this._target = createAirRenderTarget({ width, height, filter: 'linear', colorMipmaps: true });
+        }
         const node = new Node('AirTransmissionCapture');
         scene.addChild(node);
         this._offNode = node;
-        const rt = new RenderTexture();
-        const mw = main.camera.window;
-        rt.initialize({ width: Math.max(mw ? mw.width : 1, 1), height: Math.max(mw ? mw.height : 1, 1) });
+        const rt = this._target?.renderTexture ?? new RenderTexture();
+        if (!this._target) rt.initialize({ width, height });
         this._rt = rt;
         this._w = rt.width; this._h = rt.height;
         const off = node.addComponent(Camera);
-        off.targetTexture = rt;
+        if (this._target) this._target.attachCamera(off);
+        else off.targetTexture = rt;
         off.clearFlags = Camera.ClearFlag.SOLID_COLOR;
         off.priority = main.priority - 1;
         off.visibility = main.visibility & ~TRANSMISSION_LAYER;
@@ -281,7 +335,9 @@ export class AirTransmissionCapture extends Component {
         this._off = null;
         if (this._offNode && this._offNode.isValid) { this._offNode.destroy(); }
         this._offNode = null;
-        if (this._rt && this._rt.isValid) { this._rt.destroy(); }
+        if (this._target) this._target.dispose();
+        else if (this._rt && this._rt.isValid) { this._rt.destroy(); }
+        this._target = null;
         this._rt = null;
     }
 }

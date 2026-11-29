@@ -30,6 +30,7 @@ export class AttachmentView extends TextureBase {
         private readonly read: () => Texture,
         format: Format,
         filter: 'nearest' | 'linear',
+        mipmapped = false,
     ) {
         super();
         this._format = format as unknown as PixelFormat;
@@ -38,7 +39,7 @@ export class AttachmentView extends TextureBase {
             filter === 'linear' ? TextureFilter.LINEAR : TextureFilter.NEAREST,
             filter === 'linear' ? TextureFilter.LINEAR : TextureFilter.NEAREST,
         );
-        this.setMipFilter(TextureFilter.NONE);
+        this.setMipFilter(mipmapped ? TextureFilter.LINEAR : TextureFilter.NONE);
     }
     public getGFXTexture(): Texture {
         return this.read();
