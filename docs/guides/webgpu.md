@@ -70,6 +70,10 @@ node tools/verify/webgpu-backend.cjs --examples --custom
 
 多颜色附件、整数输出及 MSAA 格式边界见 [MRT 指南](mrt.md)；浮点多采样通过不能代替整数采样组合的验收。
 
+## GPU 粒子状态流
+
+[GPU 粒子状态流](gpu-particle-field.md)提供可选的计算 → 绘制接口，在同一 WebGPU 设备上保留惯性、更新空间邻接并合成粒子。它不改变默认 WebGL2。
+
 ## Buffer limits
 
 When AIR is running with WebGPU, the backend device exposes `webgpuLimits`. Its

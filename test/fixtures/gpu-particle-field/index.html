@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Cocos AIR GPU Particle Field</title>
+        <style>
+            body {
+                margin: 0;
+                background: #040710;
+                color: #def0ff;
+                font: 15px system-ui;
+            }
+            #GameCanvas {
+                display: block;
+                width: 100vw;
+                height: 100vh;
+                touch-action: none;
+            }
+            header {
+                position: fixed;
+                top: 17px;
+                left: 20px;
+                pointer-events: none;
+            }
+            header p {
+                color: #abc2de;
+            }
+            button {
+                pointer-events: auto;
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="GameCanvas"></canvas>
+        <header>
+            <h1>GPU Particle Field</h1>
+            <p>按住拖动，松手后观察粒子惯性。</p>
+            <button id="pause" aria-pressed="false">暂停</button> <output id="status">正在初始化 WebGPU</output>
+        </header>
+        <script type="module" src="./main.js"></script>
+    </body>
+</html>
