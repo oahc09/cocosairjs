@@ -494,6 +494,10 @@ RGBA8 encoding after undoing the non-HDR shader's square-root output transform.
 A black map preserves direct light with a Stationary main-light node; setting
 the same node to Static suppresses direct light when the map is bound. The map
 alpha must be 255 for indirect-only use in the stationary-light variant.
+A colored receiver also runs with the realtime light disabled: direct-only,
+indirect-only and summed synthetic maps must remain additive in linear space,
+with receiver albedo and the stored luminance scale each applied once. Black
+and removed maps must produce no illumination in that control.
 
 To also transfer an actual offline bake, run from the repository root after
 building the source-bound SDK:

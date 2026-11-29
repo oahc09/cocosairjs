@@ -85,6 +85,15 @@ const black = [0, 0, 0, 255],
 const mBlack = chart([black, black, black, black]);
 const mColor = chart([red, green, black, black]);
 const mShadow = chart(Array(4).fill([0, 0, 0, 0]));
+// Independently integrated terms may be composed into one map for native binding.
+const packedTerms = [
+    ['off', null],
+    ['black', mBlack],
+    ['direct', chart(Array(4).fill([80, 40, 20, 255]))],
+    ['indirect', chart(Array(4).fill([16, 36, 60, 255]))],
+    ['sum', chart(Array(4).fill([96, 76, 80, 255]))],
+    ['restored', null],
+];
 let bakedTexture;
 if (new URL(location.href).searchParams.has('baked')) {
     const response = await fetch('/back-wall-indirect.rgba');
@@ -102,6 +111,7 @@ clock.begin();
 window.__probe = async () => {
     const records = [];
     const baked = [];
+    const colored = [];
     function sampleColor(pixels, x, y) {
         const offset = (y * width + x) * 4;
         return Array.from(pixels.subarray(offset, offset + 4));
@@ -171,10 +181,24 @@ window.__probe = async () => {
                 }
             }
         }
+        // No realtime light: verify the stock material applies receiver
+        // albedo exactly once to the stored unit-albedo diffuse radiance.
+        sun.enabled = false;
+        material.setProperty('mainColor', new m.Color(230, 120, 70));
+        const x = bakedTexture ? 46 : 32;
+        for (const [name, texture] of packedTerms) {
+            // Exercise scaled linear RGBA8 without saturating the framebuffer.
+            receiver._updateLightmap(texture, 0, 0, 1, 2);
+            await clock.step();
+            const rgba = target.readPixels();
+            if (rgba?.length !== width * height * 4) throw new Error('Bad colored receiver readback size');
+            colored.push({ name, sample: sampleColor(rgba, x, 24) });
+        }
         const debug = gl.getExtension('WEBGL_debug_renderer_info');
         return {
             records,
             baked,
+            colored,
             hdr: m.director.root.pipeline.getMacroBool('CC_USE_HDR'),
             renderer: gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER),
             error: gl.getError(),
@@ -186,6 +210,7 @@ window.__probe = async () => {
         mColor.destroy();
         mShadow.destroy();
         bakedTexture?.destroy();
+        for (const [, texture] of packedTerms.slice(2, 5)) texture.destroy();
         target.destroy();
         clock.end();
     }

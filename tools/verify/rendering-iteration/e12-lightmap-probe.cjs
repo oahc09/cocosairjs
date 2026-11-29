@@ -107,6 +107,39 @@ function verify(result) {
     }
 }
 
+function verifyColored(rows) {
+    const direct = [80, 40, 20];
+    const indirect = [16, 36, 60];
+    const expected = {
+        off: [0, 0, 0],
+        black: [0, 0, 0],
+        direct,
+        indirect,
+        sum: direct.map((value, i) => value + indirect[i]),
+        restored: [0, 0, 0],
+    };
+    assert.deepEqual(
+        rows.map((row) => row.name),
+        Object.keys(expected),
+    );
+    const decode = (value) => (value / 255) ** 2;
+    const albedo = [230, 120, 70].map(decode);
+    for (const { name, sample } of rows) {
+        assert.equal(sample[3], 255);
+        for (const [i, value] of expected[name].entries()) {
+            if (!value) assert.equal(sample[i], 0, name);
+            else assert.ok(Math.abs(decode(sample[i]) - (2 * albedo[i] * value) / 255) <= 0.004, name);
+        }
+    }
+    const linear = Object.fromEntries(rows.map(({ name, sample }) => [name, sample.slice(0, 3).map(decode)]));
+    for (let i = 0; i < 3; i++) {
+        assert.ok(
+            Math.abs(linear.sum[i] - linear.direct[i] - linear.indirect[i]) < 0.007,
+            'Diffuse terms are not additive',
+        );
+    }
+}
+
 function verifyBaked(rows, rgba) {
     if (!rgba) {
         assert.equal(rows.length, 0);
@@ -207,6 +240,7 @@ async function main() {
         assert.deepEqual(errors, [], 'Browser reported errors');
         verify(result);
         verifyBaked(result.baked, bake);
+        verifyColored(result.colored);
         console.log(
             JSON.stringify({
                 browser: report.browser,
@@ -216,6 +250,7 @@ async function main() {
                 green: result.records[2].samples[1],
                 staticDirectSuppressed: true,
                 surfaceLockedViews: 2,
+                colored: result.colored,
             }),
         );
     } finally {
