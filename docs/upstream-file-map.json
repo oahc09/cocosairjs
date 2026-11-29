@@ -2,7 +2,7 @@
   "meta": {
     "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a, V1.2 G0 冻结于 fffd9a514a bump)",
     "note": "Air Path 与 Upstream Path 一致(前缀 src/)；modified 文件另行标注 reason；upstreamPath=null 表示该行为 Air 原创文件或上游产物（仓库内无对应源文件），必须 modified:true 并在 reason 说明出处",
-    "modifiedCount": 327,
+    "modifiedCount": 331,
     "pal": {
       "revision": "9f0e30acb31f6d670f2c0bf818d61039846a2860",
       "license": "MIT",
@@ -5713,7 +5713,7 @@
       "upstreamPath": "cocos/rendering/custom/web-program-library.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "AIR: carry optional native WGSL render stages; derive depth-aware color clipping only for the registered stock WebGL2 TAA fragment."
+      "reason": "AIR: select optional native WGSL stages and apply frozen WebGL2 TAA and DOF fragment variants."
     },
     {
       "airPath": "src/cocos/rendering/custom/web-types.ts",
@@ -7953,7 +7953,7 @@
       "upstreamPath": "cocos/rendering/post-process/components/taa.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a)",
       "modified": true,
-      "reason": "AIR: explicit TAA history invalidation after a camera cut."
+      "reason": "AIR: expose camera history reset and opt-in transparent history isolation with the adjacent stock DOF path."
     },
     {
       "airPath": "src/cocos/rendering/post-process/index.ts",
@@ -7994,8 +7994,8 @@
       "airPath": "src/cocos/rendering/post-process/passes/dof-pass.ts",
       "upstreamPath": "cocos/rendering/post-process/passes/dof-pass.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a)",
-      "modified": false,
-      "reason": "V1.2 批次 post-process 回归抽取，官方原文"
+      "modified": true,
+      "reason": "AIR: after optional WebGL2 TAA isolation use explicit camera depth and a camera-local CoC phase without changing the legacy path."
     },
     {
       "airPath": "src/cocos/rendering/post-process/passes/float-output-process-pass.ts",
@@ -8093,14 +8093,14 @@
       "upstreamPath": "cocos/rendering/post-process/passes/taa-pass.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a)",
       "modified": true,
-      "reason": "AIR: isolate camera history, material bindings and WebGL2 projection jitter; reuse slots on camera churn."
+      "reason": "AIR: isolate camera history, material bindings, WebGL2 jitter and transparent composition; expose the active raster phase for adjacent stock DOF."
     },
     {
       "airPath": "src/cocos/rendering/post-process/post-process-builder.ts",
       "upstreamPath": "cocos/rendering/post-process/post-process-builder.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a)",
       "modified": true,
-      "reason": "AIR: schedule and retire camera-local TAA history, and restore unjittered projection on disable."
+      "reason": "AIR: schedule camera-local TAA, restore unjittered projection on disable, and move only adjacent stock DOF after active transparent isolation."
     },
     {
       "airPath": "src/cocos/rendering/post-process/utils/pass-context.ts",

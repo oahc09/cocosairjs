@@ -257,8 +257,9 @@ current blended sample where transparency changed scene color; elsewhere it
 uses the resolved opaque sample. No authored mask, alpha repurposing, or
 automatic rejection of opaque object motion is involved. The effect is opt-in
 because it adds two per-camera fullscreen draws and two transient color targets.
-DOF, other intervening post-process passes, authored TAAMask and non-stock
-shader/backends keep their existing resolve behavior.
+Adjacent stock DOF on this path runs after the transparent composite. Other
+intervening effects, authored TAAMask and non-stock shaders/backends keep their
+existing ordering and resolve behavior.
 
 ```sh
 node tools/verify/rendering-iteration/taa-native-probe.cjs \
@@ -272,6 +273,32 @@ opaque-only history at the vacated edge and a no-history reference at the
 new edge, and a resize that reseeds history.
 This control does not claim universal coverage of transparent materials or
 physical GPU performance.
+
+#### E12 stock DOF with transparent isolation
+
+Run the same native probe with `--expect-dof-isolation`. CoC binds the actual
+camera's depth instead of TAA's color, and samples the current raster at the
+same UV phase as the resolved color. The pass uses a nearest depth texel rather
+than interpolating near/far depth. No additional pass or texture is needed
+beyond the opt-in transparent isolation itself. Stock DOF still blurs against
+opaque depth; this is not per-transparent-object depth of field.
+
+The perspective fixture measures the native color, CoC and final targets with
+a slanted near silhouette and far plane, through an eight-sample Halton
+cycle, transparent motion, resize/reseed, and a second camera with legacy pass
+order. Tripled jitter with the CoC phase disabled is a diagnostic negative
+control, not a default-jitter severity claim. A stock-fragment identity
+replacement and an isolation-disabled camera keep the original order.
+
+#### E12 opaque coplanar motion negative control
+
+Run with `--expect-same-depth-control`. A moving opaque rectangle and
+re-tiled background have exactly coplanar front faces and do not overlap.
+The current-only fixture mask restores the arriving edge but leaves the
+vacated trail; covering both footprints matches TAA-off along the measured
+scanline while a separate control retains useful TAA history. Neither the
+fixture mask (zero jitter) nor the depth/transparent adjustments implement
+automatic opaque motion vectors or prove the production mask-camera path.
 
 ### E12 camera-only reprojection coordinates
 

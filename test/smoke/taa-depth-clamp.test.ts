@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { airWebGL2DOFFragment } from '../../src/air/builtin/dof-depth-phase';
 import { airWebGL2TAAFragment } from '../../src/air/builtin/taa-depth-clamp';
 
 const effectName = 'pipeline/post-process/taa';
@@ -45,4 +46,20 @@ test('application replacements and unknown stock compiler fragments retain their
     expect(apply(changedVelocity)).toBe(changedVelocity);
     const changedMain = source.replace('void main ()', 'void main()');
     expect(apply(changedMain)).toBe(changedMain);
+});
+
+test('stock CoC derives a phase-aligned WebGL2 variant without changing its material interface', () => {
+    const name = 'pipeline/post-process/dof';
+    const [coc, prefilter] = stockEffects.find(({ name: entry }: { name: string }) => entry === name).shaders;
+    const frag = coc.glsl3.frag;
+    const aligned = airWebGL2DOFFragment(name, coc.name, coc.hash, frag);
+    expect(aligned).toContain('if (cocParams.w > 0.5)');
+    expect(aligned).toContain('fixUV(v_uv + mainTexTexelSize.xy)');
+    expect(aligned).toContain('texelFetch(DepthTex, px, 0)');
+    expect(aligned).toContain('depth = GetLinearDepth(v_uv)');
+    expect(aligned.match(/uniform [^;]+;/g)).toEqual(frag.match(/uniform [^;]+;/g));
+    expect(airWebGL2DOFFragment(name, coc.name, coc.hash + 1, frag)).toBe(frag);
+    expect(airWebGL2DOFFragment(name, prefilter.name, prefilter.hash, frag)).toBe(frag);
+    const ambiguous = frag + 'float depth = GetLinearDepth(v_uv);';
+    expect(airWebGL2DOFFragment(name, coc.name, coc.hash, ambiguous)).toBe(ambiguous);
 });

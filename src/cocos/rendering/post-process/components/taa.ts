@@ -16,7 +16,8 @@ export class TAA extends PostProcessSetting {
     resetHistory (): void { ++this._historyRevision; }
 
     /** WebGL2 Custom forward pipeline: keep blended color out of TAA history.
-     * Adds two fullscreen passes. Has no effect with DOF or an active authored TAAMask.
+     * Adds two fullscreen passes. Supports adjacent stock DOF after the resolve;
+     * does not override an active authored TAAMask or custom pass ordering.
      */
     @property
     isolateTransparentHistory = false;

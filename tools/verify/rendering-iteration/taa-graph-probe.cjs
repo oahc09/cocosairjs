@@ -9,6 +9,7 @@ const vm = require('node:vm');
 const renderPaths = {
     taa: 'src/cocos/rendering/post-process/passes/taa-pass.ts',
     builder: 'src/cocos/rendering/post-process/post-process-builder.ts',
+    taaVariant: 'src/air/builtin/taa-depth-clamp.ts',
 };
 
 function probe(root) {
@@ -46,6 +47,12 @@ function probe(root) {
     }
     Vec.ZERO = new Vec();
     class Mat4 {
+        clone() {
+            const out = new Mat4();
+            out.set(this);
+            return out;
+        }
+
         set(m) {
             Object.assign(this, m);
         }
@@ -114,8 +121,8 @@ function probe(root) {
     const { TAAPass } = load('taa', {
         'internal:constants': flags,
         '../../../core': { Mat4, Vec2: Vec, Vec4: Vec },
-        '../../../game': { game: { canvas: { width: 400, height: 300 } } },
-        '../../../gfx': { ClearFlagBit: { COLOR: 1 }, Format: { RGBA16F: 1 } },
+        '../../../../air/builtin/taa-depth-clamp': load('taaVariant', {}),
+        '../../../gfx': { API: { WEBGL2: 1 }, ClearFlagBit: { COLOR: 1 }, Format: { RGBA16F: 1 } },
         '../../../render-scene/scene': { CameraUsage: {} },
         '../../custom/types': { ResourceResidency: { PERSISTENT: 1 } },
         '../../custom/define': cameraID,
@@ -184,7 +191,20 @@ function probe(root) {
             window: { width: 240, height: 160 },
             update() {
                 Object.assign(this.matView, { owner: this.id, frame: this.frame });
-                Object.assign(this.matProj, { m12: 0, m13: 0 });
+                Object.assign(this.matProj, {
+                    m00: 1,
+                    m01: 0,
+                    m03: 0,
+                    m04: 0,
+                    m05: 1,
+                    m07: 0,
+                    m08: 0,
+                    m09: 0,
+                    m11: 0,
+                    m12: 0,
+                    m13: 0,
+                    m15: 1,
+                });
                 Mat4.multiply(this.matViewProj, this.matProj, this.matView);
             },
         };
@@ -206,7 +226,7 @@ function probe(root) {
         drawList.length = 0;
         for (const camera of cameras) {
             camera.frame = frame;
-            builder.renderCamera(camera, {});
+            builder.renderCamera(camera, { device: { gfxAPI: 1 } });
         }
         for (const d of drawList) {
             const previous = lastWrite.get(d.camera);
@@ -229,7 +249,10 @@ function probe(root) {
                 deferredJitter: xy(deferred.taaParams1),
                 historyCorrect: d.inputs.taaPrevTexture === expectedRead && d.output !== expectedRead,
                 previousMatrixCorrect: same(matrixTag(queued.taaPrevViewProj), matrixTag(expectedMatrix)),
-                appliedJitterCorrect: same(applied, xy(queued.taaParams1)),
+                appliedJitterCorrect: same(
+                    applied.map((value) => -value),
+                    xy(queued.taaParams1),
+                ),
                 bindingsStable:
                     same(matrixTag(queued.taaPrevViewProj), matrixTag(deferred.taaPrevViewProj)) &&
                     same(xy(queued.taaParams1), xy(deferred.taaParams1)),

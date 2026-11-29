@@ -182,6 +182,12 @@ export class TAAPass extends SettingPass {
         return state.isolateTransparent ? this.compositeName(state) : this.historyName(state, state.output);
     }
 
+    /** Offset from resolved UV to the current depth raster. Undefined unless isolation is active. */
+    getIsolatedRasterOffset (camera: Camera): Vec2 | undefined {
+        const state = this.histories.get(camera);
+        return state?.isolateTransparent ? state.offset : undefined;
+    }
+
     prepareCamera (camera: Camera, ppl: Pipeline, allowsIsolation = false): void {
         let state = this.histories.get(camera);
         if (!state) {

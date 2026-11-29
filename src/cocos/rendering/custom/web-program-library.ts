@@ -24,6 +24,7 @@
 ****************************************************************************/
 
 /* eslint-disable max-len */
+import { airWebGL2DOFFragment } from '../../../air/builtin/dof-depth-phase';
 import { airWebGL2TAAFragment } from '../../../air/builtin/taa-depth-clamp';
 import { EffectAsset } from '../../asset/assets';
 import { assert, error, errorID } from '../../core/platform/debug';
@@ -1149,7 +1150,8 @@ export class WebProgramLibrary implements ProgramLibrary {
             } else {
                 shaderInfo.stages[0].source = prefix + src.vert;
                 const fragment = device.gfxAPI === API.WEBGL2 && deviceShaderVersion === 'glsl3'
-                    ? airWebGL2TAAFragment(programInfo.effectName, name, programInfo.hash, src.frag)
+                    ? airWebGL2DOFFragment(programInfo.effectName, name, programInfo.hash,
+                        airWebGL2TAAFragment(programInfo.effectName, name, programInfo.hash, src.frag))
                     : src.frag;
                 shaderInfo.stages[1].source = prefix + fragment;
             }

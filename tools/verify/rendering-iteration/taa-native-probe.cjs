@@ -310,6 +310,144 @@ function inspectTransparentIsolation({ tracks, errors }) {
         throw new Error('Automatic transparent history isolation did not match controls');
 }
 
+const dofCases = {
+    legacy: { mode: 'plain-taa', dof: '1' },
+    zero: { mode: 'plain-taa', dof: '1', isolate: '1' },
+    jitter: { mode: 'plain-taa', dof: '1', isolate: '1', jitter: '1', resize: '1', referenceCamera: '1' },
+    strong: { mode: 'plain-taa', dof: '1', isolate: '1', jitter: '3' },
+    unaligned: { mode: 'plain-taa', dof: '1', isolate: '1', jitter: '3', unaligned: '1' },
+    replacement: { mode: 'plain-taa', dof: '1', isolate: '1', customDOF: '1' },
+    noDOF: { mode: 'plain-taa', dof: '1', isolate: '1', noDOF: '1', jitter: '1' },
+};
+const sameDepthCases = {
+    off: { mode: 'fence-off', sameDepth: '1', stable: '1' },
+    baseline: { mode: 'fence-taa', sameDepth: '1', stable: '1' },
+    current: { mode: 'fence-current', sameDepth: '1', stable: '1' },
+    union: { mode: 'fence-union', sameDepth: '1', stable: '1' },
+};
+
+function inspectSameDepth(tracks) {
+    const scan = (name, frame) => tracks[name].records[frame].scan.map((pixel) => pixel[0]);
+    const [oldEdge, newEdge] = [74 - 69, 79 - 69];
+    const stable = (name) => tracks[name].records[1].stableScan[2];
+    const old = scan('off', 0),
+        off = scan('off', 1),
+        base = scan('baseline', 1),
+        current = scan('current', 1);
+    if (
+        old[oldEdge] < 200 ||
+        old[newEdge] !== 0 ||
+        off[oldEdge] !== 0 ||
+        off[newEdge] < 200 ||
+        base[oldEdge] < 150 ||
+        base[newEdge] > 30 ||
+        current[oldEdge] !== base[oldEdge] ||
+        current[newEdge] !== off[newEdge] ||
+        [0, 1].some((i) => JSON.stringify(scan('union', i)) !== JSON.stringify(scan('off', i))) ||
+        stable('baseline') <= stable('off') + 30 ||
+        stable('union') !== stable('baseline') ||
+        tracks.baseline.records[1].draws[0].params[2] !== 0.9
+    )
+        throw Error('Coplanar motion negative control or current/previous mask comparison did not reproduce');
+}
+
+function inspectDOF(tracks) {
+    const taps = (scan, from, count) => Math.max(...scan.slice(from, from + count));
+    const classify = (track) => track.records.reduce((sum, frame) => sum + frame.dof.mismatch, 0);
+    for (const [name, track] of Object.entries(tracks)) {
+        const options = dofCases[name];
+        const phaseSequence = [];
+        for (const [i, frame] of track.records.entries()) {
+            const { draws, extent, dof } = frame;
+            const primary = draws.filter((draw) => !draw.secondary);
+            const secondary = draws.filter((draw) => draw.secondary);
+            const co = primary.find((draw) => draw.layout === 'dof-coc');
+            const combine = primary.find((draw) => draw.layout === 'dof-combine');
+            const comp = primary.find((draw) => draw.composite);
+            const resolve = primary.find((draw) => draw.params && !draw.snapshot && !draw.composite);
+            if (options.noDOF) {
+                if (!comp || co || combine) throw Error('Expected only transparent isolation in ' + name);
+                continue;
+            }
+            if (!co || !combine || !resolve || !co.inputs.DepthTex || combine.inputs.cocTex !== co.output)
+                throw Error('Missing CoC or combine graph in ' + name);
+            if (!options.isolate || options.customDOF) {
+                if (comp || resolve.inputs.inputTexture !== combine.output || co.coc[3] !== 0)
+                    throw Error('Legacy DOF order changed in ' + name);
+                continue;
+            }
+            const pre = primary.find((draw) => draw.layout === 'dof-prefilter');
+            const seed = i === 0 || (i === 9 && options.resize);
+            const prev = track.records[i - 1]?.draws.find(
+                (d) => !d.secondary && d.params && !d.snapshot && !d.composite,
+            );
+            if (
+                !comp ||
+                !primary[0].snapshot ||
+                primary[0].output !== resolve.inputs.inputTexture ||
+                resolve.params[2] !== (seed ? 0 : 0.9) ||
+                resolve.inputs.taaPrevTexture !== (seed ? resolve.inputs.inputTexture : prev?.output) ||
+                co.inputs.DepthTex !== resolve.inputs.depthTex ||
+                combine.inputs.colorTex !== comp.output ||
+                pre?.inputs.colorTex !== comp.output ||
+                pre?.inputs.cocTex !== co.output ||
+                primary.indexOf(comp) >= primary.indexOf(co) ||
+                co.coc[3] !== 1 ||
+                co.width !== extent[0] ||
+                co.height !== extent[1] ||
+                co.phase.some((n, axis) => Math.abs(n + (options.unaligned ? 0 : comp.params[axis] / 2)) > 1e-9)
+            )
+                throw Error('Wrong depth phase, graph or history in ' + name);
+            if (dof.foreground < 1000 || dof.background < 1000)
+                throw Error('Focus-edge measurement did not see both surfaces in ' + name);
+            const scan = dof.scan[1];
+            const mid = extent[0] === 160 ? 40 : 51;
+            if (scan.coc[mid] < 121 || scan.coc[mid] > 136 || scan.final[mid] < 200 || scan.coc.at(-12) < 245)
+                throw Error('Known near focus or far blur control failed in ' + name);
+            if (name === 'zero' && i < 2) {
+                const [gone, arrived] = [taps(scan.final, 70, 12), taps(scan.final, 90, 16)];
+                if (i === 0 ? gone < 40 || arrived > 2 : gone > 2 || arrived < 40)
+                    throw Error('DOF motion fixture did not preserve the current translucent signal');
+            }
+            phaseSequence.push(comp.params.slice(0, 2).join(','));
+            if (options.referenceCamera) {
+                const refCoC = secondary.find((d) => d.layout === 'dof-coc');
+                const refCombine = secondary.find((d) => d.layout === 'dof-combine');
+                const refTAA = secondary.find((d) => d.params);
+                if (
+                    !refCoC ||
+                    !refCombine ||
+                    !refTAA ||
+                    secondary.some((d) => d.composite || d.snapshot) ||
+                    refCoC.coc[0] !== 9.975 ||
+                    refCoC.coc[3] !== 0 ||
+                    refCoC.inputs.DepthTex === co.inputs.DepthTex ||
+                    refTAA.inputs.inputTexture !== refCombine.output ||
+                    dof.referenceFarCoC < 121 ||
+                    dof.referenceFarCoC > 136
+                )
+                    throw Error('Independent camera lost its original focus or pass order');
+            }
+        }
+        if (options.jitter && !options.noDOF && new Set(phaseSequence.slice(0, 8)).size !== 8)
+            throw Error('Did not exercise a full distinct Halton cycle in ' + name);
+        if (options.resize && track.records[9].extent.join(',') !== '192,112') throw Error('Missing DOF resize case');
+    }
+    if (
+        classify(tracks.zero) ||
+        classify(tracks.jitter) ||
+        classify(tracks.strong) > 10 ||
+        classify(tracks.unaligned) < 80
+    )
+        throw Error('DOF focus-edge alignment or strong-jitter negative control did not reproduce');
+    const finalChanged = tracks.strong.records.some(
+        (r, i) =>
+            JSON.stringify(r.dof.scan.map((s) => s.final)) !==
+            JSON.stringify(tracks.unaligned.records[i].dof.scan.map((s) => s.final)),
+    );
+    if (!finalChanged) throw Error('CoC negative control did not affect the measured final image');
+}
+
 async function main([executable, output, flag, ...rest]) {
     if (
         !executable ||
@@ -325,15 +463,19 @@ async function main([executable, output, flag, ...rest]) {
                 '--expect-transparent-isolation',
                 '--expect-depth-clamp',
                 '--expect-runtime',
+                '--expect-dof-isolation',
+                '--expect-same-depth-control',
             ].includes(flag))
     )
         throw new Error(
-            'Usage: node taa-native-probe.cjs <WPE or Chrome headless shell executable> <new-report.json> [--expect-baseline|--expect-isolation|--expect-jitter|--expect-motion|--expect-depth-clamp|--expect-transparent|--expect-transparent-isolation|--expect-runtime]',
+            'Usage: node taa-native-probe.cjs <WPE or Chrome headless shell executable> <new-report.json> [--expect-baseline|--expect-isolation|--expect-jitter|--expect-motion|--expect-depth-clamp|--expect-transparent|--expect-transparent-isolation|--expect-runtime|--expect-dof-isolation|--expect-same-depth-control]',
         );
     const depthClamp = flag === '--expect-depth-clamp';
     const transparent = flag === '--expect-transparent';
     const isolation = flag === '--expect-transparent-isolation';
-    const motionProbe = depthClamp || transparent || isolation || flag === '--expect-motion';
+    const dof = flag === '--expect-dof-isolation';
+    const sameDepth = flag === '--expect-same-depth-control';
+    const motionProbe = dof || sameDepth || depthClamp || transparent || isolation || flag === '--expect-motion';
     const binding = verifySourceBinding(root, files['/build/cocosair.module.js'][1]);
     if (!binding.matches) throw new Error('Native probe requires an SDK bound to the current src bytes');
     const hashes = {};
@@ -359,15 +501,18 @@ async function main([executable, output, flag, ...rest]) {
             ...(chrome ? { chromiumSandbox: true } : {}),
         });
         result.browserVersion = browser.version();
-        const modes = isolation
-            ? Object.keys(isolationCases)
-            : depthClamp
-              ? Object.keys(depthCases)
-              : transparent
-                ? motion.filter((name) => name.startsWith('fence'))
-                : motionProbe
-                  ? motion.slice()
-                  : ['off', 'single', 'both'];
+        const modes =
+            dof || sameDepth
+                ? Object.keys(dof ? dofCases : sameDepthCases)
+                : isolation
+                  ? Object.keys(isolationCases)
+                  : depthClamp
+                    ? Object.keys(depthCases)
+                    : transparent
+                      ? motion.filter((name) => name.startsWith('fence'))
+                      : motionProbe
+                        ? motion.slice()
+                        : ['off', 'single', 'both'];
         if (flag === '--expect-runtime') modes.push('runtime', 'runtime-control');
         if (flag === '--expect-jitter') modes.push('isolated-jitter');
         if (flag === '--expect-isolation') modes.push('isolated', 'isolated-control', 'isolated-b');
@@ -384,15 +529,19 @@ async function main([executable, output, flag, ...rest]) {
                 if (event.type() === 'error') consoleErrors.push(event.text());
             });
             try {
-                const query = isolation
-                    ? { ...isolationCases[mode], transparent: '1', stable: '1' }
-                    : depthClamp
-                      ? depthCases[mode]
-                      : transparent
-                        ? { mode, transparent: '1', stable: '1' }
-                        : motionProbe
-                          ? { mode, stock: '1' }
-                          : { mode };
+                const query = dof
+                    ? { ...dofCases[mode], transparent: '1' }
+                    : sameDepth
+                      ? sameDepthCases[mode]
+                      : isolation
+                        ? { ...isolationCases[mode], transparent: '1', stable: '1' }
+                        : depthClamp
+                          ? depthCases[mode]
+                          : transparent
+                            ? { mode, transparent: '1', stable: '1' }
+                            : motionProbe
+                              ? { mode, stock: '1' }
+                              : { mode };
                 await page.goto(`http://127.0.0.1:${server.address().port}/?${new URLSearchParams(query)}`);
                 await page.waitForFunction(() => typeof window.__probe === 'function', null, { timeout: 15000 });
                 const data = await page.evaluate(() => window.__probe());
@@ -400,7 +549,7 @@ async function main([executable, output, flag, ...rest]) {
                     data.mode !== query.mode ||
                     !data.webgl2 ||
                     !data.rgba16f ||
-                    data.records.length !== (motionProbe ? (query.resize === '1' ? 3 : 2) : 5)
+                    data.records.length !== (dof ? 10 : motionProbe ? (query.resize === '1' ? 3 : 2) : 5)
                 )
                     throw new Error(`Incomplete or unsupported track: ${mode}`);
                 result.tracks[mode] = {
@@ -422,6 +571,16 @@ async function main([executable, output, flag, ...rest]) {
             await new Promise((resolve) => server.close(resolve));
             writeFileSync(output, JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
         }
+    }
+    if (dof || sameDepth) {
+        if (
+            result.errors.length ||
+            Object.values(result.tracks).some((t) => t.consoleErrors.length || t.transportErrors.length)
+        )
+            throw Error('Native DOF or same-depth capture failed: ' + result.errors.join('; '));
+        if (dof) inspectDOF(result.tracks);
+        else inspectSameDepth(result.tracks);
+        return;
     }
     if (isolation) {
         inspectTransparentIsolation(result);
