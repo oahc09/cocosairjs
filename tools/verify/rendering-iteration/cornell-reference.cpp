@@ -32,10 +32,10 @@ static_assert(max_replicate_spp * max_draws_per_sample < (1 << counter_bits));
 
 struct V {
     double x{}, y{}, z{};
-    V operator+(V b) const { return {x + b.x, y + b.y, z + b.z}; }
-    V operator-(V b) const { return {x - b.x, y - b.y, z - b.z}; }
-    V operator*(double k) const { return {x * k, y * k, z * k}; }
-    V operator*(V b) const { return {x * b.x, y * b.y, z * b.z}; }
+    constexpr V operator+(V b) const { return {x + b.x, y + b.y, z + b.z}; }
+    constexpr V operator-(V b) const { return {x - b.x, y - b.y, z - b.z}; }
+    constexpr V operator*(double k) const { return {x * k, y * k, z * k}; }
+    constexpr V operator*(V b) const { return {x * b.x, y * b.y, z * b.z}; }
     double operator[](int i) const { return i == 0 ? x : i == 1 ? y : z; }
 };
 double dot(V a, V b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
@@ -154,17 +154,18 @@ std::pair<V, V> sample(Ray r, Random& rng, int limit = bounce_count, bool visibl
     return {full, first};
 }
 
-void save(const std::filesystem::path& out, const std::string& name, const std::vector<V>& pixels) {
+void save(const std::filesystem::path& out, const std::string& name, const std::vector<V>& pixels,
+          int cols = width, int rows = height) {
     std::ofstream pfm(out / (name + ".pfm"), std::ios::binary);
     std::ofstream ppm(out / (name + ".ppm"), std::ios::binary);
     pfm.exceptions(std::ios::failbit | std::ios::badbit);
     ppm.exceptions(std::ios::failbit | std::ios::badbit);
-    pfm << "PF\n" << width << ' ' << height << "\n"
+    pfm << "PF\n" << cols << ' ' << rows << "\n"
         << (std::endian::native == std::endian::little ? "-1.0\n" : "1.0\n");
-    ppm << "P6\n" << width << ' ' << height << "\n255\n";
-    for (int y = height - 1; y >= 0; --y) {
-        for (int x = 0; x < width; ++x) {
-            V v = pixels[y * width + x];
+    ppm << "P6\n" << cols << ' ' << rows << "\n255\n";
+    for (int y = rows - 1; y >= 0; --y) {
+        for (int x = 0; x < cols; ++x) {
+            V v = pixels[y * cols + x];
             const float data[3] = {float(v.x), float(v.y), float(v.z)};
             pfm.write(reinterpret_cast<const char*>(data), sizeof(data));
         }
@@ -227,21 +228,22 @@ uint64_t parse_uint(std::string_view arg) {
 int main(int argc, char** argv) try {
     const bool wall = argc == 5 && std::string_view(argv[1]) == "--bake-wall";
     const bool room = argc == 5 && std::string_view(argv[1]) == "--bake-room";
-    const bool bake = wall || room;
+    const bool product = argc == 5 && std::string_view(argv[1]) == "--bake-product";
+    const bool bake = wall || room || product;
     if (argc != 2 && argc != 4 && !bake)
-        throw std::runtime_error("usage: cornell-reference [--bake-wall | --bake-room] NEW_OUTPUT_DIRECTORY [SEED MAX_SPP]");
+        throw std::runtime_error("usage: cornell-reference [--bake-wall | --bake-room | --bake-product] NEW_OUTPUT_DIRECTORY [SEED MAX_SPP]");
     const bool replicate = argc >= 4;
     const uint64_t seed = replicate ? parse_uint(argv[bake ? 3 : 2]) : legacy_seed;
     const uint64_t budget = replicate ? parse_uint(argv[bake ? 4 : 3]) : 256;
     if (seed >= seed_limit || budget < 256 || budget > max_replicate_spp)
         throw std::runtime_error("Seed must be in [0, 2^31); sample budget in [256, 4096]");
-    if (room && seed >= room_seed_limit) throw std::runtime_error("Room scene v1 seed must be in [0, 2^29)");
+    if ((room || product) && seed >= room_seed_limit) throw std::runtime_error("Room scene v1 seed must be in [0, 2^29)");
     std::vector<int> checkpoints{1, 16, 64, 256};
     if (budget > 256) checkpoints.push_back(static_cast<int>(budget));
     const std::filesystem::path out(argv[bake ? 2 : 1]);
     if (!std::filesystem::create_directory(out)) throw std::runtime_error("Output already exists");
-    if (room) {
-        bake_room(out, seed, budget);
+    if (room || product) {
+        bake_room(out, seed, budget, product);
         return 0;
     }
     if (wall) {

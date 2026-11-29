@@ -556,3 +556,42 @@ is saturated white in the non-HDR runtime test and excluded from the numeric
 lighting gate. Seven baked faces are not visible in the fixed view. The probe
 does not validate those faces' runtime values, animated casters, hardware GPUs,
 or final art approval.
+
+### E12 16:9 composition candidate and physical-GPU check
+
+`--bake-product` uses a distinct 320×180 camera and 64×64 charts, with a
+wider room, turned boxes of different heights, and a neutral surround. It is
+a reviewable adaptation of the main static composition, not an approved art
+freeze. The temporal/fence study is separate. Preview PNGs are top-down copies
+of the actual runtime render target and use the fixed product exposure; the
+numeric gate removes that exposure and excludes the emitter and background
+from the diffuse comparison. The product transfer gate uses linear RGB RMS
+< 0.0015 and maximum error < 0.012 across all stable surface pixels; the
+single-UNORM-code ratio is diagnostic at this resolution. The old square
+fixture retains its original quantization gate.
+
+On a Windows machine with Node.js, a C++20 `g++` on PATH, and installed
+desktop Chrome, run this in PowerShell from the repository root:
+
+```powershell
+npm ci
+$env:NODE_OPTIONS = '--max-old-space-size=4096'
+npm run build
+npm install --prefix ..\e12-check-tools --no-audit --no-fund playwright@1.60.0
+$env:NODE_PATH = (Resolve-Path ..\e12-check-tools\node_modules).Path
+g++ -std=c++20 -O3 -ffp-contract=off tools/verify/rendering-iteration/cornell-reference.cpp -o .\e12-reference.exe
+.\e12-reference.exe --bake-product .\e12-product 20261139 256
+$chrome = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
+node tools/verify/rendering-iteration/e12-room-probe.cjs $chrome .\e12-product .\e12-hardware.json --headed --hardware 'RTX 5060' --frames .\e12-review
+```
+
+Use the actual Chrome path and a substring of the installed GPU model in
+place of the example. On hybrid systems, configure the OS graphics preference
+for Chrome before running; the runner never forces a GPU or accepts a software
+fallback. A hardware result requires exit code 0 and both `status: "PASS"`
+and `hardwareVerified: true` in the receipt. The check records the actual
+WebGL renderer, Chromium GPU device/feature data and OS; it rejects common
+software/virtual renderers, including SwiftShader and WARP. Each output path
+must be fresh. Successful software diagnostics still report
+`hardwareVerified: false`. This gate covers the static 16:9 diffuse scene,
+not performance, mobile, or temporal acceptance.

@@ -7,6 +7,9 @@ async function get(path) {
     return response;
 }
 const manifest = await (await get('/room/scene.json')).json();
+const product = manifest.schema === 'e12-cornell-product-v1';
+const exposure = manifest.exposure ?? 1;
+const wantPreview = new URL(location.href).searchParams.has('preview');
 const effects = await (await get(vendor + 'custom-effects.json')).json();
 m.settings.overrideSettings('rendering', 'customPipeline', true);
 m.settings.overrideSettings('rendering', 'effectSettingsPath', vendor + 'custom-layout.bin');
@@ -43,7 +46,7 @@ const { width, height } = manifest.camera;
 target.reset({ width, height });
 camera.targetTexture = target;
 
-function surface({ id, min, max, normal, uAxis, vAxis }) {
+function surface({ id, min, max, normal, uAxis, vAxis, pivot, yawCos, yawSin }) {
     const node = new m.Node(id);
     scene.addChild(node);
     const points = [
@@ -55,7 +58,10 @@ function surface({ id, min, max, normal, uAxis, vAxis }) {
         const p = min.slice();
         if (u) p[uAxis] = max[uAxis];
         if (v) p[vAxis] = max[vAxis];
-        return p;
+        if (!pivot) return p;
+        const dx = p[0] - pivot[0],
+            dz = p[2] - pivot[2];
+        return [pivot[0] + yawCos * dx + yawSin * dz, p[1], pivot[2] - yawSin * dx + yawCos * dz];
     });
     const a = new m.Vec3(...points[0]),
         b = new m.Vec3(...points[1]),
@@ -112,18 +118,32 @@ const emit = makeMaterial('builtin-unlit', new m.Color(255, 255, 255));
 const emitID = makeMaterial('builtin-unlit', new m.Color(238, 0, 0));
 emitter.setMaterial(emit, 0);
 
+const surround = product
+    ? surface({
+          id: 'Warm gallery surround',
+          min: [-4, -2, -2.05],
+          max: [4, 4, -2.05],
+          normal: [0, 0, 1],
+          uAxis: 0,
+          vAxis: 1,
+      })
+    : null;
+if (surround) surround.setMaterial(makeMaterial('builtin-unlit', new m.Vec4(0.78, 0.76, 0.72, 1)), 0);
 const clock = m.createStepClock({ stepTimeoutMs: 5000 });
 app.run(scene);
 clock.begin();
 window.__probe = async () => {
-    const images = {};
+    const images = {},
+        previews = {};
     try {
         for (const term of ['off', 'direct', 'indirect', 'full', 'ids']) {
+            if (surround) surround.enabled = term !== 'ids';
             for (const f of surfaces) {
                 f.comp.setMaterial(term === 'ids' ? f.idMaterial : f.material, 0);
-                f.comp._updateLightmap(f[term] ?? null, 0, 0, 1, manifest.linearScale);
+                f.comp._updateLightmap(f[term] ?? null, 0, 0, 1, manifest.linearScale * exposure);
             }
             emitter.setMaterial(term === 'ids' ? emitID : emit, 0);
+            camera.clearColor = product && term !== 'ids' ? new m.Color(223, 216, 205) : new m.Color(0, 0, 0);
             await clock.step();
             const pixels = target.readPixels();
             if (pixels?.length !== width * height * 4) throw new Error('Invalid readback');
@@ -132,11 +152,33 @@ window.__probe = async () => {
             for (let i = 0; i < pixels.length; i += 8192)
                 chunks.push(String.fromCharCode(...pixels.subarray(i, i + 8192)));
             images[term] = btoa(chunks.join(''));
+            if (wantPreview && (term === 'full' || term === 'direct')) {
+                const preview = document.createElement('canvas');
+                preview.width = width;
+                preview.height = height;
+                const context = preview.getContext('2d');
+                const data = context.createImageData(width, height);
+                for (let y = 0; y < height; y++) {
+                    const row = (height - y - 1) * width * 4;
+                    data.data.set(pixels.subarray(row, row + width * 4), y * width * 4);
+                }
+                context.putImageData(data, 0, 0);
+                previews[term] = preview.toDataURL('image/png').slice('data:image/png;base64,'.length);
+            }
         }
         if (m.director.root.pipeline.getMacroBool('CC_USE_HDR')) throw new Error('Expected non-HDR output transfer');
         const error = gl.getError();
         if (error) throw new Error('GL error ' + error);
-        return images;
+        const debug = gl.getExtension('WEBGL_debug_renderer_info');
+        return {
+            images,
+            previews,
+            context: {
+                renderer: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : null,
+                vendor: debug ? gl.getParameter(debug.UNMASKED_VENDOR_WEBGL) : null,
+                version: gl.getParameter(gl.VERSION),
+            },
+        };
     } finally {
         for (const f of surfaces) {
             f.comp._updateLightmap(null, 0, 0, 1, 1);
