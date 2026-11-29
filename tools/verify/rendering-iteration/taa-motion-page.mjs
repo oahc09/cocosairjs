@@ -6,6 +6,7 @@ const transparent = args.get('transparent') === '1';
 const dofProbe = args.get('dof') === '1';
 const sameDepth = args.get('sameDepth') === '1';
 const immutable = args.get('immutable') === '1';
+const motionCycle = args.get('motionCycle') === '1';
 const unaligned = args.get('unaligned') === '1';
 if (!['plain-off', 'plain-taa', 'fence-off', 'fence-taa', 'fence-zero', 'fence-current', 'fence-union'].includes(mode))
     throw new Error('Invalid motion track');
@@ -99,7 +100,8 @@ if (args.get('referenceCamera') === '1') {
     other.setPosition(0, 0, 5);
     other.lookAt(m.Vec3.ZERO);
     referenceCamera = other.addComponent(m.Camera);
-    referenceCamera.projection = m.Camera.ProjectionType.PERSPECTIVE;
+    referenceCamera.projection = immutable ? m.Camera.ProjectionType.ORTHO : m.Camera.ProjectionType.PERSPECTIVE;
+    if (immutable) referenceCamera.orthoHeight = 32;
     referenceCamera.priority = 1;
     referenceCamera.clearFlags = m.Camera.ClearFlag.SOLID_COLOR;
     const otherTarget = new m.RenderTexture();
@@ -109,10 +111,12 @@ if (args.get('referenceCamera') === '1') {
     const otherPost = other.addComponent(m.postProcess.PostProcess);
     otherPost.global = false;
     referenceCamera.postProcess = otherPost;
-    const otherDOF = other.addComponent(m.postProcess.DOF);
-    otherDOF.focusDistance = 9.975;
-    otherDOF.focusRange = 1.75;
-    otherDOF.bokehRadius = 3;
+    if (!immutable) {
+        const otherDOF = other.addComponent(m.postProcess.DOF);
+        otherDOF.focusDistance = 9.975;
+        otherDOF.focusRange = 1.75;
+        otherDOF.bokehRadius = 3;
+    }
     const otherTAA = other.addComponent(m.postProcess.TAA);
     otherTAA.sampleScale = 1;
 }
@@ -154,6 +158,8 @@ function tileMotionRow(x) {
 // EQUAL draws after the immutable plane; visible color is a GPU depth-equality witness.
 const moverDepth = Number(args.get('moverDepth') ?? 0);
 const mover = rect('Moving bright piece', -7, 0, moverDepth, 4, 20, 236, transparent ? 128 : 255, 2);
+if (args.get('rigid') === '1' && !taa.trackRigidMotion(mover.getComponent(m.MeshRenderer)))
+    throw Error('The rigid mesh registration failed');
 if (immutable) rect('Removal control stripe', 3.5, 0, 0, 1, 20, 236, 255, 1);
 if (!transparent && mode.startsWith('fence'))
     rect('Stationary fence', -4.5, 0, 0, 1, sameDepth || immutable ? 20 : 24, 236, 255, 1);
@@ -184,7 +190,7 @@ function setMask(frame) {
 const uploads = new WeakMap();
 const setProperty = m.Material.prototype.setProperty;
 m.Material.prototype.setProperty = function (name, value, ...rest) {
-    if (name === 'taaParams1') uploads.set(this, [value.x, value.y, value.z]);
+    if (name === 'taaParams1') uploads.set(this, [value.x, value.y, value.z, ...(immutable ? [value.w] : [])]);
     if (unaligned && name === 'mainTexTexelSize' && rest[0] === 0)
         return setProperty.call(this, name, new m.Vec4(), ...rest);
     return setProperty.call(this, name, value, ...rest);
@@ -355,18 +361,20 @@ function getDOFSamples(width, height, rgba) {
 window.__probe = async () => {
     const records = [];
     try {
-        const count = dofProbe ? 10 : immutable ? 4 : resize ? 3 : 2;
+        const count = dofProbe ? 10 : motionCycle ? 9 : immutable ? 4 : resize ? 3 : 2;
         for (let i = 0; i < count; i++) {
-            const resized = resize && (dofProbe ? i >= 9 : i === 2);
+            const resized = resize && (dofProbe ? i >= 9 : immutable ? i >= 2 : i === 2);
             const readWidth = resized ? 192 : width;
             const readHeight = resized ? 112 : height;
-            if (resized) {
+            if (resized && (!immutable || i === 2)) {
                 target.resize(readWidth, readHeight);
                 camera.orthoHeight = readHeight / 2;
             }
             if (dofProbe) mover.setPosition(i === 0 ? 0.35 : 1.4, 0, -0.7);
-            else mover.setPosition(-7 + Math.min(i, 1) * 8, 0, moverDepth);
-            if (immutable && i === 2) mover.active = false;
+            else mover.setPosition(-7 + (motionCycle ? i % 2 : Math.min(i, 1)) * 8, 0, moverDepth);
+            if (immutable && !motionCycle && i === 2) mover.active = false;
+            if (immutable && i === 2 && args.get('untrack') === '1')
+                taa.untrackRigidMotion(mover.getComponent(m.MeshRenderer));
             tileMotionRow(mover.position.x);
             setMask(i);
             if (stable && i === 1) stable.setProperty('mainColor', new m.Color(116, 116, 116, 255));

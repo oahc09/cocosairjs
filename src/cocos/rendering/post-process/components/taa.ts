@@ -1,5 +1,7 @@
 import { property, serializable } from '../../../core/data/class-decorator';
 import { ccclass, disallowMultiple, executeInEditMode, help, menu, range, slide, tooltip } from '../../../core/data/decorators';
+import type { MeshRenderer } from '../../../3d/framework/mesh-renderer';
+import { TAA_RIGID_LIMIT } from '../../../../air/builtin/taa-rigid-motion';
 import { PostProcessSetting } from './post-process-setting';
 
 @ccclass('cc.TAA')
@@ -21,6 +23,34 @@ export class TAA extends PostProcessSetting {
      */
     @property
     isolateTransparentHistory = false;
+
+    private readonly _trackedRigidMeshes = new Set<MeshRenderer>();
+
+    /** Register a rigid opaque mesh for conservative screen-space history rejection.
+     * WebGL2 stock TAA, full viewport, at most eight registered meshes per setting.
+     * Returns false if the mesh is invalid or the setting has reached capacity.
+     */
+    trackRigidMotion (renderer: MeshRenderer): boolean {
+        if (!renderer.isValid) return false;
+        if (this._trackedRigidMeshes.has(renderer)) return true;
+        this.pruneRigidMotion();
+        if (this._trackedRigidMeshes.size === TAA_RIGID_LIMIT) return false;
+        this._trackedRigidMeshes.add(renderer);
+        return true;
+    }
+
+    /** Unregistration rejects the previous footprint on the next resolve. */
+    untrackRigidMotion (renderer: MeshRenderer): void { this._trackedRigidMeshes.delete(renderer); }
+
+    /** @internal */
+    get trackedRigidMotion (): ReadonlySet<MeshRenderer> {
+        this.pruneRigidMotion();
+        return this._trackedRigidMeshes;
+    }
+
+    private pruneRigidMotion (): void {
+        for (const mesh of this._trackedRigidMeshes) if (!mesh.isValid) this._trackedRigidMeshes.delete(mesh);
+    }
 
     @serializable
     protected _sampleScale = 1;

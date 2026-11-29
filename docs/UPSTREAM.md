@@ -72,6 +72,8 @@ AIR `createAirUnlitFogEffect` 同步冻结模板的多 shader 结构：仅保留
 
 2026-11-29 WebGL2 TAA/DOF：当相机启用透明历史隔离且 stock DOF 紧邻 TAA 时，仅调整该相机的顺序。景深使用相机深度和当前帧采样相位；不改冻结材质描述符、不改其他管线的默认顺序。
 
+2026-11-29 WebGL2 TAA 刚体跟踪：显式登记小型不透明刚体网格后，每个相机根据投影包围范围局部舍弃前后帧历史；复用已有遮罩采样槽，未改冻结材质描述符。用户遮罩优先，未登记时不启用；不是通用运动矢量。
+
 2026-10-15 WebGPU 接入实施：冻结上游仍为 fffd9a514a。活动路径采用 TypeScript GFX 后端与独立 glslang/twgsl shader 资产；历史 native-device WASM 路径不接入。新增显式 renderer 选择，默认仍 WebGL2；按实际设备处理 shader 绑定、异步读回、失败和生命周期。历史 Deviation-04 是旧交付记录，当前进度与验证以 ai/ledgers/webgpu-backend.md 为准，本段不声明完整 GPU 矩阵或发布通过。物理 WASM 门禁保持原范围，仅同步新增 WebGPU 后的 feature 计数（35 声明、27 默认）及共享 Device/program-lib 已登记偏差。
 
 同日按用户选择的修复路线从该冻结提交重建 14 个 builtin effect / 37 个 shader，消除旧资产 CCShadow/CCCSM 与运行时 UBO 的 ABI 差异；来源、编译器哈希、原始 MIT 声明和生成物哈希见 `vendor/builtin-source/manifest.json`。原生 custom 验证使用独立生成的效果与官方布局，不使用浏览器 descriptor 注入；后续 TAA 共享修复见上段。AIR glTF 网格按实际 WebGPU 设备为 joints 打包无符号整数，匹配官方 glsl4，WebGL2 保留其 glsl3 数据合同。

@@ -122,6 +122,7 @@ function probe(root) {
         'internal:constants': flags,
         '../../../core': { Mat4, Vec2: Vec, Vec4: Vec },
         '../../../../air/builtin/taa-depth-clamp': load('taaVariant', {}),
+        '../../../../air/builtin/taa-rigid-motion': {},
         '../../../gfx': { API: { WEBGL2: 1 }, ClearFlagBit: { COLOR: 1 }, Format: { RGBA16F: 1 } },
         '../../../render-scene/scene': { CameraUsage: {} },
         '../../custom/types': { ResourceResidency: { PERSISTENT: 1 } },

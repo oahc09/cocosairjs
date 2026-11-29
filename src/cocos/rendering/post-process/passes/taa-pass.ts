@@ -13,6 +13,7 @@ import { getSetting, SettingPass } from './setting-pass';
 import { builtinResMgr } from '../../../asset/asset-manager';
 import { Material, Texture2D } from '../../../asset/assets';
 import { MaterialInstance } from '../../../render-scene';
+import { TAARigidMotion } from '../../../../air/builtin/taa-rigid-motion';
 import { airWebGL2TAAFragment } from '../../../../air/builtin/taa-depth-clamp';
 
 const halton8 = [
@@ -98,6 +99,7 @@ class CameraHistory {
     revision = 0;
     material: MaterialInstance | undefined;
     maskMaterial: MaterialInstance | undefined;
+    rigidMotion: TAARigidMotion | undefined;
     snapshotMaterial: MaterialInstance | undefined;
     compositeMaterial: MaterialInstance | undefined;
     isolateTransparent = false;
@@ -105,6 +107,7 @@ class CameraHistory {
     reset (): void {
         this.valid = false;
         this.frame = -1;
+        this.rigidMotion?.reset();
     }
 }
 
@@ -117,6 +120,7 @@ export class TAAPass extends SettingPass {
     private readonly histories = new Map<Camera, CameraHistory>();
     private readonly idle: CameraHistory[] = [];
     private nextSlot = 0;
+    private stockVariant: { name: string; program: string; hash: number; fragment: string; supported: boolean } | undefined;
 
     /** Recycle by peak concurrent cameras instead of accumulating persistent targets per camera ID. */
     beginFrame (cameras: ReadonlySet<Camera>): void {
@@ -134,6 +138,8 @@ export class TAAPass extends SettingPass {
         state.scene = undefined;
         state.setting = undefined;
         state.maskMaterial?.setProperty('motionMaskTex', builtinResMgr.get('black-texture') as Texture2D);
+        state.rigidMotion?.destroy();
+        state.rigidMotion = undefined;
         this.idle.push(state);
     }
 
@@ -188,6 +194,19 @@ export class TAAPass extends SettingPass {
         return state?.isolateTransparent ? state.offset : undefined;
     }
 
+    private supportsStockVariant (): boolean {
+        const effect = this.material.effectAsset;
+        const shader = effect?.shaders.find((entry) => entry.name === `${this.effectName}|vs|fs`);
+        const fragment = shader?.glsl3.frag;
+        if (!effect || !shader || !fragment) return false;
+        const cached = this.stockVariant;
+        if (cached && cached.name === effect.name && cached.program === shader.name
+            && cached.hash === shader.hash && cached.fragment === fragment) return cached.supported;
+        const supported = airWebGL2TAAFragment(effect.name, shader.name, shader.hash, fragment) !== fragment;
+        this.stockVariant = { name: effect.name, program: shader.name, hash: shader.hash, fragment, supported };
+        return supported;
+    }
+
     prepareCamera (camera: Camera, ppl: Pipeline, allowsIsolation = false): void {
         let state = this.histories.get(camera);
         if (!state) {
@@ -199,11 +218,7 @@ export class TAAPass extends SettingPass {
         let isolateTransparent = false;
         if (allowsIsolation && setting.isolateTransparentHistory && ppl.device.gfxAPI === API.WEBGL2
             && !EDITOR && !camera.node.getComponent(TAAMask)?.mask) {
-            const effect = this.material.effectAsset;
-            const shader = effect?.shaders.find((entry) => entry.name === `${this.effectName}|vs|fs`);
-            const fragment = shader?.glsl3.frag;
-            isolateTransparent = !!(effect && shader && fragment
-                && airWebGL2TAAFragment(effect.name, shader.name, shader.hash, fragment) !== fragment);
+            isolateTransparent = this.supportsStockVariant();
         }
         if (state.isolateTransparent !== isolateTransparent) state.reset();
         state.isolateTransparent = isolateTransparent;
@@ -245,7 +260,7 @@ export class TAAPass extends SettingPass {
         camera.frustum.update(camera.matViewProj, camera.matViewProjInv);
     }
 
-    public render (camera: Camera, _ppl: Pipeline): void {
+    public render (camera: Camera, ppl: Pipeline): void {
         const state = this.histories.get(camera)!;
         const cameraID = getCameraUniqueID(camera);
         const setting = this.setting;
@@ -257,8 +272,19 @@ export class TAAPass extends SettingPass {
         const taaMask = camera.node.getComponent(TAAMask);
         const mask = taaMask?.enabledInHierarchy ? taaMask.mask : undefined;
         const black = builtinResMgr.get('black-texture') as Texture2D;
+        const tracked = setting.trackedRigidMotion;
+        const viewport = camera.viewport;
+        let rigidMode = 0;
+        if ((tracked?.size || state.rigidMotion) && !mask && !EDITOR
+            && ppl.device.gfxAPI === API.WEBGL2 && viewport.x === 0 && viewport.y === 0
+            && viewport.width === 1 && viewport.height === 1 && this.supportsStockVariant()) {
+            state.rigidMotion ??= new TAARigidMotion();
+            rigidMode = state.rigidMotion.prepare(tracked, camera, width, height, state.valid);
+        } else {
+            state.rigidMotion?.reset();
+        }
         let material: Material;
-        if (mask) {
+        if (mask || rigidMode) {
             if (!state.maskMaterial) {
                 state.maskMaterial = new MaterialInstance({ parent: this.material });
                 state.maskMaterial.recompileShaders({ USE_TAA_MASK: !EDITOR });
@@ -269,8 +295,8 @@ export class TAAPass extends SettingPass {
             material = state.material;
             state.maskMaterial?.setProperty('motionMaskTex', black);
         }
-        material.setProperty('motionMaskTex', mask ?? black);
-        material.setProperty('taaParams1', state.params.set(state.offset.x, state.offset.y, state.valid ? setting.feedback : 0, 0));
+        material.setProperty('motionMaskTex', mask ?? (rigidMode ? state.rigidMotion!.texture! : black));
+        material.setProperty('taaParams1', state.params.set(state.offset.x, state.offset.y, state.valid ? setting.feedback : 0, rigidMode));
         material.setProperty('taaTextureSize', state.size.set(1 / width, 1 / height, 1 / width, 1 / height));
         // Keep the bound matrix unchanged until this camera's next graph build.
         material.setProperty('taaPrevViewProj', state.valid ? state.previous.clone() : camera.matViewProj.clone());

@@ -313,6 +313,32 @@ history signal. This prevents a later implementation from passing by
 invalidating the whole row. The current and previous-footprint masks here
 are still fixture diagnostics at zero jitter, not the proposed engine fix.
 
+#### E12 tracked rigid opaque motion in stock WebGL2 TAA
+
+`--expect-rigid-motion` uses the same scene, without any authored mask on
+the production tracks. Register each moving opaque rigid `MeshRenderer`
+once with `taa.trackRigidMotion(renderer)` (up to eight per setting; check
+the returned boolean). The engine compares its transform and visibility
+per camera, projects its current and previous bounds, and uses the current
+color only where those bounds intersect current or reprojected sampling.
+Disable or unregister the renderer to reject its old footprint once.
+No extra render pass or full-resolution mask is needed; the data texture
+has 16 RGBA32F texels per active camera that uses rejection.
+
+This opt-in is for small, rigid, opaque, moving meshes (including when
+they are removed) in the full-viewport, stock WebGL2 resolve. Bounding-box
+coverage is intentionally conservative: it may disable history inside
+the projected rectangle even where the mesh was not visible. This is
+not a per-pixel velocity buffer, occlusion-accurate mask, or support for
+skinned/deformed or near-plane-crossing meshes. An authored TAAMask
+wins; the WebGPU path is unchanged. Call `taa.resetHistory()` on camera
+cuts as before. Do not register a large background surface as a mover.
+
+The probe checks GPU depth equality, unchanged same-row history, automatic
+rejection on translation and removal/unregistration, and reseeding on
+the first frame. At active jitter it compares affected samples with the
+same phase and zero feedback, not with a non-jittered TAA-off camera.
+
 ### E12 camera-only reprojection coordinates
 
 ```sh

@@ -19,7 +19,18 @@ test('the frozen WebGL2 TAA variant adds current-depth clipping without changing
     expect(changed.startsWith(source.slice(0, a))).toBe(true);
     const main = source.indexOf('void main () {');
     expect(changed).toContain(source.slice(z, main));
-    expect(changed.endsWith(source.slice(main + 'void main () {'.length))).toBe(true);
+    expect(
+        changed.endsWith(
+            source
+                .slice(main + 'void main () {'.length)
+                .replace(
+                    'mask = texture(motionMaskTex, v_uv);',
+                    'if (taaParams1.w >= 0.0) mask = texture(motionMaskTex, v_uv);',
+                ),
+        ),
+    ).toBe(true);
+    expect(changed).toContain('taaRigidReject(scaledUnjittedUV, historyUV)');
+    expect(changed).toContain('texelFetch(motionMaskTex, ivec2(8 + i, 0), 0)');
     expect(changed).toContain('taaParams1.w > 0.5');
     expect(changed).toContain('texelFetch(inputTexture, ivec2(gl_FragCoord.xy), 0)');
     expect(changed).toContain('changed ? blended : texture(taaPrevTexture, v_uv)');

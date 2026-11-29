@@ -24,6 +24,7 @@
 const EFFECT = 'pipeline/post-process/taa';
 const PROGRAM = EFFECT + '|vs|fs';
 const MAIN = 'void main () {';
+const MASK = 'mask = texture(motionMaskTex, v_uv);';
 // Mode 1 uses the same three frozen sampler slots: blended, opaque, and resolved opaque.
 const COMPOSITE_ENTRY = `void main () {
     // Same-format snapshot at the input raster's own pixel phase.
@@ -57,9 +58,31 @@ const VALIDATED_LOOKUP = `    vec4 color = taaSampleTex(inputTexture, scaledUnji
     if (taaParams1.z <= 0.0 || !taaHistoryUV(scaledUnjittedUV, uv, historyUV)) {
         return vec4(YCoCgToRGB(color.rgb), color.a);
     }
+    #if USE_TAA_MASK
+    if (taaParams1.w < 0.0 && taaRigidReject(scaledUnjittedUV, historyUV)) {
+        return vec4(YCoCgToRGB(color.rgb), color.a);
+    }
+    #endif
     vec4 prevColor = taaSampleTex(taaPrevTexture, historyUV);`;
 
 const REPROJECT = `
+#if USE_TAA_MASK
+bool taaContains(vec4 box, vec2 p) {
+    return all(greaterThanEqual(p, box.xy)) && all(lessThanEqual(p, box.zw));
+}
+bool taaRigidReject(vec2 currentUV, vec2 previousUV) {
+    int counts = int(-taaParams1.w) - 1;
+    int currentCount = counts % 16;
+    int priorCount = counts / 16;
+    for (int i = 0; i < currentCount; ++i) {
+        if (taaContains(texelFetch(motionMaskTex, ivec2(i, 0), 0), currentUV)) return true;
+    }
+    for (int i = 0; i < priorCount; ++i) {
+        if (taaContains(texelFetch(motionMaskTex, ivec2(8 + i, 0), 0), previousUV)) return true;
+    }
+    return false;
+}
+#endif
 bool taaHistoryUV(vec2 depthUV, vec2 uv, out vec2 historyUV) {
     // Depth samples retain the stock jitter convention. A world-space axis is
     // not a background marker, and raw depth 1 can be valid far-plane geometry.
@@ -115,8 +138,8 @@ export function airWebGL2TAAFragment(effect: string, program: string, hash: numb
     const lookup = fragment.indexOf(HISTORY_LOOKUP);
     const main = fragment.indexOf(MAIN, lookup + HISTORY_LOOKUP.length);
     if (
-        !(velocity >= 0 && velocity < rgb && rgb < start && start < end && end < lookup && lookup < main) ||
-        [VELOCITY_START, VELOCITY_END, START, END, HISTORY_LOOKUP, MAIN].some(
+        !(velocity >= 0 && velocity < rgb && rgb < start && start < end && end < lookup && lookup < main && main < fragment.indexOf(MASK)) ||
+        [VELOCITY_START, VELOCITY_END, START, END, HISTORY_LOOKUP, MAIN, MASK].some(
             (anchor) => fragment.indexOf(anchor) !== fragment.lastIndexOf(anchor),
         )
     ) return fragment;
@@ -129,6 +152,6 @@ export function airWebGL2TAAFragment(effect: string, program: string, hash: numb
         VALIDATED_LOOKUP +
         fragment.slice(lookup + HISTORY_LOOKUP.length, main) +
         COMPOSITE_ENTRY +
-        fragment.slice(main + MAIN.length)
+        fragment.slice(main + MAIN.length).replace(MASK, `if (taaParams1.w >= 0.0) ${MASK}`)
     );
 }

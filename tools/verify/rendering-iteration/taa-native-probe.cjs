@@ -333,11 +333,87 @@ immutableCases.offRepeat = { ...immutableCases.off };
 immutableCases.nearDepthControl = { ...immutableCases.off, moverDepth: '0.25' };
 immutableCases.farDepthControl = { ...immutableCases.off, moverDepth: '-0.25' };
 
+const rigidCases = {
+    ...immutableCases,
+    auto: { ...immutableCases.baseline, rigid: '1' },
+    untrack: { ...immutableCases.baseline, rigid: '1', untrack: '1' },
+    authored: { ...immutableCases.current, rigid: '1' },
+    jitter: { ...immutableCases.baseline, jitter: '1', rigid: '1' },
+    jitterBaseline: { ...immutableCases.baseline, jitter: '1' },
+    jitterZero: { ...immutableCases.baseline, mode: 'fence-zero', jitter: '1' },
+    cycle: { ...immutableCases.baseline, rigid: '1', jitter: '1', motionCycle: '1' },
+    cycleZero: { ...immutableCases.baseline, mode: 'fence-zero', jitter: '1', motionCycle: '1' },
+    cut: { ...immutableCases.baseline, rigid: '1', cut: '1' },
+    resize: { ...immutableCases.baseline, rigid: '1', resize: '1', referenceCamera: '1' },
+};
+function inspectRigid(tracks) {
+    const px = (name, i, x) => tracks[name].records[i].scan[x - 69][0];
+    const params = (name, i) => tracks[name].records[i].draws.find((draw) => !draw.secondary).params;
+    const stable = (name, i) => tracks[name].records[i].stableScan[3];
+    for (const name of ['auto', 'untrack']) {
+        if (
+            [0, 1, 2, 3].some(
+                (i) => JSON.stringify(tracks[name].records[i].scan) !== JSON.stringify(tracks.off.records[i].scan),
+            ) ||
+            [1, 2, 3].some((i) => stable(name, i) !== stable('baseline', i)) ||
+            params(name, 0)[2] !== 0 ||
+            params(name, 1)[3] !== -18 ||
+            params(name, 2)[3] !== -17 ||
+            params(name, 3)[3] !== 0
+        )
+            throw Error('Production rigid history failed motion, removal, or stationary recovery: ' + name);
+    }
+    if (params('authored', 1)[3] !== 0 || px('authored', 1, 74) !== px('current', 1, 74))
+        throw Error('Authored mask did not retain precedence');
+    if (
+        params('jitter', 1)[3] !== -18 ||
+        params('jitter', 2)[3] !== -17 ||
+        params('jitter', 1)
+            .slice(0, 2)
+            .every((v) => !v) ||
+        Math.abs(px('jitter', 1, 74) - px('jitterZero', 1, 74)) > 2 ||
+        px('jitterBaseline', 1, 74) - px('jitter', 1, 74) < 60 ||
+        Math.abs(px('jitter', 2, 81) - px('jitterZero', 2, 81)) > 2 ||
+        Math.abs(px('jitter', 2, 82) - px('jitterZero', 2, 82)) > 2 ||
+        Math.abs(px('jitter', 1, 81) - px('jitterZero', 1, 81)) > 2 ||
+        [1, 2, 3].some((i) => stable('jitter', i) !== stable('jitterBaseline', i))
+    )
+        throw Error('Production rigid history failed phase-matched current-color or local history control');
+    const phases = new Set();
+    for (let i = 1; i <= 8; i++) {
+        phases.add(params('cycle', i).slice(0, 2).join(','));
+        if (
+            params('cycle', i)[3] !== -18 ||
+            [73, 74, 81, 82].some((x) => Math.abs(px('cycle', i, x) - px('cycleZero', i, x)) > 2)
+        )
+            throw Error('Rigid history failed at Halton phase ' + i);
+    }
+    if (phases.size !== 8) throw Error('Missing a Halton phase');
+    if (
+        params('cut', 1)[2] !== 0 ||
+        params('cut', 1)[3] !== 0 ||
+        params('cut', 2)[3] !== -17 ||
+        px('cut', 2, 82) !== 0 ||
+        params('resize', 1)[3] !== -18 ||
+        params('resize', 2)[2] !== 0 ||
+        params('resize', 2)[3] !== 0 ||
+        params('resize', 3)[2] !== 0.9 ||
+        params('resize', 3)[3] !== 0 ||
+        tracks.resize.records[2].extent.join(',') !== '192,112' ||
+        tracks.resize.records.some((record, i) => {
+            const draws = record.draws.filter((draw) => draw.secondary);
+            return draws.length !== 1 || draws[0].params[3] !== 0 || draws[0].params[2] !== (i ? 0.95 : 0);
+        })
+    )
+        throw Error('Rigid history did not isolate a second camera or reseed after cut/resize');
+}
+
 function inspectImmutable(tracks) {
     const at = (name, frame, x) => tracks[name].records[frame].scan[x - 69][0];
     const control = (name, frame) => tracks[name].records[frame].stableScan[3];
-    for (const track of Object.values(tracks)) {
-        if (track.records.some((frame, i) => frame.moverActive !== i < 2))
+    for (const [name, track] of Object.entries(tracks)) {
+        const cycle = name === 'cycle' || name === 'cycleZero';
+        if (track.records.some((frame, i) => frame.moverActive !== (cycle || i < 2)))
             throw Error('Missing immutable fixture removal frame');
     }
     if (tracks.off.records.some((frame, i) => frame.rgbaSha256 !== tracks.offRepeat.records[i].rgbaSha256))
@@ -504,17 +580,20 @@ async function main([executable, output, flag, ...rest]) {
                 '--expect-dof-isolation',
                 '--expect-same-depth-control',
                 '--expect-immutable-depth-control',
+                '--expect-rigid-motion',
             ].includes(flag))
     )
         throw new Error(
-            'Usage: node taa-native-probe.cjs <WPE or Chrome headless shell executable> <new-report.json> [--expect-baseline|--expect-isolation|--expect-jitter|--expect-motion|--expect-depth-clamp|--expect-transparent|--expect-transparent-isolation|--expect-runtime|--expect-dof-isolation|--expect-same-depth-control|--expect-immutable-depth-control]',
+            'Usage: node taa-native-probe.cjs <WPE or Chrome headless shell executable> <new-report.json> [--expect-baseline|--expect-isolation|--expect-jitter|--expect-motion|--expect-depth-clamp|--expect-transparent|--expect-transparent-isolation|--expect-runtime|--expect-dof-isolation|--expect-same-depth-control|--expect-immutable-depth-control|--expect-rigid-motion]',
         );
     const depthClamp = flag === '--expect-depth-clamp';
     const transparent = flag === '--expect-transparent';
     const isolation = flag === '--expect-transparent-isolation';
     const dof = flag === '--expect-dof-isolation';
     const sameDepth = flag === '--expect-same-depth-control';
-    const immutable = flag === '--expect-immutable-depth-control';
+    const rigid = flag === '--expect-rigid-motion';
+    const immutable = flag === '--expect-immutable-depth-control' || rigid;
+    const coplanarCases = rigid ? rigidCases : immutable ? immutableCases : sameDepthCases;
     const motionProbe =
         dof || sameDepth || immutable || depthClamp || transparent || isolation || flag === '--expect-motion';
     const binding = verifySourceBinding(root, files['/build/cocosair.module.js'][1]);
@@ -544,7 +623,7 @@ async function main([executable, output, flag, ...rest]) {
         result.browserVersion = browser.version();
         const modes =
             dof || sameDepth || immutable
-                ? Object.keys(dof ? dofCases : immutable ? immutableCases : sameDepthCases)
+                ? Object.keys(dof ? dofCases : coplanarCases)
                 : isolation
                   ? Object.keys(isolationCases)
                   : depthClamp
@@ -573,7 +652,7 @@ async function main([executable, output, flag, ...rest]) {
                 const query = dof
                     ? { ...dofCases[mode], transparent: '1' }
                     : sameDepth || immutable
-                      ? (immutable ? immutableCases : sameDepthCases)[mode]
+                      ? coplanarCases[mode]
                       : isolation
                         ? { ...isolationCases[mode], transparent: '1', stable: '1' }
                         : depthClamp
@@ -591,7 +670,17 @@ async function main([executable, output, flag, ...rest]) {
                     !data.webgl2 ||
                     !data.rgba16f ||
                     data.records.length !==
-                        (dof ? 10 : immutable ? 4 : motionProbe ? (query.resize === '1' ? 3 : 2) : 5)
+                        (dof
+                            ? 10
+                            : query.motionCycle === '1'
+                              ? 9
+                              : immutable
+                                ? 4
+                                : motionProbe
+                                  ? query.resize === '1'
+                                      ? 3
+                                      : 2
+                                  : 5)
                 )
                     throw new Error(`Incomplete or unsupported track: ${mode}`);
                 result.tracks[mode] = {
@@ -621,8 +710,10 @@ async function main([executable, output, flag, ...rest]) {
         )
             throw Error('Native DOF or same-depth capture failed: ' + result.errors.join('; '));
         if (dof) inspectDOF(result.tracks);
-        else if (immutable) inspectImmutable(result.tracks);
-        else inspectSameDepth(result.tracks);
+        else if (immutable) {
+            inspectImmutable(result.tracks);
+            if (rigid) inspectRigid(result.tracks);
+        } else inspectSameDepth(result.tracks);
         return;
     }
     if (isolation) {
