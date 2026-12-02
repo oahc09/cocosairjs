@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Prism Observatory</title>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: #080e1d;
+                color: #edf4ff;
+                font: 16px system-ui;
+            }
+            main {
+                max-width: 740px;
+                margin: auto;
+                padding: 20px;
+            }
+            canvas {
+                display: block;
+                width: 100%;
+                aspect-ratio: 3 / 2;
+            }
+            button {
+                margin: 14px 0;
+                padding: 12px;
+                font: inherit;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>Prism Observatory</h1>
+            <canvas id="view" width="600" height="400"></canvas>
+            <button type="button">切换光谱并调整分辨率</button>
+            <output></output>
+        </main>
+        <script type="module" src="./scene.mjs"></script>
+    </body>
+</html>

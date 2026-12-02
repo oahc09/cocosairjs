@@ -371,12 +371,16 @@ export class AirRenderTarget {
         const gl = this.device.gl;
         const oldRead = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
         const oldDraw = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
+        const scissor = gl.isEnabled(gl.SCISSOR_TEST);
         // Native FRAMEBUFFER binds affect both targets; legacy draws can leave
         // the separate READ cache stale. Seed it from actual GL state before blit.
         const cache = this.device.getStateCache();
         cache.glFramebuffer = oldDraw;
         cache.glReadFramebuffer = oldRead;
         try {
+            // Resolve the entire target, not the viewport left by the last camera.
+            // Leave the scissor rectangle itself intact so the engine cache stays valid.
+            if (scissor) gl.disable(gl.SCISSOR_TEST);
             WebGL2CmdFuncBlitFramebuffer(
                 this.device,
                 (this.renderTexture.window!.framebuffer as WebGL2Framebuffer).getGpuFramebuffer(),
@@ -394,6 +398,7 @@ export class AirRenderTarget {
             gl.bindFramebuffer(gl.READ_FRAMEBUFFER, oldRead);
             cache.glFramebuffer = oldDraw;
             cache.glReadFramebuffer = oldRead;
+            if (scissor) gl.enable(gl.SCISSOR_TEST);
         }
     }
     private makeColorPyramid(width: number, height: number): NonNullable<AirRenderTarget['colorPyramid']> {
