@@ -28,14 +28,16 @@ runner verifies the served SDK bytes as well.
 - **Halo:** off / anticipation / peak / decay / off at ticks 0/6/12/18/36.
   Compare direct sampling and fixed replay at tick 12. Exterior and reset
   are exact controls.
-- **Rain:** a single fixed drop lands at tick 18. At tick 17 it is still
-  above ground and the splash ROI is unchanged; observe the splash at tick
-  19 and its development at tick 23. One impact only; at tick 36 the full
+- **Rain:** the fixed sequence has an authored contact tick (18), not collision detection.
+  At tick 17 the drop is visible above ground and the splash region is unchanged.
+  At tick 18 the drop is gone and pixels still match idle. Splash starts at tick
+  19 and develops at tick 23. One impact only; at tick 36 the full
   image matches rest again.
 - **Capture:** two passive observations must have equal image bytes and leave
   counters unchanged. A deliberate zero-delta draw advances the draw/update
   counters but not the fixture tick or hit count.
-- **Negatives:** constant bright halo, early splash and duplicate impact.
+- **Negatives:** constant bright halo, early splash, duplicate impact, and a hidden drop
+  with unchanged simulation and splash.
   This is a visual-and-timing smoke suite, not a cross-engine parity claim.
 
 ## Recorded cloud run
