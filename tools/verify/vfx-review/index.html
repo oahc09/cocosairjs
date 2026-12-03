@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+    <meta charset="utf-8" />
+    <title>AIR VFX review: halo and rain</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            background: #111925;
+            color: #d9edef;
+            font: 14px system-ui;
+        }
+        main {
+            width: min(480px, 100vw);
+            margin: 0 auto;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            aspect-ratio: 3/2;
+            background: #0d1828;
+        }
+        h1 {
+            font-size: 18px;
+            margin: 10px 0 5px;
+        }
+        p {
+            margin: 6px 0;
+        }
+        button {
+            margin-right: 0.6rem;
+        }
+    </style>
+    <main>
+        <canvas id="GameCanvas" width="480" height="320"></canvas>
+        <h1>AIR / VFX timing laboratory</h1>
+        <p>Native WebGL2 · 60 Hz · healing halo / rain contact</p>
+        <button id="halo">Halo preview</button><button id="rain">Rain preview</button>
+        <p id="status" role="status">Starting</p>
+    </main>
+    <script type="importmap">
+        { "imports": { "cocosair": "/build/cocosair.module.js" } }
+    </script>
+    <script type="module" src="./scene.mjs"></script>
+</html>
