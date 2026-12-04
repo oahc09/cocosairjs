@@ -83,6 +83,7 @@ export * from './effects/vignette';
 export * from './effects/bloom';
 export * from './rendering/color-contract';
 export * from './rendering/environment-prefilter';
+export * from './rendering/gpu-particle-field';
 export * from './rendering/material-diagnostics';
 export * from './rendering/engine-contracts';
 export * from './ui-glyph-tags';
