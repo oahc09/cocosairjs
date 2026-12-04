@@ -1,0 +1,23 @@
+{
+  "schema": "air-vfx-spec/1",
+  "seed": 37,
+  "duration": 0.8,
+  "budget": { "layers": 1, "tracks": 2, "particles": 0, "trailParticles": 0 },
+  "layers": [
+    {
+      "id": "halo",
+      "kind": "motion",
+      "role": "core",
+      "curves": [
+        {
+          "target": "haloScale",
+          "keys": [
+            { "time": 0, "value": 0 },
+            { "time": 0.2, "value": 1, "ease": "outCubic" },
+            { "time": 0.8, "value": 0 }
+          ]
+        }
+      ]
+    }
+  ]
+}

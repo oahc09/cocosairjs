@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AIR VFX Spec native adapter</title>
+    <style>
+        body {
+            background: #151c2b;
+            color: #efe7d2;
+            font: 16px system-ui;
+            margin: 12px;
+        }
+        #GameDiv {
+            width: min(100%, 480px);
+            aspect-ratio: 3/2;
+        }
+        #Cocos3dGameContainer {
+            width: 100%;
+            height: 100%;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        button {
+            margin: 5px;
+        }
+    </style>
+    <div id="controls">
+        <button id="replay">Replay</button>
+        <button id="pause">Pause</button>
+        <button id="resume">Resume</button>
+        <button id="release">Release</button>
+        <p role="status" id="status">Loading AIR</p>
+    </div>
+    <div id="GameDiv">
+        <div id="Cocos3dGameContainer"><canvas id="GameCanvas" width="480" height="320"></canvas></div>
+    </div>
+    <script type="importmap">
+        { "imports": { "cocosair": "/build/cocosair.module.js" } }
+    </script>
+    <script type="module" src="./scene.mjs"></script>
+</html>

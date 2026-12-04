@@ -1,6 +1,6 @@
 ---
 name: cocosair-rendering
-description: "Configure lighting, shadows, render targets, MSAA and sRGB. Use for offscreen pixels, timed VFX visual review, post-processing, AIR_E_RENDER_TARGET_SAMPLES or AIR_E_TEXTURE_COLOR."
+description: "Configure lighting, shadows, render targets, MSAA and sRGB. Use for offscreen pixels, timed VFX visual review, AirVfxSpec, post-processing, AIR_E_RENDER_TARGET_SAMPLES or AIR_E_TEXTURE_COLOR."
 license: MIT
 compatibility: "Cocos AIR source checkout or installed cocosair.js package. Browser rendering requires WebGL 2; source tooling requires Node.js >=18. Use the host-provided tools and user-authorized workspace."
 allowed-tools: Read Edit Write Bash
@@ -80,3 +80,4 @@ Read relevant [wrong/right examples](references/common-mistakes.md) before imple
 - [Washed-out textures?](references/color-contract.md) - Format and decode
 - [Can bloom run?](references/pipeline-reachability.md) - Pipeline reachability
 - [VFX timing and visual review](references/vfx-visual-review.md) - Beats, layer roles, deterministic capture and negative controls
+- For repeated layer structures, use the [AirVfxSpec field handbook](references/air-vfx-spec-fields.md) and [source authoring examples](../../tools/vfx-spec/README.md). This is not an Effect JSON replacement.

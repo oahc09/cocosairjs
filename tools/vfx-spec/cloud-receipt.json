@@ -1,0 +1,99 @@
+{
+  "scope": "Source authoring recipe; not a production package, renderer benchmark, native device or WebGPU qualification.",
+  "chromium": "158.0.8127.18",
+  "renderBackend": "WebGL2 via ANGLE SwiftShader",
+  "sourceBuild": {
+    "sourceCommit": "a34f6af58dc93f8d780451a9ba6d3670cecccb8f",
+    "inputsMatchedBeforeBuild": 2411,
+    "inputManifestSha256": "3d3ef0bf0a53fa614c5626b4a65c3c7023c9a972bdf6c1a5121dcd3d149bfb97",
+    "sdkSha256": "3e653a0563d9a70f4a353f8e38c287c8cac96bc467fd3edb9ad8ad39cc8a109b",
+    "sdkBytes": 9417866,
+    "binding": {
+      "compared": 1051,
+      "mismatches": [],
+      "matches": true,
+      "receiptSha256": "a89438dcb3aa105808b91db4f32b331465052a4ca6621509c13317f2a1eb138d",
+      "origin": "compiler-map"
+    }
+  },
+  "profileReadback": [
+    {
+      "touch": false,
+      "backend": "cpu",
+      "sdkSha256": "3e653a0563d9a70f4a353f8e38c287c8cac96bc467fd3edb9ad8ad39cc8a109b",
+      "riseCount": 4,
+      "peakCount": 8,
+      "trailIndices": 36,
+      "peakPixels": 2310
+    },
+    {
+      "touch": false,
+      "backend": "gpu",
+      "sdkSha256": "3e653a0563d9a70f4a353f8e38c287c8cac96bc467fd3edb9ad8ad39cc8a109b",
+      "riseCount": 4,
+      "peakCount": 8,
+      "trailIndices": 0,
+      "peakPixels": 2310
+    },
+    {
+      "touch": true,
+      "backend": "cpu",
+      "sdkSha256": "3e653a0563d9a70f4a353f8e38c287c8cac96bc467fd3edb9ad8ad39cc8a109b",
+      "riseCount": 4,
+      "peakCount": 8,
+      "trailIndices": 36,
+      "peakPixels": 5544
+    },
+    {
+      "touch": true,
+      "backend": "gpu",
+      "sdkSha256": "3e653a0563d9a70f4a353f8e38c287c8cac96bc467fd3edb9ad8ad39cc8a109b",
+      "riseCount": 4,
+      "peakCount": 8,
+      "trailIndices": 0,
+      "peakPixels": 5544
+    }
+  ],
+  "verified": [
+    "trusted replay/pause/resume/release",
+    "scalar phase/timing and peak visible pixels",
+    "motion seek without particle replay",
+    "per-seed placement and stable same-seed reset",
+    "native slot counts and CPU trail indices",
+    "sample no-probe startup and visible replay",
+    "emitter disposed manually and via scene release",
+    "GPU mismatch rejected without CPU fallback in adapter unit test"
+  ],
+  "unitChecks": 8,
+  "reviewNote": "The visible pixel control isolates the scalar phase marker. The particle oracle also reads native processor counts and indexed CPU trail geometry; it does not score trail appearance.",
+  "effectPreflight": {
+    "result": "genuine compiled sample passed; same sample with absent pass shader rejected",
+    "gpuValidated": false,
+    "artifactSha256": "0f418dae3a4522aa0eddd2579255a8c37b8a927e8ea801a117ef182d29180534",
+    "fixtureSha256": "4e27f8e00c384cbdff31d587f1ebf7c62a2669a817a1ff3fc13897a687894c31",
+    "sourceSha256": {
+      "src/air/rendering/effect-json-contract.ts": "0cd7b2629d3ffa60b10924d1eae125b77a1f47a3a77b49b6dc393acf7ad45841",
+      "src/air/rendering/shader-output-interface.ts": "eb1ba7707b2b96fd82fd2db01eb5733d46c1543752273f2f76bccf88e97a877b",
+      "tools/debug/effect-layout.ts": "e5db3556ac1bdb9077afa3ea341f736e5a16dc1a165f2f88778bc8585394a549",
+      "tools/shader-preflight/index.ts": "9b9136390167442363ecfffba2ee8e55a0e6d645e18007a29ac8418f5b6a3d46",
+      "tools/build/shader-preflight.cjs": "2c89aa081540c3afab8281906e10fc52af9bc36d672de2528592aab1e11c3b43",
+      "tools/shader-preflight/cli.cjs": "049ac71f3754e07d20eca0b5c7973b34278b3f37cb54c938b8cdb7fd9ffd7efd"
+    }
+  },
+  "changedFileSha256": {
+    "skills/cocosair-rendering/SKILL.md": "d8eaebaf34247e5a6cf12f8ec134d8928702129fe15826e7a16412e8250752f6",
+    "skills/cocosair-rendering/references/air-vfx-spec-fields.md": "2cd611e7315ce524270bceee885a5934cb245c274e597bd15c406f9f8eef17f7",
+    "tools/vfx-spec/README.md": "4d9cd321f09feb5a8d3a4b0753e8fadafd6edab3729b8503329bad329f55b9ee",
+    "tools/vfx-spec/air-adapter.mjs": "08ff07583ad5ac067247cc2963c95e3ef4be27fb94d968eb29dbde60cd94eb51",
+    "tools/vfx-spec/browser.cjs": "ac1110d81a7492eb2735f2c60a476ef296fda1b7d449994ef42d759b5e3aa497",
+    "tools/vfx-spec/capabilities.mjs": "84c8f69f461ebd08bd5c12cf69831e493a2b0101f01b73f5741a564a5cba99e9",
+    "tools/vfx-spec/cli.mjs": "2eb581f7aaef30f0a3c518dfaaed0cfe0e3a1123d648ad5b95ca22100ed743d6",
+    "tools/vfx-spec/effect-contract.mjs": "b8d733758115ec37a48c8ffc2e5951588e061b7e517a6472e2f6f824eb3b66be",
+    "tools/vfx-spec/examples/halo.json": "c1246dcd727e5a73054ad2490a79ed9b0c283cc68c854032be32512dbbce261c",
+    "tools/vfx-spec/examples/index.html": "e4ff0f3a83bb629c947a0e17b4a8a6d4c1723f972c619fb96204914cf99fd016",
+    "tools/vfx-spec/examples/scene.mjs": "102b7d158a9a5f77e901204446402d1d11fa0c812a0f0e904ef5699cf3127706",
+    "tools/vfx-spec/examples/splash-tail.json": "d26eb1152a2726203ad11356c16c7816048dcc77f10ae9528ce4a173f56dd238",
+    "tools/vfx-spec/index.mjs": "337d5c9c67107e34125921438e0f66f6db01a41c4e2e3a14ba3c3167084f927d",
+    "tools/vfx-spec/spec.test.mjs": "3377d9d25ad3ff0cb58ea74f2cf1678b078f76583a5842bc467eb05c5653c0b0"
+  }
+}
