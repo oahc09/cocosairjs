@@ -1,6 +1,6 @@
 ---
 name: cocosair-rendering
-description: "Configure lighting, shadows, render targets, MSAA and sRGB. Use for offscreen pixels, post-processing, AIR_E_RENDER_TARGET_SAMPLES or AIR_E_TEXTURE_COLOR."
+description: "Configure lighting, shadows, render targets, MSAA and sRGB. Use for offscreen pixels, timed VFX visual review, post-processing, AIR_E_RENDER_TARGET_SAMPLES or AIR_E_TEXTURE_COLOR."
 license: MIT
 compatibility: "Cocos AIR source checkout or installed cocosair.js package. Browser rendering requires WebGL 2; source tooling requires Node.js >=18. Use the host-provided tools and user-authorized workspace."
 allowed-tools: Read Edit Write Bash
@@ -10,6 +10,7 @@ when_to_use:
   - render mirror or refraction into a texture
   - texture looks washed out after load
   - can bloom or post-processing run
+  - author or review layered VFX at exact frames
 owns: [lighting, shadows, render-target, msaa, srgb, post-process]
 not_for:
   - material property types -> cocosair-materials-effects
@@ -27,7 +28,7 @@ metadata:
 
 Stop once you can answer the task. Do not read another same-topic reference for the same question.
 
-Scope: legacy forward lighting, shadows, offscreen targets, color contracts and pipeline reachability.
+Scope: legacy forward lighting, shadows, offscreen targets, color contracts, pipeline reachability and timed VFX visual review.
 
 Environment: use package imports in apps; source paths require an AIR checkout. See [context](references/context.md).
 
@@ -48,6 +49,7 @@ Siblings: [direct dependencies](references/context.md#related-skills); reuse loa
 - Glass or gem transmission capture
 - Texture format and sRGB decode mismatch
 - Bloom, post-processing or custom-pipeline availability
+- Layered VFX timing, keyframes or impact-sequence review
 
 Exact API and symptom mappings: [triggers](references/triggers.md).
 
@@ -77,3 +79,4 @@ Read relevant [wrong/right examples](references/common-mistakes.md) before imple
 - [Offscreen pixels?](references/render-target.md) - Targets, MSAA and capture
 - [Washed-out textures?](references/color-contract.md) - Format and decode
 - [Can bloom run?](references/pipeline-reachability.md) - Pipeline reachability
+- [VFX timing and visual review](references/vfx-visual-review.md) - Beats, layer roles, deterministic capture and negative controls
