@@ -1,0 +1,162 @@
+{
+  "name": "air-codevember-optics-control",
+  "techniques": [
+    {
+      "passes": [
+        {
+          "program": "air-codevember-optics-control|c256ae63ab5541eb",
+          "rasterizerState": {
+            "cullMode": 0
+          },
+          "depthStencilState": {
+            "depthTest": false,
+            "depthWrite": false
+          },
+          "blendState": {
+            "targets": [
+              {
+                "blend": false
+              }
+            ]
+          },
+          "properties": {
+            "dimensions": {
+              "type": 16,
+              "value": [
+                960,
+                640,
+                0,
+                2.25
+              ]
+            },
+            "planes": {
+              "type": 16,
+              "value": [
+                0.1,
+                10,
+                1.5,
+                30
+              ]
+            },
+            "sceneColor": {
+              "type": 28,
+              "value": "black"
+            },
+            "sceneDepth": {
+              "type": 28,
+              "value": "black"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "shaders": [
+    {
+      "name": "air-codevember-optics-control|c256ae63ab5541eb",
+      "hash": 3260460643,
+      "builtins": {
+        "statistics": {
+          "CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS": 49,
+          "CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS": 6
+        },
+        "globals": {
+          "blocks": [
+            {
+              "name": "CCGlobal",
+              "defines": [],
+              "set": 0,
+              "binding": 0
+            },
+            {
+              "name": "CCCamera",
+              "defines": [],
+              "set": 0,
+              "binding": 1
+            }
+          ],
+          "samplerTextures": [],
+          "buffers": [],
+          "images": []
+        },
+        "locals": {
+          "blocks": [
+            {
+              "name": "CCLocal",
+              "defines": [],
+              "set": 2,
+              "binding": 0
+            }
+          ],
+          "samplerTextures": [],
+          "buffers": [],
+          "images": []
+        }
+      },
+      "defines": [],
+      "attributes": [
+        {
+          "name": "a_position",
+          "defines": [],
+          "format": 32,
+          "location": 0
+        }
+      ],
+      "blocks": [
+        {
+          "name": "Constants",
+          "defines": [],
+          "binding": 0,
+          "stageFlags": 17,
+          "members": [
+            {
+              "name": "dimensions",
+              "type": 16,
+              "count": 1
+            },
+            {
+              "name": "planes",
+              "type": 16,
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "samplerTextures": [
+        {
+          "name": "sceneColor",
+          "type": 28,
+          "count": 1,
+          "defines": [],
+          "stageFlags": 16,
+          "set": 1,
+          "binding": 1
+        },
+        {
+          "name": "sceneDepth",
+          "type": 28,
+          "count": 1,
+          "defines": [],
+          "stageFlags": 16,
+          "set": 1,
+          "binding": 2
+        }
+      ],
+      "buffers": [],
+      "images": [],
+      "textures": [],
+      "samplers": [],
+      "subpassInputs": [],
+      "glsl4": {
+        "vert": "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 dimensions;\n  vec4 planes;\n};\nlayout(location = 0) in vec3 a_position;\nvoid main() {\n    gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        "frag": "precision highp float;\nlayout(set = 0, binding = 0) uniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 dimensions;\n  vec4 planes;\n};\nlayout(set = 1, binding = 1) uniform sampler2D sceneColor;\nlayout(set = 1, binding = 2) uniform sampler2D sceneDepth;\nlayout(location = 0) out vec4 cc_FragColor;\n// Standard perspective WebGL depth, non-reversed, positive view distances.\nfloat airOpticsViewDepth(float depth, float zNear, float zFar) {\n    return zNear * zFar / (zFar - depth * (zFar - zNear));\n}\n\n// Use the same receiver UV for color and depth. Invalid/foreground/sky hits\n// contribute no additional blur. Limit any screen-space gap to the material's\n// nominal thickness along the view axis.\nfloat airOpticsReceiverGap(float rawDepth, float receiverZ, float frontZ, float maximumGap) {\n    bool validHit = rawDepth < 0.999999 && receiverZ > frontZ + 0.001;\n    return validHit ? min(receiverZ - frontZ, max(0.0, maximumGap)) : 0.0;\n}\n\nfloat airOpticsFrostLod(float gap, float footprintPerUnit, float maximumLod) {\n    return clamp(log2(max(1.0, footprintPerUnit * gap)), 0.0, maximumLod);\n}\n\nstruct AirDielectricPath {\n    vec3 exitPosition;\n    vec3 direction;\n    float distanceInside;\n    bool totalInternalReflection;\n    bool hit;\n};\n\n// A ray enters a convex dielectric through the entry plane and intersects a\n// supplied exit plane. The normals point into the incident medium at their\n// respective interfaces; inputs must be unit vectors, and ior >= 1.\n// Returns a reflected direction on TIR. Does not trace later internal bounces.\nAirDielectricPath airOpticsTraceDielectric(\n    vec3 entry, vec3 incident, vec3 entryNormal, vec3 exitPlanePoint, vec3 exitInwardNormal,\n    float ior\n) {\n    AirDielectricPath result = AirDielectricPath(entry, incident, 0.0, false, false);\n    vec3 inside = refract(incident, entryNormal, 1.0 / ior);\n    float denom = dot(inside, exitInwardNormal);\n    if (denom >= -0.000001) return result;\n    float travel = dot(exitPlanePoint - entry, exitInwardNormal) / denom;\n    if (travel <= 0.0) return result;\n    result.exitPosition = entry + travel * inside;\n    result.distanceInside = travel;\n    vec3 outgoing = refract(inside, exitInwardNormal, ior);\n    result.totalInternalReflection = dot(outgoing, outgoing) < 0.000001;\n    result.direction = result.totalInternalReflection ? reflect(inside, exitInwardNormal) : outgoing;\n    result.hit = true;\n    return result;\n}\n\nvec3 diagnoseSlab(float x, float incidentDegrees) {\n    // Mode 0: air->dielectric->air with coplanar faces.\n    // Mode 1: the exit's inward normal is inclined, forcing TIR above critical angle.\n    float angle = radians(incidentDegrees);\n    float eta = 1.5;\n    vec3 incident = vec3(sin(angle), 0.0, -cos(angle));\n    float tilt = x > 0.5 ? radians(35.0) : 0.0;\n    vec3 inwardNormal = vec3(sin(tilt), 0.0, cos(tilt));\n    AirDielectricPath path = airOpticsTraceDielectric(\n        vec3(0.0), incident, vec3(0.0, 0.0, 1.0), vec3(0.0, 0.0, -0.8), inwardNormal, eta\n    );\n    return path.hit ? vec3(path.exitPosition.x, path.direction.x * 0.5 + 0.5, float(path.totalInternalReflection))\n        : vec3(1.0, 0.0, 0.0);\n}\nvoid main() {\n    vec2 uv = gl_FragCoord.xy / dimensions.xy;\n    float mode = dimensions.z;\n    if (mode > 2.5 && mode < 3.5) {\n        cc_FragColor = vec4(diagnoseSlab(uv.x, planes.w), 1.0);\n        return;\n    }\n    float rawDepth = texture(sceneDepth, uv).r;\n    float receiverZ = airOpticsViewDepth(rawDepth, planes.x, planes.y);\n    float gap = airOpticsReceiverGap(rawDepth, receiverZ, planes.z, dimensions.w);\n    float mip = airOpticsFrostLod(gap, 5.0, 4.0);\n    if (mode > 1.5 && mode < 2.5) {\n        cc_FragColor = vec4(min(receiverZ / 10.0, 1.0), gap / 2.25, mip / 4.0, 1.0);\n        return;\n    }\n    // Raw and uniform-frost controls distinguish depth influence from projection.\n    bool insideResin = abs(gl_FragCoord.y - dimensions.y * 0.5) < 71.0\n        && abs(abs(gl_FragCoord.x - dimensions.x * 0.5) - 160.0) < 48.0;\n    float selectedMip = !insideResin || mode < 0.5 ? 0.0 : mode > 3.5 ? 2.0 : mip;\n    cc_FragColor = vec4(textureLod(sceneColor, uv, selectedMip).rgb, 1.0);\n}"
+      },
+      "glsl3": {
+        "vert": "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nuniform Constants {\n  vec4 dimensions;\n  vec4 planes;\n};\nin vec3 a_position;\nvoid main() {\n    gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        "frag": "precision highp float;\nuniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nuniform Constants {\n  vec4 dimensions;\n  vec4 planes;\n};\nuniform sampler2D sceneColor;\nuniform sampler2D sceneDepth;\nout vec4 cc_FragColor;\n// Standard perspective WebGL depth, non-reversed, positive view distances.\nfloat airOpticsViewDepth(float depth, float zNear, float zFar) {\n    return zNear * zFar / (zFar - depth * (zFar - zNear));\n}\n\n// Use the same receiver UV for color and depth. Invalid/foreground/sky hits\n// contribute no additional blur. Limit any screen-space gap to the material's\n// nominal thickness along the view axis.\nfloat airOpticsReceiverGap(float rawDepth, float receiverZ, float frontZ, float maximumGap) {\n    bool validHit = rawDepth < 0.999999 && receiverZ > frontZ + 0.001;\n    return validHit ? min(receiverZ - frontZ, max(0.0, maximumGap)) : 0.0;\n}\n\nfloat airOpticsFrostLod(float gap, float footprintPerUnit, float maximumLod) {\n    return clamp(log2(max(1.0, footprintPerUnit * gap)), 0.0, maximumLod);\n}\n\nstruct AirDielectricPath {\n    vec3 exitPosition;\n    vec3 direction;\n    float distanceInside;\n    bool totalInternalReflection;\n    bool hit;\n};\n\n// A ray enters a convex dielectric through the entry plane and intersects a\n// supplied exit plane. The normals point into the incident medium at their\n// respective interfaces; inputs must be unit vectors, and ior >= 1.\n// Returns a reflected direction on TIR. Does not trace later internal bounces.\nAirDielectricPath airOpticsTraceDielectric(\n    vec3 entry, vec3 incident, vec3 entryNormal, vec3 exitPlanePoint, vec3 exitInwardNormal,\n    float ior\n) {\n    AirDielectricPath result = AirDielectricPath(entry, incident, 0.0, false, false);\n    vec3 inside = refract(incident, entryNormal, 1.0 / ior);\n    float denom = dot(inside, exitInwardNormal);\n    if (denom >= -0.000001) return result;\n    float travel = dot(exitPlanePoint - entry, exitInwardNormal) / denom;\n    if (travel <= 0.0) return result;\n    result.exitPosition = entry + travel * inside;\n    result.distanceInside = travel;\n    vec3 outgoing = refract(inside, exitInwardNormal, ior);\n    result.totalInternalReflection = dot(outgoing, outgoing) < 0.000001;\n    result.direction = result.totalInternalReflection ? reflect(inside, exitInwardNormal) : outgoing;\n    result.hit = true;\n    return result;\n}\n\nvec3 diagnoseSlab(float x, float incidentDegrees) {\n    // Mode 0: air->dielectric->air with coplanar faces.\n    // Mode 1: the exit's inward normal is inclined, forcing TIR above critical angle.\n    float angle = radians(incidentDegrees);\n    float eta = 1.5;\n    vec3 incident = vec3(sin(angle), 0.0, -cos(angle));\n    float tilt = x > 0.5 ? radians(35.0) : 0.0;\n    vec3 inwardNormal = vec3(sin(tilt), 0.0, cos(tilt));\n    AirDielectricPath path = airOpticsTraceDielectric(\n        vec3(0.0), incident, vec3(0.0, 0.0, 1.0), vec3(0.0, 0.0, -0.8), inwardNormal, eta\n    );\n    return path.hit ? vec3(path.exitPosition.x, path.direction.x * 0.5 + 0.5, float(path.totalInternalReflection))\n        : vec3(1.0, 0.0, 0.0);\n}\nvoid main() {\n    vec2 uv = gl_FragCoord.xy / dimensions.xy;\n    float mode = dimensions.z;\n    if (mode > 2.5 && mode < 3.5) {\n        cc_FragColor = vec4(diagnoseSlab(uv.x, planes.w), 1.0);\n        return;\n    }\n    float rawDepth = texture(sceneDepth, uv).r;\n    float receiverZ = airOpticsViewDepth(rawDepth, planes.x, planes.y);\n    float gap = airOpticsReceiverGap(rawDepth, receiverZ, planes.z, dimensions.w);\n    float mip = airOpticsFrostLod(gap, 5.0, 4.0);\n    if (mode > 1.5 && mode < 2.5) {\n        cc_FragColor = vec4(min(receiverZ / 10.0, 1.0), gap / 2.25, mip / 4.0, 1.0);\n        return;\n    }\n    // Raw and uniform-frost controls distinguish depth influence from projection.\n    bool insideResin = abs(gl_FragCoord.y - dimensions.y * 0.5) < 71.0\n        && abs(abs(gl_FragCoord.x - dimensions.x * 0.5) - 160.0) < 48.0;\n    float selectedMip = !insideResin || mode < 0.5 ? 0.0 : mode > 3.5 ? 2.0 : mip;\n    cc_FragColor = vec4(textureLod(sceneColor, uv, selectedMip).rgb, 1.0);\n}"
+      }
+    }
+  ],
+  "combinations": [],
+  "hideInEditor": false
+}
