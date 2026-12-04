@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>AIR GPU feedback control</title>
+        <style>
+            html,
+            body {
+                margin: 0;
+                background: #070c15;
+                color: #deebff;
+                font:
+                    15px/1.4 system-ui,
+                    sans-serif;
+            }
+            .controls {
+                padding: 0.7rem;
+            }
+            button {
+                margin: 0.2rem;
+                min-height: 44px;
+            }
+            #stage {
+                width: min(100vw, 416px);
+                aspect-ratio: 1;
+            }
+            #GameDiv,
+            #Cocos3dGameContainer,
+            #GameCanvas {
+                width: 100%;
+                height: 100%;
+            }
+        </style>
+        <script type="importmap">
+            { "imports": { "cocosair": "../../../build/cocosair.module.js" } }
+        </script>
+        <script type="module" src="./main.mjs"></script>
+    </head>
+    <body>
+        <div id="stage">
+            <div id="GameDiv">
+                <div id="Cocos3dGameContainer"><canvas id="GameCanvas"></canvas></div>
+            </div>
+        </div>
+        <div class="controls">
+            <strong>GPU feedback · Dissolve</strong>
+            <div>
+                <button id="ignite" type="button" disabled>Ignite · 8 ticks</button>
+                <button id="reset" type="button" disabled>Reset seed</button>
+            </div>
+            <output id="status" aria-live="polite">Starting</output>
+        </div>
+    </body>
+</html>
