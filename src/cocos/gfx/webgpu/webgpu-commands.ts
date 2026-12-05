@@ -615,9 +615,13 @@ export function WebGPUCmdFuncCreateBuffer (device: WebGPUDevice, gpuBuffer: IWeb
 }
 
 export function WebGPUCmdFuncDestroyBuffer (device: WebGPUDevice, gpuBuffer: IWebGPUGPUBuffer): void {
-    if (gpuBuffer.gpuBuffer) {
-        gpuBuffer.gpuBuffer.destroy();
-    }
+    const buffer = gpuBuffer.gpuBuffer;
+    gpuBuffer.gpuBuffer = null;
+    if (!buffer) return;
+    const native = device.nativeDevice;
+    // Encoded GFX draws retain their original native bind groups until submission or abandonment.
+    if (native) retireWebGPUResource(native, buffer);
+    else buffer.destroy();
 }
 
 export function WebGPUCmdFuncResizeBuffer (device: WebGPUDevice, gpuBuffer: IWebGPUGPUBuffer, size: number): void {
