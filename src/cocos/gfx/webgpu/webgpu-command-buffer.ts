@@ -248,8 +248,6 @@ export class WebGPUCommandBuffer extends CommandBuffer {
         samples = 1;
         const area = new Rect(Math.floor(renderArea.x), Math.floor(renderArea.y),
             Math.floor(renderArea.width), Math.floor(renderArea.height));
-        const partialColorArea = gpuFramebuffer.isOffscreen && gpuFramebuffer.gpuColorTextures.some((texture) =>
-            area.x !== 0 || area.y !== 0 || area.width !== texture.width || area.height !== texture.height);
         const swapchain = gpuDevice.getSwapchains()[0] as WebGPUSwapchain;
         const partialClears: Array<{ view: GPUTextureView; format: GPUTextureFormat; samples: number; color: Color }> = [];
         const clearColorSize = clearColors.length;
@@ -266,9 +264,12 @@ export class WebGPUCommandBuffer extends CommandBuffer {
             attachment.view = view;
             attachment.clearValue = [color.x, color.y, color.z, color.w];
             const colorInfo = this._wgpuRenderPass.colorAttachments[i];
-            if (current && partialColorArea && colorInfo.loadOp === LoadOp.CLEAR) {
+            // A native load-op clear ignores viewport and scissor, including on the canvas.
+            const partialColorArea = area.x !== 0 || area.y !== 0
+                || area.width !== (current?.width ?? swapchain.width) || area.height !== (current?.height ?? swapchain.height);
+            if (partialColorArea && colorInfo.loadOp === LoadOp.CLEAR) {
                 attachment.loadOp = 'load';
-                partialClears.push({ view, format: GFXFormatToWGPUFormat(colorInfo.format), samples: current.samples, color });
+                partialClears.push({ view, format: GFXFormatToWGPUFormat(colorInfo.format), samples: current?.samples ?? 1, color });
             }
         }
 

@@ -1,0 +1,99 @@
+{
+  "scope": "Focused Chromium software WebGPU with native canvas; not physical GPU or release validation",
+  "baselineCommit": "76046c0442546ce1891a4abd64301b02c0fd0e60",
+  "probeAndChangedSourceSha256": {
+    "tools/verify/webgpu-first-frame-lifecycle.cjs": "962741019355c420e40de078ea5854d1fd84832990d63971896eea93a6651ae2",
+    "src/cocos/gfx/webgpu/webgpu-command-buffer.ts": "ee45d9432b0c43b6b62a1620312642e3b9b7f8bf4403cb8faa2e9736bc61a318",
+    "src/cocos/gfx/webgpu/webgpu-commands.ts": "3d902017bb01ffb2b557aeb3bd39fd2176567aafa4cd4fbf0a7b2d424003b46e"
+  },
+  "baseline": {
+    "bundleSha256": "8f9d532dc5d3b12476f39cebc27687137ae618aaaa0b37a8dc7bb7116f2f6267",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "adapter": "",
+      "outside": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "inside": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "insidePixels": 1024,
+      "outsidePixels": 3072,
+      "insideMismatches": 0,
+      "outsideMismatches": 3072
+    },
+    "offscreenValidation": "Buffer used in submit while destroyed."
+  },
+  "fixed": {
+    "status": "PASS",
+    "lane": "both",
+    "bundleSha256": "b8fd11cc673028abcd2124a8d70aa2cadd2e0005e429e0861f3d798531ca4ab1",
+    "sourceBinding": {
+      "compared": 1051,
+      "mismatches": [],
+      "matches": true,
+      "receiptSha256": "ef57daf40beb505c15325cbf7d98ce28a6d998c5f8ffde4a6a9dd18b4ee2848d",
+      "origin": "compiler-map"
+    },
+    "softwareRequested": true,
+    "browser": "158.0.8127.18",
+    "canvas": {
+      "width": 64,
+      "height": 64,
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "description": null,
+        "fallback": true
+      },
+      "outside": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "inside": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "insidePixels": 1024,
+      "outsidePixels": 3072,
+      "insideMismatches": 0,
+      "outsideMismatches": 0
+    },
+    "offscreen": {
+      "oldPixel": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "currentPixel": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "secondConsumerPixel": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "oldDestroyCount": 1,
+      "abandonedDestroyCount": 1,
+      "cycles": 20,
+      "retired": 20,
+      "bufferByteDelta": 0
+    }
+  }
+}
