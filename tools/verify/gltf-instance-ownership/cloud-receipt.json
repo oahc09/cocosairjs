@@ -1,0 +1,462 @@
+{
+  "status": "PASS",
+  "scope": "one AIR app: abortable same-URL requests, shared GLTFAsset instances and independent GLTFAsset instances",
+  "browser": "158.0.8127.18",
+  "sdkSha256": "4197256cab392755703b5f10bb630c8cd2353d499681c5f232523fce099f676c",
+  "sourceEntries": 1051,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "requests": [
+    {
+      "route": "/",
+      "tag": null,
+      "completed": true,
+      "closed": true
+    },
+    {
+      "route": "/scene.mjs",
+      "tag": null,
+      "completed": true,
+      "closed": true
+    },
+    {
+      "route": "/sdk.mjs",
+      "tag": null,
+      "completed": true,
+      "closed": true
+    },
+    {
+      "route": "/owned.gltf",
+      "tag": "A",
+      "completed": true,
+      "closed": true
+    },
+    {
+      "route": "/owned.gltf",
+      "tag": "B",
+      "completed": true,
+      "closed": true
+    },
+    {
+      "route": "/owned.bin",
+      "tag": "A",
+      "completed": false,
+      "closed": true
+    },
+    {
+      "route": "/owned.bin",
+      "tag": "B",
+      "completed": true,
+      "closed": true
+    },
+    {
+      "route": "/owned.png",
+      "tag": "B",
+      "completed": true,
+      "closed": true
+    },
+    {
+      "route": "/owned.gltf",
+      "tag": "C",
+      "completed": true,
+      "closed": true
+    },
+    {
+      "route": "/owned.gltf",
+      "tag": "D",
+      "completed": true,
+      "closed": true
+    },
+    {
+      "route": "/owned.bin",
+      "tag": "C",
+      "completed": true,
+      "closed": true
+    },
+    {
+      "route": "/owned.bin",
+      "tag": "D",
+      "completed": true,
+      "closed": true
+    },
+    {
+      "route": "/owned.png",
+      "tag": "C",
+      "completed": true,
+      "closed": true
+    },
+    {
+      "route": "/owned.png",
+      "tag": "D",
+      "completed": true,
+      "closed": true
+    }
+  ],
+  "start": {
+    "A": {
+      "valid": true,
+      "mesh": true,
+      "texture": true,
+      "sharedMaterial": true,
+      "color": [
+        1,
+        0.04,
+        0.02,
+        1
+      ],
+      "position": [
+        0,
+        -0.4000000059604645,
+        0
+      ],
+      "time": 0
+    },
+    "B": {
+      "valid": true,
+      "mesh": true,
+      "texture": true,
+      "sharedMaterial": true,
+      "color": [
+        0.03,
+        1,
+        0.02,
+        1
+      ],
+      "position": [
+        0,
+        -0.4000000059604645,
+        0
+      ],
+      "time": 0
+    },
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "distinct": true,
+    "refs": 2
+  },
+  "change": {
+    "A": {
+      "valid": true,
+      "mesh": true,
+      "texture": true,
+      "sharedMaterial": true,
+      "color": [
+        0.05,
+        0.08,
+        1,
+        1
+      ],
+      "position": [
+        0,
+        0.16000000238418577,
+        0
+      ],
+      "time": 0.7
+    },
+    "B": {
+      "valid": true,
+      "mesh": true,
+      "texture": true,
+      "sharedMaterial": true,
+      "color": [
+        0.03,
+        1,
+        0.02,
+        1
+      ],
+      "position": [
+        0,
+        -0.4000000059604645,
+        0
+      ],
+      "time": 0
+    }
+  },
+  "dispose": {
+    "aDestroyed": true,
+    "aMaterialDestroyed": true,
+    "firstDestroy": true,
+    "preventsInstantiation": true,
+    "refs": 1,
+    "B": {
+      "valid": true,
+      "mesh": true,
+      "texture": true,
+      "sharedMaterial": true,
+      "color": [
+        0.03,
+        1,
+        0.02,
+        1
+      ],
+      "position": [
+        0,
+        -0.4000000059604645,
+        0
+      ],
+      "time": 0
+    }
+  },
+  "advance": {
+    "valid": true,
+    "mesh": true,
+    "texture": true,
+    "sharedMaterial": true,
+    "color": [
+      0.03,
+      1,
+      0.02,
+      1
+    ],
+    "position": [
+      0,
+      -0.20000000298023224,
+      0
+    ],
+    "time": 0.25
+  },
+  "sharedReleased": true,
+  "cleanup": {
+    "released": true,
+    "close": "released"
+  },
+  "independent": {
+    "start": {
+      "C": {
+        "valid": true,
+        "mesh": true,
+        "texture": true,
+        "sharedMaterial": true,
+        "color": [
+          0.05,
+          0.08,
+          1,
+          1
+        ],
+        "position": [
+          0,
+          -0.4000000059604645,
+          0
+        ],
+        "time": 0
+      },
+      "D": {
+        "valid": true,
+        "mesh": true,
+        "texture": true,
+        "sharedMaterial": true,
+        "color": [
+          0.03,
+          1,
+          0.02,
+          1
+        ],
+        "position": [
+          0,
+          -0.4000000059604645,
+          0
+        ],
+        "time": 0
+      },
+      "distinctAssets": true,
+      "distinctInstances": true
+    },
+    "advance": {
+      "valid": true,
+      "mesh": true,
+      "texture": true,
+      "sharedMaterial": true,
+      "color": [
+        0.03,
+        1,
+        0.02,
+        1
+      ],
+      "position": [
+        0,
+        -0.20000000298023224,
+        0
+      ],
+      "time": 0.25
+    },
+    "before": {
+      "A": {
+        "sha256": "5d46c862fc4b6a574a6e92ade42b1b5ca8d26ac0691dd62f7df4767166f645bb",
+        "pixels": 4759,
+        "y": 202.01428871611682,
+        "levels": [
+          102,
+          132,
+          136,
+          170,
+          181,
+          229
+        ]
+      },
+      "B": {
+        "sha256": "bfc647c0f4266d84cec46c11fb9fe65a32a0d4f1700055851c46ccd209822599",
+        "pixels": 4759,
+        "y": 202,
+        "levels": [
+          96,
+          126,
+          133,
+          170,
+          178,
+          229
+        ]
+      },
+      "sha256": "56511ea571077c90bc662c21b756919ff01fe01f841f308b46d6bacf7f2bf092"
+    },
+    "after": {
+      "A": {
+        "sha256": "aed3ad2de85b69fe2287ea30e1ef80f9b27c9a8697d62a052820803b4df42bb4",
+        "pixels": 0,
+        "y": null,
+        "levels": []
+      },
+      "B": {
+        "sha256": "bfc647c0f4266d84cec46c11fb9fe65a32a0d4f1700055851c46ccd209822599",
+        "pixels": 4759,
+        "y": 202,
+        "levels": [
+          96,
+          126,
+          133,
+          170,
+          178,
+          229
+        ]
+      },
+      "sha256": "b333d5cf1ae3f70b13cbff0a1efacf0a5f70f049b89f8931176c72683e04f7f4"
+    },
+    "animated": {
+      "A": {
+        "sha256": "aed3ad2de85b69fe2287ea30e1ef80f9b27c9a8697d62a052820803b4df42bb4",
+        "pixels": 0,
+        "y": null,
+        "levels": []
+      },
+      "B": {
+        "sha256": "cf90dda12fc29b0c124c6032d9ea75041ceb8a33fa08939a5e108dc0193f0450",
+        "pixels": 4759,
+        "y": 180.98571128388318,
+        "levels": [
+          96,
+          126,
+          133,
+          170,
+          178,
+          229
+        ]
+      },
+      "sha256": "6fb5c7a58612cdcffcdff22af3d4b497ee87754d348e3fc69f5b89794c34197a"
+    }
+  },
+  "frames": {
+    "initial": {
+      "A": {
+        "sha256": "207acc9aaf6b3787b22ebb0c53e295c5a1c20775b27b5733ea94adb22d79ae74",
+        "pixels": 4759,
+        "y": 202.01428871611682,
+        "levels": [
+          91,
+          121,
+          131,
+          170,
+          175,
+          229
+        ]
+      },
+      "B": {
+        "sha256": "bfc647c0f4266d84cec46c11fb9fe65a32a0d4f1700055851c46ccd209822599",
+        "pixels": 4759,
+        "y": 202,
+        "levels": [
+          96,
+          126,
+          133,
+          170,
+          178,
+          229
+        ]
+      },
+      "sha256": "7cf40a50093b730a09dcc07a42254b9ee59f36305f023276ffda3a350d0a4bcd"
+    },
+    "changed": {
+      "A": {
+        "sha256": "72619324bb102db2c971b523eda7c5d01d6edd4d69666c1c4b65922b522f6f4d",
+        "pixels": 4727,
+        "y": 142.2445525703406,
+        "levels": [
+          83,
+          136,
+          170,
+          181,
+          229
+        ]
+      },
+      "B": {
+        "sha256": "bfc647c0f4266d84cec46c11fb9fe65a32a0d4f1700055851c46ccd209822599",
+        "pixels": 4759,
+        "y": 202,
+        "levels": [
+          96,
+          126,
+          133,
+          170,
+          178,
+          229
+        ]
+      },
+      "sha256": "d11500c4f74449fce2950981cdad5fe64bb58dd69222dd463e0e1a2552ff78a1"
+    },
+    "removed": {
+      "A": {
+        "sha256": "aed3ad2de85b69fe2287ea30e1ef80f9b27c9a8697d62a052820803b4df42bb4",
+        "pixels": 0,
+        "y": null,
+        "levels": []
+      },
+      "B": {
+        "sha256": "bfc647c0f4266d84cec46c11fb9fe65a32a0d4f1700055851c46ccd209822599",
+        "pixels": 4759,
+        "y": 202,
+        "levels": [
+          96,
+          126,
+          133,
+          170,
+          178,
+          229
+        ]
+      },
+      "sha256": "b333d5cf1ae3f70b13cbff0a1efacf0a5f70f049b89f8931176c72683e04f7f4"
+    },
+    "animated": {
+      "A": {
+        "sha256": "aed3ad2de85b69fe2287ea30e1ef80f9b27c9a8697d62a052820803b4df42bb4",
+        "pixels": 0,
+        "y": null,
+        "levels": []
+      },
+      "B": {
+        "sha256": "cf90dda12fc29b0c124c6032d9ea75041ceb8a33fa08939a5e108dc0193f0450",
+        "pixels": 4759,
+        "y": 180.98571128388318,
+        "levels": [
+          96,
+          126,
+          133,
+          170,
+          178,
+          229
+        ]
+      },
+      "sha256": "6fb5c7a58612cdcffcdff22af3d4b497ee87754d348e3fc69f5b89794c34197a"
+    }
+  },
+  "fingerprints": {
+    "run.cjs": "918ead024db34c99812b4475187b16f1a8d5e95056cc4008377473352a67ec8d",
+    "scene.mjs": "af8898e5ba02bc3527f44e51964042cc2f69d5e2bdc50db51b80f11201231fc2",
+    "fixture.cjs": "811372a6f5488303c83e8cc8586a76fe2955e9949c0393313dd3d3877f577641"
+  }
+}
