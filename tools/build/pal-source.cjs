@@ -47,6 +47,30 @@ function generate() {
                 "((globalThis as any).__CC_CANVAS__ || document.querySelector('#GameCanvas'))",
             );
         }
+        if (row.source === 'pal/pacer/pacer-web.ts') {
+            replace(
+                'const FRAME_RESET_TIME = 2000;',
+                '// Browser rAF timestamps may be quantized at a slot boundary.\nconst RAF_TIMESTAMP_TOLERANCE_MS = 0.125;',
+            );
+            replace(
+                `        const currTime = performance.now();
+        const elapseTime = currTime - this._startTime;
+        const elapseFrame = Math.floor(elapseTime / this._frameTime);
+        if (elapseFrame < 0) {
+            this._startTime = currTime;
+            this._frameCount = 0;
+        }`,
+                `        // Use the browser frame time rather than the time when this callback was dispatched.
+        const currTime = Number.isFinite(stamp) ? stamp : performance.now();
+        if (this._frameCount === 0 || currTime < this._startTime) {
+            this._startTime = currTime;
+            this._frameCount = 0;
+        }
+        const elapseTime = currTime - this._startTime;
+        const tolerance = Math.min(RAF_TIMESTAMP_TOLERANCE_MS, this._frameTime * 0.01);
+        const elapseFrame = Math.floor((elapseTime + tolerance) / this._frameTime);`,
+            );
+        }
         if (row.source === 'pal/screen-adapter/web/screen-adapter.ts') {
             source = require('./screen-layout-patch.cjs').patchScreenLayout(source);
             replace(

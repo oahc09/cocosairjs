@@ -2,7 +2,7 @@
   "meta": {
     "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a, V1.2 G0 冻结于 fffd9a514a bump)",
     "note": "Air Path 与 Upstream Path 一致(前缀 src/)；modified 文件另行标注 reason；upstreamPath=null 表示该行为 Air 原创文件或上游产物（仓库内无对应源文件），必须 modified:true 并在 reason 说明出处",
-    "modifiedCount": 331,
+    "modifiedCount": 332,
     "pal": {
       "revision": "9f0e30acb31f6d670f2c0bf818d61039846a2860",
       "license": "MIT",
@@ -79,6 +79,13 @@
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
       "reason": "AIR 原创（上游 cocos4 无 air/bootstrap.ts）。原登记 reason=\"extraction copy\" 系 V0.x tools/analyze/dep-graph.cjs 批量生成时按「去掉 src/ 前缀」臆造 upstreamPath 所致，r26 起由 tools/verify/verify-file-map.cjs 门禁检出并更正。"
+    },
+    {
+      "airPath": "src/air/bootstrap-webgpu-disabled.ts",
+      "upstreamPath": null,
+      "baseline": "AIR original",
+      "modified": true,
+      "reason": "AIR Startup Viewer replaces air/bootstrap-webgpu.ts when AIR_STARTUP_VIEWER is enabled. This WebGL2-only profile rejects WebGPU without loading its bootstrap assets."
     },
     {
       "airPath": "src/air/builtin/builtin-effects.ts",
@@ -7400,7 +7407,7 @@
       "upstreamPath": "public-pal/pal/pacer/pacer-web.ts",
       "baseline": "cocos4 public PAL @ 9f0e30acb31f6d670f2c0bf818d61039846a2860",
       "modified": true,
-      "reason": "MIT public source TypeScript -> JavaScript, reproducible by tools/build/pal-source.cjs"
+      "reason": "MIT public source TypeScript -> JavaScript via tools/build/pal-source.cjs. Web rAF slots use the browser frame timestamp with a bounded quantization tolerance."
     },
     {
       "airPath": "src/pal/screen-adapter/enum-type/index.js",
@@ -8093,7 +8100,7 @@
       "upstreamPath": "cocos/rendering/post-process/passes/taa-pass.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a)",
       "modified": true,
-      "reason": "AIR: isolate camera history and jitter; bind local rigid footprint rejection and transparent composition; expose stock DOF raster phase."
+      "reason": "AIR: isolate camera history and jitter; bind local rigid footprint rejection and transparent composition; expose stock DOF raster phase. The stock WebGL2 horizontal jitter uses two balanced strata ordered by Thue–Morse parity to avoid repeated subpixel phase lock."
     },
     {
       "airPath": "src/cocos/rendering/post-process/post-process-builder.ts",

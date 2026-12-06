@@ -9,7 +9,9 @@ async function get(path) {
 const manifest = await (await get('/room/scene.json')).json();
 const product = manifest.schema === 'e12-cornell-product-v1';
 const exposure = manifest.exposure ?? 1;
-const wantPreview = new URL(location.href).searchParams.has('preview');
+const params = new URL(location.href).searchParams;
+const wantPreview = params.has('preview');
+const reconstruction = params.get('footprint');
 const effects = await (await get(vendor + 'custom-effects.json')).json();
 m.settings.overrideSettings('rendering', 'customPipeline', true);
 m.settings.overrideSettings('rendering', 'effectSettingsPath', vendor + 'custom-layout.bin');
@@ -90,25 +92,55 @@ function makeMaterial(effectName, mainColor) {
     mat.setProperty('mainColor', mainColor);
     return mat;
 }
-async function map(id, term) {
+async function map(id, term, size) {
     const response = await get('/room/' + id + '-' + term + '.rgba');
     const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.length !== manifest.size ** 2 * 4) throw new Error('Bad lightmap extent');
+    if (bytes.length !== size ** 2 * 4) throw new Error('Bad lightmap extent');
     const tex = new m.Texture2D();
-    tex.reset({ width: manifest.size, height: manifest.size, format: m.Texture2D.PixelFormat.RGBA8888 });
-    tex.uploadData(bytes);
+    tex.reset({ width: size, height: size, format: m.Texture2D.PixelFormat.RGBA8888 });
+    tex.uploadData(
+        prepareContact && (id === 'floor' || id === 'left')
+            ? prepareContact(bytes, size, id === 'floor' ? floorPenumbra : undefined)
+            : bytes,
+    );
     return tex;
 }
+const displayEffects = new Map();
+let prepareContact, floorPenumbra;
+if (reconstruction === 'floor' || reconstruction === 'display') {
+    const { createE12LightmapEffect, prepareE12ContactMap, lowBoxPenumbra } =
+        await import('/lightmap-reconstruction.mjs');
+    const floor = createE12LightmapEffect(m, reconstruction === 'display' ? 'contact-display' : 'floor');
+    displayEffects.set('floor', floor);
+    if (reconstruction === 'display') {
+        const diffuse = createE12LightmapEffect(m, 'diffuse-display');
+        for (const id of ['back', 'short-front', 'tall-top', 'short-top']) displayEffects.set(id, diffuse);
+        displayEffects.set('tall-front', createE12LightmapEffect(m, 'tall-display'));
+        displayEffects.set('ceiling', createE12LightmapEffect(m, 'ceiling-display', manifest));
+        displayEffects.set('short-left', createE12LightmapEffect(m, 'short-side-display'));
+        const floorFace = manifest.faces.find((face) => face.id === 'floor');
+        const lowTop = manifest.faces.find((face) => face.id === 'short-top');
+        if (floorFace && lowTop) {
+            floorPenumbra = lowBoxPenumbra(floorFace, lowTop, floorFace.chartSize ?? manifest.size);
+        }
+        prepareContact = prepareE12ContactMap;
+    }
+    app.session.own(() => {
+        for (const effect of new Set(displayEffects.values())) effect.destroy();
+    }, 'e12-lightmap-effects');
+}
+
 const surfaces = await Promise.all(
     manifest.faces.map(async (face, i) => {
         const comp = surface(face);
-        const material = makeMaterial('builtin-standard', new m.Vec4(...face.albedo.map(Math.sqrt), 1));
+        const effect = displayEffects.get(face.id);
+        const material = makeMaterial(effect?.name ?? 'builtin-standard', new m.Vec4(...face.albedo.map(Math.sqrt), 1));
         material.setProperty('roughness', 1);
         material.setProperty('metallic', 0);
         const idMaterial = makeMaterial('builtin-unlit', new m.Color((i + 1) * 14, 0, 0, 255));
         comp.setMaterial(material, 0);
         const [direct, indirect, full] = await Promise.all(
-            ['direct', 'indirect', 'full'].map((term) => map(face.id, term)),
+            ['direct', 'indirect', 'full'].map((term) => map(face.id, term, face.chartSize ?? manifest.size)),
         );
         return { comp, material, idMaterial, direct, indirect, full };
     }),

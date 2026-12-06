@@ -24,7 +24,8 @@
 import { EDITOR, USE_XR } from 'internal:constants';
 import { assertIsTrue } from '../../cocos/core/data/utils/asserts';
 import { checkPalIntegrity, withImpl } from '../integrity-check';
-const FRAME_RESET_TIME = 2000;
+// Browser rAF timestamps may be quantized at a slot boundary.
+const RAF_TIMESTAMP_TOLERANCE_MS = 0.125;
 export class Pacer {
     constructor() {
         this._stHandle = 0;
@@ -36,13 +37,15 @@ export class Pacer {
         this._frameCount = 0;
         this._callback = null;
         this._handleRAF = (stamp) => {
-            const currTime = performance.now();
-            const elapseTime = currTime - this._startTime;
-            const elapseFrame = Math.floor(elapseTime / this._frameTime);
-            if (elapseFrame < 0) {
+            // Use the browser frame time rather than the time when this callback was dispatched.
+            const currTime = Number.isFinite(stamp) ? stamp : performance.now();
+            if (this._frameCount === 0 || currTime < this._startTime) {
                 this._startTime = currTime;
                 this._frameCount = 0;
             }
+            const elapseTime = currTime - this._startTime;
+            const tolerance = Math.min(RAF_TIMESTAMP_TOLERANCE_MS, this._frameTime * 0.01);
+            const elapseFrame = Math.floor((elapseTime + tolerance) / this._frameTime);
             if (elapseFrame < this._frameCount) {
                 this._stHandle = this._rAF.call(window, this._handleRAF);
             }

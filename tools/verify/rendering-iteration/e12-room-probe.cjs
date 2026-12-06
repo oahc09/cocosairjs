@@ -17,12 +17,19 @@ const bundle = join(root, 'build/cocosair.module.js');
 const vendor = 'vendor/builtin-source/generated/';
 const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { hardware: { type: 'string' }, frames: { type: 'string' }, headed: { type: 'boolean' } },
+    options: {
+        hardware: { type: 'string' },
+        frames: { type: 'string' },
+        headed: { type: 'boolean' },
+        'require-product': { type: 'boolean' },
+        'presentation-contact': { type: 'boolean' },
+        'footprint-floor': { type: 'boolean' },
+    },
 });
 const [executable, input, output] = positionals;
 assert.ok(
     executable && input && output && positionals.length === 3,
-    'Pass browser executable, bake output and report path [--frames new-dir] [--hardware model] [--headed]',
+    'Pass browser executable, bake output and report path [--frames new-dir] [--hardware model] [--headed] [--require-product | --presentation-contact]',
 );
 const expectedGpu = values.hardware?.trim();
 if (values.hardware !== undefined) assert.ok(expectedGpu?.length >= 4, 'Specify an expected physical GPU model');
@@ -38,8 +45,15 @@ const {
     exposure = 1,
 } = JSON.parse(fixture);
 const product = schema === 'e12-cornell-product-v1';
+const contact = values['presentation-contact'] === true;
+if (values['footprint-floor'])
+    assert.ok(contact, 'Floor footprint validation requires the contact presentation profile');
 assert.ok(product || schema === 'e12-cornell-two-box-v1');
-assert.deepEqual([width, height, size], product ? [320, 180, 64] : [160, 160, 32]);
+if (contact) assert.ok(product && !values['require-product'], 'Contact presentation is a separate product probe');
+if (values['require-product']) assert.ok(product, 'E12_PRODUCT_PROFILE_REQUIRED: use the --bake-product output');
+const sceneProfile = { schema, width, height, chartSize: size };
+assert.deepEqual([width, height, size], product ? [320, 180, contact ? 128 : 64] : [160, 160, 32]);
+assert.ok(faces.every((face) => (face.chartSize ?? size) === (contact && face.id === 'floor' ? 256 : size)));
 assert.equal(exposure, product ? 1.75 : 1);
 assert.ok(linearScale >= 1 && linearScale <= 14);
 assert.equal(faces.length, 15);
@@ -53,6 +67,10 @@ const routes = new Map([
         ],
     ],
     ['/fixture.mjs', ['text/javascript', page]],
+    [
+        '/lightmap-reconstruction.mjs',
+        ['text/javascript', readFileSync(join(__dirname, 'e12-lightmap-reconstruction.mjs'))],
+    ],
     ['/build/cocosair.module.js', ['text/javascript', readFileSync(bundle)]],
     [
         '/' + vendor + 'custom-effects.json',
@@ -65,13 +83,13 @@ const routes = new Map([
     ['/room/scene.json', ['application/json', fixture]],
 ]);
 const chartHashes = {};
-for (const { id } of faces) {
+for (const { id, chartSize = size } of faces) {
     assert.match(id, /^[a-z-]+$/);
     for (const term of ['direct', 'indirect', 'full']) {
         const name = id + '-' + term + '.rgba';
         assert.ok(!Object.hasOwn(chartHashes, name));
         const bytes = readFileSync(join(input, name));
-        assert.equal(bytes.length, size * size * 4);
+        assert.equal(bytes.length, chartSize * chartSize * 4);
         assert.ok(bytes.every((byte, i) => i % 4 !== 3 || byte === 255));
         chartHashes[name] = sha(bytes);
         routes.set('/room/' + name, ['application/octet-stream', bytes]);
@@ -99,7 +117,7 @@ const chart = {
 const knownSoftware = /swiftshader|llvmpipe|softpipe|software|basic render|\bwarp\b|virtualbox|vmware|parallels|virgl/i;
 
 function saveReport(evidence) {
-    writeFileSync(output, JSON.stringify(evidence, null, 2) + '\n', { flag: 'wx' });
+    writeFileSync(output, JSON.stringify({ sceneProfile, ...evidence }, null, 2) + '\n', { flag: 'wx' });
 }
 
 function inspect(images) {
@@ -284,7 +302,10 @@ async function main() {
         tab.on('console', (message) => {
             if (message.type() === 'error') errors.push(message.text());
         });
-        await tab.goto('http://127.0.0.1:' + server.address().port + (values.frames ? '/?preview' : '/'));
+        const query = new URLSearchParams();
+        if (values.frames) query.set('preview', '1');
+        if (values['footprint-floor']) query.set('footprint', 'floor');
+        await tab.goto('http://127.0.0.1:' + server.address().port + '/?' + query);
         await tab.waitForFunction(() => typeof window.__probe === 'function', null, { timeout: 30000 });
         const capture = await tab.evaluate(() => window.__probe());
         const result = inspect(capture.images);

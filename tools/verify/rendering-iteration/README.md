@@ -582,16 +582,63 @@ $env:NODE_PATH = (Resolve-Path ..\e12-check-tools\node_modules).Path
 g++ -std=c++20 -O3 -ffp-contract=off tools/verify/rendering-iteration/cornell-reference.cpp -o .\e12-reference.exe
 .\e12-reference.exe --bake-product .\e12-product 20261139 256
 $chrome = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
-node tools/verify/rendering-iteration/e12-room-probe.cjs $chrome .\e12-product .\e12-hardware.json --headed --hardware 'RTX 5060' --frames .\e12-review
+node tools/verify/rendering-iteration/e12-room-probe.cjs $chrome .\e12-product .\e12-hardware.json --headed --hardware 'RTX 5060' --require-product --frames .\e12-review
 ```
 
 Use the actual Chrome path and a substring of the installed GPU model in
 place of the example. On hybrid systems, configure the OS graphics preference
 for Chrome before running; the runner never forces a GPU or accepts a software
 fallback. A hardware result requires exit code 0 and both `status: "PASS"`
-and `hardwareVerified: true` in the receipt. The check records the actual
+and `hardwareVerified: true` in the receipt. Product sign-off also requires
+`sceneProfile.schema: "e12-cornell-product-v1"`, a 320×180 camera, 64×64 charts,
+and the `fixture` SHA-256 of the measured `scene.json`. `--require-product`
+rejects the square fixture. The check records the actual
 WebGL renderer, Chromium GPU device/feature data and OS; it rejects common
 software/virtual renderers, including SwiftShader and WARP. Each output path
 must be fresh. Successful software diagnostics still report
 `hardwareVerified: false`. This gate covers the static 16:9 diffuse scene,
 not performance, mobile, or temporal acceptance.
+
+For the contact-shadow presentation profile, use `--presentation-contact
+--footprint-floor` with the mixed-resolution bake and a matching floor
+prediction. The floor material averages 16 lightmap samples across the
+projected pixel footprint. Prepare the chart prediction by averaging the
+same 4×4 subpixel positions on independent camera rays for floor pixels.
+Keep the original camera-integrated `eye-*.pfm` references and face mask.
+The evidence directory linked from the
+[E12 ledger](../../../ai/ledgers/advanced-rendering-20261127.md) retains the
+preparation script, inputs and raw results. The frozen 64×64 probe still
+uses `--require-product` on its original inputs.
+
+The 1080p static capture uses the separate `footprint=display` profile. It
+prepares the floor and left-wall charts once with narrow and wide separable
+Gaussian filters. Continuous luminance weighting widens the dark penumbra with
+clamped chart edges. The floor weights use distance from the low box footprint
+to keep the contact core narrow while spreading the surrounding shadow.
+A linear display grade and filtered matte grain add tonal
+detail on neutral surfaces. The high box uses additional tonal separation,
+and the ceiling uses a warm display response around the emitter. The neutral
+grade attenuates its warmth as saturation increases.
+The source charts, camera, emitter, material parameters and exposure still
+come from the frozen fixture. Use the 64×64 and footprint-floor probes for
+physical error comparisons and the 1080p browser capture for the display grade.
+
+The headed E12 capture uses [e12-native-timing.mjs](e12-native-timing.mjs) to
+keep the draw frame ID with each asynchronous GPU query. A timing row records
+the interval ending at that draw, update and draw timestamps, the animation
+pose, and query status. Disjoint or unread queries have no elapsed value.
+Run `node tools/verify/rendering-iteration/e12-frame-spikes.cjs <capture-parent>`
+to validate the joined rows and report long intervals and queries. A draw
+interval and a GPU elapsed query measure different parts of the pipeline.
+The two can be associated by frame ID, while physical presentation remains
+unobserved.
+
+For separate scheduling diagnostics, call
+`collectE12Trace(browser, outputPrefix, () => page.evaluate(() => e12.measure(true)))`
+from [e12-chromium-trace.cjs](e12-chromium-trace.cjs). It retains the Chromium
+trace, process list and Windows thread-state samples. Analyze a completed traced
+capture with `python tools/verify/rendering-iteration/e12-trace-spikes.py <trace-directory> <new-report.json>`.
+This joins the preceding draw end and next update markers with Chromium's
+main-thread and compositor events. Windows thread samples use QPC and provide
+point observations. Kernel ready and context-switch events require a separate
+system trace. Keep these instrumented runs separate from the performance gate.

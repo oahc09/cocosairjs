@@ -228,22 +228,30 @@ uint64_t parse_uint(std::string_view arg) {
 int main(int argc, char** argv) try {
     const bool wall = argc == 5 && std::string_view(argv[1]) == "--bake-wall";
     const bool room = argc == 5 && std::string_view(argv[1]) == "--bake-room";
-    const bool product = argc == 5 && std::string_view(argv[1]) == "--bake-product";
+    const bool product_checkpoint = argc == 5 && std::string_view(argv[1]) == "--bake-product-checkpoint";
+    const bool product_contact = argc == 5 && std::string_view(argv[1]) == "--bake-product-contact";
+    const bool product_presentation = product_contact || (argc == 5 && std::string_view(argv[1]) == "--bake-product-presentation");
+    const bool product_resolved = product_presentation || (argc == 5 && std::string_view(argv[1]) == "--bake-product-resolved");
+    const bool product = product_checkpoint || product_resolved || (argc == 5 && std::string_view(argv[1]) == "--bake-product");
     const bool bake = wall || room || product;
     if (argc != 2 && argc != 4 && !bake)
-        throw std::runtime_error("usage: cornell-reference [--bake-wall | --bake-room | --bake-product] NEW_OUTPUT_DIRECTORY [SEED MAX_SPP]");
+        throw std::runtime_error("usage: cornell-reference [--bake-wall | --bake-room | --bake-product | --bake-product-checkpoint | --bake-product-resolved | --bake-product-presentation | --bake-product-contact] NEW_OUTPUT_DIRECTORY [SEED MAX_SPP]");
     const bool replicate = argc >= 4;
     const uint64_t seed = replicate ? parse_uint(argv[bake ? 3 : 2]) : legacy_seed;
     const uint64_t budget = replicate ? parse_uint(argv[bake ? 4 : 3]) : 256;
-    if (seed >= seed_limit || budget < 256 || budget > max_replicate_spp)
-        throw std::runtime_error("Seed must be in [0, 2^31); sample budget in [256, 4096]");
+    const bool valid_budget = product_checkpoint
+        ? budget == 1 || budget == 16 || budget == 64 || budget == 256
+        : budget >= 256 && budget <= max_replicate_spp;
+    if (seed >= seed_limit || !valid_budget)
+        throw std::runtime_error("Seed must be in [0, 2^31); sample budget in [256, 4096] or a product checkpoint of 1, 16, 64, 256");
+    if (product_resolved && budget % 4 != 0) throw std::runtime_error("Product resolve requires complete four-sample strata");
     if ((room || product) && seed >= room_seed_limit) throw std::runtime_error("Room scene v1 seed must be in [0, 2^29)");
     std::vector<int> checkpoints{1, 16, 64, 256};
     if (budget > 256) checkpoints.push_back(static_cast<int>(budget));
     const std::filesystem::path out(argv[bake ? 2 : 1]);
     if (!std::filesystem::create_directory(out)) throw std::runtime_error("Output already exists");
     if (room || product) {
-        bake_room(out, seed, budget, product);
+        bake_room(out, seed, budget, product, product_resolved, product_presentation, product_contact);
         return 0;
     }
     if (wall) {

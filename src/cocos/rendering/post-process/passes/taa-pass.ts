@@ -239,7 +239,12 @@ export class TAAPass extends SettingPass {
         camera.update(true);
         const proj = camera.matProj;
         if (ppl.device.gfxAPI === API.WEBGL2) {
-            const dx = sample.x * setting.sampleScale * 2 / Math.max(1, width);
+            // Balance the two horizontal strata in every pair and reverse
+            // successive pairs using Thue–Morse parity. A period-two pattern
+            // can lock onto repeating camera motion and miss thin vertical edges.
+            const parity = (state.frame ^ (state.frame >> 1) ^ (state.frame >> 2)) & 1;
+            const sampleX = this.supportsStockVariant() ? (parity === 0 ? -0.25 : 0.25) : sample.x;
+            const dx = sampleX * setting.sampleScale * 2 / Math.max(1, width);
             const dy = sample.y * setting.sampleScale * 2 / Math.max(1, height);
             // Shift clip XY by NDC delta times W; this is depth-independent for either projection.
             proj.m00 += dx * proj.m03; proj.m01 += dy * proj.m03;

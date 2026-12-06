@@ -1,5 +1,7 @@
 # UPSTREAM
 
+2026-12-06 AIR WebGL2 TAA: balance the stock horizontal jitter in two nonzero strata ordered by Thue–Morse parity. This reduces phase lock between regular camera motion and subpixel vertical edges. The vertical sequence, application effect phases and WebGPU path retain their existing behavior.
+
 2026-12-05 WebGPU first-frame lifecycle: a partial color clear on the swapchain now follows the scissored draw path already used for offscreen textures, so the current canvas texture keeps its surrounding pixels. Native buffers detached by resize/destruction use the existing deferred-use retirement scope: already recorded draws can submit with their original bindings and subsequent draws can bind the replacement. The frozen source baseline, copyright headers, default WebGL2 and depth/stencil clear semantics are unchanged. Focused software browser evidence does not establish physical-GPU parity or support for every indirect buffer/view lifetime. See the opt-in `tools/verify/webgpu-first-frame-lifecycle.cjs` probe.
 
 2026-11-07 Cocos4 TypeScript integration: port all Web-applicable changes from the 15 TS-bearing commits in `fffd9a514a..a56706c`, including UIMesh, Worker/WorkerPool, wasm exports, DPR startup, fonts, particles, buffer growth and skinning. Preserve the frozen extraction baseline, PR15 WebGL2 byte-range/subview/UBO contract, AIR morph/ownership/trail fixes and PR17 explicit mipmaps. New Worker PAL code is AIR-owned; frozen MIT PAL is only adapted through its reproducible generator. The complete per-PR disposition, intentional Web adaptations and validation limits are in [the integration record](notes/cocos4-ts-integration.md).
@@ -33,6 +35,8 @@ The same branch repairs declaration accuracy rather than replacing Spine: `spine
 2026-10-20 Box2D 3.2：`src/air/physics-2d/box2d3.ts` 在原 Cocos 2D 组件接口后新增显式选择的 WASM 后端；默认 `@cocos/box2d` 和既有上游物理源码不变。`vendor/box2d/manifest.json` 固定官方源码、案例清单及源码哈希；`tools/build/box2d/contact-material.c` 在固定版本的原始 pre-solve 流形边界补充逐接触材质兼容，不改 vendor 源码。官方案例沿用原始构造与 `Sample::Step`，浏览器替代桌面窗口、文件选择和绘制宿主。验收状态以专项记录为准。
 
 2026-10-19 Web touch cancellation: the reproducible PAL source transform checks `event.cancelable` before canceling a canvas touch event. Native non-cancelable `touchcancel` still retires its touches and dispatches the normal cancel notification; propagation, focus, coordinates and cancelable-event behavior stay unchanged. Frozen MIT vendor bytes remain intact. The Chromium mixed-input control retained two real invalid-cancellation console errors before this correction; source-unit controls do not by themselves establish the corrected browser result.
+
+2026-12-06 Web rAF pacing: the reproducible PAL transform anchors pacing to the first browser frame timestamp after startup or restart. Later slots use the rAF timestamp and a bounded tolerance for clock quantization. This prevents callback delivery jitter from shifting an otherwise eligible frame into the preceding slot. A callback still ticks at most once and lower target rates retain their slot limit.
 
 2026-10-19 WebGL2 审计 ENGINE-001/002/004/005：program 缓存检查独立于 PSO 身份，保留 shader 变化后的 IA/descriptor 语义；clear 临时打开全部部分 stencil 写掩码并精确恢复；按实际 stream 数初始化 IA offsets 并检查 stream/实际 shader location 上限；复用 scratch FBO 前解除旧 color/depth/stencil 附件并选定 read/draw buffer，保留独立外部 READ/DRAW 绑定。上游基线与版权不变。
 

@@ -10,6 +10,7 @@ import subprocess
 from audit_cornell import ROI, SIZE, mean_roi, read, rms
 
 SOURCE = Path(__file__).with_name("cornell-reference.cpp")
+ROOM_SOURCE = SOURCE.with_name("cornell-room.inc")
 FLAGS = ("-std=c++20", "-O3", "-ffp-contract=off")
 
 
@@ -81,9 +82,10 @@ def run(out, seeds, budget, cxx):
     validate(seeds, budget)
     out.mkdir()
     source = out / SOURCE.name
-    # Compile the exact bytes retained alongside the receipts. This hash pins
-    # the diagnostic room, camera, materials, emitter and integrator together.
-    source.write_bytes(SOURCE.read_bytes())
+    # Compile only the exact inputs retained alongside the receipt.
+    inputs = (SOURCE, ROOM_SOURCE)
+    for item in inputs:
+        (out / item.name).write_bytes(item.read_bytes())
     executable = out / "cornell-reference"
     subprocess.run([cxx, *FLAGS, source.name, "-o", executable.name], cwd=out, check=True)
     for seed in seeds:
@@ -91,6 +93,7 @@ def run(out, seeds, budget, cxx):
     evidence = measure(out, seeds, budget)
     evidence["renderer"] = {
         "sourceSha256": sha256(source),
+        "sourceInputsSha256": {item.name: sha256(out / item.name) for item in inputs},
         "executableSha256": sha256(executable),
         "compiler": subprocess.check_output([cxx, "--version"], text=True).splitlines()[0],
         "compilerFlags": FLAGS,
