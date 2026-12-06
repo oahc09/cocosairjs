@@ -398,7 +398,7 @@ export interface ISpriteFrameInitInfo {
      * @zh 精灵帧偏移量。
      * 在图集中的精灵帧可能会被剔除透明像素以获得更高的空间利用李，剔除后的矩形尺寸比剪裁前更小，偏移量指的是从原始矩形的中心到剪裁后的矩形中心的距离。
      */
-    offset?: math.Vec2;
+    offset?: Vec2;
     /**
      * @en Top side border for sliced 9 frame.
      * @zh 九宫格精灵帧的上边界。
@@ -570,8 +570,8 @@ export class SpriteFrame extends Asset {
      * @zh 精灵帧偏移量。
      * 在图集中的精灵帧可能会被剔除透明像素以获得更高的空间利用李，剔除后的矩形尺寸比剪裁前更小，偏移量指的是从原始矩形的中心到剪裁后的矩形中心的距离。
      */
-    get offset(): math.Vec2;
-    set offset(value: math.Vec2);
+    get offset(): Vec2;
+    set offset(value: Vec2);
     /**
      * @en Whether the content of sprite frame is rotated.
      * @zh 是否旋转。
@@ -640,7 +640,7 @@ export class SpriteFrame extends Asset {
      * @en Local origin position when generating the mesh.
      * @zh 生成 mesh 时本地坐标原点位置。
      */
-    get pivot(): math.Vec2;
+    get pivot(): Vec2;
     /**
      * @en mesh information, you should call the [[ensureMeshData]] function before using it.
      * @zh mesh 信息，你应该在使用它之前调用 [[ensureMeshData]] 函数来确保其可用。
@@ -649,7 +649,7 @@ export class SpriteFrame extends Asset {
     /**
      * @deprecated since v3.7.0, this is an engine private interface that will be removed in the future.
      */
-    get trimmedBorder(): math.Vec4;
+    get trimmedBorder(): Vec4;
     /**
      * @en Vertex list for the mesh type sprite frame.
      * @zh 网格类型精灵帧的所有顶点列表。
@@ -670,8 +670,8 @@ export class SpriteFrame extends Asset {
      */
     uvSliced: IUV[];
     protected _rect: math.Rect;
-    protected _trimmedBorder: math.Vec4;
-    protected _offset: math.Vec2;
+    protected _trimmedBorder: Vec4;
+    protected _offset: Vec2;
     protected _originalSize: math.Size;
     protected _rotated: boolean;
     protected _capInsets: number[];
@@ -686,13 +686,13 @@ export class SpriteFrame extends Asset {
     } | null;
     protected _packable: boolean;
     protected _pixelsToUnit: number;
-    protected _pivot: math.Vec2;
+    protected _pivot: Vec2;
     protected _meshType: __private._cocos_2d_assets_sprite_frame__MeshType;
     protected _extrude: number;
     protected _customOutLine: never[];
     protected _mesh: Mesh | null;
-    protected _minPos: math.Vec3;
-    protected _maxPos: math.Vec3;
+    protected _minPos: Vec3;
+    protected _maxPos: Vec3;
     constructor(name?: string);
     /**
      * @en
@@ -759,14 +759,14 @@ export class SpriteFrame extends Asset {
      * @returns @en The offset object. @zh 偏移量。
      * @deprecated since v1.2, please use [[offset]]
      */
-    getOffset(out?: math.Vec2): math.Vec2;
+    getOffset(out?: Vec2): Vec2;
     /**
      * @en Sets the offset of the frame.
      * @zh 设置偏移量。
      * @param offset @en The new offset. @zh 新设置的偏移量。
      * @deprecated since v1.2, please use [[offset]]
      */
-    setOffset(offset: math.Vec2): void;
+    setOffset(offset: Vec2): void;
     /**
      * @en Gets the related GFX [[gfx.Texture]] resource.
      * @zh 获取渲染贴图的 GFX 资源。
@@ -1064,8 +1064,8 @@ export class UIRenderer extends Renderer {
      * @en Main color for rendering, it normally multiplies with texture color.
      * @zh 渲染颜色，一般情况下会和贴图颜色相乘。
      */
-    get color(): Readonly<math.Color>;
-    set color(value: Readonly<math.Color>);
+    get color(): Readonly<Color>;
+    set color(value: Readonly<Color>);
     protected _renderData: RenderData | null;
     /**
      * @deprecated Since v3.7.0, this is an engine private interface that will be removed in the future.
@@ -1094,7 +1094,7 @@ export class UIRenderer extends Renderer {
     get srcBlendFactor(): gfx.BlendFactor;
     set srcBlendFactor(srcBlendFactor: gfx.BlendFactor);
     protected _dstBlendFactor: gfx.BlendFactor;
-    protected _color: math.Color;
+    protected _color: Color;
     protected _stencilStage: __private._cocos_2d_renderer_stencil_manager__Stage;
     protected _assembler: IAssembler | null;
     protected _postAssembler: IAssembler | null;
@@ -1217,7 +1217,7 @@ export class UIRenderer extends Renderer {
     /**
      * @deprecated Since v3.7.0, this is an engine private interface that will be removed in the future.
      */
-    setEntityColor(color: math.Color): void;
+    setEntityColor(color: Color): void;
     /**
      * @deprecated Since v3.7.0, this is an engine private interface that will be removed in the future.
      */
@@ -1286,8 +1286,8 @@ export class UITransform extends Component {
      * @zh
      * 锚点位置。
      */
-    get anchorPoint(): Readonly<math.Vec2>;
-    set anchorPoint(value: Readonly<math.Vec2>);
+    get anchorPoint(): Readonly<Vec2>;
+    set anchorPoint(value: Readonly<Vec2>);
     /**
      * @en
      * The x-axis anchor of the node.
@@ -1331,7 +1331,7 @@ export class UITransform extends Component {
     get cameraPriority(): number;
     static EventType: typeof NodeEventType;
     protected _contentSize: math.Size;
-    protected _anchorPoint: math.Vec2;
+    protected _anchorPoint: Vec2;
     __preload(): void;
     onLoad(): void;
     onEnable(): void;
@@ -1396,7 +1396,7 @@ export class UITransform extends Component {
      * node.setAnchorPoint(1, 1);
      * ```
      */
-    setAnchorPoint(point: math.Vec2 | Readonly<math.Vec2> | number, y?: number): void;
+    setAnchorPoint(point: Vec2 | Readonly<Vec2> | number, y?: number): void;
     /**
      * @zh UI 空间中的点击测试。
      * @en Hit test with point in UI Space.
@@ -1404,14 +1404,14 @@ export class UITransform extends Component {
      * @param uiPoint point in UI Space.
      * @deprecated since v3.5.0, please use `uiTransform.hitTest(screenPoint: Vec2)` instead.
      */
-    isHit(uiPoint: math.Vec2): boolean;
+    isHit(uiPoint: Vec2): boolean;
     /**
      * @zh 屏幕空间中的点击测试。
      * @en Hit test with point in Screen Space.
      *
      * @param screenPoint @en point in Screen Space. @zh 屏幕坐标中的点。
      */
-    hitTest(screenPoint: math.Vec2, windowId?: number): boolean;
+    hitTest(screenPoint: Vec2, windowId?: number): boolean;
     /**
      * @en
      * Converts a Point to node (local) space coordinates.
@@ -1431,7 +1431,7 @@ export class UITransform extends Component {
      * const newVec3 = uiTransform.convertToNodeSpaceAR(cc.v3(100, 100, 0));
      * ```
      */
-    convertToNodeSpaceAR(worldPoint: math.Vec3, out?: math.Vec3): math.Vec3;
+    convertToNodeSpaceAR(worldPoint: Vec3, out?: Vec3): Vec3;
     /**
      * @en
      * Converts a Point in node coordinates to world space coordinates.
@@ -1450,7 +1450,7 @@ export class UITransform extends Component {
      * const newVec3 = uiTransform.convertToWorldSpaceAR(3(100, 100, 0));
      * ```
      */
-    convertToWorldSpaceAR(nodePoint: math.Vec3, out?: math.Vec3): math.Vec3;
+    convertToWorldSpaceAR(nodePoint: Vec3, out?: Vec3): Vec3;
     /**
      * @en
      * Returns an axis aligned bounding box of this node in local space coordinate.
@@ -1550,10 +1550,10 @@ export class SpriteRenderer extends ModelRenderer {
     get model(): renderer.scene.Model | null;
     protected _spriteFrame: SpriteFrame | null;
     protected _mode: __private._cocos_2d_framework_sprite_renderer__SpriteMode;
-    protected _color: math.Color;
+    protected _color: Color;
     protected _flipX: boolean;
     protected _flipY: boolean;
-    protected _size: math.Vec2;
+    protected _size: Vec2;
     onLoad(): void;
     onRestore(): void;
     onEnable(): void;
@@ -1645,8 +1645,8 @@ export class Sprite extends UIRenderer {
      * sprite.fillCenter = new Vec2(0, 0);
      * ```
      */
-    get fillCenter(): math.Vec2;
-    set fillCenter(value: math.Vec2);
+    get fillCenter(): Vec2;
+    set fillCenter(value: Vec2);
     /**
      * @en
      * The fill Start, This will only have any effect if the "type" is set to “Sprite.Type.FILLED”.
@@ -1736,7 +1736,7 @@ export class Sprite extends UIRenderer {
     protected _type: __private._cocos_2d_components_sprite__SpriteType;
     protected _fillType: __private._cocos_2d_components_sprite__FillType;
     protected _sizeMode: __private._cocos_2d_components_sprite__SizeMode;
-    protected _fillCenter: math.Vec2;
+    protected _fillCenter: Vec2;
     protected _fillStart: number;
     protected _fillRange: number;
     protected _isTrimmedMode: boolean;
@@ -1874,8 +1874,8 @@ export class LabelOutline extends Component {
      *
      * @deprecated since v3.8.2, please use [[Label.outlineColor]] instead.
      */
-    get color(): Readonly<math.Color>;
-    set color(value: Readonly<math.Color>);
+    get color(): Readonly<Color>;
+    set color(value: Readonly<Color>);
     /**
      * @en
      * Change the outline width.
@@ -1917,8 +1917,8 @@ export class LabelOutline extends Component {
  */
 export class UIStaticBatch extends UIRenderer {
     constructor();
-    get color(): Readonly<math.Color>;
-    set color(value: Readonly<math.Color>);
+    get color(): Readonly<Color>;
+    set color(value: Readonly<Color>);
     get drawBatchList(): __private._cocos_2d_renderer_draw_batch__DrawBatch2D[];
     protected _init: boolean;
     protected _bufferAccessor: __private._cocos_2d_renderer_static_vb_accessor__StaticVBAccessor | null;
@@ -1958,8 +1958,8 @@ export class LabelShadow extends Component {
      *
      * @deprecated since v3.8.2, please use [[Label.shadowColor]] instead.
      */
-    get color(): Readonly<math.Color>;
-    set color(value: Readonly<math.Color>);
+    get color(): Readonly<Color>;
+    set color(value: Readonly<Color>);
     /**
      * @en
      * Offset between font and shadow.
@@ -1969,8 +1969,8 @@ export class LabelShadow extends Component {
      *
      * @deprecated since v3.8.2, please use [[Label.shadowOffset]] instead.
      */
-    get offset(): math.Vec2;
-    set offset(value: math.Vec2);
+    get offset(): Vec2;
+    set offset(value: Vec2);
     /**
      * @en
      * A non-negative float specifying the level of shadow blur.
@@ -2327,8 +2327,8 @@ export class Label extends UIRenderer {
      * @zh
      * 改变描边的颜色。
      */
-    get outlineColor(): math.Color;
-    set outlineColor(value: Readonly<math.Color>);
+    get outlineColor(): Color;
+    set outlineColor(value: Readonly<Color>);
     /**
      * @en
      * Change the outline width.
@@ -2351,8 +2351,8 @@ export class Label extends UIRenderer {
      * @zh
      * 阴影的颜色。
      */
-    get shadowColor(): math.Color;
-    set shadowColor(value: Readonly<math.Color>);
+    get shadowColor(): Color;
+    set shadowColor(value: Readonly<Color>);
     /**
      * @en
      * Offset between font and shadow.
@@ -2360,8 +2360,8 @@ export class Label extends UIRenderer {
      * @zh
      * 字体与阴影的偏移。
      */
-    get shadowOffset(): math.Vec2;
-    set shadowOffset(value: math.Vec2);
+    get shadowOffset(): Vec2;
+    set shadowOffset(value: Vec2);
     /**
      * @en
      * A non-negative float specifying the level of shadow blur.
@@ -2426,11 +2426,11 @@ export class Label extends UIRenderer {
     protected _underlineHeight: number;
     protected _cacheMode: CacheMode;
     protected _enableOutline: boolean;
-    protected _outlineColor: math.Color;
+    protected _outlineColor: Color;
     protected _outlineWidth: number;
     protected _enableShadow: boolean;
-    protected _shadowColor: math.Color;
-    protected _shadowOffset: math.Vec2;
+    protected _shadowColor: Color;
+    protected _shadowOffset: Vec2;
     protected _shadowBlur: number;
     protected _N$file: Font | null;
     protected _texture: SpriteFrame | __private._cocos_2d_assembler_label_font_utils__LetterRenderTexture | null;
@@ -2467,7 +2467,7 @@ export class Label extends UIRenderer {
     /**
      * @deprecated since v3.7.0, this is an engine private interface that will be removed in the future.
      */
-    setEntityColor(color: math.Color): void;
+    setEntityColor(color: Color): void;
     protected _canRender(): boolean;
     protected _flushAssembler(): void;
     protected _applyFontTexture(): void;
@@ -2685,7 +2685,7 @@ export class MaskComponent extends Component {
      * @zh 世界空间中的点击测试。
      * @param worldPt @en point in World Space. @zh 世界空间中的点击点。
      */
-    isHit(worldPt: math.Vec2): boolean;
+    isHit(worldPt: Vec2): boolean;
     protected _nodeStateChange(type: TransformBit): void;
     protected _createSprite(): void;
     protected _createGraphics(): void;
@@ -2703,8 +2703,8 @@ export class MaskComponent extends Component {
      * @deprecated Since v3.6, Because mask changes the inheritance relationship,
      * you can directly manipulate the rendering components under the same node to complete the operation
      */
-    get color(): math.Color | null;
-    set color(value: math.Color | null);
+    get color(): Color | null;
+    set color(value: Color | null);
     /**
      * @deprecated Since v3.6, Because mask changes the inheritance relationship,
      * you can directly manipulate the rendering components under the same node to complete the operation
@@ -2845,8 +2845,8 @@ export class RichTextComponent extends Component {
      * @zh
      * 富文本默认文字颜色。在文本内容没有设置颜色参数时生效。暂不支持颜色级联。
      */
-    get fontColor(): math.Color;
-    set fontColor(value: math.Color);
+    get fontColor(): Color;
+    set fontColor(value: Color);
     /**
      * @en
      * Custom System font of RichText.
@@ -2937,7 +2937,7 @@ export class RichTextComponent extends Component {
     protected _horizontalAlign: HorizontalTextAlignment;
     protected _verticalAlign: VerticalTextAlignment;
     protected _fontSize: number;
-    protected _fontColor: math.Color;
+    protected _fontColor: Color;
     protected _maxWidth: number;
     protected _fontFamily: string;
     protected _font: TTFFont | null;
@@ -2984,9 +2984,9 @@ export class RichTextComponent extends Component {
      * @engineInternal
      * @mangle
      */
-    protected _calculateSize(out: math.Vec2, styleIndex: number, s: string): math.Vec2;
+    protected _calculateSize(out: Vec2, styleIndex: number, s: string): Vec2;
     protected _onTouchEnded(event: EventTouch): void;
-    protected _containsTouchLocation(label: __private._cocos_2d_components_rich_text__ISegment, point: math.Vec2): boolean;
+    protected _containsTouchLocation(label: __private._cocos_2d_components_rich_text__ISegment, point: Vec2): boolean;
     protected _resetState(): void;
     protected _activateChildren(active: any): void;
     protected _addLabelSegment(stringToken: string, styleIndex: number): __private._cocos_2d_components_rich_text__ISegment;
@@ -2999,7 +2999,7 @@ export class RichTextComponent extends Component {
     protected _updateRichText(): void;
     protected _getFirstWordLen(text: string, startIndex: number, textLen: number): number;
     protected _updateRichTextPosition(): void;
-    protected _convertLiteralColorValue(color: string): math.Color;
+    protected _convertLiteralColorValue(color: string): Color;
     protected _applyTextAttribute(labelSeg: __private._cocos_2d_components_rich_text__ISegment): void;
     protected _applyLayer(): void;
     protected _resetLabelState(label: Label): void;
@@ -3046,8 +3046,8 @@ export class GraphicsComponent extends UIRenderer {
      * @zh
      * 笔触的颜色。
      */
-    get strokeColor(): Readonly<math.Color>;
-    set strokeColor(value: Readonly<math.Color>);
+    get strokeColor(): Readonly<Color>;
+    set strokeColor(value: Readonly<Color>);
     /**
      * @en
      * Fill paint color.
@@ -3055,8 +3055,8 @@ export class GraphicsComponent extends UIRenderer {
      * @zh
      * 填充绘画的颜色。
      */
-    get fillColor(): Readonly<math.Color>;
-    set fillColor(value: Readonly<math.Color>);
+    get fillColor(): Readonly<Color>;
+    set fillColor(value: Readonly<Color>);
     /**
      * @en
      * Set the miter limit ratio.
@@ -3066,8 +3066,8 @@ export class GraphicsComponent extends UIRenderer {
      */
     get miterLimit(): number;
     set miterLimit(value: number);
-    get color(): math.Color;
-    set color(value: math.Color);
+    get color(): Color;
+    set color(value: Color);
     static LineJoin: typeof __private._cocos_2d_assembler_graphics_types__LineJoin;
     static LineCap: typeof __private._cocos_2d_assembler_graphics_types__LineCap;
     impl: __private._cocos_2d_assembler_graphics_webgl_impl__Impl | null;
@@ -3076,10 +3076,10 @@ export class GraphicsComponent extends UIRenderer {
      */
     model: renderer.scene.Model | null;
     protected _lineWidth: number;
-    protected _strokeColor: math.Color;
+    protected _strokeColor: Color;
     protected _lineJoin: __private._cocos_2d_assembler_graphics_types__LineJoin;
     protected _lineCap: __private._cocos_2d_assembler_graphics_types__LineCap;
-    protected _fillColor: math.Color;
+    protected _fillColor: Color;
     protected _miterLimit: number;
     protected _isDrawing: boolean;
     protected _isNeedUploadData: boolean;
@@ -3321,7 +3321,7 @@ export interface IRenderData {
     z: number;
     u: number;
     v: number;
-    color: math.Color;
+    color: Color;
 }
 /**
  * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
@@ -4176,13 +4176,13 @@ export class Mesh extends Asset {
      * @zh （各分量都）小于等于此网格任何顶点位置的最大位置。
      * @deprecated Please use [[struct.minPosition]] instead
      */
-    get minPosition(): Readonly<math.Vec3> | undefined;
+    get minPosition(): Readonly<Vec3> | undefined;
     /**
      * @en The maximum position of all vertices in the mesh
      * @zh （各分量都）大于等于此网格任何顶点位置的最大位置。
      * @deprecated Please use [[struct.maxPosition]] instead
      */
-    get maxPosition(): Readonly<math.Vec3> | undefined;
+    get maxPosition(): Readonly<Vec3> | undefined;
     /**
      * @en The struct of the mesh
      * @zh 此网格的结构。
@@ -4479,12 +4479,12 @@ export namespace Mesh {
          * @en The minimum position of all vertices in the mesh
          * @zh （各分量都）小于等于此网格任何顶点位置的最大位置。
          */
-        minPosition?: math.Vec3;
+        minPosition?: Vec3;
         /**
          * @en The maximum position of all vertices in the mesh
          * @zh （各分量都）大于等于此网格任何顶点位置的最小位置。
          */
-        maxPosition?: math.Vec3;
+        maxPosition?: Vec3;
         /**
          * @en The joint index map list.
          * @zh 此网格使用的关节索引映射关系列表，数组长度应为子模型中实际使用到的所有关节，
@@ -5042,7 +5042,7 @@ export class Light extends Component {
         LUMINOUS_FLUX: number;
         LUMINANCE: number;
     };
-    protected _color: math.Color;
+    protected _color: Color;
     protected _useColorTemperature: boolean;
     protected _colorTemperature: number;
     protected _staticSettings: __private._cocos_3d_lights_light_component__StaticLightSettings;
@@ -5054,8 +5054,8 @@ export class Light extends Component {
      * @en The color of the light.
      * @zh 光源颜色。
      */
-    get color(): Readonly<math.Color>;
-    set color(val: Readonly<math.Color>);
+    get color(): Readonly<Color>;
+    set color(val: Readonly<Color>);
     /**
      * @en
      * Whether to enable light color temperature.
@@ -5387,14 +5387,14 @@ export class SkinnedMeshUnit {
      * @en UV offset on texture atlas.
      * @zh 在图集中的 uv 坐标偏移。
      */
-    set offset(offset: math.Vec2);
-    get offset(): math.Vec2;
+    set offset(offset: Vec2);
+    get offset(): Vec2;
     /**
      * @en UV extent on texture atlas.
      * @zh 在图集中占的 UV 尺寸。
      */
-    set size(size: math.Vec2);
-    get size(): math.Vec2;
+    set size(size: Vec2);
+    get size(): Vec2;
     /**
      * @en Convenient setter, copying all necessary information from target [[SkinnedMeshRenderer]] component.
      * @zh 复制目标 [[SkinnedMeshRenderer]] 的所有属性到本单元，方便快速配置。
@@ -5477,7 +5477,7 @@ export class LODGroup extends Component {
     /**
      * @en Object reference point in local space, e.g. center of the bound volume for all LODs
      */
-    protected _localBoundaryCenter: math.Vec3;
+    protected _localBoundaryCenter: Vec3;
     /**
      * @en Object Size in local space, may be auto-calculated value from object bounding box or value from user input.
      */
@@ -5494,12 +5494,12 @@ export class LODGroup extends Component {
     /**
      * @engineInternal
      */
-    set localBoundaryCenter(val: Readonly<math.Vec3>);
+    set localBoundaryCenter(val: Readonly<Vec3>);
     /**
      * @en Obtain the center point of AABB composed of all models
      * @zh 获取所有模型组成的AABB的中心点
      */
-    get localBoundaryCenter(): Readonly<math.Vec3>;
+    get localBoundaryCenter(): Readonly<Vec3>;
     /**
      * @en Obtain LOD level numbers.
      * @zh 获取LOD层级数
@@ -5589,16 +5589,16 @@ export class LODGroup extends Component {
     onDisable(): void;
 }
 export class ReflectionProbe extends Component {
-    protected static readonly DEFAULT_CUBE_SIZE: Readonly<math.Vec3>;
-    protected static readonly DEFAULT_PLANER_SIZE: Readonly<math.Vec3>;
-    protected readonly _lastSize: math.Vec3;
+    protected static readonly DEFAULT_CUBE_SIZE: Readonly<Vec3>;
+    protected static readonly DEFAULT_PLANER_SIZE: Readonly<Vec3>;
+    protected readonly _lastSize: Vec3;
     protected _resolution: number;
     protected _clearFlag: renderer.scene.ProbeClearFlag;
-    protected _backgroundColor: math.Color;
+    protected _backgroundColor: Color;
     protected _visibility: number;
     protected _probeType: renderer.scene.ProbeType;
     protected _cubemap: TextureCube | null;
-    protected readonly _size: math.Vec3;
+    protected readonly _size: Vec3;
     protected _sourceCamera: Camera | null;
     protected _probe: renderer.scene.ReflectionProbe | null;
     protected _previewSphere: Node | null;
@@ -5609,8 +5609,8 @@ export class ReflectionProbe extends Component {
      * @zh
      * 获取或设置包围盒的大小。
      */
-    set size(value: math.Vec3);
-    get size(): math.Vec3;
+    set size(value: Vec3);
+    get size(): Vec3;
     /**
      * @en Environment reflection or plane reflection.
      * @zh 设置探针类型，环境反射或者平面反射
@@ -5633,8 +5633,8 @@ export class ReflectionProbe extends Component {
      * @en Clearing color of the camera.
      * @zh 相机的颜色缓冲默认值。
      */
-    set backgroundColor(val: math.Color);
-    get backgroundColor(): math.Color;
+    set backgroundColor(val: Color);
+    get backgroundColor(): Color;
     /**
      * @en Visibility mask, declaring a set of node layers that will be visible to this camera.
      * @zh 可见性掩码，声明在当前相机中可见的节点层级集合。
@@ -5843,6 +5843,4962 @@ export enum ReflectionProbeType {
      * @zh 反射探针之间混合或反射探针和天空盒之间混合。
      */
     BLEND_PROBES_AND_SKYBOX = 4
+}
+/** Opt-in browser viewer profile. The full SDK remains the compatibility entry. */
+export function createAirApp(options: AirViewerAppOptions): Promise<AirApp>;
+/**
+ * @en The Camera Component.
+ * @zh 相机组件。
+ */
+export class Camera extends Component {
+    /**
+     * @en The projection type enumeration of the camera.
+     * @zh 相机的投影类型枚举。
+     */
+    static ProjectionType: typeof renderer.scene.CameraProjection;
+    /**
+     * @en The axis type of the fov
+     * @zh FOV 的轴向枚举
+     */
+    static FOVAxis: typeof renderer.scene.CameraFOVAxis;
+    /**
+     * @en The clear flag enumeration of the camera.
+     * @zh 相机的清除标志位枚举。
+     */
+    static ClearFlag: {
+        /**
+         * @en Clear the screen with [[SceneGlobals.skybox]], will clear the depth and stencil buffer at the same time.
+         * @zh 使用指定天空盒 [[SceneGlobals.skybox]] 清屏，会同时清理深度和蒙版缓冲。
+         */
+        SKYBOX: number;
+        /**
+         * @en Clear the screen with the given [[Camera.clearColor]], will clear the depth and stencil buffer at the same time.
+         * @zh 使用指定的相机清屏颜色 [[Camera.clearColor]] 来清屏，会同时清理将深度和蒙版缓冲。
+         */
+        SOLID_COLOR: gfx.ClearFlagBit;
+        /**
+         * @en Only clear the depth and stencil buffer while keeping the color buffer intact. Often used in UI camera.
+         * @zh 只清理深度和蒙版缓冲，同时保留颜色缓冲不变。常用于 UI 相机。
+         */
+        DEPTH_ONLY: gfx.ClearFlagBit;
+        /**
+         * @en Don't clear anything and continue rendering.
+         * @zh 不清理任何内容就开始渲染，适合多 Camera 叠加渲染。
+         */
+        DONT_CLEAR: gfx.ClearFlagBit;
+    };
+    /**
+     * @en The aperture value's enumeration of the camera.
+     * @zh 相机的光圈值枚举。
+     */
+    static Aperture: typeof renderer.scene.CameraAperture;
+    /**
+     * @en The shutter value's enumeration of the camera.
+     * @zh 相机的快门值枚举。
+     */
+    static Shutter: typeof renderer.scene.CameraShutter;
+    /**
+     * @en The ISO value's enumeration of the camera.
+     * @zh 相机的感光度值枚举。
+     */
+    static ISO: typeof renderer.scene.CameraISO;
+    /**
+     * @en The event for target texture changing.
+     * @zh 目标贴图修改的事件。
+     */
+    static TARGET_TEXTURE_CHANGE: __private._cocos_misc_camera_component__CameraEvent;
+    protected _projection: renderer.scene.CameraProjection;
+    protected _priority: number;
+    protected _fov: number;
+    protected _fovAxis: renderer.scene.CameraFOVAxis;
+    protected _orthoHeight: number;
+    protected _orthoWidth: number;
+    protected _near: number;
+    protected _far: number;
+    protected _color: Color;
+    protected _depth: number;
+    protected _stencil: number;
+    protected _clearFlags: gfx.ClearFlagBit;
+    protected _rect: math.Rect;
+    protected _aperture: renderer.scene.CameraAperture;
+    protected _shutter: renderer.scene.CameraShutter;
+    protected _iso: renderer.scene.CameraISO;
+    protected _screenScale: number;
+    protected _visibility: number;
+    protected _targetTexture: RenderTexture | null;
+    protected _postProcess: postProcess.PostProcess | null;
+    protected _usePostProcess: boolean;
+    protected _camera: renderer.scene.Camera | null;
+    protected _inEditorMode: boolean;
+    protected _flows: string[] | undefined;
+    protected _cameraType: renderer.scene.CameraType;
+    protected _trackingType: renderer.scene.TrackingType;
+    constructor();
+    /**
+     * @en The render camera representation.
+     * @zh 渲染场景中的相机对象。
+     */
+    get camera(): renderer.scene.Camera;
+    /**
+     * @en Render priority of the camera. Cameras with higher depth are rendered after cameras with lower depth.
+     * @zh 相机的渲染优先级，值越小越优先渲染。
+     */
+    get priority(): number;
+    set priority(val: number);
+    /**
+     * @en Visibility mask, declaring a set of node layers that will be visible to this camera.
+     * @zh 可见性掩码，声明在当前相机中可见的节点层级集合。
+     */
+    get visibility(): number;
+    set visibility(val: number);
+    /**
+     * @en Clearing flags of the camera, specifies which part of the framebuffer will be actually cleared every frame.
+     * @zh 相机的缓冲清除标志位，指定帧缓冲的哪部分要每帧清除。
+     */
+    get clearFlags(): gfx.ClearFlagBit;
+    set clearFlags(val: gfx.ClearFlagBit);
+    /**
+     * @en Clearing color of the camera.
+     * @zh 相机的颜色缓冲默认值。
+     */
+    get clearColor(): Readonly<Color>;
+    set clearColor(val: Readonly<Color>);
+    /**
+     * @en Clearing depth of the camera.
+     * @zh 相机的深度缓冲默认值。
+     */
+    get clearDepth(): number;
+    set clearDepth(val: number);
+    /**
+     * @en Clearing stencil of the camera.
+     * @zh 相机的模板缓冲默认值。
+     */
+    get clearStencil(): number;
+    set clearStencil(val: number);
+    /**
+     * @en Projection type of the camera.
+     * @zh 相机的投影类型。
+     */
+    get projection(): renderer.scene.CameraProjection;
+    set projection(val: renderer.scene.CameraProjection);
+    /**
+     * @en The axis on which the FOV would be fixed regardless of screen aspect changes.
+     * @zh 指定视角的固定轴向，在此轴上不会跟随屏幕长宽比例变化。
+     */
+    get fovAxis(): renderer.scene.CameraFOVAxis;
+    set fovAxis(val: renderer.scene.CameraFOVAxis);
+    /**
+     * @en Field of view of the camera.
+     * @zh 相机的视角大小。
+     */
+    get fov(): number;
+    set fov(val: number);
+    /**
+     * @en Viewport height in orthographic mode.
+     * @zh 正交模式下的相机视角高度。
+     */
+    get orthoHeight(): number;
+    set orthoHeight(val: number);
+    /** Orthographic half-width. Zero keeps the native height-times-window-aspect behavior. */
+    get orthoWidth(): number;
+    set orthoWidth(val: number);
+    /**
+     * @en Near clipping distance of the camera, should be as large as possible within acceptable range.
+     * @zh 相机的近裁剪距离，应在可接受范围内尽量取最大。
+     */
+    get near(): number;
+    set near(val: number);
+    /**
+     * @en Far clipping distance of the camera, should be as small as possible within acceptable range.
+     * @zh 相机的远裁剪距离，应在可接受范围内尽量取最小。
+     */
+    get far(): number;
+    set far(val: number);
+    /**
+     * @en Camera aperture, controls the exposure parameter.
+     * @zh 相机光圈，影响相机的曝光参数。
+     */
+    get aperture(): renderer.scene.CameraAperture;
+    set aperture(val: renderer.scene.CameraAperture);
+    /**
+     * @en Camera shutter, controls the exposure parameter.
+     * @zh 相机快门，影响相机的曝光参数。
+     */
+    get shutter(): renderer.scene.CameraShutter;
+    set shutter(val: renderer.scene.CameraShutter);
+    /**
+     * @en Camera ISO, controls the exposure parameter.
+     * @zh 相机感光度，影响相机的曝光参数。
+     */
+    get iso(): renderer.scene.CameraISO;
+    set iso(val: renderer.scene.CameraISO);
+    /**
+     * @en Screen viewport of the camera wrt. the sceen size.
+     * @zh 此相机最终渲染到屏幕上的视口位置和大小。
+     */
+    get rect(): math.Rect;
+    set rect(val: math.Rect);
+    /**
+     * @en Output render texture of the camera. Default to null, which outputs directly to screen.
+     * @zh 指定此相机的渲染输出目标贴图，默认为空，直接渲染到屏幕。
+     */
+    get targetTexture(): RenderTexture | null;
+    set targetTexture(value: RenderTexture | null);
+    get usePostProcess(): boolean;
+    set usePostProcess(v: boolean);
+    get postProcess(): postProcess.PostProcess | null;
+    set postProcess(v: postProcess.PostProcess | null);
+    /**
+     * @en Scale of the internal buffer size,
+     * set to 1 to keep the same with the canvas size.
+     * @zh 相机内部缓冲尺寸的缩放值, 1 为与 canvas 尺寸相同。
+     */
+    get screenScale(): number;
+    set screenScale(val: number);
+    /**
+     * @internal
+     */
+    get inEditorMode(): boolean;
+    set inEditorMode(value: boolean);
+    /**
+     * @internal
+     */
+    get cameraType(): renderer.scene.CameraType;
+    set cameraType(val: renderer.scene.CameraType);
+    /**
+     * @internal
+     */
+    get trackingType(): renderer.scene.TrackingType;
+    set trackingType(val: renderer.scene.TrackingType);
+    onLoad(): void;
+    onEnable(): void;
+    onDisable(): void;
+    onDestroy(): void;
+    /**
+     * @en Convert a screen space (left-bottom origin) point to a ray.
+     * @zh 将一个屏幕空间（左下角为原点）坐标转换为射线。
+     * @param x The x axis position on screen.
+     * @param y The y axis position on screen.
+     * @param out The output ray object.
+     * @returns Return the output ray object.
+     */
+    screenPointToRay(x: number, y: number, out?: geometry.Ray): geometry.Ray;
+    /**
+     * @en Convert a world position to a screen space (left-bottom origin) position.
+     * @zh 将一个世界空间坐标转换为屏幕空间（左下角为原点）坐标。
+     * @param worldPos The position in world space coordinates
+     * @param out The output position in screen space coordinates.
+     * @returns Return the output position object.
+     */
+    worldToScreen(worldPos: Vec3 | Readonly<Vec3>, out?: Vec3): Vec3;
+    /**
+     * @en Convert a screen space (left-bottom origin) position to a world space position.
+     * @zh 将一个屏幕空间（左下角为原点）转换为世界空间坐标。
+     * @param screenPos The position in screen space coordinates
+     * @param out The output position in world space coordinates
+     * @returns Return the output position object.
+     */
+    screenToWorld(screenPos: Vec3, out?: Vec3): Vec3;
+    /**
+     * @en Convert a 3D world position to the local coordinates system of the given UI node.
+     * The converted position will be related to the given UI node under local space.
+     * @zh 将一个 3D 空间世界坐标转换到指定的 UI 本地节点坐标系下。转换后的位置是指定 UI 节点坐标系下的局部偏移。
+     * @param wpos @en The world position to convert @zh 需要转换的世界坐标
+     * @param uiNode @en The UI node coordinates in which the world position will be convert to @zh 用于同步位置的 UI 节点
+     * @param out @en Return the corresponding position of the given world position in the UI node's local coordinates @zh 返回传入的世界坐标在 UI 节点本地坐标系下的局部坐标
+     *
+     * @example
+     * ```ts
+     * this.convertToUINode(target.worldPosition, uiNode.parent, out);
+     * uiNode.position = out;
+     * ```
+     */
+    convertToUINode(wpos: Vec3 | Readonly<Vec3>, uiNode: Node, out?: Vec3): Vec3;
+    /**
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    _createCamera(): void;
+    protected _attachToScene(): void;
+    protected _detachFromScene(): void;
+    protected _checkTargetTextureEvent(old: RenderTexture | null): void;
+    protected _updateTargetTexture(): void;
+}
+/**
+ * @internal
+ */
+export namespace Camera {
+    export type ProjectionType = __private._types_globals__EnumAlias<typeof __private._cocos_misc_camera_component__ProjectionType>;
+    export type FOVAxis = __private._types_globals__EnumAlias<typeof __private._cocos_misc_camera_component__FOVAxis>;
+    export type ClearFlag = __private._types_globals__EnumAlias<typeof __private._cocos_misc_camera_component__ClearFlag>;
+    export type Aperture = __private._types_globals__EnumAlias<typeof __private._cocos_misc_camera_component__Aperture>;
+    export type Shutter = __private._types_globals__EnumAlias<typeof __private._cocos_misc_camera_component__Shutter>;
+    export type ISO = __private._types_globals__EnumAlias<typeof __private._cocos_misc_camera_component__ISO>;
+}
+/**
+ * @en Representation of RGBA colors.<br/>
+ * Each color component is an integer value with a range from 0 to 255.<br/>
+ * @zh 通过 Red、Green、Blue 颜色通道表示颜色，并通过 Alpha 通道表示不透明度。<br/>
+ * 每个通道都为取值范围 [0, 255] 的整数。<br/>
+ */
+export class Color extends ValueType implements misc.Modifiable {
+    static WHITE: Readonly<Color>;
+    static GRAY: Readonly<Color>;
+    static BLACK: Readonly<Color>;
+    static TRANSPARENT: Readonly<Color>;
+    static RED: Readonly<Color>;
+    static GREEN: Readonly<Color>;
+    static BLUE: Readonly<Color>;
+    static CYAN: Readonly<Color>;
+    static MAGENTA: Readonly<Color>;
+    static YELLOW: Readonly<Color>;
+    /**
+     * @en Copy content of a color into another and save the results to out color.
+     * @zh 获得指定颜色的拷贝
+     */
+    static clone<Out extends math.IColorLike>(a: Out): Color;
+    /**
+     * @en Clone a color and save the results to out color.
+     * @zh 复制目标颜色
+     */
+    static copy<Out extends math.IColorLike>(out: Out, a: Out): Out;
+    /**
+     * @en Set the components of a color to the given values and save the results to out color.
+     * @zh 设置颜色值
+     */
+    static set<Out extends math.IColorLike>(out: Out, r: number, g: number, b: number, a: number): Out;
+    /**
+     * @en Convert linear color from rgb8 0~255 to Vec4 0~1
+     * @zh 将当前颜色转换为到 Vec4
+     * @returns Vec4 as float color value
+     * @example
+     * ```
+     * const color = Color.YELLOW;
+     * color.toVec4();
+     * ```
+     */
+    static toVec4(color: Color, out?: Vec4): Vec4;
+    /**
+     * @en Convert 8bit linear color from Vec4
+     * @zh 使用 Vec4 设置 8 bit 颜色
+     * @returns 8 Bit srgb value
+     * @example
+     * ```
+     * color.fromVec4(new Vec4(1,1,1,1));
+     * ```
+     */
+    static fromVec4(value: Vec4, out?: Color): Color;
+    /**
+     * @en Converts the hexadecimal formal color into rgb formal and save the results to out color.
+     *   the argument `hex` could be hex-string or hex-number (8-digit or 6-digit).
+     *   the hex-string should be like : '#12345678' '#123456', '123456', '12345678'.
+     *   the hex-number should be like : 0x12345678, 0x123456 .
+     * @zh 从十六进制颜色字符串中读入颜色到 out 中
+     *   参数 hex 支持 16进制字符串 或者 16进制数值 (8位数字 或者 6位数字).
+     *   16进制字符串的格式应该类似: '#12345678' '#123456', '123456', '12345678'.
+     *   16进制数值的格式应该类似:  0x12345678, 0x123456 .
+     */
+    static fromHEX<Out extends math.IColorLike>(out: Out, hex: string | number): Out;
+    /**
+     * @en Add two colors by components. And save the results to out color.
+     * @zh 逐通道颜色加法
+     */
+    static add<Out extends math.IColorLike>(out: Out, a: Out, b: Out): Out;
+    /**
+     * @en Subtract each components of color b from each components of color a. And save the results to out color.
+     * @zh 逐通道颜色减法
+     */
+    static subtract<Out extends math.IColorLike>(out: Out, a: Out, b: Out): Out;
+    /**
+     * @en Multiply each components of two colors. And save the results to out color.
+     * @zh 逐通道颜色乘法
+     */
+    static multiply<Out extends math.IColorLike>(out: Out, a: Out, b: Out): Out;
+    /**
+     * @en Divide each components of color a by each components of color b. And save the results to out color.
+     * @zh 逐通道颜色除法
+     */
+    static divide<Out extends math.IColorLike>(out: Out, a: Out, b: Out): Out;
+    /**
+     * @en Multiply all channels in a color with the given scale factor, and save the results to out color.
+     * @zh 全通道统一缩放颜色
+     */
+    static scale<Out extends math.IColorLike>(out: Out, a: Out, b: number): Out;
+    /**
+     * @en Performs a linear interpolation between two colors.
+     * @zh 逐通道颜色线性插值：A + t * (B - A)
+     */
+    static lerp<Out extends math.IColorLike>(out: Out, from: Out, to: Out, ratio: number): Out;
+    /**
+     * @en Convert a color object to a RGBA array, and save the results to out color.
+     * @zh 颜色转数组
+     * @param ofs Array Start Offset
+     */
+    static toArray<Out extends __private._types_globals__IWritableArrayLike<number>>(out: Out, a: math.IColorLike, ofs?: number): Out;
+    /**
+     * @en Sets the given color with RGBA values in an array, and save the results to out color.
+     * @zh 数组转颜色
+     * @param ofs Array Start Offset
+     */
+    static fromArray<Out extends math.IColorLike>(arr: __private._types_globals__IWritableArrayLike<number>, out: Out, ofs?: number): Out;
+    /**
+     * @zh 从无符号 32 位整数构造颜色，高 8 位为 alpha 通道，次高 8 位为蓝色通道，次低 8 位为绿色通道，低 8 位为红色通道。
+     * @en Construct color from a unsigned 32 bit integer, the highest 8 bits is for alpha channel, the second highest 8 bits is for blue channel,
+     * the second lowest 8 bits is for green channel, and the lowest 8 bits if for red channel.
+     *
+     * @param out @en Output color object. @zh 输出的颜色对象。
+     * @param uint32 @en The unsigned 32 bit integer @zh 32 位无符号整数
+     * @returns @en The `out` object @zh `out` 对象
+     */
+    static fromUint32<Out extends math.IColorLike>(out: Out, uint32: number): Out;
+    /**
+     * @zh 转换当前颜色为无符号 32 位整数, 高 8 位为 alpha 通道，次高 8 位为蓝色通道，次低 8 位为绿色通道，低 8 位为红色通道。
+     * @en Convert the current color to a unsigned 32 bit integer, the highest 8 bits is for alpha channel,
+     * the second highest 8 bits is for blue channel, the second lowest 8 bits is for green channel, and the lowest 8 bits if for red channel.
+     *
+     * @param color @en The color. @zh 颜色。
+     * @returns @en The converted unsigned 32 bit integer. @zh 32 位无符号整数。
+     */
+    static toUint32(color: math.IColorLike): number;
+    /**
+     * @en Check whether the two given colors are identical
+     * @zh 颜色等价判断
+     */
+    static strictEquals<Out extends math.IColorLike>(a: Out, b: Out): boolean;
+    /**
+     * @en Check whether the two given colors are approximately equivalent. Difference of each channel is smaller that the epsilon.
+     * @zh 排除浮点数误差的颜色近似等价判断
+     */
+    static equals<Out extends math.IColorLike>(a: Out, b: Out, epsilon?: number): boolean;
+    /**
+     * @en Convert the given color to a hex color value. And save the results to out color.
+     * @zh 获取指定颜色的整型数据表示
+     */
+    static hex<Out extends math.IColorLike>(a: Out): number;
+    /**
+     * @en Get or set red channel value.
+     * @zh 获取或设置当前颜色的 Red 通道。
+     */
+    get r(): number;
+    set r(red: number);
+    /**
+     * @en Get or set green channel value.
+     * @zh 获取或设置当前颜色的 Green 通道。
+     */
+    get g(): number;
+    set g(green: number);
+    /**
+     * @en Get or set blue channel value.
+     * @zh 获取或设置当前颜色的 Blue 通道。
+     */
+    get b(): number;
+    set b(blue: number);
+    /** @en Get or set alpha channel value.
+     * @zh 获取或设置当前颜色的透明度通道。
+     */
+    get a(): number;
+    set a(alpha: number);
+    get x(): number;
+    set x(value: number);
+    get y(): number;
+    set y(value: number);
+    get z(): number;
+    set z(value: number);
+    get w(): number;
+    set w(value: number);
+    /**
+     * @en Construct a same color from the given color
+     * @zh 构造与指定颜色相等的颜色。
+     * @param other Specified color
+     */
+    constructor(other: Readonly<Color>);
+    /**
+     * @en Construct a color form the hex color string
+     * @zh 用十六进制颜色字符串中构造颜色。
+     * @param hexString Hexadecimal color string.
+     */
+    constructor(hexString: string);
+    /**
+     * @en Construct a color
+     * @zh 构造具有指定通道的颜色。
+     * @param r red component of the color, default value is 0.
+     * @param g green component of the color, default value is 0.
+     * @param b blue component of the color, default value is 0.
+     * @param a alpha component of the color, default value is 255.
+     */
+    constructor(r?: number, g?: number, b?: number, a?: number);
+    /**
+     * @en Clone a new color from the current color.
+     * @zh 克隆当前颜色。
+     */
+    clone(): Color;
+    /**
+     * @en Check whether the current color is identical with the given color
+     * @zh 判断当前颜色是否与指定颜色相等。
+     * @param other Specified color
+     * @returns Returns `true` when all channels of both colors are equal; otherwise returns `false`.
+     */
+    equals(other: Readonly<Color>): boolean;
+    /**
+     * @en Calculate linear interpolation result between this color and another one with given ratio。
+     * @zh 根据指定的插值比率，从当前颜色到目标颜色之间做插值。
+     * @param to Target color
+     * @param ratio The interpolation coefficient.The range is [0,1].
+     */
+    lerp(to: Readonly<Color>, ratio: number): Color;
+    /**
+     * @en Convert to string with color information.
+     * @zh 返回当前颜色的字符串表示。
+     * @returns A string representation of the current color.
+     */
+    toString(): string;
+    /**
+     * @en Convert color to css format.
+     * @zh 将当前颜色转换为 CSS 格式。
+     * @param opt "rgba", "rgb", "#rgb" or "#rrggbb".
+     * @returns CSS format for the current color.
+     * @example
+     * ```ts
+     * let color = cc.Color.BLACK;
+     * color.toCSS();          // "rgba(0,0,0,1.00)";
+     * color.toCSS("rgba");    // "rgba(0,0,0,1.00)";
+     * color.toCSS("rgb");     // "rgba(0,0,0)";
+     * color.toCSS("#rgb");    // "#000";
+     * color.toCSS("#rrggbb"); // "#000000";
+     * ```
+     */
+    toCSS(opt?: ("rgba" | "rgb" | "#rrggbb" | "#rrggbbaa")): string;
+    /**
+     * @en Converts the hexadecimal formal color into rgb formal and save the results to current color object.
+     *   the argument `hex` could be hex-string or hex-number (8-digit or 6-digit).
+     *   the hex-string should be like : '#12345678' '#123456', '123456', '12345678'.
+     *   the hex-number should be like : 0x12345678, 0x123456 .
+     * @zh 从十六进制颜色字符串中读入颜色到 当前color对象中
+     *   参数 hex 支持 16进制字符串 或者 16进制数值 (8位数字 或者 6位数字).
+     *   16进制字符串的格式应该类似: '#12345678' '#123456', '123456', '12345678'.
+     *   16进制数值的格式应该类似:  0x12345678, 0x123456 .
+     * @param hex the hex-string or hex-number
+     * @returns `this`
+     */
+    fromHEX(hex: string | number): Color;
+    /**
+     * @en convert Color to HEX color string.
+     * @zh 转换当前颜色为十六进制颜色字符串。
+     * @param fmt "#rrggbb" or "#rrggbbaa".
+     * - `'#rrggbbaa'` obtains the hexadecimal value of the Red, Green, Blue,
+     *   Alpha channels (**two**, high complement 0) and connects them sequentially.
+     * - `'#rrggbb'` is similar to `'#rrggbbaa'` but does not include the Alpha channel.
+     * @returns the Hex color string
+     * @example
+     * ```
+     * const color = new Color(255, 14, 0, 255);
+     * color.toHEX("#rgb");      // "f00";
+     * color.toHEX("#rrggbbaa"); // "ff0e00ff"
+     * color.toHEX("#rrggbb");   // "ff0e00"
+     * ```
+     */
+    toHEX(fmt?: "#rgb" | "#rrggbb" | "#rrggbbaa"): string;
+    /**
+     * @en Convert to rgb value.
+     * @zh 将当前颜色转换为 RGB 整数值。
+     * @returns RGB integer value. Starting from the lowest valid bit, each 8 bits is the value of the Red, Green, and Blue channels respectively.
+     * @example
+     * ```
+     * const color = Color.YELLOW;
+     * color.toRGBValue();
+     * ```
+     */
+    toRGBValue(): number;
+    /**
+     * @en Read HSV model color and convert to RGB color.
+     * @zh 从 HSV 颜色中读入当前颜色。
+     * @param h H value。
+     * @param s S value。
+     * @param v V value。
+     * @returns `this`
+     * @example
+     * ```
+     * const color = Color.YELLOW;
+     * color.fromHSV(0, 0, 1); // Color {r: 255, g: 255, b: 255, a: 255};
+     * ```
+     */
+    fromHSV(h: number, s: number, v: number): Color;
+    /**
+     * @en Transform to HSV model color.
+     * @zh 转换当前颜色为 HSV 颜色。
+     * @returns HSV format color
+     * @example
+     * ```
+     * import { Color } from "./cocosair.module.js";
+     * const color = Color.YELLOW;
+     * color.toHSV(); // {h: 0.1533864541832669, s: 0.9843137254901961, v: 1}
+     * ```
+     */
+    toHSV(): {
+        h: number;
+        s: number;
+        v: number;
+    };
+    /**
+     * @en Set the color.
+     * @zh 设置当前颜色使其与指定颜色相等。
+     * @param other The specified color.
+     * @overload
+     * @param [r=0] red component of the color, the range is [0-255]
+     * @param [g=0] green component of the color
+     * @param [b=0] blue component of the color
+     * @param [a=255] alpha component of the color
+     * @returns Current color.
+     */
+    set(other: Readonly<Color>): Color;
+    set(r?: number, g?: number, b?: number, a?: number): Color;
+    /**
+     * @en Multiplies the current color by the specified color.
+     * @zh 将当前颜色乘以与指定颜色
+     * @param other The specified color.
+     */
+    multiply(other: Color): Color;
+    /**
+     * @en It is used in tween action. As can not modify this._data directly.
+     * @zn 被 tween action 使用。因为不能直接修改 this._data，所以返回用于修改的属性。
+     * @returns @en ['r', 'g', 'b', 'a'] @zh ['r', 'g', 'b', 'a']
+     */
+    getModifiableProperties(): string[];
+}
+/**
+ * @en
+ * ATTENTION: USE `director` INSTEAD OF `Director`.
+ * `director` is a singleton object which manage your game's logic flow.
+ * Since the `director` is a singleton, you don't need to call any constructor or create functions,
+ * the standard way to use it is by calling:
+ * `director.methodName();`
+ * It creates and handle the main Window and manages how and when to execute the Scenes.
+ *
+ * @zh
+ * 注意：用 `director` 代替 `Director`。
+ * `director` 一个管理你的游戏的逻辑流程的单例对象。
+ * 由于 `director` 是一个单例，你不需要调用任何构造函数或创建函数，
+ * 使用它的标准方法是通过调用：
+ * `director.methodName();`
+ * 它创建和处理主窗口并且管理什么时候执行场景。
+ */
+export class Director extends EventTarget {
+    /**
+     * @en The event which will be triggered when the singleton of Director initialized.
+     * @zh Director 单例初始化时触发的事件
+     * @event Director.EVENT_INIT
+     */
+    static readonly EVENT_INIT = DirectorEvent.INIT;
+    /**
+     * @en The event which will be triggered when the singleton of Director reset.
+     * @zh Director 单例重置时触发的事件
+     * @event Director.EVENT_RESET
+     */
+    static readonly EVENT_RESET = DirectorEvent.RESET;
+    /**
+     * @en The event which will be triggered before loading a new scene.
+     * @zh 加载新场景之前所触发的事件。
+     * @event Director.EVENT_BEFORE_SCENE_LOADING
+     */
+    static readonly EVENT_BEFORE_SCENE_LOADING = DirectorEvent.BEFORE_SCENE_LOADING;
+    /**
+     * @en The event which will be triggered before launching a new scene.
+     * @zh 运行新场景之前所触发的事件。
+     * @event Director.EVENT_BEFORE_SCENE_LAUNCH
+     */
+    static readonly EVENT_BEFORE_SCENE_LAUNCH = DirectorEvent.BEFORE_SCENE_LAUNCH;
+    /**
+     * @en The event which will be triggered after launching a new scene.
+     * @zh 运行新场景之后所触发的事件。
+     * @event Director.EVENT_AFTER_SCENE_LAUNCH
+     */
+    static readonly EVENT_AFTER_SCENE_LAUNCH = DirectorEvent.AFTER_SCENE_LAUNCH;
+    /**
+     * @en The event which will be triggered at the beginning of every frame.
+     * @zh 每个帧的开始时所触发的事件。
+     * @event Director.EVENT_BEFORE_UPDATE
+     */
+    static readonly EVENT_BEFORE_UPDATE = DirectorEvent.BEFORE_UPDATE;
+    /**
+     * @en The event which will be triggered after engine and components update logic.
+     * @zh 将在引擎和组件 “update” 逻辑之后所触发的事件。
+     * @event Director.EVENT_AFTER_UPDATE
+     */
+    static readonly EVENT_AFTER_UPDATE = DirectorEvent.AFTER_UPDATE;
+    /**
+     * @en The event which will be triggered before the rendering process.
+     * @zh 渲染过程之前所触发的事件。
+     * @event Director.EVENT_BEFORE_DRAW
+     */
+    static readonly EVENT_BEFORE_DRAW = DirectorEvent.BEFORE_DRAW;
+    /**
+     * @en The event which will be triggered after the rendering process.
+     * @zh 渲染过程之后所触发的事件。
+     * @event Director.EVENT_AFTER_DRAW
+     */
+    static readonly EVENT_AFTER_DRAW = DirectorEvent.AFTER_DRAW;
+    /**
+     * @en The event which will be triggered before the pipeline render commit.
+     * @zh 当前渲染帧提交前所触发的事件。
+     * @event Director.EVENT_BEFORE_COMMIT
+     */
+    static readonly EVENT_BEFORE_COMMIT = DirectorEvent.BEFORE_COMMIT;
+    /**
+     * @en The event which will be triggered before the render pipeline processes the render scene.
+     * @zh 当前帧将渲染场景提交到渲染管线之前所触发的事件。
+     * @event Director.EVENT_BEFORE_RENDER
+     */
+    static readonly EVENT_BEFORE_RENDER = DirectorEvent.BEFORE_RENDER;
+    /**
+     * @en The event which will be triggered after the render pipeline finishes the rendering process on CPU.
+     * @zh 当前帧渲染管线渲染流程完成后所触发的事件。
+     * @event Director.EVENT_AFTER_RENDER
+     */
+    static readonly EVENT_AFTER_RENDER = DirectorEvent.AFTER_RENDER;
+    /**
+     * @en The event which will be triggered before the physics process.<br/>
+     * @zh 物理过程之前所触发的事件。
+     * @event Director.EVENT_BEFORE_PHYSICS
+     */
+    static readonly EVENT_BEFORE_PHYSICS = DirectorEvent.BEFORE_PHYSICS;
+    /**
+     * @en The event which will be triggered after the physics process.<br/>
+     * @zh 物理过程之后所触发的事件。
+     * @event Director.EVENT_AFTER_PHYSICS
+     */
+    static readonly EVENT_AFTER_PHYSICS = DirectorEvent.AFTER_PHYSICS;
+    /**
+     * @en The event which will be triggered at the frame begin.<br/>
+     * @zh 一帧开始时所触发的事件。
+     * @event Director.EVENT_BEGIN_FRAME
+     */
+    static readonly EVENT_BEGIN_FRAME = DirectorEvent.BEGIN_FRAME;
+    /**
+     * @en The event which will be triggered at the frame end.<br/>
+     * @zh 一帧结束之后所触发的事件。
+     * @event Director.EVENT_END_FRAME
+     */
+    static readonly EVENT_END_FRAME = DirectorEvent.END_FRAME;
+    static instance: Director;
+    /**
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    _compScheduler: __private._cocos_scene_graph_component_scheduler__ComponentScheduler;
+    /**
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    _nodeActivator: NodeActivator;
+    constructor();
+    /**
+     * @en End the life of director in the next frame
+     * @zh 执行完当前帧后停止 director 的执行
+     */
+    end(): void;
+    /**
+     * @en Pause the director's ticker, only involve the game logic execution.<br>
+     * It won't pause the rendering process nor the event manager.<br>
+     * If you want to pause the entire game including rendering, audio and event,<br>
+     * please use `game.pause`.
+     * @zh 暂停正在运行的场景，该暂停只会停止游戏逻辑执行，但是不会停止渲染和 UI 响应。<br>
+     * 如果想要更彻底得暂停游戏，包含渲染，音频和事件，请使用 `game.pause` 。
+     */
+    pause(): void;
+    /**
+     * @en Purge the `director` itself, including unschedule all schedule,<br>
+     * remove all event listeners, clean up and exit the running scene, stops all animations, clear cached data.
+     * @zh 清除 `director` 本身，包括停止所有的计时器，<br>
+     * 移除所有的事件监听器，清理并退出当前运行的场景，停止所有动画，清理缓存数据。
+     */
+    purgeDirector(): void;
+    /**
+     * @en Reset the director, can be used to restart the director after purge
+     * @zh 重置此 Director，可用于在清除后重启 Director。
+     */
+    reset(): void;
+    /**
+     * @en
+     * Run a scene. Replaces the running scene with a new one or enter the first scene.<br>
+     * The new scene will be launched immediately.
+     * @zh 运行指定场景。将正在运行的场景替换为（或重入为）新场景。新场景将立即启动。
+     * @param scene - The need run scene.
+     * @param onBeforeLoadScene - The function invoked at the scene before loading.
+     * @param onLaunched - The function invoked at the scene after launch.
+     */
+    runSceneImmediate(scene: Scene | SceneAsset, onBeforeLoadScene?: Director.OnBeforeLoadScene, onLaunched?: Director.OnSceneLaunched): void;
+    /**
+     * @en
+     * Run a scene. Replaces the running scene with a new one or enter the first scene.<br>
+     * The new scene will be launched at the end of the current frame.<br>
+     * @zh 运行指定场景。
+     * @param scene - The need run scene.
+     * @param onBeforeLoadScene - The function invoked at the scene before loading.
+     * @param onLaunched - The function invoked at the scene after launch.
+     * @private
+     */
+    runScene(scene: Scene | SceneAsset, onBeforeLoadScene?: Director.OnBeforeLoadScene, onLaunched?: Director.OnSceneLaunched): void;
+    /**
+     * @en Loads the scene by its name.
+     * @zh 通过场景名称进行加载场景。
+     *
+     * @param sceneName - The name of the scene to load.
+     * @param onLaunched - callback, will be called after scene launched.
+     * @return if error, return false
+     */
+    loadScene(sceneName: string, onLaunched?: Director.OnSceneLaunched, onUnloaded?: Director.OnUnload): boolean;
+    /**
+     * @en
+     * Pre-loads the scene asset to reduces loading time. You can call this method at any time you want.<br>
+     * After calling this method, you still need to launch the scene by `director.loadScene`.<br>
+     * It will be totally fine to call `director.loadScene` at any time even if the preloading is not<br>
+     * yet finished, the scene will be launched after loaded automatically.
+     * @zh 预加载场景资源，你可以在任何时候调用这个方法。
+     * 调用完后，你仍然需要通过 `director.loadScene` 来启动场景，因为这个方法不会执行场景加载操作。<br>
+     * 就算预加载还没完成，你也可以直接调用 `director.loadScene`，加载完成后场景就会启动。
+     * @param sceneName @en The name of the scene to load @zh 场景名称。
+     * @param onLoaded @en Callback to execute once the scene is loaded @zh 加载回调。
+     */
+    preloadScene(sceneName: string, onLoaded?: Director.OnSceneLoaded): void;
+    /**
+     * @en
+     * Pre-loads the scene to reduces loading time. You can call this method at any time you want.<br>
+     * After calling this method, you still need to launch the scene by `director.loadScene`.<br>
+     * It will be totally fine to call `director.loadScene` at any time even if the preloading is not<br>
+     * yet finished, the scene will be launched after loaded automatically.
+     * @zh 预加载场景，你可以在任何时候调用这个方法。
+     * 调用完后，你仍然需要通过 `director.loadScene` 来启动场景，因为这个方法不会执行场景加载操作。<br>
+     * 就算预加载还没完成，你也可以直接调用 `director.loadScene`，加载完成后场景就会启动。
+     * @param sceneName @en The name of scene to load @zh 场景名称。
+     * @param onProgress @en Callback to execute when the load progression change.  @zh 加载进度回调。
+     * @param onLoaded @en Callback to execute once the scene is loaded @zh 加载回调。
+     */
+    preloadScene(sceneName: string, onProgress: Director.OnLoadSceneProgress, onLoaded: Director.OnSceneLoaded): void;
+    /**
+     * @en Resume game logic execution after pause, if the current scene is not paused, nothing will happen.
+     * @zh 恢复暂停场景的游戏逻辑，如果当前场景没有暂停将没任何事情发生。
+     */
+    resume(): void;
+    get root(): Root | null;
+    /**
+     * @en Returns current logic Scene.
+     * @zh 获取当前逻辑场景。
+     * @example
+     * ```
+     * import { director } from "./cocosair.module.js";
+     * // This will help you to get the Canvas node in scene
+     * director.getScene().getChildByName('Canvas');
+     * ```
+     */
+    getScene(): Scene | null;
+    /** @engineInternal AIR scene-only detach; keeps scheduler, device, shared assets and persist nodes. */
+    _releaseSceneImmediate(): string[];
+    /**
+     * @en Returns the delta time since last frame.
+     * @zh 获取上一帧的增量时间。
+     * @deprecated since v3.3.0, please use game.deltaTime instead
+     */
+    getDeltaTime(): number;
+    /**
+     * @en Returns the total passed time since game start, unit: ms
+     * @zh 获取从游戏开始到现在总共经过的时间，单位为 ms
+     * @deprecated since v3.3.0, please use game.totalTime instead
+     */
+    getTotalTime(): number;
+    /**
+     * @en Returns the current time.
+     * @zh 获取当前帧的时间。
+     * @deprecated since v3.3.0, please use game.frameStartTime instead
+     */
+    getCurrentTime(): number;
+    /**
+     * @en Returns how many frames were called since the director started.
+     * @zh 获取 director 启动以来游戏运行的总帧数。
+     */
+    getTotalFrames(): number;
+    /**
+     * @en Returns whether or not the Director is paused.
+     * @zh 是否处于暂停状态。
+     */
+    isPaused(): boolean;
+    /**
+     * @en Returns the scheduler associated with this director.
+     * @zh 获取和 director 相关联的调度器。
+     */
+    getScheduler(): Scheduler;
+    /**
+     * @en Sets the scheduler associated with this director.
+     * @zh 设置和 director 相关联的调度器。
+     */
+    setScheduler(scheduler: Scheduler): void;
+    /**
+     * @en Register a system.
+     * @zh 注册一个系统。
+     */
+    registerSystem(name: string, sys: System, priority: number): void;
+    unregisterSystem(sys: System): void;
+    /**
+     * @en get a system.
+     * @zh 获取一个 system。
+     */
+    getSystem(name: string): System | undefined;
+    /**
+     * @en Returns the `AnimationManager` associated with this director. Please use getSystem(AnimationManager.ID)
+     * @zh 获取和 director 相关联的 `AnimationManager`（动画管理器）。请使用 getSystem(AnimationManager.ID) 来替代
+     * @deprecated since 3.0.0
+     */
+    getAnimationManager(): any;
+    /**
+     * @en Starts the director
+     * @zh 开始执行游戏逻辑
+     */
+    startAnimation(): void;
+    /**
+     * @en Stops the director
+     * @zh 停止执行游戏逻辑，每帧渲染会继续执行
+     */
+    stopAnimation(): void;
+    /**
+     * @en Run main loop of director
+     * @zh 运行主循环
+     * @deprecated Since v3.6, please use [tick] instead
+     */
+    mainLoop(now: number): void;
+    /**
+     * @en Run main loop of director
+     * @zh 运行主循环
+     * @param dt Delta time in seconds
+     */
+    tick(dt: number): void;
+    /**
+     * @engineInternal
+     * @en Build custom render pipeline
+     * @zh 构建自定义渲染管线
+     */
+    buildRenderPipeline(): void;
+    /**
+     * @internal
+     */
+    init(): void;
+    /**
+     * @en
+     * Add a persistent root node to the game, the persistent node won't be destroyed during scene transition.<br>
+     * The target node must be placed in the root level of hierarchy, otherwise this API won't have any effect.
+     * @zh
+     * 声明常驻根节点，该节点不会在场景切换中被销毁。<br>
+     * 目标节点必须位于为层级的根节点，否则无效。
+     * @param node - The node to be made persistent
+     */
+    addPersistRootNode(node: Node): void;
+    /**
+     * @en Remove a persistent root node.
+     * @zh 取消常驻根节点。
+     * @param node - The node to be removed from persistent node list
+     */
+    removePersistRootNode(node: Node): void;
+    /**
+     * @en Check whether the node is a persistent root node.
+     * @zh 检查节点是否是常驻根节点。
+     * @param node - The node to be checked
+     */
+    isPersistRootNode(node: Node): boolean;
+}
+export namespace Director {
+    export type OnBeforeLoadScene = () => void;
+    export type OnUnload = () => void;
+    export type OnSceneLoaded = (error: null | Error, sceneAsset?: SceneAsset) => void;
+    export type OnSceneLaunched = (error: null | Error, scene?: Scene) => void;
+    /**
+     * @param completedCount - The number of the items that are already completed.
+     * @param totalCount - The total number of the items.
+     * @param item - The latest item which flow out the pipeline.
+     */
+    export type OnLoadSceneProgress = (completedCount: number, totalCount: number, item: any) => void;
+}
+/**
+ * @zh 节点层管理器，层数据是以掩码数据方式存储在 [[Node.layer]] 中，用于射线检测、物理碰撞和用户自定义脚本逻辑。
+ * 每个节点可属于一个或多个层，可通过 “包含式” 或 “排除式” 两种检测器进行层检测。
+ * @en Node's layer manager, it's stored as bit mask data in [[Node.layer]].
+ * Layer information is widely used in raycast, physics and user logic.
+ * Every node can be assigned to multiple layers with different bit masks, you can setup layer with inclusive or exclusive operation.
+ */
+export class Layers {
+    /**
+     * @en All layers in an Enum
+     * @zh 以 Enum 形式存在的所有层列表
+     */
+    static Enum: {
+        NONE: number;
+        IGNORE_RAYCAST: number;
+        GIZMOS: number;
+        EDITOR: number;
+        UI_3D: number;
+        SCENE_GIZMO: number;
+        UI_2D: number;
+        PROFILER: number;
+        DEFAULT: number;
+        ALL: number;
+    };
+    /**
+     * @en All layers in [[BitMask]] type
+     * @zh 包含所有层的 [[BitMask]]
+     */
+    static BitMask: {
+        NONE: number;
+        IGNORE_RAYCAST: number;
+        GIZMOS: number;
+        EDITOR: number;
+        UI_3D: number;
+        SCENE_GIZMO: number;
+        UI_2D: number;
+        PROFILER: number;
+        DEFAULT: number;
+        ALL: number;
+    };
+    /**
+     * @internal
+     */
+    static init(): void;
+    /**
+     * @en
+     * Make a layer mask accepting nothing but the listed layers
+     * @zh
+     * 创建一个包含式层检测器，只接受列表中的层
+     * @param includes All accepted layers
+     * @return A filter which can detect all accepted layers
+     */
+    static makeMaskInclude(includes: number[]): number;
+    /**
+     * @en
+     * Make a layer mask accepting everything but the listed layers
+     * @zh
+     * 创建一个排除式层检测器，只拒绝列表中的层
+     * @param excludes All excluded layers
+     * @return A filter which can detect for excluded layers
+     */
+    static makeMaskExclude(excludes: number[]): number;
+    /**
+     * @zh 添加一个新层，用户可编辑 0 - 19 位为用户自定义层
+     * @en Add a new layer, user can use layers from bit position 0 to 19, other bits are reserved.
+     * @param name Layer's name
+     * @param bitNum Layer's bit position
+     */
+    static addLayer(name: string, bitNum: number): void;
+    /**
+     * @en Remove a layer, user can remove layers from bit position 0 to 19, other bits are reserved.
+     * @zh 移除一个层，用户可编辑 0 - 19 位为用户自定义层
+     * @param bitNum Layer's bit position
+     */
+    static deleteLayer(bitNum: number): void;
+    /**
+     * @en Given a layer name, returns the layer index as defined by either a Builtin or a User Layer in the Tags and Layers manager.
+     * @zh 给定层名称，返回由标记和层管理器中的内置层或用户层定义的层索引。
+     * @param name layer's name
+     */
+    static nameToLayer(name: string): number;
+    /**
+     * @en Given a layer number, returns the name of the layer as defined in either a Builtin or a User Layer in the Tags and Layers manager.
+     * @zh 给定层数，返回在标记和层管理器中的内置层或用户层中定义的层名称。
+     * @param bitNum layer's value
+     */
+    static layerToName(bitNum: number): string;
+}
+export namespace Layers {
+    export type Enum = __private._types_globals__EnumAlias<typeof Layers.Enum>;
+    export type BitMask = __private._types_globals__EnumAlias<typeof Layers.BitMask>;
+}
+/**
+ * @en The material asset, specifies in details how a model is drawn on screen.
+ * @zh 材质资源类，包含模型绘制方式的全部细节描述。
+ */
+export class Material extends Asset {
+    /**
+     * @en Get hash for a material
+     * @zh 获取一个材质的哈希值
+     * @param material
+     */
+    static getHash(material: Material): number;
+    /**
+     * @engineInternal
+     */
+    protected _effectAsset: EffectAsset | null;
+    /**
+     * @internal
+     */
+    protected _techIdx: number;
+    /**
+     * @internal
+     */
+    protected _defines: renderer.MacroRecord[];
+    /**
+     * @internal
+     */
+    protected _states: renderer.PassOverrides[];
+    /**
+     * @internal
+     */
+    protected _props: Record<string, __private._cocos_asset_assets_material__MaterialPropertyFull | __private._cocos_asset_assets_material__MaterialPropertyFull[]>[];
+    /**
+     * @internal
+     */
+    protected _passes: renderer.Pass[];
+    /**
+     * @internal
+     */
+    protected _hash: number;
+    constructor(name?: string);
+    /**
+     * @en The current [[EffectAsset]].
+     * @zh 当前使用的 [[EffectAsset]] 资源。
+     */
+    get effectAsset(): EffectAsset | null;
+    /**
+     * @en Name of the current [[EffectAsset]].
+     * @zh 当前使用的 [[EffectAsset]] 资源名。
+     */
+    get effectName(): string;
+    /**
+     * @en The current technique index.
+     * @zh 当前的 technique 索引。
+     */
+    get technique(): number;
+    /**
+     * @en The passes defined in this material.
+     * @zh 当前正在使用的 pass 数组。
+     */
+    get passes(): renderer.Pass[];
+    /**
+     * @en The hash value of this material.
+     * @zh 材质的 hash。
+     */
+    get hash(): number;
+    /**
+     * @en The parent material.
+     * @zh 父材质。
+     */
+    get parent(): Material | null;
+    /**
+     * @en The owner render component.
+     * @zh 该材质所归属的渲染组件。
+     */
+    get owner(): Renderer | null;
+    /**
+     * @en Initialize this material with the given information.
+     * @zh 根据所给信息初始化这个材质，初始化正常结束后材质即可立即用于渲染。
+     * @param info @en Material description info. @zh 材质描述信息
+     */
+    initialize(info: IMaterialInfo): void;
+    /**
+     * @en Reset the material with the given information.
+     * @zh 使用指定的信息重置该材质。
+     *
+     * @param info @en Material description info. @zh 材质描述信息。
+     */
+    reset(info: IMaterialInfo): void;
+    /**
+     * @en
+     * Destroy the material definitively.<br>
+     * Cannot re-initialize after destroy.<br>
+     * Modifications on active materials can be acheived by<br>
+     * creating a new Material, invoke the `copy` function<br>
+     * with the desired overrides, and assigning it to the target components.
+     * @zh
+     * 彻底销毁材质，注意销毁后无法重新初始化。<br>
+     * 如需修改现有材质，请创建一个新材质，<br>
+     * 调用 copy 函数传入需要的 overrides 并赋给目标组件。
+     */
+    destroy(): boolean;
+    /**
+     * @en Recompile the shader with the specified macro overrides. Allowed only on material instances.
+     * @zh 使用指定预处理宏重新编译当前 pass（数组）中的 shader。只允许对材质实例执行。
+     * @param overrides @en The shader macro override values. @zh 宏的覆盖值，用于编译不同 Shader 变体。
+     * @param passIdx @en The pass to apply to. Will apply to all passes if not specified. @zh 要重编的 pass 索引，如果没有指定，则重编所有 pass。
+     */
+    recompileShaders(overrides: renderer.MacroRecord, passIdx?: number): void;
+    /**
+     * @en Override the passes with the specified pipeline states. Allowed only on material instances.
+     * @zh 使用指定管线状态重载当前的 pass（数组）。只允许对材质实例执行。
+     * @param overrides The pipeline state override values.
+     * @param passIdx The pass to apply to. Will apply to all passes if not specified.
+     */
+    overridePipelineStates(overrides: renderer.PassOverrides, passIdx?: number): void;
+    /**
+     * @en Callback function after material is loaded in [[AssetManager]]. Initialize the resources automatically.
+     * @zh 通过 [[AssetManager]] 加载完成时的回调，将自动初始化材质资源。
+     */
+    onLoaded(): void;
+    /**
+     * @en Reset all the uniforms to the default value specified in [[EffectAsset]].
+     * @zh 重置材质的所有 uniform 参数数据为 [[EffectAsset]] 中的默认初始值。
+     * @param clearPasses @en Whether to clear the rendering data too. @zh 是否同时清空渲染数据。
+     */
+    resetUniforms(clearPasses?: boolean): void;
+    /**
+     * @en
+     * Convenient property setter provided for quick material setup.<br>
+     * [[renderer.Pass.setUniform]] should be used instead if you need to do per-frame uniform update.
+     * @zh
+     * 设置材质 uniform 参数的统一入口。<br>
+     * 注意如果需要每帧更新 uniform，建议使用 [[renderer.Pass.setUniform]] 以获得更好的性能。
+     * @param name @en The target uniform name. @zh 目标 Uniform 名称。
+     * @param val @en The target value. @zh 需要设置的目标值。
+     * @param passIdx
+     * @en The pass to apply to. Will apply to all passes if not specified.
+     * @zh 设置此属性的 pass 索引，如果没有指定，则会设置此属性到所有 pass 上。
+     */
+    setProperty(name: string, val: __private._cocos_asset_assets_material__MaterialPropertyFull | __private._cocos_asset_assets_material__MaterialPropertyFull[], passIdx?: number): void;
+    /**
+     * @en
+     * Gets the specified uniform value for this material.<br>
+     * Note that only uniforms set through [[Material.setProperty]] can be acquired here.<br>
+     * For the complete rendering data, use [[renderer.Pass.getUniform]] instead.
+     * @zh
+     * 获取当前材质的指定 uniform 参数的值。<br>
+     * 注意只有通过 [[Material.setProperty]] 函数设置的参数才能从此函数取出，<br>
+     * 如需取出完整的渲染数据，请使用 [[renderer.Pass.getUniform]]。
+     * @param name @en The property or uniform name. @zh 属性或 Uniform 的名称。
+     * @param passIdx
+     * @en The target pass index. If not specified, return the first found value in all passes.
+     * @zh 目标 pass 索引，如果没指定，则返回所有 pass 中第一个找到的值。
+     * @return @en The acquired material properties. @zh 获取的材质属性。
+     */
+    getProperty(name: string, passIdx?: number): Readonly<__private._cocos_asset_assets_material__MaterialPropertyFull | __private._cocos_asset_assets_material__MaterialPropertyFull[]>;
+    /**
+     * @en Copy the target material, with optional overrides.
+     * @zh 复制目标材质到当前实例，允许提供重载信息。
+     * @param mat @en The material to be copied. @zh 需要拷贝的原始材质。
+     * @param overrides @en The overriding states on top of the original material. @zh 需要在原始材质上覆盖的状态。
+     */
+    copy(mat: Material, overrides?: IMaterialInfo): void;
+    /**
+     * @engineInternal
+     * @mangle
+     */
+    protected _fillInfo(info: IMaterialInfo): void;
+    /**
+     * @engineInternal
+     * @mangle
+     */
+    protected _prepareInfo(patch: Record<string, unknown> | Record<string, unknown>[], cur: Record<string, unknown>[]): void;
+    /**
+     * @engineInternal
+     * @mangle
+     */
+    protected _createPasses(): renderer.Pass[];
+    /**
+     * @engineInternal
+     * @mangle
+     */
+    protected _update(keepProps?: boolean): void;
+    protected _uploadProperty(pass: renderer.Pass, name: string, val: __private._cocos_asset_assets_material__MaterialPropertyFull | __private._cocos_asset_assets_material__MaterialPropertyFull[], preparedUniform?: renderer.MaterialProperty | renderer.MaterialProperty[]): boolean;
+    /**
+     * @engineInternal
+     * @mangle
+     */
+    protected _bindTexture(pass: renderer.Pass, handle: number, val: __private._cocos_asset_assets_material__MaterialPropertyFull, index?: number): void;
+    /**
+     * @engineInternal
+     * @mangle
+     */
+    protected _doDestroy(): void;
+    initDefault(uuid?: string): void;
+    validate(): boolean;
+}
+/**
+ * @zh
+ * 场景树中的基本节点，基本特性有：
+ * * 具有层级关系
+ * * 持有各类组件
+ * * 维护空间变换（坐标、旋转、缩放）信息
+ */
+/**
+ * @en
+ * Class of all entities in Cocos Creator scenes.
+ * Basic functionalities include:
+ * * Hierarchy management with parent and children
+ * * Components management
+ * * Coordinate system with position, scale, rotation in 3d space
+ * @zh
+ * Cocos Creator 场景中的所有节点类。
+ * 基本特性有：
+ * * 具有层级关系
+ * * 持有各类组件
+ * * 维护 3D 空间左边变换（坐标、旋转、缩放）信息
+ */
+export class Node extends CCObject implements ISchedulable, CustomSerializable {
+    /**
+     * @en Gets all components attached to this node.
+     * @zh 获取附加到此节点的所有组件。
+     */
+    get components(): ReadonlyArray<Component>;
+    /**
+     * @en If true, the node is an persist node which won't be destroyed during scene transition.
+     * If false, the node will be destroyed automatically when loading a new scene. Default is false.
+     * @zh 如果为true，则该节点是一个常驻节点，不会在场景转换期间被销毁。
+     * 如果为false，节点将在加载新场景时自动销毁。默认为 false。
+     * @default false
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    get _persistNode(): boolean;
+    set _persistNode(value: boolean);
+    /**
+     * @en Name of node.
+     * @zh 该节点名称。
+     */
+    get name(): string;
+    set name(value: string);
+    /**
+     * @en The uuid for editor, will be stripped after building project.
+     * @zh 主要用于编辑器的 uuid，在编辑器下可用于持久化存储，在项目构建之后将变成自增的 id。
+     * @readOnly
+     */
+    get uuid(): string;
+    /**
+     * @en All children nodes.
+     * @zh 节点的所有子节点。
+     * @readOnly
+     */
+    get children(): Node[];
+    /**
+     * @en
+     * The local active state of this node.
+     * Note that a Node may be inactive because a parent is not active, even if this returns true.
+     * Use [[activeInHierarchy]]
+     * if you want to check if the Node is actually treated as active in the scene.
+     * @zh
+     * 当前节点的自身激活状态。
+     * 值得注意的是，一个节点的父节点如果不被激活，那么即使它自身设为激活，它仍然无法激活。
+     * 如果你想检查节点在场景中实际的激活状态可以使用 [[activeInHierarchy]]
+     * @default true
+     */
+    get active(): boolean;
+    set active(isActive: boolean);
+    /**
+     * @engineInternal please don't use this method.
+     * @mangle
+     */
+    _setActiveInHierarchy(v: boolean): void;
+    /**
+     * @en Indicates whether this node is active in the scene.
+     * @zh 表示此节点是否在场景中激活。
+     */
+    get activeInHierarchy(): boolean;
+    /**
+     * @en The parent node
+     * @zh 父节点
+     */
+    get parent(): Node | null;
+    set parent(value: Node | null);
+    /**
+     * @en Which scene this node belongs to.
+     * @zh 此节点属于哪个场景。
+     * @readonly
+     */
+    get scene(): Scene;
+    /**
+     * @en The event processor of the current node, it provides EventTarget ability.
+     * @zh 当前节点的事件处理器，提供 EventTarget 能力。
+     * @readonly
+     *
+     * @deprecated since v3.4.0
+     */
+    get eventProcessor(): __private._cocos_scene_graph_node_event_processor__NodeEventProcessor;
+    /**
+     * @internal
+     */
+    protected static idGenerator: js.IDGenerator;
+    /**
+     * for walk
+     * @internal
+     */
+    protected static _stacks: Array<Array<(Node | null)>>;
+    /**
+     * @internal
+     */
+    protected static _stackId: number;
+    /**
+     * Call `_updateScene` of specified node.
+     * @internal
+     * @param node The node.
+     */
+    protected static _setScene(node: Node): void;
+    /**
+     * @engineInternal
+     */
+    static _incSkewCompCount(): void;
+    /**
+     * @engineInternal
+     */
+    static _decSkewCompCount(): void;
+    protected static _findComponent<T extends Component>(node: Node, constructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>): T | null;
+    protected static _findComponents<T extends Component>(node: Node, constructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>, components: Component[]): void;
+    protected static _findChildComponent<T extends Component>(children: Node[], constructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>): T | null;
+    protected static _findChildComponents<T extends Component>(children: Node[], constructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>, components: Component[]): void;
+    protected _parent: this | null;
+    protected _children: this[];
+    protected _active: boolean;
+    /**
+     * NOTE: components getter is typeof ReadonlyArray
+     * @engineInternal
+     * @mangle
+     */
+    getWritableComponents(): Component[];
+    protected _components: Component[];
+    /**
+     * TODO(PP_Pro): this property should be exported to editor only, we should support editorOnly tag.
+     * Tracking issue: https://github.com/cocos/cocos-engine/issues/14613
+     */
+    protected _prefab: Prefab._utils.PrefabInfo | null;
+    /**
+     * @engineInternal
+     */
+    get prefab(): Prefab._utils.PrefabInfo | null;
+    protected _scene: Scene;
+    protected _activeInHierarchy: boolean;
+    /**
+     * @engineInternal
+     */
+    set id(v: string);
+    protected _id: string;
+    protected _eventProcessor: __private._cocos_scene_graph_node_event_processor__NodeEventProcessor;
+    /**
+     * @dontmangle Ensure _eventMask not to be mangled since it is visited by UISkew._updateNodeTransformFlags with 'any' conversion.
+     */
+    protected _eventMask: number;
+    protected _siblingIndex: number;
+    /**
+     * @engineInternal
+     */
+    get siblingIndex(): number;
+    /**
+     * @engineInternal
+     */
+    set siblingIndex(val: number);
+    /**
+     * @en
+     * record scene's id when set this node as persist node
+     * @zh
+     * 当设置节点为常驻节点时记录场景的 id
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    _originalSceneId: string;
+    /**
+     * Set `_scene` field of this node.
+     * The derived `Scene` overrides this method to behavior differently.
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    protected _updateScene(): void;
+    /**
+     * @en
+     * Properties configuration function.
+     * All properties in attrs will be set to the node,
+     * when the setter of the node is available,
+     * the property will be set via setter function.
+     * @zh 属性配置函数。在 attrs 的所有属性将被设置为节点属性。
+     * @param attrs - Properties to be set to node
+     * @example
+     * ```
+     * var attrs = { name: 'New Name', active: false };
+     * node.attr(attrs);
+     * ```
+     */
+    attr(attrs: unknown): void;
+    /**
+     * @en Get parent of the node.
+     * @zh 获取该节点的父节点。
+     */
+    getParent(): Node | null;
+    /**
+     * As there are setter and setParent(), and both of them not just modify _parent, but have
+     * other logic. So add a new function that only modify _parent value.
+     * @engineInternal
+     * @mangle
+     */
+    modifyParent(parent: this | null): void;
+    /**
+     * @en Set parent of the node.
+     * @zh 设置该节点的父节点。
+     * @param value Parent node
+     * @param keepWorldTransform Whether keep node's current world transform unchanged after this operation
+     */
+    setParent(value: Node | null, keepWorldTransform?: boolean): void;
+    /**
+     * @en Returns a child with the same uuid.
+     * @zh 通过 uuid 获取节点的子节点。
+     * @param uuid - The uuid to find the child node.
+     * @return a Node whose uuid equals to the input parameter
+     */
+    getChildByUuid(uuid: string): Node | null;
+    /**
+     * @en Returns a child with the same name.
+     * @zh 通过名称获取节点的子节点。
+     * @param name - A name to find the child node.
+     * @return a CCNode object whose name equals to the input parameter
+     * @example
+     * ```
+     * var child = node.getChildByName("Test Node");
+     * ```
+     */
+    getChildByName(name: string): Node | null;
+    /**
+     * @en Returns a child with the given path.
+     * @zh 通过路径获取节点的子节点。
+     * @param path - A path to find the child node.
+     * @return a Node object whose path equals to the input parameter
+     * @example
+     * ```
+     * var child = node.getChildByPath("subNode/Test Node");
+     * ```
+     */
+    getChildByPath(path: string): Node | null;
+    /**
+     * @en Add a child to the current node.
+     * @zh 添加一个子节点。
+     * @param child - the child node to be added
+     */
+    addChild(child: Node): void;
+    /**
+     * @en Inserts a child to the node at a specified index.
+     * @zh 插入子节点到指定位置
+     * @param child - the child node to be inserted
+     * @param siblingIndex - the sibling index to place the child in
+     * @example
+     * ```
+     * node.insertChild(child, 2);
+     * ```
+     */
+    insertChild(child: Node, siblingIndex: number): void;
+    /**
+     * @en Get the sibling index of the current node in its parent's children array.
+     * @zh 获取当前节点在父节点的 children 数组中的位置。
+     */
+    getSiblingIndex(): number;
+    /**
+     * @en Set the sibling index of the current node in its parent's children array.
+     * @zh 设置当前节点在父节点的 children 数组中的位置。
+     */
+    setSiblingIndex(index: number): void;
+    /**
+     * @en Walk though the sub children tree of the current node.
+     * Each node, including the current node, in the sub tree will be visited two times,
+     * before all children and after all children.
+     * This function call is not recursive, it's based on stack.
+     * Please don't walk any other node inside the walk process.
+     * @zh 遍历该节点的子树里的所有节点并按规则执行回调函数。
+     * 对子树中的所有节点，包含当前节点，会执行两次回调，preFunc 会在访问它的子节点之前调用，postFunc 会在访问所有子节点之后调用。
+     * 这个函数的实现不是基于递归的，而是基于栈展开递归的方式。
+     * 请不要在 walk 过程中对任何其他的节点嵌套执行 walk。
+     * @param preFunc The callback to process node when reach the node for the first time
+     * @param postFunc The callback to process node when re-visit the node after walked all children in its sub tree
+     * @example
+     * ```
+     * node.walk(function (target) {
+     *     console.log('Walked through node ' + target.name + ' for the first time');
+     * }, function (target) {
+     *     console.log('Walked through node ' + target.name + ' after walked all children in its sub tree');
+     * });
+     * ```
+     */
+    walk(preFunc: (target: this) => void, postFunc?: (target: this) => void): void;
+    /**
+     * @en
+     * Remove itself from its parent node.
+     * If the node have no parent, then nothing happens.
+     * @zh
+     * 从父节点中删除该节点。
+     * 如果这个节点是一个孤立节点，那么什么都不会发生。
+     */
+    removeFromParent(): void;
+    /**
+     * @en Removes a child from the container.
+     * @zh 移除节点中指定的子节点。
+     * @param child - The child node which will be removed.
+     */
+    removeChild(child: this | Node): void;
+    /**
+     * @en Removes all children from the container.
+     * @zh 移除节点所有的子节点。
+     */
+    removeAllChildren(): void;
+    /**
+     * @en Is this node a child of the given node?
+     * @zh 是否是指定节点的子节点？
+     * @return True if this node is a child, deep child or identical to the given node.
+     */
+    isChildOf(parent: this | Scene | null): boolean;
+    /**
+     * @en
+     * Returns the component of supplied type if the node has one attached, null if it doesn't.
+     * You can also get component in the node by passing in the name of the script.
+     * @zh
+     * 获取节点上指定类型的组件，如果节点有附加指定类型的组件，则返回，如果没有则为空。
+     * 传入参数也可以是脚本的名称。
+     * @param classConstructor The class of the target component
+     * @example
+     * ```
+     * // get sprite component.
+     * var sprite = node.getComponent(Sprite);
+     * ```
+     */
+    getComponent<T extends Component>(classConstructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>): T | null;
+    /**
+     * @en
+     * Returns the component of supplied type if the node has one attached, null if it doesn't.
+     * You can also get component in the node by passing in the name of the script.
+     * @zh
+     * 获取节点上指定类型的组件，如果节点有附加指定类型的组件，则返回，如果没有则为空。
+     * 传入参数也可以是脚本的名称。
+     * @param className The class name of the target component
+     * @example
+     * ```
+     * // get custom test class.
+     * var test = node.getComponent("Test") as Test | null;
+     * ```
+     */
+    getComponent(className: string): Component | null;
+    /**
+     * @en
+     * Returns the component of supplied type if the node has one attached, null if it doesn't.
+     * You can also get component in the node by passing in the name of the script.
+     * @zh
+     * 获取节点上指定类型的组件，如果节点有附加指定类型的组件，则返回，如果没有则为空。
+     * 传入参数也可以是脚本的名称。
+     * @param className The class name of the target component
+     * @example
+     * ```
+     * // get custom test class.
+     * var test = node.getComponent<Test>("Test");
+     * ```
+     */
+    getComponent<T extends Component>(className: string): T | null;
+    /**
+     * @en Returns all components of given type in the node.
+     * @zh 返回节点上指定类型的所有组件。
+     * @param classConstructor The class of the target component
+     */
+    getComponents<T extends Component>(classConstructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>): T[];
+    /**
+     * @en Returns all components of given type in the node.
+     * @zh 返回节点上指定类型的所有组件。
+     * @param className The class name of the target component
+     * @example
+     * ```
+     * var test = node.getComponents('Test') as Test[];
+     * ```
+     */
+    getComponents(className: string): Component[];
+    /**
+     * @en Returns all components of given type in the node.
+     * @zh 返回节点上指定类型的所有组件。
+     * @param className The class name of the target component
+     * @example
+     * ```
+     * var test = node.getComponents<Test>('Test');
+     * ```
+     */
+    getComponents<T extends Component>(className: string): T[];
+    /**
+     * @en Returns the component of given type in any of its children using depth first search.
+     * @zh 递归查找所有子节点中第一个匹配指定类型的组件。
+     * @param classConstructor The class of the target component
+     * @example
+     * ```
+     * var sprite = node.getComponentInChildren(Sprite);
+     * ```
+     */
+    getComponentInChildren<T extends Component>(classConstructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>): T | null;
+    /**
+     * @en Returns the component of given type in any of its children using depth first search.
+     * @zh 递归查找所有子节点中第一个匹配指定类型的组件。
+     * @param className The class name of the target component
+     * @example
+     * ```
+     * var test = node.getComponentInChildren("Test") as Test | null;
+     * ```
+     */
+    getComponentInChildren(className: string): Component | null;
+    /**
+     * @en Returns the component of given type in any of its children using depth first search.
+     * @zh 递归查找所有子节点中第一个匹配指定类型的组件。
+     * @param className The class name of the target component
+     * @example
+     * ```
+     * var test = node.getComponentInChildren<Test>("Test");
+     * ```
+     */
+    getComponentInChildren<T extends Component>(className: string): T | null;
+    /**
+     * @en Returns all components of given type in self or any of its children.
+     * @zh 递归查找自身或所有子节点中指定类型的组件
+     * @param classConstructor The class of the target component
+     * @example
+     * ```
+     * var sprites = node.getComponentsInChildren(Sprite);
+     * ```
+     */
+    getComponentsInChildren<T extends Component>(classConstructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>): T[];
+    /**
+     * @en Returns all components of given type in self or any of its children.
+     * @zh 递归查找自身或所有子节点中指定类型的组件
+     * @param className The class name of the target component
+     * @example
+     * ```
+     * var tests = node.getComponentsInChildren("Test") as Test[];
+     * ```
+     */
+    getComponentsInChildren(className: string): Component[];
+    /**
+     * @en Returns all components of given type in self or any of its children.
+     * @zh 递归查找自身或所有子节点中指定类型的组件
+     * @param className The class name of the target component
+     * @example
+     * ```
+     * var tests = node.getComponentsInChildren<Test>("Test");
+     * ```
+     */
+    getComponentsInChildren<T extends Component>(className: string): T[];
+    /**
+     * @en Adds a component class to the node. You can also add component to node by passing in the name of the script.
+     * @zh 向节点添加一个指定类型的组件类，你还可以通过传入脚本的名称来添加组件。
+     * @param classConstructor The class of the component to add
+     * @throws `TypeError` if the `classConstructor` does not specify a cc-class constructor extending the `Component`.
+     * @example
+     * ```
+     * var sprite = node.addComponent(Sprite);
+     * ```
+     */
+    addComponent<T extends Component>(classConstructor: __private._types_globals__Constructor<T>): T;
+    /**
+     * @en Adds a component class to the node. You can also add component to node by passing in the name of the script.
+     * @zh 向节点添加一个指定类型的组件类，你还可以通过传入脚本的名称来添加组件。
+     * @param className The class name of the component to add
+     * @throws `TypeError` if the `className` does not specify a cc-class constructor extending the `Component`.
+     * @example
+     * ```
+     * var test = node.addComponent("Test") as Test;
+     * ```
+     */
+    addComponent(className: string): Component;
+    /**
+     * @en Adds a component class to the node. You can also add component to node by passing in the name of the script.
+     * @zh 向节点添加一个指定类型的组件类，你还可以通过传入脚本的名称来添加组件。
+     * @param className The class name of the component to add
+     * @throws `TypeError` if the `className` does not specify a cc-class constructor extending the `Component`.
+     * @example
+     * ```
+     * var test = node.addComponent<Test>("Test");
+     * ```
+     */
+    addComponent<T extends Component>(className: string): T;
+    /**
+     * @en
+     * Removes a component identified by the given name or removes the component object given.
+     * You can also use component.destroy() if you already have the reference.
+     * @zh
+     * 删除节点上的指定组件，传入参数可以是一个组件构造函数或组件名，也可以是已经获得的组件引用。
+     * 如果你已经获得组件引用，你也可以直接调用 component.destroy()
+     * @param classConstructor The class of the component to remove
+     * @deprecated please destroy the component to remove it.
+     * @example
+     * ```
+     * node.removeComponent(Sprite);
+     * ```
+     */
+    removeComponent<T extends Component>(classConstructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>): void;
+    /**
+     * @en
+     * Removes a component identified by the given name or removes the component object given.
+     * You can also use component.destroy() if you already have the reference.
+     * @zh
+     * 删除节点上的指定组件，传入参数可以是一个组件构造函数或组件名，也可以是已经获得的组件引用。
+     * 如果你已经获得组件引用，你也可以直接调用 component.destroy()
+     * @param classNameOrInstance The class name of the component to remove or the component instance to be removed
+     * @deprecated please destroy the component to remove it.
+     * @example
+     * ```
+     * import { Sprite } from "./cocosair.module.js";
+     * const sprite = node.getComponent(Sprite);
+     * if (sprite) {
+     *     node.removeComponent(sprite);
+     * }
+     * node.removeComponent('Sprite');
+     * ```
+     */
+    removeComponent(classNameOrInstance: string | Component): void;
+    /**
+     * @en
+     * Register a callback of a specific event type on Node.
+     * Use this method to register touch or mouse event permit propagation based on scene graph,
+     * These kinds of event are triggered with dispatchEvent, the dispatch process has three steps:
+     * 1. Capturing phase: dispatch in capture targets, e.g. parents in node tree, from root to the real target
+     * 2. At target phase: dispatch to the listeners of the real target
+     * 3. Bubbling phase: dispatch in bubble targets, e.g. parents in node tree, from the real target to root
+     * In any moment of the dispatching process, it can be stopped via `event.stopPropagation()` or `event.stopPropagationImmediate()`.
+     * You can also register custom event and use `emit` to trigger custom event on Node.
+     * For such events, there won't be capturing and bubbling phase,
+     * your event will be dispatched directly to its listeners registered on the same node.
+     * You can also pass event callback parameters with `emit` by passing parameters after `type`.
+     * @zh
+     * 在节点上注册指定类型的回调函数，也可以设置 target 用于绑定响应函数的 this 对象。
+     * 鼠标或触摸事件会被系统调用 dispatchEvent 方法触发，触发的过程包含三个阶段：
+     * 1. 捕获阶段：派发事件给捕获目标，比如，节点树中注册了捕获阶段的父节点，从根节点开始派发直到目标节点。
+     * 2. 目标阶段：派发给目标节点的监听器。
+     * 3. 冒泡阶段：派发事件给冒泡目标，比如，节点树中注册了冒泡阶段的父节点，从目标节点开始派发直到根节点。
+     * 同时您可以将事件派发到父节点或者通过调用 stopPropagation 拦截它。
+     * 你也可以注册自定义事件到节点上，并通过 emit 方法触发此类事件，对于这类事件，不会发生捕获冒泡阶段，只会直接派发给注册在该节点上的监听器
+     * 你可以通过在 emit 方法调用时在 type 之后传递额外的参数作为事件回调的参数列表
+     * @param type - A string representing the event type to listen for.<br>See [[Node.EventType.POSITION_CHANGED]] for all builtin events.
+     * @param callback - The callback that will be invoked when the event is dispatched.
+     * The callback is ignored if it is a duplicate (the callbacks are unique).
+     * @param target - The target (this object) to invoke the callback, can be null
+     * @param useCapture - When set to true, the listener will be triggered at capturing phase which is ahead of the final target emit,
+     * otherwise it will be triggered during bubbling phase.
+     * @return - Just returns the incoming callback so you can save the anonymous function easier.
+     * @example
+     * ```ts
+     * this.node.on(NodeEventType.TOUCH_START, this.memberFunction, this);  // if "this" is component and the "memberFunction" declared in CCClass.
+     * node.on(NodeEventType.TOUCH_START, callback, this);
+     * node.on(NodeEventType.TOUCH_MOVE, callback, this);
+     * node.on(NodeEventType.TOUCH_END, callback, this);
+     * ```
+     */
+    on(type: string | NodeEventType, callback: __private._types_globals__AnyFunction, target?: unknown, useCapture?: boolean): void;
+    /**
+     * @en
+     * Removes the callback previously registered with the same type, callback, target and or useCapture.
+     * This method is merely an alias to removeEventListener.
+     * @zh 删除之前与同类型，回调，目标或 useCapture 注册的回调。
+     * @param type - A string representing the event type being removed.
+     * @param callback - The callback to remove.
+     * @param target - The target (this object) to invoke the callback, if it's not given, only callback without target will be removed
+     * @param useCapture - When set to true, the listener will be triggered at capturing phase
+     * which is ahead of the final target emit, otherwise it will be triggered during bubbling phase.
+     * @example
+     * ```ts
+     * this.node.off(NodeEventType.TOUCH_START, this.memberFunction, this);
+     * node.off(NodeEventType.TOUCH_START, callback, this.node);
+     * ```
+     */
+    off(type: string, callback?: __private._types_globals__AnyFunction, target?: unknown, useCapture?: boolean): void;
+    /**
+     * @en
+     * Register an callback of a specific event type on the Node,
+     * the callback will remove itself after the first time it is triggered.
+     * @zh
+     * 注册节点的特定事件类型回调，回调会在第一时间被触发后删除自身。
+     *
+     * @param type - A string representing the event type to listen for.
+     * @param callback - The callback that will be invoked when the event is dispatched.
+     *                              The callback is ignored if it is a duplicate (the callbacks are unique).
+     * @param target - The target (this object) to invoke the callback, can be null
+     */
+    once(type: string, callback: __private._types_globals__AnyFunction, target?: unknown, useCapture?: boolean): void;
+    /**
+     * @en
+     * Trigger an event directly with the event name and necessary arguments.
+     * @zh
+     * 通过事件名发送自定义事件
+     * @param type - event type
+     * @param arg1 - First argument in callback
+     * @param arg2 - Second argument in callback
+     * @param arg3 - Third argument in callback
+     * @param arg4 - Fourth argument in callback
+     * @param arg5 - Fifth argument in callback
+     * @example
+     * ```ts
+     * eventTarget.emit('fire', event);
+     * eventTarget.emit('fire', message, emitter);
+     * ```
+     */
+    emit(type: string, arg0?: any, arg1?: any, arg2?: any, arg3?: any, arg4?: any): void;
+    /**
+     * @en
+     * Dispatches an event into the event flow.
+     * The event target is the EventTarget object upon which the dispatchEvent() method is called.
+     * @zh 分发事件到事件流中。
+     * @param event - The Event object that is dispatched into the event flow
+     */
+    dispatchEvent(event: Event): void;
+    /**
+     * @en Checks whether the EventTarget object has any callback registered for a specific type of event.
+     * @zh 检查事件目标对象是否有为特定类型的事件注册的回调。
+     * @param type - The type of event.
+     * @param callback - The callback function of the event listener, if absent all event listeners for the given type will be removed
+     * @param target - The callback callee of the event listener
+     * @return True if a callback of the specified type is registered; false otherwise.
+     */
+    hasEventListener(type: string, callback?: __private._types_globals__AnyFunction, target?: unknown): any;
+    /**
+     * @en Removes all callbacks previously registered with the same target.
+     * @zh 移除目标上的所有注册事件。
+     * @param target - The target to be searched for all related callbacks
+     */
+    targetOff(target: unknown): void;
+    destroy(): boolean;
+    /**
+     * @en
+     * Destroy all children from the node, and release all their own references to other objects.
+     * Actual destruct operation will delayed until before rendering.
+     * @zh
+     * 销毁所有子节点，并释放所有它们对其它对象的引用。
+     * 实际销毁操作会延迟到当前帧渲染前执行。
+     */
+    destroyAllChildren(): void;
+    /**
+     * Do remove component, only used internally.
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    _removeComponent(component: Component): void;
+    /**
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    _updateSiblingIndex(): void;
+    /**
+     * @dontmangle
+     * NOTE: the protected method `_instantiate` is invoked by dynamically without type information.
+     * See `instantiate` in cocos/serialization/instantiate.ts.
+     * ```ts
+     * clone = original._instantiate(null, true); // original is any, so _instantiate should not be mangled.
+     * ```
+     */
+    protected _instantiate(cloned?: Node | null, isSyncedNode?: boolean): Node;
+    protected _onHierarchyChangedBase(oldParent: this | null): void;
+    protected _onPreDestroyBase(): boolean;
+    protected _onSiblingIndexChanged?(siblingIndex: number): void;
+    /**
+     * @en
+     * Ensures that this node has already had the specified component(s). If not, this method throws.
+     * @zh
+     * 检查节点已经包含对应的组件，如果没有，则抛出异常
+     * @param constructor Constructor of the component.
+     * @throws If one or more component of same type have been existed in this node.
+     */
+    protected _checkMultipleComp?<T extends Component>(constructor: __private._types_globals__Constructor<T>): void;
+    /**
+     * @en Event types emitted by Node
+     * @zh 节点可能发出的事件类型
+     */
+    static EventType: typeof NodeEventType;
+    /**
+     * @en Coordinates space
+     * @zh 空间变换操作的坐标系
+     */
+    static NodeSpace: typeof NodeSpace;
+    /**
+     * @en Bit masks for Node transformation parts
+     * @zh 节点变换更新的具体部分
+     * @deprecated please use [[Node.TransformBit]]
+     */
+    static TransformDirtyBit: typeof TransformBit;
+    /**
+     * @en Bit masks for Node transformation parts, can be used to determine which part changed in [[NodeEventType.TRANSFORM_CHANGED]] event
+     * @zh 节点变换更新的具体部分，可用于判断 [[NodeEventType.TRANSFORM_CHANGED]] 事件的具体类型
+     */
+    static TransformBit: typeof TransformBit;
+    /**
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    static reserveContentsForAllSyncablePrefabTag: symbol;
+    /**
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    _uiProps: __private._cocos_scene_graph_node_ui_properties__NodeUIProperties;
+    /**
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    _static: boolean;
+    /**
+     * @engineInternal NOTE: this is engineInternal interface that doesn't have a side effect of updating the transforms
+     */
+    _pos: Vec3;
+    /**
+     * @engineInternal NOTE: this is engineInternal interface that doesn't have a side effect of updating the transforms
+     */
+    _rot: Quat;
+    /**
+     * @engineInternal NOTE: this is engineInternal interface that doesn't have a side effect of updating the transforms
+     */
+    _scale: Vec3;
+    /**
+     * @engineInternal NOTE: this is engineInternal interface that doesn't have a side effect of updating the transforms
+     */
+    _mat: math.Mat4;
+    protected _lpos: Vec3;
+    protected _lrot: Quat;
+    protected _lscale: Vec3;
+    protected _mobility: number;
+    protected _layer: number;
+    protected _euler: Vec3;
+    protected _transformFlags: number;
+    protected _eulerDirty: boolean;
+    protected _flagChangeVersion: number;
+    protected _hasChangedFlags: number;
+    constructor(name?: string);
+    /**
+     * @en Determine whether the given object is a normal Node. Will return false if [[Scene]] given.
+     * @zh 指定对象是否是普通的节点？如果传入 [[Scene]] 会返回 false。
+     */
+    static isNode(obj: unknown): obj is Node;
+    protected _onPreDestroy(): boolean;
+    /**
+     * @en Position in local coordinate system
+     * @zh 本地坐标系下的坐标
+     */
+    get position(): Readonly<Vec3>;
+    set position(val: Readonly<Vec3>);
+    /**
+     * @en Get x axis value in local coordinate system
+     * @zh 获取本地 x 轴坐标分量
+     */
+    get x(): number;
+    /**
+     * @en Set x axis value in local coordinate system
+     * @zh 设置本地 x 轴坐标分量
+     */
+    set x(val: number);
+    /**
+     * @en Get y axis value in local coordinate system
+     * @zh 获取本地 y 轴坐标分量
+     */
+    get y(): number;
+    /**
+     * @en Set y axis value in local coordinate system
+     * @zh 设置本地 y 轴坐标分量
+     */
+    set y(val: number);
+    /**
+     * @en Get z axis value in local coordinate system
+     * @zh 获取本地 z 轴坐标分量
+     */
+    get z(): number;
+    /**
+     * @en Set z axis value in local coordinate system
+     * @zh 设置本地 z 轴坐标分量
+     */
+    set z(val: number);
+    /**
+     * @en Position in world coordinate system
+     * @zh 世界坐标系下的坐标
+     */
+    get worldPosition(): Readonly<Vec3>;
+    set worldPosition(val: Readonly<Vec3>);
+    /**
+     * @en Get x axis value in world coordinate system
+     * @zh 获取世界坐标 x 轴分量
+     */
+    get worldPositionX(): number;
+    /**
+     * @en Set x axis value in world coordinate system
+     * @zh 设置世界坐标 x 轴分量
+     */
+    set worldPositionX(val: number);
+    /**
+     * @en Get y axis value in world coordinate system
+     * @zh 获取世界坐标 y 轴分量
+     */
+    get worldPositionY(): number;
+    /**
+     * @en Set y axis value in world coordinate system
+     * @zh 设置世界坐标 y 轴分量
+     */
+    set worldPositionY(val: number);
+    /**
+     * @en Get z axis value in world coordinate system
+     * @zh 获取世界坐标 z 轴分量
+     */
+    get worldPositionZ(): number;
+    /**
+     * @en Set z axis value in world coordinate system
+     * @zh 设置世界坐标 z 轴分量
+     */
+    set worldPositionZ(val: number);
+    /**
+     * @en Rotation in local coordinate system, represented by a quaternion
+     * @zh 本地坐标系下的旋转，用四元数表示
+     */
+    get rotation(): Readonly<Quat>;
+    set rotation(val: Readonly<Quat>);
+    /**
+     * @en Rotation in local coordinate system, represented by euler angles
+     * @zh 本地坐标系下的旋转，用欧拉角表示
+     */
+    set eulerAngles(val: Readonly<Vec3>);
+    get eulerAngles(): Readonly<Vec3>;
+    /**
+     * @en Rotation in local coordinate system, represented by euler angles, but limited on z axis
+     * @zh 本地坐标系下的旋转，用欧拉角表示，但是限定在 z 轴上。
+     */
+    get angle(): number;
+    set angle(val: number);
+    /**
+     * @en Rotation in world coordinate system, represented by a quaternion
+     * @zh 世界坐标系下的旋转，用四元数表示
+     */
+    get worldRotation(): Readonly<Quat>;
+    set worldRotation(val: Readonly<Quat>);
+    /**
+     * @en Scale in local coordinate system
+     * @zh 本地坐标系下的缩放
+     */
+    get scale(): Readonly<Vec3>;
+    set scale(val: Readonly<Vec3>);
+    /**
+     * @en Scale in world coordinate system
+     * @zh 世界坐标系下的缩放
+     */
+    get worldScale(): Readonly<Vec3>;
+    set worldScale(val: Readonly<Vec3>);
+    /**
+     * @en Local transformation matrix
+     * @zh 本地坐标系变换矩阵
+     */
+    set matrix(val: Readonly<math.Mat4>);
+    /**
+     * @en World transformation matrix
+     * @zh 世界坐标系变换矩阵
+     */
+    get worldMatrix(): Readonly<math.Mat4>;
+    /**
+     * @en The vector representing forward direction in local coordinate system, it's the minus z direction by default
+     * @zh 当前节点面向的前方方向，默认前方为 -z 方向
+     */
+    get forward(): Vec3;
+    set forward(dir: Vec3);
+    /**
+     * @en Return the up direction vertor of this node in world space.
+     * @zh 返回当前节点在世界空间中朝上的方向向量
+     */
+    get up(): Vec3;
+    /**
+     * @en Return the right direction vector of this node in world space.
+     * @zh 返回当前节点在世界空间中朝右的方向向量
+     */
+    get right(): Vec3;
+    set mobility(m: number);
+    get mobility(): number;
+    /**
+     * @en Layer of the current Node, it affects raycast, physics etc, refer to [[Layers]]
+     * @zh 节点所属层，主要影响射线检测、物理碰撞等，参考 [[Layers]]
+     */
+    set layer(l: number);
+    get layer(): number;
+    /**
+     * @zh 节点的变换改动版本号。
+     * @en The transformation change version number of the node.
+     * @engineInternal
+     * @internal
+     */
+    get flagChangedVersion(): number;
+    /**
+     * @en Whether the node's transformation have changed during the current frame.
+     * @zh 这个节点的空间变换信息在当前帧内是否有变过？
+     */
+    get hasChangedFlags(): number;
+    set hasChangedFlags(val: number);
+    /**
+     * @internal
+     */
+    [serializeTag](serializationOutput: SerializationOutput, context: SerializationContext): void;
+    /**
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    _onSetParent(oldParent: this | null, keepWorldTransform?: boolean): void;
+    protected _onHierarchyChanged(oldParent: this | null): void;
+    /**
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    _onBatchCreated(dontSyncChildPrefab: boolean): void;
+    /**
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    _onBeforeSerialize(): void;
+    /**
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    _onPostActivated(active: boolean): void;
+    /**
+     * @en Perform a translation on the node
+     * @zh 移动节点
+     * @param trans The increment on position
+     * @param ns The operation coordinate space
+     */
+    translate(trans: Vec3, ns?: NodeSpace): void;
+    /**
+     * @en Perform a rotation on the node
+     * @zh 旋转节点
+     * @param rot The increment on rotation
+     * @param ns The operation coordinate space
+     */
+    rotate(rot: Quat, ns?: NodeSpace): void;
+    /**
+     * @en Set the orientation of the node to face the target position, the node is facing minus z direction by default
+     * @zh 设置当前节点旋转为面向目标位置，默认前方为 -z 方向
+     * @param pos Target position
+     * @param up Up direction
+     */
+    lookAt(pos: Readonly<Vec3>, up?: Readonly<Vec3>): void;
+    /**
+     * @en Invalidate the world transform information
+     * for this node and all its children recursively
+     * @zh 递归标记节点世界变换为 dirty
+     * @param dirtyBit The dirty bits to setup to children, can be composed with multiple dirty bits
+     */
+    invalidateChildren(dirtyBit: TransformBit): void;
+    /**
+     * @en Update the world transform information if outdated
+     * @zh 更新节点的世界变换信息
+     */
+    updateWorldTransform(): void;
+    /**
+     * @en Set position in local coordinate system
+     * @zh 设置本地坐标
+     * @param position Target position
+     */
+    setPosition(position: Readonly<Vec3>): void;
+    /**
+     * @en Set position in local coordinate system
+     * @zh 设置本地坐标
+     * @param x X axis position
+     * @param y Y axis position
+     * @param z Z axis position
+     */
+    setPosition(x: number, y: number, z?: number): void;
+    /**
+     * @en Get position in local coordinate system, please try to pass `out` vector and reuse it to avoid garbage.
+     * @zh 获取本地坐标，注意，尽可能传递复用的 [[Vec3]] 以避免产生垃圾。
+     * @param out Set the result to out vector
+     * @return If `out` given, the return value equals to `out`, otherwise a new vector will be generated and return
+     */
+    getPosition(out?: Vec3): Vec3;
+    /**
+     * @en Set rotation in local coordinate system with a quaternion representing the rotation.
+     * Please make sure the rotation is normalized.
+     * @zh 用四元数设置本地旋转, 请确保设置的四元数已归一化。
+     * @param rotation Rotation in quaternion
+     */
+    setRotation(rotation: Readonly<Quat>): void;
+    /**
+     * @en Set rotation in local coordinate system with a quaternion representing the rotation.
+     * Please make sure the rotation is normalized.
+     * @zh 用四元数设置本地旋转, 请确保设置的四元数已归一化。
+     * @param x X value in quaternion
+     * @param y Y value in quaternion
+     * @param z Z value in quaternion
+     * @param w W value in quaternion
+     */
+    setRotation(x: number, y: number, z: number, w: number): void;
+    /**
+     * @en Set rotation in local coordinate system with a vector representing euler angles
+     * @zh 用欧拉角设置本地旋转
+     * @param rotation Rotation in vector
+     */
+    setRotationFromEuler(rotation: Vec3): void;
+    /**
+     * @en Set rotation in local coordinate system with euler angles
+     * @zh 用欧拉角设置本地旋转
+     * @param x X axis rotation
+     * @param y Y axis rotation
+     * @param zOpt Z axis rotation
+     */
+    setRotationFromEuler(x: number, y: number, zOpt?: number): void;
+    /**
+     * @en Get rotation as quaternion in local coordinate system, please try to pass `out` quaternion and reuse it to avoid garbage.
+     * @zh 获取本地旋转，注意，尽可能传递复用的 [[Quat]] 以避免产生垃圾。
+     * @param out Set the result to out quaternion
+     * @return If `out` given, the return value equals to `out`, otherwise a new quaternion will be generated and return
+     */
+    getRotation(out?: Quat): Quat;
+    /**
+     * @en Set scale in local coordinate system
+     * @zh 设置本地缩放
+     * @param scale Target scale
+     */
+    setScale(scale: Readonly<Vec3>): void;
+    /**
+     * @en Set scale in local coordinate system
+     * @zh 设置本地缩放
+     * @param x X axis scale
+     * @param y Y axis scale
+     * @param z Z axis scale
+     */
+    setScale(x: number, y: number, z?: number): void;
+    /**
+     * @en Get scale in local coordinate system, please try to pass `out` vector and reuse it to avoid garbage.
+     * @zh 获取本地缩放，注意，尽可能传递复用的 [[Vec3]] 以避免产生垃圾。
+     * @param out Set the result to out vector
+     * @return If `out` given, the return value equals to `out`, otherwise a new vector will be generated and return
+     */
+    getScale(out?: Vec3): Vec3;
+    /**
+     * @en Inversely transform a point from world coordinate system to local coordinate system.
+     * @zh 逆向变换一个空间点，一般用于将世界坐标转换到本地坐标系中。
+     * @param out The result point in local coordinate system will be stored in this vector
+     * @param p A position in world coordinate system
+     */
+    inverseTransformPoint(out: Vec3, p: Vec3): Vec3;
+    /**
+     * @en Set position in world coordinate system
+     * @zh 设置世界坐标
+     * @param position Target position
+     */
+    setWorldPosition(position: Vec3): void;
+    /**
+     * @en Set position in world coordinate system
+     * @zh 设置世界坐标
+     * @param x X axis position
+     * @param y Y axis position
+     * @param z Z axis position
+     */
+    setWorldPosition(x: number, y: number, z?: number): void;
+    /**
+     * @en Get position in world coordinate system, please try to pass `out` vector and reuse it to avoid garbage.
+     * @zh 获取世界坐标，注意，尽可能传递复用的 [[Vec3]] 以避免产生垃圾。
+     * @param out Set the result to out vector
+     * @return If `out` given, the return value equals to `out`, otherwise a new vector will be generated and return
+     */
+    getWorldPosition(out?: Vec3): Vec3;
+    /**
+     * @en Set rotation in world coordinate system with a quaternion representing the rotation
+     * @zh 用四元数设置世界坐标系下的旋转
+     * @param rotation Rotation in quaternion
+     */
+    setWorldRotation(rotation: Quat): void;
+    /**
+     * @en Set rotation in world coordinate system with a quaternion representing the rotation
+     * @zh 用四元数设置世界坐标系下的旋转
+     * @param x X value in quaternion
+     * @param y Y value in quaternion
+     * @param z Z value in quaternion
+     * @param w W value in quaternion
+     */
+    setWorldRotation(x: number, y: number, z: number, w: number): void;
+    /**
+     * @en Set rotation in world coordinate system with euler angles
+     * @zh 用欧拉角设置世界坐标系下的旋转
+     * @param x X axis rotation
+     * @param y Y axis rotation
+     * @param z Z axis rotation
+     */
+    setWorldRotationFromEuler(x: number, y: number, z: number): void;
+    /**
+     * @en Get rotation as quaternion in world coordinate system, please try to pass `out` quaternion and reuse it to avoid garbage.
+     * @zh 获取世界坐标系下的旋转，注意，尽可能传递复用的 [[Quat]] 以避免产生垃圾。
+     * @param out Set the result to out quaternion
+     * @return If `out` given, the return value equals to `out`, otherwise a new quaternion will be generated and return
+     */
+    getWorldRotation(out?: Quat): Quat;
+    /**
+     * @en Set scale in world coordinate system
+     * @zh 设置世界坐标系下的缩放
+     * @param scale Target scale
+     */
+    setWorldScale(scale: Vec3): void;
+    /**
+     * @en Set scale in world coordinate system
+     * @zh 设置世界坐标系下的缩放
+     * @param x X axis scale
+     * @param y Y axis scale
+     * @param z Z axis scale
+     */
+    setWorldScale(x: number, y: number, z: number): void;
+    /**
+     * @en Get scale in world coordinate system, please try to pass `out` vector and reuse it to avoid garbage.
+     * @zh 获取世界缩放，注意，尽可能传递复用的 [[Vec3]] 以避免产生垃圾。
+     * @param out Set the result to out vector
+     * @return If `out` given, the return value equals to `out`, otherwise a new vector will be generated and return
+     */
+    getWorldScale(out?: Vec3): Vec3;
+    /**
+     * @en Get a world transform matrix
+     * @zh 获取世界变换矩阵
+     * @param out Set the result to out matrix
+     * @return If `out` given, the return value equals to `out`, otherwise a new matrix will be generated and return
+     */
+    getWorldMatrix(out?: math.Mat4): math.Mat4;
+    /**
+     * @en Get a world transform matrix with only rotation and scale
+     * @zh 获取只包含旋转和缩放的世界变换矩阵
+     * @param out Set the result to out matrix
+     * @return If `out` given, the return value equals to `out`, otherwise a new matrix will be generated and return
+     */
+    getWorldRS(out?: math.Mat4): math.Mat4;
+    /**
+     * @en Get a world transform matrix with only rotation and translation
+     * @zh 获取只包含旋转和位移的世界变换矩阵
+     * @param out Set the result to out matrix
+     * @return If `out` given, the return value equals to `out`, otherwise a new matrix will be generated and return
+     */
+    getWorldRT(out?: math.Mat4): math.Mat4;
+    /**
+     * @en Set local transformation with rotation, position and scale separately.
+     * @zh 一次性设置所有局部变换（平移、旋转、缩放）信息
+     * @param rot The rotation
+     * @param pos The position
+     * @param scale The scale
+     */
+    setRTS(rot?: Quat | Vec3, pos?: Vec3, scale?: Vec3): void;
+    /**
+     * @en Does the world transform information of this node need to be updated?
+     * @zh 这个节点的空间变换信息是否需要更新？
+     */
+    isTransformDirty(): boolean;
+    /**
+     * @en
+     * Pause all system events which is dispatched by [[SystemEvent]].
+     * If recursive is set to true, then this API will pause the node system events for the node and all nodes in its sub node tree.
+     * @zh
+     * 暂停所有 [[SystemEvent]] 派发的系统事件。
+     * 如果传递 recursive 为 true，那么这个 API 将暂停本节点和它的子树上所有节点的节点系统事件。
+     *
+     * @param recursive Whether pause system events recursively for the child node tree
+     */
+    pauseSystemEvents(recursive: boolean): void;
+    /**
+     * @en
+     * Resume all paused system events which is dispatched by [[SystemEvent]].
+     * If recursive is set to true, then this API will resume the node system events for the node and all nodes in its sub node tree.
+     *
+     * @zh
+     * 恢复所有 [[SystemEvent]] 派发的系统事件。
+     * 如果传递 recursive 为 true，那么这个 API 将恢复本节点和它的子树上所有节点的节点系统事件。
+     *
+     * @param recursive Whether resume system events recursively for the child node tree
+     */
+    resumeSystemEvents(recursive: boolean): void;
+    /**
+     * @en
+     * clear all node dirty state.
+     * @zh
+     * 清除所有节点的脏标记。
+     */
+    static resetHasChangedFlags(): void;
+    /**
+     * @en
+     * clear node array
+     * @zh
+     * 清除节点数组
+     */
+    static clearNodeArray(): void;
+    /**
+     * @en
+     * Get the complete path of the current node in the hierarchy.
+     *
+     * @zh
+     * 获得当前节点在 hierarchy 中的完整路径。
+     */
+    getPathInHierarchy(): string;
+    /**
+     * @mangle
+     * @engineInternal
+     */
+    _getUITransformComp(): UITransform | null;
+    /**
+     * @engineInternal
+     */
+    set isSkipTransformUpdate(skip: boolean);
+    /**
+     * @engineInternal
+     */
+    get isSkipTransformUpdate(): boolean;
+}
+/**
+ * @en quaternion
+ * @zh 四元数
+ */
+export class Quat extends ValueType {
+    static IDENTITY: Readonly<Quat>;
+    /**
+     * @en Obtain a copy of the given quaternion
+     * @zh 获得指定四元数的拷贝
+     */
+    static clone<Out extends math.IQuatLike>(a: Out): Quat;
+    /**
+     * @en Copy the given quaternion to the out quaternion
+     * @zh 复制目标四元数
+     */
+    static copy<Out extends math.IQuatLike, QuatLike extends math.IQuatLike>(out: Out, a: QuatLike): Out;
+    /**
+     * @en Sets the out quaternion with values of each component
+     * @zh 设置四元数值
+     */
+    static set<Out extends math.IQuatLike>(out: Out, x: number, y: number, z: number, w: number): Out;
+    /**
+     * @en Sets the out quaternion to an identity quaternion
+     * @zh 将目标赋值为单位四元数
+     */
+    static identity<Out extends math.IQuatLike>(out: Out): Out;
+    /**
+     * @en Sets the out quaternion with the shortest path orientation between two vectors, considering both vectors normalized
+     * @zh 设置四元数为两向量间的最短路径旋转，默认两向量都已归一化
+     */
+    static rotationTo<Out extends math.IQuatLike, VecLike extends math.IVec3Like>(out: Out, a: VecLike, b: VecLike): Out;
+    /**
+     * @en Gets the rotation axis and the arc of rotation from the quaternion
+     * @zh 获取四元数的旋转轴和旋转弧度
+     * @param outAxis output axis
+     * @param q input quaternion
+     * @return radian of rotation
+     */
+    static getAxisAngle<Out extends math.IQuatLike, VecLike extends math.IVec3Like>(outAxis: VecLike, q: Out): number;
+    /**
+     * @en Quaternion multiplication and save the results to out quaternion, that is a * b.
+     * @zh 四元数乘法，即a * b。
+     */
+    static multiply<Out extends math.IQuatLike, QuatLike_1 extends math.IQuatLike, QuatLike_2 extends math.IQuatLike>(out: Out, a: QuatLike_1, b: QuatLike_2): Out;
+    /**
+     * @en Quaternion scalar multiplication and save the results to out quaternion
+     * @zh 四元数标量乘法
+     */
+    static multiplyScalar<Out extends math.IQuatLike>(out: Out, a: Out, b: number): Out;
+    /**
+     * @en Quaternion multiplication and addition: A + B * scale
+     * @zh 四元数乘加：A + B * scale
+     */
+    static scaleAndAdd<Out extends math.IQuatLike>(out: Out, a: Out, b: Out, scale: number): Out;
+    /**
+     * @en Sets the out quaternion to represent a radian rotation around x axis
+     * @zh 绕 X 轴旋转指定四元数
+     * @param rad radian of rotation
+     */
+    static rotateX<Out extends math.IQuatLike>(out: Out, a: Out, rad: number): Out;
+    /**
+     * @en Sets the out quaternion to represent a radian rotation around y axis
+     * @zh 绕 Y 轴旋转指定四元数
+     * @param rad radian of rotation
+     */
+    static rotateY<Out extends math.IQuatLike>(out: Out, a: Out, rad: number): Out;
+    /**
+     * @en Sets the out quaternion to represent a radian rotation around z axis
+     * @zh 绕 Z 轴旋转指定四元数
+     * @param rad radian of rotation
+     */
+    static rotateZ<Out extends math.IQuatLike>(out: Out, a: Out, rad: number): Out;
+    /**
+     * @en Sets the out quaternion to represent a radian rotation around a given rotation axis in world space
+     * @zh 绕世界空间下指定轴旋转四元数
+     * @param axis axis of rotation, normalized by default
+     * @param rad radian of rotation
+     */
+    static rotateAround<Out extends math.IQuatLike, VecLike extends math.IVec3Like>(out: Out, rot: Out, axis: VecLike, rad: number): Out;
+    /**
+     * @en Sets the out quaternion to represent a radian rotation around a given rotation axis in local space
+     * @zh 绕本地空间下指定轴旋转四元数
+     * @param axis axis of rotation
+     * @param rad radian of rotation
+     */
+    static rotateAroundLocal<Out extends math.IQuatLike, VecLike extends math.IVec3Like>(out: Out, rot: Out, axis: VecLike, rad: number): Out;
+    /**
+     * @en Calculates the w component with xyz components, considering the given quaternion normalized
+     * @zh 根据 xyz 分量计算 w 分量，默认已归一化
+     */
+    static calculateW<Out extends math.IQuatLike>(out: Out, a: Out): Out;
+    /**
+     * @en Quaternion dot product (scalar product)
+     * @zh 四元数点积（数量积）
+     */
+    static dot<Out extends math.IQuatLike>(a: Out, b: Out): number;
+    /**
+     * @en Element by element linear interpolation: A + t * (B - A)
+     * @zh 逐元素线性插值： A + t * (B - A)
+     */
+    static lerp<Out extends math.IQuatLike>(out: Out, a: Out, b: Out, t: number): Out;
+    /**
+     * @en Spherical quaternion interpolation
+     * @zh 四元数球面插值
+     */
+    static slerp<Out extends math.IQuatLike, QuatLike_1 extends math.IQuatLike, QuatLike_2 extends math.IQuatLike>(out: Out, a: QuatLike_1, b: QuatLike_2, t: number): Out;
+    /**
+     * @en Spherical quaternion interpolation with two control points
+     * @zh 带两个控制点的四元数球面插值
+     * @param out the receiving quaternion
+     * @param a the first operand
+     * @param b the second operand
+     * @param c the third operand
+     * @param d the fourth operand
+     * @param t interpolation amount, in the range [0-1], between the two inputs
+     * @returns out
+     */
+    static sqlerp<Out extends math.IQuatLike>(out: Out, a: Out, b: Out, c: Out, d: Out, t: number): Out;
+    /**
+     * @en Sets the inverse of the given quaternion to out quaternion
+     * @zh 四元数求逆
+     */
+    static invert<Out extends math.IQuatLike, QuatLike extends math.IQuatLike>(out: Out, a: QuatLike): Out;
+    /**
+     * @en Conjugating a quaternion, it's equivalent to the inverse of the unit quaternion, but more efficient
+     * @zh 求共轭四元数，对单位四元数与求逆等价，但更高效
+     */
+    static conjugate<Out extends math.IQuatLike>(out: Out, a: Out): Out;
+    /**
+     * @en Calculates the length of the quaternion
+     * @zh 求四元数长度
+     */
+    static len<Out extends math.IQuatLike>(a: Out): number;
+    /**
+     * @en Calculates the squared length of the quaternion
+     * @zh 求四元数长度平方
+     */
+    static lengthSqr<Out extends math.IQuatLike>(a: Out): number;
+    /**
+     * @en Normalize the given quaternion, returns a zero quaternion if input is a zero quaternion.
+     * @zh 归一化四元数，输入零四元数将会返回零四元数。
+     */
+    static normalize<Out extends math.IQuatLike>(out: Out, a: Out): Out;
+    /**
+     * @en Calculated the quaternion represents the given coordinates, considering all given vectors are normalized and mutually perpendicular
+     * @zh 根据本地坐标轴朝向计算四元数，默认三向量都已归一化且相互垂直
+     */
+    static fromAxes<Out extends math.IQuatLike, VecLike extends math.IVec3Like>(out: Out, xAxis: VecLike, yAxis: VecLike, zAxis: VecLike): Out;
+    /**
+     * @en Calculates the quaternion with the up direction and the direction of the viewport
+     * @zh 根据视口的前方向和上方向计算四元数
+     * @param view The view direction, it`s must be normalized.
+     * @param up The view up direction, it`s must be normalized, default value is (0, 1, 0).
+     */
+    static fromViewUp<Out extends math.IQuatLike, VecLike extends math.IVec3Like>(out: Out, view: VecLike, up?: Vec3): Out;
+    /**
+     * @en Calculates the quaternion from a given rotary shaft and a radian rotation around it.
+     * @zh 根据旋转轴和旋转弧度计算四元数
+     */
+    static fromAxisAngle<Out extends math.IQuatLike, VecLike extends math.IVec3Like>(out: Out, axis: VecLike, rad: number): Out;
+    /**
+     * @en Calculates the quaternion with the three-dimensional transform matrix, considering no scale included in the matrix
+     * @zh 根据三维矩阵信息计算四元数，默认输入矩阵不含有缩放信息
+     */
+    static fromMat3<Out extends math.IQuatLike>(out: Out, m: math.Mat3): Out;
+    /**
+     * @en Calculates the quaternion with Euler angles, the rotation order is YZX, first rotate around Y, then around Z, and finally around X.
+     * @zh 根据欧拉角信息计算四元数，旋转顺序为 YZX，即先绕Y旋转，再绕Z，最后绕X旋转。
+     */
+    static fromEuler<Out extends math.IQuatLike>(out: Out, x: number, y: number, z: number): Out;
+    /**
+     * @en Calculates the quaternion with given 2D angle (0, 0, z).
+     * @zh 根据 2D 角度（0, 0, z）计算四元数
+     *
+     * @param out Output quaternion
+     * @param z Angle to rotate around Z axis in degrees.
+     */
+    static fromAngleZ<Out extends math.IQuatLike>(out: Out, z: number): Out;
+    /**
+     * @en This returns the X-axis vector of the quaternion
+     * @zh 返回定义此四元数的坐标系 X 轴向量
+     */
+    static toAxisX(out: math.IVec3Like, q: math.IQuatLike): math.IVec3Like;
+    /**
+     * @en This returns the Y-axis vector of the quaternion
+     * @zh 返回定义此四元数的坐标系 Y 轴向量
+     */
+    static toAxisY(out: math.IVec3Like, q: math.IQuatLike): math.IVec3Like;
+    /**
+     * @en This returns the Z-axis vector of the quaternion
+     * @zh 返回定义此四元数的坐标系 Z 轴向量
+     */
+    static toAxisZ(out: math.IVec3Like, q: math.IQuatLike): math.IVec3Like;
+    /**
+     * @en Converts the quaternion to angles, result angle x, y in the range of [-180, 180], z in the range of [-90, 90] interval,
+     * the rotation order is YZX, first rotate around Y, then around Z, and finally around X
+     * @zh 根据四元数计算欧拉角，返回角度 x, y 在 [-180, 180] 区间内, z 默认在 [-90, 90] 区间内，旋转顺序为 YZX，即先绕Y旋转，再绕Z，最后绕X旋转。
+     * @param outerZ change z value range to [-180, -90] U [90, 180]
+     */
+    static toEuler(out: math.IVec3Like, q: math.IQuatLike, outerZ?: boolean): math.IVec3Like;
+    /**
+     * @en Converts the quaternion to euler angles, result angle y, z in the range of [-180, 180], x in the range of [-90, 90],
+     * the rotation order is YXZ, first rotate around Y, then around X, and finally around Z.
+     * @zh 根据四元数计算欧拉角，返回角度 yz 在 [-180, 180], x 在 [-90, 90]，旋转顺序为 YXZ，即先绕Y旋转，再绕X，最后绕Z旋转。
+     */
+    static toEulerInYXZOrder(out: Vec3, q: math.IQuatLike): void;
+    /**
+     * @en Converts quaternion to an array
+     * @zh 四元数转数组
+     * @param ofs Array Start Offset
+     */
+    static toArray<Out extends __private._types_globals__IWritableArrayLike<number>>(out: Out, q: math.IQuatLike, ofs?: number): Out;
+    /**
+     * @en Array to a quaternion
+     * @zh 数组转四元数
+     * @param ofs Array Start Offset
+     */
+    static fromArray(out: math.IQuatLike, arr: __private._types_globals__IWritableArrayLike<number>, ofs?: number): math.IQuatLike;
+    /**
+     * @en Check whether two quaternions are equal
+     * @zh 四元数等价判断
+     */
+    static strictEquals(a: math.IQuatLike, b: math.IQuatLike): boolean;
+    /**
+     * @en Check whether two quaternions are approximately equal
+     * @zh 排除浮点数误差的四元数近似等价判断
+     */
+    static equals(a: math.IQuatLike, b: math.IQuatLike, epsilon?: number): boolean;
+    /**
+     * @en Gets the angular distance between two unit quaternions
+     * @zh 获取两个单位四元数的夹角
+     * @param a The first unit quaternion
+     * @param b The second unit quaternion
+     * @returns Angle between the two quaternions in radians
+     */
+    static angle(a: math.IQuatLike, b: math.IQuatLike): number;
+    /**
+     * @en Rotate a `from` unit quaternion towards `to` unit quaternion
+     * @zh 将一个起始单位四元数旋转到一个目标单位四元数
+     * @param from The first unit quaternion
+     * @param to The second unit quaternion
+     * @param maxStep The maximum angle of rotation in degrees
+     * @returns new unit quaternion generated during rotation
+     */
+    static rotateTowards(out: math.IQuatLike, from: math.IQuatLike, to: math.IQuatLike, maxStep: number): math.IQuatLike;
+    /**
+     * @en x component.
+     * @zh x 分量。
+     */
+    x: number;
+    /**
+     * @en y component.
+     * @zh y 分量。
+     */
+    y: number;
+    /**
+     * @en z component.
+     * @zh z 分量。
+     */
+    z: number;
+    /**
+     * @en w component.
+     * @zh w 分量。
+     */
+    w: number;
+    constructor(other: Quat);
+    constructor(x?: number, y?: number, z?: number, w?: number);
+    /**
+     * @en clone the current Quat
+     * @zh 克隆当前四元数。
+     */
+    clone(): Quat;
+    /**
+     * @en Set values with another quaternion
+     * @zh 设置当前四元数使其与指定四元数相等。
+     * @param other Specified quaternion
+     * @returns `this`
+     */
+    set(other: Quat): Quat;
+    /**
+     * @en Set the value of each component of the current quaternion
+     * @zh 设置当前四元数指定元素值。
+     * @returns `this`
+     */
+    set(x?: number, y?: number, z?: number, w?: number): Quat;
+    /**
+     * @en Check whether the quaternion approximately equals another one
+     * @zh 判断当前四元数是否在误差范围内与指定向量相等。
+     * @param other Comparative quaternion
+     * @param epsilon The error allowed. It`s should be a non-negative number.
+     * @returns Returns `true' when the components of the two quaternions are equal within the specified error range; otherwise, returns `false'.
+     */
+    equals(other: Quat, epsilon?: number): boolean;
+    /**
+     * @en Check whether the current quaternion strictly equals other quaternion
+     * @zh 判断当前四元数是否与指定四元数相等。
+     * @param other Comparative quaternion
+     * @returns Returns `true' when the components of the two quaternions are equal within the specified error range; otherwise, returns `false'.
+     */
+    strictEquals(other: Quat): boolean;
+    /**
+     * @en Convert quaternion to Euler angles
+     * @zh 将当前四元数转化为欧拉角（x-y-z）并赋值给输出向量。
+     * @param out the output vector
+     */
+    getEulerAngles(out: Vec3): math.IVec3Like;
+    /**
+     * @en Calculate the linear interpolation result between this quaternion and another one with given ratio
+     * @zh 根据指定的插值比率，从当前四元数到目标四元数之间做线性插值。
+     * @param to The target quaternion
+     * @param ratio The interpolation coefficient. The range is [0,1].
+     */
+    lerp(to: Quat, ratio: number): Quat;
+    /**
+     * @en Calculates the spherical interpolation result between this quaternion and another one with the given ratio
+     * @zh 根据指定的插值比率，从当前四元数到目标四元数之间做球面插值。
+     * @param to The target quaternion
+     * @param ratio The interpolation coefficient. The range is [0,1].
+     */
+    slerp(to: Quat, ratio: number): Quat;
+    /**
+     * @en Calculates the length of the quaternion
+     * @zh 求四元数长度
+     */
+    length(): number;
+    /**
+     * @en Calculates the squared length of the quaternion
+     * @zh 求四元数长度平方
+     */
+    lengthSqr(): number;
+    /**
+     * @en Return the information of the quaternion in string.
+     * @zh 返回当前四元数的字符串表示。
+     */
+    toString(): string;
+}
+/**
+ * @en
+ * Scene is a subclass of [[Node]], composed by nodes, representing the root of a runnable environment in the game.
+ * It's managed by [[Director]] and user can switch from a scene to another using [[Director.loadScene]]
+ * @zh
+ * Scene 是 [[Node]] 的子类，由节点所构成，代表着游戏中可运行的某一个整体环境。
+ * 它由 [[Director]] 管理，用户可以使用 [[Director.loadScene]] 来切换场景
+ */
+export class Scene extends Node {
+    /**
+     * @en The renderer scene, normally user don't need to use it
+     * @zh 渲染层场景，一般情况下用户不需要关心它
+     */
+    get renderScene(): renderer.RenderScene | null;
+    get globals(): SceneGlobals;
+    /**
+     * @en Indicates whether all (directly or indirectly) static referenced assets of this scene are releasable by default after scene unloading.
+     * @zh 指示该场景中直接或间接静态引用到的所有资源是否默认在场景切换后自动释放。
+     */
+    autoReleaseAssets: boolean;
+    /**
+     * @en Per-scene level rendering info
+     * @zh 场景级别的渲染信息
+     *
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    _globals: SceneGlobals;
+    dependAssets: null;
+    protected _renderScene: renderer.RenderScene | null;
+    protected _inited: boolean;
+    protected _prefabSyncedInLiveReload: boolean;
+    protected _updateScene(): void;
+    constructor(name: string);
+    /**
+     * @en Destroy the current scene and all its nodes, this action won't destroy related assets
+     * @zh 销毁当前场景中的所有节点，这个操作不会销毁资源
+     */
+    destroy(): boolean;
+    /**
+     * @en Only for compatibility purpose, user should not add any component to the scene
+     * @zh 仅为兼容性保留，用户不应该在场景上直接添加任何组件
+     */
+    addComponent(...args: any[]): Component;
+    /**
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    _onHierarchyChanged(): void;
+    /**
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    _onPostActivated(active: boolean): void;
+    /**
+     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+     */
+    _onBatchCreated(dontSyncChildPrefab: boolean): void;
+    /**
+     * @en
+     * Refer to [[Node.updateWorldTransform]]
+     * @zh
+     * 参考 [[Node.updateWorldTransform]]
+     */
+    updateWorldTransform(): void;
+    protected _instantiate(cloned?: Node | null, isSyncedNode?: boolean): Node;
+    /**
+     * @engineInternal
+     * @mangle
+     */
+    _load(): void;
+    /**
+     * @engineInternal
+     * @mangle
+     */
+    _activate(active?: boolean): void;
+}
+/**
+ * @en Representation of 2D vectors and points.
+ * @zh 二维向量。
+ */
+export class Vec2 extends ValueType {
+    static ZERO: Readonly<Vec2>;
+    static ONE: Readonly<Vec2>;
+    static NEG_ONE: Readonly<Vec2>;
+    static UNIT_X: Readonly<Vec2>;
+    static UNIT_Y: Readonly<Vec2>;
+    /**
+     * @en Obtains a clone of the given vector object
+     * @zh 获得指定向量的拷贝
+     */
+    static clone<Out extends math.IVec2Like>(a: Out): Vec2;
+    /**
+     * @en Copy the target vector and save the results to out vector object
+     * @zh 复制目标向量
+     */
+    static copy<Out extends math.IVec2Like>(out: Out, a: Out): Out;
+    /**
+     * @en Sets the out vector with the given x and y values
+     * @zh 设置向量值
+     */
+    static set<Out extends math.IVec2Like>(out: Out, x: number, y: number): Out;
+    /**
+     * @en Element-wise vector addition and save the results to out vector object
+     * @zh 逐元素向量加法
+     */
+    static add<Out extends math.IVec2Like>(out: Out, a: Out, b: Out): Out;
+    /**
+     * @en Element-wise vector subtraction and save the results to out vector object
+     * @zh 逐元素向量减法
+     */
+    static subtract<Out extends math.IVec2Like>(out: Out, a: Out, b: Out): Out;
+    /**
+     * @en Element-wise vector multiplication and save the results to out vector object
+     * @zh 逐元素向量乘法
+     */
+    static multiply<Out extends math.IVec2Like>(out: Out, a: Out, b: Out): Out;
+    /**
+     * @en Element-wise vector division and save the results to out vector object
+     * @zh 逐元素向量除法
+     */
+    static divide<Out extends math.IVec2Like>(out: Out, a: Out, b: Out): Out;
+    /**
+     * @en Rounds up by elements of the vector and save the results to out vector object
+     * @zh 逐元素向量向上取整
+     */
+    static ceil<Out extends math.IVec2Like>(out: Out, a: Out): Out;
+    /**
+     * @en Element-wise rounds down of the current vector and save the results to the out vector
+     * @zh 逐元素向量向下取整
+     */
+    static floor<Out extends math.IVec2Like>(out: Out, a: Out): Out;
+    /**
+     * @en Calculates element-wise minimum values and save to the out vector
+     * @zh 逐元素向量最小值
+     */
+    static min<Out extends math.IVec2Like>(out: Out, a: Out, b: Out): Out;
+    /**
+     * @en Calculates element-wise maximum values and save to the out vector
+     * @zh 逐元素向量最大值
+     */
+    static max<Out extends math.IVec2Like>(out: Out, a: Out, b: Out): Out;
+    /**
+     * @en Calculates element-wise round results and save to the out vector
+     * @zh 逐元素向量四舍五入取整
+     */
+    static round<Out extends math.IVec2Like>(out: Out, a: Out): Out;
+    /**
+     * @en Vector scalar multiplication and save the results to out vector object
+     * @zh 向量标量乘法
+     */
+    static multiplyScalar<Out extends math.IVec2Like>(out: Out, a: Out, b: number): Out;
+    /**
+     * @en Element-wise multiplication and addition with the equation: a + b * scale
+     * @zh 逐元素向量乘加: A + B * scale
+     */
+    static scaleAndAdd<Out extends math.IVec2Like>(out: Out, a: Out, b: Out, scale: number): Out;
+    /**
+     * @en Calculates the euclidean distance of two vectors
+     * @zh 求两向量的欧氏距离
+     */
+    static distance<Out extends math.IVec2Like>(a: Out, b: Out): number;
+    /**
+     * @en Calculates the squared euclidean distance of two vectors
+     * @zh 求两向量的欧氏距离平方
+     */
+    static squaredDistance<Out extends math.IVec2Like>(a: Out, b: Out): number;
+    /**
+     * @en Calculates the length of the vector
+     * @zh 求向量长度
+     */
+    static len<Out extends math.IVec2Like>(a: Out): number;
+    /**
+     * @en Calculates the squared length of the vector
+     * @zh 求向量长度平方
+     */
+    static lengthSqr<Out extends math.IVec2Like>(a: Out): number;
+    /**
+     * @en Sets each element to its negative value
+     * @zh 逐元素向量取负
+     */
+    static negate<Out extends math.IVec2Like>(out: Out, a: Out): Out;
+    /**
+     * @en Sets each element to its inverse value, zero value will become Infinity
+     * @zh 逐元素向量取倒数，接近 0 时返回 Infinity
+     */
+    static inverse<Out extends math.IVec2Like>(out: Out, a: Out): Out;
+    /**
+     * @en Sets each element to its inverse value, zero value will remain zero
+     * @zh 逐元素向量取倒数，接近 0 时返回 0
+     */
+    static inverseSafe<Out extends math.IVec2Like>(out: Out, a: Out): Out;
+    /**
+     * @en Sets the normalized vector to the out vector, returns a zero vector if input is a zero vector.
+     * @zh 归一化向量，输入零向量将会返回零向量。
+     */
+    static normalize<Out extends math.IVec2Like, Vec2Like extends math.IVec2Like>(out: Out, a: Vec2Like): Out;
+    /**
+     * @en Calculates the dot product of the vector
+     * @zh 向量点积（数量积）
+     */
+    static dot<Out extends math.IVec2Like>(a: Out, b: Out): number;
+    /**
+     * @en Calculates the cross product of the vector
+     * @zh 向量叉积（向量积），注意二维向量的叉积为与 Z 轴平行的三维向量
+     * @override (a:Vec2, b:Vec2) => number
+     * @override [deprecated] (out:Vec3, a:Vec2, b:Vec2) => Vec3
+     */
+    static cross(a: math.IVec2Like, b: math.IVec2Like): number;
+    /**
+     * @deprecated Consider use another overrides please.
+     */
+    static cross<Out extends math.IVec2Like>(out: Vec3, a: Out, b: Out): Vec3;
+    /**
+     * @en Calculates the linear interpolation between two vectors with a given ratio: A + t * (B - A)
+     * @zh 逐元素向量线性插值： A + t * (B - A)
+     */
+    static lerp<Out extends math.IVec2Like>(out: Out, a: Out, b: Out, t: number): Out;
+    /**
+     * @en Generates a uniformly distributed random vector points from center to the surface of the unit sphere
+     * @zh 生成一个在单位圆上均匀分布的随机向量
+     * @param scale vector length
+     */
+    static random<Out extends math.IVec2Like>(out: Out, scale?: number): Out;
+    /**
+     * @en Vector and third order matrix multiplication, will complete the vector with a third value as one
+     * @zh 向量与三维矩阵乘法，默认向量第三位为 1。
+     */
+    static transformMat3<Out extends math.IVec2Like, MatLike extends math.IMat3Like>(out: Out, a: Out, m: math.IMat3Like): Out;
+    /**
+     * @en Vector and third order matrix multiplication, will complete the vector with a third and a fourth element as one
+     * @zh 向量与四维矩阵乘法，默认向量第三位为 0，第四位为 1。
+     */
+    static transformMat4<Out extends math.IVec2Like, MatLike extends math.IMat4Like>(out: Out, a: Out, m: math.IMat4Like): Out;
+    /**
+     * @en Gets the string representation of the given vector
+     * @zh 返回向量的字符串表示
+     */
+    static str<Out extends math.IVec2Like>(a: Out): string;
+    /**
+     * @en Converts the given vector to an array
+     * @zh 向量转数组
+     * @param ofs Array Start Offset
+     */
+    static toArray<Out extends __private._types_globals__IWritableArrayLike<number>>(out: Out, v: math.IVec2Like, ofs?: number): Out;
+    /**
+     * @en Converts the given array to a vector
+     * @zh 数组转向量
+     * @param ofs Array Start Offset
+     */
+    static fromArray<Out extends math.IVec2Like>(out: Out, arr: __private._types_globals__IWritableArrayLike<number>, ofs?: number): Out;
+    /**
+     * @en Check the equality of the two given vectors
+     * @zh 向量等价判断
+     */
+    static strictEquals<Out extends math.IVec2Like>(a: Out, b: Out): boolean;
+    /**
+     * @en Check whether the two given vectors are approximately equivalent
+     * @zh 排除浮点数误差的向量近似等价判断
+     */
+    static equals<Out extends math.IVec2Like>(a: Out, b: Out, epsilon?: number): boolean;
+    /**
+     * @en Calculates the radian angle between two vectors, returns zero if either vector is a zero vector.
+     * @zh 求两向量夹角弧度，任意一个向量是零向量则返回零。
+     */
+    static angle<Out extends math.IVec2Like>(a: Out, b: Out): number;
+    /**
+     * @en x component.
+     * @zh x 分量。
+     */
+    x: number;
+    /**
+     * @en y component.
+     * @zh y 分量。
+     */
+    y: number;
+    constructor(other: Vec2);
+    constructor(x?: number, y?: number);
+    /**
+     * @en clone a Vec2 value
+     * @zh 克隆当前向量。
+     */
+    clone(): Vec2;
+    /**
+     * @en Set the current vector value with the given vector.
+     * @zh 设置当前向量使其与指定向量相等。
+     * @param other Specified vector
+     * @return `this`
+     */
+    set(other: Vec2): Vec2;
+    /**
+     * @en Set the value of each component of the current vector.
+     * @zh 设置当前向量的具体分量值。
+     * @param x x value
+     * @param y y value
+     * @return `this`
+     */
+    set(x?: number, y?: number): Vec2;
+    /**
+     * @en Check whether the vector approximately equals another one.
+     * @zh 判断当前向量是否在误差范围内与指定向量相等。
+     * @param other Specified vector
+     * @param epsilon The error allowed. It`s should be a non-negative number.
+     * @return Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
+     */
+    equals(other: Vec2, epsilon?: number): boolean;
+    /**
+     * @en Check whether the vector approximately equals another one.
+     * @zh 判断当前向量是否在误差范围内与指定分量的向量相等。
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     * @param epsilon The error allowed. It`s should be a non-negative number.
+     * @return Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
+     */
+    equals2f(x: number, y: number, epsilon?: number): boolean;
+    /**
+     * @en Check whether the current vector strictly equals another Vec2.
+     * @zh 判断当前向量是否与指定向量相等。
+     * @param other specified vector
+     * @return Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
+     */
+    strictEquals(other: Vec2): boolean;
+    /**
+     * @en Check whether the current vector strictly equals another Vec2.
+     * @zh 判断当前向量是否与指定分量的向量相等。
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     * @return Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
+     */
+    strictEquals2f(x: number, y: number): boolean;
+    /**
+     * @en Transform to string with vector information.
+     * @zh 返回当前向量的字符串表示。
+     * @returns The string with vector information
+     */
+    toString(): string;
+    /**
+     * @en Calculate linear interpolation result between this vector and another one with given ratio.
+     * @zh 根据指定的插值比率，从当前向量到目标向量之间做插值。
+     * @param to Target vector
+     * @param ratio The interpolation coefficient.The range is [0,1].
+     */
+    lerp(to: Vec2, ratio: number): Vec2;
+    /**
+     * @en Clamp the vector between minInclusive and maxInclusive.
+     * @zh 设置当前向量的值，使其各个分量都处于指定的范围内。
+     * @param minInclusive Minimum value allowed
+     * @param maxInclusive Maximum value allowed
+     * @return `this`
+     */
+    clampf(minInclusive: Vec2, maxInclusive: Vec2): Vec2;
+    /**
+     * @en Adds the current vector with another one and return this
+     * @zh 向量加法。将当前向量与指定向量的相加
+     * @param other specified vector
+     */
+    add(other: Vec2): Vec2;
+    /**
+     * @en Adds the current vector with another one and return this
+     * @zh 向量加法。将当前向量与指定分量的向量相加
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     */
+    add2f(x: number, y: number): Vec2;
+    /**
+     * @en Subtracts one vector from this, and returns this.
+     * @zh 向量减法。将当前向量减去指定向量
+     * @param other specified vector
+     */
+    subtract(other: Vec2): Vec2;
+    /**
+     * @en Subtracts one vector from this, and returns this.
+     * @zh 向量减法。将当前向量减去指定分量的向量
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     */
+    subtract2f(x: number, y: number): Vec2;
+    /**
+     * @en Multiplies the current vector with a number, and returns this.
+     * @zh 向量数乘。将当前向量数乘指定标量
+     * @param scalar scalar number
+     */
+    multiplyScalar(scalar: number): Vec2;
+    /**
+     * @en Multiplies the current vector with another one and return this
+     * @zh 向量乘法。将当前向量乘以与指定向量的结果赋值给当前向量。
+     * @param other specified vector
+     */
+    multiply(other: Vec2): Vec2;
+    /**
+     * @en Multiplies the current vector with another one and return this
+     * @zh 向量乘法。将当前向量与指定分量的向量相乘的结果赋值给当前向量。
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     */
+    multiply2f(x: number, y: number): Vec2;
+    /**
+     * @en Element-wisely divides this vector with another one, and return this.
+     * @zh 向量逐元素相除。将当前向量与指定分量的向量相除的结果赋值给当前向量。
+     * @param other specified vector
+     */
+    divide(other: Vec2): Vec2;
+    /**
+     * @en Element-wisely divides this vector with another one, and return this.
+     * @zh 向量逐元素相除。将当前向量与指定分量的向量相除的结果赋值给当前向量。
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     */
+    divide2f(x: number, y: number): Vec2;
+    /**
+     * @en Sets each component of this vector with its negative value
+     * @zh 将当前向量的各个分量取反
+     */
+    negative(): Vec2;
+    /**
+     * @en Calculates the dot product with another vector
+     * @zh 向量点乘。
+     * @param other specified vector
+     * @return The result of calculates the dot product with another vector
+     */
+    dot(other: Vec2): number;
+    /**
+     * @en Calculates the cross product with another vector.
+     * @zh 向量叉乘。
+     * @param other specified vector
+     * @return `out`
+     */
+    cross(other: Vec2): number;
+    /**
+     * @en Returns the length of this vector.
+     * @zh 计算向量的长度（模）。
+     * @return Length of vector
+     */
+    length(): number;
+    /**
+     * @en Returns the squared length of this vector.
+     * @zh 计算向量长度（模）的平方。
+     * @return the squared length of this vector
+     */
+    lengthSqr(): number;
+    /**
+     * @en Normalize the current vector.
+     * @zh 将当前向量归一化。
+     */
+    normalize(): Vec2;
+    /**
+     * @en Calculates radian angle between two vectors, returns zero if either vector is a zero vector.
+     * @zh 获取当前向量和指定向量之间的弧度，任意一个向量是零向量则返回零。
+     * @param other specified vector.
+     * @return The angle between the current vector and the specified vector.
+     */
+    angle(other: Vec2): number;
+    /**
+     * @en Get angle in radian between this and vector with direction.
+     * @zh 获取当前向量和指定向量之间的有符号弧度。<br/>
+     * 有符号弧度的取值范围为 (-PI, PI]，当前向量可以通过逆时针旋转有符号角度与指定向量同向。<br/>
+     * @param other specified vector
+     * @return The signed angle between the current vector and the specified vector (in radians);
+     * if there is a zero vector in the current vector and the specified vector, 0 is returned.
+     */
+    signAngle(other: Vec2): number;
+    /**
+     * @en Rotates the current vector by an angle in radian value. Counterclockwise is the positive direction.
+     * @zh 将当前向量进行旋转，逆时针为正方向。
+     * @param radians radians of rotation.
+     */
+    rotate(radians: number): Vec2;
+    /**
+     * @en Projects the current vector on another one
+     * @zh 计算当前向量在指定向量上的投影向量。
+     * @param other specified vector
+     */
+    project(other: Vec2): Vec2;
+    /**
+     * @en Transforms the vec2 with a mat4. 3rd vector component is implicitly '0', 4th vector component is implicitly '1'
+     * @zh 将当前向量视为 z 分量为 0、w 分量为 1 的四维向量，<br/>
+     * 应用四维矩阵变换到当前矩阵<br/>
+     * @param matrix matrix to transform with
+     */
+    transformMat4(matrix: math.Mat4): Vec2;
+    /**
+     * @en Converts the current Vec2 object to a Vec3 object by adding a z-component of 0.
+     * @zh 将当前的Vec2对象转换为一个z分量为0的Vec3对象。
+     * @returns Vec3 @en A new Vec3 object created from the current Vec2 object with z-component set to 0.
+     * @zh 从当前的Vec2对象创建一个新的Vec3对象，其中z分量设置为0。
+     */
+    toVec3(): Vec3;
+}
+/**
+ * @en Representation of 3D vectors and points.
+ * @zh 三维向量。
+ */
+export class Vec3 extends ValueType {
+    static UNIT_X: Readonly<Vec3>;
+    static UNIT_Y: Readonly<Vec3>;
+    static UNIT_Z: Readonly<Vec3>;
+    static RIGHT: Readonly<Vec3>;
+    static UP: Readonly<Vec3>;
+    static FORWARD: Readonly<Vec3>;
+    static ZERO: Readonly<Vec3>;
+    static ONE: Readonly<Vec3>;
+    static NEG_ONE: Readonly<Vec3>;
+    /**
+     * @en return a Vec3 object with x = 0, y = 0, z = 0.
+     * @zh 将目标赋值为零向量
+     */
+    static zero<Out extends math.IVec3Like>(out: Out): Out;
+    /**
+     * @en Obtains a clone of the given vector object
+     * @zh 获得指定向量的拷贝
+     */
+    static clone<Out extends math.IVec3Like>(a: Out): Vec3;
+    /**
+     * @en Copy the target vector and save the results to out vector object
+     * @zh 复制目标向量
+     */
+    static copy<Out extends math.IVec3Like, Vec3Like extends math.IVec3Like>(out: Out, a: Vec3Like): Out;
+    /**
+     * @en Sets the out vector with the given x, y and z values
+     * @zh 设置向量值
+     */
+    static set<Out extends math.IVec3Like>(out: Out, x: number, y: number, z: number): Out;
+    /**
+     * @en Element-wise vector addition and save the results to out vector object
+     * @zh 逐元素向量加法
+     */
+    static add<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, b: math.IVec3Like): Out;
+    /**
+     * @en Element-wise vector subtraction and save the results to out vector object
+     * @zh 逐元素向量减法
+     */
+    static subtract<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, b: math.IVec3Like): Out;
+    /**
+     * @en Element-wise vector multiplication and save the results to out vector object
+     * @zh 逐元素向量乘法 (分量积)
+     */
+    static multiply<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, b: math.IVec3Like): Out;
+    /**
+     * @en Element-wise vector division and save the results to out vector object
+     * @zh 逐元素向量除法
+     */
+    static divide<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, b: math.IVec3Like): Out;
+    /**
+     * @en Rounds up by elements of the vector and save the results to out vector object
+     * @zh 逐元素向量向上取整
+     */
+    static ceil<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like): Out;
+    /**
+     * @en Element-wise rounds down of the current vector and save the results to the out vector
+     * @zh 逐元素向量向下取整
+     */
+    static floor<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like): Out;
+    /**
+     * @en Calculates element-wise minimum values and save to the out vector
+     * @zh 逐元素向量最小值
+     */
+    static min<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, b: math.IVec3Like): Out;
+    /**
+     * @en Calculates element-wise maximum values and save to the out vector
+     * @zh 逐元素向量最大值
+     */
+    static max<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, b: math.IVec3Like): Out;
+    /**
+     * @en Calculates element-wise round results and save to the out vector
+     * @zh 逐元素向量四舍五入取整
+     */
+    static round<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like): Out;
+    /**
+     * @en Vector scalar multiplication and save the results to out vector object
+     * @zh 向量标量乘法
+     */
+    static multiplyScalar<Out extends math.IVec3Like, Vec3Like extends math.IVec3Like>(out: Out, a: Vec3Like, b: number): Out;
+    /**
+     * @en Element-wise multiplication and addition with the equation: a + b * scale
+     * @zh 逐元素向量乘加: A + B * scale
+     */
+    static scaleAndAdd<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, b: math.IVec3Like, scale: number): Out;
+    /**
+     * @en Calculates the euclidean distance of two vectors
+     * @zh 求两向量的欧氏距离
+     */
+    static distance(a: math.IVec3Like, b: math.IVec3Like): number;
+    /**
+     * @en Calculates the squared euclidean distance of two vectors
+     * @zh 求两向量的欧氏距离平方
+     */
+    static squaredDistance(a: math.IVec3Like, b: math.IVec3Like): number;
+    /**
+     * @en Calculates the length of the vector
+     * @zh 求向量长度
+     */
+    static len(a: math.IVec3Like): number;
+    /**
+     * @en Calculates the squared length of the vector
+     * @zh 求向量长度平方
+     */
+    static lengthSqr(a: math.IVec3Like): number;
+    /**
+     * @en Sets each element to its negative value
+     * @zh 逐元素向量取负
+     */
+    static negate<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like): Out;
+    /**
+     * @en Sets each element to its inverse value, zero value will become Infinity
+     * @zh 逐元素向量取倒数，接近 0 时返回 Infinity
+     */
+    static invert<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like): Out;
+    /**
+     * @en Sets each element to its inverse value, zero value will remain zero
+     * @zh 逐元素向量取倒数，接近 0 时返回 0
+     */
+    static invertSafe<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like): Out;
+    /**
+     * @en Sets the normalized vector to the out vector, returns a zero vector if input is a zero vector.
+     * @zh 归一化向量，输入零向量将会返回零向量。
+     */
+    static normalize<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like): Out;
+    /**
+     * @en Calculates the dot product of the vector
+     * @zh 向量点积（数量积）
+     */
+    static dot<Out extends math.IVec3Like>(a: Out, b: math.IVec3Like): number;
+    /**
+     * @en Calculates the cross product of the vector
+     * @zh 向量叉积（向量积）
+     */
+    static cross<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, b: math.IVec3Like): Out;
+    /**
+     * @en Calculates the linear interpolation between two vectors with a given ratio: A + t * (B - A)
+     * @zh 逐元素向量线性插值： A + t * (B - A)
+     */
+    static lerp<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, b: math.IVec3Like, t: number): Out;
+    /**
+     * @zh 球面线性插值。多用于插值两个方向向量。
+     * @en Spherical linear interpolation. Commonly used in interpolation between directional vectors.
+     * @param out @zh 输出向量。 @en Output vector.
+     * @param from @zh 起点向量。 @en Start vector.
+     * @param to @zh 终点向量。 @en Destination vector.
+     * @param t @zh 插值参数。@en Interpolation parameter.
+     * @returns `out`
+     * @description
+     * @zh
+     * - 如果 `from`、`to` 中任何一个接近零向量，则结果就是 `from` 到 `to` 线性插值的结果；
+     *
+     * - 否则，如果 `from`、`to` 方向刚好接近相反，
+     * 则结果向量是满足以下条件的一个向量：结果向量和两个输入向量的夹角之比是 `t`，其长度是 `from` 到 `to` 的长度线性插值的结果；
+     *
+     * - 否则，结果是从标准化后的 `from` 到 标准化后的 `to`
+     * 进行球面线性插值的结果乘以 `from` 到 `to` 的长度线性插值后的长度。
+     * @en
+     * - If either `from` or `to` is close to zero vector,
+     * the result would be the (non-spherical) linear interpolation result from `from` to `to`.
+     *
+     * - Otherwise, if `from` and `to` have almost opposite directions,
+     * the result would be such a vector so that:
+     * The angle ratio between result vector and input vectors is `t`,
+     * the length of result vector is the linear interpolation of lengths from `from` to `to`.
+     *
+     * - Otherwise, the result would be the spherical linear interpolation result
+     * from normalized `from` to normalized `to`,
+     * then scaled by linear interpolation of lengths from `from` to `to`.
+     */
+    static slerp: <Out extends math.IVec3Like>(out: Out, from: Readonly<math.IVec3Like>, to: Readonly<math.IVec3Like>, t: number) => Out;
+    /**
+     * @en Generates a uniformly distributed random vector points from center to the surface of the unit sphere
+     * @zh 生成一个在单位球体上均匀分布的随机向量
+     * @param scale vector length
+     */
+    static random<Out extends math.IVec3Like>(out: Out, scale?: number): Out;
+    /**
+     * @en Vector and fourth order matrix multiplication, will complete the vector with a fourth value as one
+     * @zh 向量与四维矩阵乘法，默认向量第四位为 1。
+     */
+    static transformMat4<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, m: math.IMat4Like): Out;
+    /**
+     * @en Vector and fourth order matrix multiplication, will complete the vector with a fourth element as one
+     * @zh 向量与四维矩阵乘法，默认向量第四位为 0。
+     */
+    static transformMat4Normal<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, m: math.IMat4Like): Out;
+    /**
+     * @en Vector and third order matrix multiplication
+     * @zh 向量与三维矩阵乘法
+     */
+    static transformMat3<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, m: math.IMat3Like): Out;
+    /**
+     * @en Affine transformation vector
+     * @zh 向量仿射变换
+     */
+    static transformAffine<Out extends math.IVec3Like>(out: Out, v: math.IVec3Like, m: math.IMat4Like): Out;
+    /**
+     * @en Vector quaternion multiplication: q*a*q^{-1}.
+     * @zh 向量四元数乘法：q*a*q^{-1}。
+     */
+    static transformQuat<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, q: math.IQuatLike): Out;
+    /**
+     * @en Transforms the current vector with given scale, rotation and translation in order
+     * @zh 以缩放 -> 旋转 -> 平移顺序变换向量
+     */
+    static transformRTS<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, r: math.IQuatLike, t: math.IVec3Like, s: math.IVec3Like): Out;
+    /**
+     * @en Transforms the current vector with given scale, rotation and translation in reverse order
+     * @zh 以平移 -> 旋转 -> 缩放顺序逆变换向量
+     */
+    static transformInverseRTS<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, r: math.IQuatLike, t: math.IVec3Like, s: math.IVec3Like): Out;
+    /**
+     * @en Rotates the vector with specified angle around X axis
+     * @zh 绕 X 轴旋转向量指定弧度
+     * @param v rotation vector
+     * @param o center of rotation
+     * @param a radiance of rotation
+     */
+    static rotateX<Out extends math.IVec3Like>(out: Out, v: math.IVec3Like, o: math.IVec3Like, a: number): Out;
+    /**
+     * @en Rotates the vector with specified angle around Y axis
+     * @zh 绕 Y 轴旋转向量指定弧度
+     * @param v rotation vector
+     * @param o center of rotation
+     * @param a radiance of rotation
+     */
+    static rotateY<Out extends math.IVec3Like>(out: Out, v: math.IVec3Like, o: math.IVec3Like, a: number): Out;
+    /**
+     * @en Rotates the vector with specified angle around Z axis
+     * @zh 绕 Z 轴旋转向量指定弧度
+     * @param v rotation vector
+     * @param o center of rotation
+     * @param a radiance of rotation
+     */
+    static rotateZ<Out extends math.IVec3Like>(out: Out, v: math.IVec3Like, o: math.IVec3Like, a: number): Out;
+    /**
+     * @en Rotates the vector with specified angle around any n axis
+     * @zh 绕任意 n 轴旋转向量指定弧度
+     * @param v rotation vector
+     * @param o center of rotation
+     * @param n axis of rotation
+     * @param a radiance of rotation
+     */
+    static rotateN<Out extends math.IVec3Like>(out: Out, v: math.IVec3Like, o: math.IVec3Like, n: math.IVec3Like, a: number): Out;
+    /**
+     * @en Converts the given vector to an array
+     * @zh 向量转数组
+     * @param ofs Array Start Offset
+     */
+    static toArray<Out extends __private._types_globals__IWritableArrayLike<number>>(out: Out, v: math.IVec3Like, ofs?: number): Out;
+    /**
+     * @en Converts the given array to a vector
+     * @zh 数组转向量
+     * @param ofs Array Start Offset
+     */
+    static fromArray<Out extends math.IVec3Like>(out: Out, arr: __private._types_globals__IWritableArrayLike<number>, ofs?: number): Out;
+    /**
+     * @en Check the equality of the two given vectors
+     * @zh 向量等价判断
+     */
+    static strictEquals(a: math.IVec3Like, b: math.IVec3Like): boolean;
+    /**
+     * @en Check whether the two given vectors are approximately equivalent
+     * @zh 排除浮点数误差的向量近似等价判断
+     */
+    static equals(a: math.IVec3Like, b: math.IVec3Like, epsilon?: number): boolean;
+    /**
+     * @en Calculates the radian angle between two vectors
+     * @zh 求两向量夹角弧度
+     */
+    static angle(a: math.IVec3Like, b: math.IVec3Like): number;
+    /**
+     * @zh 计算 `a`、`b` 两向量之间的有符号夹角。
+     *
+     * 不妨假设 `a`、`b` 是钟表上的两根指针，其中 `a` 指向 12 点整，`normal` 是任何从钟表正面指出的向量。
+     * 当 `b` **逆时针** 从 12 点走到 6 点的过程中，它们的角度变化范围为 (0°, 180°)；
+     * 当 `b` **顺时针** 从 12 点走到 6 点的过程中，它们的角度变化范围为 (0°, -180°)。
+     *
+     * 反之，如果 `normal` 是任何从钟表反面指出的向量，两种范围将对调。
+     *
+     * @en Calculates the signed angle between the two vectors `a`, `b`.
+     *
+     * Suppose that `a` and `b` are two hands on a clock, where pointing at 12 o'clock,
+     * and `normal` is arbitrary vector pointing out from the dial side of the clock.
+     * As `b` goes counterclockwise from 12 o'clock to 6 o'clock, their angle varies in the range (0°, 180°);
+     * As `b` goes clockwise from 12 o'clock to 6 o'clock, their angle varies in the range (0°, -180°).
+     *
+     * Instead, if `normal` is arbitrary vector pointing out from the opposite side of the clock,
+     * the two ranges would swap.
+     *
+     * @param a @zh 向量 `a`。 @en The vector `a`.
+     * @param b @zh 向量 `b`。 @en The vector `b`.
+     * @param normal @zh 参考向量。 @en The reference vector.
+     * @returns @zh 向量 `a` 和 `b` 之间的有符号夹角。 @en The signed angle between `a`, `b`.
+     */
+    static signedAngle: (a: Readonly<math.IVec3Like>, b: Readonly<math.IVec3Like>, normal: Readonly<math.IVec3Like>) => number;
+    /**
+     * @en Calculates the projection vector on the specified plane
+     * @zh 计算向量在指定平面上的投影
+     * @param a projection vector
+     * @param n the normal line of specified plane
+     */
+    static projectOnPlane<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, n: math.IVec3Like): Out;
+    /**
+     * @en Calculates the projection on the specified vector
+     * @zh 计算向量在指定向量上的投影
+     * @param a projection vector
+     * @param b target vector
+     */
+    static project<Out extends math.IVec3Like>(out: Out, a: math.IVec3Like, b: math.IVec3Like): Out;
+    /**
+     * @en Calculates a new position from current to target no more than `maxStep` distance.
+     * @zh 计算一个新位置从当前位置移动不超过 `maxStep` 距离到目标位置。
+     * @param current current position
+     * @param target target position
+     * @param maxStep maximum moving distance
+     */
+    static moveTowards<Out extends math.IVec3Like>(out: Out, current: math.IVec3Like, target: math.IVec3Like, maxStep: number): Out;
+    /**
+     * @zh 生成指定向量的一个正交单位向量。如果指定的向量 **精确地** 是零向量，则返回 **精确的** 零向量。
+     * @en Generates an unit vector orthogonal to specified vector.
+     * If the specified vector is **strictly** zero vector, the result is **strict** zero vector.
+     * @param out @zh 生成的向量。@en The generated vector.
+     * @param n @zh 输入向量。该向量 **不必** 是标准化的。 @en The input vector. **Need not** to be normalized.
+     * @returns `out`
+     */
+    static generateOrthogonal<Out extends math.IVec3Like>(out: Out, n: Readonly<math.IVec3Like>): Out;
+    /**
+     * @en x component.
+     * @zh x 分量。
+     */
+    x: number;
+    /**
+     * @en y component.
+     * @zh y 分量。
+     */
+    y: number;
+    /**
+     * @en z component.
+     * @zh z 分量。
+     */
+    z: number;
+    constructor(v: Vec3);
+    constructor(x?: number, y?: number, z?: number);
+    /**
+     * @en clone a Vec3 value
+     * @zh 克隆当前向量。
+     */
+    clone(): Vec3;
+    /**
+     * @en Set the current vector value with the given vector.
+     * @zh 设置当前向量使其与指定向量相等。
+     * @param other Specified vector
+     * @returns `this`
+     */
+    set(other: Vec3): Vec3;
+    /**
+     * @en Set the value of each component of the current vector.
+     * @zh 设置当前向量的具体分量值。
+     * @param x x value
+     * @param y y value
+     * @param z z value
+     * @returns `this`
+     */
+    set(x?: number, y?: number, z?: number): Vec3;
+    /**
+     * @en Check whether the vector approximately equals another one.
+     * @zh 判断当前向量是否在误差范围内与指定向量相等。
+     * @param other Specified vector
+     * @param epsilon The error allowed. It`s should be a non-negative number.
+     * @returns Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
+     */
+    equals(other: Vec3, epsilon?: number): boolean;
+    /**
+     * @en Check whether the vector approximately equals another one.
+     * @zh 判断当前向量是否在误差范围内与指定分量的向量相等。
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     * @param z The z value of specified vector
+     * @param epsilon The error allowed. It`s should be a non-negative number.
+     * @returns Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
+     */
+    equals3f(x: number, y: number, z: number, epsilon?: number): boolean;
+    /**
+     * @en Check whether the current vector strictly equals another Vec3.
+     * @zh 判断当前向量是否与指定向量相等。
+     * @param other specified vector
+     * @returns Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
+     */
+    strictEquals(other: Vec3): boolean;
+    /**
+     * @en Check whether the current vector strictly equals another Vec3.
+     * @zh 判断当前向量是否与指定分量的向量相等。
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     * @param z The z value of specified vector
+     * @returns Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
+     */
+    strictEquals3f(x: number, y: number, z: number): boolean;
+    /**
+     * @en Transform to string with vector information.
+     * @zh 返回当前向量的字符串表示。
+     * @returns The string with vector information
+     */
+    toString(): string;
+    /**
+     * @en Calculate linear interpolation result between this vector and another one with given ratio.
+     * @zh 根据指定的插值比率，从当前向量到目标向量之间做插值。
+     * @param to Target vector
+     * @param ratio The interpolation coefficient.The range is [0,1].
+     */
+    lerp(to: Vec3, ratio: number): Vec3;
+    /**
+     * @en Adds the current vector with another one and return this
+     * @zh 向量加法。将当前向量与指定向量的相加
+     * @param other specified vector
+     */
+    add(other: Vec3): Vec3;
+    /**
+     * @en Adds the current vector with another one and return this
+     * @zh 向量加法。将当前向量与指定分量的向量相加
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     * @param z The z value of specified vector
+     */
+    add3f(x: number, y: number, z: number): Vec3;
+    /**
+     * @en Subtracts one vector from this, and returns this.
+     * @zh 向量减法。将当前向量减去指定向量的结果。
+     * @param other specified vector
+     */
+    subtract(other: Vec3): Vec3;
+    /**
+     * @en Subtracts one vector from this, and returns this.
+     * @zh 向量减法。将当前向量减去指定分量的向量
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     * @param z The z value of specified vector
+     */
+    subtract3f(x: number, y: number, z: number): Vec3;
+    /**
+     * @en Multiplies the current vector with a number, and returns this.
+     * @zh 向量数乘。将当前向量数乘指定标量
+     * @param scalar scalar number
+     */
+    multiplyScalar(scalar: number): Vec3;
+    /**
+     * @en Multiplies the current vector with another one and return this
+     * @zh 向量乘法。将当前向量乘以与指定向量的结果赋值给当前向量。
+     * @param other specified vector
+     */
+    multiply(other: Vec3): Vec3;
+    /**
+     * @en Multiplies the current vector with another one and return this
+     * @zh 向量乘法。将当前向量与指定分量的向量相乘的结果赋值给当前向量。
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     * @param z The z value of specified vector
+     */
+    multiply3f(x: number, y: number, z: number): Vec3;
+    /**
+     * @en Element-wisely divides this vector with another one, and return this.
+     * @zh 向量逐元素相除。将当前向量与指定分量的向量相除的结果赋值给当前向量。
+     * @param other specified vector
+     */
+    divide(other: Vec3): Vec3;
+    /**
+     * @en Element-wisely divides this vector with another one, and return this.
+     * @zh 向量逐元素相除。将当前向量与指定分量的向量相除的结果赋值给当前向量。
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     * @param z The z value of specified vector
+     */
+    divide3f(x: number, y: number, z: number): Vec3;
+    /**
+     * @en Sets each component of this vector with its negative value
+     * @zh 将当前向量的各个分量取反
+     */
+    negative(): Vec3;
+    /**
+     * @en Clamp the vector between minInclusive and maxInclusive.
+     * @zh 设置当前向量的值，使其各个分量都处于指定的范围内。
+     * @param minInclusive Minimum value allowed
+     * @param maxInclusive Maximum value allowed
+     * @returns `this`
+     */
+    clampf(minInclusive: Vec3, maxInclusive: Vec3): Vec3;
+    /**
+     * @en Calculates the dot product with another vector
+     * @zh 向量点乘。
+     * @param other specified vector
+     * @returns The result of calculates the dot product with another vector
+     */
+    dot(other: Vec3): number;
+    /**
+     * @en Calculates the cross product with another vector.
+     * @zh 向量叉乘。将当前向量左叉乘指定向量
+     * @param other specified vector
+     */
+    cross(other: Vec3): Vec3;
+    /**
+     * @en Returns the length of this vector.
+     * @zh 计算向量的长度（模）。
+     * @returns Length of vector
+     */
+    length(): number;
+    /**
+     * @en Returns the squared length of this vector.
+     * @zh 计算向量长度（模）的平方。
+     * @returns the squared length of this vector
+     */
+    lengthSqr(): number;
+    /**
+     * @en Normalize the current vector.
+     * @zh 将当前向量归一化
+     */
+    normalize(): Vec3;
+    /**
+     * @en Transforms the vec3 with a mat4. 4th vector component is implicitly '1'
+     * @zh 将当前向量视为 w 分量为 1 的四维向量，应用四维矩阵变换到当前矩阵
+     * @param matrix matrix to transform with
+     */
+    transformMat4(matrix: math.Mat4): Vec3;
+    /**
+     * @en Converts the current Vec3 object to a Vec2 object by adding a z-component of 0.
+     * @zh 将当前的Vec3对象转换为一个z分量为0的Vec3对象。
+     * @returns Vec2 @en A new Vec2 object created from the current Vec3 object with z-component ignored.
+     * @zh 从当前的Vec3对象创建一个新的Vec2对象，丢弃z分量。
+     */
+    toVec2(): Vec2;
+}
+/**
+ * @en Representation of four-dimensional vectors.
+ * @zh 四维向量。
+ */
+export class Vec4 extends ValueType {
+    static ZERO: Readonly<Vec4>;
+    static ONE: Readonly<Vec4>;
+    static NEG_ONE: Readonly<Vec4>;
+    static UNIT_X: Readonly<Vec4>;
+    static UNIT_Y: Readonly<Vec4>;
+    static UNIT_Z: Readonly<Vec4>;
+    static UNIT_W: Readonly<Vec4>;
+    /**
+     * @en Obtains a clone of the given vector object
+     * @zh 获得指定向量的拷贝
+     */
+    static clone<Out extends math.IVec4Like>(a: Out): Vec4;
+    /**
+     * @en Copy the target vector and save the results to out vector object
+     * @zh 复制目标向量
+     */
+    static copy<Out extends math.IVec4Like>(out: Out, a: Out): Out;
+    /**
+     * @en Sets the out vector with the given x, y, z and w values
+     * @zh 设置向量值
+     */
+    static set<Out extends math.IVec4Like>(out: Out, x: number, y: number, z: number, w: number): Out;
+    /**
+     * @en set value from color
+     * @zh 从颜色值设置向量
+     * @param out
+     * @param color
+     */
+    static fromColor<Out extends math.IVec4Like>(out: Out, color: math.IColorLike): Out;
+    /**
+     * @en The angle between two vectors
+     * @zh 两个向量之间的夹角
+     */
+    static angle<Out extends math.IVec4Like>(a: Out, b: Out): number;
+    /**
+     * @en Element-wise vector addition and save the results to out vector object
+     * @zh 逐元素向量加法
+     */
+    static add<Out extends math.IVec4Like>(out: Out, a: Out, b: Out): Out;
+    /**
+     * @en Element-wise vector subtraction and save the results to out vector object
+     * @zh 逐元素向量减法
+     */
+    static subtract<Out extends math.IVec4Like>(out: Out, a: Out, b: Out): Out;
+    /**
+     * @en Element-wise vector multiplication and save the results to out vector object
+     * @zh 逐元素向量乘法
+     */
+    static multiply<Out extends math.IVec4Like>(out: Out, a: Out, b: Out): Out;
+    /**
+     * @en Element-wise vector division and save the results to out vector object
+     * @zh 逐元素向量除法
+     */
+    static divide<Out extends math.IVec4Like>(out: Out, a: Out, b: Out): Out;
+    /**
+     * @en Rounds up by elements of the vector and save the results to out vector object
+     * @zh 逐元素向量向上取整
+     */
+    static ceil<Out extends math.IVec4Like>(out: Out, a: Out): Out;
+    /**
+     * @en Element-wise rounds down of the current vector and save the results to the out vector
+     * @zh 逐元素向量向下取整
+     */
+    static floor<Out extends math.IVec4Like>(out: Out, a: Out): Out;
+    /**
+     * @en Calculates the minimum values by elements of the vector and save the results to the out vector
+     * @zh 逐元素向量最小值
+     */
+    static min<Out extends math.IVec4Like>(out: Out, a: Out, b: Out): Out;
+    /**
+     * @en Calculates the maximum values by elements of the vector and save the results to the out vector
+     * @zh 逐元素向量最大值
+     */
+    static max<Out extends math.IVec4Like>(out: Out, a: Out, b: Out): Out;
+    /**
+     * @en Calculates element-wise round results and save to the out vector
+     * @zh 逐元素向量四舍五入取整
+     */
+    static round<Out extends math.IVec4Like>(out: Out, a: Out): Out;
+    /**
+     * @en Vector scalar multiplication and save the results to out vector object
+     * @zh 向量标量乘法
+     */
+    static multiplyScalar<Out extends math.IVec4Like>(out: Out, a: Out, b: number): Out;
+    /**
+     * @en Element-wise multiplication and addition with the equation: a + b * scale
+     * @zh 逐元素向量乘加: A + B * scale
+     */
+    static scaleAndAdd<Out extends math.IVec4Like>(out: Out, a: Out, b: Out, scale: number): Out;
+    /**
+     * @en Calculates the euclidean distance of two vectors
+     * @zh 求两向量的欧氏距离
+     */
+    static distance<Out extends math.IVec4Like>(a: Out, b: Out): number;
+    /**
+     * @en Calculates the squared euclidean distance of two vectors
+     * @zh 求两向量的欧氏距离平方
+     */
+    static squaredDistance<Out extends math.IVec4Like>(a: Out, b: Out): number;
+    /**
+     * @en Calculates the length of the vector
+     * @zh 求向量长度
+     */
+    static len<Out extends math.IVec4Like>(a: Out): number;
+    /**
+     * @en Calculates the squared length of the vector
+     * @zh 求向量长度平方
+     */
+    static lengthSqr<Out extends math.IVec4Like>(a: Out): number;
+    /**
+     * @en Sets each element to its negative value
+     * @zh 逐元素向量取负
+     */
+    static negate<Out extends math.IVec4Like>(out: Out, a: Out): Out;
+    /**
+     * @en Sets each element to its inverse value, zero value will become Infinity
+     * @zh 逐元素向量取倒数，接近 0 时返回 Infinity
+     */
+    static inverse<Out extends math.IVec4Like>(out: Out, a: Out): Out;
+    /**
+     * @en Sets each element to its inverse value, zero value will remain zero
+     * @zh 逐元素向量取倒数，接近 0 时返回 0
+     */
+    static inverseSafe<Out extends math.IVec4Like>(out: Out, a: Out): Out;
+    /**
+     * @en Sets the normalized vector to the out vector, returns a zero vector if input is a zero vector.
+     * @zh 归一化向量，输入零向量将会返回零向量。
+     */
+    static normalize<Out extends math.IVec4Like>(out: Out, a: Out): Out;
+    /**
+     * @en Calculates the dot product of the vector
+     * @zh 向量点积（数量积）
+     */
+    static dot<Out extends math.IVec4Like>(a: Out, b: Out): number;
+    /**
+     * @en Calculates the linear interpolation between two vectors with a given ratio
+     * @zh 逐元素向量线性插值： A + t * (B - A)
+     */
+    static lerp<Out extends math.IVec4Like>(out: Out, a: Out, b: Out, t: number): Out;
+    /**
+     * @en Scales all ell elements of this vector by the specified scalar value
+     * @zh 逐元素向量缩放
+     */
+    static scale<Out extends math.IVec4Like>(out: Out, a: Out, b: number): Out;
+    /**
+     * @en Generates a uniformly distributed random vector points from center to the surface of the unit sphere
+     * @zh 生成一个在单位球体上均匀分布的随机向量
+     * @param scale vector length
+     */
+    static random<Out extends math.IVec4Like>(out: Out, scale?: number): Out;
+    /**
+     * @en Vector and fourth order matrix multiplication
+     * @zh 向量与四维矩阵乘法
+     */
+    static transformMat4<Out extends math.IVec4Like, MatLike extends math.IMat4Like>(out: Out, a: Out, m: MatLike): Out;
+    /**
+     * @en Transform the vector with the given affine transformation
+     * @zh 向量仿射变换
+     */
+    static transformAffine<Out extends math.IVec4Like, VecLike extends math.IVec4Like, MatLike extends math.IMat4Like>(out: Out, v: VecLike, m: MatLike): Out;
+    /**
+     * @en Vector quaternion multiplication
+     * @zh 向量四元数乘法
+     */
+    static transformQuat<Out extends math.IVec4Like, QuatLike extends math.IQuatLike>(out: Out, a: Out, q: QuatLike): Out;
+    /**
+     * @en Converts the given vector to an array
+     * @zh 向量转数组
+     * @param ofs Array Start Offset
+     */
+    static toArray<Out extends __private._types_globals__IWritableArrayLike<number>>(out: Out, v: math.IVec4Like, ofs?: number): Out;
+    /**
+     * @en Converts the given array to a vector
+     * @zh 数组转向量
+     * @param ofs Array Start Offset
+     */
+    static fromArray<Out extends math.IVec4Like>(out: Out, arr: __private._types_globals__IWritableArrayLike<number>, ofs?: number): Out;
+    /**
+     * @en Check the equality of the two given vectors
+     * @zh 向量等价判断
+     */
+    static strictEquals<Out extends math.IVec4Like>(a: Out, b: Out): boolean;
+    /**
+     * @en Check whether the two given vectors are approximately equivalent
+     * @zh 排除浮点数误差的向量近似等价判断
+     */
+    static equals<Out extends math.IVec4Like>(a: Out, b: Out, epsilon?: number): boolean;
+    /**
+     * @en x component.
+     * @zh x 分量。
+     */
+    x: number;
+    /**
+     * @en y component.
+     * @zh y 分量。
+     */
+    y: number;
+    /**
+     * @en z component.
+     * @zh z 分量。
+     */
+    z: number;
+    /**
+     * @en w component.
+     * @zh w 分量。
+     */
+    w: number;
+    constructor(other: Vec4);
+    constructor(x?: number, y?: number, z?: number, w?: number);
+    /**
+     * @en clone the current Vec4 value.
+     * @zh 克隆当前向量。
+     */
+    clone(): Vec4;
+    /**
+     * @en Set the current vector value with the given vector.
+     * @zh 设置当前向量使其与指定向量相等。
+     * @param other Specified vector
+     * @returns `this`
+     */
+    set(other: Vec4): Vec4;
+    /**
+     * @en Set the value of each component of the current vector.
+     * @zh 设置当前向量的具体分量值。
+     * @param x x value
+     * @param y y value
+     * @param z z value
+     * @param w w value
+     * @returns `this`
+     */
+    set(x?: number, y?: number, z?: number, w?: number): Vec4;
+    /**
+     * @en Check whether the vector approximately equals another one.
+     * @zh 判断当前向量是否在误差范围内与指定向量相等。
+     * @param other Specified vector
+     * @param epsilon The error allowed. It`s should be a non-negative number.
+     * @returns Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
+     */
+    equals(other: Vec4, epsilon?: number): boolean;
+    /**
+     * @en Check whether the vector approximately equals another one.
+     * @zh 判断当前向量是否在误差范围内与指定分量的向量相等。
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     * @param z The z value of specified vector
+     * @param w The w value of specified vector
+     * @param epsilon The error allowed. It`s should be a non-negative number.
+     * @returns Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
+     */
+    equals4f(x: number, y: number, z: number, w: number, epsilon?: number): boolean;
+    /**
+     * @en Check whether the current vector strictly equals another Vec4.
+     * @zh 判断当前向量是否与指定向量相等。
+     * @param other specified vector
+     * @returns Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
+     */
+    strictEquals(other: Vec4): boolean;
+    /**
+     * @en Check whether the current vector strictly equals another Vec4.
+     * @zh 判断当前向量是否与指定分量的向量相等。
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     * @param z The z value of specified vector
+     * @param w The w value of specified vector
+     * @returns Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
+     */
+    strictEquals4f(x: number, y: number, z: number, w: number): boolean;
+    /**
+     * @en Calculate linear interpolation result between this vector and another one with given ratio.
+     * @zh 根据指定的插值比率，从当前向量到目标向量之间做插值。
+     * @param to Target vector
+     * @param ratio The interpolation coefficient.The range is [0,1].
+     */
+    lerp(to: Vec4, ratio: number): Vec4;
+    /**
+     * @en Return the information of the vector in string
+     * @zh 返回当前向量的字符串表示。
+     * @returns The string with vector information
+     */
+    toString(): string;
+    /**
+     * @en Clamp the vector between minInclusive and maxInclusive.
+     * @zh 设置当前向量的值，使其各个分量都处于指定的范围内。
+     * @param minInclusive Minimum value allowed
+     * @param maxInclusive Maximum value allowed
+     * @returns `this`
+     */
+    clampf(minInclusive: Vec4, maxInclusive: Vec4): Vec4;
+    /**
+     * @en Adds the current vector with another one and return this
+     * @zh 向量加法。将当前向量与指定向量的相加
+     * @param other specified vector
+     */
+    add(other: Vec4): Vec4;
+    /**
+     * @en Adds the current vector with another one and return this
+     * @zh 向量加法。将当前向量与指定分量的向量相加
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     * @param z The z value of specified vector
+     * @param w The w value of specified vector
+     */
+    add4f(x: number, y: number, z: number, w: number): Vec4;
+    /**
+     * @en Subtracts one vector from this, and returns this.
+     * @zh 向量减法。将当前向量减去指定向量
+     * @param other specified vector
+     */
+    subtract(other: Vec4): Vec4;
+    /**
+     * @en Subtracts one vector from this, and returns this.
+     * @zh 向量减法。将当前向量减去指定分量的向量
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     * @param z The z value of specified vector
+     * @param w The w value of specified vector
+     */
+    subtract4f(x: number, y: number, z: number, w: number): Vec4;
+    /**
+     * @en Multiplies the current vector with a number, and returns this.
+     * @zh 向量数乘。将当前向量数乘指定标量
+     * @param scalar scalar number
+     */
+    multiplyScalar(scalar: number): Vec4;
+    /**
+     * @en Multiplies the current vector with another one and return this
+     * @zh 向量乘法。将当前向量乘以指定向量
+     * @param other specified vector
+     */
+    multiply(other: Vec4): Vec4;
+    /**
+     * @en Multiplies the current vector with another one and return this
+     * @zh 向量乘法。将当前向量与指定分量的向量相乘的结果赋值给当前向量。
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     * @param z The z value of specified vector
+     * @param w The w value of specified vector
+     */
+    multiply4f(x: number, y: number, z: number, w: number): Vec4;
+    /**
+     * @en Element-wisely divides this vector with another one, and return this.
+     * @zh 向量逐元素相除。将当前向量与指定分量的向量相除的结果赋值给当前向量。
+     * @param other specified vector
+     */
+    divide(other: Vec4): Vec4;
+    /**
+     * @en Element-wisely divides this vector with another one, and return this.
+     * @zh 向量逐元素相除。将当前向量与指定分量的向量相除的结果赋值给当前向量。
+     * @param x The x value of specified vector
+     * @param y The y value of specified vector
+     * @param z The z value of specified vector
+     * @param w The w value of specified vector
+     */
+    divide4f(x: number, y: number, z: number, w: number): Vec4;
+    /**
+     * @en Sets each component of this vector with its negative value
+     * @zh 将当前向量的各个分量取反
+     */
+    negative(): Vec4;
+    /**
+     * @en Calculates the dot product with another vector
+     * @zh 向量点乘。
+     * @param other specified vector
+     * @returns 当前向量与指定向量点乘的结果。
+     */
+    dot(vector: Vec4): number;
+    /**
+     * @en Calculates the cross product with another vector.
+     * @zh 向量叉乘。视当前向量和指定向量为三维向量（舍弃 w 分量），将当前向量左叉乘指定向量
+     * @param other specified vector
+     *
+     * @deprecated since v3.8 cross product only defined in 3D space, use [[Vec3.cross]] instead.
+     */
+    cross(vector: Vec4): Vec4;
+    /**
+     * @en Returns the length of this vector.
+     * @zh 计算向量的长度（模）。
+     * @returns Length of vector
+     */
+    length(): number;
+    /**
+     * @en Returns the squared length of this vector.
+     * @zh 计算向量长度（模）的平方。
+     * @returns the squared length of this vector
+     */
+    lengthSqr(): number;
+    /**
+     * @en Normalize the current vector.
+     * @zh 将当前向量归一化
+     */
+    normalize(): Vec4;
+    /**
+     * @en Scales the current vector by a scalar number.
+     * @zh 向量数乘。
+     */
+    scale(scalar: number): Vec4;
+    /**
+     * @en Transforms the vec4 with a mat4
+     * @zh 应用四维矩阵变换到当前矩阵
+     * @param matrix matrix to transform with
+     */
+    transformMat4(matrix: math.Mat4): Vec4;
+}
+/**
+ * @en Director of the game, used to control game update loop and scene management
+ * @zh 游戏的导演，用于控制游戏更新循环与场景管理。
+ */
+export const director: Director;
+/**
+ * @en
+ * This is a Game instance.
+ * @zh
+ * 这是一个 Game 类的实例，包含游戏主体信息并负责驱动游戏的游戏对象。
+ */
+export const game: Game;
+/**
+ * @en
+ * Predefined constants, see [[Macro]] for detailed contents.
+ * @zh
+ * 预定义常量，具体内容参考 [[Macro]] 文档。
+ */
+export const macro: Macro;
+export namespace primitives {
+    /**
+     * @en
+     * This function generates a box with specified extents and centered at origin,
+     * but may be repositioned through the `center` option.
+     * @zh
+     * 生成一个立方体，其大小是定义的范围且中心在原点。
+     * @param options @zh 参数选项。@en The optional creation parameters of the box
+     */
+    export function box(options?: __private._cocos_primitive_box__IBoxOptions): IGeometry;
+    /**
+     * @en
+     * Generate a cone with radius 0.5, height 1, centered at origin,
+     * but may be repositioned through the `center` option.
+     * @zh
+     * 生成一个圆锥。
+     * @param radius @zh 圆锥半径。 @en The radius of cone
+     * @param height @zh 圆锥高度。 @en The height of cone
+     * @param opts @zh 圆锥参数选项。@en The optional creation parameters of the cone
+     */
+    export function cone(radius?: number, height?: number, opts?: __private._types_globals__RecursivePartial<__private._cocos_primitive_cone__IConeOptions>): IGeometry;
+    /**
+     * @en
+     * Generate a cylinder with radiusTop radiusBottom 0.5, height 2 and centered at origin,
+     * but may be repositioned through the `center` option.
+     * @zh
+     * 生成一个圆柱。
+     * @param radiusTop @en Radius of top plane. @zh 顶部半径。
+     * @param radiusBottom @en Radius of bottom plane.  @zh 底部半径。
+     * @param height @en The cylinder height.  @zh 圆柱的高
+     * @param opts @en The optional creation parameters of the cylinder.  @zh 圆柱参数选项。
+     */
+    export function cylinder(radiusTop?: number, radiusBottom?: number, height?: number, opts?: __private._types_globals__RecursivePartial<__private._cocos_primitive_cylinder__ICylinderOptions>): IGeometry;
+    /**
+     * @en
+     * This function generates a plane on XOZ plane with positive Y direction.
+     * @zh
+     * 生成一个平面，其位于XOZ平面，方向为Y轴正方向。
+     * @param options @zh 平面参数选项。@en The optional creation parameters of the plane
+     */
+    export function plane(options?: __private._cocos_primitive_plane__IPlaneOptions): IGeometry;
+    /**
+     * @en
+     * Generate a quad with configurable width and height (both default to 1), centered at origin.
+     * @zh
+     * 生成一个四边形，宽高默认都为1，中心在原点。
+     * @param options @zh 参数选项。 @en The optional creation parameters of the quad
+     */
+    export function quad(options?: __private._cocos_primitive_quad__IQuadOptions): IGeometry;
+    /**
+     * @en
+     * Generate a shpere with radius 0.5.
+     * @zh
+     * 生成一个球。
+     * @param radius @en The radius. @zh 球半径。
+     * @param options @en The sphere creation options. @zh 参数选项。
+     */
+    export function sphere(radius?: number, opts?: __private._types_globals__RecursivePartial<__private._cocos_primitive_sphere__ISphereOptions>): IGeometry;
+    /**
+     * @en
+     * Generate a torus with radius 0.4, tube 0.1 and centered at origin.
+     * @zh
+     * 生成一个环面。
+     * @param radius @zh 环面半径。@en The radius fo torus
+     * @param tube @zh 管形大小。@en The radius of tube
+     * @param opts @zh 参数选项。@en The optional creation parameters of the torus
+     */
+    export function torus(radius?: number, tube?: number, opts?: __private._types_globals__RecursivePartial<__private._cocos_primitive_torus__ITorusOptions>): {
+        positions: number[];
+        normals: number[];
+        uvs: number[];
+        indices: number[];
+        minPos: Vec3;
+        maxPos: Vec3;
+        boundingRadius: number;
+    };
+    /**
+     * Generate a capsule with radiusTop radiusBottom 0.5, height 2, centered at origin,
+     * but may be repositioned through the `center` option.
+     * @zh
+     * 生成一个胶囊体。
+     * @param radiusTop @zh 顶部半径。 @en The radius of top sphere
+     * @param radiusBottom @zh 底部半径。@en The radius of bottom sphere
+     * @param opts @zh 胶囊体参数选项。@en The optional creation parameters of the capsule
+     */
+    export function capsule(radiusTop?: number, radiusBottom?: number, height?: number, opts?: __private._types_globals__RecursivePartial<__private._cocos_primitive_capsule__ICapsuteOptions>): {
+        positions: number[];
+        normals: number[];
+        uvs: number[];
+        indices: number[];
+        minPos: Vec3;
+        maxPos: Vec3;
+        boundingRadius: number;
+    };
+    /**
+     * @en
+     * Generate a circle with radius 1, centered at origin,
+     * but may be repositioned through the `center` option.
+     * @zh
+     * 生成一个圆，其半径是单位1，中心点在原点。
+     * @param options @zh 参数选项。 @en The optional creation parameters of the circle
+     */
+    export function circle(options?: __private._types_globals__RecursivePartial<__private._cocos_primitive_circle__ICircleOptions> | __private._cocos_primitive_circle__ICircleOptions): IGeometry;
+    /**
+     * @en
+     * Translate the geometry.
+     * @zh
+     * 平移几何体。
+     * @param geometry @zh 几何体信息。@en The geometry to be translated
+     * @param offset @zh 偏移量。@en The translation
+     */
+    export function translate(geometry: IGeometry, offset: {
+        x?: number;
+        y?: number;
+        z?: number;
+    }): IGeometry;
+    /**
+     * @en
+     * Scale the geometry.
+     * @zh
+     * 缩放几何体。
+     * @param geometry @zh 几何体信息。 @en The geometry to be scaled
+     * @param value @zh 缩放量。@en The scaling size
+     */
+    export function scale(geometry: IGeometry, value: {
+        x?: number;
+        y?: number;
+        z?: number;
+    }): IGeometry;
+    /**
+     * @en
+     * Converts geometry to wireframe mode. Only geometry with triangle topology is supported.
+     * @zh
+     * 将几何体转换为线框模式，仅支持三角形拓扑的几何体。
+     * @param geometry @zh 几何体信息。@en The geometry to be converted to wireframe
+     */
+    export function wireframed(geometry: IGeometry): IGeometry;
+    /**
+     * @deprecated
+     */
+    export function wireframe(indices: number[]): number[];
+    /**
+     * @deprecated
+     */
+    export function invWinding(indices: number[]): number[];
+    /**
+     * @deprecated
+     */
+    export function toWavefrontOBJ(primitive: IGeometry, scale?: number): string;
+    /**
+     * @deprecated
+     */
+    export function normals(positions: number[], nms: number[], length?: number): number[];
+    /**
+     * @en
+     * Apply the options to default.
+     * @zh
+     * 应用默认的几何参数选项。
+     */
+    export function applyDefaultGeometryOptions<GeometryOptions = IGeometryOptions>(options?: __private._types_globals__RecursivePartial<IGeometryOptions>): GeometryOptions;
+    /**
+     * @en
+     * The definition of the parameter for building a primitive geometry.
+     * @zh
+     * 几何体参数选项。
+     */
+    export interface IGeometryOptions {
+        /**
+         * @en
+         * Whether to include normal. Default to true.
+         * @zh
+         * 是否包含法线。默认为true。
+         */
+        includeNormal: boolean;
+        /**
+         * @en
+         * Whether to include uv. Default to true.
+         * @zh
+         * 是否包含UV。默认为true。
+         */
+        includeUV: boolean;
+    }
+    /**
+     * @en
+     * The definition of the geometry, this struct can build a mesh.
+     * @zh
+     * 几何体信息。
+     */
+    export interface IGeometry {
+        /**
+         * @en
+         * Vertex positions.
+         * @zh
+         * 顶点位置。
+         */
+        positions: number[];
+        /**
+         * @en
+         * Vertex normals.
+         * @zh
+         * 顶点法线。
+         */
+        normals?: number[];
+        /**
+         * @en
+         * Texture coordinates.
+         * @zh
+         * 纹理坐标。
+         */
+        uvs?: number[];
+        /**
+         * @en
+         * Vertex Tangents.
+         * @zh
+         * 顶点切线。
+         */
+        tangents?: number[];
+        /**
+         * @en
+         * Vertex colors.
+         * @zh
+         * 顶点颜色。
+         */
+        colors?: number[];
+        /**
+         * @en
+         * specify vertex attributes, use (positions|normals|uvs|colors) as keys
+         * @zh
+         * 顶点属性。
+         */
+        attributes?: gfx.Attribute[];
+        customAttributes?: {
+            attr: gfx.Attribute;
+            values: number[];
+        }[];
+        /**
+         * @en
+         * Bounding sphere radius.
+         * @zh
+         * 包围球半径。
+         */
+        boundingRadius?: number;
+        /**
+         * @en
+         * Min position.
+         * @zh
+         * 最小位置。
+         */
+        minPos?: {
+            x: number;
+            y: number;
+            z: number;
+        };
+        /**
+         * @en
+         * Max position.
+         * @zh
+         * 最大位置。
+         */
+        maxPos?: {
+            x: number;
+            y: number;
+            z: number;
+        };
+        /**
+         * @en
+         * Geometry indices, if one needs indexed-draw.
+         * @zh
+         * 几何索引，当使用索引绘制时。
+         */
+        indices?: number[];
+        /**
+         * @en
+         * Topology of the geometry vertices. Default is TRIANGLE_LIST.
+         * @zh
+         * 几何顶点的拓扑图元。默认值是TRIANGLE_LIST。
+         */
+        primitiveMode?: gfx.PrimitiveMode;
+        /**
+         * @en
+         * whether rays casting from the back face of this geometry could collide with it
+         * @zh
+         * 是否是双面，用于判断来自于几何体背面的射线检测。
+         */
+        doubleSided?: boolean;
+    }
+    /**
+     * @en
+     * The definition of the dynamic geometry, this struct can build a dynamic mesh.
+     * @zh
+     * 几何体信息。
+     */
+    export interface IDynamicGeometry {
+        /**
+         * @en
+         * Vertex positions: 3 float components.
+         * @zh
+         * 顶点位置：3个float分量。
+         */
+        positions: Float32Array;
+        /**
+         * @en
+         * Vertex normals: 3 float components.
+         * @zh
+         * 顶点法线：3个float分量。
+         */
+        normals?: Float32Array;
+        /**
+         * @en
+         * Texture coordinates: 2 float components.
+         * @zh
+         * 纹理坐标：2个float分量。
+         */
+        uvs?: Float32Array;
+        /**
+         * @en
+         * Vertex Tangents: 4 float components.
+         * @zh
+         * 顶点切线：4个float分量。
+         */
+        tangents?: Float32Array;
+        /**
+         * @en
+         * Vertex colors: 4 float components.
+         * @zh
+         * 顶点颜色：4个float分量。
+         */
+        colors?: Float32Array;
+        /**
+         * @en
+         * Custom attributes
+         * @zh
+         * 定制属性列表。
+         */
+        customAttributes?: {
+            attr: gfx.Attribute;
+            values: Float32Array;
+        }[];
+        /**
+         * @en
+         * Min position.
+         * @zh
+         * 最小位置。
+         */
+        minPos?: {
+            x: number;
+            y: number;
+            z: number;
+        };
+        /**
+         * @en
+         * Max position.
+         * @zh
+         * 最大位置。
+         */
+        maxPos?: {
+            x: number;
+            y: number;
+            z: number;
+        };
+        /**
+         * @en
+         * 16 bits Geometry indices, if one needs indexed-draw.
+         * @zh
+         * 16位几何索引，当使用索引绘制时。
+         */
+        indices16?: Uint16Array;
+        /**
+         * @en
+         * 32 bits Geometry indices, if one needs indexed-draw.
+         * @zh
+         * 32位几何索引，当使用索引绘制时。
+         */
+        indices32?: Uint32Array;
+        /**
+         * @en
+         * Topology of the geometry vertices. Default is TRIANGLE_LIST.
+         * @zh
+         * 几何顶点的拓扑图元。默认值是TRIANGLE_LIST。
+         */
+        primitiveMode?: gfx.PrimitiveMode;
+        /**
+         * @en
+         * whether rays casting from the back face of this geometry could collide with it
+         * @zh
+         * 是否是双面，用于判断来自于几何体背面的射线检测。
+         */
+        doubleSided?: boolean;
+    }
+    export interface ICreateMeshOptions {
+        /**
+         * @en calculate mesh's aabb or not
+         * @zh 是否计算模型的包围盒。
+         */
+        calculateBounds?: boolean;
+    }
+    export interface ICreateDynamicMeshOptions {
+        /**
+         * @en max sub mesh count
+         * @zh 最大子模型个数。
+         */
+        maxSubMeshes: number;
+        /**
+         * @en max sub mesh vertex count
+         * @zh 子模型最大顶点个数。
+         */
+        maxSubMeshVertices: number;
+        /**
+         * @en max sub mesh index count
+         * @zh 子模型最大索引个数。
+         */
+        maxSubMeshIndices: number;
+    }
+}
+export interface AirApp {
+    /** @en The canvas this app renders into. @zh 本应用渲染目标画布（构造时传入）。 */
+    readonly canvas: HTMLCanvasElement;
+    /**
+     * @en Context-health state machine handle (W01). @zh 上下文健康状态机句柄：
+     * snapshot() 轮询状态、onChange 订阅迁移、requestReload() 受控重载（仅 failed 态）。
+     */
+    readonly contextHealth: AirContextHealth;
+    /** Native diagnostic history (80 entries); optional for compatibility with older custom handles. */
+    readonly diagnostics?: AirDiagnostics;
+    /** @en Run the given scene and start the main loop. @zh 运行场景并启动主循环（幂等）。 */
+    run(scene: Scene): void;
+    /** @en Current running scene, or null before run(). @zh 当前运行中的场景；run() 之前为 null。 */
+    getScene(): Scene | null;
+    /** Active scene ownership scope. Optional for older custom AirApp handles. */
+    readonly session?: AirSessionScope;
+    releaseScene?(): Promise<AirSceneReleaseReceipt>;
+    /** Terminates this handle. Same-document runtime reconstruction requires reload. */
+    close?(): Promise<AirSceneReleaseReceipt>;
+}
+export type AirViewerAppOptions = Omit<AirAppOptions, "renderer" | (typeof __private._exports_air_viewer__optionalBackends)[number]> & {
+    readonly renderer?: "webgl2";
+};
+/** Shared native assets; instantiate creates independent node/animation/morph state. */
+export class GLTFAsset extends Asset {
+    /** @internal Resource builder; public accessors expose readonly collections. */
+    readonly owned: {
+        meshes: Mesh[];
+        materials: Material[];
+        textures: Texture2D[];
+        skeletons: Skeleton[];
+        animations: AnimationClip[];
+    };
+    get meshes(): readonly Mesh[];
+    get materials(): readonly Material[];
+    /** Indexed by glTF texture index. The direct loader deduplication experiment may alias entries. */
+    get textures(): readonly Texture2D[];
+    get skeletons(): readonly Skeleton[];
+    get animations(): readonly AnimationClip[];
+    readonly sceneNames: readonly string[];
+    /** Original glTF metadata, including camera/light descriptions and original node names. */
+    get document(): Readonly<__private._air_assets_gltf_parser_context__GLTFParserContext["json"]>;
+    get warnings(): readonly string[];
+    /** @internal */
+    readonly images: ImageAsset[];
+    /** @internal */
+    readonly meshMaterials: Material[][];
+    constructor(context: __private._air_assets_gltf_parser_context__GLTFParserContext, layout: __private._air_assets_gltf_nodes__NodeLayout);
+    instantiate(sceneIndex?: number): GLTFInstance;
+    destroy(): boolean;
+}
+export interface GLTFInstance {
+    readonly root: Node;
+    readonly animations: readonly AnimationClip[];
+    /** Configures native instance states without modifying shared clips. Resets selected state times. */
+    setAnimationLoop(loop: boolean, clipName?: string): void;
+    /** Stops and destroys this instance. GPU resources follow Cocos deferred destruction. */
+    dispose(): void;
+}
+export class GLTFLoader {
+    constructor(options?: GLTFLoaderOptions);
+    setDRACODecoder(decoder: GLTFDracoDecoder | null): this;
+    setMeshoptDecoder(decoder: GLTFMeshoptDecoder | null): this;
+    setKTX2Transcoder(transcoder: GLTFKTX2Transcoder | null): this;
+    register(factory: GLTFExtensionFactory): this;
+    unregister(factory: GLTFExtensionFactory): this;
+    /** Instance configuration + device capability; catalogs use this to pick variants. */
+    getExtensionSupport(): readonly GLTFExtensionSupport[];
+    loadAsync(url: string): Promise<GLTFAsset>;
+    parseAsync(data: string | ArrayBuffer, baseUrl?: string): Promise<GLTFAsset>;
+    [__private._air_assets_gltf_loader__parseResolved](data: string | ArrayBuffer, baseUrl: string | undefined, resolved: GLTFLoaderOptions, sourceUrl?: string, policyOrigin?: string | null): Promise<GLTFAsset>;
+}
+export function registerGLTFLoader(): void;
+/** Sets process-wide fallback options; instance options take precedence over these. */
+export function configureGLTFLoaderDefaults(options: Omit<GLTFLoaderOptions, "experimentalTextureDeduplication">): void;
+/** Network policy only: does not control native Asset or parser caches. */
+export interface AirRequestPolicy {
+    /** Browser scheduling hint; unsupported browsers use their normal scheduling. */
+    priority?: "high" | "low" | "auto";
+    httpCache?: RequestCache;
+    credentials?: RequestCredentials;
+    /** Replaces inherited headers. Sent only to the main document origin; redirects fail closed. */
+    headers?: HeadersInit;
+}
+export interface GLTFLoaderOptions {
+    /** Defined fields override global defaults; undefined fields inherit them. */
+    request?: AirRequestPolicy;
+    signal?: AbortSignal;
+    /** Direct GLTFLoader instance experiment, off by default and unavailable through the native asset cache.
+     * Equivalent glTF indices may share one mutable Texture2D (including name, sampler and destruction).
+     */
+    experimentalTextureDeduplication?: boolean;
+    dracoDecoder?: GLTFDracoDecoder;
+    meshoptDecoder?: GLTFMeshoptDecoder;
+    ktx2Transcoder?: GLTFKTX2Transcoder;
+    onProgress?: (progress: GLTFLoadProgress) => void;
+}
+export interface GLTFLoadProgress {
+    phase: "container" | "dependencies" | "decode" | "textures" | "objects";
+    loaded: number;
+    total: number;
+    url?: string;
+}
+/** Per-parse extension handler; one instance per extension per parse. */
+export interface GLTFExtensionHandler {
+    readonly name: string;
+    /** Extensions this handler requires to be registered (e.g. data dependencies). */
+    readonly dependencies?: readonly string[];
+    support?(): GLTFExtensionSupport;
+    validate?(context: __private._air_assets_gltf_parser_context__GLTFParserContext): void;
+    loadBufferView?(index: number, context: __private._air_assets_gltf_parser_context__GLTFParserContext): Promise<Uint8Array | null>;
+    /** Declares it can decompress views whose parent buffer is a no-URI placeholder (meshopt). */
+    readonly providesPlaceholders?: boolean;
+    loadPrimitive?(primitiveIndex: number, meshIndex: number, context: __private._air_assets_gltf_parser_context__GLTFParserContext): Promise<DecodedPrimitive | null>;
+    resolveTextureSource?(textureIndex: number, context: __private._air_assets_gltf_parser_context__GLTFParserContext): Promise<DecodedTextureSource | null>;
+    extendMaterial?(materialIndex: number, features: GLTFMaterialFeatures, context: __private._air_assets_gltf_parser_context__GLTFParserContext): Promise<void> | void;
+    /**
+     * Binary snapshot point: runs during parse after buffers/accessors are loaded and
+     * before releaseDecodedData() drops them. Handlers that need accessor values at
+     * instantiate() time (scene extensions) must copy what they need here.
+     */
+    resolveData?(context: __private._air_assets_gltf_parser_context__GLTFParserContext): void;
+    createNode?(nodeIndex: number, node: Node, context: __private._air_assets_gltf_parser_context__GLTFParserContext): Promise<void> | void;
+    /**
+     * Per-instance node build hook; may replace the freshly created node with one or more
+     * derived nodes (e.g. EXT_mesh_gpu_instancing expansion). The first returned node
+     * occupies the original position (children and renderers default to it); further
+     * elements are nested under it. Ownership of the discarded original stays with the engine.
+     */
+    buildNode?(nodeIndex: number, node: Node, context: GLTFInstantiationContext): Node | Node[] | null;
+    instantiate?(nodeIndex: number, node: Node, context: GLTFInstantiationContext): Promise<void> | void;
+    dispose?(): void;
+}
+export type GLTFExtensionFactory = (context: __private._air_assets_gltf_parser_context__GLTFParserContext) => GLTFExtensionHandler;
+/** Node-scoped state passed to handlers during instantiate(); extended by scene extensions. */
+export interface GLTFInstantiationContext {
+    readonly json: __private._air_assets_gltf_parser_context__GLTFParserContext["json"];
+    /** Parse-time node map (index -> original node) before per-instance replacement. */
+    readonly nodes: ReadonlyMap<number, Node>;
+    /** Accessor data resolved through the shared dependency cache. */
+    accessor(index: number): __private._air_assets_gltf_parser_context__AccessorData;
+    /**
+     * A handler that returns an anchor plus derived nodes declares which of them carry
+     * renderers (e.g. GPU instancing attaches renderers to instances, not the anchor).
+     */
+    readonly renderTargets: Map<Node, Node[]>;
+}
+/**
+ * Ordered extension registry. Registration order defines hook execution order;
+ * duplicate names and missing dependencies are rejected at handler creation.
+ */
+export class GLTFExtensionRegistry {
+    register(factory: GLTFExtensionFactory): this;
+    unregister(factory: GLTFExtensionFactory): boolean;
+    get size(): number;
+    /** Instantiates handlers in registration order, rejecting duplicate names and missing dependencies. */
+    createHandlers(context: __private._air_assets_gltf_parser_context__GLTFParserContext): GLTFExtensionHandler[];
+    /**
+     * Validates extensionsRequired against handler support. Unknown or unsupported required
+     * extensions fail with a stable GLTFError; optional ones are left to core fallback + warn.
+     */
+    validateRequired(context: __private._air_assets_gltf_parser_context__GLTFParserContext, handlers: readonly GLTFExtensionHandler[]): void;
+}
+/** Public extension support reporting types. */
+export type GLTFExtensionStatus = "supported" | "decoder-required" | "device-dependent" | "fallback" | "unsupported";
+export interface GLTFExtensionSupport {
+    name: string;
+    status: GLTFExtensionStatus;
+    reason?: string;
+}
+/** Error with a stable machine-readable code; every extension failure path must use it. */
+export class GLTFError extends Error {
+    readonly code: GLTFErrorCode;
+    readonly extension?: string;
+    constructor(code: GLTFErrorCode, message: string, extension?: string);
+}
+/** Magic-number detection for raster image payloads; null when the encoding is unknown. */
+export function detectImageMime(bytes: Uint8Array): string | null;
+/** Test seam: preset the probe result for a mime (null clears the cached probe). */
+export function setTextureSupportForTesting(mime: string, supported: boolean | null): void;
+export const SUPPORTED_IMAGE_MIMES: readonly string[];
+/** KTX2 file identifier: 0xAB 'KTX 20' 0xBB 0x0D 0x0A 0x1A 0x0A. */
+export function isKTX2(bytes: Uint8Array): boolean;
+/** Raw-image sentinel returned by KTX2 transcoding (not a browser-decodable raster). */
+export const KTX2_RAW_MIME = "image/ktx2-decoded";
+/** Stable glTF error codes shared by the loader, registry and extension handlers. */
+export type GLTFErrorCode = "GLTF_EXTENSION_UNSUPPORTED" | "GLTF_DECODER_MISSING" | "GLTF_DEVICE_UNSUPPORTED" | "GLTF_EXTENSION_INVALID" | "GLTF_DECODE_FAILED";
+export interface GLTFExtensionReportEntry {
+    name: string;
+    required: boolean;
+    status: string;
+    reason?: string;
+}
+export interface GLTFDracoDecoder {
+    decodePrimitive(data: ArrayBuffer, attributes: readonly DracoAttributeInfo[], document?: __private._air_assets_gltf_schema__GLTFDocument): Promise<DecodedPrimitive>;
+    dispose?(): void | Promise<void>;
+}
+export interface GLTFMeshoptDecoder {
+    /**
+     * Official `meshoptimizer` argument order: (count, byteStride, source, mode, filter).
+     * mode is 'ATTRIBUTES' | 'TRIANGLES' | 'INDICES'; filter is
+     * 'NONE' | 'OCTAHEDRAL' | 'QUATERNION' | 'EXPONENTIAL'.
+     */
+    decodeGltfBufferAsync(count: number, byteStride: number, source: Uint8Array, mode: string, filter?: string): Promise<ArrayBuffer | Uint8Array>;
+    dispose?(): void | Promise<void>;
+}
+export interface GLTFKTX2Transcoder {
+    /** Transcode a full KTX2 payload (zstd supercompression handled inside the provider).
+     *  Choose among supportedFormats (device priority order) and fall back to RGBA8. */
+    transcode(data: ArrayBuffer, supportedFormats?: readonly __private._air_assets_gltf_decoder_types__KTX2TargetFormat[]): Promise<DecodedTextureSource>;
+    dispose?(): void | Promise<void>;
+}
+/** Decode result consumed by the shared mesh construction path (float components). */
+export interface DecodedPrimitive {
+    attributes: Record<string, Float32Array | Uint16Array | Uint32Array>;
+    indices?: Uint16Array | Uint32Array;
+}
+/** Texture payload produced by KTX2 transcoding; consumed like a core image source. */
+export interface DecodedTextureSource {
+    data: Uint8Array;
+    /** Encoded raster mime (png/jpeg/webp/avif) OR the raw sentinel 'image/ktx2-decoded'. */
+    mimeType: string;
+    /** Required when mimeType === 'image/ktx2-decoded': raw memory image source geometry. */
+    width?: number;
+    height?: number;
+    /** GFX Format numeric enum value for the transcoded pixels. */
+    format?: number;
+    /** True for compressed block formats, false for raw RGBA. Only meaningful with the raw sentinel. */
+    compressed?: boolean;
+    /** Concatenated per-mip byte lengths (level 0 first). Empty/undefined means single level. */
+    mipmapLevelDataSize?: number[];
+}
+/** Draco attribute description from the glTF JSON (compressed attribute ids). */
+export interface DracoAttributeInfo {
+    semantic: string;
+    id: number;
+}
+/**
+ * Adapts an official decoder module to the loader contract. `workers` enables the
+ * decoder's own worker pool; the loader never creates workers itself.
+ */
+export function createMeshoptDecoder(module: MeshoptDecoderModule, workers?: number): GLTFMeshoptDecoder;
+/** True when the module exposes a usable decoder (WebAssembly present and initialized). */
+export function isMeshoptAvailable(module: MeshoptDecoderModule | undefined): boolean;
+/** Structural type of the official decoder module (subset actually used). */
+export interface MeshoptDecoderModule {
+    supported?: boolean;
+    ready?: Promise<void> | Promise<unknown>;
+    useWorkers?(count: number): void;
+    decodeGltfBufferAsync?(count: number, byteStride: number, source: Uint8Array, mode: string, filter?: string): Promise<ArrayBuffer | Uint8Array>;
+    decodeGltfBuffer?(target: Uint8Array, count: number, byteStride: number, source: Uint8Array, mode: string, filter?: string): void;
+}
+/**
+ * Creates a Draco decoder provider for `GLTFLoaderOptions.dracoDecoder`. The module is
+ * created on the first Draco primitive and released by `dispose()`.
+ */
+export function createDracoDecoder(provider: DracoDecoderProvider): GLTFDracoDecoder;
+export function createKTX2Transcoder(factory: BasisModuleFactory): GLTFKTX2Transcoder;
+/** True when the module exposes the KTX2File surface used by this adapter. */
+export function isKTX2Available(module: BasisTranscoderModule | undefined): boolean;
+/** Structural subset of the Basis module surfaced by the UMD factory. */
+export interface BasisTranscoderModule {
+    initializeBasis(): void;
+    KTX2File: new (data: Uint8Array) => __private._air_assets_gltf_decoder_ktx2__BasisKTX2File;
+    KTX2_KHR_DF_TRANSFER_SRGB?: number;
+}
+/** Mirrors createDracoDecoder: returns (or lazily produces) the initialized Basis module. */
+export type BasisModuleFactory = () => BasisTranscoderModule | Promise<BasisTranscoderModule>;
+/** Structural type of the official decoder module (subset actually used). */
+export interface DracoDecoderModule {
+    Decoder: new () => __private._air_assets_gltf_decoder_draco__DracoDecoderLike;
+    DecoderBuffer?: new () => __private._air_assets_gltf_decoder_draco__DracoBufferLike;
+    Mesh: new () => __private._air_assets_gltf_decoder_draco__DracoMeshLike;
+    DracoFloat32Array: new (size?: number) => __private._air_assets_gltf_decoder_draco__DracoArrayLike;
+    DracoInt32Array?: new (size?: number) => __private._air_assets_gltf_decoder_draco__DracoArrayLike;
+    DracoUInt32Array: new (size?: number) => __private._air_assets_gltf_decoder_draco__DracoArrayLike;
+    TRIANGULAR_MESH?: number;
+    /** Emscripten modules release wasm-owned objects through `destroy(obj)`. */
+    destroy?(object?: unknown): void;
+}
+/** Accepts a ready module or a factory (e.g. `draco3d.createDecoderModule({})`). */
+export type DracoDecoderProvider = DracoDecoderModule | (() => DracoDecoderModule | Promise<DracoDecoderModule>);
+/** Handler: relaxes core attribute typing by declaring support and validating up front. */
+export function meshQuantizationFactory(context: __private._air_assets_gltf_parser_context__GLTFParserContext): GLTFExtensionHandler;
+export const KHR_MESH_QUANTIZATION = "KHR_mesh_quantization";
+/** Creates a handler for either compression extension; both share the decode core. */
+export function meshoptCompressionFactory(extension: string): GLTFExtensionFactory;
+export const KHR_MESHOPT_COMPRESSION = "KHR_meshopt_compression";
+export const EXT_MESHOPT_COMPRESSION = "EXT_meshopt_compression";
+export const dracoCompressionFactory: GLTFExtensionFactory;
+export const KHR_DRACO_MESH_COMPRESSION = "KHR_draco_mesh_compression";
+/**
+ * Normalized material feature state: handlers populate it via extendMaterial and the
+ * material builder consumes it, never reading extension objects directly.
+ */
+export interface GLTFMaterialFeatures {
+    readonly index: number;
+    readonly source: __private._air_assets_gltf_schema__GLTFMaterial;
+    /** Base UV coordinates per texture slot (core texCoord selection, identity transform). */
+    readonly uv: Record<__private._air_assets_gltf_material_features__TextureSlotName, __private._air_assets_gltf_material_texture_slots__TextureCoordinates | undefined>;
+    /** T5 physical extensions extend this record with normalized scalar/vector features. */
+    readonly physical: Record<string, unknown>;
+    unlit: boolean;
 }
 /**
  * @en The root manager of the renderer which manages all device resources and the render pipeline.
@@ -9141,14 +14097,14 @@ export namespace renderer {
              * @en The world position of the camera
              * @zh 相机的世界坐标
              */
-            set position(val: math.Vec3);
-            get position(): math.Vec3;
+            set position(val: Vec3);
+            get position(): Vec3;
             /**
              * @en The forward vector of the camera's look direction
              * @zh 指向相机观察方向的向量
              */
-            set forward(val: math.Vec3);
-            get forward(): math.Vec3;
+            set forward(val: Vec3);
+            get forward(): Vec3;
             /**
              * @en Camera aperture, controls the exposure parameter.
              * @zh 相机光圈，影响相机的曝光参数。
@@ -9406,7 +14362,7 @@ export namespace renderer {
              * @param screenPos the screen position to be transformed
              * @returns the resulting vector
              */
-            screenToWorld(out: math.Vec3, screenPos: math.Vec3): math.Vec3;
+            screenToWorld(out: Vec3, screenPos: Vec3): Vec3;
             /**
              * @en Transform a world space position to screen space rendered by the camera
              * @zh 将一个世界空间位置转换到相机渲染后的屏幕空间
@@ -9414,7 +14370,7 @@ export namespace renderer {
              * @param worldPos the world position to be transformed
              * @returns the resulting vector
              */
-            worldToScreen(out: math.Vec3, worldPos: math.Vec3 | Readonly<math.Vec3>): math.Vec3;
+            worldToScreen(out: Vec3, worldPos: Vec3 | Readonly<Vec3>): Vec3;
             /**
              * @en Transform a world space matrix to screen space rendered by the camera
              * @zh 将一个世界空间矩阵转换到相机渲染后的屏幕空间
@@ -9430,7 +14386,7 @@ export namespace renderer {
              * @zh 计算并设置斜视锥体投影矩阵
              * @param clipPlane clip plane in camera space
              */
-            calculateObliqueMat(viewSpacePlane: math.Vec4): void;
+            calculateObliqueMat(viewSpacePlane: Vec4): void;
             getClipSpaceMinz(): number;
             /**
              * @en Set exposure with actual value.
@@ -9833,7 +14789,7 @@ export namespace renderer {
              * @param minPos min position of the AABB
              * @param maxPos max position of the AABB
              */
-            createBoundingShape(minPos?: math.Vec3, maxPos?: math.Vec3): void;
+            createBoundingShape(minPos?: Vec3, maxPos?: Vec3): void;
             /**
              * @en Initialize a sub model with the sub mesh data and the material.
              * @zh 用子网格数据和材质初始化一个子模型。
@@ -9873,14 +14829,14 @@ export namespace renderer {
              * initialize lighting map info before model initializing
              * because the lighting map will influence the shader
              */
-            initLightingmap(texture: Texture2D | null, uvParam: math.Vec4): void;
+            initLightingmap(texture: Texture2D | null, uvParam: Vec4): void;
             /**
              * @en Update the light map info
              * @zh 更新光照贴图信息
              * @param texture light map
              * @param uvParam uv coordinate
              */
-            updateLightingmap(texture: Texture2D | null, uvParam: math.Vec4): void;
+            updateLightingmap(texture: Texture2D | null, uvParam: Vec4): void;
             /**
              * @en Update the cube map of the reflection probe
              * @zh 更新反射探针的立方体贴图
@@ -10139,8 +15095,8 @@ export namespace renderer {
              * @en Sky color
              * @zh 天空颜色
              */
-            get skyColor(): math.Vec4;
-            set skyColor(color: math.Vec4);
+            get skyColor(): Vec4;
+            set skyColor(color: Vec4);
             /**
              * @en Sky illuminance
              * @zh 天空亮度
@@ -10151,13 +15107,13 @@ export namespace renderer {
              * @en Ground color
              * @zh 地面颜色
              */
-            get groundAlbedo(): math.Vec4;
-            set groundAlbedo(color: math.Vec4);
-            protected _groundAlbedoHDR: math.Vec4;
-            protected _skyColorHDR: math.Vec4;
+            get groundAlbedo(): Vec4;
+            set groundAlbedo(color: Vec4);
+            protected _groundAlbedoHDR: Vec4;
+            protected _skyColorHDR: Vec4;
             protected _skyIllumHDR: number;
-            protected _groundAlbedoLDR: math.Vec4;
-            protected _skyColorLDR: math.Vec4;
+            protected _groundAlbedoLDR: Vec4;
+            protected _skyColorLDR: Vec4;
             protected _skyIllumLDR: number;
             protected _mipmapCount: number;
             protected _enabled: boolean;
@@ -10477,8 +15433,8 @@ export namespace renderer {
              * @en The normal of the plane which receives shadow.
              * @zh 阴影接收平面的法线。
              */
-            get normal(): math.Vec3;
-            set normal(val: math.Vec3);
+            get normal(): Vec3;
+            set normal(val: Vec3);
             /**
              * @en The distance from coordinate origin to the receiving plane.
              * @zh 阴影接收平面与原点的距离。
@@ -10495,14 +15451,14 @@ export namespace renderer {
              * @en Shadow color.
              * @zh 阴影颜色。
              */
-            get shadowColor(): math.Color;
-            set shadowColor(color: math.Color);
+            get shadowColor(): Color;
+            set shadowColor(color: Color);
             /**
              * @en get or set shadow camera orthoSize.
              * @zh 获取或者设置阴影纹理大小。
              */
-            get size(): math.Vec2;
-            set size(val: math.Vec2);
+            get size(): Vec2;
+            set size(val: Vec2);
             /**
              * @en shadow Map size has been modified.
              * @zh 阴影贴图大小是否被修改。
@@ -10533,9 +15489,9 @@ export namespace renderer {
             protected _type: number;
             protected _distance: number;
             protected _planeBias: number;
-            protected _normal: math.Vec3;
-            protected _shadowColor: math.Color;
-            protected _size: math.Vec2;
+            protected _normal: Vec3;
+            protected _shadowColor: Color;
+            protected _size: Vec2;
             protected _shadowMapDirty: boolean;
             /**
              * @en Get the shader for the planar shadow with macro patches
@@ -10614,8 +15570,8 @@ export namespace renderer {
              * @zh 全局雾颜色
              * @en Global fog color
              */
-            set fogColor(val: Readonly<math.Color>);
-            get fogColor(): math.Color;
+            set fogColor(val: Readonly<Color>);
+            get fogColor(): Color;
             /**
              * @zh 当前雾化类型。
              * @en The current global fog type.
@@ -10665,9 +15621,9 @@ export namespace renderer {
              */
             get fogRange(): number;
             set fogRange(val: number);
-            get colorArray(): Readonly<math.Vec4>;
-            protected _fogColor: math.Color;
-            protected _colorArray: math.Vec4;
+            get colorArray(): Readonly<Vec4>;
+            protected _fogColor: Color;
+            protected _colorArray: Vec4;
             protected _enabled: boolean;
             protected _accurate: boolean;
             protected _type: number;
@@ -10697,14 +15653,14 @@ export namespace renderer {
              * @en Minimum position of the scene's bounding box
              * @zh 场景包围盒最小值
              */
-            get minPos(): math.Vec3;
-            set minPos(val: math.Vec3);
+            get minPos(): Vec3;
+            set minPos(val: Vec3);
             /**
              * @en Maximum position of the scene's bounding box
              * @zh 场景包围盒最大值
              */
-            get maxPos(): math.Vec3;
-            set maxPos(val: math.Vec3);
+            get maxPos(): Vec3;
+            set maxPos(val: Vec3);
             /**
              * @en The depth of the octree
              * @zh 八叉树深度
@@ -10712,8 +15668,8 @@ export namespace renderer {
             get depth(): number;
             set depth(val: number);
             protected _enabled: boolean;
-            protected _minPos: math.Vec3;
-            protected _maxPos: math.Vec3;
+            protected _minPos: Vec3;
+            protected _maxPos: Vec3;
             protected _depth: number;
             initialize(octreeInfo: OctreeInfo): void;
         }
@@ -10747,7 +15703,7 @@ export namespace renderer {
             protected _sssIntensity: number;
             initialize(skinInfo: SkinInfo): void;
         }
-        export function ColorTemperatureToRGB(rgb: math.Vec3, kelvin: number): void;
+        export function ColorTemperatureToRGB(rgb: Vec3, kelvin: number): void;
         /**
          * @en The light type enumeration.
          * @zh 光源类型枚举。
@@ -10776,8 +15732,8 @@ export namespace renderer {
              * @en The color of the light
              * @zh 光源的颜色
              */
-            set color(color: math.Vec3);
-            get color(): math.Vec3;
+            set color(color: Vec3);
+            get color(): Vec3;
             /**
              * @en Whether to use color temperature
              * @zh 是否使用光源的色温
@@ -10794,8 +15750,8 @@ export namespace renderer {
              * @en The float RGB value of the color temperature, each channel is from 0 to 1
              * @zh 色温的浮点数颜色值，每个通道都是从 0 到 1
              */
-            get colorTemperatureRGB(): math.Vec3;
-            get finalColor(): Readonly<math.Vec3>;
+            get colorTemperatureRGB(): Vec3;
+            get finalColor(): Readonly<Vec3>;
             /**
              * @en Visibility mask of the light, declaring a set of node layers that will be visible to this light.
              * @zh 光照的可见性掩码，声明在当前光照中可见的节点层级集合。
@@ -10826,9 +15782,9 @@ export namespace renderer {
              */
             get scene(): RenderScene | null;
             protected _baked: boolean;
-            protected _color: math.Vec3;
+            protected _color: Vec3;
             protected _colorTemp: number;
-            protected _colorTempRGB: math.Vec3;
+            protected _colorTempRGB: Vec3;
             protected _scene: RenderScene | null;
             protected _node: Node | null;
             protected _name: string | null;
@@ -10856,7 +15812,7 @@ export namespace renderer {
          * @zh 渲染场景中的方向光抽象，这是场景中的主光源。作为主光源，每个场景只能有一个方向光，它也包含阴影配置，用来生成实时阴影。
          */
         export class DirectionalLight extends Light {
-            protected _dir: math.Vec3;
+            protected _dir: Vec3;
             protected _illuminanceHDR: number;
             protected _illuminanceLDR: number;
             protected _shadowEnabled: boolean;
@@ -10880,8 +15836,8 @@ export namespace renderer {
              * @en The direction vector of the light
              * @zh 光源的方向
              */
-            set direction(dir: math.Vec3);
-            get direction(): math.Vec3;
+            set direction(dir: Vec3);
+            get direction(): Vec3;
             /**
              * @en The illuminance of the light in Lux(lx)
              * @zh 光源的辐照度，单位是 Lux(lx)
@@ -11025,7 +15981,7 @@ export namespace renderer {
              * @en The world position of the light source
              * @zh 光源中心点的世界坐标
              */
-            get position(): math.Vec3;
+            get position(): Vec3;
             /**
              * @en The size of the light source
              * @zh 球面光源的尺寸
@@ -11066,7 +16022,7 @@ export namespace renderer {
             protected _range: number;
             protected _luminanceHDR: number;
             protected _luminanceLDR: number;
-            protected _pos: math.Vec3;
+            protected _pos: Vec3;
             protected _aabb: geometry.AABB;
             constructor();
             initialize(): void;
@@ -11081,11 +16037,11 @@ export namespace renderer {
          * @zh 渲染场景中的聚光灯抽象，可以照亮光源方向上的一个锥形区域，支持生成阴影。
          */
         export class SpotLight extends Light {
-            protected _dir: math.Vec3;
+            protected _dir: Vec3;
             protected _range: number;
             protected _spotAngle: number;
             protected _angleAttenuationStrength: number;
-            protected _pos: math.Vec3;
+            protected _pos: Vec3;
             protected _aabb: geometry.AABB;
             protected _frustum: geometry.Frustum;
             /**
@@ -11105,7 +16061,7 @@ export namespace renderer {
              * @en The world position of the light source
              * @zh 光源的世界坐标
              */
-            get position(): math.Vec3;
+            get position(): Vec3;
             /**
              * @en The size of the spot light source
              * @zh 聚光灯的光源尺寸
@@ -11140,7 +16096,7 @@ export namespace renderer {
              * @en The direction of the spot light
              * @zh 聚光灯的照明方向
              */
-            get direction(): math.Vec3;
+            get direction(): Vec3;
             /**
              * @en The setter will take the value as the cone angle,
              * but the getter will give you the cosine value of the half cone angle: `cos(angle / 2)`.
@@ -11207,7 +16163,7 @@ export namespace renderer {
              * @en The world position of the light source.
              * @zh 光源中心点的世界坐标。
              */
-            get position(): Readonly<math.Vec3>;
+            get position(): Readonly<Vec3>;
             /**
              * @en The lighting range of the light source.
              * @zh 点光源的光照范围。
@@ -11255,22 +16211,22 @@ export namespace renderer {
              * @en The direction vector of the light
              * @zh 光源的方向
              */
-            get direction(): Readonly<math.Vec3>;
+            get direction(): Readonly<Vec3>;
             /**
              * @en The right vector of the light
              * @zh 光源的右方向
              */
-            get right(): Readonly<math.Vec3>;
+            get right(): Readonly<Vec3>;
             /**
              * @en The world position of the light source
              * @zh 光源的世界坐标
              */
-            get position(): Readonly<math.Vec3>;
+            get position(): Readonly<Vec3>;
             /**
              * @en The world scale of the light source
              * @zh 光源的世界缩放
              */
-            get scale(): Readonly<math.Vec3>;
+            get scale(): Readonly<Vec3>;
             /**
              * @en The illuminance of the light in Lux(lx)
              * @zh 光源的辐照度，单位是 Lux(lx)
@@ -11310,11 +16266,11 @@ export namespace renderer {
             realtimePlanarTexture: RenderTexture | null;
             protected _resolution: number;
             protected _clearFlag: number;
-            protected _backgroundColor: math.Color;
+            protected _backgroundColor: Color;
             protected _visibility: number;
             protected _probeType: ProbeType;
             protected _cubemap: TextureCube | null;
-            protected readonly _size: math.Vec3;
+            protected readonly _size: Vec3;
             /**
              * @en Reflection probe cube pattern preview sphere
              * @zh 反射探针cube模式的预览小球
@@ -11343,8 +16299,8 @@ export namespace renderer {
              * @en Clearing color of the camera.
              * @zh 相机的颜色缓冲默认值。
              */
-            set backgroundColor(val: math.Color);
-            get backgroundColor(): math.Color;
+            set backgroundColor(val: Color);
+            get backgroundColor(): Color;
             /**
              * @en Visibility mask, declaring a set of node layers that will be visible to this camera.
              * @zh 可见性掩码，声明在当前相机中可见的节点层级集合。
@@ -11355,8 +16311,8 @@ export namespace renderer {
              * @en Gets or sets the size of the box, in local space.
              * @zh 获取或设置盒的大小。
              */
-            set size(value: math.Vec3);
-            get size(): math.Vec3;
+            set size(value: Vec3);
+            get size(): Vec3;
             set cubemap(val: TextureCube | null);
             get cubemap(): TextureCube | null;
             /**
@@ -11407,7 +16363,7 @@ export namespace renderer {
             switchProbeType(type: ProbeType, sourceCamera: Camera | null): void;
             getProbeId(): number;
             updateProbeId(id: any): void;
-            renderArea(): math.Vec2;
+            renderArea(): Vec2;
             isFinishedRendering(): boolean;
             validate(): boolean;
             destroy(): void;
@@ -11451,8 +16407,8 @@ export namespace renderer {
              */
             protected _lockedLODLevelVec: number[];
             constructor();
-            set localBoundaryCenter(val: Readonly<math.Vec3>);
-            get localBoundaryCenter(): Readonly<math.Vec3>;
+            set localBoundaryCenter(val: Readonly<Vec3>);
+            get localBoundaryCenter(): Readonly<Vec3>;
             get lodCount(): number;
             set objectSize(val: number);
             get objectSize(): number;
@@ -11530,7 +16486,7 @@ export namespace renderer {
      * @en Vector type uniforms
      * @zh 向量类型 uniform
      */
-    export type MaterialProperty = number | math.Vec2 | math.Vec3 | math.Vec4 | math.Color | math.Mat3 | math.Mat4 | math.Quat;
+    export type MaterialProperty = number | Vec2 | Vec3 | Vec4 | Color | math.Mat3 | math.Mat4 | Quat;
     export const type2reader: {
         0: (a: Float32Array, v: number, idx?: number) => void;
         5: (a: Int32Array, v: number, idx?: number) => number;
@@ -11547,25 +16503,25 @@ export namespace renderer {
     export const type2writer: {
         0: (a: Float32Array, v: number, idx?: number) => void;
         5: (a: Int32Array, v: number, idx?: number) => number;
-        6: (a: Int32Array, v: math.Vec2, idx?: number) => Int32Array;
-        7: (a: Int32Array, v: math.Vec3, idx?: number) => Int32Array;
-        8: (a: Int32Array, v: math.Vec4, idx?: number) => Int32Array;
+        6: (a: Int32Array, v: Vec2, idx?: number) => Int32Array;
+        7: (a: Int32Array, v: Vec3, idx?: number) => Int32Array;
+        8: (a: Int32Array, v: Vec4, idx?: number) => Int32Array;
         13: (a: Float32Array, v: number, idx?: number) => number;
-        14: (a: Float32Array, v: math.Vec2, idx?: number) => Float32Array;
-        15: (a: Float32Array, v: math.Vec3, idx?: number) => Float32Array;
-        16: (a: Float32Array, v: math.Vec4, idx?: number) => Float32Array;
+        14: (a: Float32Array, v: Vec2, idx?: number) => Float32Array;
+        15: (a: Float32Array, v: Vec3, idx?: number) => Float32Array;
+        16: (a: Float32Array, v: Vec4, idx?: number) => Float32Array;
         21: (a: Float32Array, v: math.Mat3, idx?: number) => Float32Array;
         25: (a: Float32Array, v: math.Mat4, idx?: number) => Float32Array;
     };
     export const type2validator: {
         5: (v: number) => boolean;
         13: (v: number) => boolean;
-        6: (v: math.Vec2) => boolean;
-        14: (v: math.Vec2) => boolean;
-        7: (v: math.Vec3) => boolean;
-        15: (v: math.Vec3) => boolean;
-        8: (v: math.Vec4) => boolean;
-        16: (v: math.Vec4 | math.Color | math.Quat) => boolean;
+        6: (v: Vec2) => boolean;
+        14: (v: Vec2) => boolean;
+        7: (v: Vec3) => boolean;
+        15: (v: Vec3) => boolean;
+        8: (v: Vec4) => boolean;
+        16: (v: Vec4 | Color | Quat) => boolean;
         21: (v: math.Mat3) => boolean;
         25: (v: math.Mat4) => boolean;
     };
@@ -12393,1703 +17349,12 @@ export namespace math {
          */
         export const INT_MIN: number;
     }
-    /**
-     * @en Representation of 2D vectors and points.
-     * @zh 二维向量。
-     */
-    export class Vec2 extends ValueType {
-        static ZERO: Readonly<Vec2>;
-        static ONE: Readonly<Vec2>;
-        static NEG_ONE: Readonly<Vec2>;
-        static UNIT_X: Readonly<Vec2>;
-        static UNIT_Y: Readonly<Vec2>;
-        /**
-         * @en Obtains a clone of the given vector object
-         * @zh 获得指定向量的拷贝
-         */
-        static clone<Out extends IVec2Like>(a: Out): Vec2;
-        /**
-         * @en Copy the target vector and save the results to out vector object
-         * @zh 复制目标向量
-         */
-        static copy<Out extends IVec2Like>(out: Out, a: Out): Out;
-        /**
-         * @en Sets the out vector with the given x and y values
-         * @zh 设置向量值
-         */
-        static set<Out extends IVec2Like>(out: Out, x: number, y: number): Out;
-        /**
-         * @en Element-wise vector addition and save the results to out vector object
-         * @zh 逐元素向量加法
-         */
-        static add<Out extends IVec2Like>(out: Out, a: Out, b: Out): Out;
-        /**
-         * @en Element-wise vector subtraction and save the results to out vector object
-         * @zh 逐元素向量减法
-         */
-        static subtract<Out extends IVec2Like>(out: Out, a: Out, b: Out): Out;
-        /**
-         * @en Element-wise vector multiplication and save the results to out vector object
-         * @zh 逐元素向量乘法
-         */
-        static multiply<Out extends IVec2Like>(out: Out, a: Out, b: Out): Out;
-        /**
-         * @en Element-wise vector division and save the results to out vector object
-         * @zh 逐元素向量除法
-         */
-        static divide<Out extends IVec2Like>(out: Out, a: Out, b: Out): Out;
-        /**
-         * @en Rounds up by elements of the vector and save the results to out vector object
-         * @zh 逐元素向量向上取整
-         */
-        static ceil<Out extends IVec2Like>(out: Out, a: Out): Out;
-        /**
-         * @en Element-wise rounds down of the current vector and save the results to the out vector
-         * @zh 逐元素向量向下取整
-         */
-        static floor<Out extends IVec2Like>(out: Out, a: Out): Out;
-        /**
-         * @en Calculates element-wise minimum values and save to the out vector
-         * @zh 逐元素向量最小值
-         */
-        static min<Out extends IVec2Like>(out: Out, a: Out, b: Out): Out;
-        /**
-         * @en Calculates element-wise maximum values and save to the out vector
-         * @zh 逐元素向量最大值
-         */
-        static max<Out extends IVec2Like>(out: Out, a: Out, b: Out): Out;
-        /**
-         * @en Calculates element-wise round results and save to the out vector
-         * @zh 逐元素向量四舍五入取整
-         */
-        static round<Out extends IVec2Like>(out: Out, a: Out): Out;
-        /**
-         * @en Vector scalar multiplication and save the results to out vector object
-         * @zh 向量标量乘法
-         */
-        static multiplyScalar<Out extends IVec2Like>(out: Out, a: Out, b: number): Out;
-        /**
-         * @en Element-wise multiplication and addition with the equation: a + b * scale
-         * @zh 逐元素向量乘加: A + B * scale
-         */
-        static scaleAndAdd<Out extends IVec2Like>(out: Out, a: Out, b: Out, scale: number): Out;
-        /**
-         * @en Calculates the euclidean distance of two vectors
-         * @zh 求两向量的欧氏距离
-         */
-        static distance<Out extends IVec2Like>(a: Out, b: Out): number;
-        /**
-         * @en Calculates the squared euclidean distance of two vectors
-         * @zh 求两向量的欧氏距离平方
-         */
-        static squaredDistance<Out extends IVec2Like>(a: Out, b: Out): number;
-        /**
-         * @en Calculates the length of the vector
-         * @zh 求向量长度
-         */
-        static len<Out extends IVec2Like>(a: Out): number;
-        /**
-         * @en Calculates the squared length of the vector
-         * @zh 求向量长度平方
-         */
-        static lengthSqr<Out extends IVec2Like>(a: Out): number;
-        /**
-         * @en Sets each element to its negative value
-         * @zh 逐元素向量取负
-         */
-        static negate<Out extends IVec2Like>(out: Out, a: Out): Out;
-        /**
-         * @en Sets each element to its inverse value, zero value will become Infinity
-         * @zh 逐元素向量取倒数，接近 0 时返回 Infinity
-         */
-        static inverse<Out extends IVec2Like>(out: Out, a: Out): Out;
-        /**
-         * @en Sets each element to its inverse value, zero value will remain zero
-         * @zh 逐元素向量取倒数，接近 0 时返回 0
-         */
-        static inverseSafe<Out extends IVec2Like>(out: Out, a: Out): Out;
-        /**
-         * @en Sets the normalized vector to the out vector, returns a zero vector if input is a zero vector.
-         * @zh 归一化向量，输入零向量将会返回零向量。
-         */
-        static normalize<Out extends IVec2Like, Vec2Like extends IVec2Like>(out: Out, a: Vec2Like): Out;
-        /**
-         * @en Calculates the dot product of the vector
-         * @zh 向量点积（数量积）
-         */
-        static dot<Out extends IVec2Like>(a: Out, b: Out): number;
-        /**
-         * @en Calculates the cross product of the vector
-         * @zh 向量叉积（向量积），注意二维向量的叉积为与 Z 轴平行的三维向量
-         * @override (a:Vec2, b:Vec2) => number
-         * @override [deprecated] (out:Vec3, a:Vec2, b:Vec2) => Vec3
-         */
-        static cross(a: IVec2Like, b: IVec2Like): number;
-        /**
-         * @deprecated Consider use another overrides please.
-         */
-        static cross<Out extends IVec2Like>(out: Vec3, a: Out, b: Out): Vec3;
-        /**
-         * @en Calculates the linear interpolation between two vectors with a given ratio: A + t * (B - A)
-         * @zh 逐元素向量线性插值： A + t * (B - A)
-         */
-        static lerp<Out extends IVec2Like>(out: Out, a: Out, b: Out, t: number): Out;
-        /**
-         * @en Generates a uniformly distributed random vector points from center to the surface of the unit sphere
-         * @zh 生成一个在单位圆上均匀分布的随机向量
-         * @param scale vector length
-         */
-        static random<Out extends IVec2Like>(out: Out, scale?: number): Out;
-        /**
-         * @en Vector and third order matrix multiplication, will complete the vector with a third value as one
-         * @zh 向量与三维矩阵乘法，默认向量第三位为 1。
-         */
-        static transformMat3<Out extends IVec2Like, MatLike extends IMat3Like>(out: Out, a: Out, m: IMat3Like): Out;
-        /**
-         * @en Vector and third order matrix multiplication, will complete the vector with a third and a fourth element as one
-         * @zh 向量与四维矩阵乘法，默认向量第三位为 0，第四位为 1。
-         */
-        static transformMat4<Out extends IVec2Like, MatLike extends IMat4Like>(out: Out, a: Out, m: IMat4Like): Out;
-        /**
-         * @en Gets the string representation of the given vector
-         * @zh 返回向量的字符串表示
-         */
-        static str<Out extends IVec2Like>(a: Out): string;
-        /**
-         * @en Converts the given vector to an array
-         * @zh 向量转数组
-         * @param ofs Array Start Offset
-         */
-        static toArray<Out extends __private._types_globals__IWritableArrayLike<number>>(out: Out, v: IVec2Like, ofs?: number): Out;
-        /**
-         * @en Converts the given array to a vector
-         * @zh 数组转向量
-         * @param ofs Array Start Offset
-         */
-        static fromArray<Out extends IVec2Like>(out: Out, arr: __private._types_globals__IWritableArrayLike<number>, ofs?: number): Out;
-        /**
-         * @en Check the equality of the two given vectors
-         * @zh 向量等价判断
-         */
-        static strictEquals<Out extends IVec2Like>(a: Out, b: Out): boolean;
-        /**
-         * @en Check whether the two given vectors are approximately equivalent
-         * @zh 排除浮点数误差的向量近似等价判断
-         */
-        static equals<Out extends IVec2Like>(a: Out, b: Out, epsilon?: number): boolean;
-        /**
-         * @en Calculates the radian angle between two vectors, returns zero if either vector is a zero vector.
-         * @zh 求两向量夹角弧度，任意一个向量是零向量则返回零。
-         */
-        static angle<Out extends IVec2Like>(a: Out, b: Out): number;
-        /**
-         * @en x component.
-         * @zh x 分量。
-         */
-        x: number;
-        /**
-         * @en y component.
-         * @zh y 分量。
-         */
-        y: number;
-        constructor(other: Vec2);
-        constructor(x?: number, y?: number);
-        /**
-         * @en clone a Vec2 value
-         * @zh 克隆当前向量。
-         */
-        clone(): Vec2;
-        /**
-         * @en Set the current vector value with the given vector.
-         * @zh 设置当前向量使其与指定向量相等。
-         * @param other Specified vector
-         * @return `this`
-         */
-        set(other: Vec2): Vec2;
-        /**
-         * @en Set the value of each component of the current vector.
-         * @zh 设置当前向量的具体分量值。
-         * @param x x value
-         * @param y y value
-         * @return `this`
-         */
-        set(x?: number, y?: number): Vec2;
-        /**
-         * @en Check whether the vector approximately equals another one.
-         * @zh 判断当前向量是否在误差范围内与指定向量相等。
-         * @param other Specified vector
-         * @param epsilon The error allowed. It`s should be a non-negative number.
-         * @return Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
-         */
-        equals(other: Vec2, epsilon?: number): boolean;
-        /**
-         * @en Check whether the vector approximately equals another one.
-         * @zh 判断当前向量是否在误差范围内与指定分量的向量相等。
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         * @param epsilon The error allowed. It`s should be a non-negative number.
-         * @return Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
-         */
-        equals2f(x: number, y: number, epsilon?: number): boolean;
-        /**
-         * @en Check whether the current vector strictly equals another Vec2.
-         * @zh 判断当前向量是否与指定向量相等。
-         * @param other specified vector
-         * @return Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
-         */
-        strictEquals(other: Vec2): boolean;
-        /**
-         * @en Check whether the current vector strictly equals another Vec2.
-         * @zh 判断当前向量是否与指定分量的向量相等。
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         * @return Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
-         */
-        strictEquals2f(x: number, y: number): boolean;
-        /**
-         * @en Transform to string with vector information.
-         * @zh 返回当前向量的字符串表示。
-         * @returns The string with vector information
-         */
-        toString(): string;
-        /**
-         * @en Calculate linear interpolation result between this vector and another one with given ratio.
-         * @zh 根据指定的插值比率，从当前向量到目标向量之间做插值。
-         * @param to Target vector
-         * @param ratio The interpolation coefficient.The range is [0,1].
-         */
-        lerp(to: Vec2, ratio: number): Vec2;
-        /**
-         * @en Clamp the vector between minInclusive and maxInclusive.
-         * @zh 设置当前向量的值，使其各个分量都处于指定的范围内。
-         * @param minInclusive Minimum value allowed
-         * @param maxInclusive Maximum value allowed
-         * @return `this`
-         */
-        clampf(minInclusive: Vec2, maxInclusive: Vec2): Vec2;
-        /**
-         * @en Adds the current vector with another one and return this
-         * @zh 向量加法。将当前向量与指定向量的相加
-         * @param other specified vector
-         */
-        add(other: Vec2): Vec2;
-        /**
-         * @en Adds the current vector with another one and return this
-         * @zh 向量加法。将当前向量与指定分量的向量相加
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         */
-        add2f(x: number, y: number): Vec2;
-        /**
-         * @en Subtracts one vector from this, and returns this.
-         * @zh 向量减法。将当前向量减去指定向量
-         * @param other specified vector
-         */
-        subtract(other: Vec2): Vec2;
-        /**
-         * @en Subtracts one vector from this, and returns this.
-         * @zh 向量减法。将当前向量减去指定分量的向量
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         */
-        subtract2f(x: number, y: number): Vec2;
-        /**
-         * @en Multiplies the current vector with a number, and returns this.
-         * @zh 向量数乘。将当前向量数乘指定标量
-         * @param scalar scalar number
-         */
-        multiplyScalar(scalar: number): Vec2;
-        /**
-         * @en Multiplies the current vector with another one and return this
-         * @zh 向量乘法。将当前向量乘以与指定向量的结果赋值给当前向量。
-         * @param other specified vector
-         */
-        multiply(other: Vec2): Vec2;
-        /**
-         * @en Multiplies the current vector with another one and return this
-         * @zh 向量乘法。将当前向量与指定分量的向量相乘的结果赋值给当前向量。
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         */
-        multiply2f(x: number, y: number): Vec2;
-        /**
-         * @en Element-wisely divides this vector with another one, and return this.
-         * @zh 向量逐元素相除。将当前向量与指定分量的向量相除的结果赋值给当前向量。
-         * @param other specified vector
-         */
-        divide(other: Vec2): Vec2;
-        /**
-         * @en Element-wisely divides this vector with another one, and return this.
-         * @zh 向量逐元素相除。将当前向量与指定分量的向量相除的结果赋值给当前向量。
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         */
-        divide2f(x: number, y: number): Vec2;
-        /**
-         * @en Sets each component of this vector with its negative value
-         * @zh 将当前向量的各个分量取反
-         */
-        negative(): Vec2;
-        /**
-         * @en Calculates the dot product with another vector
-         * @zh 向量点乘。
-         * @param other specified vector
-         * @return The result of calculates the dot product with another vector
-         */
-        dot(other: Vec2): number;
-        /**
-         * @en Calculates the cross product with another vector.
-         * @zh 向量叉乘。
-         * @param other specified vector
-         * @return `out`
-         */
-        cross(other: Vec2): number;
-        /**
-         * @en Returns the length of this vector.
-         * @zh 计算向量的长度（模）。
-         * @return Length of vector
-         */
-        length(): number;
-        /**
-         * @en Returns the squared length of this vector.
-         * @zh 计算向量长度（模）的平方。
-         * @return the squared length of this vector
-         */
-        lengthSqr(): number;
-        /**
-         * @en Normalize the current vector.
-         * @zh 将当前向量归一化。
-         */
-        normalize(): Vec2;
-        /**
-         * @en Calculates radian angle between two vectors, returns zero if either vector is a zero vector.
-         * @zh 获取当前向量和指定向量之间的弧度，任意一个向量是零向量则返回零。
-         * @param other specified vector.
-         * @return The angle between the current vector and the specified vector.
-         */
-        angle(other: Vec2): number;
-        /**
-         * @en Get angle in radian between this and vector with direction.
-         * @zh 获取当前向量和指定向量之间的有符号弧度。<br/>
-         * 有符号弧度的取值范围为 (-PI, PI]，当前向量可以通过逆时针旋转有符号角度与指定向量同向。<br/>
-         * @param other specified vector
-         * @return The signed angle between the current vector and the specified vector (in radians);
-         * if there is a zero vector in the current vector and the specified vector, 0 is returned.
-         */
-        signAngle(other: Vec2): number;
-        /**
-         * @en Rotates the current vector by an angle in radian value. Counterclockwise is the positive direction.
-         * @zh 将当前向量进行旋转，逆时针为正方向。
-         * @param radians radians of rotation.
-         */
-        rotate(radians: number): Vec2;
-        /**
-         * @en Projects the current vector on another one
-         * @zh 计算当前向量在指定向量上的投影向量。
-         * @param other specified vector
-         */
-        project(other: Vec2): Vec2;
-        /**
-         * @en Transforms the vec2 with a mat4. 3rd vector component is implicitly '0', 4th vector component is implicitly '1'
-         * @zh 将当前向量视为 z 分量为 0、w 分量为 1 的四维向量，<br/>
-         * 应用四维矩阵变换到当前矩阵<br/>
-         * @param matrix matrix to transform with
-         */
-        transformMat4(matrix: Mat4): Vec2;
-        /**
-         * @en Converts the current Vec2 object to a Vec3 object by adding a z-component of 0.
-         * @zh 将当前的Vec2对象转换为一个z分量为0的Vec3对象。
-         * @returns Vec3 @en A new Vec3 object created from the current Vec2 object with z-component set to 0.
-         * @zh 从当前的Vec2对象创建一个新的Vec3对象，其中z分量设置为0。
-         */
-        toVec3(): Vec3;
-    }
     export function v2(other: Vec2): Vec2;
     export function v2(x?: number, y?: number): Vec2;
-    /**
-     * @en Representation of 3D vectors and points.
-     * @zh 三维向量。
-     */
-    export class Vec3 extends ValueType {
-        static UNIT_X: Readonly<Vec3>;
-        static UNIT_Y: Readonly<Vec3>;
-        static UNIT_Z: Readonly<Vec3>;
-        static RIGHT: Readonly<Vec3>;
-        static UP: Readonly<Vec3>;
-        static FORWARD: Readonly<Vec3>;
-        static ZERO: Readonly<Vec3>;
-        static ONE: Readonly<Vec3>;
-        static NEG_ONE: Readonly<Vec3>;
-        /**
-         * @en return a Vec3 object with x = 0, y = 0, z = 0.
-         * @zh 将目标赋值为零向量
-         */
-        static zero<Out extends IVec3Like>(out: Out): Out;
-        /**
-         * @en Obtains a clone of the given vector object
-         * @zh 获得指定向量的拷贝
-         */
-        static clone<Out extends IVec3Like>(a: Out): Vec3;
-        /**
-         * @en Copy the target vector and save the results to out vector object
-         * @zh 复制目标向量
-         */
-        static copy<Out extends IVec3Like, Vec3Like extends IVec3Like>(out: Out, a: Vec3Like): Out;
-        /**
-         * @en Sets the out vector with the given x, y and z values
-         * @zh 设置向量值
-         */
-        static set<Out extends IVec3Like>(out: Out, x: number, y: number, z: number): Out;
-        /**
-         * @en Element-wise vector addition and save the results to out vector object
-         * @zh 逐元素向量加法
-         */
-        static add<Out extends IVec3Like>(out: Out, a: IVec3Like, b: IVec3Like): Out;
-        /**
-         * @en Element-wise vector subtraction and save the results to out vector object
-         * @zh 逐元素向量减法
-         */
-        static subtract<Out extends IVec3Like>(out: Out, a: IVec3Like, b: IVec3Like): Out;
-        /**
-         * @en Element-wise vector multiplication and save the results to out vector object
-         * @zh 逐元素向量乘法 (分量积)
-         */
-        static multiply<Out extends IVec3Like>(out: Out, a: IVec3Like, b: IVec3Like): Out;
-        /**
-         * @en Element-wise vector division and save the results to out vector object
-         * @zh 逐元素向量除法
-         */
-        static divide<Out extends IVec3Like>(out: Out, a: IVec3Like, b: IVec3Like): Out;
-        /**
-         * @en Rounds up by elements of the vector and save the results to out vector object
-         * @zh 逐元素向量向上取整
-         */
-        static ceil<Out extends IVec3Like>(out: Out, a: IVec3Like): Out;
-        /**
-         * @en Element-wise rounds down of the current vector and save the results to the out vector
-         * @zh 逐元素向量向下取整
-         */
-        static floor<Out extends IVec3Like>(out: Out, a: IVec3Like): Out;
-        /**
-         * @en Calculates element-wise minimum values and save to the out vector
-         * @zh 逐元素向量最小值
-         */
-        static min<Out extends IVec3Like>(out: Out, a: IVec3Like, b: IVec3Like): Out;
-        /**
-         * @en Calculates element-wise maximum values and save to the out vector
-         * @zh 逐元素向量最大值
-         */
-        static max<Out extends IVec3Like>(out: Out, a: IVec3Like, b: IVec3Like): Out;
-        /**
-         * @en Calculates element-wise round results and save to the out vector
-         * @zh 逐元素向量四舍五入取整
-         */
-        static round<Out extends IVec3Like>(out: Out, a: IVec3Like): Out;
-        /**
-         * @en Vector scalar multiplication and save the results to out vector object
-         * @zh 向量标量乘法
-         */
-        static multiplyScalar<Out extends IVec3Like, Vec3Like extends IVec3Like>(out: Out, a: Vec3Like, b: number): Out;
-        /**
-         * @en Element-wise multiplication and addition with the equation: a + b * scale
-         * @zh 逐元素向量乘加: A + B * scale
-         */
-        static scaleAndAdd<Out extends IVec3Like>(out: Out, a: IVec3Like, b: IVec3Like, scale: number): Out;
-        /**
-         * @en Calculates the euclidean distance of two vectors
-         * @zh 求两向量的欧氏距离
-         */
-        static distance(a: IVec3Like, b: IVec3Like): number;
-        /**
-         * @en Calculates the squared euclidean distance of two vectors
-         * @zh 求两向量的欧氏距离平方
-         */
-        static squaredDistance(a: IVec3Like, b: IVec3Like): number;
-        /**
-         * @en Calculates the length of the vector
-         * @zh 求向量长度
-         */
-        static len(a: IVec3Like): number;
-        /**
-         * @en Calculates the squared length of the vector
-         * @zh 求向量长度平方
-         */
-        static lengthSqr(a: IVec3Like): number;
-        /**
-         * @en Sets each element to its negative value
-         * @zh 逐元素向量取负
-         */
-        static negate<Out extends IVec3Like>(out: Out, a: IVec3Like): Out;
-        /**
-         * @en Sets each element to its inverse value, zero value will become Infinity
-         * @zh 逐元素向量取倒数，接近 0 时返回 Infinity
-         */
-        static invert<Out extends IVec3Like>(out: Out, a: IVec3Like): Out;
-        /**
-         * @en Sets each element to its inverse value, zero value will remain zero
-         * @zh 逐元素向量取倒数，接近 0 时返回 0
-         */
-        static invertSafe<Out extends IVec3Like>(out: Out, a: IVec3Like): Out;
-        /**
-         * @en Sets the normalized vector to the out vector, returns a zero vector if input is a zero vector.
-         * @zh 归一化向量，输入零向量将会返回零向量。
-         */
-        static normalize<Out extends IVec3Like>(out: Out, a: IVec3Like): Out;
-        /**
-         * @en Calculates the dot product of the vector
-         * @zh 向量点积（数量积）
-         */
-        static dot<Out extends IVec3Like>(a: Out, b: IVec3Like): number;
-        /**
-         * @en Calculates the cross product of the vector
-         * @zh 向量叉积（向量积）
-         */
-        static cross<Out extends IVec3Like>(out: Out, a: IVec3Like, b: IVec3Like): Out;
-        /**
-         * @en Calculates the linear interpolation between two vectors with a given ratio: A + t * (B - A)
-         * @zh 逐元素向量线性插值： A + t * (B - A)
-         */
-        static lerp<Out extends IVec3Like>(out: Out, a: IVec3Like, b: IVec3Like, t: number): Out;
-        /**
-         * @zh 球面线性插值。多用于插值两个方向向量。
-         * @en Spherical linear interpolation. Commonly used in interpolation between directional vectors.
-         * @param out @zh 输出向量。 @en Output vector.
-         * @param from @zh 起点向量。 @en Start vector.
-         * @param to @zh 终点向量。 @en Destination vector.
-         * @param t @zh 插值参数。@en Interpolation parameter.
-         * @returns `out`
-         * @description
-         * @zh
-         * - 如果 `from`、`to` 中任何一个接近零向量，则结果就是 `from` 到 `to` 线性插值的结果；
-         *
-         * - 否则，如果 `from`、`to` 方向刚好接近相反，
-         * 则结果向量是满足以下条件的一个向量：结果向量和两个输入向量的夹角之比是 `t`，其长度是 `from` 到 `to` 的长度线性插值的结果；
-         *
-         * - 否则，结果是从标准化后的 `from` 到 标准化后的 `to`
-         * 进行球面线性插值的结果乘以 `from` 到 `to` 的长度线性插值后的长度。
-         * @en
-         * - If either `from` or `to` is close to zero vector,
-         * the result would be the (non-spherical) linear interpolation result from `from` to `to`.
-         *
-         * - Otherwise, if `from` and `to` have almost opposite directions,
-         * the result would be such a vector so that:
-         * The angle ratio between result vector and input vectors is `t`,
-         * the length of result vector is the linear interpolation of lengths from `from` to `to`.
-         *
-         * - Otherwise, the result would be the spherical linear interpolation result
-         * from normalized `from` to normalized `to`,
-         * then scaled by linear interpolation of lengths from `from` to `to`.
-         */
-        static slerp: <Out extends IVec3Like>(out: Out, from: Readonly<IVec3Like>, to: Readonly<IVec3Like>, t: number) => Out;
-        /**
-         * @en Generates a uniformly distributed random vector points from center to the surface of the unit sphere
-         * @zh 生成一个在单位球体上均匀分布的随机向量
-         * @param scale vector length
-         */
-        static random<Out extends IVec3Like>(out: Out, scale?: number): Out;
-        /**
-         * @en Vector and fourth order matrix multiplication, will complete the vector with a fourth value as one
-         * @zh 向量与四维矩阵乘法，默认向量第四位为 1。
-         */
-        static transformMat4<Out extends IVec3Like>(out: Out, a: IVec3Like, m: IMat4Like): Out;
-        /**
-         * @en Vector and fourth order matrix multiplication, will complete the vector with a fourth element as one
-         * @zh 向量与四维矩阵乘法，默认向量第四位为 0。
-         */
-        static transformMat4Normal<Out extends IVec3Like>(out: Out, a: IVec3Like, m: IMat4Like): Out;
-        /**
-         * @en Vector and third order matrix multiplication
-         * @zh 向量与三维矩阵乘法
-         */
-        static transformMat3<Out extends IVec3Like>(out: Out, a: IVec3Like, m: IMat3Like): Out;
-        /**
-         * @en Affine transformation vector
-         * @zh 向量仿射变换
-         */
-        static transformAffine<Out extends IVec3Like>(out: Out, v: IVec3Like, m: IMat4Like): Out;
-        /**
-         * @en Vector quaternion multiplication: q*a*q^{-1}.
-         * @zh 向量四元数乘法：q*a*q^{-1}。
-         */
-        static transformQuat<Out extends IVec3Like>(out: Out, a: IVec3Like, q: IQuatLike): Out;
-        /**
-         * @en Transforms the current vector with given scale, rotation and translation in order
-         * @zh 以缩放 -> 旋转 -> 平移顺序变换向量
-         */
-        static transformRTS<Out extends IVec3Like>(out: Out, a: IVec3Like, r: IQuatLike, t: IVec3Like, s: IVec3Like): Out;
-        /**
-         * @en Transforms the current vector with given scale, rotation and translation in reverse order
-         * @zh 以平移 -> 旋转 -> 缩放顺序逆变换向量
-         */
-        static transformInverseRTS<Out extends IVec3Like>(out: Out, a: IVec3Like, r: IQuatLike, t: IVec3Like, s: IVec3Like): Out;
-        /**
-         * @en Rotates the vector with specified angle around X axis
-         * @zh 绕 X 轴旋转向量指定弧度
-         * @param v rotation vector
-         * @param o center of rotation
-         * @param a radiance of rotation
-         */
-        static rotateX<Out extends IVec3Like>(out: Out, v: IVec3Like, o: IVec3Like, a: number): Out;
-        /**
-         * @en Rotates the vector with specified angle around Y axis
-         * @zh 绕 Y 轴旋转向量指定弧度
-         * @param v rotation vector
-         * @param o center of rotation
-         * @param a radiance of rotation
-         */
-        static rotateY<Out extends IVec3Like>(out: Out, v: IVec3Like, o: IVec3Like, a: number): Out;
-        /**
-         * @en Rotates the vector with specified angle around Z axis
-         * @zh 绕 Z 轴旋转向量指定弧度
-         * @param v rotation vector
-         * @param o center of rotation
-         * @param a radiance of rotation
-         */
-        static rotateZ<Out extends IVec3Like>(out: Out, v: IVec3Like, o: IVec3Like, a: number): Out;
-        /**
-         * @en Rotates the vector with specified angle around any n axis
-         * @zh 绕任意 n 轴旋转向量指定弧度
-         * @param v rotation vector
-         * @param o center of rotation
-         * @param n axis of rotation
-         * @param a radiance of rotation
-         */
-        static rotateN<Out extends IVec3Like>(out: Out, v: IVec3Like, o: IVec3Like, n: IVec3Like, a: number): Out;
-        /**
-         * @en Converts the given vector to an array
-         * @zh 向量转数组
-         * @param ofs Array Start Offset
-         */
-        static toArray<Out extends __private._types_globals__IWritableArrayLike<number>>(out: Out, v: IVec3Like, ofs?: number): Out;
-        /**
-         * @en Converts the given array to a vector
-         * @zh 数组转向量
-         * @param ofs Array Start Offset
-         */
-        static fromArray<Out extends IVec3Like>(out: Out, arr: __private._types_globals__IWritableArrayLike<number>, ofs?: number): Out;
-        /**
-         * @en Check the equality of the two given vectors
-         * @zh 向量等价判断
-         */
-        static strictEquals(a: IVec3Like, b: IVec3Like): boolean;
-        /**
-         * @en Check whether the two given vectors are approximately equivalent
-         * @zh 排除浮点数误差的向量近似等价判断
-         */
-        static equals(a: IVec3Like, b: IVec3Like, epsilon?: number): boolean;
-        /**
-         * @en Calculates the radian angle between two vectors
-         * @zh 求两向量夹角弧度
-         */
-        static angle(a: IVec3Like, b: IVec3Like): number;
-        /**
-         * @zh 计算 `a`、`b` 两向量之间的有符号夹角。
-         *
-         * 不妨假设 `a`、`b` 是钟表上的两根指针，其中 `a` 指向 12 点整，`normal` 是任何从钟表正面指出的向量。
-         * 当 `b` **逆时针** 从 12 点走到 6 点的过程中，它们的角度变化范围为 (0°, 180°)；
-         * 当 `b` **顺时针** 从 12 点走到 6 点的过程中，它们的角度变化范围为 (0°, -180°)。
-         *
-         * 反之，如果 `normal` 是任何从钟表反面指出的向量，两种范围将对调。
-         *
-         * @en Calculates the signed angle between the two vectors `a`, `b`.
-         *
-         * Suppose that `a` and `b` are two hands on a clock, where pointing at 12 o'clock,
-         * and `normal` is arbitrary vector pointing out from the dial side of the clock.
-         * As `b` goes counterclockwise from 12 o'clock to 6 o'clock, their angle varies in the range (0°, 180°);
-         * As `b` goes clockwise from 12 o'clock to 6 o'clock, their angle varies in the range (0°, -180°).
-         *
-         * Instead, if `normal` is arbitrary vector pointing out from the opposite side of the clock,
-         * the two ranges would swap.
-         *
-         * @param a @zh 向量 `a`。 @en The vector `a`.
-         * @param b @zh 向量 `b`。 @en The vector `b`.
-         * @param normal @zh 参考向量。 @en The reference vector.
-         * @returns @zh 向量 `a` 和 `b` 之间的有符号夹角。 @en The signed angle between `a`, `b`.
-         */
-        static signedAngle: (a: Readonly<IVec3Like>, b: Readonly<IVec3Like>, normal: Readonly<IVec3Like>) => number;
-        /**
-         * @en Calculates the projection vector on the specified plane
-         * @zh 计算向量在指定平面上的投影
-         * @param a projection vector
-         * @param n the normal line of specified plane
-         */
-        static projectOnPlane<Out extends IVec3Like>(out: Out, a: IVec3Like, n: IVec3Like): Out;
-        /**
-         * @en Calculates the projection on the specified vector
-         * @zh 计算向量在指定向量上的投影
-         * @param a projection vector
-         * @param b target vector
-         */
-        static project<Out extends IVec3Like>(out: Out, a: IVec3Like, b: IVec3Like): Out;
-        /**
-         * @en Calculates a new position from current to target no more than `maxStep` distance.
-         * @zh 计算一个新位置从当前位置移动不超过 `maxStep` 距离到目标位置。
-         * @param current current position
-         * @param target target position
-         * @param maxStep maximum moving distance
-         */
-        static moveTowards<Out extends IVec3Like>(out: Out, current: IVec3Like, target: IVec3Like, maxStep: number): Out;
-        /**
-         * @zh 生成指定向量的一个正交单位向量。如果指定的向量 **精确地** 是零向量，则返回 **精确的** 零向量。
-         * @en Generates an unit vector orthogonal to specified vector.
-         * If the specified vector is **strictly** zero vector, the result is **strict** zero vector.
-         * @param out @zh 生成的向量。@en The generated vector.
-         * @param n @zh 输入向量。该向量 **不必** 是标准化的。 @en The input vector. **Need not** to be normalized.
-         * @returns `out`
-         */
-        static generateOrthogonal<Out extends IVec3Like>(out: Out, n: Readonly<IVec3Like>): Out;
-        /**
-         * @en x component.
-         * @zh x 分量。
-         */
-        x: number;
-        /**
-         * @en y component.
-         * @zh y 分量。
-         */
-        y: number;
-        /**
-         * @en z component.
-         * @zh z 分量。
-         */
-        z: number;
-        constructor(v: Vec3);
-        constructor(x?: number, y?: number, z?: number);
-        /**
-         * @en clone a Vec3 value
-         * @zh 克隆当前向量。
-         */
-        clone(): Vec3;
-        /**
-         * @en Set the current vector value with the given vector.
-         * @zh 设置当前向量使其与指定向量相等。
-         * @param other Specified vector
-         * @returns `this`
-         */
-        set(other: Vec3): Vec3;
-        /**
-         * @en Set the value of each component of the current vector.
-         * @zh 设置当前向量的具体分量值。
-         * @param x x value
-         * @param y y value
-         * @param z z value
-         * @returns `this`
-         */
-        set(x?: number, y?: number, z?: number): Vec3;
-        /**
-         * @en Check whether the vector approximately equals another one.
-         * @zh 判断当前向量是否在误差范围内与指定向量相等。
-         * @param other Specified vector
-         * @param epsilon The error allowed. It`s should be a non-negative number.
-         * @returns Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
-         */
-        equals(other: Vec3, epsilon?: number): boolean;
-        /**
-         * @en Check whether the vector approximately equals another one.
-         * @zh 判断当前向量是否在误差范围内与指定分量的向量相等。
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         * @param z The z value of specified vector
-         * @param epsilon The error allowed. It`s should be a non-negative number.
-         * @returns Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
-         */
-        equals3f(x: number, y: number, z: number, epsilon?: number): boolean;
-        /**
-         * @en Check whether the current vector strictly equals another Vec3.
-         * @zh 判断当前向量是否与指定向量相等。
-         * @param other specified vector
-         * @returns Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
-         */
-        strictEquals(other: Vec3): boolean;
-        /**
-         * @en Check whether the current vector strictly equals another Vec3.
-         * @zh 判断当前向量是否与指定分量的向量相等。
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         * @param z The z value of specified vector
-         * @returns Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
-         */
-        strictEquals3f(x: number, y: number, z: number): boolean;
-        /**
-         * @en Transform to string with vector information.
-         * @zh 返回当前向量的字符串表示。
-         * @returns The string with vector information
-         */
-        toString(): string;
-        /**
-         * @en Calculate linear interpolation result between this vector and another one with given ratio.
-         * @zh 根据指定的插值比率，从当前向量到目标向量之间做插值。
-         * @param to Target vector
-         * @param ratio The interpolation coefficient.The range is [0,1].
-         */
-        lerp(to: Vec3, ratio: number): Vec3;
-        /**
-         * @en Adds the current vector with another one and return this
-         * @zh 向量加法。将当前向量与指定向量的相加
-         * @param other specified vector
-         */
-        add(other: Vec3): Vec3;
-        /**
-         * @en Adds the current vector with another one and return this
-         * @zh 向量加法。将当前向量与指定分量的向量相加
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         * @param z The z value of specified vector
-         */
-        add3f(x: number, y: number, z: number): Vec3;
-        /**
-         * @en Subtracts one vector from this, and returns this.
-         * @zh 向量减法。将当前向量减去指定向量的结果。
-         * @param other specified vector
-         */
-        subtract(other: Vec3): Vec3;
-        /**
-         * @en Subtracts one vector from this, and returns this.
-         * @zh 向量减法。将当前向量减去指定分量的向量
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         * @param z The z value of specified vector
-         */
-        subtract3f(x: number, y: number, z: number): Vec3;
-        /**
-         * @en Multiplies the current vector with a number, and returns this.
-         * @zh 向量数乘。将当前向量数乘指定标量
-         * @param scalar scalar number
-         */
-        multiplyScalar(scalar: number): Vec3;
-        /**
-         * @en Multiplies the current vector with another one and return this
-         * @zh 向量乘法。将当前向量乘以与指定向量的结果赋值给当前向量。
-         * @param other specified vector
-         */
-        multiply(other: Vec3): Vec3;
-        /**
-         * @en Multiplies the current vector with another one and return this
-         * @zh 向量乘法。将当前向量与指定分量的向量相乘的结果赋值给当前向量。
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         * @param z The z value of specified vector
-         */
-        multiply3f(x: number, y: number, z: number): Vec3;
-        /**
-         * @en Element-wisely divides this vector with another one, and return this.
-         * @zh 向量逐元素相除。将当前向量与指定分量的向量相除的结果赋值给当前向量。
-         * @param other specified vector
-         */
-        divide(other: Vec3): Vec3;
-        /**
-         * @en Element-wisely divides this vector with another one, and return this.
-         * @zh 向量逐元素相除。将当前向量与指定分量的向量相除的结果赋值给当前向量。
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         * @param z The z value of specified vector
-         */
-        divide3f(x: number, y: number, z: number): Vec3;
-        /**
-         * @en Sets each component of this vector with its negative value
-         * @zh 将当前向量的各个分量取反
-         */
-        negative(): Vec3;
-        /**
-         * @en Clamp the vector between minInclusive and maxInclusive.
-         * @zh 设置当前向量的值，使其各个分量都处于指定的范围内。
-         * @param minInclusive Minimum value allowed
-         * @param maxInclusive Maximum value allowed
-         * @returns `this`
-         */
-        clampf(minInclusive: Vec3, maxInclusive: Vec3): Vec3;
-        /**
-         * @en Calculates the dot product with another vector
-         * @zh 向量点乘。
-         * @param other specified vector
-         * @returns The result of calculates the dot product with another vector
-         */
-        dot(other: Vec3): number;
-        /**
-         * @en Calculates the cross product with another vector.
-         * @zh 向量叉乘。将当前向量左叉乘指定向量
-         * @param other specified vector
-         */
-        cross(other: Vec3): Vec3;
-        /**
-         * @en Returns the length of this vector.
-         * @zh 计算向量的长度（模）。
-         * @returns Length of vector
-         */
-        length(): number;
-        /**
-         * @en Returns the squared length of this vector.
-         * @zh 计算向量长度（模）的平方。
-         * @returns the squared length of this vector
-         */
-        lengthSqr(): number;
-        /**
-         * @en Normalize the current vector.
-         * @zh 将当前向量归一化
-         */
-        normalize(): Vec3;
-        /**
-         * @en Transforms the vec3 with a mat4. 4th vector component is implicitly '1'
-         * @zh 将当前向量视为 w 分量为 1 的四维向量，应用四维矩阵变换到当前矩阵
-         * @param matrix matrix to transform with
-         */
-        transformMat4(matrix: Mat4): Vec3;
-        /**
-         * @en Converts the current Vec3 object to a Vec2 object by adding a z-component of 0.
-         * @zh 将当前的Vec3对象转换为一个z分量为0的Vec3对象。
-         * @returns Vec2 @en A new Vec2 object created from the current Vec3 object with z-component ignored.
-         * @zh 从当前的Vec3对象创建一个新的Vec2对象，丢弃z分量。
-         */
-        toVec2(): Vec2;
-    }
     export function v3(other: Vec3): Vec3;
     export function v3(x?: number, y?: number, z?: number): Vec3;
-    /**
-     * @en Representation of four-dimensional vectors.
-     * @zh 四维向量。
-     */
-    export class Vec4 extends ValueType {
-        static ZERO: Readonly<Vec4>;
-        static ONE: Readonly<Vec4>;
-        static NEG_ONE: Readonly<Vec4>;
-        static UNIT_X: Readonly<Vec4>;
-        static UNIT_Y: Readonly<Vec4>;
-        static UNIT_Z: Readonly<Vec4>;
-        static UNIT_W: Readonly<Vec4>;
-        /**
-         * @en Obtains a clone of the given vector object
-         * @zh 获得指定向量的拷贝
-         */
-        static clone<Out extends IVec4Like>(a: Out): Vec4;
-        /**
-         * @en Copy the target vector and save the results to out vector object
-         * @zh 复制目标向量
-         */
-        static copy<Out extends IVec4Like>(out: Out, a: Out): Out;
-        /**
-         * @en Sets the out vector with the given x, y, z and w values
-         * @zh 设置向量值
-         */
-        static set<Out extends IVec4Like>(out: Out, x: number, y: number, z: number, w: number): Out;
-        /**
-         * @en set value from color
-         * @zh 从颜色值设置向量
-         * @param out
-         * @param color
-         */
-        static fromColor<Out extends IVec4Like>(out: Out, color: IColorLike): Out;
-        /**
-         * @en The angle between two vectors
-         * @zh 两个向量之间的夹角
-         */
-        static angle<Out extends IVec4Like>(a: Out, b: Out): number;
-        /**
-         * @en Element-wise vector addition and save the results to out vector object
-         * @zh 逐元素向量加法
-         */
-        static add<Out extends IVec4Like>(out: Out, a: Out, b: Out): Out;
-        /**
-         * @en Element-wise vector subtraction and save the results to out vector object
-         * @zh 逐元素向量减法
-         */
-        static subtract<Out extends IVec4Like>(out: Out, a: Out, b: Out): Out;
-        /**
-         * @en Element-wise vector multiplication and save the results to out vector object
-         * @zh 逐元素向量乘法
-         */
-        static multiply<Out extends IVec4Like>(out: Out, a: Out, b: Out): Out;
-        /**
-         * @en Element-wise vector division and save the results to out vector object
-         * @zh 逐元素向量除法
-         */
-        static divide<Out extends IVec4Like>(out: Out, a: Out, b: Out): Out;
-        /**
-         * @en Rounds up by elements of the vector and save the results to out vector object
-         * @zh 逐元素向量向上取整
-         */
-        static ceil<Out extends IVec4Like>(out: Out, a: Out): Out;
-        /**
-         * @en Element-wise rounds down of the current vector and save the results to the out vector
-         * @zh 逐元素向量向下取整
-         */
-        static floor<Out extends IVec4Like>(out: Out, a: Out): Out;
-        /**
-         * @en Calculates the minimum values by elements of the vector and save the results to the out vector
-         * @zh 逐元素向量最小值
-         */
-        static min<Out extends IVec4Like>(out: Out, a: Out, b: Out): Out;
-        /**
-         * @en Calculates the maximum values by elements of the vector and save the results to the out vector
-         * @zh 逐元素向量最大值
-         */
-        static max<Out extends IVec4Like>(out: Out, a: Out, b: Out): Out;
-        /**
-         * @en Calculates element-wise round results and save to the out vector
-         * @zh 逐元素向量四舍五入取整
-         */
-        static round<Out extends IVec4Like>(out: Out, a: Out): Out;
-        /**
-         * @en Vector scalar multiplication and save the results to out vector object
-         * @zh 向量标量乘法
-         */
-        static multiplyScalar<Out extends IVec4Like>(out: Out, a: Out, b: number): Out;
-        /**
-         * @en Element-wise multiplication and addition with the equation: a + b * scale
-         * @zh 逐元素向量乘加: A + B * scale
-         */
-        static scaleAndAdd<Out extends IVec4Like>(out: Out, a: Out, b: Out, scale: number): Out;
-        /**
-         * @en Calculates the euclidean distance of two vectors
-         * @zh 求两向量的欧氏距离
-         */
-        static distance<Out extends IVec4Like>(a: Out, b: Out): number;
-        /**
-         * @en Calculates the squared euclidean distance of two vectors
-         * @zh 求两向量的欧氏距离平方
-         */
-        static squaredDistance<Out extends IVec4Like>(a: Out, b: Out): number;
-        /**
-         * @en Calculates the length of the vector
-         * @zh 求向量长度
-         */
-        static len<Out extends IVec4Like>(a: Out): number;
-        /**
-         * @en Calculates the squared length of the vector
-         * @zh 求向量长度平方
-         */
-        static lengthSqr<Out extends IVec4Like>(a: Out): number;
-        /**
-         * @en Sets each element to its negative value
-         * @zh 逐元素向量取负
-         */
-        static negate<Out extends IVec4Like>(out: Out, a: Out): Out;
-        /**
-         * @en Sets each element to its inverse value, zero value will become Infinity
-         * @zh 逐元素向量取倒数，接近 0 时返回 Infinity
-         */
-        static inverse<Out extends IVec4Like>(out: Out, a: Out): Out;
-        /**
-         * @en Sets each element to its inverse value, zero value will remain zero
-         * @zh 逐元素向量取倒数，接近 0 时返回 0
-         */
-        static inverseSafe<Out extends IVec4Like>(out: Out, a: Out): Out;
-        /**
-         * @en Sets the normalized vector to the out vector, returns a zero vector if input is a zero vector.
-         * @zh 归一化向量，输入零向量将会返回零向量。
-         */
-        static normalize<Out extends IVec4Like>(out: Out, a: Out): Out;
-        /**
-         * @en Calculates the dot product of the vector
-         * @zh 向量点积（数量积）
-         */
-        static dot<Out extends IVec4Like>(a: Out, b: Out): number;
-        /**
-         * @en Calculates the linear interpolation between two vectors with a given ratio
-         * @zh 逐元素向量线性插值： A + t * (B - A)
-         */
-        static lerp<Out extends IVec4Like>(out: Out, a: Out, b: Out, t: number): Out;
-        /**
-         * @en Scales all ell elements of this vector by the specified scalar value
-         * @zh 逐元素向量缩放
-         */
-        static scale<Out extends IVec4Like>(out: Out, a: Out, b: number): Out;
-        /**
-         * @en Generates a uniformly distributed random vector points from center to the surface of the unit sphere
-         * @zh 生成一个在单位球体上均匀分布的随机向量
-         * @param scale vector length
-         */
-        static random<Out extends IVec4Like>(out: Out, scale?: number): Out;
-        /**
-         * @en Vector and fourth order matrix multiplication
-         * @zh 向量与四维矩阵乘法
-         */
-        static transformMat4<Out extends IVec4Like, MatLike extends IMat4Like>(out: Out, a: Out, m: MatLike): Out;
-        /**
-         * @en Transform the vector with the given affine transformation
-         * @zh 向量仿射变换
-         */
-        static transformAffine<Out extends IVec4Like, VecLike extends IVec4Like, MatLike extends IMat4Like>(out: Out, v: VecLike, m: MatLike): Out;
-        /**
-         * @en Vector quaternion multiplication
-         * @zh 向量四元数乘法
-         */
-        static transformQuat<Out extends IVec4Like, QuatLike extends IQuatLike>(out: Out, a: Out, q: QuatLike): Out;
-        /**
-         * @en Converts the given vector to an array
-         * @zh 向量转数组
-         * @param ofs Array Start Offset
-         */
-        static toArray<Out extends __private._types_globals__IWritableArrayLike<number>>(out: Out, v: IVec4Like, ofs?: number): Out;
-        /**
-         * @en Converts the given array to a vector
-         * @zh 数组转向量
-         * @param ofs Array Start Offset
-         */
-        static fromArray<Out extends IVec4Like>(out: Out, arr: __private._types_globals__IWritableArrayLike<number>, ofs?: number): Out;
-        /**
-         * @en Check the equality of the two given vectors
-         * @zh 向量等价判断
-         */
-        static strictEquals<Out extends IVec4Like>(a: Out, b: Out): boolean;
-        /**
-         * @en Check whether the two given vectors are approximately equivalent
-         * @zh 排除浮点数误差的向量近似等价判断
-         */
-        static equals<Out extends IVec4Like>(a: Out, b: Out, epsilon?: number): boolean;
-        /**
-         * @en x component.
-         * @zh x 分量。
-         */
-        x: number;
-        /**
-         * @en y component.
-         * @zh y 分量。
-         */
-        y: number;
-        /**
-         * @en z component.
-         * @zh z 分量。
-         */
-        z: number;
-        /**
-         * @en w component.
-         * @zh w 分量。
-         */
-        w: number;
-        constructor(other: Vec4);
-        constructor(x?: number, y?: number, z?: number, w?: number);
-        /**
-         * @en clone the current Vec4 value.
-         * @zh 克隆当前向量。
-         */
-        clone(): Vec4;
-        /**
-         * @en Set the current vector value with the given vector.
-         * @zh 设置当前向量使其与指定向量相等。
-         * @param other Specified vector
-         * @returns `this`
-         */
-        set(other: Vec4): Vec4;
-        /**
-         * @en Set the value of each component of the current vector.
-         * @zh 设置当前向量的具体分量值。
-         * @param x x value
-         * @param y y value
-         * @param z z value
-         * @param w w value
-         * @returns `this`
-         */
-        set(x?: number, y?: number, z?: number, w?: number): Vec4;
-        /**
-         * @en Check whether the vector approximately equals another one.
-         * @zh 判断当前向量是否在误差范围内与指定向量相等。
-         * @param other Specified vector
-         * @param epsilon The error allowed. It`s should be a non-negative number.
-         * @returns Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
-         */
-        equals(other: Vec4, epsilon?: number): boolean;
-        /**
-         * @en Check whether the vector approximately equals another one.
-         * @zh 判断当前向量是否在误差范围内与指定分量的向量相等。
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         * @param z The z value of specified vector
-         * @param w The w value of specified vector
-         * @param epsilon The error allowed. It`s should be a non-negative number.
-         * @returns Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
-         */
-        equals4f(x: number, y: number, z: number, w: number, epsilon?: number): boolean;
-        /**
-         * @en Check whether the current vector strictly equals another Vec4.
-         * @zh 判断当前向量是否与指定向量相等。
-         * @param other specified vector
-         * @returns Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
-         */
-        strictEquals(other: Vec4): boolean;
-        /**
-         * @en Check whether the current vector strictly equals another Vec4.
-         * @zh 判断当前向量是否与指定分量的向量相等。
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         * @param z The z value of specified vector
-         * @param w The w value of specified vector
-         * @returns Returns `true` when the components of both vectors are equal within the specified range of error; otherwise it returns `false`.
-         */
-        strictEquals4f(x: number, y: number, z: number, w: number): boolean;
-        /**
-         * @en Calculate linear interpolation result between this vector and another one with given ratio.
-         * @zh 根据指定的插值比率，从当前向量到目标向量之间做插值。
-         * @param to Target vector
-         * @param ratio The interpolation coefficient.The range is [0,1].
-         */
-        lerp(to: Vec4, ratio: number): Vec4;
-        /**
-         * @en Return the information of the vector in string
-         * @zh 返回当前向量的字符串表示。
-         * @returns The string with vector information
-         */
-        toString(): string;
-        /**
-         * @en Clamp the vector between minInclusive and maxInclusive.
-         * @zh 设置当前向量的值，使其各个分量都处于指定的范围内。
-         * @param minInclusive Minimum value allowed
-         * @param maxInclusive Maximum value allowed
-         * @returns `this`
-         */
-        clampf(minInclusive: Vec4, maxInclusive: Vec4): Vec4;
-        /**
-         * @en Adds the current vector with another one and return this
-         * @zh 向量加法。将当前向量与指定向量的相加
-         * @param other specified vector
-         */
-        add(other: Vec4): Vec4;
-        /**
-         * @en Adds the current vector with another one and return this
-         * @zh 向量加法。将当前向量与指定分量的向量相加
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         * @param z The z value of specified vector
-         * @param w The w value of specified vector
-         */
-        add4f(x: number, y: number, z: number, w: number): Vec4;
-        /**
-         * @en Subtracts one vector from this, and returns this.
-         * @zh 向量减法。将当前向量减去指定向量
-         * @param other specified vector
-         */
-        subtract(other: Vec4): Vec4;
-        /**
-         * @en Subtracts one vector from this, and returns this.
-         * @zh 向量减法。将当前向量减去指定分量的向量
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         * @param z The z value of specified vector
-         * @param w The w value of specified vector
-         */
-        subtract4f(x: number, y: number, z: number, w: number): Vec4;
-        /**
-         * @en Multiplies the current vector with a number, and returns this.
-         * @zh 向量数乘。将当前向量数乘指定标量
-         * @param scalar scalar number
-         */
-        multiplyScalar(scalar: number): Vec4;
-        /**
-         * @en Multiplies the current vector with another one and return this
-         * @zh 向量乘法。将当前向量乘以指定向量
-         * @param other specified vector
-         */
-        multiply(other: Vec4): Vec4;
-        /**
-         * @en Multiplies the current vector with another one and return this
-         * @zh 向量乘法。将当前向量与指定分量的向量相乘的结果赋值给当前向量。
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         * @param z The z value of specified vector
-         * @param w The w value of specified vector
-         */
-        multiply4f(x: number, y: number, z: number, w: number): Vec4;
-        /**
-         * @en Element-wisely divides this vector with another one, and return this.
-         * @zh 向量逐元素相除。将当前向量与指定分量的向量相除的结果赋值给当前向量。
-         * @param other specified vector
-         */
-        divide(other: Vec4): Vec4;
-        /**
-         * @en Element-wisely divides this vector with another one, and return this.
-         * @zh 向量逐元素相除。将当前向量与指定分量的向量相除的结果赋值给当前向量。
-         * @param x The x value of specified vector
-         * @param y The y value of specified vector
-         * @param z The z value of specified vector
-         * @param w The w value of specified vector
-         */
-        divide4f(x: number, y: number, z: number, w: number): Vec4;
-        /**
-         * @en Sets each component of this vector with its negative value
-         * @zh 将当前向量的各个分量取反
-         */
-        negative(): Vec4;
-        /**
-         * @en Calculates the dot product with another vector
-         * @zh 向量点乘。
-         * @param other specified vector
-         * @returns 当前向量与指定向量点乘的结果。
-         */
-        dot(vector: Vec4): number;
-        /**
-         * @en Calculates the cross product with another vector.
-         * @zh 向量叉乘。视当前向量和指定向量为三维向量（舍弃 w 分量），将当前向量左叉乘指定向量
-         * @param other specified vector
-         *
-         * @deprecated since v3.8 cross product only defined in 3D space, use [[Vec3.cross]] instead.
-         */
-        cross(vector: Vec4): Vec4;
-        /**
-         * @en Returns the length of this vector.
-         * @zh 计算向量的长度（模）。
-         * @returns Length of vector
-         */
-        length(): number;
-        /**
-         * @en Returns the squared length of this vector.
-         * @zh 计算向量长度（模）的平方。
-         * @returns the squared length of this vector
-         */
-        lengthSqr(): number;
-        /**
-         * @en Normalize the current vector.
-         * @zh 将当前向量归一化
-         */
-        normalize(): Vec4;
-        /**
-         * @en Scales the current vector by a scalar number.
-         * @zh 向量数乘。
-         */
-        scale(scalar: number): Vec4;
-        /**
-         * @en Transforms the vec4 with a mat4
-         * @zh 应用四维矩阵变换到当前矩阵
-         * @param matrix matrix to transform with
-         */
-        transformMat4(matrix: Mat4): Vec4;
-    }
     export function v4(other: Vec4): Vec4;
     export function v4(x?: number, y?: number, z?: number, w?: number): Vec4;
-    /**
-     * @en quaternion
-     * @zh 四元数
-     */
-    export class Quat extends ValueType {
-        static IDENTITY: Readonly<Quat>;
-        /**
-         * @en Obtain a copy of the given quaternion
-         * @zh 获得指定四元数的拷贝
-         */
-        static clone<Out extends IQuatLike>(a: Out): Quat;
-        /**
-         * @en Copy the given quaternion to the out quaternion
-         * @zh 复制目标四元数
-         */
-        static copy<Out extends IQuatLike, QuatLike extends IQuatLike>(out: Out, a: QuatLike): Out;
-        /**
-         * @en Sets the out quaternion with values of each component
-         * @zh 设置四元数值
-         */
-        static set<Out extends IQuatLike>(out: Out, x: number, y: number, z: number, w: number): Out;
-        /**
-         * @en Sets the out quaternion to an identity quaternion
-         * @zh 将目标赋值为单位四元数
-         */
-        static identity<Out extends IQuatLike>(out: Out): Out;
-        /**
-         * @en Sets the out quaternion with the shortest path orientation between two vectors, considering both vectors normalized
-         * @zh 设置四元数为两向量间的最短路径旋转，默认两向量都已归一化
-         */
-        static rotationTo<Out extends IQuatLike, VecLike extends IVec3Like>(out: Out, a: VecLike, b: VecLike): Out;
-        /**
-         * @en Gets the rotation axis and the arc of rotation from the quaternion
-         * @zh 获取四元数的旋转轴和旋转弧度
-         * @param outAxis output axis
-         * @param q input quaternion
-         * @return radian of rotation
-         */
-        static getAxisAngle<Out extends IQuatLike, VecLike extends IVec3Like>(outAxis: VecLike, q: Out): number;
-        /**
-         * @en Quaternion multiplication and save the results to out quaternion, that is a * b.
-         * @zh 四元数乘法，即a * b。
-         */
-        static multiply<Out extends IQuatLike, QuatLike_1 extends IQuatLike, QuatLike_2 extends IQuatLike>(out: Out, a: QuatLike_1, b: QuatLike_2): Out;
-        /**
-         * @en Quaternion scalar multiplication and save the results to out quaternion
-         * @zh 四元数标量乘法
-         */
-        static multiplyScalar<Out extends IQuatLike>(out: Out, a: Out, b: number): Out;
-        /**
-         * @en Quaternion multiplication and addition: A + B * scale
-         * @zh 四元数乘加：A + B * scale
-         */
-        static scaleAndAdd<Out extends IQuatLike>(out: Out, a: Out, b: Out, scale: number): Out;
-        /**
-         * @en Sets the out quaternion to represent a radian rotation around x axis
-         * @zh 绕 X 轴旋转指定四元数
-         * @param rad radian of rotation
-         */
-        static rotateX<Out extends IQuatLike>(out: Out, a: Out, rad: number): Out;
-        /**
-         * @en Sets the out quaternion to represent a radian rotation around y axis
-         * @zh 绕 Y 轴旋转指定四元数
-         * @param rad radian of rotation
-         */
-        static rotateY<Out extends IQuatLike>(out: Out, a: Out, rad: number): Out;
-        /**
-         * @en Sets the out quaternion to represent a radian rotation around z axis
-         * @zh 绕 Z 轴旋转指定四元数
-         * @param rad radian of rotation
-         */
-        static rotateZ<Out extends IQuatLike>(out: Out, a: Out, rad: number): Out;
-        /**
-         * @en Sets the out quaternion to represent a radian rotation around a given rotation axis in world space
-         * @zh 绕世界空间下指定轴旋转四元数
-         * @param axis axis of rotation, normalized by default
-         * @param rad radian of rotation
-         */
-        static rotateAround<Out extends IQuatLike, VecLike extends IVec3Like>(out: Out, rot: Out, axis: VecLike, rad: number): Out;
-        /**
-         * @en Sets the out quaternion to represent a radian rotation around a given rotation axis in local space
-         * @zh 绕本地空间下指定轴旋转四元数
-         * @param axis axis of rotation
-         * @param rad radian of rotation
-         */
-        static rotateAroundLocal<Out extends IQuatLike, VecLike extends IVec3Like>(out: Out, rot: Out, axis: VecLike, rad: number): Out;
-        /**
-         * @en Calculates the w component with xyz components, considering the given quaternion normalized
-         * @zh 根据 xyz 分量计算 w 分量，默认已归一化
-         */
-        static calculateW<Out extends IQuatLike>(out: Out, a: Out): Out;
-        /**
-         * @en Quaternion dot product (scalar product)
-         * @zh 四元数点积（数量积）
-         */
-        static dot<Out extends IQuatLike>(a: Out, b: Out): number;
-        /**
-         * @en Element by element linear interpolation: A + t * (B - A)
-         * @zh 逐元素线性插值： A + t * (B - A)
-         */
-        static lerp<Out extends IQuatLike>(out: Out, a: Out, b: Out, t: number): Out;
-        /**
-         * @en Spherical quaternion interpolation
-         * @zh 四元数球面插值
-         */
-        static slerp<Out extends IQuatLike, QuatLike_1 extends IQuatLike, QuatLike_2 extends IQuatLike>(out: Out, a: QuatLike_1, b: QuatLike_2, t: number): Out;
-        /**
-         * @en Spherical quaternion interpolation with two control points
-         * @zh 带两个控制点的四元数球面插值
-         * @param out the receiving quaternion
-         * @param a the first operand
-         * @param b the second operand
-         * @param c the third operand
-         * @param d the fourth operand
-         * @param t interpolation amount, in the range [0-1], between the two inputs
-         * @returns out
-         */
-        static sqlerp<Out extends IQuatLike>(out: Out, a: Out, b: Out, c: Out, d: Out, t: number): Out;
-        /**
-         * @en Sets the inverse of the given quaternion to out quaternion
-         * @zh 四元数求逆
-         */
-        static invert<Out extends IQuatLike, QuatLike extends IQuatLike>(out: Out, a: QuatLike): Out;
-        /**
-         * @en Conjugating a quaternion, it's equivalent to the inverse of the unit quaternion, but more efficient
-         * @zh 求共轭四元数，对单位四元数与求逆等价，但更高效
-         */
-        static conjugate<Out extends IQuatLike>(out: Out, a: Out): Out;
-        /**
-         * @en Calculates the length of the quaternion
-         * @zh 求四元数长度
-         */
-        static len<Out extends IQuatLike>(a: Out): number;
-        /**
-         * @en Calculates the squared length of the quaternion
-         * @zh 求四元数长度平方
-         */
-        static lengthSqr<Out extends IQuatLike>(a: Out): number;
-        /**
-         * @en Normalize the given quaternion, returns a zero quaternion if input is a zero quaternion.
-         * @zh 归一化四元数，输入零四元数将会返回零四元数。
-         */
-        static normalize<Out extends IQuatLike>(out: Out, a: Out): Out;
-        /**
-         * @en Calculated the quaternion represents the given coordinates, considering all given vectors are normalized and mutually perpendicular
-         * @zh 根据本地坐标轴朝向计算四元数，默认三向量都已归一化且相互垂直
-         */
-        static fromAxes<Out extends IQuatLike, VecLike extends IVec3Like>(out: Out, xAxis: VecLike, yAxis: VecLike, zAxis: VecLike): Out;
-        /**
-         * @en Calculates the quaternion with the up direction and the direction of the viewport
-         * @zh 根据视口的前方向和上方向计算四元数
-         * @param view The view direction, it`s must be normalized.
-         * @param up The view up direction, it`s must be normalized, default value is (0, 1, 0).
-         */
-        static fromViewUp<Out extends IQuatLike, VecLike extends IVec3Like>(out: Out, view: VecLike, up?: Vec3): Out;
-        /**
-         * @en Calculates the quaternion from a given rotary shaft and a radian rotation around it.
-         * @zh 根据旋转轴和旋转弧度计算四元数
-         */
-        static fromAxisAngle<Out extends IQuatLike, VecLike extends IVec3Like>(out: Out, axis: VecLike, rad: number): Out;
-        /**
-         * @en Calculates the quaternion with the three-dimensional transform matrix, considering no scale included in the matrix
-         * @zh 根据三维矩阵信息计算四元数，默认输入矩阵不含有缩放信息
-         */
-        static fromMat3<Out extends IQuatLike>(out: Out, m: Mat3): Out;
-        /**
-         * @en Calculates the quaternion with Euler angles, the rotation order is YZX, first rotate around Y, then around Z, and finally around X.
-         * @zh 根据欧拉角信息计算四元数，旋转顺序为 YZX，即先绕Y旋转，再绕Z，最后绕X旋转。
-         */
-        static fromEuler<Out extends IQuatLike>(out: Out, x: number, y: number, z: number): Out;
-        /**
-         * @en Calculates the quaternion with given 2D angle (0, 0, z).
-         * @zh 根据 2D 角度（0, 0, z）计算四元数
-         *
-         * @param out Output quaternion
-         * @param z Angle to rotate around Z axis in degrees.
-         */
-        static fromAngleZ<Out extends IQuatLike>(out: Out, z: number): Out;
-        /**
-         * @en This returns the X-axis vector of the quaternion
-         * @zh 返回定义此四元数的坐标系 X 轴向量
-         */
-        static toAxisX(out: IVec3Like, q: IQuatLike): IVec3Like;
-        /**
-         * @en This returns the Y-axis vector of the quaternion
-         * @zh 返回定义此四元数的坐标系 Y 轴向量
-         */
-        static toAxisY(out: IVec3Like, q: IQuatLike): IVec3Like;
-        /**
-         * @en This returns the Z-axis vector of the quaternion
-         * @zh 返回定义此四元数的坐标系 Z 轴向量
-         */
-        static toAxisZ(out: IVec3Like, q: IQuatLike): IVec3Like;
-        /**
-         * @en Converts the quaternion to angles, result angle x, y in the range of [-180, 180], z in the range of [-90, 90] interval,
-         * the rotation order is YZX, first rotate around Y, then around Z, and finally around X
-         * @zh 根据四元数计算欧拉角，返回角度 x, y 在 [-180, 180] 区间内, z 默认在 [-90, 90] 区间内，旋转顺序为 YZX，即先绕Y旋转，再绕Z，最后绕X旋转。
-         * @param outerZ change z value range to [-180, -90] U [90, 180]
-         */
-        static toEuler(out: IVec3Like, q: IQuatLike, outerZ?: boolean): IVec3Like;
-        /**
-         * @en Converts the quaternion to euler angles, result angle y, z in the range of [-180, 180], x in the range of [-90, 90],
-         * the rotation order is YXZ, first rotate around Y, then around X, and finally around Z.
-         * @zh 根据四元数计算欧拉角，返回角度 yz 在 [-180, 180], x 在 [-90, 90]，旋转顺序为 YXZ，即先绕Y旋转，再绕X，最后绕Z旋转。
-         */
-        static toEulerInYXZOrder(out: Vec3, q: IQuatLike): void;
-        /**
-         * @en Converts quaternion to an array
-         * @zh 四元数转数组
-         * @param ofs Array Start Offset
-         */
-        static toArray<Out extends __private._types_globals__IWritableArrayLike<number>>(out: Out, q: IQuatLike, ofs?: number): Out;
-        /**
-         * @en Array to a quaternion
-         * @zh 数组转四元数
-         * @param ofs Array Start Offset
-         */
-        static fromArray(out: IQuatLike, arr: __private._types_globals__IWritableArrayLike<number>, ofs?: number): IQuatLike;
-        /**
-         * @en Check whether two quaternions are equal
-         * @zh 四元数等价判断
-         */
-        static strictEquals(a: IQuatLike, b: IQuatLike): boolean;
-        /**
-         * @en Check whether two quaternions are approximately equal
-         * @zh 排除浮点数误差的四元数近似等价判断
-         */
-        static equals(a: IQuatLike, b: IQuatLike, epsilon?: number): boolean;
-        /**
-         * @en Gets the angular distance between two unit quaternions
-         * @zh 获取两个单位四元数的夹角
-         * @param a The first unit quaternion
-         * @param b The second unit quaternion
-         * @returns Angle between the two quaternions in radians
-         */
-        static angle(a: IQuatLike, b: IQuatLike): number;
-        /**
-         * @en Rotate a `from` unit quaternion towards `to` unit quaternion
-         * @zh 将一个起始单位四元数旋转到一个目标单位四元数
-         * @param from The first unit quaternion
-         * @param to The second unit quaternion
-         * @param maxStep The maximum angle of rotation in degrees
-         * @returns new unit quaternion generated during rotation
-         */
-        static rotateTowards(out: IQuatLike, from: IQuatLike, to: IQuatLike, maxStep: number): IQuatLike;
-        /**
-         * @en x component.
-         * @zh x 分量。
-         */
-        x: number;
-        /**
-         * @en y component.
-         * @zh y 分量。
-         */
-        y: number;
-        /**
-         * @en z component.
-         * @zh z 分量。
-         */
-        z: number;
-        /**
-         * @en w component.
-         * @zh w 分量。
-         */
-        w: number;
-        constructor(other: Quat);
-        constructor(x?: number, y?: number, z?: number, w?: number);
-        /**
-         * @en clone the current Quat
-         * @zh 克隆当前四元数。
-         */
-        clone(): Quat;
-        /**
-         * @en Set values with another quaternion
-         * @zh 设置当前四元数使其与指定四元数相等。
-         * @param other Specified quaternion
-         * @returns `this`
-         */
-        set(other: Quat): Quat;
-        /**
-         * @en Set the value of each component of the current quaternion
-         * @zh 设置当前四元数指定元素值。
-         * @returns `this`
-         */
-        set(x?: number, y?: number, z?: number, w?: number): Quat;
-        /**
-         * @en Check whether the quaternion approximately equals another one
-         * @zh 判断当前四元数是否在误差范围内与指定向量相等。
-         * @param other Comparative quaternion
-         * @param epsilon The error allowed. It`s should be a non-negative number.
-         * @returns Returns `true' when the components of the two quaternions are equal within the specified error range; otherwise, returns `false'.
-         */
-        equals(other: Quat, epsilon?: number): boolean;
-        /**
-         * @en Check whether the current quaternion strictly equals other quaternion
-         * @zh 判断当前四元数是否与指定四元数相等。
-         * @param other Comparative quaternion
-         * @returns Returns `true' when the components of the two quaternions are equal within the specified error range; otherwise, returns `false'.
-         */
-        strictEquals(other: Quat): boolean;
-        /**
-         * @en Convert quaternion to Euler angles
-         * @zh 将当前四元数转化为欧拉角（x-y-z）并赋值给输出向量。
-         * @param out the output vector
-         */
-        getEulerAngles(out: Vec3): IVec3Like;
-        /**
-         * @en Calculate the linear interpolation result between this quaternion and another one with given ratio
-         * @zh 根据指定的插值比率，从当前四元数到目标四元数之间做线性插值。
-         * @param to The target quaternion
-         * @param ratio The interpolation coefficient. The range is [0,1].
-         */
-        lerp(to: Quat, ratio: number): Quat;
-        /**
-         * @en Calculates the spherical interpolation result between this quaternion and another one with the given ratio
-         * @zh 根据指定的插值比率，从当前四元数到目标四元数之间做球面插值。
-         * @param to The target quaternion
-         * @param ratio The interpolation coefficient. The range is [0,1].
-         */
-        slerp(to: Quat, ratio: number): Quat;
-        /**
-         * @en Calculates the length of the quaternion
-         * @zh 求四元数长度
-         */
-        length(): number;
-        /**
-         * @en Calculates the squared length of the quaternion
-         * @zh 求四元数长度平方
-         */
-        lengthSqr(): number;
-        /**
-         * @en Return the information of the quaternion in string.
-         * @zh 返回当前四元数的字符串表示。
-         */
-        toString(): string;
-    }
     export function quat(other: Quat): Quat;
     export function quat(x?: number, y?: number, z?: number, w?: number): Quat;
     /**
@@ -15366,336 +18631,6 @@ export namespace math {
      * @returns `new Rect(x, y, width, height)`
      */
     export function rect(x?: number, y?: number, width?: number, height?: number): Rect;
-    /**
-     * @en Representation of RGBA colors.<br/>
-     * Each color component is an integer value with a range from 0 to 255.<br/>
-     * @zh 通过 Red、Green、Blue 颜色通道表示颜色，并通过 Alpha 通道表示不透明度。<br/>
-     * 每个通道都为取值范围 [0, 255] 的整数。<br/>
-     */
-    export class Color extends ValueType implements misc.Modifiable {
-        static WHITE: Readonly<Color>;
-        static GRAY: Readonly<Color>;
-        static BLACK: Readonly<Color>;
-        static TRANSPARENT: Readonly<Color>;
-        static RED: Readonly<Color>;
-        static GREEN: Readonly<Color>;
-        static BLUE: Readonly<Color>;
-        static CYAN: Readonly<Color>;
-        static MAGENTA: Readonly<Color>;
-        static YELLOW: Readonly<Color>;
-        /**
-         * @en Copy content of a color into another and save the results to out color.
-         * @zh 获得指定颜色的拷贝
-         */
-        static clone<Out extends IColorLike>(a: Out): Color;
-        /**
-         * @en Clone a color and save the results to out color.
-         * @zh 复制目标颜色
-         */
-        static copy<Out extends IColorLike>(out: Out, a: Out): Out;
-        /**
-         * @en Set the components of a color to the given values and save the results to out color.
-         * @zh 设置颜色值
-         */
-        static set<Out extends IColorLike>(out: Out, r: number, g: number, b: number, a: number): Out;
-        /**
-         * @en Convert linear color from rgb8 0~255 to Vec4 0~1
-         * @zh 将当前颜色转换为到 Vec4
-         * @returns Vec4 as float color value
-         * @example
-         * ```
-         * const color = Color.YELLOW;
-         * color.toVec4();
-         * ```
-         */
-        static toVec4(color: Color, out?: Vec4): Vec4;
-        /**
-         * @en Convert 8bit linear color from Vec4
-         * @zh 使用 Vec4 设置 8 bit 颜色
-         * @returns 8 Bit srgb value
-         * @example
-         * ```
-         * color.fromVec4(new Vec4(1,1,1,1));
-         * ```
-         */
-        static fromVec4(value: Vec4, out?: Color): Color;
-        /**
-         * @en Converts the hexadecimal formal color into rgb formal and save the results to out color.
-         *   the argument `hex` could be hex-string or hex-number (8-digit or 6-digit).
-         *   the hex-string should be like : '#12345678' '#123456', '123456', '12345678'.
-         *   the hex-number should be like : 0x12345678, 0x123456 .
-         * @zh 从十六进制颜色字符串中读入颜色到 out 中
-         *   参数 hex 支持 16进制字符串 或者 16进制数值 (8位数字 或者 6位数字).
-         *   16进制字符串的格式应该类似: '#12345678' '#123456', '123456', '12345678'.
-         *   16进制数值的格式应该类似:  0x12345678, 0x123456 .
-         */
-        static fromHEX<Out extends IColorLike>(out: Out, hex: string | number): Out;
-        /**
-         * @en Add two colors by components. And save the results to out color.
-         * @zh 逐通道颜色加法
-         */
-        static add<Out extends IColorLike>(out: Out, a: Out, b: Out): Out;
-        /**
-         * @en Subtract each components of color b from each components of color a. And save the results to out color.
-         * @zh 逐通道颜色减法
-         */
-        static subtract<Out extends IColorLike>(out: Out, a: Out, b: Out): Out;
-        /**
-         * @en Multiply each components of two colors. And save the results to out color.
-         * @zh 逐通道颜色乘法
-         */
-        static multiply<Out extends IColorLike>(out: Out, a: Out, b: Out): Out;
-        /**
-         * @en Divide each components of color a by each components of color b. And save the results to out color.
-         * @zh 逐通道颜色除法
-         */
-        static divide<Out extends IColorLike>(out: Out, a: Out, b: Out): Out;
-        /**
-         * @en Multiply all channels in a color with the given scale factor, and save the results to out color.
-         * @zh 全通道统一缩放颜色
-         */
-        static scale<Out extends IColorLike>(out: Out, a: Out, b: number): Out;
-        /**
-         * @en Performs a linear interpolation between two colors.
-         * @zh 逐通道颜色线性插值：A + t * (B - A)
-         */
-        static lerp<Out extends IColorLike>(out: Out, from: Out, to: Out, ratio: number): Out;
-        /**
-         * @en Convert a color object to a RGBA array, and save the results to out color.
-         * @zh 颜色转数组
-         * @param ofs Array Start Offset
-         */
-        static toArray<Out extends __private._types_globals__IWritableArrayLike<number>>(out: Out, a: IColorLike, ofs?: number): Out;
-        /**
-         * @en Sets the given color with RGBA values in an array, and save the results to out color.
-         * @zh 数组转颜色
-         * @param ofs Array Start Offset
-         */
-        static fromArray<Out extends IColorLike>(arr: __private._types_globals__IWritableArrayLike<number>, out: Out, ofs?: number): Out;
-        /**
-         * @zh 从无符号 32 位整数构造颜色，高 8 位为 alpha 通道，次高 8 位为蓝色通道，次低 8 位为绿色通道，低 8 位为红色通道。
-         * @en Construct color from a unsigned 32 bit integer, the highest 8 bits is for alpha channel, the second highest 8 bits is for blue channel,
-         * the second lowest 8 bits is for green channel, and the lowest 8 bits if for red channel.
-         *
-         * @param out @en Output color object. @zh 输出的颜色对象。
-         * @param uint32 @en The unsigned 32 bit integer @zh 32 位无符号整数
-         * @returns @en The `out` object @zh `out` 对象
-         */
-        static fromUint32<Out extends IColorLike>(out: Out, uint32: number): Out;
-        /**
-         * @zh 转换当前颜色为无符号 32 位整数, 高 8 位为 alpha 通道，次高 8 位为蓝色通道，次低 8 位为绿色通道，低 8 位为红色通道。
-         * @en Convert the current color to a unsigned 32 bit integer, the highest 8 bits is for alpha channel,
-         * the second highest 8 bits is for blue channel, the second lowest 8 bits is for green channel, and the lowest 8 bits if for red channel.
-         *
-         * @param color @en The color. @zh 颜色。
-         * @returns @en The converted unsigned 32 bit integer. @zh 32 位无符号整数。
-         */
-        static toUint32(color: IColorLike): number;
-        /**
-         * @en Check whether the two given colors are identical
-         * @zh 颜色等价判断
-         */
-        static strictEquals<Out extends IColorLike>(a: Out, b: Out): boolean;
-        /**
-         * @en Check whether the two given colors are approximately equivalent. Difference of each channel is smaller that the epsilon.
-         * @zh 排除浮点数误差的颜色近似等价判断
-         */
-        static equals<Out extends IColorLike>(a: Out, b: Out, epsilon?: number): boolean;
-        /**
-         * @en Convert the given color to a hex color value. And save the results to out color.
-         * @zh 获取指定颜色的整型数据表示
-         */
-        static hex<Out extends IColorLike>(a: Out): number;
-        /**
-         * @en Get or set red channel value.
-         * @zh 获取或设置当前颜色的 Red 通道。
-         */
-        get r(): number;
-        set r(red: number);
-        /**
-         * @en Get or set green channel value.
-         * @zh 获取或设置当前颜色的 Green 通道。
-         */
-        get g(): number;
-        set g(green: number);
-        /**
-         * @en Get or set blue channel value.
-         * @zh 获取或设置当前颜色的 Blue 通道。
-         */
-        get b(): number;
-        set b(blue: number);
-        /** @en Get or set alpha channel value.
-         * @zh 获取或设置当前颜色的透明度通道。
-         */
-        get a(): number;
-        set a(alpha: number);
-        get x(): number;
-        set x(value: number);
-        get y(): number;
-        set y(value: number);
-        get z(): number;
-        set z(value: number);
-        get w(): number;
-        set w(value: number);
-        /**
-         * @en Construct a same color from the given color
-         * @zh 构造与指定颜色相等的颜色。
-         * @param other Specified color
-         */
-        constructor(other: Readonly<Color>);
-        /**
-         * @en Construct a color form the hex color string
-         * @zh 用十六进制颜色字符串中构造颜色。
-         * @param hexString Hexadecimal color string.
-         */
-        constructor(hexString: string);
-        /**
-         * @en Construct a color
-         * @zh 构造具有指定通道的颜色。
-         * @param r red component of the color, default value is 0.
-         * @param g green component of the color, default value is 0.
-         * @param b blue component of the color, default value is 0.
-         * @param a alpha component of the color, default value is 255.
-         */
-        constructor(r?: number, g?: number, b?: number, a?: number);
-        /**
-         * @en Clone a new color from the current color.
-         * @zh 克隆当前颜色。
-         */
-        clone(): Color;
-        /**
-         * @en Check whether the current color is identical with the given color
-         * @zh 判断当前颜色是否与指定颜色相等。
-         * @param other Specified color
-         * @returns Returns `true` when all channels of both colors are equal; otherwise returns `false`.
-         */
-        equals(other: Readonly<Color>): boolean;
-        /**
-         * @en Calculate linear interpolation result between this color and another one with given ratio。
-         * @zh 根据指定的插值比率，从当前颜色到目标颜色之间做插值。
-         * @param to Target color
-         * @param ratio The interpolation coefficient.The range is [0,1].
-         */
-        lerp(to: Readonly<Color>, ratio: number): Color;
-        /**
-         * @en Convert to string with color information.
-         * @zh 返回当前颜色的字符串表示。
-         * @returns A string representation of the current color.
-         */
-        toString(): string;
-        /**
-         * @en Convert color to css format.
-         * @zh 将当前颜色转换为 CSS 格式。
-         * @param opt "rgba", "rgb", "#rgb" or "#rrggbb".
-         * @returns CSS format for the current color.
-         * @example
-         * ```ts
-         * let color = cc.Color.BLACK;
-         * color.toCSS();          // "rgba(0,0,0,1.00)";
-         * color.toCSS("rgba");    // "rgba(0,0,0,1.00)";
-         * color.toCSS("rgb");     // "rgba(0,0,0)";
-         * color.toCSS("#rgb");    // "#000";
-         * color.toCSS("#rrggbb"); // "#000000";
-         * ```
-         */
-        toCSS(opt?: ("rgba" | "rgb" | "#rrggbb" | "#rrggbbaa")): string;
-        /**
-         * @en Converts the hexadecimal formal color into rgb formal and save the results to current color object.
-         *   the argument `hex` could be hex-string or hex-number (8-digit or 6-digit).
-         *   the hex-string should be like : '#12345678' '#123456', '123456', '12345678'.
-         *   the hex-number should be like : 0x12345678, 0x123456 .
-         * @zh 从十六进制颜色字符串中读入颜色到 当前color对象中
-         *   参数 hex 支持 16进制字符串 或者 16进制数值 (8位数字 或者 6位数字).
-         *   16进制字符串的格式应该类似: '#12345678' '#123456', '123456', '12345678'.
-         *   16进制数值的格式应该类似:  0x12345678, 0x123456 .
-         * @param hex the hex-string or hex-number
-         * @returns `this`
-         */
-        fromHEX(hex: string | number): Color;
-        /**
-         * @en convert Color to HEX color string.
-         * @zh 转换当前颜色为十六进制颜色字符串。
-         * @param fmt "#rrggbb" or "#rrggbbaa".
-         * - `'#rrggbbaa'` obtains the hexadecimal value of the Red, Green, Blue,
-         *   Alpha channels (**two**, high complement 0) and connects them sequentially.
-         * - `'#rrggbb'` is similar to `'#rrggbbaa'` but does not include the Alpha channel.
-         * @returns the Hex color string
-         * @example
-         * ```
-         * const color = new Color(255, 14, 0, 255);
-         * color.toHEX("#rgb");      // "f00";
-         * color.toHEX("#rrggbbaa"); // "ff0e00ff"
-         * color.toHEX("#rrggbb");   // "ff0e00"
-         * ```
-         */
-        toHEX(fmt?: "#rgb" | "#rrggbb" | "#rrggbbaa"): string;
-        /**
-         * @en Convert to rgb value.
-         * @zh 将当前颜色转换为 RGB 整数值。
-         * @returns RGB integer value. Starting from the lowest valid bit, each 8 bits is the value of the Red, Green, and Blue channels respectively.
-         * @example
-         * ```
-         * const color = Color.YELLOW;
-         * color.toRGBValue();
-         * ```
-         */
-        toRGBValue(): number;
-        /**
-         * @en Read HSV model color and convert to RGB color.
-         * @zh 从 HSV 颜色中读入当前颜色。
-         * @param h H value。
-         * @param s S value。
-         * @param v V value。
-         * @returns `this`
-         * @example
-         * ```
-         * const color = Color.YELLOW;
-         * color.fromHSV(0, 0, 1); // Color {r: 255, g: 255, b: 255, a: 255};
-         * ```
-         */
-        fromHSV(h: number, s: number, v: number): Color;
-        /**
-         * @en Transform to HSV model color.
-         * @zh 转换当前颜色为 HSV 颜色。
-         * @returns HSV format color
-         * @example
-         * ```
-         * import { Color } from "./cocosair.module.js";
-         * const color = Color.YELLOW;
-         * color.toHSV(); // {h: 0.1533864541832669, s: 0.9843137254901961, v: 1}
-         * ```
-         */
-        toHSV(): {
-            h: number;
-            s: number;
-            v: number;
-        };
-        /**
-         * @en Set the color.
-         * @zh 设置当前颜色使其与指定颜色相等。
-         * @param other The specified color.
-         * @overload
-         * @param [r=0] red component of the color, the range is [0-255]
-         * @param [g=0] green component of the color
-         * @param [b=0] blue component of the color
-         * @param [a=255] alpha component of the color
-         * @returns Current color.
-         */
-        set(other: Readonly<Color>): Color;
-        set(r?: number, g?: number, b?: number, a?: number): Color;
-        /**
-         * @en Multiplies the current color by the specified color.
-         * @zh 将当前颜色乘以与指定颜色
-         * @param other The specified color.
-         */
-        multiply(other: Color): Color;
-        /**
-         * @en It is used in tween action. As can not modify this._data directly.
-         * @zn 被 tween action 使用。因为不能直接修改 this._data，所以返回用于修改的属性。
-         * @returns @en ['r', 'g', 'b', 'a'] @zh ['r', 'g', 'b', 'a']
-         */
-        getModifiableProperties(): string[];
-    }
     export function color(other: Color | string): Color;
     export function color(r?: number, g?: number, b?: number, a?: number): Color;
     /**
@@ -16001,6 +18936,7 @@ export namespace math {
         get array(): FloatArray;
         protected _array: FloatArray;
     }
+    export { Color, Quat, Vec2, Vec3, Vec4 };
 }
 export namespace memop {
     /**
@@ -16269,7 +19205,7 @@ export namespace geometry {
          * @param plane @en The target plane. @zh 目标平面。
          * @returns @en The distance between the point and the plane. @zh 点和平面之间的距离。
          */
-        export function point_plane(point: math.Vec3, plane_: Plane): number;
+        export function point_plane(point: Vec3, plane_: Plane): number;
         /**
          * @en
          * Calculates the closest point on a plane to a given point.
@@ -16280,7 +19216,7 @@ export namespace geometry {
          * @param plane @en The target plane. @zh 平面。
          * @returns @en The result of the closest point, same as the `out` parameter. @zh 存储最近点的向量，与 `out` 参数为同一个对象。
          */
-        export function pt_point_plane(out: math.Vec3, point: math.Vec3, plane_: Plane): math.Vec3;
+        export function pt_point_plane(out: Vec3, point: Vec3, plane_: Plane): Vec3;
         /**
          * @en
          * Calculates the closest point on an AABB to a given point.
@@ -16291,7 +19227,7 @@ export namespace geometry {
          * @param aabb @en The target AABB to calculate. @zh 参与计算的 AABB 实例。
          * @returns @en The result of the closest point, same as the `out` parameter. @zh 存储最近点的向量，与 `out` 参数为同一个对象。
          */
-        export function pt_point_aabb(out: math.Vec3, point: math.Vec3, aabb_: AABB): math.Vec3;
+        export function pt_point_aabb(out: Vec3, point: Vec3, aabb_: AABB): Vec3;
         /**
          * @en
          * Calculates the closest point on an OBB to a given point.
@@ -16302,7 +19238,7 @@ export namespace geometry {
          * @param obb @en The target OBB to calculate. @zh 参与计算的 OBB 实例。
          * @returns @en The result of the closest point, same as the `out` parameter. @zh 存储最近点的向量，与 `out` 参数为同一个对象。
          */
-        export function pt_point_obb(out: math.Vec3, point: math.Vec3, obb_: OBB): math.Vec3;
+        export function pt_point_obb(out: Vec3, point: Vec3, obb_: OBB): Vec3;
         /**
          * @en
          * Calculates the closest point on the line, which is from A to B, to the given point.
@@ -16313,7 +19249,7 @@ export namespace geometry {
          * @param linePointA @en Point A on the line. @zh 线上的某点 A。
          * @param linePointB @en Point B on the line. @zh 线上的某点 B。
          */
-        export function pt_point_line(out: math.Vec3, point: math.Vec3, linePointA: math.Vec3, linePointB: math.Vec3): void;
+        export function pt_point_line(out: Vec3, point: Vec3, linePointA: Vec3, linePointB: Vec3): void;
     }
     /**
      * @en
@@ -16335,7 +19271,7 @@ export namespace geometry {
         lineAABB: typeof __private._cocos_core_geometry_intersect__lineAABB;
         lineOBB: typeof __private._cocos_core_geometry_intersect__lineOBB;
         linePlane: (line: Line, plane: Plane) => number;
-        lineTriangle: (line: Line, triangle: Triangle, outPt?: math.Vec3) => number;
+        lineTriangle: (line: Line, triangle: Triangle, outPt?: Vec3) => number;
         sphereWithSphere: (sphere0: Sphere, sphere1: Sphere) => boolean;
         sphereAABB: (sphere: Sphere, aabb: AABB) => boolean;
         sphereOBB: (sphere: Sphere, obb: OBB) => boolean;
@@ -16352,7 +19288,7 @@ export namespace geometry {
         obbPlane: (obb: OBB, plane: Plane) => number;
         obbFrustum: (obb: OBB, frustum: Frustum) => number;
         obbFrustumAccurate: (obb: OBB, frustum: Frustum) => number;
-        obbPoint: (obb: OBB, point: math.Vec3) => boolean;
+        obbPoint: (obb: OBB, point: Vec3) => boolean;
         obbCapsule: (obb: OBB, capsule: Capsule) => boolean | 1 | 0;
         aabbFrustumCompletelyInside: (aabb: AABB, frustum: Readonly<Frustum>) => number;
         capsuleWithCapsule: (capsuleA: Capsule, capsuleB: Capsule) => boolean;
@@ -16416,7 +19352,7 @@ export namespace geometry {
          * @param end @en The end point. @zh 终点。
          * @returns @en The `out` parameter. @zh 传入的 out 对象。
          */
-        static fromPoints(out: Line, start: math.Vec3, end: math.Vec3): Line;
+        static fromPoints(out: Line, start: Vec3, end: Vec3): Line;
         /**
          * @en
          * Sets the start point and the end point of a line with the given values.
@@ -16443,12 +19379,12 @@ export namespace geometry {
          * @en The start point.
          * @zh 起点。
          */
-        s: math.Vec3;
+        s: Vec3;
         /**
          * @en The end point.
          * @zh 终点。
          */
-        e: math.Vec3;
+        e: Vec3;
         /**
          * @en Gets the type of the shape. Always returns `ShapeType.SHAPE_LINE`.
          * @zh 获取形状的类型，总是返回 `ShapeType.SHAPE_LINE`。
@@ -16523,7 +19459,7 @@ export namespace geometry {
          * @param c @en The point c. @zh 点 c。
          * @returns @en The Plane object to be operated on, same as `out` parameter. @zh 接受操作的对象，与 `out` 相同。
          */
-        static fromPoints(out: Plane, a: math.Vec3, b: math.Vec3, c: math.Vec3): Plane;
+        static fromPoints(out: Plane, a: Vec3, b: Vec3, c: Vec3): Plane;
         /**
          * @en
          * Sets the components of a plane to the given values.
@@ -16547,7 +19483,7 @@ export namespace geometry {
          * @param point @en A point in the plane. @zh 平面上的一点。
          * @returns @en The object to be operated on, same as the `out` parameter. @zh 接受操作的对象，与 `out` 参数相同。
          */
-        static fromNormalAndPoint(out: Plane, normal: math.Vec3, point: math.Vec3): Plane;
+        static fromNormalAndPoint(out: Plane, normal: Vec3, point: Vec3): Plane;
         /**
          * @en
          * Normalizes a plane.
@@ -16564,7 +19500,7 @@ export namespace geometry {
          * @zh
          * 法线向量。
          */
-        n: math.Vec3;
+        n: Vec3;
         /**
          * @en
          * The distance from the origin to the plane.
@@ -16658,7 +19594,7 @@ export namespace geometry {
          * @param target @en The target point on the ray. @zh 射线上的一点。
          * @returns @en The Ray object, same as the `out` parameter. @zh 接受操作的射线，与 `out` 参数相同。
          */
-        static fromPoints(out: Ray, origin: math.Vec3, target: math.Vec3): Ray;
+        static fromPoints(out: Ray, origin: Vec3, target: Vec3): Ray;
         /**
          * @en
          * Sets the components of a ray to the given values.
@@ -16680,14 +19616,14 @@ export namespace geometry {
          * @zh
          * 起点。
          */
-        o: math.Vec3;
+        o: Vec3;
         /**
          * @en
          * The direction of the ray.
          * @zh
          * 方向。
          */
-        d: math.Vec3;
+        d: Vec3;
         /**
          * @en
          * Gets the type of the ray, its value is `ShapeType.SHAPE_RAY`.
@@ -16773,7 +19709,7 @@ export namespace geometry {
          * @param c @en The point value to set out.c. @zh c 点。
          * @returns @en The Triangle object to be modified， same as the `out` parameter. @zh 接受操作的三角形，与 `out` 参数相同。
          */
-        static fromPoints(out: Triangle, a: math.Vec3, b: math.Vec3, c: math.Vec3): Triangle;
+        static fromPoints(out: Triangle, a: Vec3, b: Vec3, c: Vec3): Triangle;
         /**
          * @en
          * Sets the components of a triangle to the given values.
@@ -16798,21 +19734,21 @@ export namespace geometry {
          * @zh
          * 点 a。
          */
-        a: math.Vec3;
+        a: Vec3;
         /**
          * @en
          * Point b.
          * @zh
          * 点 b。
          */
-        b: math.Vec3;
+        b: Vec3;
         /**
          * @en
          * Point c.
          * @zh
          * 点 c。
          */
-        c: math.Vec3;
+        c: Vec3;
         /**
          * @en
          * Gets the type of the triangle, always returns `ShapeType.SHAPE_TRIANGLE`.
@@ -16886,7 +19822,7 @@ export namespace geometry {
          * @param maxPos - @en The upper point of the sphere. @zh 球的较大点。
          * @returns @en The created sphere, same as the `out` parameter. @zh 接受操作的球实例，与 `out` 参数相同。
          */
-        static fromPoints(out: Sphere, minPos: math.Vec3, maxPos: math.Vec3): Sphere;
+        static fromPoints(out: Sphere, minPos: Vec3, maxPos: Vec3): Sphere;
         /**
          * @en
          * Sets the components of a sphere to the given values
@@ -16907,9 +19843,9 @@ export namespace geometry {
          * @zh
          * 当前球在本地坐标中的中心点。
          */
-        protected _center: math.Vec3;
-        get center(): math.Vec3;
-        set center(val: math.Vec3);
+        protected _center: Vec3;
+        get center(): Vec3;
+        set center(val: Vec3);
         /**
          * @en
          * The radius of this sphere.
@@ -16962,7 +19898,7 @@ export namespace geometry {
          * @param minPos @en The point with maximum coordinates of the sphere. @zh 当前球实例的最小点。
          * @param maxPos @en The point with minimum coordinates of the sphere. @zh 当前球实例的最大点。
          */
-        getBoundary(minPos: math.Vec3, maxPos: math.Vec3): void;
+        getBoundary(minPos: Vec3, maxPos: Vec3): void;
         /**
          * @en
          * Transforms this sphere by a 4x4 matrix and RTS and stores to the `out` parameter.
@@ -16974,7 +19910,7 @@ export namespace geometry {
          * @param scale @en The scale part of the transform. @zh 变换的缩放部分。
          * @param out @en The sphere which the transform will be applied to. @zh 变换的目标。
          */
-        transform(m: math.Mat4, pos: math.Vec3, rot: math.Quat, scale: math.Vec3, out: Sphere): void;
+        transform(m: math.Mat4, pos: Vec3, rot: Quat, scale: Vec3, out: Sphere): void;
         /**
          * @en
          * Transforms this sphere by a 4x4 matrix and a quaternion, stores the result to the `out` parameter.
@@ -16984,7 +19920,7 @@ export namespace geometry {
          * @param rot @en The rotation part of the transform. @zh 变换的旋转部分。
          * @param out @en The sphere which the transform will be applied to. @zh 变换的目标。
          */
-        translateAndRotate(m: math.Mat4, rot: math.Quat, out: Sphere): void;
+        translateAndRotate(m: math.Mat4, rot: Quat, out: Sphere): void;
         /**
          * @en
          * Scales this sphere and stores the result to the `out` parameter.
@@ -16993,19 +19929,19 @@ export namespace geometry {
          * @param scale @en The scale value. @zh 缩放值。
          * @param out @en The sphere which the scale will be applied to. @zh 缩放的目标。
          */
-        setScale(scale: math.Vec3, out: Sphere): void;
+        setScale(scale: Vec3, out: Sphere): void;
         /**
          * @en Merges a point to this sphere.
          * @zh 合并一个点到当前球实例中。
          * @param point @en The point to be merged to this sphere. @zh 要合并到当前球实例的点。
          */
-        mergePoint(point: math.Vec3): void;
+        mergePoint(point: Vec3): void;
         /**
          * @en Merges some points to this sphere.
          * @zh 合并一些点到当前球实例中。
          * @param points @en The points to be merged to this sphere. @zh 要合并到当前球实例的点列表。
          */
-        mergePoints(points: math.Vec3[]): void;
+        mergePoints(points: Vec3[]): void;
         /**
          * @en Merges a AABB to this sphere.
          * @zh 合并一个 AABB 到当前球实例中。
@@ -17125,14 +20061,14 @@ export namespace geometry {
          * @zh
          * 本地坐标的中心点。
          */
-        center: math.Vec3;
+        center: Vec3;
         /**
          * @en
          * Half the size of this AABB.
          * @zh
          * 长宽高的一半。
          */
-        halfExtents: math.Vec3;
+        halfExtents: Vec3;
         /**
          * @en
          * Gets the type of this shape.
@@ -17162,7 +20098,7 @@ export namespace geometry {
          * @param scale @zh 变换的缩放部分。 @en 3d-vector scale.
          * @param out @zh 存储结果的 AABB。 @en The output AABB.
          */
-        transform(m: math.Mat4, pos: math.Vec3 | null, rot: math.Quat | null, scale: math.Vec3 | null, out: AABB): void;
+        transform(m: math.Mat4, pos: Vec3 | null, rot: Quat | null, scale: Vec3 | null, out: AABB): void;
         /**
          * @en
          * Clones this AABB, which will create a new AABB instance with the same value as this AABB. Note that each time `clone` is invoked,
@@ -17259,7 +20195,7 @@ export namespace geometry {
          * @param maxPos @zh - OBB 的最大点。 @en The maximum position of the AABB.
          * @returns  @zh 接受操作的 OBB，与 `out` 参数相同。 @en The output OBB, same as the `out` parameter.
          */
-        static fromPoints(out: OBB, minPos: math.Vec3, maxPos: math.Vec3): OBB;
+        static fromPoints(out: OBB, minPos: Vec3, maxPos: Vec3): OBB;
         /**
          * @en
          * Sets the components of an OBB to the given values.
@@ -17290,14 +20226,14 @@ export namespace geometry {
          * @zh
          * 本地坐标的中心点。
          */
-        center: math.Vec3;
+        center: Vec3;
         /**
          * @en
          * Half the distance across the OBB in each local axis.
          * @zh
          * 长宽高的一半。
          */
-        halfExtents: math.Vec3;
+        halfExtents: Vec3;
         /**
          * @en
          * Orientation matrix.
@@ -17339,7 +20275,7 @@ export namespace geometry {
          * @param minPos @zh 此 OBB 的最小点。 @en The out minimum position of the OBB.
          * @param maxPos @zh 此 OBB 的最大点。 @en The out maximum position of the OBB.
          */
-        getBoundary(minPos: math.Vec3, maxPos: math.Vec3): void;
+        getBoundary(minPos: Vec3, maxPos: Vec3): void;
         /**
          * @en
          * Transforms this OBB and store the result to the `out` parameter.
@@ -17352,7 +20288,7 @@ export namespace geometry {
          * @param out @zh 变换结果的目标 OBB。 @en The output OBB.
          * @note @zh 此方法不会修改当前 OBB 的数据。 @en This method will not modify the data of current OBB.
          */
-        transform(m: math.Mat4, pos: math.Vec3, rot: math.Quat, scale: math.Vec3, out: OBB): void;
+        transform(m: math.Mat4, pos: Vec3, rot: Quat, scale: Vec3, out: OBB): void;
         /**
          * @en
          * Transforms this OBB by a 4x4 matrix and a quaternion.
@@ -17363,7 +20299,7 @@ export namespace geometry {
          * @param out @zh 变换的目标。 @en The output OBB.
          * @note @zh 此方法不会修改当前 OBB 的数据。 @en This method will not modify the data of current OBB.
          */
-        translateAndRotate(m: math.Mat4, rot: math.Quat, out: OBB): void;
+        translateAndRotate(m: math.Mat4, rot: Quat, out: OBB): void;
         /**
          * @en
          * Scales this OBB by a 3d-vector and store the result to the `out` parameter.
@@ -17373,7 +20309,7 @@ export namespace geometry {
          * @param out @zh 缩放的目标。 @en The output OBB.
          * @note @zh 此方法不会修改当前 OBB 的数据。 @en This method will not modify the data of current OBB.
          */
-        setScale(scale: math.Vec3, out: OBB): void;
+        setScale(scale: Vec3, out: OBB): void;
     }
     /**
      * @en
@@ -17417,23 +20353,23 @@ export namespace geometry {
          * @zh
          * 胶囊体的原点。
          */
-        readonly center: math.Vec3;
+        readonly center: Vec3;
         /**
          * @en
          * The rotation of the capsule.
          * @zh
          * 胶囊体的旋转。
          */
-        readonly rotation: math.Quat;
+        readonly rotation: Quat;
         /**
          * @internal
          * cache, local center of ellipse
          **/
-        readonly ellipseCenter0: math.Vec3;
+        readonly ellipseCenter0: Vec3;
         /**
          * @internal
          */
-        readonly ellipseCenter1: math.Vec3;
+        readonly ellipseCenter1: Vec3;
         /**
          * @en
          * Constructs a Capsule instance.
@@ -17589,7 +20525,7 @@ export namespace geometry {
          * @zh
          * 视椎体的 8 个顶点。
          */
-        vertices: math.Vec3[];
+        vertices: Vec3[];
         protected _type: number;
         constructor();
         /**
@@ -17792,7 +20728,7 @@ export namespace geometry {
          * @param knots @en The knots to create the Spline instance. @zh 用于创建 Spline 实例的结点列表。
          * @returns @en The created Spline instance. @zh 创建出的 Spline 实例。
          */
-        static create(mode: SplineMode, knots?: math.Vec3[]): Spline;
+        static create(mode: SplineMode, knots?: Vec3[]): Spline;
         /**
          * @en
          * Clones a Spline instance.
@@ -17832,7 +20768,7 @@ export namespace geometry {
          * @zh
          * 获取当前 Spline 实例的所有结点。
          */
-        get knots(): Readonly<math.Vec3[]>;
+        get knots(): Readonly<Vec3[]>;
         /**
          * @en
          * Sets the mode and knots to this Spline instance.
@@ -17841,7 +20777,7 @@ export namespace geometry {
          * @param mode @en The mode to be set to this Spline instance. @zh 要设置到当前 Spline 实例的模式。
          * @param knots @en The knots to be set to this spline instance. @zh 要设置到当前 Spline 实例的结点列表。
          */
-        setModeAndKnots(mode: SplineMode, knots: math.Vec3[]): void;
+        setModeAndKnots(mode: SplineMode, knots: Vec3[]): void;
         /**
          * @en
          * Clears all knots of this Spline instance.
@@ -17864,7 +20800,7 @@ export namespace geometry {
          * 给当前 Spline 实例添加一个结点。
          * @param knot @en The knot to add to this Spline instance. @zh 要添加到当前 Spline 实例的结点。
          */
-        addKnot(knot: math.Vec3): void;
+        addKnot(knot: Vec3): void;
         /**
          * @en
          * Inserts a knot to the specified position of this Spline instance.
@@ -17873,7 +20809,7 @@ export namespace geometry {
          * @param index @en The position of this Spline instance to be inserted. @zh 要插入到此 Spline 实例的位置。
          * @param knot @en The knot to be inserted. @zh 要插入的结点。
          */
-        insertKnot(index: number, knot: math.Vec3): void;
+        insertKnot(index: number, knot: Vec3): void;
         /**
          * @en
          * Removes a knot at the specified position of this Spline instance.
@@ -17890,7 +20826,7 @@ export namespace geometry {
          * @param index @en The specified position of this Spline instance. @zh 要设置结点的指定位置。
          * @param knot @en The knot to be set to the specified position. @zh 要设置的结点。
          */
-        setKnot(index: number, knot: math.Vec3): void;
+        setKnot(index: number, knot: Vec3): void;
         /**
          * @en
          * Gets the knot of the specified position of this Spline instance.
@@ -17899,7 +20835,7 @@ export namespace geometry {
          * @param index @en The specified position of this Spline instance. @zh 要设置结点的指定位置。
          * @returns @en The knot of the specified position of this Spline instance. @zh 当前 Spline 实例指定位置的结点。
          */
-        getKnot(index: number): Readonly<math.Vec3>;
+        getKnot(index: number): Readonly<Vec3>;
         /**
          * @en
          * Gets a point at t with repect to the `index` segment of curve or the whole curve.
@@ -17909,7 +20845,7 @@ export namespace geometry {
          * @param index @en The knot index of this Spline instance, default value is the whole curve. @zh 当前 Spline 实例的某个结点索引，默认值为整条曲线。
          * @returns @en The point matches the input `t` factor and `index`. @zh 满足输入 `t` 参数和 `index` 参数的点。
          */
-        getPoint(t: number, index?: number): math.Vec3;
+        getPoint(t: number, index?: number): Vec3;
         /**
          * @en
          * Gets points from 0 to 1 uniformly with repect to the `index` segment of curve or the whole curve.
@@ -17919,7 +20855,7 @@ export namespace geometry {
          * @param index @en The knot index of this Spline instance, default value is the whole curve. @zh 当前 Spline 实例的某个结点索引，默认值为整条曲线。
          * @returns @en The points with `num` size at the `index` segment or the whole curve. @zh 曲线某段或者整条曲线上的 `num` 个点。
          */
-        getPoints(num: number, index?: number): math.Vec3[];
+        getPoints(num: number, index?: number): Vec3[];
     }
     /**
      * Same as but more effective than `new LegacyCurve()._internalCurve`.
@@ -19515,7 +22451,7 @@ export let markAsWarning: (owner: object, ownerName: string, properties: __priva
  * @param uiNode @en The UI node. @zh UI 节点。
  * @param out @en The output local position in UI @zh 返回 UI 节点局部坐标。
  */
-export function WorldNode3DToLocalNodeUI(mainCamera: Camera, wpos: math.Vec3, uiNode: Node, out?: math.Vec3): math.Vec3;
+export function WorldNode3DToLocalNodeUI(mainCamera: Camera, wpos: Vec3, uiNode: Node, out?: Vec3): Vec3;
 /**
  * @en
  * Conversion of non-UI nodes to UI Node (World) Space coordinate system.
@@ -19526,7 +22462,7 @@ export function WorldNode3DToLocalNodeUI(mainCamera: Camera, wpos: math.Vec3, ui
  * @param wpos @en The world space location. @zh 世界空间位置。
  * @param out @en The output world position in UI @zh 返回 UI 空间世界坐标。
  */
-export function WorldNode3DToWorldNodeUI(mainCamera: Camera, wpos: math.Vec3, out?: math.Vec3): math.Vec3;
+export function WorldNode3DToWorldNodeUI(mainCamera: Camera, wpos: Vec3, out?: Vec3): Vec3;
 /**
  * @en It will be removed in v1.2. Please use [[Camera.convertToUINode]]。
  * @zh 将在 v1.2 移除，请使用 Camera 的 `convertToUINode`。
@@ -20947,13 +23883,6 @@ export namespace sys {
  * @zh
  * 预定义常量，具体内容参考 [[Macro]] 文档。
  */
-export const macro: Macro;
-/**
- * @en
- * Predefined constants, see [[Macro]] for detailed contents.
- * @zh
- * 预定义常量，具体内容参考 [[Macro]] 文档。
- */
 /**
  * @en Interface declaration for predefined constants, for usage you should be importing [[macro]] directly.
  * @zh 预定义常量的接口声明，实际使用应该直接导入 [[macro]]。
@@ -21623,7 +24552,7 @@ export class QuatCurve extends __private._cocos_core_curves_keyframe_curve__Keyf
      * Otherwise a new quaternion object will be filled and returned.
      * @returns Result value.
      */
-    evaluate(time: number, quat?: math.Quat): math.Quat;
+    evaluate(time: number, quat?: Quat): Quat;
     /**
      * Adds a keyframe into this curve.
      * @param time Time of the keyframe.
@@ -21716,7 +24645,7 @@ export class ColorKey {
      * @en Color value.
      * @zh 颜色值。
      */
-    color: math.Color;
+    color: Color;
     /**
      * @en Time value.
      * @zh 时间值。
@@ -21786,7 +24715,7 @@ export class Gradient {
      *
      * @deprecated since v3.8 please use [[evaluateFast]] instead.
      */
-    evaluate(time: number): math.Color;
+    evaluate(time: number): Color;
     /**
      * @en Interpolate color and alpha from color and alpha keys.
      * @zh 根据颜色列表插值计算颜色和透明度。
@@ -21794,21 +24723,21 @@ export class Gradient {
      * @param time @en Normalized time to interpolate. @zh 用于插值的归一化时间。
      * @returns @en Interpolated color value. @zh 插值过后的颜色值。
      */
-    evaluateFast(out: math.Color, time: number): math.Color;
+    evaluateFast(out: Color, time: number): Color;
     /**
      * @en Generates a random color and alpha.
      * @zh 随机生成颜色和透明度。
      * @returns @en Randomized color. @zh 随机生成的颜色。
      * @deprecated since v3.8 please use [[getRandomColor]] instead.
      */
-    randomColor(): math.Color;
+    randomColor(): Color;
     /**
      * @en Generates a random color and alpha.
      * @zh 随机生成颜色和透明度。
      * @param out @en Randomized color. @zh 随机生成的颜色。
      * @returns @en Randomized color. @zh 随机生成的颜色。
      */
-    getRandomColor(out: math.Color): math.Color;
+    getRandomColor(out: Color): Color;
 }
 /**
  * @zh
@@ -23129,1369 +26058,6 @@ export class PipelineInputAssemblerData {
     quadIA: gfx.InputAssembler | null;
 }
 /**
- * @zh
- * 场景树中的基本节点，基本特性有：
- * * 具有层级关系
- * * 持有各类组件
- * * 维护空间变换（坐标、旋转、缩放）信息
- */
-/**
- * @en
- * Class of all entities in Cocos Creator scenes.
- * Basic functionalities include:
- * * Hierarchy management with parent and children
- * * Components management
- * * Coordinate system with position, scale, rotation in 3d space
- * @zh
- * Cocos Creator 场景中的所有节点类。
- * 基本特性有：
- * * 具有层级关系
- * * 持有各类组件
- * * 维护 3D 空间左边变换（坐标、旋转、缩放）信息
- */
-export class Node extends CCObject implements ISchedulable, CustomSerializable {
-    /**
-     * @en Gets all components attached to this node.
-     * @zh 获取附加到此节点的所有组件。
-     */
-    get components(): ReadonlyArray<Component>;
-    /**
-     * @en If true, the node is an persist node which won't be destroyed during scene transition.
-     * If false, the node will be destroyed automatically when loading a new scene. Default is false.
-     * @zh 如果为true，则该节点是一个常驻节点，不会在场景转换期间被销毁。
-     * 如果为false，节点将在加载新场景时自动销毁。默认为 false。
-     * @default false
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    get _persistNode(): boolean;
-    set _persistNode(value: boolean);
-    /**
-     * @en Name of node.
-     * @zh 该节点名称。
-     */
-    get name(): string;
-    set name(value: string);
-    /**
-     * @en The uuid for editor, will be stripped after building project.
-     * @zh 主要用于编辑器的 uuid，在编辑器下可用于持久化存储，在项目构建之后将变成自增的 id。
-     * @readOnly
-     */
-    get uuid(): string;
-    /**
-     * @en All children nodes.
-     * @zh 节点的所有子节点。
-     * @readOnly
-     */
-    get children(): Node[];
-    /**
-     * @en
-     * The local active state of this node.
-     * Note that a Node may be inactive because a parent is not active, even if this returns true.
-     * Use [[activeInHierarchy]]
-     * if you want to check if the Node is actually treated as active in the scene.
-     * @zh
-     * 当前节点的自身激活状态。
-     * 值得注意的是，一个节点的父节点如果不被激活，那么即使它自身设为激活，它仍然无法激活。
-     * 如果你想检查节点在场景中实际的激活状态可以使用 [[activeInHierarchy]]
-     * @default true
-     */
-    get active(): boolean;
-    set active(isActive: boolean);
-    /**
-     * @engineInternal please don't use this method.
-     * @mangle
-     */
-    _setActiveInHierarchy(v: boolean): void;
-    /**
-     * @en Indicates whether this node is active in the scene.
-     * @zh 表示此节点是否在场景中激活。
-     */
-    get activeInHierarchy(): boolean;
-    /**
-     * @en The parent node
-     * @zh 父节点
-     */
-    get parent(): Node | null;
-    set parent(value: Node | null);
-    /**
-     * @en Which scene this node belongs to.
-     * @zh 此节点属于哪个场景。
-     * @readonly
-     */
-    get scene(): Scene;
-    /**
-     * @en The event processor of the current node, it provides EventTarget ability.
-     * @zh 当前节点的事件处理器，提供 EventTarget 能力。
-     * @readonly
-     *
-     * @deprecated since v3.4.0
-     */
-    get eventProcessor(): __private._cocos_scene_graph_node_event_processor__NodeEventProcessor;
-    /**
-     * @internal
-     */
-    protected static idGenerator: js.IDGenerator;
-    /**
-     * for walk
-     * @internal
-     */
-    protected static _stacks: Array<Array<(Node | null)>>;
-    /**
-     * @internal
-     */
-    protected static _stackId: number;
-    /**
-     * Call `_updateScene` of specified node.
-     * @internal
-     * @param node The node.
-     */
-    protected static _setScene(node: Node): void;
-    /**
-     * @engineInternal
-     */
-    static _incSkewCompCount(): void;
-    /**
-     * @engineInternal
-     */
-    static _decSkewCompCount(): void;
-    protected static _findComponent<T extends Component>(node: Node, constructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>): T | null;
-    protected static _findComponents<T extends Component>(node: Node, constructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>, components: Component[]): void;
-    protected static _findChildComponent<T extends Component>(children: Node[], constructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>): T | null;
-    protected static _findChildComponents<T extends Component>(children: Node[], constructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>, components: Component[]): void;
-    protected _parent: this | null;
-    protected _children: this[];
-    protected _active: boolean;
-    /**
-     * NOTE: components getter is typeof ReadonlyArray
-     * @engineInternal
-     * @mangle
-     */
-    getWritableComponents(): Component[];
-    protected _components: Component[];
-    /**
-     * TODO(PP_Pro): this property should be exported to editor only, we should support editorOnly tag.
-     * Tracking issue: https://github.com/cocos/cocos-engine/issues/14613
-     */
-    protected _prefab: Prefab._utils.PrefabInfo | null;
-    /**
-     * @engineInternal
-     */
-    get prefab(): Prefab._utils.PrefabInfo | null;
-    protected _scene: Scene;
-    protected _activeInHierarchy: boolean;
-    /**
-     * @engineInternal
-     */
-    set id(v: string);
-    protected _id: string;
-    protected _eventProcessor: __private._cocos_scene_graph_node_event_processor__NodeEventProcessor;
-    /**
-     * @dontmangle Ensure _eventMask not to be mangled since it is visited by UISkew._updateNodeTransformFlags with 'any' conversion.
-     */
-    protected _eventMask: number;
-    protected _siblingIndex: number;
-    /**
-     * @engineInternal
-     */
-    get siblingIndex(): number;
-    /**
-     * @engineInternal
-     */
-    set siblingIndex(val: number);
-    /**
-     * @en
-     * record scene's id when set this node as persist node
-     * @zh
-     * 当设置节点为常驻节点时记录场景的 id
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    _originalSceneId: string;
-    /**
-     * Set `_scene` field of this node.
-     * The derived `Scene` overrides this method to behavior differently.
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    protected _updateScene(): void;
-    /**
-     * @en
-     * Properties configuration function.
-     * All properties in attrs will be set to the node,
-     * when the setter of the node is available,
-     * the property will be set via setter function.
-     * @zh 属性配置函数。在 attrs 的所有属性将被设置为节点属性。
-     * @param attrs - Properties to be set to node
-     * @example
-     * ```
-     * var attrs = { name: 'New Name', active: false };
-     * node.attr(attrs);
-     * ```
-     */
-    attr(attrs: unknown): void;
-    /**
-     * @en Get parent of the node.
-     * @zh 获取该节点的父节点。
-     */
-    getParent(): Node | null;
-    /**
-     * As there are setter and setParent(), and both of them not just modify _parent, but have
-     * other logic. So add a new function that only modify _parent value.
-     * @engineInternal
-     * @mangle
-     */
-    modifyParent(parent: this | null): void;
-    /**
-     * @en Set parent of the node.
-     * @zh 设置该节点的父节点。
-     * @param value Parent node
-     * @param keepWorldTransform Whether keep node's current world transform unchanged after this operation
-     */
-    setParent(value: Node | null, keepWorldTransform?: boolean): void;
-    /**
-     * @en Returns a child with the same uuid.
-     * @zh 通过 uuid 获取节点的子节点。
-     * @param uuid - The uuid to find the child node.
-     * @return a Node whose uuid equals to the input parameter
-     */
-    getChildByUuid(uuid: string): Node | null;
-    /**
-     * @en Returns a child with the same name.
-     * @zh 通过名称获取节点的子节点。
-     * @param name - A name to find the child node.
-     * @return a CCNode object whose name equals to the input parameter
-     * @example
-     * ```
-     * var child = node.getChildByName("Test Node");
-     * ```
-     */
-    getChildByName(name: string): Node | null;
-    /**
-     * @en Returns a child with the given path.
-     * @zh 通过路径获取节点的子节点。
-     * @param path - A path to find the child node.
-     * @return a Node object whose path equals to the input parameter
-     * @example
-     * ```
-     * var child = node.getChildByPath("subNode/Test Node");
-     * ```
-     */
-    getChildByPath(path: string): Node | null;
-    /**
-     * @en Add a child to the current node.
-     * @zh 添加一个子节点。
-     * @param child - the child node to be added
-     */
-    addChild(child: Node): void;
-    /**
-     * @en Inserts a child to the node at a specified index.
-     * @zh 插入子节点到指定位置
-     * @param child - the child node to be inserted
-     * @param siblingIndex - the sibling index to place the child in
-     * @example
-     * ```
-     * node.insertChild(child, 2);
-     * ```
-     */
-    insertChild(child: Node, siblingIndex: number): void;
-    /**
-     * @en Get the sibling index of the current node in its parent's children array.
-     * @zh 获取当前节点在父节点的 children 数组中的位置。
-     */
-    getSiblingIndex(): number;
-    /**
-     * @en Set the sibling index of the current node in its parent's children array.
-     * @zh 设置当前节点在父节点的 children 数组中的位置。
-     */
-    setSiblingIndex(index: number): void;
-    /**
-     * @en Walk though the sub children tree of the current node.
-     * Each node, including the current node, in the sub tree will be visited two times,
-     * before all children and after all children.
-     * This function call is not recursive, it's based on stack.
-     * Please don't walk any other node inside the walk process.
-     * @zh 遍历该节点的子树里的所有节点并按规则执行回调函数。
-     * 对子树中的所有节点，包含当前节点，会执行两次回调，preFunc 会在访问它的子节点之前调用，postFunc 会在访问所有子节点之后调用。
-     * 这个函数的实现不是基于递归的，而是基于栈展开递归的方式。
-     * 请不要在 walk 过程中对任何其他的节点嵌套执行 walk。
-     * @param preFunc The callback to process node when reach the node for the first time
-     * @param postFunc The callback to process node when re-visit the node after walked all children in its sub tree
-     * @example
-     * ```
-     * node.walk(function (target) {
-     *     console.log('Walked through node ' + target.name + ' for the first time');
-     * }, function (target) {
-     *     console.log('Walked through node ' + target.name + ' after walked all children in its sub tree');
-     * });
-     * ```
-     */
-    walk(preFunc: (target: this) => void, postFunc?: (target: this) => void): void;
-    /**
-     * @en
-     * Remove itself from its parent node.
-     * If the node have no parent, then nothing happens.
-     * @zh
-     * 从父节点中删除该节点。
-     * 如果这个节点是一个孤立节点，那么什么都不会发生。
-     */
-    removeFromParent(): void;
-    /**
-     * @en Removes a child from the container.
-     * @zh 移除节点中指定的子节点。
-     * @param child - The child node which will be removed.
-     */
-    removeChild(child: this | Node): void;
-    /**
-     * @en Removes all children from the container.
-     * @zh 移除节点所有的子节点。
-     */
-    removeAllChildren(): void;
-    /**
-     * @en Is this node a child of the given node?
-     * @zh 是否是指定节点的子节点？
-     * @return True if this node is a child, deep child or identical to the given node.
-     */
-    isChildOf(parent: this | Scene | null): boolean;
-    /**
-     * @en
-     * Returns the component of supplied type if the node has one attached, null if it doesn't.
-     * You can also get component in the node by passing in the name of the script.
-     * @zh
-     * 获取节点上指定类型的组件，如果节点有附加指定类型的组件，则返回，如果没有则为空。
-     * 传入参数也可以是脚本的名称。
-     * @param classConstructor The class of the target component
-     * @example
-     * ```
-     * // get sprite component.
-     * var sprite = node.getComponent(Sprite);
-     * ```
-     */
-    getComponent<T extends Component>(classConstructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>): T | null;
-    /**
-     * @en
-     * Returns the component of supplied type if the node has one attached, null if it doesn't.
-     * You can also get component in the node by passing in the name of the script.
-     * @zh
-     * 获取节点上指定类型的组件，如果节点有附加指定类型的组件，则返回，如果没有则为空。
-     * 传入参数也可以是脚本的名称。
-     * @param className The class name of the target component
-     * @example
-     * ```
-     * // get custom test class.
-     * var test = node.getComponent("Test") as Test | null;
-     * ```
-     */
-    getComponent(className: string): Component | null;
-    /**
-     * @en
-     * Returns the component of supplied type if the node has one attached, null if it doesn't.
-     * You can also get component in the node by passing in the name of the script.
-     * @zh
-     * 获取节点上指定类型的组件，如果节点有附加指定类型的组件，则返回，如果没有则为空。
-     * 传入参数也可以是脚本的名称。
-     * @param className The class name of the target component
-     * @example
-     * ```
-     * // get custom test class.
-     * var test = node.getComponent<Test>("Test");
-     * ```
-     */
-    getComponent<T extends Component>(className: string): T | null;
-    /**
-     * @en Returns all components of given type in the node.
-     * @zh 返回节点上指定类型的所有组件。
-     * @param classConstructor The class of the target component
-     */
-    getComponents<T extends Component>(classConstructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>): T[];
-    /**
-     * @en Returns all components of given type in the node.
-     * @zh 返回节点上指定类型的所有组件。
-     * @param className The class name of the target component
-     * @example
-     * ```
-     * var test = node.getComponents('Test') as Test[];
-     * ```
-     */
-    getComponents(className: string): Component[];
-    /**
-     * @en Returns all components of given type in the node.
-     * @zh 返回节点上指定类型的所有组件。
-     * @param className The class name of the target component
-     * @example
-     * ```
-     * var test = node.getComponents<Test>('Test');
-     * ```
-     */
-    getComponents<T extends Component>(className: string): T[];
-    /**
-     * @en Returns the component of given type in any of its children using depth first search.
-     * @zh 递归查找所有子节点中第一个匹配指定类型的组件。
-     * @param classConstructor The class of the target component
-     * @example
-     * ```
-     * var sprite = node.getComponentInChildren(Sprite);
-     * ```
-     */
-    getComponentInChildren<T extends Component>(classConstructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>): T | null;
-    /**
-     * @en Returns the component of given type in any of its children using depth first search.
-     * @zh 递归查找所有子节点中第一个匹配指定类型的组件。
-     * @param className The class name of the target component
-     * @example
-     * ```
-     * var test = node.getComponentInChildren("Test") as Test | null;
-     * ```
-     */
-    getComponentInChildren(className: string): Component | null;
-    /**
-     * @en Returns the component of given type in any of its children using depth first search.
-     * @zh 递归查找所有子节点中第一个匹配指定类型的组件。
-     * @param className The class name of the target component
-     * @example
-     * ```
-     * var test = node.getComponentInChildren<Test>("Test");
-     * ```
-     */
-    getComponentInChildren<T extends Component>(className: string): T | null;
-    /**
-     * @en Returns all components of given type in self or any of its children.
-     * @zh 递归查找自身或所有子节点中指定类型的组件
-     * @param classConstructor The class of the target component
-     * @example
-     * ```
-     * var sprites = node.getComponentsInChildren(Sprite);
-     * ```
-     */
-    getComponentsInChildren<T extends Component>(classConstructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>): T[];
-    /**
-     * @en Returns all components of given type in self or any of its children.
-     * @zh 递归查找自身或所有子节点中指定类型的组件
-     * @param className The class name of the target component
-     * @example
-     * ```
-     * var tests = node.getComponentsInChildren("Test") as Test[];
-     * ```
-     */
-    getComponentsInChildren(className: string): Component[];
-    /**
-     * @en Returns all components of given type in self or any of its children.
-     * @zh 递归查找自身或所有子节点中指定类型的组件
-     * @param className The class name of the target component
-     * @example
-     * ```
-     * var tests = node.getComponentsInChildren<Test>("Test");
-     * ```
-     */
-    getComponentsInChildren<T extends Component>(className: string): T[];
-    /**
-     * @en Adds a component class to the node. You can also add component to node by passing in the name of the script.
-     * @zh 向节点添加一个指定类型的组件类，你还可以通过传入脚本的名称来添加组件。
-     * @param classConstructor The class of the component to add
-     * @throws `TypeError` if the `classConstructor` does not specify a cc-class constructor extending the `Component`.
-     * @example
-     * ```
-     * var sprite = node.addComponent(Sprite);
-     * ```
-     */
-    addComponent<T extends Component>(classConstructor: __private._types_globals__Constructor<T>): T;
-    /**
-     * @en Adds a component class to the node. You can also add component to node by passing in the name of the script.
-     * @zh 向节点添加一个指定类型的组件类，你还可以通过传入脚本的名称来添加组件。
-     * @param className The class name of the component to add
-     * @throws `TypeError` if the `className` does not specify a cc-class constructor extending the `Component`.
-     * @example
-     * ```
-     * var test = node.addComponent("Test") as Test;
-     * ```
-     */
-    addComponent(className: string): Component;
-    /**
-     * @en Adds a component class to the node. You can also add component to node by passing in the name of the script.
-     * @zh 向节点添加一个指定类型的组件类，你还可以通过传入脚本的名称来添加组件。
-     * @param className The class name of the component to add
-     * @throws `TypeError` if the `className` does not specify a cc-class constructor extending the `Component`.
-     * @example
-     * ```
-     * var test = node.addComponent<Test>("Test");
-     * ```
-     */
-    addComponent<T extends Component>(className: string): T;
-    /**
-     * @en
-     * Removes a component identified by the given name or removes the component object given.
-     * You can also use component.destroy() if you already have the reference.
-     * @zh
-     * 删除节点上的指定组件，传入参数可以是一个组件构造函数或组件名，也可以是已经获得的组件引用。
-     * 如果你已经获得组件引用，你也可以直接调用 component.destroy()
-     * @param classConstructor The class of the component to remove
-     * @deprecated please destroy the component to remove it.
-     * @example
-     * ```
-     * node.removeComponent(Sprite);
-     * ```
-     */
-    removeComponent<T extends Component>(classConstructor: __private._types_globals__Constructor<T> | __private._types_globals__AbstractedConstructor<T>): void;
-    /**
-     * @en
-     * Removes a component identified by the given name or removes the component object given.
-     * You can also use component.destroy() if you already have the reference.
-     * @zh
-     * 删除节点上的指定组件，传入参数可以是一个组件构造函数或组件名，也可以是已经获得的组件引用。
-     * 如果你已经获得组件引用，你也可以直接调用 component.destroy()
-     * @param classNameOrInstance The class name of the component to remove or the component instance to be removed
-     * @deprecated please destroy the component to remove it.
-     * @example
-     * ```
-     * import { Sprite } from "./cocosair.module.js";
-     * const sprite = node.getComponent(Sprite);
-     * if (sprite) {
-     *     node.removeComponent(sprite);
-     * }
-     * node.removeComponent('Sprite');
-     * ```
-     */
-    removeComponent(classNameOrInstance: string | Component): void;
-    /**
-     * @en
-     * Register a callback of a specific event type on Node.
-     * Use this method to register touch or mouse event permit propagation based on scene graph,
-     * These kinds of event are triggered with dispatchEvent, the dispatch process has three steps:
-     * 1. Capturing phase: dispatch in capture targets, e.g. parents in node tree, from root to the real target
-     * 2. At target phase: dispatch to the listeners of the real target
-     * 3. Bubbling phase: dispatch in bubble targets, e.g. parents in node tree, from the real target to root
-     * In any moment of the dispatching process, it can be stopped via `event.stopPropagation()` or `event.stopPropagationImmediate()`.
-     * You can also register custom event and use `emit` to trigger custom event on Node.
-     * For such events, there won't be capturing and bubbling phase,
-     * your event will be dispatched directly to its listeners registered on the same node.
-     * You can also pass event callback parameters with `emit` by passing parameters after `type`.
-     * @zh
-     * 在节点上注册指定类型的回调函数，也可以设置 target 用于绑定响应函数的 this 对象。
-     * 鼠标或触摸事件会被系统调用 dispatchEvent 方法触发，触发的过程包含三个阶段：
-     * 1. 捕获阶段：派发事件给捕获目标，比如，节点树中注册了捕获阶段的父节点，从根节点开始派发直到目标节点。
-     * 2. 目标阶段：派发给目标节点的监听器。
-     * 3. 冒泡阶段：派发事件给冒泡目标，比如，节点树中注册了冒泡阶段的父节点，从目标节点开始派发直到根节点。
-     * 同时您可以将事件派发到父节点或者通过调用 stopPropagation 拦截它。
-     * 你也可以注册自定义事件到节点上，并通过 emit 方法触发此类事件，对于这类事件，不会发生捕获冒泡阶段，只会直接派发给注册在该节点上的监听器
-     * 你可以通过在 emit 方法调用时在 type 之后传递额外的参数作为事件回调的参数列表
-     * @param type - A string representing the event type to listen for.<br>See [[Node.EventType.POSITION_CHANGED]] for all builtin events.
-     * @param callback - The callback that will be invoked when the event is dispatched.
-     * The callback is ignored if it is a duplicate (the callbacks are unique).
-     * @param target - The target (this object) to invoke the callback, can be null
-     * @param useCapture - When set to true, the listener will be triggered at capturing phase which is ahead of the final target emit,
-     * otherwise it will be triggered during bubbling phase.
-     * @return - Just returns the incoming callback so you can save the anonymous function easier.
-     * @example
-     * ```ts
-     * this.node.on(NodeEventType.TOUCH_START, this.memberFunction, this);  // if "this" is component and the "memberFunction" declared in CCClass.
-     * node.on(NodeEventType.TOUCH_START, callback, this);
-     * node.on(NodeEventType.TOUCH_MOVE, callback, this);
-     * node.on(NodeEventType.TOUCH_END, callback, this);
-     * ```
-     */
-    on(type: string | NodeEventType, callback: __private._types_globals__AnyFunction, target?: unknown, useCapture?: boolean): void;
-    /**
-     * @en
-     * Removes the callback previously registered with the same type, callback, target and or useCapture.
-     * This method is merely an alias to removeEventListener.
-     * @zh 删除之前与同类型，回调，目标或 useCapture 注册的回调。
-     * @param type - A string representing the event type being removed.
-     * @param callback - The callback to remove.
-     * @param target - The target (this object) to invoke the callback, if it's not given, only callback without target will be removed
-     * @param useCapture - When set to true, the listener will be triggered at capturing phase
-     * which is ahead of the final target emit, otherwise it will be triggered during bubbling phase.
-     * @example
-     * ```ts
-     * this.node.off(NodeEventType.TOUCH_START, this.memberFunction, this);
-     * node.off(NodeEventType.TOUCH_START, callback, this.node);
-     * ```
-     */
-    off(type: string, callback?: __private._types_globals__AnyFunction, target?: unknown, useCapture?: boolean): void;
-    /**
-     * @en
-     * Register an callback of a specific event type on the Node,
-     * the callback will remove itself after the first time it is triggered.
-     * @zh
-     * 注册节点的特定事件类型回调，回调会在第一时间被触发后删除自身。
-     *
-     * @param type - A string representing the event type to listen for.
-     * @param callback - The callback that will be invoked when the event is dispatched.
-     *                              The callback is ignored if it is a duplicate (the callbacks are unique).
-     * @param target - The target (this object) to invoke the callback, can be null
-     */
-    once(type: string, callback: __private._types_globals__AnyFunction, target?: unknown, useCapture?: boolean): void;
-    /**
-     * @en
-     * Trigger an event directly with the event name and necessary arguments.
-     * @zh
-     * 通过事件名发送自定义事件
-     * @param type - event type
-     * @param arg1 - First argument in callback
-     * @param arg2 - Second argument in callback
-     * @param arg3 - Third argument in callback
-     * @param arg4 - Fourth argument in callback
-     * @param arg5 - Fifth argument in callback
-     * @example
-     * ```ts
-     * eventTarget.emit('fire', event);
-     * eventTarget.emit('fire', message, emitter);
-     * ```
-     */
-    emit(type: string, arg0?: any, arg1?: any, arg2?: any, arg3?: any, arg4?: any): void;
-    /**
-     * @en
-     * Dispatches an event into the event flow.
-     * The event target is the EventTarget object upon which the dispatchEvent() method is called.
-     * @zh 分发事件到事件流中。
-     * @param event - The Event object that is dispatched into the event flow
-     */
-    dispatchEvent(event: Event): void;
-    /**
-     * @en Checks whether the EventTarget object has any callback registered for a specific type of event.
-     * @zh 检查事件目标对象是否有为特定类型的事件注册的回调。
-     * @param type - The type of event.
-     * @param callback - The callback function of the event listener, if absent all event listeners for the given type will be removed
-     * @param target - The callback callee of the event listener
-     * @return True if a callback of the specified type is registered; false otherwise.
-     */
-    hasEventListener(type: string, callback?: __private._types_globals__AnyFunction, target?: unknown): any;
-    /**
-     * @en Removes all callbacks previously registered with the same target.
-     * @zh 移除目标上的所有注册事件。
-     * @param target - The target to be searched for all related callbacks
-     */
-    targetOff(target: unknown): void;
-    destroy(): boolean;
-    /**
-     * @en
-     * Destroy all children from the node, and release all their own references to other objects.
-     * Actual destruct operation will delayed until before rendering.
-     * @zh
-     * 销毁所有子节点，并释放所有它们对其它对象的引用。
-     * 实际销毁操作会延迟到当前帧渲染前执行。
-     */
-    destroyAllChildren(): void;
-    /**
-     * Do remove component, only used internally.
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    _removeComponent(component: Component): void;
-    /**
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    _updateSiblingIndex(): void;
-    /**
-     * @dontmangle
-     * NOTE: the protected method `_instantiate` is invoked by dynamically without type information.
-     * See `instantiate` in cocos/serialization/instantiate.ts.
-     * ```ts
-     * clone = original._instantiate(null, true); // original is any, so _instantiate should not be mangled.
-     * ```
-     */
-    protected _instantiate(cloned?: Node | null, isSyncedNode?: boolean): Node;
-    protected _onHierarchyChangedBase(oldParent: this | null): void;
-    protected _onPreDestroyBase(): boolean;
-    protected _onSiblingIndexChanged?(siblingIndex: number): void;
-    /**
-     * @en
-     * Ensures that this node has already had the specified component(s). If not, this method throws.
-     * @zh
-     * 检查节点已经包含对应的组件，如果没有，则抛出异常
-     * @param constructor Constructor of the component.
-     * @throws If one or more component of same type have been existed in this node.
-     */
-    protected _checkMultipleComp?<T extends Component>(constructor: __private._types_globals__Constructor<T>): void;
-    /**
-     * @en Event types emitted by Node
-     * @zh 节点可能发出的事件类型
-     */
-    static EventType: typeof NodeEventType;
-    /**
-     * @en Coordinates space
-     * @zh 空间变换操作的坐标系
-     */
-    static NodeSpace: typeof NodeSpace;
-    /**
-     * @en Bit masks for Node transformation parts
-     * @zh 节点变换更新的具体部分
-     * @deprecated please use [[Node.TransformBit]]
-     */
-    static TransformDirtyBit: typeof TransformBit;
-    /**
-     * @en Bit masks for Node transformation parts, can be used to determine which part changed in [[NodeEventType.TRANSFORM_CHANGED]] event
-     * @zh 节点变换更新的具体部分，可用于判断 [[NodeEventType.TRANSFORM_CHANGED]] 事件的具体类型
-     */
-    static TransformBit: typeof TransformBit;
-    /**
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    static reserveContentsForAllSyncablePrefabTag: symbol;
-    /**
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    _uiProps: __private._cocos_scene_graph_node_ui_properties__NodeUIProperties;
-    /**
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    _static: boolean;
-    /**
-     * @engineInternal NOTE: this is engineInternal interface that doesn't have a side effect of updating the transforms
-     */
-    _pos: math.Vec3;
-    /**
-     * @engineInternal NOTE: this is engineInternal interface that doesn't have a side effect of updating the transforms
-     */
-    _rot: math.Quat;
-    /**
-     * @engineInternal NOTE: this is engineInternal interface that doesn't have a side effect of updating the transforms
-     */
-    _scale: math.Vec3;
-    /**
-     * @engineInternal NOTE: this is engineInternal interface that doesn't have a side effect of updating the transforms
-     */
-    _mat: math.Mat4;
-    protected _lpos: math.Vec3;
-    protected _lrot: math.Quat;
-    protected _lscale: math.Vec3;
-    protected _mobility: number;
-    protected _layer: number;
-    protected _euler: math.Vec3;
-    protected _transformFlags: number;
-    protected _eulerDirty: boolean;
-    protected _flagChangeVersion: number;
-    protected _hasChangedFlags: number;
-    constructor(name?: string);
-    /**
-     * @en Determine whether the given object is a normal Node. Will return false if [[Scene]] given.
-     * @zh 指定对象是否是普通的节点？如果传入 [[Scene]] 会返回 false。
-     */
-    static isNode(obj: unknown): obj is Node;
-    protected _onPreDestroy(): boolean;
-    /**
-     * @en Position in local coordinate system
-     * @zh 本地坐标系下的坐标
-     */
-    get position(): Readonly<math.Vec3>;
-    set position(val: Readonly<math.Vec3>);
-    /**
-     * @en Get x axis value in local coordinate system
-     * @zh 获取本地 x 轴坐标分量
-     */
-    get x(): number;
-    /**
-     * @en Set x axis value in local coordinate system
-     * @zh 设置本地 x 轴坐标分量
-     */
-    set x(val: number);
-    /**
-     * @en Get y axis value in local coordinate system
-     * @zh 获取本地 y 轴坐标分量
-     */
-    get y(): number;
-    /**
-     * @en Set y axis value in local coordinate system
-     * @zh 设置本地 y 轴坐标分量
-     */
-    set y(val: number);
-    /**
-     * @en Get z axis value in local coordinate system
-     * @zh 获取本地 z 轴坐标分量
-     */
-    get z(): number;
-    /**
-     * @en Set z axis value in local coordinate system
-     * @zh 设置本地 z 轴坐标分量
-     */
-    set z(val: number);
-    /**
-     * @en Position in world coordinate system
-     * @zh 世界坐标系下的坐标
-     */
-    get worldPosition(): Readonly<math.Vec3>;
-    set worldPosition(val: Readonly<math.Vec3>);
-    /**
-     * @en Get x axis value in world coordinate system
-     * @zh 获取世界坐标 x 轴分量
-     */
-    get worldPositionX(): number;
-    /**
-     * @en Set x axis value in world coordinate system
-     * @zh 设置世界坐标 x 轴分量
-     */
-    set worldPositionX(val: number);
-    /**
-     * @en Get y axis value in world coordinate system
-     * @zh 获取世界坐标 y 轴分量
-     */
-    get worldPositionY(): number;
-    /**
-     * @en Set y axis value in world coordinate system
-     * @zh 设置世界坐标 y 轴分量
-     */
-    set worldPositionY(val: number);
-    /**
-     * @en Get z axis value in world coordinate system
-     * @zh 获取世界坐标 z 轴分量
-     */
-    get worldPositionZ(): number;
-    /**
-     * @en Set z axis value in world coordinate system
-     * @zh 设置世界坐标 z 轴分量
-     */
-    set worldPositionZ(val: number);
-    /**
-     * @en Rotation in local coordinate system, represented by a quaternion
-     * @zh 本地坐标系下的旋转，用四元数表示
-     */
-    get rotation(): Readonly<math.Quat>;
-    set rotation(val: Readonly<math.Quat>);
-    /**
-     * @en Rotation in local coordinate system, represented by euler angles
-     * @zh 本地坐标系下的旋转，用欧拉角表示
-     */
-    set eulerAngles(val: Readonly<math.Vec3>);
-    get eulerAngles(): Readonly<math.Vec3>;
-    /**
-     * @en Rotation in local coordinate system, represented by euler angles, but limited on z axis
-     * @zh 本地坐标系下的旋转，用欧拉角表示，但是限定在 z 轴上。
-     */
-    get angle(): number;
-    set angle(val: number);
-    /**
-     * @en Rotation in world coordinate system, represented by a quaternion
-     * @zh 世界坐标系下的旋转，用四元数表示
-     */
-    get worldRotation(): Readonly<math.Quat>;
-    set worldRotation(val: Readonly<math.Quat>);
-    /**
-     * @en Scale in local coordinate system
-     * @zh 本地坐标系下的缩放
-     */
-    get scale(): Readonly<math.Vec3>;
-    set scale(val: Readonly<math.Vec3>);
-    /**
-     * @en Scale in world coordinate system
-     * @zh 世界坐标系下的缩放
-     */
-    get worldScale(): Readonly<math.Vec3>;
-    set worldScale(val: Readonly<math.Vec3>);
-    /**
-     * @en Local transformation matrix
-     * @zh 本地坐标系变换矩阵
-     */
-    set matrix(val: Readonly<math.Mat4>);
-    /**
-     * @en World transformation matrix
-     * @zh 世界坐标系变换矩阵
-     */
-    get worldMatrix(): Readonly<math.Mat4>;
-    /**
-     * @en The vector representing forward direction in local coordinate system, it's the minus z direction by default
-     * @zh 当前节点面向的前方方向，默认前方为 -z 方向
-     */
-    get forward(): math.Vec3;
-    set forward(dir: math.Vec3);
-    /**
-     * @en Return the up direction vertor of this node in world space.
-     * @zh 返回当前节点在世界空间中朝上的方向向量
-     */
-    get up(): math.Vec3;
-    /**
-     * @en Return the right direction vector of this node in world space.
-     * @zh 返回当前节点在世界空间中朝右的方向向量
-     */
-    get right(): math.Vec3;
-    set mobility(m: number);
-    get mobility(): number;
-    /**
-     * @en Layer of the current Node, it affects raycast, physics etc, refer to [[Layers]]
-     * @zh 节点所属层，主要影响射线检测、物理碰撞等，参考 [[Layers]]
-     */
-    set layer(l: number);
-    get layer(): number;
-    /**
-     * @zh 节点的变换改动版本号。
-     * @en The transformation change version number of the node.
-     * @engineInternal
-     * @internal
-     */
-    get flagChangedVersion(): number;
-    /**
-     * @en Whether the node's transformation have changed during the current frame.
-     * @zh 这个节点的空间变换信息在当前帧内是否有变过？
-     */
-    get hasChangedFlags(): number;
-    set hasChangedFlags(val: number);
-    /**
-     * @internal
-     */
-    [serializeTag](serializationOutput: SerializationOutput, context: SerializationContext): void;
-    /**
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    _onSetParent(oldParent: this | null, keepWorldTransform?: boolean): void;
-    protected _onHierarchyChanged(oldParent: this | null): void;
-    /**
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    _onBatchCreated(dontSyncChildPrefab: boolean): void;
-    /**
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    _onBeforeSerialize(): void;
-    /**
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    _onPostActivated(active: boolean): void;
-    /**
-     * @en Perform a translation on the node
-     * @zh 移动节点
-     * @param trans The increment on position
-     * @param ns The operation coordinate space
-     */
-    translate(trans: math.Vec3, ns?: NodeSpace): void;
-    /**
-     * @en Perform a rotation on the node
-     * @zh 旋转节点
-     * @param rot The increment on rotation
-     * @param ns The operation coordinate space
-     */
-    rotate(rot: math.Quat, ns?: NodeSpace): void;
-    /**
-     * @en Set the orientation of the node to face the target position, the node is facing minus z direction by default
-     * @zh 设置当前节点旋转为面向目标位置，默认前方为 -z 方向
-     * @param pos Target position
-     * @param up Up direction
-     */
-    lookAt(pos: Readonly<math.Vec3>, up?: Readonly<math.Vec3>): void;
-    /**
-     * @en Invalidate the world transform information
-     * for this node and all its children recursively
-     * @zh 递归标记节点世界变换为 dirty
-     * @param dirtyBit The dirty bits to setup to children, can be composed with multiple dirty bits
-     */
-    invalidateChildren(dirtyBit: TransformBit): void;
-    /**
-     * @en Update the world transform information if outdated
-     * @zh 更新节点的世界变换信息
-     */
-    updateWorldTransform(): void;
-    /**
-     * @en Set position in local coordinate system
-     * @zh 设置本地坐标
-     * @param position Target position
-     */
-    setPosition(position: Readonly<math.Vec3>): void;
-    /**
-     * @en Set position in local coordinate system
-     * @zh 设置本地坐标
-     * @param x X axis position
-     * @param y Y axis position
-     * @param z Z axis position
-     */
-    setPosition(x: number, y: number, z?: number): void;
-    /**
-     * @en Get position in local coordinate system, please try to pass `out` vector and reuse it to avoid garbage.
-     * @zh 获取本地坐标，注意，尽可能传递复用的 [[Vec3]] 以避免产生垃圾。
-     * @param out Set the result to out vector
-     * @return If `out` given, the return value equals to `out`, otherwise a new vector will be generated and return
-     */
-    getPosition(out?: math.Vec3): math.Vec3;
-    /**
-     * @en Set rotation in local coordinate system with a quaternion representing the rotation.
-     * Please make sure the rotation is normalized.
-     * @zh 用四元数设置本地旋转, 请确保设置的四元数已归一化。
-     * @param rotation Rotation in quaternion
-     */
-    setRotation(rotation: Readonly<math.Quat>): void;
-    /**
-     * @en Set rotation in local coordinate system with a quaternion representing the rotation.
-     * Please make sure the rotation is normalized.
-     * @zh 用四元数设置本地旋转, 请确保设置的四元数已归一化。
-     * @param x X value in quaternion
-     * @param y Y value in quaternion
-     * @param z Z value in quaternion
-     * @param w W value in quaternion
-     */
-    setRotation(x: number, y: number, z: number, w: number): void;
-    /**
-     * @en Set rotation in local coordinate system with a vector representing euler angles
-     * @zh 用欧拉角设置本地旋转
-     * @param rotation Rotation in vector
-     */
-    setRotationFromEuler(rotation: math.Vec3): void;
-    /**
-     * @en Set rotation in local coordinate system with euler angles
-     * @zh 用欧拉角设置本地旋转
-     * @param x X axis rotation
-     * @param y Y axis rotation
-     * @param zOpt Z axis rotation
-     */
-    setRotationFromEuler(x: number, y: number, zOpt?: number): void;
-    /**
-     * @en Get rotation as quaternion in local coordinate system, please try to pass `out` quaternion and reuse it to avoid garbage.
-     * @zh 获取本地旋转，注意，尽可能传递复用的 [[Quat]] 以避免产生垃圾。
-     * @param out Set the result to out quaternion
-     * @return If `out` given, the return value equals to `out`, otherwise a new quaternion will be generated and return
-     */
-    getRotation(out?: math.Quat): math.Quat;
-    /**
-     * @en Set scale in local coordinate system
-     * @zh 设置本地缩放
-     * @param scale Target scale
-     */
-    setScale(scale: Readonly<math.Vec3>): void;
-    /**
-     * @en Set scale in local coordinate system
-     * @zh 设置本地缩放
-     * @param x X axis scale
-     * @param y Y axis scale
-     * @param z Z axis scale
-     */
-    setScale(x: number, y: number, z?: number): void;
-    /**
-     * @en Get scale in local coordinate system, please try to pass `out` vector and reuse it to avoid garbage.
-     * @zh 获取本地缩放，注意，尽可能传递复用的 [[Vec3]] 以避免产生垃圾。
-     * @param out Set the result to out vector
-     * @return If `out` given, the return value equals to `out`, otherwise a new vector will be generated and return
-     */
-    getScale(out?: math.Vec3): math.Vec3;
-    /**
-     * @en Inversely transform a point from world coordinate system to local coordinate system.
-     * @zh 逆向变换一个空间点，一般用于将世界坐标转换到本地坐标系中。
-     * @param out The result point in local coordinate system will be stored in this vector
-     * @param p A position in world coordinate system
-     */
-    inverseTransformPoint(out: math.Vec3, p: math.Vec3): math.Vec3;
-    /**
-     * @en Set position in world coordinate system
-     * @zh 设置世界坐标
-     * @param position Target position
-     */
-    setWorldPosition(position: math.Vec3): void;
-    /**
-     * @en Set position in world coordinate system
-     * @zh 设置世界坐标
-     * @param x X axis position
-     * @param y Y axis position
-     * @param z Z axis position
-     */
-    setWorldPosition(x: number, y: number, z?: number): void;
-    /**
-     * @en Get position in world coordinate system, please try to pass `out` vector and reuse it to avoid garbage.
-     * @zh 获取世界坐标，注意，尽可能传递复用的 [[Vec3]] 以避免产生垃圾。
-     * @param out Set the result to out vector
-     * @return If `out` given, the return value equals to `out`, otherwise a new vector will be generated and return
-     */
-    getWorldPosition(out?: math.Vec3): math.Vec3;
-    /**
-     * @en Set rotation in world coordinate system with a quaternion representing the rotation
-     * @zh 用四元数设置世界坐标系下的旋转
-     * @param rotation Rotation in quaternion
-     */
-    setWorldRotation(rotation: math.Quat): void;
-    /**
-     * @en Set rotation in world coordinate system with a quaternion representing the rotation
-     * @zh 用四元数设置世界坐标系下的旋转
-     * @param x X value in quaternion
-     * @param y Y value in quaternion
-     * @param z Z value in quaternion
-     * @param w W value in quaternion
-     */
-    setWorldRotation(x: number, y: number, z: number, w: number): void;
-    /**
-     * @en Set rotation in world coordinate system with euler angles
-     * @zh 用欧拉角设置世界坐标系下的旋转
-     * @param x X axis rotation
-     * @param y Y axis rotation
-     * @param z Z axis rotation
-     */
-    setWorldRotationFromEuler(x: number, y: number, z: number): void;
-    /**
-     * @en Get rotation as quaternion in world coordinate system, please try to pass `out` quaternion and reuse it to avoid garbage.
-     * @zh 获取世界坐标系下的旋转，注意，尽可能传递复用的 [[Quat]] 以避免产生垃圾。
-     * @param out Set the result to out quaternion
-     * @return If `out` given, the return value equals to `out`, otherwise a new quaternion will be generated and return
-     */
-    getWorldRotation(out?: math.Quat): math.Quat;
-    /**
-     * @en Set scale in world coordinate system
-     * @zh 设置世界坐标系下的缩放
-     * @param scale Target scale
-     */
-    setWorldScale(scale: math.Vec3): void;
-    /**
-     * @en Set scale in world coordinate system
-     * @zh 设置世界坐标系下的缩放
-     * @param x X axis scale
-     * @param y Y axis scale
-     * @param z Z axis scale
-     */
-    setWorldScale(x: number, y: number, z: number): void;
-    /**
-     * @en Get scale in world coordinate system, please try to pass `out` vector and reuse it to avoid garbage.
-     * @zh 获取世界缩放，注意，尽可能传递复用的 [[Vec3]] 以避免产生垃圾。
-     * @param out Set the result to out vector
-     * @return If `out` given, the return value equals to `out`, otherwise a new vector will be generated and return
-     */
-    getWorldScale(out?: math.Vec3): math.Vec3;
-    /**
-     * @en Get a world transform matrix
-     * @zh 获取世界变换矩阵
-     * @param out Set the result to out matrix
-     * @return If `out` given, the return value equals to `out`, otherwise a new matrix will be generated and return
-     */
-    getWorldMatrix(out?: math.Mat4): math.Mat4;
-    /**
-     * @en Get a world transform matrix with only rotation and scale
-     * @zh 获取只包含旋转和缩放的世界变换矩阵
-     * @param out Set the result to out matrix
-     * @return If `out` given, the return value equals to `out`, otherwise a new matrix will be generated and return
-     */
-    getWorldRS(out?: math.Mat4): math.Mat4;
-    /**
-     * @en Get a world transform matrix with only rotation and translation
-     * @zh 获取只包含旋转和位移的世界变换矩阵
-     * @param out Set the result to out matrix
-     * @return If `out` given, the return value equals to `out`, otherwise a new matrix will be generated and return
-     */
-    getWorldRT(out?: math.Mat4): math.Mat4;
-    /**
-     * @en Set local transformation with rotation, position and scale separately.
-     * @zh 一次性设置所有局部变换（平移、旋转、缩放）信息
-     * @param rot The rotation
-     * @param pos The position
-     * @param scale The scale
-     */
-    setRTS(rot?: math.Quat | math.Vec3, pos?: math.Vec3, scale?: math.Vec3): void;
-    /**
-     * @en Does the world transform information of this node need to be updated?
-     * @zh 这个节点的空间变换信息是否需要更新？
-     */
-    isTransformDirty(): boolean;
-    /**
-     * @en
-     * Pause all system events which is dispatched by [[SystemEvent]].
-     * If recursive is set to true, then this API will pause the node system events for the node and all nodes in its sub node tree.
-     * @zh
-     * 暂停所有 [[SystemEvent]] 派发的系统事件。
-     * 如果传递 recursive 为 true，那么这个 API 将暂停本节点和它的子树上所有节点的节点系统事件。
-     *
-     * @param recursive Whether pause system events recursively for the child node tree
-     */
-    pauseSystemEvents(recursive: boolean): void;
-    /**
-     * @en
-     * Resume all paused system events which is dispatched by [[SystemEvent]].
-     * If recursive is set to true, then this API will resume the node system events for the node and all nodes in its sub node tree.
-     *
-     * @zh
-     * 恢复所有 [[SystemEvent]] 派发的系统事件。
-     * 如果传递 recursive 为 true，那么这个 API 将恢复本节点和它的子树上所有节点的节点系统事件。
-     *
-     * @param recursive Whether resume system events recursively for the child node tree
-     */
-    resumeSystemEvents(recursive: boolean): void;
-    /**
-     * @en
-     * clear all node dirty state.
-     * @zh
-     * 清除所有节点的脏标记。
-     */
-    static resetHasChangedFlags(): void;
-    /**
-     * @en
-     * clear node array
-     * @zh
-     * 清除节点数组
-     */
-    static clearNodeArray(): void;
-    /**
-     * @en
-     * Get the complete path of the current node in the hierarchy.
-     *
-     * @zh
-     * 获得当前节点在 hierarchy 中的完整路径。
-     */
-    getPathInHierarchy(): string;
-    /**
-     * @mangle
-     * @engineInternal
-     */
-    _getUITransformComp(): UITransform | null;
-    /**
-     * @engineInternal
-     */
-    set isSkipTransformUpdate(skip: boolean);
-    /**
-     * @engineInternal
-     */
-    get isSkipTransformUpdate(): boolean;
-}
-/**
- * @en
- * Scene is a subclass of [[Node]], composed by nodes, representing the root of a runnable environment in the game.
- * It's managed by [[Director]] and user can switch from a scene to another using [[Director.loadScene]]
- * @zh
- * Scene 是 [[Node]] 的子类，由节点所构成，代表着游戏中可运行的某一个整体环境。
- * 它由 [[Director]] 管理，用户可以使用 [[Director.loadScene]] 来切换场景
- */
-export class Scene extends Node {
-    /**
-     * @en The renderer scene, normally user don't need to use it
-     * @zh 渲染层场景，一般情况下用户不需要关心它
-     */
-    get renderScene(): renderer.RenderScene | null;
-    get globals(): SceneGlobals;
-    /**
-     * @en Indicates whether all (directly or indirectly) static referenced assets of this scene are releasable by default after scene unloading.
-     * @zh 指示该场景中直接或间接静态引用到的所有资源是否默认在场景切换后自动释放。
-     */
-    autoReleaseAssets: boolean;
-    /**
-     * @en Per-scene level rendering info
-     * @zh 场景级别的渲染信息
-     *
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    _globals: SceneGlobals;
-    dependAssets: null;
-    protected _renderScene: renderer.RenderScene | null;
-    protected _inited: boolean;
-    protected _prefabSyncedInLiveReload: boolean;
-    protected _updateScene(): void;
-    constructor(name: string);
-    /**
-     * @en Destroy the current scene and all its nodes, this action won't destroy related assets
-     * @zh 销毁当前场景中的所有节点，这个操作不会销毁资源
-     */
-    destroy(): boolean;
-    /**
-     * @en Only for compatibility purpose, user should not add any component to the scene
-     * @zh 仅为兼容性保留，用户不应该在场景上直接添加任何组件
-     */
-    addComponent(...args: any[]): Component;
-    /**
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    _onHierarchyChanged(): void;
-    /**
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    _onPostActivated(active: boolean): void;
-    /**
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    _onBatchCreated(dontSyncChildPrefab: boolean): void;
-    /**
-     * @en
-     * Refer to [[Node.updateWorldTransform]]
-     * @zh
-     * 参考 [[Node.updateWorldTransform]]
-     */
-    updateWorldTransform(): void;
-    protected _instantiate(cloned?: Node | null, isSyncedNode?: boolean): Node;
-    /**
-     * @engineInternal
-     * @mangle
-     */
-    _load(): void;
-    /**
-     * @engineInternal
-     * @mangle
-     */
-    _activate(active?: boolean): void;
-}
-/**
- * @zh 节点层管理器，层数据是以掩码数据方式存储在 [[Node.layer]] 中，用于射线检测、物理碰撞和用户自定义脚本逻辑。
- * 每个节点可属于一个或多个层，可通过 “包含式” 或 “排除式” 两种检测器进行层检测。
- * @en Node's layer manager, it's stored as bit mask data in [[Node.layer]].
- * Layer information is widely used in raycast, physics and user logic.
- * Every node can be assigned to multiple layers with different bit masks, you can setup layer with inclusive or exclusive operation.
- */
-export class Layers {
-    /**
-     * @en All layers in an Enum
-     * @zh 以 Enum 形式存在的所有层列表
-     */
-    static Enum: {
-        NONE: number;
-        IGNORE_RAYCAST: number;
-        GIZMOS: number;
-        EDITOR: number;
-        UI_3D: number;
-        SCENE_GIZMO: number;
-        UI_2D: number;
-        PROFILER: number;
-        DEFAULT: number;
-        ALL: number;
-    };
-    /**
-     * @en All layers in [[BitMask]] type
-     * @zh 包含所有层的 [[BitMask]]
-     */
-    static BitMask: {
-        NONE: number;
-        IGNORE_RAYCAST: number;
-        GIZMOS: number;
-        EDITOR: number;
-        UI_3D: number;
-        SCENE_GIZMO: number;
-        UI_2D: number;
-        PROFILER: number;
-        DEFAULT: number;
-        ALL: number;
-    };
-    /**
-     * @internal
-     */
-    static init(): void;
-    /**
-     * @en
-     * Make a layer mask accepting nothing but the listed layers
-     * @zh
-     * 创建一个包含式层检测器，只接受列表中的层
-     * @param includes All accepted layers
-     * @return A filter which can detect all accepted layers
-     */
-    static makeMaskInclude(includes: number[]): number;
-    /**
-     * @en
-     * Make a layer mask accepting everything but the listed layers
-     * @zh
-     * 创建一个排除式层检测器，只拒绝列表中的层
-     * @param excludes All excluded layers
-     * @return A filter which can detect for excluded layers
-     */
-    static makeMaskExclude(excludes: number[]): number;
-    /**
-     * @zh 添加一个新层，用户可编辑 0 - 19 位为用户自定义层
-     * @en Add a new layer, user can use layers from bit position 0 to 19, other bits are reserved.
-     * @param name Layer's name
-     * @param bitNum Layer's bit position
-     */
-    static addLayer(name: string, bitNum: number): void;
-    /**
-     * @en Remove a layer, user can remove layers from bit position 0 to 19, other bits are reserved.
-     * @zh 移除一个层，用户可编辑 0 - 19 位为用户自定义层
-     * @param bitNum Layer's bit position
-     */
-    static deleteLayer(bitNum: number): void;
-    /**
-     * @en Given a layer name, returns the layer index as defined by either a Builtin or a User Layer in the Tags and Layers manager.
-     * @zh 给定层名称，返回由标记和层管理器中的内置层或用户层定义的层索引。
-     * @param name layer's name
-     */
-    static nameToLayer(name: string): number;
-    /**
-     * @en Given a layer number, returns the name of the layer as defined in either a Builtin or a User Layer in the Tags and Layers manager.
-     * @zh 给定层数，返回在标记和层管理器中的内置层或用户层中定义的层名称。
-     * @param bitNum layer's value
-     */
-    static layerToName(bitNum: number): string;
-}
-export namespace Layers {
-    export type Enum = __private._types_globals__EnumAlias<typeof Layers.Enum>;
-    export type BitMask = __private._types_globals__EnumAlias<typeof Layers.BitMask>;
-}
-/**
  * @en
  * The EventHandler class sets the event callback in the scene.
  * This class allows the user to set the callback target node, target component name, component method name, and call the target method through the `emit` method.
@@ -25585,12 +27151,12 @@ export class AmbientInfo {
      * @en The sky color in HDR mode
      * @zh HDR 模式下的天空光照色
      */
-    get skyColorHDR(): Readonly<math.Vec4>;
+    get skyColorHDR(): Readonly<Vec4>;
     /**
      * @en The ground color in HDR mode
      * @zh HDR 模式下的地面光照色
      */
-    get groundAlbedoHDR(): Readonly<math.Vec4>;
+    get groundAlbedoHDR(): Readonly<Vec4>;
     /**
      * @en Sky illuminance in HDR mode
      * @zh HDR 模式下的天空亮度
@@ -25600,12 +27166,12 @@ export class AmbientInfo {
      * @en The sky color in LDR mode
      * @zh LDR 模式下的天空光照色
      */
-    get skyColorLDR(): Readonly<math.Vec4>;
+    get skyColorLDR(): Readonly<Vec4>;
     /**
      * @en The ground color in LDR mode
      * @zh LDR 模式下的地面光照色
      */
-    get groundAlbedoLDR(): Readonly<math.Vec4>;
+    get groundAlbedoLDR(): Readonly<Vec4>;
     /**
      * @en Sky illuminance in LDR mode
      * @zh LDR 模式下的天空亮度
@@ -25615,12 +27181,12 @@ export class AmbientInfo {
      * @en Sky lighting color configurable in editor with color picker
      * @zh 编辑器中可配置的天空光照颜色（通过颜色拾取器）
      */
-    set skyLightingColor(val: math.Color);
-    get skyLightingColor(): math.Color;
+    set skyLightingColor(val: Color);
+    get skyLightingColor(): Color;
     /**
      * @internal
      */
-    set skyColor(val: math.Vec4);
+    set skyColor(val: Vec4);
     /**
      * @en Sky illuminance
      * @zh 天空亮度
@@ -25631,18 +27197,18 @@ export class AmbientInfo {
      * @en Ground lighting color configurable in editor with color picker
      * @zh 编辑器中可配置的地面光照颜色（通过颜色拾取器）
      */
-    set groundLightingColor(val: math.Color);
-    get groundLightingColor(): math.Color;
+    set groundLightingColor(val: Color);
+    get groundLightingColor(): Color;
     /**
      * @internal
      */
-    set groundAlbedo(val: math.Vec4);
-    protected _skyColorHDR: math.Vec4;
+    set groundAlbedo(val: Vec4);
+    protected _skyColorHDR: Vec4;
     protected _skyIllumHDR: number;
-    protected _groundAlbedoHDR: math.Vec4;
-    protected _skyColorLDR: math.Vec4;
+    protected _groundAlbedoHDR: Vec4;
+    protected _skyColorLDR: Vec4;
     protected _skyIllumLDR: number;
-    protected _groundAlbedoLDR: math.Vec4;
+    protected _groundAlbedoLDR: Vec4;
     protected _resource: renderer.scene.Ambient | null;
     /**
      * @en Activate the ambient lighting configuration in the render scene, no need to invoke manually.
@@ -25780,8 +27346,8 @@ export class FogInfo {
      * @zh 全局雾颜色
      * @en Global fog color
      */
-    set fogColor(val: Readonly<math.Color>);
-    get fogColor(): Readonly<math.Color>;
+    set fogColor(val: Readonly<Color>);
+    get fogColor(): Readonly<Color>;
     /**
      * @zh 全局雾类型
      * @en Global fog type
@@ -25825,7 +27391,7 @@ export class FogInfo {
     get fogRange(): number;
     set fogRange(val: number);
     protected _type: number;
-    protected _fogColor: math.Color;
+    protected _fogColor: Color;
     protected _enabled: boolean;
     protected _fogDensity: number;
     protected _fogStart: number;
@@ -25863,14 +27429,14 @@ export class ShadowsInfo {
      * @en Shadow color
      * @zh 阴影颜色
      */
-    set shadowColor(val: Readonly<math.Color>);
-    get shadowColor(): Readonly<math.Color>;
+    set shadowColor(val: Readonly<Color>);
+    get shadowColor(): Readonly<Color>;
     /**
      * @en The normal of the plane which receives shadow
      * @zh 阴影接收平面的法线
      */
-    set planeDirection(val: Readonly<math.Vec3>);
-    get planeDirection(): Readonly<math.Vec3>;
+    set planeDirection(val: Readonly<Vec3>);
+    get planeDirection(): Readonly<Vec3>;
     /**
      * @en The distance from coordinate origin to the receiving plane.
      * @zh 阴影接收平面与原点的距离
@@ -25897,12 +27463,12 @@ export class ShadowsInfo {
     get shadowMapSize(): number;
     protected _enabled: boolean;
     protected _type: number;
-    protected _normal: math.Vec3;
+    protected _normal: Vec3;
     protected _distance: number;
     protected _planeBias: number;
-    protected _shadowColor: math.Color;
+    protected _shadowColor: Color;
     protected _maxReceived: number;
-    protected _size: math.Vec2;
+    protected _size: Vec2;
     protected _resource: renderer.scene.Shadows | null;
     /**
      * @en Set plane which receives shadow with the given node's world transformation
@@ -25917,8 +27483,8 @@ export class ShadowsInfo {
      */
     activate(resource: renderer.scene.Shadows): void;
 }
-export const DEFAULT_WORLD_MIN_POS: math.Vec3;
-export const DEFAULT_WORLD_MAX_POS: math.Vec3;
+export const DEFAULT_WORLD_MIN_POS: Vec3;
+export const DEFAULT_WORLD_MAX_POS: Vec3;
 export const DEFAULT_OCTREE_DEPTH = 8;
 /**
  * @en Scene management and culling configuration based on octree
@@ -25936,15 +27502,15 @@ export class OctreeInfo {
      * Objects entirely outside the bounding box will be culled, other objects will be managed dynamically.
      * @zh 场景包围盒的最小位置，完全超出包围盒的物体会被剔除，其他物体根据情况被动态剔除。
      */
-    set minPos(val: math.Vec3);
-    get minPos(): math.Vec3;
+    set minPos(val: Vec3);
+    get minPos(): Vec3;
     /**
      * @en The maximum position of the scene bounding box.
      * Objects entirely outside the bounding box will be culled, other objects will be managed dynamically.
      * @zh 场景包围盒的最大位置，完全超出包围盒的物体会被剔除，其他物体根据情况被动态剔除。
      */
-    set maxPos(val: math.Vec3);
-    get maxPos(): math.Vec3;
+    set maxPos(val: Vec3);
+    get maxPos(): Vec3;
     /**
      * @en The depth of the octree.
      * @zh 八叉树的深度。
@@ -25952,8 +27518,8 @@ export class OctreeInfo {
     set depth(val: number);
     get depth(): number;
     protected _enabled: boolean;
-    protected _minPos: math.Vec3;
-    protected _maxPos: math.Vec3;
+    protected _minPos: Vec3;
+    protected _maxPos: Vec3;
     protected _depth: number;
     protected _resource: renderer.scene.Octree | null;
     /**
@@ -26010,7 +27576,7 @@ export class PostSettingsInfo {
 }
 export interface ILightProbeNode {
     node: Node;
-    probes: math.Vec3[] | null;
+    probes: Vec3[] | null;
 }
 /**
  * @en light probe configuration
@@ -26090,7 +27656,7 @@ export class LightProbeInfo {
     isUniqueNode(): boolean;
     addNode(node: Node): boolean;
     removeNode(node: Node): boolean;
-    syncData(node: Node, probes: math.Vec3[]): void;
+    syncData(node: Node, probes: Vec3[]): void;
     update(updateTet?: boolean): void;
 }
 /**
@@ -26170,294 +27736,6 @@ export class SceneGlobals {
  */
 export class PrivateNode extends Node {
     constructor(name?: string);
-}
-/**
- * @en The Camera Component.
- * @zh 相机组件。
- */
-export class Camera extends Component {
-    /**
-     * @en The projection type enumeration of the camera.
-     * @zh 相机的投影类型枚举。
-     */
-    static ProjectionType: typeof renderer.scene.CameraProjection;
-    /**
-     * @en The axis type of the fov
-     * @zh FOV 的轴向枚举
-     */
-    static FOVAxis: typeof renderer.scene.CameraFOVAxis;
-    /**
-     * @en The clear flag enumeration of the camera.
-     * @zh 相机的清除标志位枚举。
-     */
-    static ClearFlag: {
-        /**
-         * @en Clear the screen with [[SceneGlobals.skybox]], will clear the depth and stencil buffer at the same time.
-         * @zh 使用指定天空盒 [[SceneGlobals.skybox]] 清屏，会同时清理深度和蒙版缓冲。
-         */
-        SKYBOX: number;
-        /**
-         * @en Clear the screen with the given [[Camera.clearColor]], will clear the depth and stencil buffer at the same time.
-         * @zh 使用指定的相机清屏颜色 [[Camera.clearColor]] 来清屏，会同时清理将深度和蒙版缓冲。
-         */
-        SOLID_COLOR: gfx.ClearFlagBit;
-        /**
-         * @en Only clear the depth and stencil buffer while keeping the color buffer intact. Often used in UI camera.
-         * @zh 只清理深度和蒙版缓冲，同时保留颜色缓冲不变。常用于 UI 相机。
-         */
-        DEPTH_ONLY: gfx.ClearFlagBit;
-        /**
-         * @en Don't clear anything and continue rendering.
-         * @zh 不清理任何内容就开始渲染，适合多 Camera 叠加渲染。
-         */
-        DONT_CLEAR: gfx.ClearFlagBit;
-    };
-    /**
-     * @en The aperture value's enumeration of the camera.
-     * @zh 相机的光圈值枚举。
-     */
-    static Aperture: typeof renderer.scene.CameraAperture;
-    /**
-     * @en The shutter value's enumeration of the camera.
-     * @zh 相机的快门值枚举。
-     */
-    static Shutter: typeof renderer.scene.CameraShutter;
-    /**
-     * @en The ISO value's enumeration of the camera.
-     * @zh 相机的感光度值枚举。
-     */
-    static ISO: typeof renderer.scene.CameraISO;
-    /**
-     * @en The event for target texture changing.
-     * @zh 目标贴图修改的事件。
-     */
-    static TARGET_TEXTURE_CHANGE: __private._cocos_misc_camera_component__CameraEvent;
-    protected _projection: renderer.scene.CameraProjection;
-    protected _priority: number;
-    protected _fov: number;
-    protected _fovAxis: renderer.scene.CameraFOVAxis;
-    protected _orthoHeight: number;
-    protected _orthoWidth: number;
-    protected _near: number;
-    protected _far: number;
-    protected _color: math.Color;
-    protected _depth: number;
-    protected _stencil: number;
-    protected _clearFlags: gfx.ClearFlagBit;
-    protected _rect: math.Rect;
-    protected _aperture: renderer.scene.CameraAperture;
-    protected _shutter: renderer.scene.CameraShutter;
-    protected _iso: renderer.scene.CameraISO;
-    protected _screenScale: number;
-    protected _visibility: number;
-    protected _targetTexture: RenderTexture | null;
-    protected _postProcess: postProcess.PostProcess | null;
-    protected _usePostProcess: boolean;
-    protected _camera: renderer.scene.Camera | null;
-    protected _inEditorMode: boolean;
-    protected _flows: string[] | undefined;
-    protected _cameraType: renderer.scene.CameraType;
-    protected _trackingType: renderer.scene.TrackingType;
-    constructor();
-    /**
-     * @en The render camera representation.
-     * @zh 渲染场景中的相机对象。
-     */
-    get camera(): renderer.scene.Camera;
-    /**
-     * @en Render priority of the camera. Cameras with higher depth are rendered after cameras with lower depth.
-     * @zh 相机的渲染优先级，值越小越优先渲染。
-     */
-    get priority(): number;
-    set priority(val: number);
-    /**
-     * @en Visibility mask, declaring a set of node layers that will be visible to this camera.
-     * @zh 可见性掩码，声明在当前相机中可见的节点层级集合。
-     */
-    get visibility(): number;
-    set visibility(val: number);
-    /**
-     * @en Clearing flags of the camera, specifies which part of the framebuffer will be actually cleared every frame.
-     * @zh 相机的缓冲清除标志位，指定帧缓冲的哪部分要每帧清除。
-     */
-    get clearFlags(): gfx.ClearFlagBit;
-    set clearFlags(val: gfx.ClearFlagBit);
-    /**
-     * @en Clearing color of the camera.
-     * @zh 相机的颜色缓冲默认值。
-     */
-    get clearColor(): Readonly<math.Color>;
-    set clearColor(val: Readonly<math.Color>);
-    /**
-     * @en Clearing depth of the camera.
-     * @zh 相机的深度缓冲默认值。
-     */
-    get clearDepth(): number;
-    set clearDepth(val: number);
-    /**
-     * @en Clearing stencil of the camera.
-     * @zh 相机的模板缓冲默认值。
-     */
-    get clearStencil(): number;
-    set clearStencil(val: number);
-    /**
-     * @en Projection type of the camera.
-     * @zh 相机的投影类型。
-     */
-    get projection(): renderer.scene.CameraProjection;
-    set projection(val: renderer.scene.CameraProjection);
-    /**
-     * @en The axis on which the FOV would be fixed regardless of screen aspect changes.
-     * @zh 指定视角的固定轴向，在此轴上不会跟随屏幕长宽比例变化。
-     */
-    get fovAxis(): renderer.scene.CameraFOVAxis;
-    set fovAxis(val: renderer.scene.CameraFOVAxis);
-    /**
-     * @en Field of view of the camera.
-     * @zh 相机的视角大小。
-     */
-    get fov(): number;
-    set fov(val: number);
-    /**
-     * @en Viewport height in orthographic mode.
-     * @zh 正交模式下的相机视角高度。
-     */
-    get orthoHeight(): number;
-    set orthoHeight(val: number);
-    /** Orthographic half-width. Zero keeps the native height-times-window-aspect behavior. */
-    get orthoWidth(): number;
-    set orthoWidth(val: number);
-    /**
-     * @en Near clipping distance of the camera, should be as large as possible within acceptable range.
-     * @zh 相机的近裁剪距离，应在可接受范围内尽量取最大。
-     */
-    get near(): number;
-    set near(val: number);
-    /**
-     * @en Far clipping distance of the camera, should be as small as possible within acceptable range.
-     * @zh 相机的远裁剪距离，应在可接受范围内尽量取最小。
-     */
-    get far(): number;
-    set far(val: number);
-    /**
-     * @en Camera aperture, controls the exposure parameter.
-     * @zh 相机光圈，影响相机的曝光参数。
-     */
-    get aperture(): renderer.scene.CameraAperture;
-    set aperture(val: renderer.scene.CameraAperture);
-    /**
-     * @en Camera shutter, controls the exposure parameter.
-     * @zh 相机快门，影响相机的曝光参数。
-     */
-    get shutter(): renderer.scene.CameraShutter;
-    set shutter(val: renderer.scene.CameraShutter);
-    /**
-     * @en Camera ISO, controls the exposure parameter.
-     * @zh 相机感光度，影响相机的曝光参数。
-     */
-    get iso(): renderer.scene.CameraISO;
-    set iso(val: renderer.scene.CameraISO);
-    /**
-     * @en Screen viewport of the camera wrt. the sceen size.
-     * @zh 此相机最终渲染到屏幕上的视口位置和大小。
-     */
-    get rect(): math.Rect;
-    set rect(val: math.Rect);
-    /**
-     * @en Output render texture of the camera. Default to null, which outputs directly to screen.
-     * @zh 指定此相机的渲染输出目标贴图，默认为空，直接渲染到屏幕。
-     */
-    get targetTexture(): RenderTexture | null;
-    set targetTexture(value: RenderTexture | null);
-    get usePostProcess(): boolean;
-    set usePostProcess(v: boolean);
-    get postProcess(): postProcess.PostProcess | null;
-    set postProcess(v: postProcess.PostProcess | null);
-    /**
-     * @en Scale of the internal buffer size,
-     * set to 1 to keep the same with the canvas size.
-     * @zh 相机内部缓冲尺寸的缩放值, 1 为与 canvas 尺寸相同。
-     */
-    get screenScale(): number;
-    set screenScale(val: number);
-    /**
-     * @internal
-     */
-    get inEditorMode(): boolean;
-    set inEditorMode(value: boolean);
-    /**
-     * @internal
-     */
-    get cameraType(): renderer.scene.CameraType;
-    set cameraType(val: renderer.scene.CameraType);
-    /**
-     * @internal
-     */
-    get trackingType(): renderer.scene.TrackingType;
-    set trackingType(val: renderer.scene.TrackingType);
-    onLoad(): void;
-    onEnable(): void;
-    onDisable(): void;
-    onDestroy(): void;
-    /**
-     * @en Convert a screen space (left-bottom origin) point to a ray.
-     * @zh 将一个屏幕空间（左下角为原点）坐标转换为射线。
-     * @param x The x axis position on screen.
-     * @param y The y axis position on screen.
-     * @param out The output ray object.
-     * @returns Return the output ray object.
-     */
-    screenPointToRay(x: number, y: number, out?: geometry.Ray): geometry.Ray;
-    /**
-     * @en Convert a world position to a screen space (left-bottom origin) position.
-     * @zh 将一个世界空间坐标转换为屏幕空间（左下角为原点）坐标。
-     * @param worldPos The position in world space coordinates
-     * @param out The output position in screen space coordinates.
-     * @returns Return the output position object.
-     */
-    worldToScreen(worldPos: math.Vec3 | Readonly<math.Vec3>, out?: math.Vec3): math.Vec3;
-    /**
-     * @en Convert a screen space (left-bottom origin) position to a world space position.
-     * @zh 将一个屏幕空间（左下角为原点）转换为世界空间坐标。
-     * @param screenPos The position in screen space coordinates
-     * @param out The output position in world space coordinates
-     * @returns Return the output position object.
-     */
-    screenToWorld(screenPos: math.Vec3, out?: math.Vec3): math.Vec3;
-    /**
-     * @en Convert a 3D world position to the local coordinates system of the given UI node.
-     * The converted position will be related to the given UI node under local space.
-     * @zh 将一个 3D 空间世界坐标转换到指定的 UI 本地节点坐标系下。转换后的位置是指定 UI 节点坐标系下的局部偏移。
-     * @param wpos @en The world position to convert @zh 需要转换的世界坐标
-     * @param uiNode @en The UI node coordinates in which the world position will be convert to @zh 用于同步位置的 UI 节点
-     * @param out @en Return the corresponding position of the given world position in the UI node's local coordinates @zh 返回传入的世界坐标在 UI 节点本地坐标系下的局部坐标
-     *
-     * @example
-     * ```ts
-     * this.convertToUINode(target.worldPosition, uiNode.parent, out);
-     * uiNode.position = out;
-     * ```
-     */
-    convertToUINode(wpos: math.Vec3 | Readonly<math.Vec3>, uiNode: Node, out?: math.Vec3): math.Vec3;
-    /**
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    _createCamera(): void;
-    protected _attachToScene(): void;
-    protected _detachFromScene(): void;
-    protected _checkTargetTextureEvent(old: RenderTexture | null): void;
-    protected _updateTargetTexture(): void;
-}
-/**
- * @internal
- */
-export namespace Camera {
-    export type ProjectionType = __private._types_globals__EnumAlias<typeof __private._cocos_misc_camera_component__ProjectionType>;
-    export type FOVAxis = __private._types_globals__EnumAlias<typeof __private._cocos_misc_camera_component__FOVAxis>;
-    export type ClearFlag = __private._types_globals__EnumAlias<typeof __private._cocos_misc_camera_component__ClearFlag>;
-    export type Aperture = __private._types_globals__EnumAlias<typeof __private._cocos_misc_camera_component__Aperture>;
-    export type Shutter = __private._types_globals__EnumAlias<typeof __private._cocos_misc_camera_component__Shutter>;
-    export type ISO = __private._types_globals__EnumAlias<typeof __private._cocos_misc_camera_component__ISO>;
 }
 /**
  * @en Base class for all rendering components containing model.
@@ -26716,359 +27994,6 @@ export enum DirectorEvent {
      */
     END_FRAME = "director_end_frame"
 }
-/**
- * @en
- * ATTENTION: USE `director` INSTEAD OF `Director`.
- * `director` is a singleton object which manage your game's logic flow.
- * Since the `director` is a singleton, you don't need to call any constructor or create functions,
- * the standard way to use it is by calling:
- * `director.methodName();`
- * It creates and handle the main Window and manages how and when to execute the Scenes.
- *
- * @zh
- * 注意：用 `director` 代替 `Director`。
- * `director` 一个管理你的游戏的逻辑流程的单例对象。
- * 由于 `director` 是一个单例，你不需要调用任何构造函数或创建函数，
- * 使用它的标准方法是通过调用：
- * `director.methodName();`
- * 它创建和处理主窗口并且管理什么时候执行场景。
- */
-export class Director extends EventTarget {
-    /**
-     * @en The event which will be triggered when the singleton of Director initialized.
-     * @zh Director 单例初始化时触发的事件
-     * @event Director.EVENT_INIT
-     */
-    static readonly EVENT_INIT = DirectorEvent.INIT;
-    /**
-     * @en The event which will be triggered when the singleton of Director reset.
-     * @zh Director 单例重置时触发的事件
-     * @event Director.EVENT_RESET
-     */
-    static readonly EVENT_RESET = DirectorEvent.RESET;
-    /**
-     * @en The event which will be triggered before loading a new scene.
-     * @zh 加载新场景之前所触发的事件。
-     * @event Director.EVENT_BEFORE_SCENE_LOADING
-     */
-    static readonly EVENT_BEFORE_SCENE_LOADING = DirectorEvent.BEFORE_SCENE_LOADING;
-    /**
-     * @en The event which will be triggered before launching a new scene.
-     * @zh 运行新场景之前所触发的事件。
-     * @event Director.EVENT_BEFORE_SCENE_LAUNCH
-     */
-    static readonly EVENT_BEFORE_SCENE_LAUNCH = DirectorEvent.BEFORE_SCENE_LAUNCH;
-    /**
-     * @en The event which will be triggered after launching a new scene.
-     * @zh 运行新场景之后所触发的事件。
-     * @event Director.EVENT_AFTER_SCENE_LAUNCH
-     */
-    static readonly EVENT_AFTER_SCENE_LAUNCH = DirectorEvent.AFTER_SCENE_LAUNCH;
-    /**
-     * @en The event which will be triggered at the beginning of every frame.
-     * @zh 每个帧的开始时所触发的事件。
-     * @event Director.EVENT_BEFORE_UPDATE
-     */
-    static readonly EVENT_BEFORE_UPDATE = DirectorEvent.BEFORE_UPDATE;
-    /**
-     * @en The event which will be triggered after engine and components update logic.
-     * @zh 将在引擎和组件 “update” 逻辑之后所触发的事件。
-     * @event Director.EVENT_AFTER_UPDATE
-     */
-    static readonly EVENT_AFTER_UPDATE = DirectorEvent.AFTER_UPDATE;
-    /**
-     * @en The event which will be triggered before the rendering process.
-     * @zh 渲染过程之前所触发的事件。
-     * @event Director.EVENT_BEFORE_DRAW
-     */
-    static readonly EVENT_BEFORE_DRAW = DirectorEvent.BEFORE_DRAW;
-    /**
-     * @en The event which will be triggered after the rendering process.
-     * @zh 渲染过程之后所触发的事件。
-     * @event Director.EVENT_AFTER_DRAW
-     */
-    static readonly EVENT_AFTER_DRAW = DirectorEvent.AFTER_DRAW;
-    /**
-     * @en The event which will be triggered before the pipeline render commit.
-     * @zh 当前渲染帧提交前所触发的事件。
-     * @event Director.EVENT_BEFORE_COMMIT
-     */
-    static readonly EVENT_BEFORE_COMMIT = DirectorEvent.BEFORE_COMMIT;
-    /**
-     * @en The event which will be triggered before the render pipeline processes the render scene.
-     * @zh 当前帧将渲染场景提交到渲染管线之前所触发的事件。
-     * @event Director.EVENT_BEFORE_RENDER
-     */
-    static readonly EVENT_BEFORE_RENDER = DirectorEvent.BEFORE_RENDER;
-    /**
-     * @en The event which will be triggered after the render pipeline finishes the rendering process on CPU.
-     * @zh 当前帧渲染管线渲染流程完成后所触发的事件。
-     * @event Director.EVENT_AFTER_RENDER
-     */
-    static readonly EVENT_AFTER_RENDER = DirectorEvent.AFTER_RENDER;
-    /**
-     * @en The event which will be triggered before the physics process.<br/>
-     * @zh 物理过程之前所触发的事件。
-     * @event Director.EVENT_BEFORE_PHYSICS
-     */
-    static readonly EVENT_BEFORE_PHYSICS = DirectorEvent.BEFORE_PHYSICS;
-    /**
-     * @en The event which will be triggered after the physics process.<br/>
-     * @zh 物理过程之后所触发的事件。
-     * @event Director.EVENT_AFTER_PHYSICS
-     */
-    static readonly EVENT_AFTER_PHYSICS = DirectorEvent.AFTER_PHYSICS;
-    /**
-     * @en The event which will be triggered at the frame begin.<br/>
-     * @zh 一帧开始时所触发的事件。
-     * @event Director.EVENT_BEGIN_FRAME
-     */
-    static readonly EVENT_BEGIN_FRAME = DirectorEvent.BEGIN_FRAME;
-    /**
-     * @en The event which will be triggered at the frame end.<br/>
-     * @zh 一帧结束之后所触发的事件。
-     * @event Director.EVENT_END_FRAME
-     */
-    static readonly EVENT_END_FRAME = DirectorEvent.END_FRAME;
-    static instance: Director;
-    /**
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    _compScheduler: __private._cocos_scene_graph_component_scheduler__ComponentScheduler;
-    /**
-     * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-     */
-    _nodeActivator: NodeActivator;
-    constructor();
-    /**
-     * @en End the life of director in the next frame
-     * @zh 执行完当前帧后停止 director 的执行
-     */
-    end(): void;
-    /**
-     * @en Pause the director's ticker, only involve the game logic execution.<br>
-     * It won't pause the rendering process nor the event manager.<br>
-     * If you want to pause the entire game including rendering, audio and event,<br>
-     * please use `game.pause`.
-     * @zh 暂停正在运行的场景，该暂停只会停止游戏逻辑执行，但是不会停止渲染和 UI 响应。<br>
-     * 如果想要更彻底得暂停游戏，包含渲染，音频和事件，请使用 `game.pause` 。
-     */
-    pause(): void;
-    /**
-     * @en Purge the `director` itself, including unschedule all schedule,<br>
-     * remove all event listeners, clean up and exit the running scene, stops all animations, clear cached data.
-     * @zh 清除 `director` 本身，包括停止所有的计时器，<br>
-     * 移除所有的事件监听器，清理并退出当前运行的场景，停止所有动画，清理缓存数据。
-     */
-    purgeDirector(): void;
-    /**
-     * @en Reset the director, can be used to restart the director after purge
-     * @zh 重置此 Director，可用于在清除后重启 Director。
-     */
-    reset(): void;
-    /**
-     * @en
-     * Run a scene. Replaces the running scene with a new one or enter the first scene.<br>
-     * The new scene will be launched immediately.
-     * @zh 运行指定场景。将正在运行的场景替换为（或重入为）新场景。新场景将立即启动。
-     * @param scene - The need run scene.
-     * @param onBeforeLoadScene - The function invoked at the scene before loading.
-     * @param onLaunched - The function invoked at the scene after launch.
-     */
-    runSceneImmediate(scene: Scene | SceneAsset, onBeforeLoadScene?: Director.OnBeforeLoadScene, onLaunched?: Director.OnSceneLaunched): void;
-    /**
-     * @en
-     * Run a scene. Replaces the running scene with a new one or enter the first scene.<br>
-     * The new scene will be launched at the end of the current frame.<br>
-     * @zh 运行指定场景。
-     * @param scene - The need run scene.
-     * @param onBeforeLoadScene - The function invoked at the scene before loading.
-     * @param onLaunched - The function invoked at the scene after launch.
-     * @private
-     */
-    runScene(scene: Scene | SceneAsset, onBeforeLoadScene?: Director.OnBeforeLoadScene, onLaunched?: Director.OnSceneLaunched): void;
-    /**
-     * @en Loads the scene by its name.
-     * @zh 通过场景名称进行加载场景。
-     *
-     * @param sceneName - The name of the scene to load.
-     * @param onLaunched - callback, will be called after scene launched.
-     * @return if error, return false
-     */
-    loadScene(sceneName: string, onLaunched?: Director.OnSceneLaunched, onUnloaded?: Director.OnUnload): boolean;
-    /**
-     * @en
-     * Pre-loads the scene asset to reduces loading time. You can call this method at any time you want.<br>
-     * After calling this method, you still need to launch the scene by `director.loadScene`.<br>
-     * It will be totally fine to call `director.loadScene` at any time even if the preloading is not<br>
-     * yet finished, the scene will be launched after loaded automatically.
-     * @zh 预加载场景资源，你可以在任何时候调用这个方法。
-     * 调用完后，你仍然需要通过 `director.loadScene` 来启动场景，因为这个方法不会执行场景加载操作。<br>
-     * 就算预加载还没完成，你也可以直接调用 `director.loadScene`，加载完成后场景就会启动。
-     * @param sceneName @en The name of the scene to load @zh 场景名称。
-     * @param onLoaded @en Callback to execute once the scene is loaded @zh 加载回调。
-     */
-    preloadScene(sceneName: string, onLoaded?: Director.OnSceneLoaded): void;
-    /**
-     * @en
-     * Pre-loads the scene to reduces loading time. You can call this method at any time you want.<br>
-     * After calling this method, you still need to launch the scene by `director.loadScene`.<br>
-     * It will be totally fine to call `director.loadScene` at any time even if the preloading is not<br>
-     * yet finished, the scene will be launched after loaded automatically.
-     * @zh 预加载场景，你可以在任何时候调用这个方法。
-     * 调用完后，你仍然需要通过 `director.loadScene` 来启动场景，因为这个方法不会执行场景加载操作。<br>
-     * 就算预加载还没完成，你也可以直接调用 `director.loadScene`，加载完成后场景就会启动。
-     * @param sceneName @en The name of scene to load @zh 场景名称。
-     * @param onProgress @en Callback to execute when the load progression change.  @zh 加载进度回调。
-     * @param onLoaded @en Callback to execute once the scene is loaded @zh 加载回调。
-     */
-    preloadScene(sceneName: string, onProgress: Director.OnLoadSceneProgress, onLoaded: Director.OnSceneLoaded): void;
-    /**
-     * @en Resume game logic execution after pause, if the current scene is not paused, nothing will happen.
-     * @zh 恢复暂停场景的游戏逻辑，如果当前场景没有暂停将没任何事情发生。
-     */
-    resume(): void;
-    get root(): Root | null;
-    /**
-     * @en Returns current logic Scene.
-     * @zh 获取当前逻辑场景。
-     * @example
-     * ```
-     * import { director } from "./cocosair.module.js";
-     * // This will help you to get the Canvas node in scene
-     * director.getScene().getChildByName('Canvas');
-     * ```
-     */
-    getScene(): Scene | null;
-    /** @engineInternal AIR scene-only detach; keeps scheduler, device, shared assets and persist nodes. */
-    _releaseSceneImmediate(): string[];
-    /**
-     * @en Returns the delta time since last frame.
-     * @zh 获取上一帧的增量时间。
-     * @deprecated since v3.3.0, please use game.deltaTime instead
-     */
-    getDeltaTime(): number;
-    /**
-     * @en Returns the total passed time since game start, unit: ms
-     * @zh 获取从游戏开始到现在总共经过的时间，单位为 ms
-     * @deprecated since v3.3.0, please use game.totalTime instead
-     */
-    getTotalTime(): number;
-    /**
-     * @en Returns the current time.
-     * @zh 获取当前帧的时间。
-     * @deprecated since v3.3.0, please use game.frameStartTime instead
-     */
-    getCurrentTime(): number;
-    /**
-     * @en Returns how many frames were called since the director started.
-     * @zh 获取 director 启动以来游戏运行的总帧数。
-     */
-    getTotalFrames(): number;
-    /**
-     * @en Returns whether or not the Director is paused.
-     * @zh 是否处于暂停状态。
-     */
-    isPaused(): boolean;
-    /**
-     * @en Returns the scheduler associated with this director.
-     * @zh 获取和 director 相关联的调度器。
-     */
-    getScheduler(): Scheduler;
-    /**
-     * @en Sets the scheduler associated with this director.
-     * @zh 设置和 director 相关联的调度器。
-     */
-    setScheduler(scheduler: Scheduler): void;
-    /**
-     * @en Register a system.
-     * @zh 注册一个系统。
-     */
-    registerSystem(name: string, sys: System, priority: number): void;
-    unregisterSystem(sys: System): void;
-    /**
-     * @en get a system.
-     * @zh 获取一个 system。
-     */
-    getSystem(name: string): System | undefined;
-    /**
-     * @en Returns the `AnimationManager` associated with this director. Please use getSystem(AnimationManager.ID)
-     * @zh 获取和 director 相关联的 `AnimationManager`（动画管理器）。请使用 getSystem(AnimationManager.ID) 来替代
-     * @deprecated since 3.0.0
-     */
-    getAnimationManager(): any;
-    /**
-     * @en Starts the director
-     * @zh 开始执行游戏逻辑
-     */
-    startAnimation(): void;
-    /**
-     * @en Stops the director
-     * @zh 停止执行游戏逻辑，每帧渲染会继续执行
-     */
-    stopAnimation(): void;
-    /**
-     * @en Run main loop of director
-     * @zh 运行主循环
-     * @deprecated Since v3.6, please use [tick] instead
-     */
-    mainLoop(now: number): void;
-    /**
-     * @en Run main loop of director
-     * @zh 运行主循环
-     * @param dt Delta time in seconds
-     */
-    tick(dt: number): void;
-    /**
-     * @engineInternal
-     * @en Build custom render pipeline
-     * @zh 构建自定义渲染管线
-     */
-    buildRenderPipeline(): void;
-    /**
-     * @internal
-     */
-    init(): void;
-    /**
-     * @en
-     * Add a persistent root node to the game, the persistent node won't be destroyed during scene transition.<br>
-     * The target node must be placed in the root level of hierarchy, otherwise this API won't have any effect.
-     * @zh
-     * 声明常驻根节点，该节点不会在场景切换中被销毁。<br>
-     * 目标节点必须位于为层级的根节点，否则无效。
-     * @param node - The node to be made persistent
-     */
-    addPersistRootNode(node: Node): void;
-    /**
-     * @en Remove a persistent root node.
-     * @zh 取消常驻根节点。
-     * @param node - The node to be removed from persistent node list
-     */
-    removePersistRootNode(node: Node): void;
-    /**
-     * @en Check whether the node is a persistent root node.
-     * @zh 检查节点是否是常驻根节点。
-     * @param node - The node to be checked
-     */
-    isPersistRootNode(node: Node): boolean;
-}
-export namespace Director {
-    export type OnBeforeLoadScene = () => void;
-    export type OnUnload = () => void;
-    export type OnSceneLoaded = (error: null | Error, sceneAsset?: SceneAsset) => void;
-    export type OnSceneLaunched = (error: null | Error, scene?: Scene) => void;
-    /**
-     * @param completedCount - The number of the items that are already completed.
-     * @param totalCount - The total number of the items.
-     * @param item - The latest item which flow out the pipeline.
-     */
-    export type OnLoadSceneProgress = (completedCount: number, totalCount: number, item: any) => void;
-}
-/**
- * @en Director of the game, used to control game update loop and scene management
- * @zh 游戏的导演，用于控制游戏更新循环与场景管理。
- */
-export const director: Director;
 /**
  * @zh
  * 游戏配置。
@@ -27630,13 +28555,6 @@ export class Game extends EventTarget {
 export namespace Game {
     export type OnStart = () => void;
 }
-/**
- * @en
- * This is a Game instance.
- * @zh
- * 这是一个 Game 类的实例，包含游戏主体信息并负责驱动游戏的游戏对象。
- */
-export const game: Game;
 /**
  * @en Deserializes a previously serialized object to reconstruct it to the original.
  * @zh 将序列化后的对象进行反序列化以使其复原。
@@ -28915,203 +29833,6 @@ export interface IMaterialInfo {
      * 注意在可能的情况下请尽量少的自定义管线状态，以减小对渲染效率的影响。
      */
     states?: renderer.PassOverrides | renderer.PassOverrides[];
-}
-/**
- * @en The material asset, specifies in details how a model is drawn on screen.
- * @zh 材质资源类，包含模型绘制方式的全部细节描述。
- */
-export class Material extends Asset {
-    /**
-     * @en Get hash for a material
-     * @zh 获取一个材质的哈希值
-     * @param material
-     */
-    static getHash(material: Material): number;
-    /**
-     * @engineInternal
-     */
-    protected _effectAsset: EffectAsset | null;
-    /**
-     * @internal
-     */
-    protected _techIdx: number;
-    /**
-     * @internal
-     */
-    protected _defines: renderer.MacroRecord[];
-    /**
-     * @internal
-     */
-    protected _states: renderer.PassOverrides[];
-    /**
-     * @internal
-     */
-    protected _props: Record<string, __private._cocos_asset_assets_material__MaterialPropertyFull | __private._cocos_asset_assets_material__MaterialPropertyFull[]>[];
-    /**
-     * @internal
-     */
-    protected _passes: renderer.Pass[];
-    /**
-     * @internal
-     */
-    protected _hash: number;
-    constructor(name?: string);
-    /**
-     * @en The current [[EffectAsset]].
-     * @zh 当前使用的 [[EffectAsset]] 资源。
-     */
-    get effectAsset(): EffectAsset | null;
-    /**
-     * @en Name of the current [[EffectAsset]].
-     * @zh 当前使用的 [[EffectAsset]] 资源名。
-     */
-    get effectName(): string;
-    /**
-     * @en The current technique index.
-     * @zh 当前的 technique 索引。
-     */
-    get technique(): number;
-    /**
-     * @en The passes defined in this material.
-     * @zh 当前正在使用的 pass 数组。
-     */
-    get passes(): renderer.Pass[];
-    /**
-     * @en The hash value of this material.
-     * @zh 材质的 hash。
-     */
-    get hash(): number;
-    /**
-     * @en The parent material.
-     * @zh 父材质。
-     */
-    get parent(): Material | null;
-    /**
-     * @en The owner render component.
-     * @zh 该材质所归属的渲染组件。
-     */
-    get owner(): Renderer | null;
-    /**
-     * @en Initialize this material with the given information.
-     * @zh 根据所给信息初始化这个材质，初始化正常结束后材质即可立即用于渲染。
-     * @param info @en Material description info. @zh 材质描述信息
-     */
-    initialize(info: IMaterialInfo): void;
-    /**
-     * @en Reset the material with the given information.
-     * @zh 使用指定的信息重置该材质。
-     *
-     * @param info @en Material description info. @zh 材质描述信息。
-     */
-    reset(info: IMaterialInfo): void;
-    /**
-     * @en
-     * Destroy the material definitively.<br>
-     * Cannot re-initialize after destroy.<br>
-     * Modifications on active materials can be acheived by<br>
-     * creating a new Material, invoke the `copy` function<br>
-     * with the desired overrides, and assigning it to the target components.
-     * @zh
-     * 彻底销毁材质，注意销毁后无法重新初始化。<br>
-     * 如需修改现有材质，请创建一个新材质，<br>
-     * 调用 copy 函数传入需要的 overrides 并赋给目标组件。
-     */
-    destroy(): boolean;
-    /**
-     * @en Recompile the shader with the specified macro overrides. Allowed only on material instances.
-     * @zh 使用指定预处理宏重新编译当前 pass（数组）中的 shader。只允许对材质实例执行。
-     * @param overrides @en The shader macro override values. @zh 宏的覆盖值，用于编译不同 Shader 变体。
-     * @param passIdx @en The pass to apply to. Will apply to all passes if not specified. @zh 要重编的 pass 索引，如果没有指定，则重编所有 pass。
-     */
-    recompileShaders(overrides: renderer.MacroRecord, passIdx?: number): void;
-    /**
-     * @en Override the passes with the specified pipeline states. Allowed only on material instances.
-     * @zh 使用指定管线状态重载当前的 pass（数组）。只允许对材质实例执行。
-     * @param overrides The pipeline state override values.
-     * @param passIdx The pass to apply to. Will apply to all passes if not specified.
-     */
-    overridePipelineStates(overrides: renderer.PassOverrides, passIdx?: number): void;
-    /**
-     * @en Callback function after material is loaded in [[AssetManager]]. Initialize the resources automatically.
-     * @zh 通过 [[AssetManager]] 加载完成时的回调，将自动初始化材质资源。
-     */
-    onLoaded(): void;
-    /**
-     * @en Reset all the uniforms to the default value specified in [[EffectAsset]].
-     * @zh 重置材质的所有 uniform 参数数据为 [[EffectAsset]] 中的默认初始值。
-     * @param clearPasses @en Whether to clear the rendering data too. @zh 是否同时清空渲染数据。
-     */
-    resetUniforms(clearPasses?: boolean): void;
-    /**
-     * @en
-     * Convenient property setter provided for quick material setup.<br>
-     * [[renderer.Pass.setUniform]] should be used instead if you need to do per-frame uniform update.
-     * @zh
-     * 设置材质 uniform 参数的统一入口。<br>
-     * 注意如果需要每帧更新 uniform，建议使用 [[renderer.Pass.setUniform]] 以获得更好的性能。
-     * @param name @en The target uniform name. @zh 目标 Uniform 名称。
-     * @param val @en The target value. @zh 需要设置的目标值。
-     * @param passIdx
-     * @en The pass to apply to. Will apply to all passes if not specified.
-     * @zh 设置此属性的 pass 索引，如果没有指定，则会设置此属性到所有 pass 上。
-     */
-    setProperty(name: string, val: __private._cocos_asset_assets_material__MaterialPropertyFull | __private._cocos_asset_assets_material__MaterialPropertyFull[], passIdx?: number): void;
-    /**
-     * @en
-     * Gets the specified uniform value for this material.<br>
-     * Note that only uniforms set through [[Material.setProperty]] can be acquired here.<br>
-     * For the complete rendering data, use [[renderer.Pass.getUniform]] instead.
-     * @zh
-     * 获取当前材质的指定 uniform 参数的值。<br>
-     * 注意只有通过 [[Material.setProperty]] 函数设置的参数才能从此函数取出，<br>
-     * 如需取出完整的渲染数据，请使用 [[renderer.Pass.getUniform]]。
-     * @param name @en The property or uniform name. @zh 属性或 Uniform 的名称。
-     * @param passIdx
-     * @en The target pass index. If not specified, return the first found value in all passes.
-     * @zh 目标 pass 索引，如果没指定，则返回所有 pass 中第一个找到的值。
-     * @return @en The acquired material properties. @zh 获取的材质属性。
-     */
-    getProperty(name: string, passIdx?: number): Readonly<__private._cocos_asset_assets_material__MaterialPropertyFull | __private._cocos_asset_assets_material__MaterialPropertyFull[]>;
-    /**
-     * @en Copy the target material, with optional overrides.
-     * @zh 复制目标材质到当前实例，允许提供重载信息。
-     * @param mat @en The material to be copied. @zh 需要拷贝的原始材质。
-     * @param overrides @en The overriding states on top of the original material. @zh 需要在原始材质上覆盖的状态。
-     */
-    copy(mat: Material, overrides?: IMaterialInfo): void;
-    /**
-     * @engineInternal
-     * @mangle
-     */
-    protected _fillInfo(info: IMaterialInfo): void;
-    /**
-     * @engineInternal
-     * @mangle
-     */
-    protected _prepareInfo(patch: Record<string, unknown> | Record<string, unknown>[], cur: Record<string, unknown>[]): void;
-    /**
-     * @engineInternal
-     * @mangle
-     */
-    protected _createPasses(): renderer.Pass[];
-    /**
-     * @engineInternal
-     * @mangle
-     */
-    protected _update(keepProps?: boolean): void;
-    protected _uploadProperty(pass: renderer.Pass, name: string, val: __private._cocos_asset_assets_material__MaterialPropertyFull | __private._cocos_asset_assets_material__MaterialPropertyFull[], preparedUniform?: renderer.MaterialProperty | renderer.MaterialProperty[]): boolean;
-    /**
-     * @engineInternal
-     * @mangle
-     */
-    protected _bindTexture(pass: renderer.Pass, handle: number, val: __private._cocos_asset_assets_material__MaterialPropertyFull, index?: number): void;
-    /**
-     * @engineInternal
-     * @mangle
-     */
-    protected _doDestroy(): void;
-    initDefault(uuid?: string): void;
-    validate(): boolean;
 }
 /**
  * @en Render texture is a render target for [[Camera]] or [[Canvas]] component,
@@ -32641,7 +33362,7 @@ export class EventMouse extends Event {
      * @param eventType - The type of the event
      * @param bubbles - Indicate whether the event bubbles up through the hierarchy or not.
      */
-    constructor(eventType: __private._cocos_input_types_event_enum__SystemEventTypeUnion, bubbles?: boolean, prevLoc?: math.Vec2, windowId?: number);
+    constructor(eventType: __private._cocos_input_types_event_enum__SystemEventTypeUnion, bubbles?: boolean, prevLoc?: Vec2, windowId?: number);
     /**
      * @en Sets scroll data of the mouse.
      * @zh 设置鼠标滚轮的滚动数据。
@@ -32671,37 +33392,37 @@ export class EventMouse extends Event {
      * @zh 获取鼠标相对于左下角位置对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getLocation(out?: math.Vec2): math.Vec2;
+    getLocation(out?: Vec2): Vec2;
     /**
      * @en Returns the current cursor location in game view coordinates.
      * @zh 获取当前事件在游戏窗口内的坐标位置对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getLocationInView(out?: math.Vec2): math.Vec2;
+    getLocationInView(out?: Vec2): Vec2;
     /**
      * @en Returns the current cursor location in ui coordinates.
      * @zh 获取当前事件在 UI 窗口内的坐标位置，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getUILocation(out?: math.Vec2): math.Vec2;
+    getUILocation(out?: Vec2): Vec2;
     /**
      * @en Returns the previous touch location.
      * @zh 获取鼠标点击在上一次事件时的位置对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getPreviousLocation(out?: math.Vec2): math.Vec2;
+    getPreviousLocation(out?: Vec2): Vec2;
     /**
      * @en Returns the previous touch location.
      * @zh 获取鼠标点击在上一次事件时的位置对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getUIPreviousLocation(out?: math.Vec2): math.Vec2;
+    getUIPreviousLocation(out?: Vec2): Vec2;
     /**
      * @en Returns the delta distance from the previous location to current location.
      * @zh 获取鼠标距离上一次事件移动的距离对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getDelta(out?: math.Vec2): math.Vec2;
+    getDelta(out?: Vec2): Vec2;
     /**
      * @en Returns the X axis delta distance from the previous location to current location.
      * @zh 获取鼠标距离上一次事件移动的 X 轴距离。
@@ -32717,7 +33438,7 @@ export class EventMouse extends Event {
      * @zh 获取鼠标距离上一次事件移动在 UI 坐标系下的距离对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getUIDelta(out?: math.Vec2): math.Vec2;
+    getUIDelta(out?: Vec2): Vec2;
     /**
      * @en Returns the X axis delta distance from the previous location to current location in the UI coordinates.
      * @zh 获取鼠标距离上一次事件移动在 UI 坐标系下的 X 轴距离。
@@ -32838,37 +33559,37 @@ export class EventTouch extends Event {
      * @zh 获取触点位置。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getLocation(out?: math.Vec2): math.Vec2;
+    getLocation(out?: Vec2): Vec2;
     /**
      * @en Returns the current touch location in UI coordinates.
      * @zh 获取 UI 坐标系下的触点位置。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getUILocation(out?: math.Vec2): math.Vec2;
+    getUILocation(out?: Vec2): Vec2;
     /**
      * @en Returns the current touch location in game screen coordinates.
      * @zh 获取当前触点在游戏窗口中的位置。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getLocationInView(out?: math.Vec2): math.Vec2;
+    getLocationInView(out?: Vec2): Vec2;
     /**
      * @en Returns the previous touch location.
      * @zh 获取触点在上一次事件时的位置对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getPreviousLocation(out?: math.Vec2): math.Vec2;
+    getPreviousLocation(out?: Vec2): Vec2;
     /**
      * @en Returns the start touch location.
      * @zh 获取触点落下时的位置对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getStartLocation(out?: math.Vec2): math.Vec2;
+    getStartLocation(out?: Vec2): Vec2;
     /**
      * @en Returns the start touch location in UI coordinates.
      * @zh 获取触点落下时的 UI 世界下位置对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getUIStartLocation(out?: math.Vec2): math.Vec2;
+    getUIStartLocation(out?: Vec2): Vec2;
     /**
      * @en Returns the id of the current touch point.
      * @zh 获取触点的标识 ID，可以用来在多点触摸中跟踪触点。
@@ -32879,13 +33600,13 @@ export class EventTouch extends Event {
      * @zh 获取触点距离上一次事件移动的距离对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getDelta(out?: math.Vec2): math.Vec2;
+    getDelta(out?: Vec2): Vec2;
     /**
      * @en Returns the delta distance from the previous location to current location.
      * @zh 获取触点距离上一次事件 UI 世界下移动的距离对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getUIDelta(out?: math.Vec2): math.Vec2;
+    getUIDelta(out?: Vec2): Vec2;
     /**
      * @en Returns the X axis delta distance from the previous location to current location.
      * @zh 获取触点距离上一次事件移动的 x 轴距离。
@@ -33522,7 +34243,7 @@ export class Touch {
      * @zh 获取当前触点位置。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getLocation(out?: math.Vec2): math.Vec2;
+    getLocation(out?: Vec2): Vec2;
     /**
      * @en Returns X axis location value.
      * @zh 获取当前触点 X 轴位置。
@@ -33538,7 +34259,7 @@ export class Touch {
      * @zh 获取当前触点在 UI 坐标系中的位置。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getUILocation(out?: math.Vec2): math.Vec2;
+    getUILocation(out?: Vec2): Vec2;
     /**
      * @en Returns X axis location value in UI coordinates.
      * @zh 获取当前触点在 UI 坐标系中 X 轴位置。
@@ -33554,55 +34275,55 @@ export class Touch {
      * @zh 获取触点在上一次事件时的位置对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getPreviousLocation(out?: math.Vec2): math.Vec2;
+    getPreviousLocation(out?: Vec2): Vec2;
     /**
      * @en Returns the previous touch location in UI coordinates.
      * @zh 获取触点在上一次事件时在 UI 坐标系中的位置对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getUIPreviousLocation(out?: math.Vec2): math.Vec2;
+    getUIPreviousLocation(out?: Vec2): Vec2;
     /**
      * @en Returns the start touch location.
      * @zh 获取触点落下时的位置对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getStartLocation(out?: math.Vec2): math.Vec2;
+    getStartLocation(out?: Vec2): Vec2;
     /**
      * @en Returns the start touch location in UI coordinates.
      * @zh 获取触点落下时在 UI 坐标系中的位置对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getUIStartLocation(out?: math.Vec2): math.Vec2;
+    getUIStartLocation(out?: Vec2): Vec2;
     /**
      * @en Returns the delta distance from the previous touche to the current one.
      * @zh 获取触点距离上一次事件移动的距离对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getDelta(out?: math.Vec2): math.Vec2;
+    getDelta(out?: Vec2): Vec2;
     /**
      * @en Returns the delta distance from the previous touche to the current one in UI coordinates.
      * @zh 获取触点距离上一次事件移动在 UI 坐标系中的距离对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getUIDelta(out?: math.Vec2): math.Vec2;
+    getUIDelta(out?: Vec2): Vec2;
     /**
      * @en Returns the current touch location in screen coordinates.
      * @zh 获取当前事件在游戏窗口内的坐标位置对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getLocationInView(out?: math.Vec2): math.Vec2;
+    getLocationInView(out?: Vec2): Vec2;
     /**
      * @en Returns the previous touch location in screen coordinates.
      * @zh 获取触点在上一次事件时在游戏窗口中的位置对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getPreviousLocationInView(out?: math.Vec2): math.Vec2;
+    getPreviousLocationInView(out?: Vec2): Vec2;
     /**
      * @en Returns the start touch location in screen coordinates.
      * @zh 获取触点落下时在游戏窗口中的位置对象，对象包含 x 和 y 属性。
      * @param out - Pass the out object to avoid object creation, very good practice
      */
-    getStartLocationInView(out?: math.Vec2): math.Vec2;
+    getStartLocationInView(out?: Vec2): Vec2;
     /**
      * @en Returns the id of the touch point.
      * @zh 触点的标识 ID，可以用来在多点触摸中跟踪触点。
@@ -33621,7 +34342,7 @@ export class Touch {
      * @zh 设置触点位置。
      * @param point - The location
      */
-    setPoint(point: math.Vec2): void;
+    setPoint(point: Vec2): void;
     /**
      * @en Sets touch point location.
      * @zh 设置触点位置。
@@ -33634,7 +34355,7 @@ export class Touch {
      * @zh 设置触点在前一次触发时收集的位置。
      * @param point - The location
      */
-    setPrevPoint(point: math.Vec2): void;
+    setPrevPoint(point: Vec2): void;
     /**
      * @en Sets the location previously registered for the current touch.
      * @zh 设置触点在前一次触发时收集的位置。
@@ -35036,12 +35757,12 @@ export namespace native {
      * @param scale @en scale @zh 缩放比例
      */
     export interface DebugTextInfo {
-        color: math.Color;
+        color: Color;
         bold: boolean;
         italic: boolean;
         shadow: boolean;
         shadowThickness: number;
-        shadowColor: math.Color;
+        shadowColor: Color;
         scale: number;
     }
     /**
@@ -35062,7 +35783,7 @@ export namespace native {
          * @param screenPos @en the output screen position @zh 输出的屏幕位置
          * @param info @en the output text information @zh 输出的文本属性
          */
-        addText(text: string, screenPos: math.Vec2, info?: DebugTextInfo): void;
+        addText(text: string, screenPos: Vec2, info?: DebugTextInfo): void;
     }
     export namespace reflection {
         /**
@@ -36537,31 +37258,31 @@ export namespace animation {
     /**
      * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
      */
-    export const CubicSplineVec2Value: __private._cocos_animation_cubic_spline_value__CubicSplineValueConstructor<math.Vec2>;
+    export const CubicSplineVec2Value: __private._cocos_animation_cubic_spline_value__CubicSplineValueConstructor<Vec2>;
     /**
      * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
      */
-    export type CubicSplineVec2Value = __private._cocos_animation_cubic_spline_value__ICubicSplineValue<math.Vec2>;
+    export type CubicSplineVec2Value = __private._cocos_animation_cubic_spline_value__ICubicSplineValue<Vec2>;
     /**
      * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
      */
-    export const CubicSplineVec3Value: __private._cocos_animation_cubic_spline_value__CubicSplineValueConstructor<math.Vec3>;
+    export const CubicSplineVec3Value: __private._cocos_animation_cubic_spline_value__CubicSplineValueConstructor<Vec3>;
     /**
      * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
      */
-    export type CubicSplineVec3Value = __private._cocos_animation_cubic_spline_value__ICubicSplineValue<math.Vec3>;
+    export type CubicSplineVec3Value = __private._cocos_animation_cubic_spline_value__ICubicSplineValue<Vec3>;
     /**
      * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
      */
-    export const CubicSplineVec4Value: __private._cocos_animation_cubic_spline_value__CubicSplineValueConstructor<math.Vec4>;
+    export const CubicSplineVec4Value: __private._cocos_animation_cubic_spline_value__CubicSplineValueConstructor<Vec4>;
     /**
      * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
      */
-    export type CubicSplineVec4Value = __private._cocos_animation_cubic_spline_value__ICubicSplineValue<math.Vec4>;
+    export type CubicSplineVec4Value = __private._cocos_animation_cubic_spline_value__ICubicSplineValue<Vec4>;
     /**
      * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
      */
-    export const CubicSplineQuatValue: __private._cocos_animation_cubic_spline_value__CubicSplineValueConstructor<math.Quat>;
+    export const CubicSplineQuatValue: __private._cocos_animation_cubic_spline_value__CubicSplineValueConstructor<Quat>;
     /**
      * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
      */
@@ -36947,7 +37668,7 @@ export namespace animation {
      * @zh
      * 表示变量的值。
      */
-    export type Value_experimental = Value | Readonly<math.Vec3> | Readonly<math.Quat>;
+    export type Value_experimental = Value | Readonly<Vec3> | Readonly<Quat>;
 }
 export interface ILerpable {
     /**
@@ -37187,420 +37908,6 @@ export class SkeletalAnimation extends Animation {
     protected _doCreateState(clip: AnimationClip, name: string): SkeletalAnimationState;
     protected doPlayOrCrossFade(state: AnimationState, duration: number): void;
 }
-export namespace primitives {
-    /**
-     * @en
-     * This function generates a box with specified extents and centered at origin,
-     * but may be repositioned through the `center` option.
-     * @zh
-     * 生成一个立方体，其大小是定义的范围且中心在原点。
-     * @param options @zh 参数选项。@en The optional creation parameters of the box
-     */
-    export function box(options?: __private._cocos_primitive_box__IBoxOptions): IGeometry;
-    /**
-     * @en
-     * Generate a cone with radius 0.5, height 1, centered at origin,
-     * but may be repositioned through the `center` option.
-     * @zh
-     * 生成一个圆锥。
-     * @param radius @zh 圆锥半径。 @en The radius of cone
-     * @param height @zh 圆锥高度。 @en The height of cone
-     * @param opts @zh 圆锥参数选项。@en The optional creation parameters of the cone
-     */
-    export function cone(radius?: number, height?: number, opts?: __private._types_globals__RecursivePartial<__private._cocos_primitive_cone__IConeOptions>): IGeometry;
-    /**
-     * @en
-     * Generate a cylinder with radiusTop radiusBottom 0.5, height 2 and centered at origin,
-     * but may be repositioned through the `center` option.
-     * @zh
-     * 生成一个圆柱。
-     * @param radiusTop @en Radius of top plane. @zh 顶部半径。
-     * @param radiusBottom @en Radius of bottom plane.  @zh 底部半径。
-     * @param height @en The cylinder height.  @zh 圆柱的高
-     * @param opts @en The optional creation parameters of the cylinder.  @zh 圆柱参数选项。
-     */
-    export function cylinder(radiusTop?: number, radiusBottom?: number, height?: number, opts?: __private._types_globals__RecursivePartial<__private._cocos_primitive_cylinder__ICylinderOptions>): IGeometry;
-    /**
-     * @en
-     * This function generates a plane on XOZ plane with positive Y direction.
-     * @zh
-     * 生成一个平面，其位于XOZ平面，方向为Y轴正方向。
-     * @param options @zh 平面参数选项。@en The optional creation parameters of the plane
-     */
-    export function plane(options?: __private._cocos_primitive_plane__IPlaneOptions): IGeometry;
-    /**
-     * @en
-     * Generate a quad with configurable width and height (both default to 1), centered at origin.
-     * @zh
-     * 生成一个四边形，宽高默认都为1，中心在原点。
-     * @param options @zh 参数选项。 @en The optional creation parameters of the quad
-     */
-    export function quad(options?: __private._cocos_primitive_quad__IQuadOptions): IGeometry;
-    /**
-     * @en
-     * Generate a shpere with radius 0.5.
-     * @zh
-     * 生成一个球。
-     * @param radius @en The radius. @zh 球半径。
-     * @param options @en The sphere creation options. @zh 参数选项。
-     */
-    export function sphere(radius?: number, opts?: __private._types_globals__RecursivePartial<__private._cocos_primitive_sphere__ISphereOptions>): IGeometry;
-    /**
-     * @en
-     * Generate a torus with radius 0.4, tube 0.1 and centered at origin.
-     * @zh
-     * 生成一个环面。
-     * @param radius @zh 环面半径。@en The radius fo torus
-     * @param tube @zh 管形大小。@en The radius of tube
-     * @param opts @zh 参数选项。@en The optional creation parameters of the torus
-     */
-    export function torus(radius?: number, tube?: number, opts?: __private._types_globals__RecursivePartial<__private._cocos_primitive_torus__ITorusOptions>): {
-        positions: number[];
-        normals: number[];
-        uvs: number[];
-        indices: number[];
-        minPos: math.Vec3;
-        maxPos: math.Vec3;
-        boundingRadius: number;
-    };
-    /**
-     * Generate a capsule with radiusTop radiusBottom 0.5, height 2, centered at origin,
-     * but may be repositioned through the `center` option.
-     * @zh
-     * 生成一个胶囊体。
-     * @param radiusTop @zh 顶部半径。 @en The radius of top sphere
-     * @param radiusBottom @zh 底部半径。@en The radius of bottom sphere
-     * @param opts @zh 胶囊体参数选项。@en The optional creation parameters of the capsule
-     */
-    export function capsule(radiusTop?: number, radiusBottom?: number, height?: number, opts?: __private._types_globals__RecursivePartial<__private._cocos_primitive_capsule__ICapsuteOptions>): {
-        positions: number[];
-        normals: number[];
-        uvs: number[];
-        indices: number[];
-        minPos: math.Vec3;
-        maxPos: math.Vec3;
-        boundingRadius: number;
-    };
-    /**
-     * @en
-     * Generate a circle with radius 1, centered at origin,
-     * but may be repositioned through the `center` option.
-     * @zh
-     * 生成一个圆，其半径是单位1，中心点在原点。
-     * @param options @zh 参数选项。 @en The optional creation parameters of the circle
-     */
-    export function circle(options?: __private._types_globals__RecursivePartial<__private._cocos_primitive_circle__ICircleOptions> | __private._cocos_primitive_circle__ICircleOptions): IGeometry;
-    /**
-     * @en
-     * Translate the geometry.
-     * @zh
-     * 平移几何体。
-     * @param geometry @zh 几何体信息。@en The geometry to be translated
-     * @param offset @zh 偏移量。@en The translation
-     */
-    export function translate(geometry: IGeometry, offset: {
-        x?: number;
-        y?: number;
-        z?: number;
-    }): IGeometry;
-    /**
-     * @en
-     * Scale the geometry.
-     * @zh
-     * 缩放几何体。
-     * @param geometry @zh 几何体信息。 @en The geometry to be scaled
-     * @param value @zh 缩放量。@en The scaling size
-     */
-    export function scale(geometry: IGeometry, value: {
-        x?: number;
-        y?: number;
-        z?: number;
-    }): IGeometry;
-    /**
-     * @en
-     * Converts geometry to wireframe mode. Only geometry with triangle topology is supported.
-     * @zh
-     * 将几何体转换为线框模式，仅支持三角形拓扑的几何体。
-     * @param geometry @zh 几何体信息。@en The geometry to be converted to wireframe
-     */
-    export function wireframed(geometry: IGeometry): IGeometry;
-    /**
-     * @deprecated
-     */
-    export function wireframe(indices: number[]): number[];
-    /**
-     * @deprecated
-     */
-    export function invWinding(indices: number[]): number[];
-    /**
-     * @deprecated
-     */
-    export function toWavefrontOBJ(primitive: IGeometry, scale?: number): string;
-    /**
-     * @deprecated
-     */
-    export function normals(positions: number[], nms: number[], length?: number): number[];
-    /**
-     * @en
-     * Apply the options to default.
-     * @zh
-     * 应用默认的几何参数选项。
-     */
-    export function applyDefaultGeometryOptions<GeometryOptions = IGeometryOptions>(options?: __private._types_globals__RecursivePartial<IGeometryOptions>): GeometryOptions;
-    /**
-     * @en
-     * The definition of the parameter for building a primitive geometry.
-     * @zh
-     * 几何体参数选项。
-     */
-    export interface IGeometryOptions {
-        /**
-         * @en
-         * Whether to include normal. Default to true.
-         * @zh
-         * 是否包含法线。默认为true。
-         */
-        includeNormal: boolean;
-        /**
-         * @en
-         * Whether to include uv. Default to true.
-         * @zh
-         * 是否包含UV。默认为true。
-         */
-        includeUV: boolean;
-    }
-    /**
-     * @en
-     * The definition of the geometry, this struct can build a mesh.
-     * @zh
-     * 几何体信息。
-     */
-    export interface IGeometry {
-        /**
-         * @en
-         * Vertex positions.
-         * @zh
-         * 顶点位置。
-         */
-        positions: number[];
-        /**
-         * @en
-         * Vertex normals.
-         * @zh
-         * 顶点法线。
-         */
-        normals?: number[];
-        /**
-         * @en
-         * Texture coordinates.
-         * @zh
-         * 纹理坐标。
-         */
-        uvs?: number[];
-        /**
-         * @en
-         * Vertex Tangents.
-         * @zh
-         * 顶点切线。
-         */
-        tangents?: number[];
-        /**
-         * @en
-         * Vertex colors.
-         * @zh
-         * 顶点颜色。
-         */
-        colors?: number[];
-        /**
-         * @en
-         * specify vertex attributes, use (positions|normals|uvs|colors) as keys
-         * @zh
-         * 顶点属性。
-         */
-        attributes?: gfx.Attribute[];
-        customAttributes?: {
-            attr: gfx.Attribute;
-            values: number[];
-        }[];
-        /**
-         * @en
-         * Bounding sphere radius.
-         * @zh
-         * 包围球半径。
-         */
-        boundingRadius?: number;
-        /**
-         * @en
-         * Min position.
-         * @zh
-         * 最小位置。
-         */
-        minPos?: {
-            x: number;
-            y: number;
-            z: number;
-        };
-        /**
-         * @en
-         * Max position.
-         * @zh
-         * 最大位置。
-         */
-        maxPos?: {
-            x: number;
-            y: number;
-            z: number;
-        };
-        /**
-         * @en
-         * Geometry indices, if one needs indexed-draw.
-         * @zh
-         * 几何索引，当使用索引绘制时。
-         */
-        indices?: number[];
-        /**
-         * @en
-         * Topology of the geometry vertices. Default is TRIANGLE_LIST.
-         * @zh
-         * 几何顶点的拓扑图元。默认值是TRIANGLE_LIST。
-         */
-        primitiveMode?: gfx.PrimitiveMode;
-        /**
-         * @en
-         * whether rays casting from the back face of this geometry could collide with it
-         * @zh
-         * 是否是双面，用于判断来自于几何体背面的射线检测。
-         */
-        doubleSided?: boolean;
-    }
-    /**
-     * @en
-     * The definition of the dynamic geometry, this struct can build a dynamic mesh.
-     * @zh
-     * 几何体信息。
-     */
-    export interface IDynamicGeometry {
-        /**
-         * @en
-         * Vertex positions: 3 float components.
-         * @zh
-         * 顶点位置：3个float分量。
-         */
-        positions: Float32Array;
-        /**
-         * @en
-         * Vertex normals: 3 float components.
-         * @zh
-         * 顶点法线：3个float分量。
-         */
-        normals?: Float32Array;
-        /**
-         * @en
-         * Texture coordinates: 2 float components.
-         * @zh
-         * 纹理坐标：2个float分量。
-         */
-        uvs?: Float32Array;
-        /**
-         * @en
-         * Vertex Tangents: 4 float components.
-         * @zh
-         * 顶点切线：4个float分量。
-         */
-        tangents?: Float32Array;
-        /**
-         * @en
-         * Vertex colors: 4 float components.
-         * @zh
-         * 顶点颜色：4个float分量。
-         */
-        colors?: Float32Array;
-        /**
-         * @en
-         * Custom attributes
-         * @zh
-         * 定制属性列表。
-         */
-        customAttributes?: {
-            attr: gfx.Attribute;
-            values: Float32Array;
-        }[];
-        /**
-         * @en
-         * Min position.
-         * @zh
-         * 最小位置。
-         */
-        minPos?: {
-            x: number;
-            y: number;
-            z: number;
-        };
-        /**
-         * @en
-         * Max position.
-         * @zh
-         * 最大位置。
-         */
-        maxPos?: {
-            x: number;
-            y: number;
-            z: number;
-        };
-        /**
-         * @en
-         * 16 bits Geometry indices, if one needs indexed-draw.
-         * @zh
-         * 16位几何索引，当使用索引绘制时。
-         */
-        indices16?: Uint16Array;
-        /**
-         * @en
-         * 32 bits Geometry indices, if one needs indexed-draw.
-         * @zh
-         * 32位几何索引，当使用索引绘制时。
-         */
-        indices32?: Uint32Array;
-        /**
-         * @en
-         * Topology of the geometry vertices. Default is TRIANGLE_LIST.
-         * @zh
-         * 几何顶点的拓扑图元。默认值是TRIANGLE_LIST。
-         */
-        primitiveMode?: gfx.PrimitiveMode;
-        /**
-         * @en
-         * whether rays casting from the back face of this geometry could collide with it
-         * @zh
-         * 是否是双面，用于判断来自于几何体背面的射线检测。
-         */
-        doubleSided?: boolean;
-    }
-    export interface ICreateMeshOptions {
-        /**
-         * @en calculate mesh's aabb or not
-         * @zh 是否计算模型的包围盒。
-         */
-        calculateBounds?: boolean;
-    }
-    export interface ICreateDynamicMeshOptions {
-        /**
-         * @en max sub mesh count
-         * @zh 最大子模型个数。
-         */
-        maxSubMeshes: number;
-        /**
-         * @en max sub mesh vertex count
-         * @zh 子模型最大顶点个数。
-         */
-        maxSubMeshVertices: number;
-        /**
-         * @en max sub mesh index count
-         * @zh 子模型最大索引个数。
-         */
-        maxSubMeshIndices: number;
-    }
-}
 /**
  * @en
  * Basic primitive mesh, this can be generate some primitive mesh at runtime.
@@ -37685,8 +37992,8 @@ export class TweenAction<T extends object> extends __private._cocos_tween_action
     isUnknownDuration(): boolean;
 }
 export namespace tweenProgress {
-    export function bezier(...knots: ReadonlyArray<math.Vec3>): ITweenCustomProperty<math.Vec3>;
-    export function catmullRom(...knots: ReadonlyArray<math.Vec3>): ITweenCustomProperty<math.Vec3>;
+    export function bezier(...knots: ReadonlyArray<Vec3>): ITweenCustomProperty<Vec3>;
+    export function catmullRom(...knots: ReadonlyArray<Vec3>): ITweenCustomProperty<Vec3>;
 }
 /**
  * @en
@@ -38162,8 +38469,8 @@ export interface ITweenOption<T extends object = any> {
 export class Profiler extends System {
     constructor();
     init(): void;
-    setBackgroundColor(color: Readonly<math.Color>): void;
-    setFontColor(color: Readonly<math.Color>): void;
+    setBackgroundColor(color: Readonly<Color>): void;
+    setFontColor(color: Readonly<Color>): void;
     /**
      * @deprecated We have removed this private interface in version 3.8, please use the public interface get stats instead.
      */
@@ -38752,8 +39059,8 @@ export const Contact2DType: {
 export interface RaycastResult2D {
     collider: Collider2D;
     fixtureIndex: number;
-    point: math.Vec2;
-    normal: math.Vec2;
+    point: Vec2;
+    normal: Vec2;
     fraction: number;
 }
 export enum EPhysics2DDrawFlags {
@@ -38791,8 +39098,8 @@ export class PhysicsSystem2D extends __private._cocos_physics_2d_framework_physi
      * @zh
      * 获取或设置物理世界的重力数值，默认为 (0, -10)。
      */
-    get gravity(): math.Vec2;
-    set gravity(gravity: math.Vec2);
+    get gravity(): Vec2;
+    set gravity(gravity: Vec2);
     /**
      * @en
      * Gets or sets the maximum number of simulated substeps per frame.
@@ -38915,7 +39222,7 @@ export class PhysicsSystem2D extends __private._cocos_physics_2d_framework_physi
      * @en Test which colliders contain the point.
      * @zh 检测给定点在哪些碰撞体内。
      */
-    testPoint(p: math.Vec2): readonly Collider2D[];
+    testPoint(p: Vec2): readonly Collider2D[];
     /**
      * @en Test which colliders contain the point.
      * @zh 检测给定点在哪些碰撞体内。
@@ -38961,7 +39268,7 @@ export interface IPhysics2DWorldManifold {
      * @zh
      * 碰撞点集合
      */
-    points: math.Vec2[];
+    points: Vec2[];
     /**
      * @en
      * a negative value indicates overlap.
@@ -38975,7 +39282,7 @@ export interface IPhysics2DWorldManifold {
      * @zh
      * 世界坐标系下由 A 指向 B 的向量。
      */
-    normal: math.Vec2;
+    normal: Vec2;
 }
 /**
  * @en Manifold Type.
@@ -39009,7 +39316,7 @@ export interface IPhysics2DManifoldPoint {
      * - Physics2DManifoldType.FaceA: circleB 的本地中心点 或者是 polygonB 的截取点。
      * - Physics2DManifoldType.FaceB: polygonB 的截取点。
      */
-    localPoint: math.Vec2;
+    localPoint: Vec2;
     /**
      * @en
      * Normal impulse.
@@ -39049,7 +39356,7 @@ export interface IPhysics2DManifold {
      * -Physics2DManifoldType.FaceA: faceA 的本地中心点。
      * -Physics2DManifoldType.FaceB: faceB 的本地中心点。
      */
-    localPoint: math.Vec2;
+    localPoint: Vec2;
     /**
      * @en
      * -Physics2DManifoldType.Circles: not used.
@@ -39060,7 +39367,7 @@ export interface IPhysics2DManifold {
      * -Physics2DManifoldType.FaceA: polygonA 的法向量。
      * -Physics2DManifoldType.FaceB: polygonB 的法向量。
      */
-    localNormal: math.Vec2;
+    localNormal: Vec2;
     /**
      * @en
      * the points of contact.
@@ -39257,8 +39564,8 @@ export class RigidBody2D extends Component {
      * @zh
      * 刚体在世界坐标下的线性速度。
      */
-    get linearVelocity(): math.Vec2;
-    set linearVelocity(v: math.Vec2);
+    get linearVelocity(): Vec2;
+    set linearVelocity(v: Vec2);
     /**
      * @en
      * The angular velocity of the body in radians/second.
@@ -39321,7 +39628,7 @@ export class RigidBody2D extends Component {
      * @param point @en the world position. @zh 世界坐标系下的力的作用点。
      * @param wake @en also wake up the body. @zh 唤醒刚体。
      */
-    applyForce(force: math.Vec2, point: math.Vec2, wake: boolean): void;
+    applyForce(force: Vec2, point: Vec2, wake: boolean): void;
     /**
      * @en
      * Apply a force to the center of mass.
@@ -39330,7 +39637,7 @@ export class RigidBody2D extends Component {
      * @param force @en the world force vector. @zh 世界坐标系下的力。
      * @param wake @en also wake up the body. @zh 唤醒刚体。
      */
-    applyForceToCenter(force: math.Vec2, wake: boolean): void;
+    applyForceToCenter(force: Vec2, wake: boolean): void;
     /**
      * @en
      * Apply a torque. This affects the angular velocity.
@@ -39352,7 +39659,7 @@ export class RigidBody2D extends Component {
      * @param point @en the world position. @zh 世界坐标系下的作用点。
      * @param wake @en also wake up the body. @zh 唤醒刚体。
      */
-    applyLinearImpulse(impulse: math.Vec2, point: math.Vec2, wake: boolean): void;
+    applyLinearImpulse(impulse: Vec2, point: Vec2, wake: boolean): void;
     /**
      * @en
      * Apply a impulse at the center of mass, this immediately modifies the velocity.
@@ -39361,7 +39668,7 @@ export class RigidBody2D extends Component {
      * @param impulse @en the world impulse vector, usually in N-seconds or kg-m/s. @zh 冲量 N-seconds 或者 kg-m/s。
      * @param wake @en also wake up the body @zh 唤醒刚体。
      */
-    applyLinearImpulseToCenter(impulse: math.Vec2, wake: boolean): void;
+    applyLinearImpulseToCenter(impulse: Vec2, wake: boolean): void;
     /**
      * @en
      * Apply an angular impulse.
@@ -39497,8 +39804,8 @@ export class Collider2D extends __private._cocos_physics_2d_framework_components
      * @en Position offset
      * @zh 位置偏移量
      */
-    get offset(): math.Vec2;
-    set offset(v: math.Vec2);
+    get offset(): Vec2;
+    set offset(v: Vec2);
     /**
      * @en
      * Physics collider will find the rigidbody component on the node and set to this property.
@@ -39533,7 +39840,7 @@ export class Collider2D extends __private._cocos_physics_2d_framework_components
     protected _sensor: boolean;
     protected _friction: number;
     protected _restitution: number;
-    protected _offset: math.Vec2;
+    protected _offset: Vec2;
 }
 export class BoxCollider2D extends Collider2D {
     /**
@@ -39546,7 +39853,7 @@ export class BoxCollider2D extends Collider2D {
      * @en Get world points.
      * @zh 世界坐标下 BoX 的四个点。
      */
-    get worldPoints(): readonly Readonly<math.Vec2>[];
+    get worldPoints(): readonly Readonly<Vec2>[];
     readonly TYPE = ECollider2DType.BOX;
 }
 export class CircleCollider2D extends Collider2D {
@@ -39560,7 +39867,7 @@ export class CircleCollider2D extends Collider2D {
      * @en Get world center of the circle collider.
      * @zh 世界坐标下圆形碰撞体的中心。
      */
-    get worldPosition(): Readonly<math.Vec2>;
+    get worldPosition(): Readonly<Vec2>;
     /**
      * @en Get world radius of the circle collider.
      * @zh 世界坐标下圆形碰撞体的半径。
@@ -39574,13 +39881,13 @@ export class PolygonCollider2D extends Collider2D {
      * @en Polygon points.
      * @zh 多边形顶点数组。
      */
-    get points(): math.Vec2[];
-    set points(v: math.Vec2[]);
+    get points(): Vec2[];
+    set points(v: Vec2[]);
     /**
      * @en Get world points.
      * @zh 世界坐标下多边形碰撞体的点。
      */
-    get worldPoints(): readonly Readonly<math.Vec2>[];
+    get worldPoints(): readonly Readonly<Vec2>[];
     readonly TYPE = ECollider2DType.POLYGON;
 }
 export class Joint2D extends Component {
@@ -39590,14 +39897,14 @@ export class Joint2D extends Component {
      * @zh
      * 在自身刚体的本地空间中，Joint2D的位置。
      */
-    anchor: math.Vec2;
+    anchor: Vec2;
     /**
      * @en
      * The position of Joint2D in the connected rigid body's local space.
      * @zh
      * 在连接刚体的本地空间中，Joint2D的位置。
      */
-    connectedAnchor: math.Vec2;
+    connectedAnchor: Vec2;
     /**
      * @en
      * whether collision is turned on between two rigid bodies connected by a joint.
@@ -39698,8 +40005,8 @@ export class SpringJoint2D extends Joint2D {
 }
 export class MouseJoint2D extends Joint2D {
     TYPE: EJoint2DType;
-    get target(): math.Vec2;
-    set target(v: math.Vec2);
+    get target(): Vec2;
+    set target(v: Vec2);
     /**
      * @en
      * The spring frequency.
@@ -39758,8 +40065,8 @@ export class RelativeJoint2D extends Joint2D {
      * @zh
      * 关节另一端的刚体相对于起始端刚体的位置偏移量。
      */
-    get linearOffset(): math.Vec2;
-    set linearOffset(v: math.Vec2);
+    get linearOffset(): Vec2;
+    set linearOffset(v: Vec2);
     /**
      * @en
      * The angular offset from connected rigidbody to rigidbody.
@@ -40054,28 +40361,28 @@ export class ParticleSystem2D extends UIRenderer {
      * @en Start color of each particle.
      * @zh 粒子初始颜色。
      */
-    get startColor(): math.Color;
-    set startColor(val: math.Color);
+    get startColor(): Color;
+    set startColor(val: Color);
     /**
      * @en Variation of the start color.
      * @zh 粒子初始颜色变化范围。
      */
-    get startColorVar(): math.Color;
-    set startColorVar(val: math.Color);
-    set color(value: Readonly<math.Color>);
-    get color(): Readonly<math.Color>;
+    get startColorVar(): Color;
+    set startColorVar(val: Color);
+    set color(value: Readonly<Color>);
+    get color(): Readonly<Color>;
     /**
      * @en Ending color of each particle.
      * @zh 粒子结束颜色。
      */
-    get endColor(): math.Color;
-    set endColor(val: math.Color);
+    get endColor(): Color;
+    set endColor(val: Color);
     /**
      * @en Variation of the end color.
      * @zh 粒子结束颜色变化范围。
      */
-    get endColorVar(): math.Color;
-    set endColorVar(val: math.Color);
+    get endColorVar(): Color;
+    set endColorVar(val: Color);
     /**
      * @en Angle of each particle setter.
      * @zh 粒子角度。
@@ -40130,12 +40437,12 @@ export class ParticleSystem2D extends UIRenderer {
      * @en Source position of the emitter.
      * @zh 发射器位置。
      */
-    sourcePos: math.Vec2;
+    sourcePos: Vec2;
     /**
      * @en Variation of source position.
      * @zh 发射器位置的变化范围。（横向和纵向）
      */
-    posVar: math.Vec2;
+    posVar: Vec2;
     /**
      * @en Particles movement type.
      * @zh 粒子位置类型。
@@ -40157,7 +40464,7 @@ export class ParticleSystem2D extends UIRenderer {
      * @en Gravity of the emitter.
      * @zh 重力。
      */
-    gravity: math.Vec2;
+    gravity: Vec2;
     /**
      * @en Speed of the emitter.
      * @zh 速度。
@@ -40736,7 +41043,7 @@ export class TiledLayer extends UIRenderer {
     protected _maxGID?: __private._cocos_tiledmap_tiled_types__GID;
     protected _layerOrientation: null | __private._cocos_tiledmap_tiled_types__Orientation;
     protected _opacity?: number;
-    protected _tintColor?: math.Color;
+    protected _tintColor?: Color;
     texGrids: __private._cocos_tiledmap_tiled_types__TiledTextureGrids | null;
     protected _textures: SpriteFrame[];
     protected _tilesets: __private._cocos_tiledmap_tiled_types__TMXTilesetInfo[];
@@ -40758,7 +41065,7 @@ export class TiledLayer extends UIRenderer {
     protected _diffY1?: number;
     protected _useAutomaticVertexZ?: boolean;
     protected _vertexZvalue?: number;
-    protected _offset?: math.Vec2;
+    protected _offset?: Vec2;
     protected _tiledDataArray: __private._cocos_tiledmap_tiled_layer__TiledDataArray;
     protected _cameraNode?: Node;
     get tiledDataArray(): __private._cocos_tiledmap_tiled_layer__TiledDataArray;
@@ -40868,11 +41175,11 @@ export class TiledLayer extends UIRenderer {
      * let pos = tiledLayer.getPositionAt(0, 0);
      * cc.log("Pos: " + pos);
      */
-    getPositionAt(pos: math.IVec2Like | number, y?: number): math.Vec2 | null;
+    getPositionAt(pos: math.IVec2Like | number, y?: number): Vec2 | null;
     isInvalidPosition(x: number, y: number): boolean;
-    protected _positionForIsoAt(x: number, y: number): math.Vec2;
-    protected _positionForOrthoAt(x: number, y: number): math.Vec2;
-    protected _positionForHexAt(col: number, row: number): math.Vec2;
+    protected _positionForIsoAt(x: number, y: number): Vec2;
+    protected _positionForOrthoAt(x: number, y: number): Vec2;
+    protected _positionForHexAt(col: number, row: number): Vec2;
     /**
      * @en
      * Sets the tiles gid (gid = tile global id) at a given tiles rect.
@@ -41136,7 +41443,7 @@ export class TiledObjectGroup extends Component {
      * @example
      * let offset = tMXObjectGroup.getPositionOffset();
      */
-    getPositionOffset(): math.Vec2 | undefined;
+    getPositionOffset(): Vec2 | undefined;
     /**
      * @en List of properties stored in a dictionary.
      * @zh 以映射的形式获取属性列表。
@@ -41189,13 +41496,13 @@ export class TiledObjectGroup extends Component {
     /** Strings query Tiled class/legacy type; numbers query the existing shape enum. */
     getObjectsByType(objectType: string | __private._cocos_tiledmap_tiled_types__TMXObjectType): __private._cocos_tiledmap_tiled_types__TMXObject[];
     protected _groupName?: string;
-    protected _positionOffset?: math.Vec2;
+    protected _positionOffset?: Vec2;
     protected _mapInfo?: __private._cocos_tiledmap_tmx_xml_parser__TMXMapInfo;
     protected _properties?: __private._cocos_tiledmap_tiled_types__PropertiesInfo;
-    protected _offset?: math.Vec2;
-    get offset(): math.Vec2;
+    protected _offset?: Vec2;
+    get offset(): Vec2;
     protected _opacity?: number;
-    protected _tintColor: math.Color | null;
+    protected _tintColor: Color | null;
     protected _animations?: __private._cocos_tiledmap_tiled_types__TiledAnimationType;
     protected _hasAniObj?: boolean;
     protected _texGrids?: __private._cocos_tiledmap_tiled_types__TiledTextureGrids;
@@ -41365,8 +41672,8 @@ export class Button extends Component {
      * @zh
      * 普通状态下按钮所显示的颜色。
      */
-    get normalColor(): Readonly<math.Color>;
-    set normalColor(value: Readonly<math.Color>);
+    get normalColor(): Readonly<Color>;
+    set normalColor(value: Readonly<Color>);
     /**
      * @en
      * Pressed state color.
@@ -41374,8 +41681,8 @@ export class Button extends Component {
      * @zh
      * 按下状态时按钮所显示的颜色。
      */
-    get pressedColor(): Readonly<math.Color>;
-    set pressedColor(value: Readonly<math.Color>);
+    get pressedColor(): Readonly<Color>;
+    set pressedColor(value: Readonly<Color>);
     /**
      * @en
      * Hover state color.
@@ -41383,8 +41690,8 @@ export class Button extends Component {
      * @zh
      * 悬停状态下按钮所显示的颜色。
      */
-    get hoverColor(): Readonly<math.Color>;
-    set hoverColor(value: Readonly<math.Color>);
+    get hoverColor(): Readonly<Color>;
+    set hoverColor(value: Readonly<Color>);
     /**
      * @en
      * Disabled state color.
@@ -41392,8 +41699,8 @@ export class Button extends Component {
      * @zh
      * 禁用状态下按钮所显示的颜色。
      */
-    get disabledColor(): Readonly<math.Color>;
-    set disabledColor(value: Readonly<math.Color>);
+    get disabledColor(): Readonly<Color>;
+    set disabledColor(value: Readonly<Color>);
     /**
      * @en
      * Color and Scale transition duration.
@@ -41474,10 +41781,10 @@ export class Button extends Component {
     clickEvents: EventHandler[];
     protected _interactable: boolean;
     protected _transition: __private._cocos_ui_button__Transition;
-    protected _normalColor: math.Color;
-    protected _hoverColor: math.Color;
-    protected _pressedColor: math.Color;
-    protected _disabledColor: math.Color;
+    protected _normalColor: Color;
+    protected _hoverColor: Color;
+    protected _pressedColor: Color;
+    protected _disabledColor: Color;
     protected _normalSprite: SpriteFrame | null;
     protected _hoverSprite: SpriteFrame | null;
     protected _pressedSprite: SpriteFrame | null;
@@ -42065,8 +42372,8 @@ export class Layout extends Component {
     protected _resized(): void;
     protected _doLayoutHorizontally(baseWidth: number, rowBreak: boolean, fnPositionY: (...args: any[]) => number, applyChildren: boolean): number;
     protected _doLayoutVertically(baseHeight: number, columnBreak: boolean, fnPositionX: (...args: any[]) => number, applyChildren: boolean): number;
-    protected _doLayoutGridAxisHorizontal(layoutAnchor: math.Vec2 | Readonly<math.Vec2>, layoutSize: math.Size): void;
-    protected _doLayoutGridAxisVertical(layoutAnchor: math.Vec2 | Readonly<math.Vec2>, layoutSize: math.Size): void;
+    protected _doLayoutGridAxisHorizontal(layoutAnchor: Vec2 | Readonly<Vec2>, layoutSize: math.Size): void;
+    protected _doLayoutGridAxisVertical(layoutAnchor: Vec2 | Readonly<Vec2>, layoutSize: math.Size): void;
     protected _doLayoutGrid(): void;
     protected _getHorizontalBaseWidth(horizontal?: boolean): number;
     protected _getVerticalBaseHeight(): number;
@@ -42240,7 +42547,7 @@ export class ScrollBar extends Component {
      *
      * @param outOfBoundary @en Rolling displacement. @zh 滚动位移。
      */
-    onScroll(outOfBoundary: math.Vec2 | Readonly<math.Vec2>): void;
+    onScroll(outOfBoundary: Vec2 | Readonly<Vec2>): void;
     /**
      * @en
      * Sets the scroll view.
@@ -42256,13 +42563,13 @@ export class ScrollBar extends Component {
     protected onEnable(): void;
     protected start(): void;
     protected update(dt: number): void;
-    protected _convertToScrollViewSpace(out: math.Vec2, content: Node): void;
+    protected _convertToScrollViewSpace(out: Vec2, content: Node): void;
     protected _setOpacity(opacity: number): void;
-    protected _updateHandlerPosition(position: math.Vec2): void;
-    protected _fixupHandlerPosition(out: math.Vec3): void;
+    protected _updateHandlerPosition(position: Vec2): void;
+    protected _fixupHandlerPosition(out: Vec3): void;
     protected _conditionalDisableScrollBar(contentSize: math.Size, scrollViewSize: math.Size): boolean;
     protected _calculateLength(contentMeasure: number, scrollViewMeasure: number, handleNodeMeasure: number, outOfBoundary: number): number;
-    protected _calculatePosition(out: math.Vec2, contentMeasure: number, scrollViewMeasure: number, handleNodeMeasure: number, contentPosition: number, outOfBoundary: number, actualLenth: number): void;
+    protected _calculatePosition(out: Vec2, contentMeasure: number, scrollViewMeasure: number, handleNodeMeasure: number, contentPosition: number, outOfBoundary: number, actualLenth: number): void;
     protected _updateLength(length: number): void;
     protected _processAutoHide(deltaTime: number): void;
 }
@@ -42383,28 +42690,28 @@ export class ScrollView extends ViewGroup {
     protected _bottomBoundary: number;
     protected _leftBoundary: number;
     protected _rightBoundary: number;
-    protected _touchMoveDisplacements: math.Vec3[];
+    protected _touchMoveDisplacements: Vec3[];
     protected _touchMoveTimeDeltas: number[];
     protected _touchMovePreviousTimestamp: number;
     protected _touchMoved: boolean;
     protected _autoScrollAttenuate: boolean;
-    protected _autoScrollStartPosition: math.Vec3;
-    protected _autoScrollTargetDelta: math.Vec3;
+    protected _autoScrollStartPosition: Vec3;
+    protected _autoScrollTargetDelta: Vec3;
     protected _autoScrollTotalTime: number;
     protected _autoScrollAccumulatedTime: number;
     protected _autoScrollCurrentlyOutOfBoundary: boolean;
     protected _autoScrollBraking: boolean;
-    protected _autoScrollBrakingStartPosition: math.Vec3;
-    protected _outOfBoundaryAmount: math.Vec3;
+    protected _autoScrollBrakingStartPosition: Vec3;
+    protected _outOfBoundaryAmount: Vec3;
     protected _outOfBoundaryAmountDirty: boolean;
     protected _stopMouseWheel: boolean;
     protected _mouseWheelEventElapsedTime: number;
     protected _isScrollEndedWithThresholdEventFired: boolean;
     protected _scrollEventEmitMask: number;
     protected _isBouncing: boolean;
-    protected _contentPos: math.Vec3;
-    protected _deltaPos: math.Vec3;
-    protected _deltaAmount: math.Vec3;
+    protected _contentPos: Vec3;
+    protected _deltaPos: Vec3;
+    protected _deltaAmount: Vec3;
     protected _hoverIn: __private._cocos_ui_scroll_view__XrhoverType;
     constructor();
     /**
@@ -42563,7 +42870,7 @@ export class ScrollView extends ViewGroup {
      * scrollView.scrollToOffset(new Vec2(maxScrollOffset.x / 2, 0), 0.1);
      * ```
      */
-    scrollToOffset(offset: math.Vec2, timeInSecond?: number, attenuated?: boolean): void;
+    scrollToOffset(offset: Vec2, timeInSecond?: number, attenuated?: boolean): void;
     /**
      * @en
      * Get the position of the scrolling view relative to the origin in the upper-left corner of the viewport.
@@ -42573,7 +42880,7 @@ export class ScrollView extends ViewGroup {
      *
      * @return @en Current rolling offset. @zh 当前滚动偏移量。
      */
-    getScrollOffset(): math.Vec2;
+    getScrollOffset(): Vec2;
     /**
      * @en
      * Get the maximize available  scroll offset.
@@ -42583,7 +42890,7 @@ export class ScrollView extends ViewGroup {
      *
      * @return @en Maximum scrollable offset. @zh 最大可滚动偏移量。
      */
-    getMaxScrollOffset(): math.Vec2;
+    getMaxScrollOffset(): Vec2;
     /**
      * @en
      * Scroll the content to the horizontal percent position of ScrollView.
@@ -42625,7 +42932,7 @@ export class ScrollView extends ViewGroup {
      * scrollView.scrollTo(new Vec2(1, 0), 0.1);
      * ```
      */
-    scrollTo(anchor: math.Vec2, timeInSecond?: number, attenuated?: boolean): void;
+    scrollTo(anchor: Vec2, timeInSecond?: number, attenuated?: boolean): void;
     /**
      * @en
      * Scroll the content to the vertical percent position of ScrollView.
@@ -42662,7 +42969,7 @@ export class ScrollView extends ViewGroup {
      * @param position @en Current content position. @zh 希望设置内容框体的位置。
      * @deprecated Since 3.1.0, setContentPosition is deprecated, please use scrollToOffset instead.
      */
-    setContentPosition(position: math.Vec3): void;
+    setContentPosition(position: Vec3): void;
     /**
      * @en
      * Query the content's position in its parent space.
@@ -42673,7 +42980,7 @@ export class ScrollView extends ViewGroup {
      * @returns @en current content position. @zh 当前视图内容的坐标点。
      * @deprecated Since 3.1.0, getContentPosition is deprecated.
      */
-    getContentPosition(): math.Vec3;
+    getContentPosition(): Vec3;
     /**
      * @en
      * Query whether the user is currently dragging the ScrollView to scroll it.
@@ -42713,20 +43020,20 @@ export class ScrollView extends ViewGroup {
     protected _onTouchCancelled(event: EventTouch, captureListeners?: Node[]): void;
     protected _calculateBoundary(): void;
     protected _hasNestedViewGroup(event: Event, captureListeners?: Node[]): boolean;
-    protected _startInertiaScroll(touchMoveVelocity: math.Vec3): void;
+    protected _startInertiaScroll(touchMoveVelocity: Vec3): void;
     protected _calculateAttenuatedFactor(distance: number): number;
-    protected _startAttenuatingAutoScroll(deltaMove: math.Vec3, initialVelocity: math.Vec3): void;
+    protected _startAttenuatingAutoScroll(deltaMove: Vec3, initialVelocity: Vec3): void;
     protected _calculateAutoScrollTimeByInitialSpeed(initialSpeed: number): number;
-    protected _startAutoScroll(deltaMove: math.Vec3, timeInSecond: number, attenuated?: boolean): void;
-    protected _calculateTouchMoveVelocity(): math.Vec3;
-    protected _flattenVectorByDirection(vector: math.Vec3): math.Vec3;
-    protected _moveContent(deltaMove: math.Vec3, canStartBounceBack?: boolean): void;
+    protected _startAutoScroll(deltaMove: Vec3, timeInSecond: number, attenuated?: boolean): void;
+    protected _calculateTouchMoveVelocity(): Vec3;
+    protected _flattenVectorByDirection(vector: Vec3): Vec3;
+    protected _moveContent(deltaMove: Vec3, canStartBounceBack?: boolean): void;
     protected _getContentLeftBoundary(): number;
     protected _getContentRightBoundary(): number;
     protected _getContentTopBoundary(): number;
     protected _getContentBottomBoundary(): number;
-    protected _getHowMuchOutOfBoundary(addition?: math.Vec3): math.Vec3;
-    protected _updateScrollBar(outOfBoundary: math.Vec2 | Readonly<math.Vec2>): void;
+    protected _getHowMuchOutOfBoundary(addition?: Vec3): Vec3;
+    protected _updateScrollBar(outOfBoundary: Vec2 | Readonly<Vec2>): void;
     protected _onScrollBarTouchBegan(): void;
     protected _onScrollBarTouchEnded(): void;
     protected _dispatchEvent(event: string): void;
@@ -42734,26 +43041,26 @@ export class ScrollView extends ViewGroup {
     protected _hideScrollBar(): void;
     protected _updateScrollBarState(): void;
     protected _stopPropagationIfTargetIsMe(event: Event): void;
-    protected _processDeltaMove(deltaMove: math.Vec3): void;
+    protected _processDeltaMove(deltaMove: Vec3): void;
     protected _handleMoveLogic(touch: Touch): void;
     protected _handleReleaseLogic(touch: Touch): void;
-    protected _getLocalAxisAlignDelta(out: math.Vec3, touch: Touch): void;
-    protected _scrollChildren(deltaMove: math.Vec3): void;
+    protected _getLocalAxisAlignDelta(out: Vec3, touch: Touch): void;
+    protected _scrollChildren(deltaMove: Vec3): void;
     protected _handlePressLogic(): void;
-    protected _clampDelta(out: math.Vec3): void;
-    protected _gatherTouchMove(delta: math.Vec3): void;
+    protected _clampDelta(out: Vec3): void;
+    protected _gatherTouchMove(delta: Vec3): void;
     protected _startBounceBackIfNeeded(): boolean;
     protected _processInertiaScroll(): void;
     protected _isOutOfBoundary(): boolean;
     protected _isNecessaryAutoScrollBrake(): boolean;
     protected _processAutoScrolling(dt: any): void;
     protected _checkMouseWheel(dt: number): void;
-    protected _calculateMovePercentDelta(options: any): math.Vec3;
+    protected _calculateMovePercentDelta(options: any): Vec3;
     protected _moveContentToTopLeft(scrollViewSize: math.Size): void;
     protected _scaleChanged(value: TransformBit): void;
     protected _xrHoverEnter(event: __private._cocos_xr_event_xr_event_handle__XrUIPressEvent): void;
     protected _xrHoverExit(event: __private._cocos_xr_event_xr_event_handle__XrUIPressEvent): void;
-    protected _xrThumbStickMove(event: math.Vec2): void;
+    protected _xrThumbStickMove(event: Vec2): void;
 }
 /**
  * @en
@@ -42812,7 +43119,7 @@ export class Slider extends Component {
     protected _emitSlideEvent(): void;
     protected _updateProgress(touch: Touch | null): void;
     protected _updateHandlePosition(): void;
-    protected _xrHandleProgress(point: math.Vec3): void;
+    protected _xrHandleProgress(point: Vec3): void;
     protected _xrClick(event: __private._cocos_xr_event_xr_event_handle__XrUIPressEvent): void;
     protected _xrUnClick(): void;
     protected _xrHoverStay(event: __private._cocos_xr_event_xr_event_handle__XrUIPressEvent): void;
@@ -43217,7 +43524,7 @@ export class Widget extends Component {
     /**
      * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
      */
-    _lastPos: math.Vec3;
+    _lastPos: Vec3;
     /**
      * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
      */
@@ -43431,11 +43738,11 @@ export class PageView extends ScrollView {
     protected _curPageIdx: number;
     protected _lastPageIdx: number;
     protected _pages: Node[];
-    protected _initContentPos: math.Vec3;
+    protected _initContentPos: Vec3;
     protected _scrollCenterOffsetX: number[];
     protected _scrollCenterOffsetY: number[];
-    protected _touchBeganPosition: math.Vec2;
-    protected _touchEndPosition: math.Vec2;
+    protected _touchBeganPosition: Vec2;
+    protected _touchEndPosition: Vec2;
     constructor();
     onEnable(): void;
     onDisable(): void;
@@ -43542,10 +43849,10 @@ export class PageView extends ScrollView {
     protected _syncSizeMode(): void;
     protected _initPages(): void;
     protected _dispatchPageTurningEvent(): void;
-    protected _isQuicklyScrollable(touchMoveVelocity: math.Vec3): boolean;
-    protected _moveOffsetValue(idx: number): math.Vec2;
-    protected _getDragDirection(moveOffset: math.Vec2): number;
-    protected _isScrollable(offset: math.Vec2, index: number, nextIndex: number): boolean;
+    protected _isQuicklyScrollable(touchMoveVelocity: Vec3): boolean;
+    protected _moveOffsetValue(idx: number): Vec2;
+    protected _getDragDirection(moveOffset: Vec2): number;
+    protected _isScrollable(offset: Vec2, index: number, nextIndex: number): boolean;
     protected _autoScrollToPage(): void;
 }
 /**
@@ -43726,11 +44033,11 @@ export class UICoordinateTracker extends Component {
     protected _camera: Camera | null;
     protected _useScale: boolean;
     protected _distance: number;
-    protected _transformPos: math.Vec3;
-    protected _viewPos: math.Vec3;
+    protected _transformPos: Vec3;
+    protected _viewPos: Vec3;
     protected _canMove: boolean;
-    protected _lastWPos: math.Vec3;
-    protected _lastCameraPos: math.Vec3;
+    protected _lastWPos: Vec3;
+    protected _lastCameraPos: Vec3;
     constructor();
     onEnable(): void;
     update(): void;
@@ -43989,12 +44296,12 @@ export class View extends __private._cocos_ui_view__View_base {
      * @en Returns the visible origin of the view port.
      * @zh 返回视图窗口可见区域原点。
      */
-    getVisibleOrigin(): math.Vec2;
+    getVisibleOrigin(): Vec2;
     /**
      * @en Returns the visible origin of the view port.
      * @zh 返回视图窗口可见区域像素原点。
      */
-    getVisibleOriginInPixel(): math.Vec2;
+    getVisibleOriginInPixel(): Vec2;
     /**
      * @en Returns the current resolution policy
      * @zh 返回当前分辨率方案
@@ -44077,13 +44384,13 @@ export class View extends __private._cocos_ui_view__View_base {
      *
      * @deprecated since v3.4.0
      */
-    convertToLocationInView(tx: number, ty: number, relatedPos: any, out?: math.Vec2): math.Vec2;
+    convertToLocationInView(tx: number, ty: number, relatedPos: any, out?: Vec2): Vec2;
     /**
      * Convert location in Cocos screen coordinate to location in UI space
      * @engineInternal
      * @mangle
      */
-    _convertToUISpace(point: math.Vec2): void;
+    _convertToUISpace(point: Vec2): void;
 }
 /**
  * @en ResolutionPolicy class is the root strategy class of scale strategy,
@@ -46825,7 +47132,7 @@ export namespace dragonBones {
          * @zh 设置在 Slot 上的颜色
          * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
          */
-        _color: math.Color;
+        _color: Color;
         constructor();
         /**
          * @en Get a Texture2D object from _textureData.
@@ -47040,12 +47347,12 @@ export namespace dragonBones {
          * @en Convert pos to parent slot coordination.
          * @zh 将坐标转换到父插槽的坐标系下。
          */
-        convertToRootSpace(pos: math.Vec3): math.Vec3;
+        convertToRootSpace(pos: Vec3): Vec3;
         /**
          * @en Convert pos to world coordination.
          * @zh 将坐标转换到世界坐标系下。
          */
-        convertToWorldSpace(point: math.Vec3): math.Vec3 | undefined;
+        convertToWorldSpace(point: Vec3): Vec3 | undefined;
         /**
          * @en Get the node of root ArmatureDisplay component in.
          * @zh 获取顶层 ArmatureDisplay 组件所在的 node。
@@ -54529,28 +54836,28 @@ export class GeometryRenderer {
     empty(): boolean;
     update(): void;
     reset(): void;
-    addDashedLine(v0: math.Vec3, v1: math.Vec3, color: math.Color, depthTest?: boolean): void;
-    addLine(v0: math.Vec3, v1: math.Vec3, color: math.Color, depthTest?: boolean): void;
-    addTriangle(v0: math.Vec3, v1: math.Vec3, v2: math.Vec3, color: math.Color, wireframe?: boolean, depthTest?: boolean, unlit?: boolean): void;
-    addQuad(v0: math.Vec3, v1: math.Vec3, v2: math.Vec3, v3: math.Vec3, color: math.Color, wireframe?: boolean, depthTest?: boolean, unlit?: boolean): void;
-    addBoundingBox(aabb: geometry.AABB, color: math.Color, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: math.Mat4): void;
-    addCross(position: math.Vec3, size: number, color: math.Color, depthTest?: boolean): void;
-    addFrustum(frustum: geometry.Frustum, color: math.Color, depthTest?: boolean): void;
-    addCapsule(center: math.Vec3, radius: number, height: number, color: math.Color, segmentsU?: number, hemiSegmentsV?: number, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
-    addCylinder(center: math.Vec3, radius: number, height: number, color: math.Color, segments?: number, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
-    addCone(center: math.Vec3, radius: number, height: number, color: math.Color, segments?: number, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
-    addCircle(center: math.Vec3, radius: number, color: math.Color, segments?: number, depthTest?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
-    addArc(center: math.Vec3, radius: number, color: math.Color, startAngle: number, endAngle: number, segments?: number, depthTest?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
-    addPolygon(center: math.Vec3, radius: number, color: math.Color, segments?: number, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
-    addDisc(center: math.Vec3, radius: number, color: math.Color, segments?: number, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
-    addSector(center: math.Vec3, radius: number, color: math.Color, startAngle: number, endAngle: number, segments?: number, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
-    addSphere(center: math.Vec3, radius: number, color: math.Color, segmentsU?: number, segmentsV?: number, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
-    addTorus(center: math.Vec3, bigRadius: number, radius: number, color: math.Color, segmentsU?: number, segmentsV?: number, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
-    addOctahedron(center: math.Vec3, radius: number, color: math.Color, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
-    addBezier(v0: math.Vec3, v1: math.Vec3, v2: math.Vec3, v3: math.Vec3, color: math.Color, segments?: number, depthTest?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
-    addSpline(spline: geometry.Spline, color: math.Color, index?: number, knotSize?: number, segments?: number, depthTest?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
-    addMesh(center: math.Vec3, vertices: Array<math.Vec3>, color: math.Color, depthTest?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
-    addIndexedMesh(center: math.Vec3, vertices: Array<math.Vec3>, indices: Array<number>, color: math.Color, depthTest?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
+    addDashedLine(v0: Vec3, v1: Vec3, color: Color, depthTest?: boolean): void;
+    addLine(v0: Vec3, v1: Vec3, color: Color, depthTest?: boolean): void;
+    addTriangle(v0: Vec3, v1: Vec3, v2: Vec3, color: Color, wireframe?: boolean, depthTest?: boolean, unlit?: boolean): void;
+    addQuad(v0: Vec3, v1: Vec3, v2: Vec3, v3: Vec3, color: Color, wireframe?: boolean, depthTest?: boolean, unlit?: boolean): void;
+    addBoundingBox(aabb: geometry.AABB, color: Color, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: math.Mat4): void;
+    addCross(position: Vec3, size: number, color: Color, depthTest?: boolean): void;
+    addFrustum(frustum: geometry.Frustum, color: Color, depthTest?: boolean): void;
+    addCapsule(center: Vec3, radius: number, height: number, color: Color, segmentsU?: number, hemiSegmentsV?: number, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
+    addCylinder(center: Vec3, radius: number, height: number, color: Color, segments?: number, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
+    addCone(center: Vec3, radius: number, height: number, color: Color, segments?: number, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
+    addCircle(center: Vec3, radius: number, color: Color, segments?: number, depthTest?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
+    addArc(center: Vec3, radius: number, color: Color, startAngle: number, endAngle: number, segments?: number, depthTest?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
+    addPolygon(center: Vec3, radius: number, color: Color, segments?: number, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
+    addDisc(center: Vec3, radius: number, color: Color, segments?: number, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
+    addSector(center: Vec3, radius: number, color: Color, startAngle: number, endAngle: number, segments?: number, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
+    addSphere(center: Vec3, radius: number, color: Color, segmentsU?: number, segmentsV?: number, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
+    addTorus(center: Vec3, bigRadius: number, radius: number, color: Color, segmentsU?: number, segmentsV?: number, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
+    addOctahedron(center: Vec3, radius: number, color: Color, wireframe?: boolean, depthTest?: boolean, unlit?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
+    addBezier(v0: Vec3, v1: Vec3, v2: Vec3, v3: Vec3, color: Color, segments?: number, depthTest?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
+    addSpline(spline: geometry.Spline, color: Color, index?: number, knotSize?: number, segments?: number, depthTest?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
+    addMesh(center: Vec3, vertices: Array<Vec3>, color: Color, depthTest?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
+    addIndexedMesh(center: Vec3, vertices: Array<Vec3>, indices: Array<number>, color: Color, depthTest?: boolean, useTransform?: boolean, transform?: Readonly<math.Mat4>): void;
 }
 export namespace physics {
     /**
@@ -54624,8 +54931,8 @@ export namespace physics {
          * @zh
          * 获取或设置物理世界的重力数值，默认为 (0, -10, 0)。
          */
-        get gravity(): math.Vec3;
-        set gravity(gravity: math.Vec3);
+        get gravity(): Vec3;
+        set gravity(gravity: Vec3);
         /**
          * @en
          * Gets or sets the default speed threshold for going to sleep.
@@ -54818,7 +55125,7 @@ export namespace physics {
          * @param queryTrigger @zh 是否检测触发器 @en Whether to detect triggers
          * @return {boolean} @zh 表示是否有检测到碰撞 @en Indicates whether a collision has been detected
          */
-        lineStripCast(samplePointsWorldSpace: Array<math.Vec3>, mask?: number, maxDistance?: number, queryTrigger?: boolean): boolean;
+        lineStripCast(samplePointsWorldSpace: Array<Vec3>, mask?: number, maxDistance?: number, queryTrigger?: boolean): boolean;
         /**
          * @en
          * Collision detect all collider, and record the ray test results with the shortest distance.
@@ -54832,7 +55139,7 @@ export namespace physics {
          * @param queryTrigger @zh 是否检测触发器 @en Whether to detect triggers
          * @return {boolean} @zh 表示是否有检测到碰撞 @en Indicates whether a collision has been detected
          */
-        lineStripCastClosest(samplePointsWorldSpace: Array<math.Vec3>, mask?: number, maxDistance?: number, queryTrigger?: boolean): boolean;
+        lineStripCastClosest(samplePointsWorldSpace: Array<Vec3>, mask?: number, maxDistance?: number, queryTrigger?: boolean): boolean;
         /**
          * @en
          * Cast a box along a ray and record information on what was hit.
@@ -54957,7 +55264,7 @@ export namespace physics {
          * @zh
          * 在世界坐标系下的击中点。
          */
-        get hitPoint(): math.Vec3;
+        get hitPoint(): Vec3;
         /**
          * @en
          * The distance between the ray origin with the hit.
@@ -54978,7 +55285,7 @@ export namespace physics {
          * @zh
          * 在世界坐标系下击中面的法线。
          */
-        get hitNormal(): math.Vec3;
+        get hitNormal(): Vec3;
         /**
          * @en
          * Represents the fraction (range: 0.0 to 1.0) along the ray's path where the closest collision occurs.
@@ -54993,8 +55300,8 @@ export namespace physics {
          * 注意：只在 Bullet 引擎起效.
          */
         get closestHitFraction(): number;
-        protected _hitPoint: math.Vec3;
-        protected _hitNormal: math.Vec3;
+        protected _hitPoint: Vec3;
+        protected _hitNormal: Vec3;
         protected _distance: number;
         protected _collider: Collider | null;
         protected _closestHitFraction: number;
@@ -55103,8 +55410,8 @@ export namespace physics {
          * @zh
          * 在本地空间中，获取或设置碰撞器的中心点。
          */
-        get center(): math.Vec3;
-        set center(value: math.Vec3);
+        get center(): Vec3;
+        set center(value: Vec3);
         /**
          * @en
          * Gets the wrapper object, through which the lowLevel instance can be accessed.
@@ -55125,7 +55432,7 @@ export namespace physics {
         protected _needCollisionEvent: boolean;
         protected _material: PhysicsMaterial | null;
         protected _isTrigger: boolean;
-        protected readonly _center: math.Vec3;
+        protected readonly _center: Vec3;
         protected get _isInitialized(): boolean;
         constructor(type: EColliderType);
         /**
@@ -55252,8 +55559,8 @@ export namespace physics {
          * @zh
          * 获取或设置盒的大小。
          */
-        get size(): math.Vec3;
-        set size(value: math.Vec3);
+        get size(): Vec3;
+        set size(value: Vec3);
         /**
          * @en
          * Gets the wrapper object, through which the lowLevel instance can be accessed.
@@ -55513,8 +55820,8 @@ export namespace physics {
          * @zh
          * 获取或设置平面在本地坐标系下的法线。
          */
-        get normal(): math.Vec3;
-        set normal(value: math.Vec3);
+        get normal(): Vec3;
+        set normal(value: Vec3);
         /**
          * @en
          * Gets or sets the value of the plane moving along the normal, in local space.
@@ -55604,24 +55911,24 @@ export namespace physics {
          * @zh
          * 约束关节在连接刚体的本地坐标系中的锚点。
          */
-        get pivotA(): math.Vec3;
-        set pivotA(v: math.Vec3);
+        get pivotA(): Vec3;
+        set pivotA(v: Vec3);
         /**
          * @en
          * The pivot point of the constraint in the local coordinate system of the connected rigid body.
          * @zh
          * 约束关节在连接刚体的本地坐标系中的锚点。
          */
-        get pivotB(): math.Vec3;
-        set pivotB(v: math.Vec3);
+        get pivotB(): Vec3;
+        set pivotB(v: Vec3);
         /**
          * @en
          * The axis of the constraint in the local coordinate system of the attached rigid body.
          * @zh
          * 约束关节在连接刚体的本地坐标系中的轴。
          */
-        get axis(): math.Vec3;
-        set axis(v: math.Vec3);
+        get axis(): Vec3;
+        set axis(v: Vec3);
         /**
          * @en
          * Whether to enable the rotation limit of the hinge constraint.
@@ -55738,30 +56045,30 @@ export namespace physics {
          * @zh
          * 约束关节在连接刚体的本地坐标系中的轴。
          */
-        get axis(): math.Vec3;
-        set axis(v: math.Vec3);
+        get axis(): Vec3;
+        set axis(v: Vec3);
         /**
          * @en The secondary axis of the constraint in the local coordinate system of the attached rigid body.
          * @zh 约束关节在连接刚体的本地坐标系中的第二轴。
          */
-        get secondaryAxis(): math.Vec3;
-        set secondaryAxis(v: math.Vec3);
+        get secondaryAxis(): Vec3;
+        set secondaryAxis(v: Vec3);
         /**
          * @en
          * The pivot point of the constraint in the local coordinate system of the attached rigid body.
          * @zh
          * 约束关节在连接刚体的本地坐标系中的锚点。
          */
-        get pivotA(): math.Vec3;
-        set pivotA(v: math.Vec3);
+        get pivotA(): Vec3;
+        set pivotA(v: Vec3);
         /**
          * @en
          * The pivot point of the constraint in the local coordinate system of the connected rigid body.
          * @zh
          * 约束关节在连接刚体的本地坐标系中的锚点。
          */
-        get pivotB(): math.Vec3;
-        set pivotB(v: math.Vec3);
+        get pivotB(): Vec3;
+        set pivotB(v: Vec3);
         /**
          * @en
          * The pivotB is derived automatically.
@@ -55898,16 +56205,16 @@ export namespace physics {
          * @zh
          * 获取或设置线性速度的因子，可以用来控制每个轴方向上的速度的缩放。
          */
-        get linearFactor(): math.Vec3;
-        set linearFactor(value: math.Vec3);
+        get linearFactor(): Vec3;
+        set linearFactor(value: Vec3);
         /**
          * @en
          * Gets or sets the rotation speed factor that can be used to control the scaling of the rotation speed in each axis direction.
          * @zh
          * 获取或设置旋转速度的因子，可以用来控制每个轴方向上的旋转速度的缩放。
          */
-        get angularFactor(): math.Vec3;
-        set angularFactor(value: math.Vec3);
+        get angularFactor(): Vec3;
+        set angularFactor(value: Vec3);
         /**
          * @en
          * Gets or sets the speed threshold for going to sleep.
@@ -55989,7 +56296,7 @@ export namespace physics {
          * @param force @zh 作用力 @en The force applied
          * @param relativePoint @zh 作用点，相对于刚体的质心 @en The point to apply the force on, relative to the center of mass of the rigid body
          */
-        applyForce(force: math.Vec3, relativePoint?: math.Vec3): void;
+        applyForce(force: Vec3, relativePoint?: Vec3): void;
         /**
          * @en
          * Apply force to a local point. This could, for example, be a point on the Body surface.
@@ -55998,7 +56305,7 @@ export namespace physics {
          * @param force @zh 作用力 @en The force applied
          * @param localPoint @zh 作用点 @en The point to apply the force on
          */
-        applyLocalForce(force: math.Vec3, localPoint?: math.Vec3): void;
+        applyLocalForce(force: Vec3, localPoint?: Vec3): void;
         /**
          * @en
          * In world space, impulse is applied to the rigid body at some point relative to the center of mass of the rigid body.
@@ -56007,7 +56314,7 @@ export namespace physics {
          * @param impulse @zh 冲量 @en The impulse applied
          * @param relativePoint @zh 作用点，相对于刚体的中心点 @en The point to apply the impulse, relative to the center of mass of the rigid body
          */
-        applyImpulse(impulse: math.Vec3, relativePoint?: math.Vec3): void;
+        applyImpulse(impulse: Vec3, relativePoint?: Vec3): void;
         /**
          * @en
          * In local space, impulse is applied to the rigid body at some point relative to the center of mass of the rigid body.
@@ -56016,7 +56323,7 @@ export namespace physics {
          * @param impulse @zh 冲量 @en The impulse applied
          * @param localPoint @zh 作用点 @en The point to apply the impulse
          */
-        applyLocalImpulse(impulse: math.Vec3, localPoint?: math.Vec3): void;
+        applyLocalImpulse(impulse: Vec3, localPoint?: Vec3): void;
         /**
          * @en
          * In world space, torque is applied to the rigid body.
@@ -56024,7 +56331,7 @@ export namespace physics {
          * 在世界空间中，对刚体施加扭矩。
          * @param torque @zh 扭矩 @en The torque applied
          */
-        applyTorque(torque: math.Vec3): void;
+        applyTorque(torque: Vec3): void;
         /**
          * @zh
          * 在本地空间中，对刚体施加扭矩。
@@ -56032,7 +56339,7 @@ export namespace physics {
          * In local space, torque is applied to the rigid body.
          * @param torque @zh 扭矩 @en The torque applied
          */
-        applyLocalTorque(torque: math.Vec3): void;
+        applyLocalTorque(torque: Vec3): void;
         /**
          * @en
          * Wake up the rigid body.
@@ -56075,7 +56382,7 @@ export namespace physics {
          * 获取线性速度。
          * @param out @zh 速度向量 @en The velocity vector
          */
-        getLinearVelocity(out: math.Vec3): void;
+        getLinearVelocity(out: Vec3): void;
         /**
          * @en
          * Sets the linear velocity.
@@ -56083,7 +56390,7 @@ export namespace physics {
          * 设置线性速度。
          * @param value @zh 速度向量 @en The velocity vector
          */
-        setLinearVelocity(value: math.Vec3): void;
+        setLinearVelocity(value: Vec3): void;
         /**
          * @en
          * Gets the angular velocity.
@@ -56091,7 +56398,7 @@ export namespace physics {
          * 获取旋转速度。
          * @param out @zh 角速度向量 @en The angular velocity vector
          */
-        getAngularVelocity(out: math.Vec3): void;
+        getAngularVelocity(out: Vec3): void;
         /**
          * @en
          * Sets the angular velocity.
@@ -56099,7 +56406,7 @@ export namespace physics {
          * 设置旋转速度。
          * @param value @zh 角速度向量 @en The angular velocity vector
          */
-        setAngularVelocity(value: math.Vec3): void;
+        setAngularVelocity(value: Vec3): void;
         /**
          * @en
          * Gets the group value.
@@ -56264,32 +56571,32 @@ export namespace physics {
          * @zh
          * 获取或设置世界坐标系下的力。
          */
-        get force(): math.Vec3;
-        set force(value: math.Vec3);
+        get force(): Vec3;
+        set force(value: Vec3);
         /**
          * @en
          * Gets or sets the forces in the local coordinate system.
          * @zh
          * 获取或设置本地坐标系下的力。
          */
-        get localForce(): math.Vec3;
-        set localForce(value: math.Vec3);
+        get localForce(): Vec3;
+        set localForce(value: Vec3);
         /**
          * @en
          * Gets or sets the torsional force in world coordinates.
          * @zh
          * 获取或设置世界坐标系下的扭转力。
          */
-        get torque(): math.Vec3;
-        set torque(value: math.Vec3);
+        get torque(): Vec3;
+        set torque(value: Vec3);
         /**
          * @en
          * Gets or sets the torsional force in the local coordinate system.
          * @zh
          * 获取或设置本地坐标系下的扭转力。
          */
-        get localTorque(): math.Vec3;
-        set localTorque(value: math.Vec3);
+        get localTorque(): Vec3;
+        set localTorque(value: Vec3);
         onLoad(): void;
         lateUpdate(dt: number): void;
     }
@@ -56346,8 +56653,8 @@ export namespace physics {
          * @zh
          * 获取或设置角色控制器的中心点在局部坐标系中的位置。
          */
-        get center(): Readonly<math.Vec3>;
-        set center(value: Readonly<math.Vec3>);
+        get center(): Readonly<Vec3>;
+        set center(value: Readonly<Vec3>);
         /**
          * @en
          * Gets the type of this character controller.
@@ -56370,7 +56677,7 @@ export namespace physics {
          * @zh
          * 获取中心的世界坐标。
          */
-        get centerWorldPosition(): Readonly<math.Vec3>;
+        get centerWorldPosition(): Readonly<Vec3>;
         /**
          * @en
          * Sets world position of center.
@@ -56380,7 +56687,7 @@ export namespace physics {
          * 设置中心的世界坐标。
          * 注意：调用该函数会立刻将角色控制器在物理世界中的位置同步到节点上。
          */
-        set centerWorldPosition(value: Readonly<math.Vec3>);
+        set centerWorldPosition(value: Readonly<Vec3>);
         /**
          * @en
          * Gets the velocity.
@@ -56389,7 +56696,7 @@ export namespace physics {
          * 获取速度。
          * 注意：velocity 只会在 move() 调用后更新。
          */
-        get velocity(): Readonly<math.Vec3>;
+        get velocity(): Readonly<Vec3>;
         /**
          * @en
          * Gets whether the character is on the ground.
@@ -56406,7 +56713,7 @@ export namespace physics {
          * 移动角色控制器。
          * @param movement @zh 移动向量 @en The movement vector
          */
-        move(movement: math.Vec3): void;
+        move(movement: Vec3): void;
         /**
          * @en
          * Registers callbacks associated with triggered or collision events.
@@ -56575,8 +56882,8 @@ export namespace physics {
         export function getWrap<Wrapper>(object: any): Wrapper;
         export function maxComponent(v: math.IVec3Like): number;
         export function shrinkPositions(buffer: Float32Array | number[]): number[];
-        export function absolute(v: math.Vec3): math.Vec3;
-        export const VEC3_0: math.Vec3;
+        export function absolute(v: Vec3): Vec3;
+        export const VEC3_0: Vec3;
         export const TriggerEventObject: {
             type: TriggerEventType;
             selfCollider: Collider | null;
@@ -56832,21 +57139,21 @@ export namespace physics {
          * @zh
          * 世界坐标系中的碰撞点。
          */
-        worldPosition: math.Vec3;
+        worldPosition: Vec3;
         /**
          * @en
          * The contact normal in the world coordinate system.
          * @zh
          * 世界坐标系中的碰撞法线。
          */
-        worldNormal: math.Vec3;
+        worldNormal: Vec3;
         /**
          * @en
          * Motion direction.
          * @zh
          * 移动方向。
          */
-        motionDirection: math.Vec3;
+        motionDirection: Vec3;
         /**
          * @en
          * Motion length.
@@ -57287,6 +57594,23 @@ export namespace postProcess {
         onLoad(): void;
     }
     export class TAA extends PostProcessSetting {
+        get historyRevision(): number;
+        /** Discard accumulated samples after a camera cut or scene discontinuity. */
+        resetHistory(): void;
+        /** WebGL2 Custom forward pipeline: keep blended color out of TAA history.
+         * Adds two fullscreen passes. Supports adjacent stock DOF after the resolve;
+         * does not override an active authored TAAMask or custom pass ordering.
+         */
+        isolateTransparentHistory: boolean;
+        /** Register a rigid opaque mesh for conservative screen-space history rejection.
+         * WebGL2 stock TAA, full viewport, at most eight registered meshes per setting.
+         * Returns false if the mesh is invalid or the setting has reached capacity.
+         */
+        trackRigidMotion(renderer: MeshRenderer): boolean;
+        /** Unregistration rejects the previous footprint on the next resolve. */
+        untrackRigidMotion(renderer: MeshRenderer): void;
+        /** @internal */
+        get trackedRigidMotion(): ReadonlySet<MeshRenderer>;
         protected _sampleScale: number;
         get sampleScale(): number;
         set sampleScale(v: number);
@@ -57389,19 +57713,15 @@ export namespace postProcess {
         name: string;
         effectName: string;
         outputNames: string[];
-        prevMatViewProj: math.Mat4;
-        taaTextureIndex: number;
-        samples: math.Vec2[];
-        sampleIndex: number;
-        sampleOffset: math.Vec2;
-        forceRender: boolean;
-        dirty: boolean;
-        taaMaskMaterial: Material | undefined;
+        /** Recycle by peak concurrent cameras instead of accumulating persistent targets per camera ID. */
+        beginFrame(cameras: ReadonlySet<renderer.scene.Camera>): void;
+        disableCamera(camera: renderer.scene.Camera): void;
         checkEnable(camera: renderer.scene.Camera): boolean;
+        captureOpaqueColor(camera: renderer.scene.Camera, ppl: rendering.Pipeline, source: string): void;
         slotName(camera: renderer.scene.Camera, index?: number): string;
-        applyCameraJitter(camera: renderer.scene.Camera): void;
-        updateSample(): void;
-        firstRender: boolean;
+        /** Offset from resolved UV to the current depth raster. Undefined unless isolation is active. */
+        getIsolatedRasterOffset(camera: renderer.scene.Camera): Vec2 | undefined;
+        prepareCamera(camera: renderer.scene.Camera, ppl: rendering.Pipeline, allowsIsolation?: boolean): void;
         render(camera: renderer.scene.Camera, ppl: rendering.Pipeline): void;
     }
     export class FSRPass extends SettingPass {
@@ -57488,11 +57808,11 @@ export namespace postProcess {
     export const EXPONENT = 2;
     export const I_SAMPLES_COUNT = 25;
     export class SSSSBlurData {
-        get ssssStrength(): math.Vec3;
-        set ssssStrength(val: math.Vec3);
-        get ssssFallOff(): math.Vec3;
-        set ssssFallOff(val: math.Vec3);
-        get kernel(): math.Vec4[];
+        get ssssStrength(): Vec3;
+        set ssssStrength(val: Vec3);
+        get ssssFallOff(): Vec3;
+        set ssssFallOff(val: Vec3);
+        get kernel(): Vec4[];
         constructor();
     }
     export class SkinPass extends SettingPass {
@@ -57518,7 +57838,8 @@ export namespace postProcess {
         name: string;
         effectName: string;
         outputNames: string[];
-        render(camera: renderer.scene.Camera, ppl: rendering.Pipeline): void;
+        supportsResolvedDepth(): boolean;
+        render(camera: renderer.scene.Camera, ppl: rendering.Pipeline, rasterOffset?: Readonly<Vec2>): void;
     }
     export class PostProcessBuilder implements rendering.PipelineBuilder {
         pipelines: Map<string, BasePass[]>;
@@ -57900,6 +58221,179 @@ export interface AirDiagnosticMessage extends __private._cocos_core_platform_deb
     lastSeen: number;
 }
 export type AirDiagnosticMode = "errors" | "warnings";
+/** Parse the native editor file (JSON, not the optional ZIP container). Reject unsupported rendering semantics. */
+export function parseBone2dProject(text: string, options?: Bone2dProjectOptions): Bone2dProject;
+export function sampleBone2dProject(project: Bone2dProject, clipId: string | null, seconds: number, overlays?: readonly string[]): Bone2dSample;
+export interface Bone2dProject {
+    readonly skeletonIndex: number;
+    readonly source: "project" | "web-game";
+    readonly smooth: boolean;
+    readonly skeletonNames: readonly string[];
+    readonly skins: ReadonlyMap<string, __private._air_bone2d_project__Skin>;
+    readonly folders: ReadonlyMap<string, __private._air_bone2d_project__Folder>;
+    readonly bones: readonly __private._air_bone2d_project__Bone[];
+    readonly affineSprites: boolean;
+    readonly constraints: ReadonlyMap<string, __private._air_bone2d_project__Constraint>;
+    readonly slots: readonly __private._air_bone2d_project__Slot[];
+    readonly clips: ReadonlyMap<string, __private._air_bone2d_project__Clip>;
+    readonly mixDefault: number;
+    readonly mixPairs: ReadonlyMap<string, ReadonlyMap<string, number>>;
+    readonly referenceScale: number;
+    readonly images: ReadonlyMap<string, __private._air_bone2d_project__Bone2dImage>;
+}
+export interface Bone2dProjectOptions {
+    /** Zero-based editor skeleton order. The saved active skeleton is the default. */
+    readonly skeletonIndex?: number;
+    /** Host-approved data URIs for named pictures in a Web Game export. Raw linked URLs are never loaded. */
+    readonly webGameImages?: ReadonlyMap<string, string>;
+}
+export interface Bone2dMarker {
+    readonly id: string;
+    readonly name: string;
+    readonly time: number;
+    readonly int: number;
+    readonly float: number;
+    readonly string: string;
+}
+export interface Bone2dSample {
+    readonly bones: ReadonlyMap<string, __private._air_bone2d_project__Bone2dPose>;
+    readonly shears: ReadonlyMap<string, __private._air_bone2d_affine__Shears>;
+    readonly activeBones: ReadonlySet<string>;
+    readonly ik: ReadonlyMap<string, __private._air_bone2d_ik__Bone2dAimOptions>;
+    readonly transforms: ReadonlyMap<string, readonly number[]>;
+    readonly sliders: ReadonlyMap<string, __private._air_bone2d_project__SliderState>;
+    readonly paths: ReadonlyMap<string, __private._air_bone2d_path__PathState>;
+    readonly physics: ReadonlyMap<string, __private._air_bone2d_physics__PhysicsParams>;
+    readonly solvedWorld?: ReadonlyMap<string, __private._air_bone2d_affine__Matrix2D>;
+    readonly slotFrames?: ReadonlyMap<string, number>;
+    readonly slotDeform?: ReadonlyMap<string, readonly number[]>;
+    readonly slots: ReadonlyMap<string, __private._air_bone2d_project__Bone2dSlotPose>;
+    readonly order: readonly string[];
+    readonly sequenceFrames: ReadonlyMap<__private._air_bone2d_project__Visual, number>;
+    readonly shapeDeltas: ReadonlyMap<__private._air_bone2d_project__PolygonAttachment, readonly number[]>;
+    readonly meshDeltas: ReadonlyMap<__private._air_bone2d_project__Bone2dMesh, readonly number[]>;
+}
+/** The active non-rendering attachment in player-root coordinates. XY lists are packed. */
+export type Bone2dAttachmentGeometry = {
+    readonly kind: "point";
+    readonly x: number;
+    readonly y: number;
+    readonly rotation: number;
+} | {
+    readonly kind: "boundingbox";
+    readonly vertices: readonly number[];
+} | {
+    readonly kind: "path";
+    readonly vertices: readonly number[];
+    readonly closed: boolean;
+    readonly constantSpeed: boolean;
+};
+export interface Bone2dPlaybackOptions {
+    /** Start from the settings recorded in the editor, then apply any explicit overrides below. */
+    readonly useSavedSettings?: boolean;
+    readonly loop?: boolean;
+    readonly pingPong?: boolean;
+    readonly range?: readonly [
+        number,
+        number
+    ] | null;
+    readonly speed?: number;
+    readonly direction?: 1 | -1;
+}
+export interface Bone2dSavedPlayback {
+    readonly loop: boolean;
+    readonly pingPong: boolean;
+    readonly range: readonly [
+        number,
+        number
+    ] | null;
+}
+/** Create the optional AIR-native UI player from a Bone-2D Save Project document. */
+export function createAirBone2dPlayer(parent: Node, text: string, options?: AirBone2dOptions): Promise<AirBone2dPlayer>;
+export interface AirBone2dPlayer {
+    readonly node: Node;
+    readonly skeletonIndex: number;
+    readonly skeletonNames: readonly string[];
+    readonly skins: readonly {
+        readonly id: string;
+        readonly name: string;
+    }[];
+    /** Ordered overlays on the project's default skin (last overlay wins). */
+    setSkins(ids: readonly string[]): void;
+    readonly animations: readonly {
+        readonly id: string;
+        readonly name: string;
+        readonly duration: number;
+        readonly play: Bone2dSavedPlayback;
+    }[];
+    readonly time: number;
+    readonly animation: string | null;
+    readonly playing: boolean;
+    readonly direction: 1 | -1;
+    /** A boolean preserves legacy full-span forward playback; an options object can select saved settings. */
+    play(id: string, options?: boolean | Bone2dPlaybackOptions): void;
+    /** Crossfade the native preview bones, or the full continuous pose for Web Game data. */
+    crossfade(id: string, options?: Bone2dCrossfadeOptions): void;
+    /** Queue a transition at the next natural end or loop-round boundary. */
+    playNext(id: string, options?: Bone2dCrossfadeOptions): void;
+    /** Invoked after pose application, once per natural non-looping end. */
+    onEnd: ((id: string) => void) | null;
+    /** Replaces the ordered preview layers and resets their clocks to the supplied times. */
+    setLayers(layers: readonly Bone2dLayerOptions[]): void;
+    pause(): void;
+    resume(): void;
+    /** Updates the pose without emitting or replaying markers. */
+    seek(seconds: number): void;
+    /** Advances using caller-owned scene time and returns inert marker records, not method calls. */
+    advance(deltaSeconds: number): readonly Bone2dMarker[];
+    /** Override this slot by attachment ID; null hides it and undefined restores animation. */
+    setAttachment(slotId: string, attachment: string | null | undefined): void;
+    /** Solved bone placement in player-root coordinates, or null for missing/inactive bones. */
+    bone(id: string): {
+        x: number;
+        y: number;
+        rotation: number;
+        length: number;
+    } | null;
+    /** Hold a Web Game bone's position in player-root coordinates while still solving constraints. */
+    moveBone(id: string, x: number, y: number): void;
+    releaseBone(id: string): void;
+    /** Current picture geometry bounds in player-root coordinates, before clipping and tint. */
+    bounds(): {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+    } | null;
+    resetPhysics(): void;
+    /** Current active point, bounding box or path in player-root coordinates; null for sprites, meshes and empty slots. */
+    getAttachmentGeometry(slotId: string): Bone2dAttachmentGeometry | null;
+    dispose(): void;
+}
+export interface AirBone2dOptions extends Bone2dProjectOptions {
+    /** If specified, borrow exact-name frames rather than decoding embedded pictures. The caller owns the atlas. */
+    readonly atlas?: AirAtlasHandle;
+    /** Source packing convention for rotated atlas entries; defaults to Bone-2D export. */
+    readonly atlasRotation?: "bone2d" | "air";
+    /** AIR extension. Leave off to match Bone-2D's editor, which skins mask vertices but ignores their deform keys. */
+    readonly deformClipping?: boolean;
+    readonly layer?: number;
+    readonly signal?: AbortSignal;
+}
+export interface Bone2dCrossfadeOptions {
+    /** Defaults to the saved pair or default mix duration, in real seconds. */
+    readonly duration?: number;
+    readonly holdPrevious?: boolean;
+    readonly playback?: boolean | Bone2dPlaybackOptions;
+}
+export interface Bone2dLayerOptions {
+    readonly id: string;
+    /** Initial local time. Extra layers advance with the main player's speed and do not emit markers. */
+    readonly time?: number;
+    readonly weight?: number;
+    readonly additive?: boolean;
+    readonly loop?: boolean;
+}
 export class Billboard extends Component {
     /**
      * @zh Billboard纹理。
@@ -57936,7 +58430,7 @@ export class Billboard extends Component {
  */
 export function createAirUnlitFogEffect(): EffectAsset;
 /** Opaque, double-sided unlit instance material. Input RGB is linear; HDR captures bypass display encoding. */
-export function createAirInstanceMaterial(baseColor?: Readonly<math.Vec4>): Material;
+export function createAirInstanceMaterial(baseColor?: Readonly<Vec4>): Material;
 export const AIR_INSTANCE_ATTRIBUTES: readonly [
     "i_airMat0",
     "i_airMat1",
@@ -58115,26 +58609,6 @@ export interface AirAppOptions {
         policy: number;
     };
 }
-export interface AirApp {
-    /** @en The canvas this app renders into. @zh 本应用渲染目标画布（构造时传入）。 */
-    readonly canvas: HTMLCanvasElement;
-    /**
-     * @en Context-health state machine handle (W01). @zh 上下文健康状态机句柄：
-     * snapshot() 轮询状态、onChange 订阅迁移、requestReload() 受控重载（仅 failed 态）。
-     */
-    readonly contextHealth: AirContextHealth;
-    /** Native diagnostic history (80 entries); optional for compatibility with older custom handles. */
-    readonly diagnostics?: AirDiagnostics;
-    /** @en Run the given scene and start the main loop. @zh 运行场景并启动主循环（幂等）。 */
-    run(scene: Scene): void;
-    /** @en Current running scene, or null before run(). @zh 当前运行中的场景；run() 之前为 null。 */
-    getScene(): Scene | null;
-    /** Active scene ownership scope. Optional for older custom AirApp handles. */
-    readonly session?: AirSessionScope;
-    releaseScene?(): Promise<AirSceneReleaseReceipt>;
-    /** Terminates this handle. Same-document runtime reconstruction requires reload. */
-    close?(): Promise<AirSceneReleaseReceipt>;
-}
 /**
  * @en Internal implementation of [[AirApp]].
  * @zh [[AirApp]] 的实现；此名字已发布，保留构造兼容，通常使用 createAirApp。
@@ -58158,20 +58632,6 @@ export class AirAppImpl implements AirApp {
     releaseScene(): Promise<AirSceneReleaseReceipt>;
     close(): Promise<AirSceneReleaseReceipt>;
 }
-/**
- * @en Create a Cocos AIR application on the given canvas.
- * @zh 在指定 canvas 上创建 Cocos AIR 应用。canvas 支持元素或 CSS selector 字符串。
- *
- * @example
- * ```ts
- * import { createAirApp, Scene } from 'cocosair';
- *
- * const app = await createAirApp({ canvas: '#GameCanvas' }); // 或 canvas 元素
- * app.run(new Scene('Main'));
- * app.getScene(); // → Scene | null
- * ```
- */
-export function createAirApp(options: AirAppOptions): Promise<AirApp>;
 export function getAirHTMLSourceSupport(canvas: HTMLCanvasElement, mode?: {
     snapshot?: boolean;
 }): AirHTMLSourceSupport;
@@ -58645,7 +59105,7 @@ export interface SpriteNodeOptions {
         number,
         number
     ];
-    color?: math.Color;
+    color?: Color;
     layer?: number;
 }
 /** @en Options for [[labelNode]]. @zh labelNode 选项。 */
@@ -58655,7 +59115,7 @@ export interface LabelNodeOptions {
         number,
         number
     ];
-    color?: math.Color;
+    color?: Color;
     overflow?: number;
     /** SHRINK/CLAMP wrapping; omitted keeps the native Label default. */
     enableWrapText?: boolean;
@@ -59796,20 +60256,20 @@ export class ShapeModule {
      * @en Emitter position.
      * @zh 粒子发射器位置。
      */
-    get position(): math.Vec3;
-    set position(val: math.Vec3);
+    get position(): Vec3;
+    set position(val: Vec3);
     /**
      * @en Emitter rotation.
      * @zh 粒子发射器旋转角度。
      */
-    get rotation(): math.Vec3;
-    set rotation(val: math.Vec3);
+    get rotation(): Vec3;
+    set rotation(val: Vec3);
     /**
      * @en Emitter size scale.
      * @zh 粒子发射器缩放比例。
      */
-    get scale(): math.Vec3;
-    set scale(val: math.Vec3);
+    get scale(): Vec3;
+    set scale(val: Vec3);
     /**
      * @en Particles will be emitted in an arc if shape is Cone or Circle.
      * @zh 粒子发射器在一个扇形范围内发射。
@@ -59905,7 +60365,7 @@ export class ShapeModule {
      * @en Shape thickness for box shape.
      * @zh 粒子发射器发射位置（针对 Box 类型的粒子发射器）。
      */
-    boxThickness: math.Vec3;
+    boxThickness: Vec3;
     constructor();
     /**
      * @en Apply particle system to this shape and create shape transform matrix.
@@ -60077,17 +60537,17 @@ export class GradientRange {
      * @en Color value when use color mode.
      * @zh 当 mode 为 Color 时的颜色。
      */
-    color: math.Color;
+    color: Color;
     /**
      * @en Min color value when use TwoColors mode.
      * @zh 当 mode 为 TwoColors 时的颜色下限。
      */
-    colorMin: math.Color;
+    colorMin: Color;
     /**
      * @en Max color value when use TwoColors mode.
      * @zh 当 mode 为 TwoColors 时的颜色上限。
      */
-    colorMax: math.Color;
+    colorMax: Color;
     /**
      * @en Gradient value when use gradient mode.
      * @zh 当 mode 为 Gradient 时的颜色渐变。
@@ -60112,7 +60572,7 @@ export class GradientRange {
      *                 @zh 当模式为双色或双渐变色时，使用的插值比例，通常粒子系统会传入一个随机数以获得一个随机结果。
      * @returns @en Gradient value. @zh 颜色渐变曲线的值。
      */
-    evaluate(time: number, rndRatio: number): math.Color;
+    evaluate(time: number, rndRatio: number): Color;
     /**
      * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
      */
@@ -60989,287 +61449,6 @@ export enum ParticleModuleRandSeed {
     VELOCITY_Y = 156497,
     VELOCITY_Z = 984136
 }
-/** Shared native assets; instantiate creates independent node/animation/morph state. */
-export class GLTFAsset extends Asset {
-    /** @internal Resource builder; public accessors expose readonly collections. */
-    readonly owned: {
-        meshes: Mesh[];
-        materials: Material[];
-        textures: Texture2D[];
-        skeletons: Skeleton[];
-        animations: AnimationClip[];
-    };
-    get meshes(): readonly Mesh[];
-    get materials(): readonly Material[];
-    /** Indexed by glTF texture index. The direct loader deduplication experiment may alias entries. */
-    get textures(): readonly Texture2D[];
-    get skeletons(): readonly Skeleton[];
-    get animations(): readonly AnimationClip[];
-    readonly sceneNames: readonly string[];
-    /** Original glTF metadata, including camera/light descriptions and original node names. */
-    get document(): Readonly<__private._air_assets_gltf_parser_context__GLTFParserContext["json"]>;
-    get warnings(): readonly string[];
-    /** @internal */
-    readonly images: ImageAsset[];
-    /** @internal */
-    readonly meshMaterials: Material[][];
-    constructor(context: __private._air_assets_gltf_parser_context__GLTFParserContext, layout: __private._air_assets_gltf_nodes__NodeLayout);
-    instantiate(sceneIndex?: number): GLTFInstance;
-    destroy(): boolean;
-}
-export interface GLTFInstance {
-    readonly root: Node;
-    readonly animations: readonly AnimationClip[];
-    /** Configures native instance states without modifying shared clips. Resets selected state times. */
-    setAnimationLoop(loop: boolean, clipName?: string): void;
-    /** Stops and destroys this instance. GPU resources follow Cocos deferred destruction. */
-    dispose(): void;
-}
-export class GLTFLoader {
-    constructor(options?: GLTFLoaderOptions);
-    setDRACODecoder(decoder: GLTFDracoDecoder | null): this;
-    setMeshoptDecoder(decoder: GLTFMeshoptDecoder | null): this;
-    setKTX2Transcoder(transcoder: GLTFKTX2Transcoder | null): this;
-    register(factory: GLTFExtensionFactory): this;
-    unregister(factory: GLTFExtensionFactory): this;
-    /** Instance configuration + device capability; catalogs use this to pick variants. */
-    getExtensionSupport(): readonly GLTFExtensionSupport[];
-    loadAsync(url: string): Promise<GLTFAsset>;
-    parseAsync(data: string | ArrayBuffer, baseUrl?: string): Promise<GLTFAsset>;
-    [__private._air_assets_gltf_loader__parseResolved](data: string | ArrayBuffer, baseUrl: string | undefined, resolved: GLTFLoaderOptions, sourceUrl?: string, policyOrigin?: string | null): Promise<GLTFAsset>;
-}
-export function registerGLTFLoader(): void;
-/** Sets process-wide fallback options; instance options take precedence over these. */
-export function configureGLTFLoaderDefaults(options: Omit<GLTFLoaderOptions, "experimentalTextureDeduplication">): void;
-/** Network policy only: does not control native Asset or parser caches. */
-export interface AirRequestPolicy {
-    /** Browser scheduling hint; unsupported browsers use their normal scheduling. */
-    priority?: "high" | "low" | "auto";
-    httpCache?: RequestCache;
-    credentials?: RequestCredentials;
-    /** Replaces inherited headers. Sent only to the main document origin; redirects fail closed. */
-    headers?: HeadersInit;
-}
-export interface GLTFLoaderOptions {
-    /** Defined fields override global defaults; undefined fields inherit them. */
-    request?: AirRequestPolicy;
-    signal?: AbortSignal;
-    /** Direct GLTFLoader instance experiment, off by default and unavailable through the native asset cache.
-     * Equivalent glTF indices may share one mutable Texture2D (including name, sampler and destruction).
-     */
-    experimentalTextureDeduplication?: boolean;
-    dracoDecoder?: GLTFDracoDecoder;
-    meshoptDecoder?: GLTFMeshoptDecoder;
-    ktx2Transcoder?: GLTFKTX2Transcoder;
-    onProgress?: (progress: GLTFLoadProgress) => void;
-}
-export interface GLTFLoadProgress {
-    phase: "container" | "dependencies" | "decode" | "textures" | "objects";
-    loaded: number;
-    total: number;
-    url?: string;
-}
-/** Per-parse extension handler; one instance per extension per parse. */
-export interface GLTFExtensionHandler {
-    readonly name: string;
-    /** Extensions this handler requires to be registered (e.g. data dependencies). */
-    readonly dependencies?: readonly string[];
-    support?(): GLTFExtensionSupport;
-    validate?(context: __private._air_assets_gltf_parser_context__GLTFParserContext): void;
-    loadBufferView?(index: number, context: __private._air_assets_gltf_parser_context__GLTFParserContext): Promise<Uint8Array | null>;
-    /** Declares it can decompress views whose parent buffer is a no-URI placeholder (meshopt). */
-    readonly providesPlaceholders?: boolean;
-    loadPrimitive?(primitiveIndex: number, meshIndex: number, context: __private._air_assets_gltf_parser_context__GLTFParserContext): Promise<DecodedPrimitive | null>;
-    resolveTextureSource?(textureIndex: number, context: __private._air_assets_gltf_parser_context__GLTFParserContext): Promise<DecodedTextureSource | null>;
-    extendMaterial?(materialIndex: number, features: GLTFMaterialFeatures, context: __private._air_assets_gltf_parser_context__GLTFParserContext): Promise<void> | void;
-    /**
-     * Binary snapshot point: runs during parse after buffers/accessors are loaded and
-     * before releaseDecodedData() drops them. Handlers that need accessor values at
-     * instantiate() time (scene extensions) must copy what they need here.
-     */
-    resolveData?(context: __private._air_assets_gltf_parser_context__GLTFParserContext): void;
-    createNode?(nodeIndex: number, node: Node, context: __private._air_assets_gltf_parser_context__GLTFParserContext): Promise<void> | void;
-    /**
-     * Per-instance node build hook; may replace the freshly created node with one or more
-     * derived nodes (e.g. EXT_mesh_gpu_instancing expansion). The first returned node
-     * occupies the original position (children and renderers default to it); further
-     * elements are nested under it. Ownership of the discarded original stays with the engine.
-     */
-    buildNode?(nodeIndex: number, node: Node, context: GLTFInstantiationContext): Node | Node[] | null;
-    instantiate?(nodeIndex: number, node: Node, context: GLTFInstantiationContext): Promise<void> | void;
-    dispose?(): void;
-}
-export type GLTFExtensionFactory = (context: __private._air_assets_gltf_parser_context__GLTFParserContext) => GLTFExtensionHandler;
-/** Node-scoped state passed to handlers during instantiate(); extended by scene extensions. */
-export interface GLTFInstantiationContext {
-    readonly json: __private._air_assets_gltf_parser_context__GLTFParserContext["json"];
-    /** Parse-time node map (index -> original node) before per-instance replacement. */
-    readonly nodes: ReadonlyMap<number, Node>;
-    /** Accessor data resolved through the shared dependency cache. */
-    accessor(index: number): __private._air_assets_gltf_parser_context__AccessorData;
-    /**
-     * A handler that returns an anchor plus derived nodes declares which of them carry
-     * renderers (e.g. GPU instancing attaches renderers to instances, not the anchor).
-     */
-    readonly renderTargets: Map<Node, Node[]>;
-}
-/**
- * Ordered extension registry. Registration order defines hook execution order;
- * duplicate names and missing dependencies are rejected at handler creation.
- */
-export class GLTFExtensionRegistry {
-    register(factory: GLTFExtensionFactory): this;
-    unregister(factory: GLTFExtensionFactory): boolean;
-    get size(): number;
-    /** Instantiates handlers in registration order, rejecting duplicate names and missing dependencies. */
-    createHandlers(context: __private._air_assets_gltf_parser_context__GLTFParserContext): GLTFExtensionHandler[];
-    /**
-     * Validates extensionsRequired against handler support. Unknown or unsupported required
-     * extensions fail with a stable GLTFError; optional ones are left to core fallback + warn.
-     */
-    validateRequired(context: __private._air_assets_gltf_parser_context__GLTFParserContext, handlers: readonly GLTFExtensionHandler[]): void;
-}
-/** Public extension support reporting types. */
-export type GLTFExtensionStatus = "supported" | "decoder-required" | "device-dependent" | "fallback" | "unsupported";
-export interface GLTFExtensionSupport {
-    name: string;
-    status: GLTFExtensionStatus;
-    reason?: string;
-}
-/** Error with a stable machine-readable code; every extension failure path must use it. */
-export class GLTFError extends Error {
-    readonly code: GLTFErrorCode;
-    readonly extension?: string;
-    constructor(code: GLTFErrorCode, message: string, extension?: string);
-}
-/** Magic-number detection for raster image payloads; null when the encoding is unknown. */
-export function detectImageMime(bytes: Uint8Array): string | null;
-/** Test seam: preset the probe result for a mime (null clears the cached probe). */
-export function setTextureSupportForTesting(mime: string, supported: boolean | null): void;
-export const SUPPORTED_IMAGE_MIMES: readonly string[];
-/** KTX2 file identifier: 0xAB 'KTX 20' 0xBB 0x0D 0x0A 0x1A 0x0A. */
-export function isKTX2(bytes: Uint8Array): boolean;
-/** Raw-image sentinel returned by KTX2 transcoding (not a browser-decodable raster). */
-export const KTX2_RAW_MIME = "image/ktx2-decoded";
-/** Stable glTF error codes shared by the loader, registry and extension handlers. */
-export type GLTFErrorCode = "GLTF_EXTENSION_UNSUPPORTED" | "GLTF_DECODER_MISSING" | "GLTF_DEVICE_UNSUPPORTED" | "GLTF_EXTENSION_INVALID" | "GLTF_DECODE_FAILED";
-export interface GLTFExtensionReportEntry {
-    name: string;
-    required: boolean;
-    status: string;
-    reason?: string;
-}
-export interface GLTFDracoDecoder {
-    decodePrimitive(data: ArrayBuffer, attributes: readonly DracoAttributeInfo[], document?: __private._air_assets_gltf_schema__GLTFDocument): Promise<DecodedPrimitive>;
-    dispose?(): void | Promise<void>;
-}
-export interface GLTFMeshoptDecoder {
-    /**
-     * Official `meshoptimizer` argument order: (count, byteStride, source, mode, filter).
-     * mode is 'ATTRIBUTES' | 'TRIANGLES' | 'INDICES'; filter is
-     * 'NONE' | 'OCTAHEDRAL' | 'QUATERNION' | 'EXPONENTIAL'.
-     */
-    decodeGltfBufferAsync(count: number, byteStride: number, source: Uint8Array, mode: string, filter?: string): Promise<ArrayBuffer | Uint8Array>;
-    dispose?(): void | Promise<void>;
-}
-export interface GLTFKTX2Transcoder {
-    /** Transcode a full KTX2 payload (zstd supercompression handled inside the provider).
-     *  Choose among supportedFormats (device priority order) and fall back to RGBA8. */
-    transcode(data: ArrayBuffer, supportedFormats?: readonly __private._air_assets_gltf_decoder_types__KTX2TargetFormat[]): Promise<DecodedTextureSource>;
-    dispose?(): void | Promise<void>;
-}
-/** Decode result consumed by the shared mesh construction path (float components). */
-export interface DecodedPrimitive {
-    attributes: Record<string, Float32Array | Uint16Array | Uint32Array>;
-    indices?: Uint16Array | Uint32Array;
-}
-/** Texture payload produced by KTX2 transcoding; consumed like a core image source. */
-export interface DecodedTextureSource {
-    data: Uint8Array;
-    /** Encoded raster mime (png/jpeg/webp/avif) OR the raw sentinel 'image/ktx2-decoded'. */
-    mimeType: string;
-    /** Required when mimeType === 'image/ktx2-decoded': raw memory image source geometry. */
-    width?: number;
-    height?: number;
-    /** GFX Format numeric enum value for the transcoded pixels. */
-    format?: number;
-    /** True for compressed block formats, false for raw RGBA. Only meaningful with the raw sentinel. */
-    compressed?: boolean;
-    /** Concatenated per-mip byte lengths (level 0 first). Empty/undefined means single level. */
-    mipmapLevelDataSize?: number[];
-}
-/** Draco attribute description from the glTF JSON (compressed attribute ids). */
-export interface DracoAttributeInfo {
-    semantic: string;
-    id: number;
-}
-/**
- * Adapts an official decoder module to the loader contract. `workers` enables the
- * decoder's own worker pool; the loader never creates workers itself.
- */
-export function createMeshoptDecoder(module: MeshoptDecoderModule, workers?: number): GLTFMeshoptDecoder;
-/** True when the module exposes a usable decoder (WebAssembly present and initialized). */
-export function isMeshoptAvailable(module: MeshoptDecoderModule | undefined): boolean;
-/** Structural type of the official decoder module (subset actually used). */
-export interface MeshoptDecoderModule {
-    supported?: boolean;
-    ready?: Promise<void> | Promise<unknown>;
-    useWorkers?(count: number): void;
-    decodeGltfBufferAsync?(count: number, byteStride: number, source: Uint8Array, mode: string, filter?: string): Promise<ArrayBuffer | Uint8Array>;
-    decodeGltfBuffer?(target: Uint8Array, count: number, byteStride: number, source: Uint8Array, mode: string, filter?: string): void;
-}
-/**
- * Creates a Draco decoder provider for `GLTFLoaderOptions.dracoDecoder`. The module is
- * created on the first Draco primitive and released by `dispose()`.
- */
-export function createDracoDecoder(provider: DracoDecoderProvider): GLTFDracoDecoder;
-export function createKTX2Transcoder(factory: BasisModuleFactory): GLTFKTX2Transcoder;
-/** True when the module exposes the KTX2File surface used by this adapter. */
-export function isKTX2Available(module: BasisTranscoderModule | undefined): boolean;
-/** Structural subset of the Basis module surfaced by the UMD factory. */
-export interface BasisTranscoderModule {
-    initializeBasis(): void;
-    KTX2File: new (data: Uint8Array) => __private._air_assets_gltf_decoder_ktx2__BasisKTX2File;
-    KTX2_KHR_DF_TRANSFER_SRGB?: number;
-}
-/** Mirrors createDracoDecoder: returns (or lazily produces) the initialized Basis module. */
-export type BasisModuleFactory = () => BasisTranscoderModule | Promise<BasisTranscoderModule>;
-/** Structural type of the official decoder module (subset actually used). */
-export interface DracoDecoderModule {
-    Decoder: new () => __private._air_assets_gltf_decoder_draco__DracoDecoderLike;
-    DecoderBuffer?: new () => __private._air_assets_gltf_decoder_draco__DracoBufferLike;
-    Mesh: new () => __private._air_assets_gltf_decoder_draco__DracoMeshLike;
-    DracoFloat32Array: new (size?: number) => __private._air_assets_gltf_decoder_draco__DracoArrayLike;
-    DracoInt32Array?: new (size?: number) => __private._air_assets_gltf_decoder_draco__DracoArrayLike;
-    DracoUInt32Array: new (size?: number) => __private._air_assets_gltf_decoder_draco__DracoArrayLike;
-    TRIANGULAR_MESH?: number;
-    /** Emscripten modules release wasm-owned objects through `destroy(obj)`. */
-    destroy?(object?: unknown): void;
-}
-/** Accepts a ready module or a factory (e.g. `draco3d.createDecoderModule({})`). */
-export type DracoDecoderProvider = DracoDecoderModule | (() => DracoDecoderModule | Promise<DracoDecoderModule>);
-/** Handler: relaxes core attribute typing by declaring support and validating up front. */
-export function meshQuantizationFactory(context: __private._air_assets_gltf_parser_context__GLTFParserContext): GLTFExtensionHandler;
-export const KHR_MESH_QUANTIZATION = "KHR_mesh_quantization";
-/** Creates a handler for either compression extension; both share the decode core. */
-export function meshoptCompressionFactory(extension: string): GLTFExtensionFactory;
-export const KHR_MESHOPT_COMPRESSION = "KHR_meshopt_compression";
-export const EXT_MESHOPT_COMPRESSION = "EXT_meshopt_compression";
-export const dracoCompressionFactory: GLTFExtensionFactory;
-export const KHR_DRACO_MESH_COMPRESSION = "KHR_draco_mesh_compression";
-/**
- * Normalized material feature state: handlers populate it via extendMaterial and the
- * material builder consumes it, never reading extension objects directly.
- */
-export interface GLTFMaterialFeatures {
-    readonly index: number;
-    readonly source: __private._air_assets_gltf_schema__GLTFMaterial;
-    /** Base UV coordinates per texture slot (core texCoord selection, identity transform). */
-    readonly uv: Record<__private._air_assets_gltf_material_features__TextureSlotName, __private._air_assets_gltf_material_texture_slots__TextureCoordinates | undefined>;
-    /** T5 physical extensions extend this record with normalized scalar/vector features. */
-    readonly physical: Record<string, unknown>;
-    unlit: boolean;
-}
 /** Parse the text BMFont format. Native BitmapFont supports one unpacked page in this factory. */
 export function parseFnt(text: string): AirFntData;
 /** Assemble and initialize a native font from an untrimmed, unrotated full-page SpriteFrame. */
@@ -61473,16 +61652,26 @@ export interface AirAtlasLoadOptions {
 export function isTransmissionMaterial(material: Material | null): boolean;
 /** Transmission meshes move to this layer so the scene-color pass skips them. */
 export const TRANSMISSION_LAYER: number;
+export interface AirTransmissionOptics {
+    /** Project the refracted ray endpoint instead of adding a view-space UV offset. */
+    projected?: boolean;
+    /** Opt in to a same-frame, roughness-selected filterable scene color mip chain. */
+    roughnessMipmaps?: boolean;
+}
 /**
  * Add to a node in the scene (one per main camera) and assign `mainCamera` before enabling.
  * While enabled on a capable device, transmission/volume/dispersion report 'supported'.
  */
 export class AirTransmissionCapture extends Component {
+    /** Configure before assigning mainCamera. Legacy optical behavior remains the default. */
+    configureOptics(options: AirTransmissionOptics): void;
     /** The on-screen camera that draws the transmission meshes. Assigning arms the capture
      * even when the component enabled earlier (node activation ordering in Code First apps). */
     get mainCamera(): Camera | null;
     set mainCamera(value: Camera | null);
     get sceneColor(): RenderTexture | null;
+    /** Borrow the currently sampled native texture; mipmapped when requested. */
+    get sampledSceneColor(): __private._cocos_asset_assets_texture_base__TextureBase | null;
     onEnable(): void;
     onDisable(): void;
     onDestroy(): void;
@@ -61502,6 +61691,8 @@ export interface AirRenderTargetOptions {
     samples?: 1 | 2 | 4 | 8;
     filter?: "nearest" | "linear";
     sampleFallback?: "error" | "lower";
+    /** Generate a same-frame color pyramid after capture (and after MSAA resolve, if enabled). */
+    colorMipmaps?: boolean;
 }
 export interface AirRenderTargetInfo {
     readonly requested: Readonly<AirRenderTargetOptions>;
@@ -61521,6 +61712,7 @@ export interface AirRenderTargetInfo {
     readonly disposed: boolean;
     readonly supportedSamples: readonly number[];
     readonly glSamples: number;
+    readonly colorMipLevels: number;
 }
 /** Owns native RenderTextures. WebGL2 legacy camera paths resolve before the next camera samples. */
 export class AirRenderTarget {
@@ -61663,7 +61855,7 @@ export function createAirScreenPass(options: AirScreenPassOptions): AirScreenPas
  */
 export const AIR_SCREEN_PASS_LAYER: number;
 /** @en A `vec4` constant, given as a Vec4, a Color or four finite numbers. @zh vec4 常量：Vec4、Color 或四个有限数。 */
-export type AirScreenConstant = math.Vec4 | math.Color | readonly number[];
+export type AirScreenConstant = Vec4 | Color | readonly number[];
 export interface AirScreenPassOptions {
     /** @en Camera whose output is post-processed. @zh 被后处理的源相机。 */
     camera: Camera;
@@ -61697,7 +61889,7 @@ export interface AirScreenPassOptions {
      */
     samples?: 1 | 2 | 4 | 8;
     /** @en Clear colour of the screen window behind the quad. @zh quad 之后屏幕窗口的清屏色。 */
-    clearColor?: math.Color;
+    clearColor?: Color;
     /**
      * @en Called with the render-target size whenever it changes, including once at creation.
      *  Effects that need the viewport aspect push their constant from here.
@@ -61732,6 +61924,94 @@ export interface AirScreenPass {
     setEnabled(enabled: boolean): void;
     /** @en Re-read the viewport; runs automatically before the source camera renders. @zh 主动同步视口；源相机渲染前会自动执行。 */
     syncViewport(): void;
+    dispose(): void;
+}
+/** Composite ordered screen-space glass over a completed default Forward camera pass. */
+export function createAirGlassLayer(options: AirGlassLayerOptions): AirGlassLayer;
+export interface AirGlassLayerOptions {
+    /** Full-viewport output camera. Schedule the background capture before this camera. */
+    camera: Camera;
+    /** Borrowed, linear premultiplied scene color. Every surface samples this same target. */
+    source: AirRenderTarget;
+    /** Output viewport size in CSS pixels. */
+    width: number;
+    height: number;
+}
+export interface AirGlassSurfaceOptions {
+    /** Top-left position and size, in CSS pixels relative to the output viewport. */
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    radius?: number;
+    blur?: number;
+    refraction?: number;
+    thickness?: number;
+    dispersion?: number;
+    zoom?: number;
+    lightAngle?: number;
+    highlight?: number;
+    fresnel?: number;
+    /** Linear RGB tint. */
+    tint?: readonly [
+        number,
+        number,
+        number
+    ];
+    tintStrength?: number;
+    opacity?: number;
+    /** Fused circle in surface-local CSS pixels; null restores the rounded rectangle. */
+    droplet?: AirGlassDroplet | null;
+    /** Higher values composite later; equal values use creation order. */
+    order?: number;
+    visible?: boolean;
+}
+export interface AirGlassDroplet {
+    /** Center measured from the surface's top-left. */
+    x: number;
+    y: number;
+    radius: number;
+    /** Width of the smooth distance-field join, in CSS pixels. */
+    softness: number;
+}
+export interface AirGlassSurface {
+    readonly disposed: boolean;
+    setOptions(options: Partial<AirGlassSurfaceOptions>): void;
+    dispose(): void;
+}
+export interface AirGlassLayer {
+    readonly source: AirRenderTarget;
+    readonly disposed: boolean;
+    readonly surfaceCount: number;
+    addSurface(options: AirGlassSurfaceOptions): AirGlassSurface;
+    /** Updates CSS coordinates. The caller controls the shared capture size separately. */
+    resize(width: number, height: number): void;
+    dispose(): void;
+}
+/** Bind ordinary DOM bounds to a borrowed screen-space layer without intercepting input. */
+export function createAirGlassDOMAdapter(canvas: HTMLCanvasElement, initialLayer?: AirGlassLayer | null): AirGlassDOMAdapter;
+export interface AirGlassDOMBindingOptions {
+    style?: __private._air_rendering_glass_dom__Style;
+    /** Follow a different element with the same surface. The fallback uses data-air-glass-lens. */
+    travel?: boolean;
+}
+export interface AirGlassDOMBinding {
+    readonly bounds: Readonly<__private._air_rendering_glass_dom__Box> | null;
+    readonly targetBounds: Readonly<__private._air_rendering_glass_dom__Box> | null;
+    setTarget(element: HTMLElement | null): void;
+    setOptions(style: Partial<__private._air_rendering_glass_dom__Style>): void;
+    dispose(): void;
+}
+export interface AirGlassDOMAdapter {
+    readonly mode: "native" | "fallback";
+    readonly reducedMotion: boolean;
+    bind(element: HTMLElement, options?: AirGlassDOMBindingOptions): AirGlassDOMBinding;
+    /** Pass null to release the adapter's surfaces and expose CSS fallback markers. */
+    setLayer(layer: AirGlassLayer | null): void;
+    /** Recheck target layout on the next update. */
+    invalidate(): void;
+    /** Call before rendering. Delta is in seconds. */
+    update(delta: number): void;
     dispose(): void;
 }
 /** Linear RGBA16F capture → multiscale Bloom → exposure → tone mapping → one display encoding.
@@ -61808,7 +62088,7 @@ export interface AirInstanceBatchOptions {
 export interface AirInstanceHit {
     instanceIndex: number;
     distance: number;
-    point: math.Vec3;
+    point: Vec3;
 }
 export interface AirInstanceBatch {
     readonly node: Node;
@@ -61825,7 +62105,7 @@ export interface AirInstanceBatch {
         maxVertexAttributes: number;
     }>;
     setMatrix(index: number, matrix: Readonly<math.Mat4>): void;
-    setColor(index: number, color: Readonly<math.Vec4>): void;
+    setColor(index: number, color: Readonly<Vec4>): void;
     getMatrix(index: number, out: math.Mat4): math.Mat4;
     setCount(count: number): void;
     reserve(capacity: number): void;
@@ -61927,7 +62207,7 @@ export interface AirVignetteOptions {
     /** @en Only `classic` exists; `masked` would need a mask texture this module does not carry. @zh 只实现 `classic`；`masked` 需要本模块未提供的遮罩纹理。 */
     mode?: "classic";
     /** @en Tint multiplied into the darkened area. @zh 变暗区域乘上的色调。 */
-    color?: math.Color;
+    color?: Color;
     /** @en Falloff centre, expressed as an offset from the viewport centre (Unity's convention). @zh 暗角中心，按 Unity 约定用相对视口中心的偏移表达。 */
     center?: {
         x: number;
@@ -61991,7 +62271,7 @@ export interface AirBloomOptions {
     /** @en -1 vertical streak, 0 isotropic, 1 horizontal streak. @zh -1 竖向拉丝，0 各向同性，1 横向拉丝。 */
     anamorphicRatio?: number;
     /** @en Tint multiplied into the glow. @zh 辉光叠加时乘上的色调。 */
-    color?: math.Color;
+    color?: Color;
     /** @en Eight taps instead of sixteen. @zh 用 8 个采样点代替 16 个。 */
     fastMode?: boolean;
     /** @en Quad layer for the underlying pass. @zh 底层 pass 的 quad 图层。 */
@@ -62055,6 +62335,83 @@ export interface AirPrefilteredEnvironmentReceipt {
     readonly format: number;
     readonly source: string;
     readonly lodMapping: "roughness*envmap.mipmapLevel (clamped)";
+}
+/** Produces explicit six-face mip data on the CPU, yielding between row batches. */
+export function prefilterAirEnvironment(input: AirEnvironmentPrefilterInput, options: AirEnvironmentPrefilterOptions): Promise<AirEnvironmentPrefilterData>;
+/** Upload one prefiltered native cubemap. Caller owns the returned handle and must unbind before dispose. */
+export function createAirPrefilteredEnvironment(data: AirEnvironmentPrefilterData): Readonly<{
+    texture: TextureCube;
+    contract: AirPrefilteredEnvironmentContract;
+    dispose(): void;
+}>;
+export interface AirEnvironmentPrefilterInput {
+    readonly width: number;
+    readonly height: number;
+    /** Row-major, top row at +Y; equirectangular linear RGB with no alpha. */
+    readonly radiance: Float32Array;
+}
+export interface AirEnvironmentPrefilterOptions {
+    readonly source: string;
+    /** Power-of-two cube face size between 4 and 128. */
+    readonly faceSize?: number;
+    /** Deterministic GGX sample count per filtered texel, 16 through 128. */
+    readonly samples?: number;
+    readonly signal?: AbortSignal;
+}
+export interface AirEnvironmentPrefilterData {
+    readonly faceSize: number;
+    readonly faces: readonly Readonly<__private._air_rendering_environment_prefilter__BytesByFace>[];
+    readonly contract: AirPrefilteredEnvironmentContract;
+}
+/** Uses the current AIR WebGPU device. Caller owns the handle and its frame cadence. */
+export function createAirGpuParticleField(options: AirGpuParticleOptions): Promise<AirGpuParticleField>;
+/// <reference types="./@types/webGPU" />
+export type AirGpuParticleFormat = "rgba8unorm" | "bgra8unorm" | "rgba16float" | "rgba8unorm-srgb" | "bgra8unorm-srgb";
+export interface AirGpuParticleOptions {
+    count: number;
+    /** Optional deterministic initial [x, y, vx, vy] data. Home positions are initialized from x/y. */
+    initialState?: Float32Array;
+    seed?: number;
+    format?: AirGpuParticleFormat;
+    signal?: AbortSignal;
+}
+export interface AirGpuParticleStep {
+    /** Explicit fixed simulation delta; at most 1/30 second. */
+    dt: number;
+    /** Simulation-plane coordinates in [-1, 1], not CSS pixels. */
+    pointer?: Readonly<{
+        x: number;
+        y: number;
+        strength: number;
+        radius?: number;
+    }>;
+    spring?: number;
+    drag?: number;
+    linkRadius?: number;
+}
+export interface AirGpuParticleTarget {
+    /** A live same-device, single-sampled 2D render attachment matching the field's format. */
+    texture: GPUTexture;
+    load?: boolean;
+    links?: boolean;
+    pointSize?: number;
+    gain?: number;
+}
+export interface AirGpuParticleField {
+    readonly info: Readonly<{
+        count: number;
+        gpuBytes: number;
+        initialBytes: number;
+        stepCount: number;
+        disposed: boolean;
+    }>;
+    /** Compute-only tick; updates links from the same post-integration positions. */
+    step(input: AirGpuParticleStep): void;
+    /** Draw from existing state; useful while paused. No simulation step. */
+    draw(target: AirGpuParticleTarget): void;
+    /** Compute then draw in one command submission, without CPU readback. */
+    stepAndDraw(input: AirGpuParticleStep, target: AirGpuParticleTarget): void;
+    dispose(): void;
 }
 /** Read-only native pass/descriptor snapshot. Does not compile, mutate, draw or query the GPU.
  * Priority/phase are submission inputs, not a prediction of final camera/depth-sorted draw order.
@@ -62493,6 +62850,84 @@ export interface Box3DKinematicTargetHandle {
     }>): void;
     clear(): void;
     dispose(): void;
+}
+/**
+ * Compile a bounded, deterministic scalar timeline. Nested groups use local labels and
+ * local offsets; references must name an earlier label within that group.
+ */
+export function createAirMotionTimeline(entries: readonly AirMotionEntry[], channels: Readonly<Record<string, AirMotionChannel>>, options?: {
+    readonly reducedMotion?: boolean;
+    readonly onFinish?: () => void;
+}): AirMotionTimeline;
+/** An explicit scalar channel. Authoring data names channels, never object paths. */
+export interface AirMotionChannel {
+    read(): number;
+    write(value: number): void;
+    /** Return false once this target must no longer be touched. */
+    alive?(): boolean;
+}
+export type AirMotionPosition = number | {
+    readonly label: string;
+    readonly offset?: number;
+} | {
+    readonly afterEnd: number;
+};
+export type AirMotionEase = "linear" | "smooth" | "outCubic" | "spring";
+export type AirMotionEntry = {
+    readonly label: string;
+    readonly at?: AirMotionPosition;
+} | {
+    readonly group: readonly AirMotionEntry[];
+    readonly at?: AirMotionPosition;
+} | {
+    readonly channel: string;
+    readonly to: number;
+    readonly from?: number;
+    readonly duration: number;
+    readonly at?: AirMotionPosition;
+    readonly ease?: AirMotionEase;
+};
+export interface AirMotionTimeline {
+    readonly duration: number;
+    readonly time: number;
+    readonly playing: boolean;
+    readonly disposed: boolean;
+    /** Absolute, clamped, no finish event. Does not change play/pause state. */
+    seek(seconds: number): void;
+    play(): void;
+    pause(): void;
+    /** Host-provided frame delta in seconds. This type has no scheduler. */
+    advance(seconds: number): void;
+    /** Pause and restore the values captured at creation (while targets are alive). */
+    revert(): void;
+    /** Stop and drop references without changing the visible state. */
+    dispose(): void;
+}
+/** Local transforms only; writes go through the engine instead of mutating Vec3 references. */
+export function bindAirMotionNode(node: Node, property: AirMotionNodeProperty): AirMotionChannel;
+export function bindAirMotionOpacity(opacity: UIOpacity): AirMotionChannel;
+/** Caller explicitly admits a float or float4 component on a renderer-owned instance and pass. */
+export function bindAirMotionUniform(material: renderer.MaterialInstance, name: string, options?: {
+    readonly passIndex?: number;
+    readonly component?: "x" | "y" | "z" | "w";
+}): AirMotionChannel;
+/** Use the existing component clock, including fixed director.tick(dt) steps. Attach to a live scene. */
+export function attachAirMotionDriver(scene: Scene, scope?: AirSessionScope): AirMotionDriverHandle;
+export type AirMotionNodeProperty = `${'position' | 'scale'}.${'x' | 'y' | 'z'}`;
+export interface AirMotionDriverHandle {
+    /** Replace the timeline, disposing the old one without resetting the current pose. */
+    setTimeline(timeline: AirMotionTimeline): void;
+    dispose(): void;
+}
+/** Row-major 2D or 3D grid offsets in seconds. Coincident distances move together. */
+export function createAirMotionStagger({ columns, rows, layers, step, from, seed, }: AirMotionGrid): readonly number[];
+export interface AirMotionGrid {
+    readonly columns: number;
+    readonly rows: number;
+    readonly layers?: number;
+    readonly step: number;
+    readonly from?: "start" | "center" | "end" | "random";
+    readonly seed?: number;
 }
 /**
  * @en
@@ -63522,7 +63957,7 @@ export namespace rendering {
          * @zh 设置四元数向量，常量(uniform)有4个float (16 bytes)
          * @param name @en uniform name in shader. @zh 填写着色器中的常量(uniform)名字
          */
-        setQuaternion(name: string, quat: math.Quat): void;
+        setQuaternion(name: string, quat: Quat): void;
         /**
          * @en Set color uniform which consists of 4 floats (16 bytes).
          * @zh 设置颜色值，常量(uniform)有4个float (16 bytes)
@@ -63534,13 +63969,13 @@ export namespace rendering {
          * @zh 设置vector4向量，常量(uniform)有4个float (16 bytes)
          * @param name @en uniform name in shader. @zh 填写着色器中的常量(uniform)名字
          */
-        setVec4(name: string, vec: math.Vec4): void;
+        setVec4(name: string, vec: Vec4): void;
         /**
          * @en Set vector2 uniform which consists of 2 floats (8 bytes).
          * @zh 设置vector2向量，常量(uniform)有2个float (8 bytes)
          * @param name @en uniform name in shader. @zh 填写着色器中的常量(uniform)名字
          */
-        setVec2(name: string, vec: math.Vec2): void;
+        setVec2(name: string, vec: Vec2): void;
         /**
          * @en Set float uniform (4 bytes).
          * @zh 设置浮点值 (4 bytes)
@@ -64142,10 +64577,10 @@ export namespace rendering {
          */
         getDescriptorSetLayout(shaderName: string, freq: UpdateFrequency): gfx.DescriptorSetLayout | undefined;
         setMat4(name: string, mat: math.Mat4): void;
-        setQuaternion(name: string, quat: math.Quat): void;
+        setQuaternion(name: string, quat: Quat): void;
         setColor(name: string, color: gfx.Color): void;
-        setVec4(name: string, vec: math.Vec4): void;
-        setVec2(name: string, vec: math.Vec2): void;
+        setVec4(name: string, vec: Vec4): void;
+        setVec2(name: string, vec: Vec2): void;
         setFloat(name: string, v: number): void;
         setArrayBuffer(name: string, arrayBuffer: ArrayBuffer): void;
         setBuffer(name: string, buffer: gfx.Buffer): void;
@@ -64741,7 +65176,7 @@ export namespace rendering {
      * @zh 三通道rgb颜色pack成四通道rbge格式
      * @param rgb Vec3
      */
-    export function packRGBE(rgb: math.Vec3): math.Vec4;
+    export function packRGBE(rgb: Vec3): Vec4;
 }
 export class EmptyDevice extends gfx.Device {
     initialize(info: gfx.DeviceInfo): boolean;
@@ -65520,7 +65955,7 @@ declare class CocosRenderer {
         readonly "CameraComponent": typeof Camera;
         readonly "Canvas": typeof Canvas;
         readonly "CanvasComponent": typeof Canvas;
-        readonly "Color": typeof math.Color;
+        readonly "Color": typeof Color;
         readonly "ColorKey": typeof ColorKey;
         readonly "ColorOvertimeModule": typeof ColorOvertimeModule;
         readonly "CompactValueTypeArray": typeof CompactValueTypeArray;
@@ -65650,7 +66085,7 @@ declare class CocosRenderer {
         readonly "Primitive": typeof Primitive;
         readonly "PrivateNode": typeof PrivateNode;
         readonly "QuadRenderData": typeof QuadRenderData;
-        readonly "Quat": typeof math.Quat;
+        readonly "Quat": typeof Quat;
         readonly "QuatCurve": typeof QuatCurve;
         readonly "QuatInterpolationMode": typeof QuatInterpolationMode;
         readonly "QuatKeyframeValue": typeof QuatKeyframeValue;
@@ -65749,9 +66184,9 @@ declare class CocosRenderer {
         readonly "UIVertexFormat": typeof UIVertexFormat;
         readonly "VERSION": typeof VERSION;
         readonly "ValueType": typeof ValueType;
-        readonly "Vec2": typeof math.Vec2;
-        readonly "Vec3": typeof math.Vec3;
-        readonly "Vec4": typeof math.Vec4;
+        readonly "Vec2": typeof Vec2;
+        readonly "Vec3": typeof Vec3;
+        readonly "Vec4": typeof Vec4;
         readonly "VelocityOvertimeModule": typeof VelocityOvertimeModule;
         readonly "VerticalTextAlignment": typeof VerticalTextAlignment;
         readonly "WorkerPool": typeof WorkerPool;
@@ -65781,6 +66216,7 @@ declare class CocosRenderer {
         readonly "assertsArrayIndex": typeof assertsArrayIndex;
         readonly "assetManager": typeof assetManager;
         readonly "attachAirBloom": typeof attachAirBloom;
+        readonly "attachAirMotionDriver": typeof attachAirMotionDriver;
         readonly "attachAirSpriteMask": typeof attachAirSpriteMask;
         readonly "attachAirVignette": typeof attachAirVignette;
         readonly "attachContextHealth": typeof attachContextHealth;
@@ -65789,6 +66225,9 @@ declare class CocosRenderer {
         readonly "binarySearch": typeof binarySearch;
         readonly "binarySearchBy": typeof binarySearchBy;
         readonly "binarySearchEpsilon": typeof binarySearchEpsilon;
+        readonly "bindAirMotionNode": typeof bindAirMotionNode;
+        readonly "bindAirMotionOpacity": typeof bindAirMotionOpacity;
+        readonly "bindAirMotionUniform": typeof bindAirMotionUniform;
         readonly "bindAirPrefilteredEnvironment": typeof bindAirPrefilteredEnvironment;
         readonly "bits": typeof math.bits;
         readonly "buildSkeletonTree": typeof buildSkeletonTree;
@@ -65804,16 +66243,23 @@ declare class CocosRenderer {
         readonly "convertUtils": typeof convertUtils;
         readonly "createActionInput": typeof createActionInput;
         readonly "createActionState": typeof createActionState;
-        readonly "createAirApp": typeof createAirApp;
+        readonly "createAirApp": typeof __private._air_bootstrap__createAirApp;
+        readonly "createAirBone2dPlayer": typeof createAirBone2dPlayer;
         readonly "createAirDOMOverlay": typeof createAirDOMOverlay;
+        readonly "createAirGlassDOMAdapter": typeof createAirGlassDOMAdapter;
+        readonly "createAirGlassLayer": typeof createAirGlassLayer;
+        readonly "createAirGpuParticleField": typeof createAirGpuParticleField;
         readonly "createAirGradientEffect": typeof createAirGradientEffect;
         readonly "createAirHTMLSource": typeof createAirHTMLSource;
         readonly "createAirInstanceBatch": typeof createAirInstanceBatch;
         readonly "createAirInstanceMaterial": typeof createAirInstanceMaterial;
         readonly "createAirMRTTarget": typeof createAirMRTTarget;
         readonly "createAirMorphField": typeof createAirMorphField;
+        readonly "createAirMotionStagger": typeof createAirMotionStagger;
+        readonly "createAirMotionTimeline": typeof createAirMotionTimeline;
         readonly "createAirParticleSystem": typeof createAirParticleSystem;
         readonly "createAirPostProcess": typeof createAirPostProcess;
+        readonly "createAirPrefilteredEnvironment": typeof createAirPrefilteredEnvironment;
         readonly "createAirRenderTarget": typeof createAirRenderTarget;
         readonly "createAirScreenEffect": typeof createAirScreenEffect;
         readonly "createAirScreenPass": typeof createAirScreenPass;
@@ -65935,11 +66381,13 @@ declare class CocosRenderer {
         readonly "override": typeof _decorator.override;
         readonly "parseAirGlyphTags": typeof parseAirGlyphTags;
         readonly "parseAtlasText": typeof parseAtlasText;
+        readonly "parseBone2dProject": typeof parseBone2dProject;
         readonly "parseFnt": typeof parseFnt;
         readonly "path": typeof path;
         readonly "pingPong": typeof math.pingPong;
         readonly "pipeline": typeof pipeline;
         readonly "preTransforms": typeof math.preTransforms;
+        readonly "prefilterAirEnvironment": typeof prefilterAirEnvironment;
         readonly "primitives": typeof primitives;
         readonly "pseudoRandom": typeof math.pseudoRandom;
         readonly "pseudoRandomRange": typeof math.pseudoRandomRange;
@@ -65971,6 +66419,7 @@ declare class CocosRenderer {
         readonly "sampleAirTextShape": typeof sampleAirTextShape;
         readonly "sampleAirTriangleShape": typeof sampleAirTriangleShape;
         readonly "sampleAnimationCurve": typeof sampleAnimationCurve;
+        readonly "sampleBone2dProject": typeof sampleBone2dProject;
         readonly "screen": typeof screen;
         readonly "selectPhysics2DBackend": typeof selectPhysics2DBackend;
         readonly "selectPhysicsBackend": typeof selectPhysicsBackend;
@@ -66824,13 +67273,9 @@ declare namespace sparkMath {
 }
 export import find = utils.find;
 export import bits = math.bits;
-export import Vec2 = math.Vec2;
 export import v2 = math.v2;
-export import Vec3 = math.Vec3;
 export import v3 = math.v3;
-export import Vec4 = math.Vec4;
 export import v4 = math.v4;
-export import Quat = math.Quat;
 export import quat = math.quat;
 export import Mat3 = math.Mat3;
 export import Mat4 = math.Mat4;
@@ -66839,7 +67284,6 @@ export import Size = math.Size;
 export import size = math.size;
 export import Rect = math.Rect;
 export import rect = math.rect;
-export import Color = math.Color;
 export import color = math.color;
 export import preTransforms = math.preTransforms;
 export import equals = math.equals;
@@ -67471,9 +67915,9 @@ declare namespace __private {
         fontDesc: string;
         hAlign: number;
         vAlign: number;
-        color: math.Color;
+        color: Color;
         isOutlined: boolean;
-        out: math.Color;
+        out: Color;
         margin: number;
         fontScale: number;
     }
@@ -67520,9 +67964,9 @@ declare namespace __private {
         hash: string;
         fontFamily: _cocos_2d_utils_font_family__CssFontFamily;
         fontDesc: string;
-        color: math.Color;
+        color: Color;
         isOutlined: boolean;
-        out: math.Color;
+        out: Color;
         margin: number;
         fontScale: number;
     }
@@ -67561,13 +68005,13 @@ declare namespace __private {
         POLYGON = 1
     }
     export interface _cocos_2d_assets_sprite_frame__IVertices {
-        rawPosition: math.Vec3[];
+        rawPosition: Vec3[];
         positions: number[];
         indexes: number[];
         uv: number[];
         nuv: number[];
-        minPos: math.Vec3;
-        maxPos: math.Vec3;
+        minPos: Vec3;
+        maxPos: Vec3;
     }
     /**
      * @internal
@@ -67803,9 +68247,9 @@ declare namespace __private {
         get renderDrawInfoArr(): _cocos_2d_renderer_render_draw_info__RenderDrawInfo[];
         get renderEntityType(): _cocos_2d_renderer_render_entity__RenderEntityType;
         setPriority(val: number): void;
-        protected _color: math.Color;
-        get color(): math.Color;
-        set color(val: math.Color);
+        protected _color: Color;
+        get color(): Color;
+        set color(val: Color);
         get colorDirty(): boolean;
         set colorDirty(val: boolean);
         get enabled(): boolean;
@@ -67970,14 +68414,14 @@ declare namespace __private {
         isUnderline: boolean;
         underlineHeight: number;
         isOutlined: boolean;
-        outlineColor: math.Color;
+        outlineColor: Color;
         outlineWidth: number;
         hasShadow: boolean;
-        shadowColor: math.Color;
+        shadowColor: Color;
         shadowBlur: number;
         shadowOffsetX: number;
         shadowOffsetY: number;
-        color: math.Color;
+        color: Color;
         fontSize: number;
         actualFontSize: number;
         isSystemFontUsed: boolean;
@@ -68017,7 +68461,7 @@ declare namespace __private {
         z: number;
         u: number;
         v: number;
-        color: math.Color;
+        color: Color;
     }
     export class _cocos_2d_assembler_label_text_output_data__TextOutputRenderData {
         quadCount: number;
@@ -68035,7 +68479,7 @@ declare namespace __private {
         contentSizeExtend: math.Size;
         shadowPadding: math.Rect;
         renderSize: math.Size;
-        startPosition: math.Vec2;
+        startPosition: Vec2;
         reset(): void;
     }
     export interface _cocos_2d_components_rich_text__ISegment {
@@ -68094,7 +68538,7 @@ declare namespace __private {
          */
         SQUARE = 2
     }
-    export class _cocos_2d_assembler_graphics_webgl_impl__Point extends math.Vec2 {
+    export class _cocos_2d_assembler_graphics_webgl_impl__Point extends Vec2 {
         dx: number;
         dy: number;
         dmx: number;
@@ -68126,9 +68570,9 @@ declare namespace __private {
         paths: _cocos_2d_assembler_graphics_webgl_impl__Path[];
         tessTol: number;
         distTol: number;
-        fillColor: math.Color;
+        fillColor: Color;
         lineCap: _cocos_2d_assembler_graphics_types__LineCap;
-        strokeColor: math.Color;
+        strokeColor: Color;
         lineJoin: _cocos_2d_assembler_graphics_types__LineJoin;
         lineWidth: number;
         pointsOffset: number;
@@ -68272,7 +68716,7 @@ declare namespace __private {
          */
         static readonly BAKE_TO_REFLECTION_PROBE_CHANGED = _cocos_3d_framework_mesh_renderer__ModelBakeSettingsEvent.BAKE_TO_REFLECTION_PROBE_CHANGED;
         texture: Texture2D | null;
-        uvParam: math.Vec4;
+        uvParam: Vec4;
         protected _bakeable: boolean;
         protected _castShadow: boolean;
         protected _receiveShadow: boolean;
@@ -68543,6 +68987,931 @@ declare namespace __private {
         protected _updateInstancedAttributes(attributes: gfx.Attribute[], subModel: renderer.scene.SubModel): void;
     }
     export type _cocos_3d_lod_lodgroup_component__ModelAddedCallback = () => void;
+    export enum _cocos_misc_camera_component__CameraEvent {
+        TARGET_TEXTURE_CHANGE = "tex-change"
+    }
+    export const _cocos_misc_camera_component__ProjectionType: typeof renderer.scene.CameraProjection;
+    export const _cocos_misc_camera_component__FOVAxis: typeof renderer.scene.CameraFOVAxis;
+    /**
+     * @en Clear screen flag enumeration of the camera.
+     * @zh 相机的清屏标记枚举。
+     */
+    export const _cocos_misc_camera_component__ClearFlag: {
+        /**
+         * @en Clear the screen with [[SceneGlobals.skybox]], will clear the depth and stencil buffer at the same time.
+         * @zh 使用指定天空盒 [[SceneGlobals.skybox]] 清屏，会同时清理深度和蒙版缓冲。
+         */
+        SKYBOX: number;
+        /**
+         * @en Clear the screen with the given [[Camera.clearColor]], will clear the depth and stencil buffer at the same time.
+         * @zh 使用指定的相机清屏颜色 [[Camera.clearColor]] 来清屏，会同时清理将深度和蒙版缓冲。
+         */
+        SOLID_COLOR: gfx.ClearFlagBit;
+        /**
+         * @en Only clear the depth and stencil buffer while keeping the color buffer intact. Often used in UI camera.
+         * @zh 只清理深度和蒙版缓冲，同时保留颜色缓冲不变。常用于 UI 相机。
+         */
+        DEPTH_ONLY: gfx.ClearFlagBit;
+        /**
+         * @en Don't clear anything and continue rendering.
+         * @zh 不清理任何内容就开始渲染，适合多 Camera 叠加渲染。
+         */
+        DONT_CLEAR: gfx.ClearFlagBit;
+    };
+    export const _cocos_misc_camera_component__Aperture: typeof renderer.scene.CameraAperture;
+    export const _cocos_misc_camera_component__Shutter: typeof renderer.scene.CameraShutter;
+    export const _cocos_misc_camera_component__ISO: typeof renderer.scene.CameraISO;
+    export interface _types_globals__IWritableArrayLike<T> {
+        readonly length: number;
+        [index: number]: T;
+    }
+    function _cocos_scene_graph_component_scheduler__stableRemoveInactive(iterator: any, flagToClear: any): void;
+    export type _cocos_scene_graph_component_scheduler__InvokeFunc = (...args: unknown[]) => void;
+    export class _cocos_scene_graph_component_scheduler__LifeCycleInvoker {
+        static stableRemoveInactive: typeof _cocos_scene_graph_component_scheduler__stableRemoveInactive;
+        /**
+         * @engineInternal `_zero` is a protected property, we provide this public property for engine internal usage.
+         */
+        get zero(): js.array.MutableForwardIterator<any>;
+        /**
+         * @engineInternal `_neg` is a protected property, we provide this public property for engine internal usage.
+         */
+        get neg(): js.array.MutableForwardIterator<any>;
+        /**
+         * @engineInternal `_pos` is a protected property, we provide this public property for engine internal usage.
+         */
+        get pos(): js.array.MutableForwardIterator<any>;
+        protected _zero: js.array.MutableForwardIterator<any>;
+        protected _neg: js.array.MutableForwardIterator<any>;
+        protected _pos: js.array.MutableForwardIterator<any>;
+        protected _invoke: _cocos_scene_graph_component_scheduler__InvokeFunc;
+        constructor(invokeFunc: _cocos_scene_graph_component_scheduler__InvokeFunc);
+    }
+    export class _cocos_scene_graph_component_scheduler__OneOffInvoker extends _cocos_scene_graph_component_scheduler__LifeCycleInvoker {
+        add(comp: Component): void;
+        remove(comp: Component): void;
+        cancelInactive(flagToClear: number): void;
+        invoke(): void;
+    }
+    export class _cocos_scene_graph_component_scheduler__ReusableInvoker extends _cocos_scene_graph_component_scheduler__LifeCycleInvoker {
+        constructor(invokeFunc: _cocos_scene_graph_component_scheduler__InvokeFunc);
+        add(comp: Component): void;
+        remove(comp: Component): void;
+        invoke(dt: number): void;
+    }
+    /**
+     * @en The Manager for Component's life-cycle methods.
+     * It collaborates with [[NodeActivator]] to schedule and invoke life cycle methods for components
+     * @zh 组件生命周期函数的调度器。
+     * 它和 [[NodeActivator]] 一起调度并执行组件的生命周期函数。
+     */
+    export class _cocos_scene_graph_component_scheduler__ComponentScheduler {
+        /**
+         * @en The invoker of `start` callback
+         * @zh `start` 回调的调度器
+         */
+        startInvoker: _cocos_scene_graph_component_scheduler__OneOffInvoker;
+        /**
+         * @en The invoker of `update` callback
+         * @zh `update` 回调的调度器
+         */
+        updateInvoker: _cocos_scene_graph_component_scheduler__ReusableInvoker;
+        /**
+         * @en The invoker of `lateUpdate` callback
+         * @zh `lateUpdate` 回调的调度器
+         */
+        lateUpdateInvoker: _cocos_scene_graph_component_scheduler__ReusableInvoker;
+        constructor();
+        /**
+         * @en Cancel all future callbacks, including `start`, `update` and `lateUpdate`
+         * @zh 取消所有未来的函数调度，包括 `start`，`update` 和 `lateUpdate`
+         */
+        unscheduleAll(): void;
+        /**
+         * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+         */
+        _onEnabled(comp: Component): void;
+        /**
+         * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
+         */
+        _onDisabled(comp: Component): void;
+        /**
+         * @en Enable a component
+         * @zh 启用一个组件
+         * @param comp The component to be enabled
+         * @param invoker The invoker which is responsible to schedule the `onEnable` call
+         */
+        enableComp(comp: Component, invoker?: _cocos_scene_graph_component_scheduler__OneOffInvoker): void;
+        /**
+         * @en Disable a component
+         * @zh 禁用一个组件
+         * @param comp The component to be disabled
+         */
+        disableComp(comp: Component): void;
+        /**
+         * @en Process start phase for registered components
+         * @zh 为当前注册的组件执行 start 阶段任务
+         */
+        startPhase(): void;
+        /**
+         * @en Process update phase for registered components
+         * @zh 为当前注册的组件执行 update 阶段任务
+         * @param dt @en Time passed after the last frame in seconds @zh 距离上一帧的时间，以秒计算
+         */
+        updatePhase(dt: number): void;
+        /**
+         * @en Process late update phase for registered components
+         * @zh 为当前注册的组件执行 late update 阶段任务
+         * @param dt @en Time passed after the last frame in seconds @zh 距离上一帧的时间，以秒计算
+         */
+        lateUpdatePhase(dt: number): void;
+    }
+    export type _cocos_asset_assets_material__MaterialPropertyFull = renderer.MaterialProperty | _cocos_asset_assets_texture_base__TextureBase | gfx.Texture | null;
+    export type _types_globals__Constructor<T = unknown> = new (...args: any[]) => T;
+    export enum _cocos_scene_graph_node_event_processor__DispatcherEventType {
+        ADD_POINTER_EVENT_PROCESSOR = 0,
+        REMOVE_POINTER_EVENT_PROCESSOR = 1,
+        MARK_LIST_DIRTY = 2
+    }
+    export interface _cocos_scene_graph_node_event_processor__IMask {
+        index: number;
+        comp: Component;
+    }
+    /**
+     * @en The input event type
+     * @zh 输入事件类型
+     */
+    export enum _cocos_input_types_event_enum__InputEventType {
+        /**
+         * @en
+         * The event type for touch start event
+         *
+         * @zh
+         * 手指开始触摸事件。
+         */
+        TOUCH_START = "touch-start",
+        /**
+         * @en
+         * The event type for touch move event
+         *
+         * @zh
+         * 当手指在屏幕上移动时。
+         */
+        TOUCH_MOVE = "touch-move",
+        /**
+         * @en
+         * The event type for touch end event
+         *
+         * @zh
+         * 手指结束触摸事件。
+         */
+        TOUCH_END = "touch-end",
+        /**
+         * @en
+         * The event type for touch end event
+         *
+         * @zh
+         * 当手指在目标节点区域外离开屏幕时。
+         */
+        TOUCH_CANCEL = "touch-cancel",
+        /**
+         * @en
+         * The event type for mouse down events
+         *
+         * @zh
+         * 当鼠标按下时触发一次。
+         */
+        MOUSE_DOWN = "mouse-down",
+        /**
+         * @en
+         * The event type for mouse move events
+         *
+         * @zh
+         * 当鼠标在目标节点在目标节点区域中移动时，不论是否按下。
+         */
+        MOUSE_MOVE = "mouse-move",
+        /**
+         * @en
+         * The event type for mouse up events
+         *
+         * @zh
+         * 当鼠标从按下状态松开时触发一次。
+         */
+        MOUSE_UP = "mouse-up",
+        /**
+         * @en The event type indicates mouse leaves the window or canvas. Only Windows, macOS or web PC can
+         * trigger this event.
+         * @zh 当鼠标离开窗口或者 canvas 时发出该消息。只有 Windows、macOS 或者 PC web 会触发该事件。
+         */
+        MOUSE_LEAVE = "mouse-leave-window",
+        /**
+         * @en The event type indicates mouse enters the window or canvas. Only Windows, macOS or web PC can
+         * trigger this event.
+         * @zh 当鼠标进入窗口或者 canvas 时发出该消息。只有 Windows、macOS 或者 PC web 会触发该事件。
+         */
+        MOUSE_ENTER = "mouse-enter-window",
+        /**
+         * @en
+         * The event type for mouse wheel events
+         *
+         * @zh 手指开始触摸事件
+         */
+        MOUSE_WHEEL = "mouse-wheel",
+        /**
+         * @en The event type for the key down event
+         * @zh 当按下按键时触发的事件
+         */
+        KEY_DOWN = "keydown",
+        /**
+         * @en The event type for the key pressing event, the event will be continuously dispatched in the key pressed state
+         * @zh 当按着按键时触发的事件, 该事件在按下状态会持续派发
+         */
+        KEY_PRESSING = "key-pressing",
+        /**
+         * @en The event type for the key up event
+         * @zh 当松开按键时触发的事件
+         */
+        KEY_UP = "keyup",
+        /**
+         * @en
+         * The event type for the devicemotion event
+         *
+         * @zh
+         * 重力感应
+         */
+        DEVICEMOTION = "devicemotion",
+        /**
+         * @en The event type for gamepad input
+         * @zh 手柄输入事件
+         */
+        GAMEPAD_INPUT = "gamepad-input",
+        /**
+         * @en The event type for gamepad device change, including gamepad connecting and disconnecting
+         * @zh 手柄设备改变时触发的事件，包括手柄连接，手柄断开连接
+         */
+        GAMEPAD_CHANGE = "gamepad-change",
+        /**
+         * @en The event type for 6DOF handle input
+         * @zh 6DOF手柄输入事件
+         */
+        HANDLE_INPUT = "handle-input",
+        /**
+         * @en The event type for handle pose input
+         * @zh 手柄姿态输入事件
+         */
+        HANDLE_POSE_INPUT = "handle-pose-input",
+        /**
+         * @en The event type for hmd pose input
+         * @zh 头戴显示器姿态输入事件
+         */
+        HMD_POSE_INPUT = "hmd-pose-input",
+        /**
+         * @en The event type for handheld pose input
+         * @zh 手持设备相机姿态输入事件
+         */
+        HANDHELD_POSE_INPUT = "handheld-pose-input"
+    }
+    export type _cocos_input_types_event_enum__SystemEventTypeUnion = SystemEventType | NodeEventType | _cocos_input_types_event_enum__InputEventType | string;
+    /**
+     * Alias of `Function` but suppress eslint warning.
+     * Please avoid using it and explicitly specify function signatures as possible.
+     */
+    // eslint-disable-next-line @typescript-eslint/ban-types
+    export type _types_globals__AnyFunction = Function;
+    /**
+     * @en The event processor for Node
+     * @zh 节点事件类。
+     */
+    export class _cocos_scene_graph_node_event_processor__NodeEventProcessor {
+        /**
+         * @internal
+         */
+        static _maskComp: _types_globals__Constructor<Component> | null;
+        /**
+         * @internal
+         */
+        static callbacksInvoker: CallbacksInvoker<_cocos_scene_graph_node_event_processor__DispatcherEventType>;
+        /**
+         * Whether the node event is enabled
+         */
+        get isEnabled(): boolean;
+        /**
+         * The list of claimed touch ids
+         */
+        claimedTouchIdList: number[];
+        /**
+         * The masks in the parent chain of the node
+         */
+        maskList: _cocos_scene_graph_node_event_processor__IMask[] | null;
+        /**
+         * To cache camera priority.
+         */
+        cachedCameraPriority: number;
+        /**
+         * To record whether the mouse move in at the previous mouse event.
+         */
+        previousMouseIn: boolean;
+        /**
+         * The owner of node event processor.
+         */
+        get node(): Node;
+        /**
+         * Target in bubbling phase.
+         */
+        bubblingTarget: CallbacksInvoker<_cocos_input_types_event_enum__SystemEventTypeUnion> | null;
+        /**
+         * Target in capturing phase.
+         */
+        capturingTarget: CallbacksInvoker<_cocos_input_types_event_enum__SystemEventTypeUnion> | null;
+        /**
+         * Whether the node has registered the mouse event callback
+         */
+        shouldHandleEventMouse: boolean;
+        /**
+         * Whether the node has registered the touch event callback
+         */
+        shouldHandleEventTouch: boolean;
+        constructor(node: Node);
+        /**
+         * Set enable state of the node event processor
+         * @param value Enable state
+         * @param recursive Recursively set the state or not
+         * @returns void
+         */
+        setEnabled(value: boolean, recursive?: boolean): void;
+        reattach(): void;
+        destroy(): void;
+        on(type: NodeEventType, callback: _types_globals__AnyFunction, target?: unknown, useCapture?: boolean): _types_globals__AnyFunction;
+        once(type: NodeEventType, callback: _types_globals__AnyFunction, target?: unknown, useCapture?: boolean): _types_globals__AnyFunction;
+        off(type: NodeEventType, callback?: _types_globals__AnyFunction, target?: unknown, useCapture?: boolean): void;
+        targetOff(target: unknown): void;
+        emit(type: _cocos_input_types_event_enum__SystemEventTypeUnion, arg0?: any, arg1?: any, arg2?: any, arg3?: any, arg4?: any): void;
+        dispatchEvent(event: Event): void;
+        hasEventListener(type: _cocos_input_types_event_enum__SystemEventTypeUnion, callback?: _types_globals__AnyFunction, target?: unknown): boolean;
+        /**
+         * @zh
+         * 获得所提供的事件类型在目标捕获阶段监听的所有目标。
+         * 捕获阶段包括从根节点到目标节点的过程。
+         * 结果保存在数组参数中，并且必须从子节点排序到父节点。
+         *
+         * @param type - 一个监听事件类型的字符串。
+         * @param array - 接收目标的数组。
+         */
+        getCapturingTargets(type: string, targets: Node[]): void;
+        /**
+         * @zh
+         * 获得所提供的事件类型在目标冒泡阶段监听的所有目标。
+         * 冒泡阶段目标节点到根节点的过程。
+         * 结果保存在数组参数中，并且必须从子节点排序到父节点。
+         *
+         * @param type - 一个监听事件类型的字符串。
+         * @param array - 接收目标的数组。
+         */
+        getBubblingTargets(type: string, targets: Node[]): void;
+        onUpdatingSiblingIndex(): void;
+        /**
+         * @engineInternal
+         * @mangle
+         */
+        _handleEventMouse(eventMouse: EventMouse): boolean;
+        /**
+         * @engineInternal
+         * @mangle
+         */
+        _handleEventTouch(eventTouch: EventTouch): boolean | void;
+    }
+    export type _types_globals__AbstractedConstructor<T = unknown> = abstract new (...args: any[]) => T;
+    export class _cocos_2d_framework_ui_skew__UISkew extends Component {
+        constructor();
+        /**
+         * @engineInternal
+         * @mangle
+         */
+        isSkewEnabled(): boolean;
+        get rotational(): boolean;
+        set rotational(value: boolean);
+        protected __preload(): void;
+        protected onEnable(): void;
+        protected onDisable(): void;
+        protected onDestroy(): void;
+        /**
+         * @en Gets the skew on x axis. Unit is degree.
+         * @zh 获取 X 轴斜切角度。
+         */
+        get x(): number;
+        /**
+         * @en Sets the skew on x axis. Unit is degree.
+         * @zh 设置 X 轴斜切角度。
+         */
+        set x(v: number);
+        /**
+         * @en Gets the skew on y axis. Unit is degree.
+         * @zh 获取 Y 轴斜切角度。
+         */
+        get y(): number;
+        /**
+         * @en Sets the skew on y axis. Unit is degree.
+         * @zh 设置 Y 轴斜切角度。
+         */
+        set y(v: number);
+        /**
+         * @en Gets the skew value of the node. Unit is degree.
+         * @zh 获取节点斜切角度。
+         */
+        get skew(): Readonly<Vec2>;
+        /**
+         * @en Sets the skew value of the node. Unit is degree.
+         * @zh 设置节点斜切角度。
+         */
+        set skew(value: Readonly<Vec2>);
+        /**
+         * @en Sets the skew value of the node by Vec2.
+         * @zh 设置节点斜切角度。
+         * @param @en value The skew value in Vec2. @zh 斜切角度值。
+         */
+        setSkew(value: Readonly<math.IVec2Like>): void;
+        /**
+         * @en Sets the skew value of the node by x and y.
+         * @zh 设置节点斜切角度。
+         * @param x @en The skew on x axis. @zh X 轴斜切角度。
+         * @param y @en The skew on y axis. @zh Y 轴斜切角度。
+         */
+        setSkew(x: number, y: number): void;
+        /**
+         * @en Copies and returns the skew value of the node.
+         * @zh 拷贝节点斜切角度值并返回。
+         * @returns @en The skew value of the node. @zh 节点斜切角度。
+         */
+        getSkew(out?: Vec2): Vec2;
+    }
+    /**
+     * @en Node's UI properties abstraction
+     * @zh 节点上 UI 相关的属性抽象类
+     */
+    export class _cocos_scene_graph_node_ui_properties__NodeUIProperties {
+        /**
+         * @en The UI transform component
+         * @zh UI 变换组件
+         */
+        get uiTransformComp(): UITransform | null;
+        set uiTransformComp(value: UITransform | null);
+        /**
+         * @en The base UI component
+         * @zh UI 基类组件
+         */
+        get uiComp(): UIMeshRenderer | UIRenderer | null;
+        set uiComp(comp: UIMeshRenderer | UIRenderer | null);
+        /**
+         * NOTE: engineInternal tag cannot only mark opacity setter as internal.
+         * @engineInternal
+         * @mangle
+         */
+        setOpacity(v: number): void;
+        get opacity(): number;
+        get localOpacity(): number;
+        set localOpacity(val: number);
+        colorDirty: boolean;
+        protected _uiTransformComp: UITransform | null;
+        /**
+         * @engineInternal
+         * @mangle
+         */
+        _uiSkewComp: _cocos_2d_framework_ui_skew__UISkew | null;
+        constructor(node: Node);
+        /**
+         * @deprecated since v3.4
+         */
+        applyOpacity(effectOpacity: number): void;
+        /**
+         * @en Make the opacity state of node tree is dirty, not effect anymore
+         * @zh 为结点树的透明度状态设置脏标签，不再有效果
+         * @deprecated since v3.4
+         */
+        static markOpacityTree(node: any, isDirty?: boolean): void;
+    }
+    export type _types_globals__RecursivePartial<T> = {
+        [P in keyof T]?: T[P] extends Array<infer U> ? Array<_types_globals__RecursivePartial<U>> : T[P] extends ReadonlyArray<infer V> ? ReadonlyArray<_types_globals__RecursivePartial<V>> : _types_globals__RecursivePartial<T[P]>;
+    };
+    /**
+     * @en
+     * The definition of the parameter for building a box.
+     * @zh
+     * 立方体参数选项。
+     */
+    export interface _cocos_primitive_box__IBoxOptions extends _types_globals__RecursivePartial<primitives.IGeometryOptions> {
+        /**
+         * @en
+         * Box extent on X-axis.
+         * @zh
+         * 立方体宽度。
+         */
+        width?: number;
+        /**
+         * @en
+         * Box extent on Y-axis.
+         * @zh
+         * 立方体高度。
+         */
+        height?: number;
+        /**
+         * @en
+         * Box extent on Z-axis.
+         * @zh
+         * 立方体长度。
+         */
+        length?: number;
+        /**
+         * @en
+         * Segment count on X-axis.
+         * @zh
+         * 宽度线段数。
+         */
+        widthSegments?: number;
+        /**
+         * @en
+         * Segment count on Y-axis.
+         * @zh
+         * 高度线段数。
+         */
+        heightSegments?: number;
+        /**
+         * @en
+         * Segment count on Z-axis.
+         * @zh
+         * 长度线段数。
+         */
+        lengthSegments?: number;
+    }
+    /**
+     * @en
+     * The definition of the parameter for building a cylinder.
+     * @zh
+     * 圆柱参数选项。
+     */
+    export interface _cocos_primitive_cylinder__ICylinderOptions extends primitives.IGeometryOptions {
+        radialSegments: number;
+        heightSegments: number;
+        capped: boolean;
+        arc: number;
+    }
+    export type _cocos_primitive_cone__IConeOptions = _cocos_primitive_cylinder__ICylinderOptions;
+    /**
+     * @en
+     * The definition of the parameter for building a plane.
+     * @zh
+     * 平面参数选项。
+     */
+    export interface _cocos_primitive_plane__IPlaneOptions extends _types_globals__RecursivePartial<primitives.IGeometryOptions> {
+        /**
+         * Plane extent on X-axis.
+         */
+        width: number;
+        /**
+         * Plane extent on Z-axis.
+         */
+        length: number;
+        /**
+         * Segment count on X-axis.
+         */
+        widthSegments: number;
+        /**
+         * Segment count on Z-axis.
+         */
+        lengthSegments: number;
+    }
+    export interface _cocos_primitive_quad__IQuadOptions extends _types_globals__RecursivePartial<primitives.IGeometryOptions> {
+        /** Width on the X axis. Defaults to 1. */
+        width?: number;
+        /** Height on the Y axis. Defaults to 1. */
+        height?: number;
+    }
+    /**
+     * @zh
+     * 球参数选项。
+     * @en
+     * The options of sphere
+     */
+    export interface _cocos_primitive_sphere__ISphereOptions extends primitives.IGeometryOptions {
+        segments: number;
+    }
+    /**
+     * @zh
+     * 环面参数选项。
+     * @en
+     * The options about torus
+     */
+    export interface _cocos_primitive_torus__ITorusOptions extends primitives.IGeometryOptions {
+        radialSegments: number;
+        tubularSegments: number;
+        arc: number;
+    }
+    /**
+     * @en
+     * The definition of the parameter for building a capsule.
+     * @zh
+     * 胶囊体参数选项。
+     */
+    export interface _cocos_primitive_capsule__ICapsuteOptions {
+        sides: number;
+        heightSegments: number;
+        capped: boolean;
+        arc: number;
+    }
+    /**
+     * @en
+     * The definition of the parameter for building a circle.
+     * @zh
+     * 圆形参数选项。
+     */
+    export interface _cocos_primitive_circle__ICircleOptions extends primitives.IGeometryOptions {
+        segments: number;
+    }
+    export const _exports_air_viewer__optionalBackends: readonly [
+        "renderMode",
+        "webgpu",
+        "physics",
+        "physicsOptions",
+        "physics2D",
+        "box2d3"
+    ];
+    /** glTF 2.0 wire types. Unknown extension data is retained, never executed. */
+    export interface _air_assets_gltf_schema__Property {
+        name?: string;
+        extensions?: Record<string, unknown>;
+        extras?: unknown;
+    }
+    export interface _air_assets_gltf_schema__Accessor extends _air_assets_gltf_schema__Property {
+        bufferView?: number;
+        byteOffset?: number;
+        componentType: number;
+        normalized?: boolean;
+        count: number;
+        type: string;
+        min?: number[];
+        max?: number[];
+        sparse?: {
+            count: number;
+            indices: {
+                bufferView: number;
+                byteOffset?: number;
+                componentType: number;
+            };
+            values: {
+                bufferView: number;
+                byteOffset?: number;
+            };
+        };
+    }
+    export interface _air_assets_gltf_schema__TextureInfo extends _air_assets_gltf_schema__Property {
+        index: number;
+        texCoord?: number;
+        scale?: number;
+        strength?: number;
+    }
+    export interface _air_assets_gltf_schema__GLTFMaterial extends _air_assets_gltf_schema__Property {
+        pbrMetallicRoughness?: {
+            baseColorFactor?: number[];
+            baseColorTexture?: _air_assets_gltf_schema__TextureInfo;
+            metallicFactor?: number;
+            roughnessFactor?: number;
+            metallicRoughnessTexture?: _air_assets_gltf_schema__TextureInfo;
+        };
+        normalTexture?: _air_assets_gltf_schema__TextureInfo;
+        occlusionTexture?: _air_assets_gltf_schema__TextureInfo;
+        emissiveTexture?: _air_assets_gltf_schema__TextureInfo;
+        emissiveFactor?: number[];
+        alphaMode?: string;
+        alphaCutoff?: number;
+        doubleSided?: boolean;
+    }
+    export interface _air_assets_gltf_schema__Primitive extends _air_assets_gltf_schema__Property {
+        attributes: Record<string, number>;
+        indices?: number;
+        material?: number;
+        mode?: number;
+        targets?: Record<string, number>[];
+    }
+    export interface _air_assets_gltf_schema__GLTFNode extends _air_assets_gltf_schema__Property {
+        children?: number[];
+        mesh?: number;
+        skin?: number;
+        camera?: number;
+        matrix?: number[];
+        translation?: number[];
+        rotation?: number[];
+        scale?: number[];
+        weights?: number[];
+    }
+    export interface _air_assets_gltf_schema__GLTFDocument extends _air_assets_gltf_schema__Property {
+        asset: {
+            version: string;
+            minVersion?: string;
+        };
+        extensionsRequired?: string[];
+        extensionsUsed?: string[];
+        buffers?: {
+            uri?: string;
+            byteLength: number;
+        }[];
+        bufferViews?: {
+            buffer: number;
+            byteOffset?: number;
+            byteLength: number;
+            byteStride?: number;
+            extensions?: Record<string, unknown>;
+        }[];
+        accessors?: _air_assets_gltf_schema__Accessor[];
+        images?: (_air_assets_gltf_schema__Property & {
+            uri?: string;
+            bufferView?: number;
+            mimeType?: string;
+        })[];
+        textures?: (_air_assets_gltf_schema__Property & {
+            source?: number;
+            sampler?: number;
+        })[];
+        samplers?: {
+            magFilter?: number;
+            minFilter?: number;
+            wrapS?: number;
+            wrapT?: number;
+        }[];
+        materials?: _air_assets_gltf_schema__GLTFMaterial[];
+        meshes?: (_air_assets_gltf_schema__Property & {
+            primitives: _air_assets_gltf_schema__Primitive[];
+            weights?: number[];
+        })[];
+        nodes?: _air_assets_gltf_schema__GLTFNode[];
+        skins?: (_air_assets_gltf_schema__Property & {
+            joints: number[];
+            inverseBindMatrices?: number;
+            skeleton?: number;
+        })[];
+        animations?: (_air_assets_gltf_schema__Property & {
+            samplers: {
+                input: number;
+                output: number;
+                interpolation?: string;
+            }[];
+            channels: {
+                sampler: number;
+                target: {
+                    node?: number;
+                    path: string;
+                };
+            }[];
+        })[];
+        scenes?: (_air_assets_gltf_schema__Property & {
+            nodes?: number[];
+        })[];
+        scene?: number;
+        cameras?: unknown[];
+    }
+    export interface _air_assets_gltf_parser_context__AccessorData {
+        values: number[];
+        components: number;
+        count: number;
+        source: _air_assets_gltf_schema__Accessor;
+    }
+    /** Parse-scoped state: buffers, accessor cache, dependency promise cache, cleanup stack and cancellation. */
+    export class _air_assets_gltf_parser_context__GLTFParserContext {
+        readonly json: _air_assets_gltf_schema__GLTFDocument;
+        readonly baseUrl?: string | undefined;
+        readonly options: GLTFLoaderOptions;
+        readonly warnings: string[];
+        readonly buffers: ArrayBuffer[];
+        /** Extension handlers resolved for this parse, in registry order. Set by the loader before use. */
+        handlers: readonly GLTFExtensionHandler[];
+        /** Handler-normalized material features, indexed by material. Set by the loader before mesh/material build. */
+        materialFeatures: readonly GLTFMaterialFeatures[];
+        constructor(json: _air_assets_gltf_schema__GLTFDocument, baseUrl?: string | undefined, options?: GLTFLoaderOptions, policyOrigin?: string | null);
+        get signal(): AbortSignal | undefined;
+        /** True when the document declares the extension and a handler takes part in this parse. */
+        extensionActive(name: string): boolean;
+        throwIfAborted(): void;
+        /** Wait without letting a canceled/failed parse consume late decoder or extension results. */
+        wait<T>(factory: () => T | PromiseLike<T>): Promise<T>;
+        report(phase: GLTFLoadProgress["phase"], loaded: number, total: number, url?: string): void;
+        warn(message: string): void;
+        /**
+         * Deduplicates concurrent dependency work: the promise itself is cached, so the same
+         * key only executes once even before it settles. Failed promises are evicted, allowing
+         * a repaired network or decoder to retry.
+         */
+        dependency<T>(key: string, factory: () => Promise<T>): Promise<T>;
+        /** Registers parser-owned temporaries (blob URLs, workers, decoded buffers) for LIFO disposal. */
+        addCleanup(cleanup: () => void): void;
+        /** Releases all parse-scoped state. Safe to call repeatedly; ownership of Cocos assets is separate. */
+        dispose(): void;
+        releaseDecodedData(): void;
+        resolve(uri: string): string;
+        request(uri: string): Promise<ArrayBuffer>;
+        loadBuffers(bin?: ArrayBuffer): Promise<void>;
+        /**
+         * Runs the bufferView hook of every handler (meshopt decompression) once per view and
+         * validates the result. Views without a decompressed payload keep their raw data, which is
+         * the documented fallback for optional compression extensions.
+         */
+        resolveBufferViews(): Promise<void>;
+        /** Runs the primitive hook of every handler (Draco) once per primitive, before mesh build. */
+        resolvePrimitives(): Promise<void>;
+        /** Decoded geometry for a mesh/primitive pair, or undefined when accessors apply. */
+        decodedPrimitive(meshIndex: number, primitiveIndex: number): DecodedPrimitive | undefined;
+        bufferView(index: number): Uint8Array;
+        accessor(index: number): _air_assets_gltf_parser_context__AccessorData;
+    }
+    export interface _air_assets_gltf_nodes__NodeLayout {
+        names: string[];
+        paths: string[];
+        parents: number[];
+        transforms: {
+            p: Vec3;
+            q: Quat;
+            s: Vec3;
+        }[];
+    }
+    export const _air_assets_gltf_loader__parseResolved: unique symbol;
+    /** Logical transcode targets, decoupled from any single engine/wasm enum. */
+    export type _air_assets_gltf_decoder_types__KTX2TargetFormat = "BC7_SRGB" | "BC7" | "ETC2_SRGB8_ALPHA8" | "ETC2_RGBA8" | "ETC2_SRGB8" | "ETC2_RGB8" | "ASTC_4x4_SRGB" | "ASTC_4x4" | "RGBA8_SRGB" | "RGBA8";
+    export interface _air_assets_gltf_decoder_ktx2__BasisLevelInfo {
+        width: number;
+        height: number;
+        origWidth: number;
+        origHeight: number;
+    }
+    export interface _air_assets_gltf_decoder_ktx2__BasisKTX2File {
+        isValid(): boolean;
+        isUASTC(): boolean;
+        getWidth(): number;
+        getHeight(): number;
+        getLayers(): number;
+        getLevels(): number;
+        getFaces(): number;
+        getHasAlpha(): boolean;
+        /** Absent in older bindings; the adapter then reads the KTX2 descriptor directly. */
+        getDFDTransferFunc?(): number;
+        startTranscoding(): boolean;
+        getImageLevelInfo(mip: number, layer: number, face: number): _air_assets_gltf_decoder_ktx2__BasisLevelInfo;
+        getImageTranscodedSizeInBytes(mip: number, layer: number, face: number, format: number): number;
+        transcodeImage(dst: Uint8Array, mip: number, layer: number, face: number, format: number, decodeFlags: number, x: number, y: number): boolean;
+        close(): void;
+        delete(): void;
+    }
+    export interface _air_assets_gltf_decoder_draco__DracoBufferLike {
+        Init(data: Int8Array | Uint8Array, length: number): void;
+    }
+    export interface _air_assets_gltf_decoder_draco__DracoMeshLike {
+        num_points(): number;
+        num_faces(): number;
+    }
+    export interface _air_assets_gltf_decoder_draco__DracoStatusLike {
+        ok(): boolean;
+        code?(): number;
+    }
+    export interface _air_assets_gltf_decoder_draco__DracoAttributeLike {
+        num_components?(): number;
+    }
+    export interface _air_assets_gltf_decoder_draco__DracoArrayLike {
+        GetValue(index: number): number;
+    }
+    export interface _air_assets_gltf_decoder_draco__DracoDecoderLike {
+        GetEncodedGeometryType(buffer: _air_assets_gltf_decoder_draco__DracoBufferLike): number;
+        DecodeArrayToMesh(data: Int8Array | Uint8Array, length: number, mesh: _air_assets_gltf_decoder_draco__DracoMeshLike): _air_assets_gltf_decoder_draco__DracoStatusLike;
+        DecodeBufferToMesh(buffer: _air_assets_gltf_decoder_draco__DracoBufferLike, mesh: _air_assets_gltf_decoder_draco__DracoMeshLike): _air_assets_gltf_decoder_draco__DracoStatusLike;
+        GetAttributeByUniqueId(mesh: _air_assets_gltf_decoder_draco__DracoMeshLike, id: number): _air_assets_gltf_decoder_draco__DracoAttributeLike | null;
+        GetAttributeFloatForAllPoints(mesh: _air_assets_gltf_decoder_draco__DracoMeshLike, attribute: _air_assets_gltf_decoder_draco__DracoAttributeLike, out: _air_assets_gltf_decoder_draco__DracoArrayLike): boolean;
+        GetAttributeInt32ForAllPoints?(mesh: _air_assets_gltf_decoder_draco__DracoMeshLike, attribute: _air_assets_gltf_decoder_draco__DracoAttributeLike, out: _air_assets_gltf_decoder_draco__DracoArrayLike): boolean;
+        GetTrianglesUInt32Array(mesh: _air_assets_gltf_decoder_draco__DracoMeshLike, out: _air_assets_gltf_decoder_draco__DracoArrayLike): boolean;
+        GetFaceFromMesh?(mesh: _air_assets_gltf_decoder_draco__DracoMeshLike, face: number, out: _air_assets_gltf_decoder_draco__DracoArrayLike): boolean;
+    }
+    /** Texture slot names shared by feature population and material construction. */
+    export const _air_assets_gltf_material_features__TEXTURE_SLOTS: readonly [
+        "baseColor",
+        "metallicRoughness",
+        "normal",
+        "occlusion",
+        "emissive",
+        "specular",
+        "specularColor",
+        "clearcoat",
+        "clearcoatRoughness",
+        "clearcoatNormal",
+        "anisotropy",
+        "iridescence",
+        "iridescenceIor",
+        "iridescenceThickness",
+        "bump",
+        "transmission",
+        "volumeThickness",
+        "sheenColor",
+        "sheenRoughness"
+    ];
+    export type _air_assets_gltf_material_features__TextureSlotName = (typeof _air_assets_gltf_material_features__TEXTURE_SLOTS)[number];
+    export interface _air_assets_gltf_material_texture_slots__TextureCoordinates {
+        texCoord: number;
+        row0: Vec4;
+        row1: Vec4;
+    }
     export type _cocos_rendering_pipeline_event__PipelineEventCallback = (...args: any[]) => void;
     export interface _cocos_rendering_pipeline_event__IPipelineEvent {
         on(type: PipelineEventType, callback: _cocos_rendering_pipeline_event__PipelineEventCallback, target?: any, once?: boolean): typeof callback;
@@ -68755,9 +70124,6 @@ declare namespace __private {
         getOrCreateDescriptorSet(light: renderer.scene.Light): gfx.DescriptorSet | undefined;
         destroy(): void;
     }
-    export type _types_globals__RecursivePartial<T> = {
-        [P in keyof T]?: T[P] extends Array<infer U> ? Array<_types_globals__RecursivePartial<U>> : T[P] extends ReadonlyArray<infer V> ? ReadonlyArray<_types_globals__RecursivePartial<V>> : _types_globals__RecursivePartial<T[P]>;
-    };
     export interface _cocos_render_scene_core_pass__IPassDynamics {
         [type: number]: {
             dirty: boolean;
@@ -68792,11 +70158,6 @@ declare namespace __private {
         getBuffer(handle: _cocos_render_scene_core_memory_pools__IHandle<P>): _cocos_render_scene_core_memory_pools__BufferArrayType;
         getTypedArray<K extends E[keyof E]>(handle: _cocos_render_scene_core_memory_pools__IHandle<P>, element: K): _cocos_render_scene_core_memory_pools__BufferArrayType;
         free(handle: _cocos_render_scene_core_memory_pools__IHandle<P>): void;
-    }
-    export type _types_globals__Constructor<T = unknown> = new (...args: any[]) => T;
-    export interface _types_globals__IWritableArrayLike<T> {
-        readonly length: number;
-        [index: number]: T;
     }
     export abstract class _cocos_core_memop_scalable_container__ScalableContainer {
         /**
@@ -68838,12 +70199,6 @@ declare namespace __private {
      */
     function _cocos_core_geometry_intersect__lineOBB(line: geometry.Line, obb: geometry.OBB): number;
     export type _cocos_core_scheduler__CallbackType = (dt?: number) => void;
-    /**
-     * Alias of `Function` but suppress eslint warning.
-     * Please avoid using it and explicitly specify function signatures as possible.
-     */
-    // eslint-disable-next-line @typescript-eslint/ban-types
-    export type _types_globals__AnyFunction = Function;
     /**
      * Light weight timer
      * @mangle
@@ -70791,14 +72146,14 @@ declare namespace __private {
     export class _cocos_rendering_shadow_csm_layers__CSMShadowLayer extends _cocos_rendering_shadow_csm_layers__ShadowLayerVolume {
         protected _splitCameraNear: number;
         protected _splitCameraFar: number;
-        protected _csmAtlas: math.Vec4;
+        protected _csmAtlas: Vec4;
         constructor(level: number);
         get splitCameraNear(): number;
         set splitCameraNear(val: number);
         get splitCameraFar(): number;
         set splitCameraFar(val: number);
-        get csmAtlas(): math.Vec4;
-        set csmAtlas(val: math.Vec4);
+        get csmAtlas(): Vec4;
+        set csmAtlas(val: Vec4);
         destroy(): void;
     }
     /**
@@ -70821,15 +72176,15 @@ declare namespace __private {
         destroy(): void;
     }
     export class _cocos_gi_light_probe_delaunay__Vertex {
-        position: math.Vec3;
-        normal: math.Vec3;
-        coefficients: math.Vec3[];
-        constructor(pos: math.Vec3);
+        position: Vec3;
+        normal: Vec3;
+        coefficients: Vec3[];
+        constructor(pos: Vec3);
     }
     export class _cocos_gi_light_probe_delaunay__CircumSphere {
-        center: math.Vec3;
+        center: Vec3;
         radiusSquared: number;
-        init(p0: math.Vec3, p1: math.Vec3, p2: math.Vec3, p3: math.Vec3): void;
+        init(p0: Vec3, p1: Vec3, p2: Vec3, p3: Vec3): void;
     }
     export class _cocos_gi_light_probe_delaunay__Delaunay {
         _probes: _cocos_gi_light_probe_delaunay__Vertex[];
@@ -70847,10 +72202,10 @@ declare namespace __private {
         vertex3: number;
         neighbours: number[];
         matrix: math.Mat3;
-        offset: math.Vec3;
+        offset: Vec3;
         sphere: _cocos_gi_light_probe_delaunay__CircumSphere;
         constructor(delaunay: _cocos_gi_light_probe_delaunay__Delaunay, v0: number, v1: number, v2: number, v3?: number);
-        isInCircumSphere(point: math.Vec3): boolean;
+        isInCircumSphere(point: Vec3): boolean;
         contain(vertexIndex: number): boolean;
         isInnerTetrahedron(): boolean;
         isOuterCell(): boolean;
@@ -70860,10 +72215,10 @@ declare namespace __private {
         get tetrahedrons(): _cocos_gi_light_probe_delaunay__Tetrahedron[];
         empty(): boolean;
         reset(): void;
-        updateProbes(points: math.Vec3[]): void;
+        updateProbes(points: Vec3[]): void;
         updateTetrahedrons(): void;
-        getInterpolationSHCoefficients(tetIndex: number, weights: math.Vec4, coefficients: math.Vec3[]): boolean;
-        getInterpolationWeights(position: math.Vec3, tetIndex: number, weights: math.Vec4): number;
+        getInterpolationSHCoefficients(tetIndex: number, weights: Vec4, coefficients: Vec3[]): boolean;
+        getInterpolationWeights(position: Vec3, tetIndex: number, weights: Vec4): number;
         hasCoefficients(): boolean;
     }
     /**
@@ -71036,391 +72391,8 @@ declare namespace __private {
         TT = 16,
         MAX_BIT_COUNT = 17
     }
-    export enum _cocos_scene_graph_node_event_processor__DispatcherEventType {
-        ADD_POINTER_EVENT_PROCESSOR = 0,
-        REMOVE_POINTER_EVENT_PROCESSOR = 1,
-        MARK_LIST_DIRTY = 2
-    }
-    export interface _cocos_scene_graph_node_event_processor__IMask {
-        index: number;
-        comp: Component;
-    }
-    /**
-     * @en The input event type
-     * @zh 输入事件类型
-     */
-    export enum _cocos_input_types_event_enum__InputEventType {
-        /**
-         * @en
-         * The event type for touch start event
-         *
-         * @zh
-         * 手指开始触摸事件。
-         */
-        TOUCH_START = "touch-start",
-        /**
-         * @en
-         * The event type for touch move event
-         *
-         * @zh
-         * 当手指在屏幕上移动时。
-         */
-        TOUCH_MOVE = "touch-move",
-        /**
-         * @en
-         * The event type for touch end event
-         *
-         * @zh
-         * 手指结束触摸事件。
-         */
-        TOUCH_END = "touch-end",
-        /**
-         * @en
-         * The event type for touch end event
-         *
-         * @zh
-         * 当手指在目标节点区域外离开屏幕时。
-         */
-        TOUCH_CANCEL = "touch-cancel",
-        /**
-         * @en
-         * The event type for mouse down events
-         *
-         * @zh
-         * 当鼠标按下时触发一次。
-         */
-        MOUSE_DOWN = "mouse-down",
-        /**
-         * @en
-         * The event type for mouse move events
-         *
-         * @zh
-         * 当鼠标在目标节点在目标节点区域中移动时，不论是否按下。
-         */
-        MOUSE_MOVE = "mouse-move",
-        /**
-         * @en
-         * The event type for mouse up events
-         *
-         * @zh
-         * 当鼠标从按下状态松开时触发一次。
-         */
-        MOUSE_UP = "mouse-up",
-        /**
-         * @en The event type indicates mouse leaves the window or canvas. Only Windows, macOS or web PC can
-         * trigger this event.
-         * @zh 当鼠标离开窗口或者 canvas 时发出该消息。只有 Windows、macOS 或者 PC web 会触发该事件。
-         */
-        MOUSE_LEAVE = "mouse-leave-window",
-        /**
-         * @en The event type indicates mouse enters the window or canvas. Only Windows, macOS or web PC can
-         * trigger this event.
-         * @zh 当鼠标进入窗口或者 canvas 时发出该消息。只有 Windows、macOS 或者 PC web 会触发该事件。
-         */
-        MOUSE_ENTER = "mouse-enter-window",
-        /**
-         * @en
-         * The event type for mouse wheel events
-         *
-         * @zh 手指开始触摸事件
-         */
-        MOUSE_WHEEL = "mouse-wheel",
-        /**
-         * @en The event type for the key down event
-         * @zh 当按下按键时触发的事件
-         */
-        KEY_DOWN = "keydown",
-        /**
-         * @en The event type for the key pressing event, the event will be continuously dispatched in the key pressed state
-         * @zh 当按着按键时触发的事件, 该事件在按下状态会持续派发
-         */
-        KEY_PRESSING = "key-pressing",
-        /**
-         * @en The event type for the key up event
-         * @zh 当松开按键时触发的事件
-         */
-        KEY_UP = "keyup",
-        /**
-         * @en
-         * The event type for the devicemotion event
-         *
-         * @zh
-         * 重力感应
-         */
-        DEVICEMOTION = "devicemotion",
-        /**
-         * @en The event type for gamepad input
-         * @zh 手柄输入事件
-         */
-        GAMEPAD_INPUT = "gamepad-input",
-        /**
-         * @en The event type for gamepad device change, including gamepad connecting and disconnecting
-         * @zh 手柄设备改变时触发的事件，包括手柄连接，手柄断开连接
-         */
-        GAMEPAD_CHANGE = "gamepad-change",
-        /**
-         * @en The event type for 6DOF handle input
-         * @zh 6DOF手柄输入事件
-         */
-        HANDLE_INPUT = "handle-input",
-        /**
-         * @en The event type for handle pose input
-         * @zh 手柄姿态输入事件
-         */
-        HANDLE_POSE_INPUT = "handle-pose-input",
-        /**
-         * @en The event type for hmd pose input
-         * @zh 头戴显示器姿态输入事件
-         */
-        HMD_POSE_INPUT = "hmd-pose-input",
-        /**
-         * @en The event type for handheld pose input
-         * @zh 手持设备相机姿态输入事件
-         */
-        HANDHELD_POSE_INPUT = "handheld-pose-input"
-    }
-    export type _cocos_input_types_event_enum__SystemEventTypeUnion = SystemEventType | NodeEventType | _cocos_input_types_event_enum__InputEventType | string;
-    /**
-     * @en The event processor for Node
-     * @zh 节点事件类。
-     */
-    export class _cocos_scene_graph_node_event_processor__NodeEventProcessor {
-        /**
-         * @internal
-         */
-        static _maskComp: _types_globals__Constructor<Component> | null;
-        /**
-         * @internal
-         */
-        static callbacksInvoker: CallbacksInvoker<_cocos_scene_graph_node_event_processor__DispatcherEventType>;
-        /**
-         * Whether the node event is enabled
-         */
-        get isEnabled(): boolean;
-        /**
-         * The list of claimed touch ids
-         */
-        claimedTouchIdList: number[];
-        /**
-         * The masks in the parent chain of the node
-         */
-        maskList: _cocos_scene_graph_node_event_processor__IMask[] | null;
-        /**
-         * To cache camera priority.
-         */
-        cachedCameraPriority: number;
-        /**
-         * To record whether the mouse move in at the previous mouse event.
-         */
-        previousMouseIn: boolean;
-        /**
-         * The owner of node event processor.
-         */
-        get node(): Node;
-        /**
-         * Target in bubbling phase.
-         */
-        bubblingTarget: CallbacksInvoker<_cocos_input_types_event_enum__SystemEventTypeUnion> | null;
-        /**
-         * Target in capturing phase.
-         */
-        capturingTarget: CallbacksInvoker<_cocos_input_types_event_enum__SystemEventTypeUnion> | null;
-        /**
-         * Whether the node has registered the mouse event callback
-         */
-        shouldHandleEventMouse: boolean;
-        /**
-         * Whether the node has registered the touch event callback
-         */
-        shouldHandleEventTouch: boolean;
-        constructor(node: Node);
-        /**
-         * Set enable state of the node event processor
-         * @param value Enable state
-         * @param recursive Recursively set the state or not
-         * @returns void
-         */
-        setEnabled(value: boolean, recursive?: boolean): void;
-        reattach(): void;
-        destroy(): void;
-        on(type: NodeEventType, callback: _types_globals__AnyFunction, target?: unknown, useCapture?: boolean): _types_globals__AnyFunction;
-        once(type: NodeEventType, callback: _types_globals__AnyFunction, target?: unknown, useCapture?: boolean): _types_globals__AnyFunction;
-        off(type: NodeEventType, callback?: _types_globals__AnyFunction, target?: unknown, useCapture?: boolean): void;
-        targetOff(target: unknown): void;
-        emit(type: _cocos_input_types_event_enum__SystemEventTypeUnion, arg0?: any, arg1?: any, arg2?: any, arg3?: any, arg4?: any): void;
-        dispatchEvent(event: Event): void;
-        hasEventListener(type: _cocos_input_types_event_enum__SystemEventTypeUnion, callback?: _types_globals__AnyFunction, target?: unknown): boolean;
-        /**
-         * @zh
-         * 获得所提供的事件类型在目标捕获阶段监听的所有目标。
-         * 捕获阶段包括从根节点到目标节点的过程。
-         * 结果保存在数组参数中，并且必须从子节点排序到父节点。
-         *
-         * @param type - 一个监听事件类型的字符串。
-         * @param array - 接收目标的数组。
-         */
-        getCapturingTargets(type: string, targets: Node[]): void;
-        /**
-         * @zh
-         * 获得所提供的事件类型在目标冒泡阶段监听的所有目标。
-         * 冒泡阶段目标节点到根节点的过程。
-         * 结果保存在数组参数中，并且必须从子节点排序到父节点。
-         *
-         * @param type - 一个监听事件类型的字符串。
-         * @param array - 接收目标的数组。
-         */
-        getBubblingTargets(type: string, targets: Node[]): void;
-        onUpdatingSiblingIndex(): void;
-        /**
-         * @engineInternal
-         * @mangle
-         */
-        _handleEventMouse(eventMouse: EventMouse): boolean;
-        /**
-         * @engineInternal
-         * @mangle
-         */
-        _handleEventTouch(eventTouch: EventTouch): boolean | void;
-    }
-    export type _types_globals__AbstractedConstructor<T = unknown> = abstract new (...args: any[]) => T;
-    export class _cocos_2d_framework_ui_skew__UISkew extends Component {
-        constructor();
-        /**
-         * @engineInternal
-         * @mangle
-         */
-        isSkewEnabled(): boolean;
-        get rotational(): boolean;
-        set rotational(value: boolean);
-        protected __preload(): void;
-        protected onEnable(): void;
-        protected onDisable(): void;
-        protected onDestroy(): void;
-        /**
-         * @en Gets the skew on x axis. Unit is degree.
-         * @zh 获取 X 轴斜切角度。
-         */
-        get x(): number;
-        /**
-         * @en Sets the skew on x axis. Unit is degree.
-         * @zh 设置 X 轴斜切角度。
-         */
-        set x(v: number);
-        /**
-         * @en Gets the skew on y axis. Unit is degree.
-         * @zh 获取 Y 轴斜切角度。
-         */
-        get y(): number;
-        /**
-         * @en Sets the skew on y axis. Unit is degree.
-         * @zh 设置 Y 轴斜切角度。
-         */
-        set y(v: number);
-        /**
-         * @en Gets the skew value of the node. Unit is degree.
-         * @zh 获取节点斜切角度。
-         */
-        get skew(): Readonly<math.Vec2>;
-        /**
-         * @en Sets the skew value of the node. Unit is degree.
-         * @zh 设置节点斜切角度。
-         */
-        set skew(value: Readonly<math.Vec2>);
-        /**
-         * @en Sets the skew value of the node by Vec2.
-         * @zh 设置节点斜切角度。
-         * @param @en value The skew value in Vec2. @zh 斜切角度值。
-         */
-        setSkew(value: Readonly<math.IVec2Like>): void;
-        /**
-         * @en Sets the skew value of the node by x and y.
-         * @zh 设置节点斜切角度。
-         * @param x @en The skew on x axis. @zh X 轴斜切角度。
-         * @param y @en The skew on y axis. @zh Y 轴斜切角度。
-         */
-        setSkew(x: number, y: number): void;
-        /**
-         * @en Copies and returns the skew value of the node.
-         * @zh 拷贝节点斜切角度值并返回。
-         * @returns @en The skew value of the node. @zh 节点斜切角度。
-         */
-        getSkew(out?: math.Vec2): math.Vec2;
-    }
-    /**
-     * @en Node's UI properties abstraction
-     * @zh 节点上 UI 相关的属性抽象类
-     */
-    export class _cocos_scene_graph_node_ui_properties__NodeUIProperties {
-        /**
-         * @en The UI transform component
-         * @zh UI 变换组件
-         */
-        get uiTransformComp(): UITransform | null;
-        set uiTransformComp(value: UITransform | null);
-        /**
-         * @en The base UI component
-         * @zh UI 基类组件
-         */
-        get uiComp(): UIMeshRenderer | UIRenderer | null;
-        set uiComp(comp: UIMeshRenderer | UIRenderer | null);
-        /**
-         * NOTE: engineInternal tag cannot only mark opacity setter as internal.
-         * @engineInternal
-         * @mangle
-         */
-        setOpacity(v: number): void;
-        get opacity(): number;
-        get localOpacity(): number;
-        set localOpacity(val: number);
-        colorDirty: boolean;
-        protected _uiTransformComp: UITransform | null;
-        /**
-         * @engineInternal
-         * @mangle
-         */
-        _uiSkewComp: _cocos_2d_framework_ui_skew__UISkew | null;
-        constructor(node: Node);
-        /**
-         * @deprecated since v3.4
-         */
-        applyOpacity(effectOpacity: number): void;
-        /**
-         * @en Make the opacity state of node tree is dirty, not effect anymore
-         * @zh 为结点树的透明度状态设置脏标签，不再有效果
-         * @deprecated since v3.4
-         */
-        static markOpacityTree(node: any, isDirty?: boolean): void;
-    }
-    export type _cocos_scene_graph_component_scheduler__InvokeFunc = (...args: unknown[]) => void;
-    function _cocos_scene_graph_component_scheduler__stableRemoveInactive(iterator: any, flagToClear: any): void;
-    export class _cocos_scene_graph_component_scheduler__LifeCycleInvoker {
-        static stableRemoveInactive: typeof _cocos_scene_graph_component_scheduler__stableRemoveInactive;
-        /**
-         * @engineInternal `_zero` is a protected property, we provide this public property for engine internal usage.
-         */
-        get zero(): js.array.MutableForwardIterator<any>;
-        /**
-         * @engineInternal `_neg` is a protected property, we provide this public property for engine internal usage.
-         */
-        get neg(): js.array.MutableForwardIterator<any>;
-        /**
-         * @engineInternal `_pos` is a protected property, we provide this public property for engine internal usage.
-         */
-        get pos(): js.array.MutableForwardIterator<any>;
-        protected _zero: js.array.MutableForwardIterator<any>;
-        protected _neg: js.array.MutableForwardIterator<any>;
-        protected _pos: js.array.MutableForwardIterator<any>;
-        protected _invoke: _cocos_scene_graph_component_scheduler__InvokeFunc;
-        constructor(invokeFunc: _cocos_scene_graph_component_scheduler__InvokeFunc);
-    }
     export class _cocos_scene_graph_node_activator__UnsortedInvoker extends _cocos_scene_graph_component_scheduler__LifeCycleInvoker {
         constructor(invokeFunc: _cocos_scene_graph_component_scheduler__InvokeFunc);
-        add(comp: Component): void;
-        remove(comp: Component): void;
-        cancelInactive(flagToClear: number): void;
-        invoke(): void;
-    }
-    export class _cocos_scene_graph_component_scheduler__OneOffInvoker extends _cocos_scene_graph_component_scheduler__LifeCycleInvoker {
         add(comp: Component): void;
         remove(comp: Component): void;
         cancelInactive(flagToClear: number): void;
@@ -71430,114 +72402,6 @@ declare namespace __private {
         preload: _cocos_scene_graph_node_activator__UnsortedInvoker;
         onLoad: _cocos_scene_graph_component_scheduler__OneOffInvoker;
         onEnable: _cocos_scene_graph_component_scheduler__OneOffInvoker;
-    }
-    export type _cocos_asset_assets_material__MaterialPropertyFull = renderer.MaterialProperty | _cocos_asset_assets_texture_base__TextureBase | gfx.Texture | null;
-    export enum _cocos_misc_camera_component__CameraEvent {
-        TARGET_TEXTURE_CHANGE = "tex-change"
-    }
-    export const _cocos_misc_camera_component__ProjectionType: typeof renderer.scene.CameraProjection;
-    export const _cocos_misc_camera_component__FOVAxis: typeof renderer.scene.CameraFOVAxis;
-    /**
-     * @en Clear screen flag enumeration of the camera.
-     * @zh 相机的清屏标记枚举。
-     */
-    export const _cocos_misc_camera_component__ClearFlag: {
-        /**
-         * @en Clear the screen with [[SceneGlobals.skybox]], will clear the depth and stencil buffer at the same time.
-         * @zh 使用指定天空盒 [[SceneGlobals.skybox]] 清屏，会同时清理深度和蒙版缓冲。
-         */
-        SKYBOX: number;
-        /**
-         * @en Clear the screen with the given [[Camera.clearColor]], will clear the depth and stencil buffer at the same time.
-         * @zh 使用指定的相机清屏颜色 [[Camera.clearColor]] 来清屏，会同时清理将深度和蒙版缓冲。
-         */
-        SOLID_COLOR: gfx.ClearFlagBit;
-        /**
-         * @en Only clear the depth and stencil buffer while keeping the color buffer intact. Often used in UI camera.
-         * @zh 只清理深度和蒙版缓冲，同时保留颜色缓冲不变。常用于 UI 相机。
-         */
-        DEPTH_ONLY: gfx.ClearFlagBit;
-        /**
-         * @en Don't clear anything and continue rendering.
-         * @zh 不清理任何内容就开始渲染，适合多 Camera 叠加渲染。
-         */
-        DONT_CLEAR: gfx.ClearFlagBit;
-    };
-    export const _cocos_misc_camera_component__Aperture: typeof renderer.scene.CameraAperture;
-    export const _cocos_misc_camera_component__Shutter: typeof renderer.scene.CameraShutter;
-    export const _cocos_misc_camera_component__ISO: typeof renderer.scene.CameraISO;
-    export class _cocos_scene_graph_component_scheduler__ReusableInvoker extends _cocos_scene_graph_component_scheduler__LifeCycleInvoker {
-        constructor(invokeFunc: _cocos_scene_graph_component_scheduler__InvokeFunc);
-        add(comp: Component): void;
-        remove(comp: Component): void;
-        invoke(dt: number): void;
-    }
-    /**
-     * @en The Manager for Component's life-cycle methods.
-     * It collaborates with [[NodeActivator]] to schedule and invoke life cycle methods for components
-     * @zh 组件生命周期函数的调度器。
-     * 它和 [[NodeActivator]] 一起调度并执行组件的生命周期函数。
-     */
-    export class _cocos_scene_graph_component_scheduler__ComponentScheduler {
-        /**
-         * @en The invoker of `start` callback
-         * @zh `start` 回调的调度器
-         */
-        startInvoker: _cocos_scene_graph_component_scheduler__OneOffInvoker;
-        /**
-         * @en The invoker of `update` callback
-         * @zh `update` 回调的调度器
-         */
-        updateInvoker: _cocos_scene_graph_component_scheduler__ReusableInvoker;
-        /**
-         * @en The invoker of `lateUpdate` callback
-         * @zh `lateUpdate` 回调的调度器
-         */
-        lateUpdateInvoker: _cocos_scene_graph_component_scheduler__ReusableInvoker;
-        constructor();
-        /**
-         * @en Cancel all future callbacks, including `start`, `update` and `lateUpdate`
-         * @zh 取消所有未来的函数调度，包括 `start`，`update` 和 `lateUpdate`
-         */
-        unscheduleAll(): void;
-        /**
-         * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-         */
-        _onEnabled(comp: Component): void;
-        /**
-         * @deprecated since v3.5.0, this is an engine private interface that will be removed in the future.
-         */
-        _onDisabled(comp: Component): void;
-        /**
-         * @en Enable a component
-         * @zh 启用一个组件
-         * @param comp The component to be enabled
-         * @param invoker The invoker which is responsible to schedule the `onEnable` call
-         */
-        enableComp(comp: Component, invoker?: _cocos_scene_graph_component_scheduler__OneOffInvoker): void;
-        /**
-         * @en Disable a component
-         * @zh 禁用一个组件
-         * @param comp The component to be disabled
-         */
-        disableComp(comp: Component): void;
-        /**
-         * @en Process start phase for registered components
-         * @zh 为当前注册的组件执行 start 阶段任务
-         */
-        startPhase(): void;
-        /**
-         * @en Process update phase for registered components
-         * @zh 为当前注册的组件执行 update 阶段任务
-         * @param dt @en Time passed after the last frame in seconds @zh 距离上一帧的时间，以秒计算
-         */
-        updatePhase(dt: number): void;
-        /**
-         * @en Process late update phase for registered components
-         * @zh 为当前注册的组件执行 late update 阶段任务
-         * @param dt @en Time passed after the last frame in seconds @zh 距离上一帧的时间，以秒计算
-         */
-        lateUpdatePhase(dt: number): void;
     }
     /**
      * @zh
@@ -71907,8 +72771,8 @@ declare namespace __private {
          * @zh 此几何体的轴对齐包围盒。
          */
         boundingBox: {
-            max: math.Vec3 | Readonly<math.Vec3>;
-            min: math.Vec3 | Readonly<math.Vec3>;
+            max: Vec3 | Readonly<Vec3>;
+            min: Vec3 | Readonly<Vec3>;
         };
     }
     /**
@@ -72743,12 +73607,12 @@ declare namespace __private {
      * @en The class for input source of 2D Axis, which is used to control the input signal of a mono input source
      * @zh 2D 轴的 InputSource 类，该类用于控制单一输入源的输入信号
      */
-    export class _pal_input_input_source__InputSourceAxis2D extends _pal_input_input_source__InputSource<math.Vec2> {
+    export class _pal_input_input_source__InputSourceAxis2D extends _pal_input_input_source__InputSource<Vec2> {
         /**
          * @en Get the signal value of the input source, which returns a Vec2 object.
          * @zh 获取输入源的信号值，该方法返回一个 Vec2 对象
          */
-        getValue(): math.Vec2;
+        getValue(): Vec2;
     }
     /**
      * @en The class for input source of 2D Axis, which is used to control the input signal of a composite of multi input source
@@ -72795,7 +73659,7 @@ declare namespace __private {
          * @en Get the signal value of the input source, which returns a Vec2 object.
          * @zh 获取输入源的信号值，该方法返回一个 Vec2 对象
          */
-        getValue(): math.Vec2;
+        getValue(): Vec2;
     }
     /**
      * @en The class for input source of dpad, whose input signal value a Vec2 object
@@ -72815,12 +73679,12 @@ declare namespace __private {
      * @en The class for input source of 3D Axis, which is used to control the input signal of a mono input source
      * @zh 3D 轴的 InputSource 类，该类用于控制单一输入源的输入信号
      */
-    export class _pal_input_input_source__InputSourceAxis3D extends _pal_input_input_source__InputSource<math.Vec3> {
+    export class _pal_input_input_source__InputSourceAxis3D extends _pal_input_input_source__InputSource<Vec3> {
         /**
          * @en Get the signal value of the input source, which returns a Vec3 object.
          * @zh 获取输入源的信号值，该方法返回一个 Vec3 对象
          */
-        getValue(): math.Vec3;
+        getValue(): Vec3;
     }
     /**
      * @en The class for input source of position, whose input signal value a Vec3 object
@@ -72831,19 +73695,19 @@ declare namespace __private {
          * @en Get the signal value of the input source, which returns a Vec3 object.
          * @zh 获取输入源的信号值，该方法返回一个 Vec3 对象
          */
-        getValue(): math.Vec3;
+        getValue(): Vec3;
     }
     export type _pal_input__InputSourcePosition = _pal_input_input_source__InputSourcePosition;
     /**
      * @en The class for input source of Quaternion, which is used to control the input signal of a mono input source
      * @zh 四元数的 InputSource 类，该类用于控制单一输入源的输入信号
      */
-    export class _pal_input_input_source__InputSourceQuat extends _pal_input_input_source__InputSource<math.Quat> {
+    export class _pal_input_input_source__InputSourceQuat extends _pal_input_input_source__InputSource<Quat> {
         /**
          * @en Get the signal value of the input source, which returns a Quat object.
          * @zh 获取输入源的信号值，该方法返回一个 Quat 对象
          */
-        getValue(): math.Quat;
+        getValue(): Quat;
     }
     /**
      * @en The class for input source of orientation, whose input signal value a Quat object
@@ -72854,7 +73718,7 @@ declare namespace __private {
          * @en Get the signal value of the input source, which returns a Quat object.
          * @zh 获取输入源的信号值，该方法返回一个 Quat 对象
          */
-        getValue(): math.Quat;
+        getValue(): Quat;
     }
     export type _pal_input__InputSourceOrientation = _pal_input_input_source__InputSourceOrientation;
     /**
@@ -73317,17 +74181,17 @@ declare namespace __private {
     export class _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendStateWriterInternal<P extends _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendingPropertyName> implements _cocos_animation_tracks_track__RuntimeBinding {
         protected _node: Node;
         protected _property: P;
-        protected _propertyBlendState: _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendStateTypeMap<_cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<math.Vec3>, _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<math.Quat>>[P];
+        protected _propertyBlendState: _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendStateTypeMap<_cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<Vec3>, _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<Quat>>[P];
         protected _host: _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendStateWriterHost;
         protected _constants: boolean;
-        constructor(_node: Node, _property: P, _propertyBlendState: _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendStateTypeMap<_cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<math.Vec3>, _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<math.Quat>>[P], _host: _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendStateWriterHost, _constants: boolean);
+        constructor(_node: Node, _property: P, _propertyBlendState: _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendStateTypeMap<_cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<Vec3>, _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<Quat>>[P], _host: _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendStateWriterHost, _constants: boolean);
         get node(): Node;
         get property(): P;
         getValue(): Node[P];
-        setValue(value: _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendStateTypeMap<_cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<math.Vec3>, _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<math.Quat>>[P]["result"]): void;
+        setValue(value: _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendStateTypeMap<_cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<Vec3>, _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<Quat>>[P]["result"]): void;
     }
     export type _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendStateWriter<P extends _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendingPropertyName> = Omit<_cocos_3d_skeletal_animation_skeletal_animation_blending__BlendStateWriterInternal<P>, "node" | "property">;
-    export abstract class _cocos_3d_skeletal_animation_skeletal_animation_blending__NodeBlendState<TVec3PropertyBlendState extends _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<math.Vec3>, TQuatPropertyBlendState extends _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<math.Quat>> {
+    export abstract class _cocos_3d_skeletal_animation_skeletal_animation_blending__NodeBlendState<TVec3PropertyBlendState extends _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<Vec3>, TQuatPropertyBlendState extends _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<Quat>> {
         get empty(): boolean;
         refProperty<P extends _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendingPropertyName>(node: Node, property: _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendingPropertyName): _cocos_3d_skeletal_animation_skeletal_animation_blending__NodeBlendState<TVec3PropertyBlendState, TQuatPropertyBlendState>["_properties"][P];
         deRefProperty(property: _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendingPropertyName): void;
@@ -73339,14 +74203,14 @@ declare namespace __private {
             eulerAngles?: TVec3PropertyBlendState;
             scale?: TVec3PropertyBlendState;
         };
-        protected abstract _createVec3BlendState(currentValue: Readonly<math.Vec3>): TVec3PropertyBlendState;
-        protected abstract _createQuatBlendState(currentValue: Readonly<math.Quat>): TQuatPropertyBlendState;
+        protected abstract _createVec3BlendState(currentValue: Readonly<Vec3>): TVec3PropertyBlendState;
+        protected abstract _createQuatBlendState(currentValue: Readonly<Quat>): TQuatPropertyBlendState;
     }
-    export abstract class _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendStateBuffer<TNodeBlendState extends _cocos_3d_skeletal_animation_skeletal_animation_blending__NodeBlendState<_cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<math.Vec3>, _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<math.Quat>> = _cocos_3d_skeletal_animation_skeletal_animation_blending__NodeBlendState<_cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<math.Vec3>, _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<math.Quat>>> {
+    export abstract class _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendStateBuffer<TNodeBlendState extends _cocos_3d_skeletal_animation_skeletal_animation_blending__NodeBlendState<_cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<Vec3>, _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<Quat>> = _cocos_3d_skeletal_animation_skeletal_animation_blending__NodeBlendState<_cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<Vec3>, _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<Quat>>> {
         protected _nodeBlendStates: Map<Node, TNodeBlendState>;
         createWriter<P extends _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendingPropertyName>(node: Node, property: P, host: _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendStateWriterHost, constants: boolean): _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendStateWriter<P>;
         destroyWriter<P extends _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendingPropertyName>(writer: _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendStateWriter<P>): void;
-        ref<P extends _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendingPropertyName>(node: Node, property: P): _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendStateTypeMap<_cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<math.Vec3>, _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<math.Quat>>[P];
+        ref<P extends _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendingPropertyName>(node: Node, property: P): _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendStateTypeMap<_cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<Vec3>, _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<Quat>>[P];
         deRef(node: Node, property: _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendingPropertyName): void;
         apply(): void;
         protected abstract createNodeBlendState(): TNodeBlendState;
@@ -73439,10 +74303,10 @@ declare namespace __private {
         get(index: number, resultValue: TValue): void;
         lerp(prevIndex: number, nextIndex: number, ratio: number, prevValue: TValue, nextValue: TValue, resultValue: TValue): void;
     }
-    export class _cocos_animation_exotic_animation_exotic_animation__ExoticVec3TrackValues extends _cocos_animation_exotic_animation_exotic_animation__ExoticVectorLikeTrackValues implements _cocos_animation_exotic_animation_exotic_animation__ExoticTrackValues<math.Vec3> {
+    export class _cocos_animation_exotic_animation_exotic_animation__ExoticVec3TrackValues extends _cocos_animation_exotic_animation_exotic_animation__ExoticVectorLikeTrackValues implements _cocos_animation_exotic_animation_exotic_animation__ExoticTrackValues<Vec3> {
         static imitate(values: _cocos_animation_exotic_animation_exotic_animation__FloatArray, model: _cocos_animation_exotic_animation_exotic_animation__ExoticVec3TrackValues): _cocos_animation_exotic_animation_exotic_animation__ExoticVec3TrackValues;
-        get(index: number, resultValue: math.Vec3): void;
-        lerp(prevIndex: number, nextIndex: number, ratio: number, prevValue: math.Vec3, nextValue: math.Vec3, resultValue: math.Vec3): void;
+        get(index: number, resultValue: Vec3): void;
+        lerp(prevIndex: number, nextIndex: number, ratio: number, prevValue: Vec3, nextValue: Vec3, resultValue: Vec3): void;
     }
     export class _cocos_animation_exotic_animation_exotic_animation__ExoticTrack<TTrackValues extends {
         toHashString(): string;
@@ -73456,10 +74320,10 @@ declare namespace __private {
         toHashString(): string;
     }
     export type _cocos_animation_exotic_animation_exotic_animation__ExoticVec3Track = _cocos_animation_exotic_animation_exotic_animation__ExoticTrack<_cocos_animation_exotic_animation_exotic_animation__ExoticVec3TrackValues>;
-    export class _cocos_animation_exotic_animation_exotic_animation__ExoticQuatTrackValues extends _cocos_animation_exotic_animation_exotic_animation__ExoticVectorLikeTrackValues implements _cocos_animation_exotic_animation_exotic_animation__ExoticTrackValues<math.Quat> {
+    export class _cocos_animation_exotic_animation_exotic_animation__ExoticQuatTrackValues extends _cocos_animation_exotic_animation_exotic_animation__ExoticVectorLikeTrackValues implements _cocos_animation_exotic_animation_exotic_animation__ExoticTrackValues<Quat> {
         static imitate(values: _cocos_animation_exotic_animation_exotic_animation__FloatArray, model: _cocos_animation_exotic_animation_exotic_animation__ExoticQuatTrackValues): _cocos_animation_exotic_animation_exotic_animation__ExoticQuatTrackValues;
-        get(index: number, resultValue: math.Quat): void;
-        lerp(prevIndex: number, nextIndex: number, ratio: number, prevValue: math.Quat, nextValue: math.Quat, resultValue: math.Quat): void;
+        get(index: number, resultValue: Quat): void;
+        lerp(prevIndex: number, nextIndex: number, ratio: number, prevValue: Quat, nextValue: Quat, resultValue: Quat): void;
     }
     export type _cocos_animation_exotic_animation_exotic_animation__ExoticQuatTrack = _cocos_animation_exotic_animation_exotic_animation__ExoticTrack<_cocos_animation_exotic_animation_exotic_animation__ExoticQuatTrackValues>;
     export class _cocos_animation_exotic_animation_exotic_animation__ExoticNodeAnimationEvaluator {
@@ -73523,12 +74387,12 @@ declare namespace __private {
     export class _cocos_animation_core_transform__Transform {
         static IDENTITY: Readonly<_cocos_animation_core_transform__Transform>;
         static ZERO: Readonly<_cocos_animation_core_transform__Transform>;
-        get position(): Readonly<math.Vec3>;
-        set position(value: Readonly<math.Vec3>);
-        get rotation(): Readonly<math.Quat>;
-        set rotation(value: Readonly<math.Quat>);
-        get scale(): Readonly<math.Vec3>;
-        set scale(value: Readonly<math.Vec3>);
+        get position(): Readonly<Vec3>;
+        set position(value: Readonly<Vec3>);
+        get rotation(): Readonly<Quat>;
+        set rotation(value: Readonly<Quat>);
+        get scale(): Readonly<Vec3>;
+        set scale(value: Readonly<Vec3>);
         static clone(src: _cocos_animation_core_transform__ReadonlyTransform): _cocos_animation_core_transform__Transform;
         static setIdentity(out: _cocos_animation_core_transform__Transform): _cocos_animation_core_transform__Transform;
         static copy(out: _cocos_animation_core_transform__Transform, src: _cocos_animation_core_transform__ReadonlyTransform): _cocos_animation_core_transform__Transform;
@@ -73585,13 +74449,13 @@ declare namespace __private {
         get byteOffset(): number;
         get length(): number;
         getTransform(index: number, out: _cocos_animation_core_transform__Transform): _cocos_animation_core_transform__Transform;
-        getPosition(index: number, out: math.Vec3): math.Vec3;
-        getRotation(index: number, out: math.Quat): math.Quat;
-        getScale(index: number, out: math.Vec3): math.Vec3;
+        getPosition(index: number, out: Vec3): Vec3;
+        getRotation(index: number, out: Quat): Quat;
+        getScale(index: number, out: Vec3): Vec3;
         setTransform(index: number, value: Readonly<_cocos_animation_core_transform__Transform>): void;
-        setPosition(index: number, value: Readonly<math.Vec3>): void;
-        setRotation(index: number, value: Readonly<math.Quat>): void;
-        setScale(index: number, value: Readonly<math.Vec3>): void;
+        setPosition(index: number, value: Readonly<Vec3>): void;
+        setRotation(index: number, value: Readonly<Quat>): void;
+        setScale(index: number, value: Readonly<Vec3>): void;
         /**
          * Same algorithm as https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/copyWithin
          * except for the the operating objects are transforms.
@@ -73885,10 +74749,10 @@ declare namespace __private {
     }
     export type _cocos_animation_animation_clip__ExoticAnimationEvaluator = ReturnType<_cocos_animation_exotic_animation_exotic_animation__ExoticAnimation["createEvaluator"]>;
     export class _cocos_animation_animation_clip__BoneTransform {
-        position: math.Vec3;
-        scale: math.Vec3;
-        rotation: math.Quat;
-        eulerAngles: math.Vec3;
+        position: Vec3;
+        scale: Vec3;
+        rotation: Quat;
+        eulerAngles: Vec3;
         getTransform(out: math.Mat4): void;
     }
     export class _cocos_animation_animation_clip__RootMotionEvaluation {
@@ -74102,30 +74966,30 @@ declare namespace __private {
         [_cocos_animation_define__createEvalSymbol](): _cocos_animation_tracks_track__TrackEval<unknown>;
     }
     export type _cocos_animation_tracks_track__RealChannel = _cocos_animation_tracks_track__Channel<RealCurve>;
-    export class _cocos_animation_tracks_vector_track__Vec2TrackEval implements _cocos_animation_tracks_track__TrackEval<math.Vec2> {
+    export class _cocos_animation_tracks_vector_track__Vec2TrackEval implements _cocos_animation_tracks_track__TrackEval<Vec2> {
         constructor(_x: RealCurve | undefined, _y: RealCurve | undefined);
         get requiresDefault(): boolean;
-        evaluate(time: number, defaultValue?: Readonly<math.Vec2>): math.Vec2;
+        evaluate(time: number, defaultValue?: Readonly<Vec2>): Vec2;
     }
-    export class _cocos_animation_tracks_vector_track__Vec3TrackEval implements _cocos_animation_tracks_track__TrackEval<math.Vec3> {
+    export class _cocos_animation_tracks_vector_track__Vec3TrackEval implements _cocos_animation_tracks_track__TrackEval<Vec3> {
         constructor(_x: RealCurve | undefined, _y: RealCurve | undefined, _z: RealCurve | undefined);
         get requiresDefault(): boolean;
-        evaluate(time: number, defaultValue?: Readonly<math.Vec3>): math.Vec3;
+        evaluate(time: number, defaultValue?: Readonly<Vec3>): Vec3;
     }
-    export class _cocos_animation_tracks_vector_track__Vec4TrackEval implements _cocos_animation_tracks_track__TrackEval<math.Vec4> {
+    export class _cocos_animation_tracks_vector_track__Vec4TrackEval implements _cocos_animation_tracks_track__TrackEval<Vec4> {
         constructor(_x: RealCurve | undefined, _y: RealCurve | undefined, _z: RealCurve | undefined, _w: RealCurve | undefined);
         get requiresDefault(): boolean;
-        evaluate(time: number, defaultValue?: Readonly<math.Vec4>): math.Vec4;
+        evaluate(time: number, defaultValue?: Readonly<Vec4>): Vec4;
     }
-    export class _cocos_animation_tracks_quat_track__QuatTrackEval implements _cocos_animation_tracks_track__TrackEval<math.Quat> {
+    export class _cocos_animation_tracks_quat_track__QuatTrackEval implements _cocos_animation_tracks_track__TrackEval<Quat> {
         constructor(_curve: QuatCurve);
         get requiresDefault(): boolean;
-        evaluate(time: number): math.Quat;
+        evaluate(time: number): Quat;
     }
-    export class _cocos_animation_tracks_color_track__ColorTrackEval implements _cocos_animation_tracks_track__TrackEval<math.Color> {
+    export class _cocos_animation_tracks_color_track__ColorTrackEval implements _cocos_animation_tracks_track__TrackEval<Color> {
         constructor(_x: RealCurve | undefined, _y: RealCurve | undefined, _z: RealCurve | undefined, _w: RealCurve | undefined);
         get requiresDefault(): boolean;
-        evaluate(time: number, defaultValue?: math.Color): math.Color;
+        evaluate(time: number, defaultValue?: Color): Color;
     }
     export class _cocos_animation_tracks_size_track__SizeTrackEval implements _cocos_animation_tracks_track__TrackEval<math.Size> {
         constructor(_width: RealCurve | undefined, _height: RealCurve | undefined);
@@ -74161,171 +75025,37 @@ declare namespace __private {
          */
         get(animationClip: AnimationClip): AnimationClip | undefined;
     }
-    export class _cocos_3d_skeletal_animation_skeletal_animation_blending__LegacyVec3PropertyBlendState implements _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<math.Vec3> {
+    export class _cocos_3d_skeletal_animation_skeletal_animation_blending__LegacyVec3PropertyBlendState implements _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<Vec3> {
         refCount: number;
         accumulatedWeight: number;
-        result: math.Vec3;
-        blend(value: Readonly<math.Vec3>, weight: number): void;
+        result: Vec3;
+        blend(value: Readonly<Vec3>, weight: number): void;
         reset(): void;
     }
-    export class _cocos_3d_skeletal_animation_skeletal_animation_blending__LegacyQuatPropertyBlendState implements _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<math.Quat> {
+    export class _cocos_3d_skeletal_animation_skeletal_animation_blending__LegacyQuatPropertyBlendState implements _cocos_3d_skeletal_animation_skeletal_animation_blending__PropertyBlendState<Quat> {
         refCount: number;
         accumulatedWeight: number;
-        result: math.Quat;
-        blend(value: Readonly<math.Quat>, weight: number): void;
+        result: Quat;
+        blend(value: Readonly<Quat>, weight: number): void;
         reset(): void;
     }
     export class _cocos_3d_skeletal_animation_skeletal_animation_blending__LegacyNodeBlendState extends _cocos_3d_skeletal_animation_skeletal_animation_blending__NodeBlendState<_cocos_3d_skeletal_animation_skeletal_animation_blending__LegacyVec3PropertyBlendState, _cocos_3d_skeletal_animation_skeletal_animation_blending__LegacyQuatPropertyBlendState> {
         apply(node: Node): void;
-        protected _createVec3BlendState(_currentValue: Readonly<math.Vec3>): _cocos_3d_skeletal_animation_skeletal_animation_blending__LegacyVec3PropertyBlendState;
-        protected _createQuatBlendState(_currentValue: Readonly<math.Quat>): _cocos_3d_skeletal_animation_skeletal_animation_blending__LegacyQuatPropertyBlendState;
+        protected _createVec3BlendState(_currentValue: Readonly<Vec3>): _cocos_3d_skeletal_animation_skeletal_animation_blending__LegacyVec3PropertyBlendState;
+        protected _createQuatBlendState(_currentValue: Readonly<Quat>): _cocos_3d_skeletal_animation_skeletal_animation_blending__LegacyQuatPropertyBlendState;
     }
     export class _cocos_3d_skeletal_animation_skeletal_animation_blending__LegacyBlendStateBuffer extends _cocos_3d_skeletal_animation_skeletal_animation_blending__BlendStateBuffer<_cocos_3d_skeletal_animation_skeletal_animation_blending__LegacyNodeBlendState> {
         protected createNodeBlendState(): _cocos_3d_skeletal_animation_skeletal_animation_blending__LegacyNodeBlendState;
     }
     export type _cocos_3d_skeletal_animation_skeletal_animation_data_hub__BakeData = ReturnType<AnimationClip[typeof _cocos_animation_internal_symbols__BAKE_SKELETON_CURVE_SYMBOL]>;
     export interface _cocos_3d_skeletal_animation_skeletal_animation_state__ITransform {
-        pos: math.Vec3;
-        rot: math.Quat;
-        scale: math.Vec3;
+        pos: Vec3;
+        rot: Quat;
+        scale: Vec3;
     }
     export interface _cocos_3d_skeletal_animation_skeletal_animation_state__ISocketData {
         target: Node;
         frames: _cocos_3d_skeletal_animation_skeletal_animation_state__ITransform[];
-    }
-    /**
-     * @en
-     * The definition of the parameter for building a box.
-     * @zh
-     * 立方体参数选项。
-     */
-    export interface _cocos_primitive_box__IBoxOptions extends _types_globals__RecursivePartial<primitives.IGeometryOptions> {
-        /**
-         * @en
-         * Box extent on X-axis.
-         * @zh
-         * 立方体宽度。
-         */
-        width?: number;
-        /**
-         * @en
-         * Box extent on Y-axis.
-         * @zh
-         * 立方体高度。
-         */
-        height?: number;
-        /**
-         * @en
-         * Box extent on Z-axis.
-         * @zh
-         * 立方体长度。
-         */
-        length?: number;
-        /**
-         * @en
-         * Segment count on X-axis.
-         * @zh
-         * 宽度线段数。
-         */
-        widthSegments?: number;
-        /**
-         * @en
-         * Segment count on Y-axis.
-         * @zh
-         * 高度线段数。
-         */
-        heightSegments?: number;
-        /**
-         * @en
-         * Segment count on Z-axis.
-         * @zh
-         * 长度线段数。
-         */
-        lengthSegments?: number;
-    }
-    /**
-     * @en
-     * The definition of the parameter for building a cylinder.
-     * @zh
-     * 圆柱参数选项。
-     */
-    export interface _cocos_primitive_cylinder__ICylinderOptions extends primitives.IGeometryOptions {
-        radialSegments: number;
-        heightSegments: number;
-        capped: boolean;
-        arc: number;
-    }
-    export type _cocos_primitive_cone__IConeOptions = _cocos_primitive_cylinder__ICylinderOptions;
-    /**
-     * @en
-     * The definition of the parameter for building a plane.
-     * @zh
-     * 平面参数选项。
-     */
-    export interface _cocos_primitive_plane__IPlaneOptions extends _types_globals__RecursivePartial<primitives.IGeometryOptions> {
-        /**
-         * Plane extent on X-axis.
-         */
-        width: number;
-        /**
-         * Plane extent on Z-axis.
-         */
-        length: number;
-        /**
-         * Segment count on X-axis.
-         */
-        widthSegments: number;
-        /**
-         * Segment count on Z-axis.
-         */
-        lengthSegments: number;
-    }
-    export interface _cocos_primitive_quad__IQuadOptions extends _types_globals__RecursivePartial<primitives.IGeometryOptions> {
-        /** Width on the X axis. Defaults to 1. */
-        width?: number;
-        /** Height on the Y axis. Defaults to 1. */
-        height?: number;
-    }
-    /**
-     * @zh
-     * 球参数选项。
-     * @en
-     * The options of sphere
-     */
-    export interface _cocos_primitive_sphere__ISphereOptions extends primitives.IGeometryOptions {
-        segments: number;
-    }
-    /**
-     * @zh
-     * 环面参数选项。
-     * @en
-     * The options about torus
-     */
-    export interface _cocos_primitive_torus__ITorusOptions extends primitives.IGeometryOptions {
-        radialSegments: number;
-        tubularSegments: number;
-        arc: number;
-    }
-    /**
-     * @en
-     * The definition of the parameter for building a capsule.
-     * @zh
-     * 胶囊体参数选项。
-     */
-    export interface _cocos_primitive_capsule__ICapsuteOptions {
-        sides: number;
-        heightSegments: number;
-        capped: boolean;
-        arc: number;
-    }
-    /**
-     * @en
-     * The definition of the parameter for building a circle.
-     * @zh
-     * 圆形参数选项。
-     */
-    export interface _cocos_primitive_circle__ICircleOptions extends primitives.IGeometryOptions {
-        segments: number;
     }
     export enum _cocos_primitive_primitive__PrimitiveType {
         BOX = 0,
@@ -75097,7 +75827,7 @@ declare namespace __private {
         syncPhysicsToScene(): void;
         syncSceneToPhysics(): void;
         raycast(p1: math.IVec2Like, p2: math.IVec2Like, type: ERaycast2DType, mask: number): RaycastResult2D[];
-        testPoint(p: math.Vec2): readonly Collider2D[];
+        testPoint(p: Vec2): readonly Collider2D[];
         testAABB(rect: math.Rect): readonly Collider2D[];
         drawDebug(): void;
         clearContacts(): void;
@@ -75305,11 +76035,11 @@ declare namespace __private {
         getWorldPoint<Out extends math.IVec2Like>(localPoint: math.IVec2Like, out: Out): Out;
         getLocalCenter<Out extends math.IVec2Like>(out: Out): Out;
         getWorldCenter<Out extends math.IVec2Like>(out: Out): Out;
-        applyForce(force: math.Vec2, point: math.Vec2, wake: boolean): any;
-        applyForceToCenter(force: math.Vec2, wake: boolean): any;
+        applyForce(force: Vec2, point: Vec2, wake: boolean): any;
+        applyForceToCenter(force: Vec2, wake: boolean): any;
         applyTorque(torque: number, wake: boolean): any;
-        applyLinearImpulse(impulse: math.Vec2, point: math.Vec2, wake: boolean): any;
-        applyLinearImpulseToCenter(impulse: math.Vec2, wake: boolean): any;
+        applyLinearImpulse(impulse: Vec2, point: Vec2, wake: boolean): any;
+        applyLinearImpulseToCenter(impulse: Vec2, wake: boolean): any;
         applyAngularImpulse(impulse: number, wake: boolean): any;
     }
     export interface _cocos_physics_2d_spec_i_physics_shape__IBaseShape extends _cocos_physics_spec_i_lifecycle__ILifecycle {
@@ -75331,9 +76061,9 @@ declare namespace __private {
         onDestroy?(): void;
     }
     export class _cocos_particle_2d_particle_simulator_2d__Particle {
-        pos: math.Vec2;
-        startPos: math.Vec2;
-        color: math.Color;
+        pos: Vec2;
+        startPos: Vec2;
+        color: Color;
         curColor: {
             r: number;
             g: number;
@@ -75351,9 +76081,9 @@ declare namespace __private {
         rotation: number;
         deltaRotation: number;
         timeToLive: number;
-        drawPos: math.Vec2;
+        drawPos: Vec2;
         aspectRatio: number;
-        dir: math.Vec2;
+        dir: Vec2;
         radialAccel: number;
         tangentialAccel: number;
         angle: number;
@@ -75378,11 +76108,11 @@ declare namespace __private {
         initDrawInfo(): void;
     }
     export class _cocos_particle_2d_motion_streak_2d__Point {
-        point: math.Vec2;
-        dir: math.Vec2;
+        point: Vec2;
+        dir: Vec2;
         distance: number;
         time: number;
-        constructor(point?: math.Vec2, dir?: math.Vec2);
+        constructor(point?: Vec2, dir?: Vec2);
         setPoint(x: number, y: number): void;
         setDir(x: number, y: number): void;
     }
@@ -75430,9 +76160,9 @@ declare namespace __private {
          */
         sourceImage?: SpriteFrame;
         imageName: string | null;
-        imageOffset: math.Vec2 | null;
+        imageOffset: Vec2 | null;
         imageSize: math.Size;
-        tileOffset: math.Vec2;
+        tileOffset: Vec2;
         _tileSize: math.Size;
         collection: boolean;
         rectForGID(gid_: number, result?: _cocos_tiledmap_tiled_types__TiledGrid): math.Rect | _cocos_tiledmap_tiled_types__TiledGrid;
@@ -75480,15 +76210,15 @@ declare namespace __private {
         visible: boolean;
         width: number;
         height: number;
-        offset: math.Vec2;
+        offset: Vec2;
         opacity: number;
-        trans: math.Color;
+        trans: Color;
         sourceImage?: SpriteFrame;
-        tintColor: math.Color | null;
+        tintColor: Color | null;
     }
     export interface _cocos_tiledmap_tiled_map__ImageExtendedNode extends Node {
         layerInfo: _cocos_tiledmap_tiled_types__TMXImageLayerInfo;
-        _offset: math.Vec2;
+        _offset: Vec2;
     }
     export interface _cocos_tiledmap_tiled_types__PropertiesInfo {
         [key: string]: number | string;
@@ -75616,7 +76346,7 @@ declare namespace __private {
         className?: string;
         visible: boolean;
         wrap: boolean;
-        color: math.Color;
+        color: Color;
         halign: HorizontalTextAlignment;
         valign: VerticalTextAlignment;
         pixelsize: number;
@@ -75630,7 +76360,7 @@ declare namespace __private {
             x: number;
             y: number;
         }[] | null;
-        offset?: math.Vec2;
+        offset?: Vec2;
     }
     export type _cocos_tiledmap_tiled_types__DrawOrder = "topdown" | "bottomup";
     /**
@@ -75653,10 +76383,10 @@ declare namespace __private {
         objects: _cocos_tiledmap_tiled_types__TMXObject[];
         visible: boolean;
         opacity: number;
-        color: math.Color;
-        offset: math.Vec2;
+        color: Color;
+        offset: Vec2;
         draworder: _cocos_tiledmap_tiled_types__DrawOrder;
-        tintColor: math.Color | null;
+        tintColor: Color | null;
         /**
          * Gets the Properties.
          * @return {Array}
@@ -75691,8 +76421,8 @@ declare namespace __private {
         ownTiles: boolean;
         minGID: _cocos_tiledmap_tiled_types__GID;
         maxGID: _cocos_tiledmap_tiled_types__GID;
-        offset: math.Vec2;
-        tintColor: math.Color | null;
+        offset: Vec2;
+        tintColor: Color | null;
         /**
          * Gets the Properties.
          * @return {Object}
@@ -76690,7 +77420,7 @@ declare namespace __private {
          * @en Collision detection point
          * @zh 碰撞检测点
          */
-        hitPoint: math.Vec3;
+        hitPoint: Vec3;
     }
     /**
      * @en
@@ -77217,17 +77947,17 @@ declare namespace __private {
      * @en Test line and line
      * @zh 测试线段与线段是否相交
      */
-    function _cocos_physics_2d_builtin_intersection_2d__lineLine(a1: Readonly<math.Vec2>, a2: Readonly<math.Vec2>, b1: Readonly<math.Vec2>, b2: math.Vec2): boolean;
+    function _cocos_physics_2d_builtin_intersection_2d__lineLine(a1: Readonly<Vec2>, a2: Readonly<Vec2>, b1: Readonly<Vec2>, b2: Vec2): boolean;
     /**
      * @en Test line and rect
      * @zh 测试线段与矩形是否相交
      */
-    function _cocos_physics_2d_builtin_intersection_2d__lineRect(a1: Readonly<math.Vec2>, a2: Readonly<math.Vec2>, b: math.Rect): boolean;
+    function _cocos_physics_2d_builtin_intersection_2d__lineRect(a1: Readonly<Vec2>, a2: Readonly<Vec2>, b: math.Rect): boolean;
     /**
      * @en Test line and polygon
      * @zh 测试线段与多边形是否相交
      */
-    function _cocos_physics_2d_builtin_intersection_2d__linePolygon(a1: Readonly<math.Vec2>, a2: Readonly<math.Vec2>, b: readonly math.Vec2[]): boolean;
+    function _cocos_physics_2d_builtin_intersection_2d__linePolygon(a1: Readonly<Vec2>, a2: Readonly<Vec2>, b: readonly Vec2[]): boolean;
     /**
      * @en Test rect and rect
      * @zh 测试矩形与矩形是否相交
@@ -77237,37 +77967,37 @@ declare namespace __private {
      * @en Test rect and polygon
      * @zh 测试矩形与多边形是否相交
      */
-    function _cocos_physics_2d_builtin_intersection_2d__rectPolygon(a: Readonly<math.Rect>, b: readonly math.Vec2[]): boolean;
+    function _cocos_physics_2d_builtin_intersection_2d__rectPolygon(a: Readonly<math.Rect>, b: readonly Vec2[]): boolean;
     /**
      * @en Test rect and circle
      * @zh 测试矩形与圆形是否相交
      */
-    function _cocos_physics_2d_builtin_intersection_2d__rectCircle(rect: math.Rect, cp: Readonly<math.Vec2>, cr: number): boolean;
+    function _cocos_physics_2d_builtin_intersection_2d__rectCircle(rect: math.Rect, cp: Readonly<Vec2>, cr: number): boolean;
     /**
      * @en Test polygon and polygon
      * @zh 测试多边形与多边形是否相交
      */
-    function _cocos_physics_2d_builtin_intersection_2d__polygonPolygon(a: readonly math.Vec2[], b: readonly math.Vec2[]): boolean;
+    function _cocos_physics_2d_builtin_intersection_2d__polygonPolygon(a: readonly Vec2[], b: readonly Vec2[]): boolean;
     /**
      * @en Test circle and circle
      * @zh 测试圆形与圆形是否相交
      */
-    function _cocos_physics_2d_builtin_intersection_2d__circleCircle(c1p: Readonly<math.Vec2>, c1r: number, c2p: Readonly<math.Vec2>, c2r: number): boolean;
+    function _cocos_physics_2d_builtin_intersection_2d__circleCircle(c1p: Readonly<Vec2>, c1r: number, c2p: Readonly<Vec2>, c2r: number): boolean;
     /**
      * @en Test polygon and circle
      * @zh 测试多边形与圆形是否相交
      */
-    function _cocos_physics_2d_builtin_intersection_2d__polygonCircle(polygon: readonly math.Vec2[], cp: Readonly<math.Vec2>, cr: number): boolean;
+    function _cocos_physics_2d_builtin_intersection_2d__polygonCircle(polygon: readonly Vec2[], cp: Readonly<Vec2>, cr: number): boolean;
     /**
      * @en Test whether the point is in the polygon
      * @zh 测试一个点是否在一个多边形中
      */
-    function _cocos_physics_2d_builtin_intersection_2d__pointInPolygon(point: Readonly<math.Vec2>, polygon: readonly math.Vec2[]): boolean;
+    function _cocos_physics_2d_builtin_intersection_2d__pointInPolygon(point: Readonly<Vec2>, polygon: readonly Vec2[]): boolean;
     /**
      * @en Calculate the distance of point to line.
      * @zh 计算点到直线的距离。如果这是一条线段并且垂足不在线段内，则会计算点到线段端点的距离。
      */
-    function _cocos_physics_2d_builtin_intersection_2d__pointLineDistance(point: Readonly<math.Vec2>, start: Readonly<math.Vec2>, end: Readonly<math.Vec2>, isSegment: boolean): number;
+    function _cocos_physics_2d_builtin_intersection_2d__pointLineDistance(point: Readonly<Vec2>, start: Readonly<Vec2>, end: Readonly<Vec2>, isSegment: boolean): number;
     export interface _cocos_physics_spec_i_physics_world__IRaycastOptions {
         mask: number;
         group: number;
@@ -77443,10 +78173,10 @@ declare namespace __private {
         set yMotion(v: physics.EConstraintMode);
         get zMotion(): physics.EConstraintMode;
         set zMotion(v: physics.EConstraintMode);
-        get upper(): math.Vec3;
-        set upper(v: math.Vec3);
-        get lower(): math.Vec3;
-        set lower(v: math.Vec3);
+        get upper(): Vec3;
+        set upper(v: Vec3);
+        get lower(): Vec3;
+        set lower(v: Vec3);
         get restitution(): number;
         set restitution(v: number);
         get enableSoftConstraint(): boolean;
@@ -77511,10 +78241,10 @@ declare namespace __private {
         set yDrive(v: physics.EDriverMode);
         get zDrive(): physics.EDriverMode;
         set zDrive(v: physics.EDriverMode);
-        get targetPosition(): math.Vec3;
-        set targetPosition(v: math.Vec3);
-        get targetVelocity(): math.Vec3;
-        set targetVelocity(v: math.Vec3);
+        get targetPosition(): Vec3;
+        set targetPosition(v: Vec3);
+        get targetVelocity(): Vec3;
+        set targetVelocity(v: Vec3);
         get strength(): number;
         set strength(v: number);
         /**
@@ -77534,10 +78264,10 @@ declare namespace __private {
         set swingDrive1(v: physics.EDriverMode);
         get swingDrive2(): physics.EDriverMode;
         set swingDrive2(v: physics.EDriverMode);
-        get targetOrientation(): math.Vec3;
-        set targetOrientation(v: math.Vec3);
-        get targetVelocity(): math.Vec3;
-        set targetVelocity(v: math.Vec3);
+        get targetOrientation(): Vec3;
+        set targetOrientation(v: Vec3);
+        get targetVelocity(): Vec3;
+        set targetVelocity(v: Vec3);
         get strength(): number;
         set strength(v: number);
         /**
@@ -77992,6 +78722,305 @@ declare namespace __private {
         id: number | null;
         message: string;
     }
+    export interface _air_bone2d_project__PictureSequence {
+        readonly frames: readonly string[];
+        readonly setup: number;
+    }
+    export type _air_bone2d_project__Bone2dPose = readonly [
+        number,
+        number,
+        number,
+        number,
+        number
+    ];
+    export type _air_bone2d_project__RGBA = readonly [
+        number,
+        number,
+        number,
+        number
+    ];
+    export interface _air_bone2d_project__Bone2dRegion {
+        kind: "region";
+        path: string;
+        sequence?: _air_bone2d_project__PictureSequence;
+        pose: _air_bone2d_project__Bone2dPose;
+        width: number;
+        height: number;
+        color: _air_bone2d_project__RGBA;
+    }
+    export type _air_bone2d_project__Influence = readonly [
+        bone: string,
+        x: number,
+        y: number,
+        weight: number
+    ];
+    export interface _air_bone2d_project__Bone2dMesh {
+        kind: "mesh";
+        path: string;
+        sequence?: _air_bone2d_project__PictureSequence;
+        color: _air_bone2d_project__RGBA;
+        readonly xy: readonly number[];
+        readonly uvs: readonly number[];
+        readonly indices: readonly number[];
+        readonly weights: readonly (readonly _air_bone2d_project__Influence[])[] | null;
+        readonly deformSize: number;
+        readonly link?: {
+            readonly source: string;
+            readonly slot: string | null;
+            readonly skin: string | null;
+            readonly deform: boolean;
+        };
+        readonly deformParent?: _air_bone2d_project__Bone2dMesh;
+    }
+    export type _air_bone2d_project__Visual = _air_bone2d_project__Bone2dRegion | _air_bone2d_project__Bone2dMesh;
+    export type _air_bone2d_project__PointAttachment = {
+        kind: "point";
+        x: number;
+        y: number;
+        rotation: number;
+    };
+    export type _air_bone2d_project__Positioned = Pick<_air_bone2d_project__Bone2dMesh, "xy" | "weights" | "deformSize">;
+    export type _air_bone2d_project__BoundsAttachment = _air_bone2d_project__Positioned & {
+        kind: "boundingbox";
+    };
+    export type _air_bone2d_project__PathAttachment = _air_bone2d_project__Positioned & {
+        kind: "path";
+        closed: boolean;
+        constantSpeed: boolean;
+    };
+    export type _air_bone2d_project__Shape = _air_bone2d_project__PointAttachment | _air_bone2d_project__BoundsAttachment | _air_bone2d_project__PathAttachment;
+    export type _air_bone2d_project__Bone2dClipAttachment = _air_bone2d_project__Positioned & {
+        kind: "clipping";
+        end: string | null;
+        convex: boolean;
+        inverse: boolean;
+    };
+    export type _air_bone2d_project__Attachment = _air_bone2d_project__Visual | _air_bone2d_project__Shape | _air_bone2d_project__Bone2dClipAttachment;
+    export interface _air_bone2d_project__Skin {
+        id: string;
+        name: string;
+        bones: readonly string[];
+        constraints: readonly string[];
+        regions: ReadonlyMap<string, ReadonlyMap<string, _air_bone2d_project__Attachment>>;
+    }
+    export interface _air_bone2d_project__Folder {
+        id: string;
+        members: readonly string[];
+    }
+    export type _air_bone2d_affine__Shears = readonly [
+        number,
+        number
+    ];
+    export type _air_bone2d_affine__Bone2dInheritance = "normal" | "onlyTranslation" | "noRotationOrReflection" | "noScale" | "noScaleOrReflection";
+    export interface _air_bone2d_project__Bone {
+        id: string;
+        parent: string | null;
+        pose: _air_bone2d_project__Bone2dPose;
+        shear: _air_bone2d_affine__Shears;
+        inherit: _air_bone2d_affine__Bone2dInheritance;
+        skinRequired: boolean;
+        length: number;
+    }
+    export interface _air_bone2d_ik__Bone2dAimOptions {
+        mix: number;
+        scaleY: "none" | "uniform" | "volume";
+        compress: boolean;
+        stretch: boolean;
+        softness: number;
+        bendPositive: boolean;
+    }
+    export interface _air_bone2d_project__AimConstraint extends _air_bone2d_ik__Bone2dAimOptions {
+        kind: "ik";
+        id: string;
+        bone: string;
+        child: string | null;
+        target: string;
+        skinRequired: boolean;
+    }
+    export const _air_bone2d_transform__transformProperties: readonly [
+        "rotate",
+        "x",
+        "y",
+        "scaleX",
+        "scaleY",
+        "shearY"
+    ];
+    export type _air_bone2d_transform__TransformProperty = (typeof _air_bone2d_transform__transformProperties)[number];
+    export interface _air_bone2d_transform__Bone2dTransform {
+        kind: "transform";
+        id: string;
+        source: string;
+        bones: readonly string[];
+        skinRequired: boolean;
+        localSource: boolean;
+        localTarget: boolean;
+        additive: boolean;
+        clamp: boolean;
+        offsets: readonly number[];
+        mix: readonly number[];
+        mappings: readonly {
+            prop: _air_bone2d_transform__TransformProperty;
+            offset: number;
+            to: readonly {
+                prop: _air_bone2d_transform__TransformProperty;
+                offset: number;
+                max: number;
+                scale: number;
+            }[];
+        }[];
+    }
+    export interface _air_bone2d_project__SliderState {
+        time: number;
+        mix: number;
+    }
+    export interface _air_bone2d_project__SliderConstraint extends _air_bone2d_project__SliderState {
+        kind: "slider";
+        id: string;
+        animation: string | null;
+        bone: string | null;
+        property: _air_bone2d_transform__TransformProperty;
+        local: boolean;
+        additive: boolean;
+        loop: boolean;
+        from: number;
+        to: number;
+        scale: number;
+        skinRequired: boolean;
+    }
+    export interface _air_bone2d_path__PathState {
+        position: number;
+        spacing: number;
+        mix: readonly number[];
+    }
+    export interface _air_bone2d_path__PathConstraint extends _air_bone2d_path__PathState {
+        kind: "path";
+        id: string;
+        bones: readonly string[];
+        target: string;
+        positionMode: "fixed" | "percent";
+        spacingMode: "length" | "fixed" | "percent" | "proportional";
+        rotateMode: "tangent" | "chain" | "chainScale";
+        offsetRotation: number;
+        skinRequired: boolean;
+    }
+    export const _air_bone2d_physics__physicsParams: readonly [
+        "inertia",
+        "strength",
+        "damping",
+        "mass",
+        "wind",
+        "gravity",
+        "mix"
+    ];
+    export type _air_bone2d_physics__PhysicsParam = (typeof _air_bone2d_physics__physicsParams)[number];
+    export type _air_bone2d_physics__PhysicsParams = Record<_air_bone2d_physics__PhysicsParam, number>;
+    export type _air_bone2d_physics__PhysicsConstraint = {
+        kind: "physics";
+        id: string;
+        bone: string;
+        skinRequired: boolean;
+        x: number;
+        y: number;
+        rotate: number;
+        scaleX: number;
+        shearX: number;
+        scaleY: "none" | "uniform" | "volume";
+        limit: number;
+        fps: number;
+        setup: _air_bone2d_physics__PhysicsParams;
+        global: Record<_air_bone2d_physics__PhysicsParam, boolean>;
+    };
+    export type _air_bone2d_project__Constraint = _air_bone2d_project__AimConstraint | _air_bone2d_transform__Bone2dTransform | _air_bone2d_project__SliderConstraint | _air_bone2d_path__PathConstraint | _air_bone2d_physics__PhysicsConstraint;
+    export type _air_bone2d_project__Bone2dBlend = "normal" | "additive" | "multiply" | "screen";
+    export type _air_bone2d_project__RGB = readonly [
+        number,
+        number,
+        number
+    ];
+    export interface _air_bone2d_project__Slot {
+        blend: _air_bone2d_project__Bone2dBlend;
+        dark: _air_bone2d_project__RGB | null;
+        id: string;
+        bone: string;
+        attachment: string | null;
+        color: _air_bone2d_project__RGBA;
+    }
+    export interface _air_bone2d_project__Key<T> {
+        time: number;
+        value: T;
+    }
+    export interface _air_bone2d_project__ValueKey extends _air_bone2d_project__Key<number[]> {
+        curve: "linear" | "stepped" | number[][];
+    }
+    export type _air_bone2d_project__PolygonAttachment = _air_bone2d_project__BoundsAttachment | _air_bone2d_project__PathAttachment | _air_bone2d_project__Bone2dClipAttachment;
+    export type _air_bone2d_project__VertexAttachment = _air_bone2d_project__Bone2dMesh | _air_bone2d_project__PolygonAttachment;
+    export const _air_bone2d_project__sequenceModes: readonly [
+        "hold",
+        "once",
+        "loop",
+        "pingpong",
+        "onceReverse",
+        "loopReverse",
+        "pingpongReverse"
+    ];
+    export type _air_bone2d_project__SequenceKey = {
+        mode: (typeof _air_bone2d_project__sequenceModes)[number];
+        index: number;
+        delay: number;
+    };
+    export type _air_bone2d_project__AimKey = _air_bone2d_project__ValueKey & Pick<_air_bone2d_ik__Bone2dAimOptions, "compress" | "stretch" | "bendPositive">;
+    export interface _air_bone2d_project__SliderTracks {
+        time: _air_bone2d_project__ValueKey[];
+        mix: _air_bone2d_project__ValueKey[];
+    }
+    export interface _air_bone2d_project__PathTracks {
+        position: _air_bone2d_project__ValueKey[];
+        spacing: _air_bone2d_project__ValueKey[];
+        mix: _air_bone2d_project__ValueKey[];
+    }
+    export type _air_bone2d_project__PhysicsTracks = Partial<Record<_air_bone2d_physics__PhysicsParam, _air_bone2d_project__ValueKey[]>> & {
+        reset: _air_bone2d_project__Key<null>[];
+    };
+    export interface _air_bone2d_project__Clip {
+        id: string;
+        name: string;
+        duration: number;
+        play: Bone2dSavedPlayback;
+        bones: ReadonlyMap<string, ReadonlyMap<string, _air_bone2d_project__ValueKey[]>>;
+        slots: ReadonlyMap<string, {
+            attachment: _air_bone2d_project__Key<string | null>[];
+            rgba: _air_bone2d_project__ValueKey[];
+            rgba2: _air_bone2d_project__ValueKey[];
+        }>;
+        order: _air_bone2d_project__Key<string[]>[];
+        folderOrder: ReadonlyMap<string, _air_bone2d_project__Key<string[]>[]>;
+        deform: ReadonlyMap<_air_bone2d_project__VertexAttachment, _air_bone2d_project__ValueKey[]>;
+        sequences: ReadonlyMap<_air_bone2d_project__Visual, _air_bone2d_project__Key<_air_bone2d_project__SequenceKey>[]>;
+        markers: _air_bone2d_project__Key<Bone2dMarker>[];
+        ik: ReadonlyMap<string, _air_bone2d_project__AimKey[]>;
+        transform: ReadonlyMap<string, _air_bone2d_project__ValueKey[]>;
+        slider: ReadonlyMap<string, _air_bone2d_project__SliderTracks>;
+        path: ReadonlyMap<string, _air_bone2d_project__PathTracks>;
+        physics: ReadonlyMap<string, _air_bone2d_project__PhysicsTracks>;
+    }
+    export interface _air_bone2d_project__Bone2dImage {
+        readonly width: number;
+        readonly height: number;
+        readonly dataUrl?: string;
+    }
+    export type _air_bone2d_affine__Matrix2D = readonly [
+        a: number,
+        b: number,
+        c: number,
+        d: number,
+        tx: number,
+        ty: number
+    ];
+    export interface _air_bone2d_project__Bone2dSlotPose {
+        readonly attachment: string | null;
+        readonly color: _air_bone2d_project__RGBA;
+        readonly dark: _air_bone2d_project__RGB | null;
+    }
     /** Resource acquisition bookkeeping. A successful mock test proves lifecycle, not physics. */
     export type _air_physics_preparation__AirPreparedBackend = "box2d-v3-wasm" | "box3d";
     /** Detached module evidence. Canonical public types live in emitted TS, not a private .d.mts closure. */
@@ -78157,35 +79186,35 @@ declare namespace __private {
         onInit(ps: ParticleSystem): void;
     }
     export class _cocos_particle_renderer_particle_system_renderer_cpu__PVData {
-        position: math.Vec3;
-        texcoord: math.Vec3;
-        size: math.Vec3;
-        rotation: math.Vec3;
+        position: Vec3;
+        texcoord: Vec3;
+        size: Vec3;
+        rotation: Vec3;
         color: number;
-        velocity: math.Vec3 | null;
+        velocity: Vec3 | null;
         constructor();
     }
     export class _cocos_particle_particle__Particle {
         static INDENTIFY_NEG_QUAT: number;
         static R2D: number;
         particleSystem: ParticleSystem;
-        position: math.Vec3;
-        velocity: math.Vec3;
-        animatedVelocity: math.Vec3;
-        ultimateVelocity: math.Vec3;
-        angularVelocity: math.Vec3;
-        axisOfRotation: math.Vec3;
-        rotation: math.Vec3;
-        startEuler: math.Vec3;
-        startRotation: math.Quat;
+        position: Vec3;
+        velocity: Vec3;
+        animatedVelocity: Vec3;
+        ultimateVelocity: Vec3;
+        angularVelocity: Vec3;
+        axisOfRotation: Vec3;
+        rotation: Vec3;
+        startEuler: Vec3;
+        startRotation: Quat;
         startRotated: boolean;
-        deltaQuat: math.Quat;
+        deltaQuat: Quat;
         deltaMat: math.Mat4;
         localMat: math.Mat4;
-        startSize: math.Vec3;
-        size: math.Vec3;
-        startColor: math.Color;
-        color: math.Color;
+        startSize: Vec3;
+        size: Vec3;
+        startColor: Color;
+        color: Color;
         randomSeed: number;
         remainingLifetime: number;
         loopCount: number;
@@ -78279,287 +79308,11 @@ declare namespace __private {
         abstract name: string;
         abstract animate(p: _cocos_particle_particle__Particle, dt?: number): void;
     }
-    /** glTF 2.0 wire types. Unknown extension data is retained, never executed. */
-    export interface _air_assets_gltf_schema__Property {
-        name?: string;
-        extensions?: Record<string, unknown>;
-        extras?: unknown;
-    }
-    export interface _air_assets_gltf_schema__Accessor extends _air_assets_gltf_schema__Property {
-        bufferView?: number;
-        byteOffset?: number;
-        componentType: number;
-        normalized?: boolean;
-        count: number;
-        type: string;
-        min?: number[];
-        max?: number[];
-        sparse?: {
-            count: number;
-            indices: {
-                bufferView: number;
-                byteOffset?: number;
-                componentType: number;
-            };
-            values: {
-                bufferView: number;
-                byteOffset?: number;
-            };
-        };
-    }
-    export interface _air_assets_gltf_schema__TextureInfo extends _air_assets_gltf_schema__Property {
-        index: number;
-        texCoord?: number;
-        scale?: number;
-        strength?: number;
-    }
-    export interface _air_assets_gltf_schema__GLTFMaterial extends _air_assets_gltf_schema__Property {
-        pbrMetallicRoughness?: {
-            baseColorFactor?: number[];
-            baseColorTexture?: _air_assets_gltf_schema__TextureInfo;
-            metallicFactor?: number;
-            roughnessFactor?: number;
-            metallicRoughnessTexture?: _air_assets_gltf_schema__TextureInfo;
-        };
-        normalTexture?: _air_assets_gltf_schema__TextureInfo;
-        occlusionTexture?: _air_assets_gltf_schema__TextureInfo;
-        emissiveTexture?: _air_assets_gltf_schema__TextureInfo;
-        emissiveFactor?: number[];
-        alphaMode?: string;
-        alphaCutoff?: number;
-        doubleSided?: boolean;
-    }
-    export interface _air_assets_gltf_schema__Primitive extends _air_assets_gltf_schema__Property {
-        attributes: Record<string, number>;
-        indices?: number;
-        material?: number;
-        mode?: number;
-        targets?: Record<string, number>[];
-    }
-    export interface _air_assets_gltf_schema__GLTFNode extends _air_assets_gltf_schema__Property {
-        children?: number[];
-        mesh?: number;
-        skin?: number;
-        camera?: number;
-        matrix?: number[];
-        translation?: number[];
-        rotation?: number[];
-        scale?: number[];
-        weights?: number[];
-    }
-    export interface _air_assets_gltf_schema__GLTFDocument extends _air_assets_gltf_schema__Property {
-        asset: {
-            version: string;
-            minVersion?: string;
-        };
-        extensionsRequired?: string[];
-        extensionsUsed?: string[];
-        buffers?: {
-            uri?: string;
-            byteLength: number;
-        }[];
-        bufferViews?: {
-            buffer: number;
-            byteOffset?: number;
-            byteLength: number;
-            byteStride?: number;
-            extensions?: Record<string, unknown>;
-        }[];
-        accessors?: _air_assets_gltf_schema__Accessor[];
-        images?: (_air_assets_gltf_schema__Property & {
-            uri?: string;
-            bufferView?: number;
-            mimeType?: string;
-        })[];
-        textures?: (_air_assets_gltf_schema__Property & {
-            source?: number;
-            sampler?: number;
-        })[];
-        samplers?: {
-            magFilter?: number;
-            minFilter?: number;
-            wrapS?: number;
-            wrapT?: number;
-        }[];
-        materials?: _air_assets_gltf_schema__GLTFMaterial[];
-        meshes?: (_air_assets_gltf_schema__Property & {
-            primitives: _air_assets_gltf_schema__Primitive[];
-            weights?: number[];
-        })[];
-        nodes?: _air_assets_gltf_schema__GLTFNode[];
-        skins?: (_air_assets_gltf_schema__Property & {
-            joints: number[];
-            inverseBindMatrices?: number;
-            skeleton?: number;
-        })[];
-        animations?: (_air_assets_gltf_schema__Property & {
-            samplers: {
-                input: number;
-                output: number;
-                interpolation?: string;
-            }[];
-            channels: {
-                sampler: number;
-                target: {
-                    node?: number;
-                    path: string;
-                };
-            }[];
-        })[];
-        scenes?: (_air_assets_gltf_schema__Property & {
-            nodes?: number[];
-        })[];
-        scene?: number;
-        cameras?: unknown[];
-    }
-    export interface _air_assets_gltf_parser_context__AccessorData {
-        values: number[];
-        components: number;
-        count: number;
-        source: _air_assets_gltf_schema__Accessor;
-    }
-    /** Parse-scoped state: buffers, accessor cache, dependency promise cache, cleanup stack and cancellation. */
-    export class _air_assets_gltf_parser_context__GLTFParserContext {
-        readonly json: _air_assets_gltf_schema__GLTFDocument;
-        readonly baseUrl?: string | undefined;
-        readonly options: GLTFLoaderOptions;
-        readonly warnings: string[];
-        readonly buffers: ArrayBuffer[];
-        /** Extension handlers resolved for this parse, in registry order. Set by the loader before use. */
-        handlers: readonly GLTFExtensionHandler[];
-        /** Handler-normalized material features, indexed by material. Set by the loader before mesh/material build. */
-        materialFeatures: readonly GLTFMaterialFeatures[];
-        constructor(json: _air_assets_gltf_schema__GLTFDocument, baseUrl?: string | undefined, options?: GLTFLoaderOptions, policyOrigin?: string | null);
-        get signal(): AbortSignal | undefined;
-        /** True when the document declares the extension and a handler takes part in this parse. */
-        extensionActive(name: string): boolean;
-        throwIfAborted(): void;
-        /** Wait without letting a canceled/failed parse consume late decoder or extension results. */
-        wait<T>(factory: () => T | PromiseLike<T>): Promise<T>;
-        report(phase: GLTFLoadProgress["phase"], loaded: number, total: number, url?: string): void;
-        warn(message: string): void;
-        /**
-         * Deduplicates concurrent dependency work: the promise itself is cached, so the same
-         * key only executes once even before it settles. Failed promises are evicted, allowing
-         * a repaired network or decoder to retry.
-         */
-        dependency<T>(key: string, factory: () => Promise<T>): Promise<T>;
-        /** Registers parser-owned temporaries (blob URLs, workers, decoded buffers) for LIFO disposal. */
-        addCleanup(cleanup: () => void): void;
-        /** Releases all parse-scoped state. Safe to call repeatedly; ownership of Cocos assets is separate. */
-        dispose(): void;
-        releaseDecodedData(): void;
-        resolve(uri: string): string;
-        request(uri: string): Promise<ArrayBuffer>;
-        loadBuffers(bin?: ArrayBuffer): Promise<void>;
-        /**
-         * Runs the bufferView hook of every handler (meshopt decompression) once per view and
-         * validates the result. Views without a decompressed payload keep their raw data, which is
-         * the documented fallback for optional compression extensions.
-         */
-        resolveBufferViews(): Promise<void>;
-        /** Runs the primitive hook of every handler (Draco) once per primitive, before mesh build. */
-        resolvePrimitives(): Promise<void>;
-        /** Decoded geometry for a mesh/primitive pair, or undefined when accessors apply. */
-        decodedPrimitive(meshIndex: number, primitiveIndex: number): DecodedPrimitive | undefined;
-        bufferView(index: number): Uint8Array;
-        accessor(index: number): _air_assets_gltf_parser_context__AccessorData;
-    }
-    export interface _air_assets_gltf_nodes__NodeLayout {
-        names: string[];
-        paths: string[];
-        parents: number[];
-        transforms: {
-            p: math.Vec3;
-            q: math.Quat;
-            s: math.Vec3;
-        }[];
-    }
-    export const _air_assets_gltf_loader__parseResolved: unique symbol;
-    /** Logical transcode targets, decoupled from any single engine/wasm enum. */
-    export type _air_assets_gltf_decoder_types__KTX2TargetFormat = "BC7_SRGB" | "BC7" | "ETC2_SRGB8_ALPHA8" | "ETC2_RGBA8" | "ETC2_SRGB8" | "ETC2_RGB8" | "ASTC_4x4_SRGB" | "ASTC_4x4" | "RGBA8_SRGB" | "RGBA8";
-    export interface _air_assets_gltf_decoder_ktx2__BasisLevelInfo {
-        width: number;
-        height: number;
-        origWidth: number;
-        origHeight: number;
-    }
-    export interface _air_assets_gltf_decoder_ktx2__BasisKTX2File {
-        isValid(): boolean;
-        isUASTC(): boolean;
-        getWidth(): number;
-        getHeight(): number;
-        getLayers(): number;
-        getLevels(): number;
-        getFaces(): number;
-        getHasAlpha(): boolean;
-        /** Absent in older bindings; the adapter then reads the KTX2 descriptor directly. */
-        getDFDTransferFunc?(): number;
-        startTranscoding(): boolean;
-        getImageLevelInfo(mip: number, layer: number, face: number): _air_assets_gltf_decoder_ktx2__BasisLevelInfo;
-        getImageTranscodedSizeInBytes(mip: number, layer: number, face: number, format: number): number;
-        transcodeImage(dst: Uint8Array, mip: number, layer: number, face: number, format: number, decodeFlags: number, x: number, y: number): boolean;
-        close(): void;
-        delete(): void;
-    }
-    export interface _air_assets_gltf_decoder_draco__DracoBufferLike {
-        Init(data: Int8Array | Uint8Array, length: number): void;
-    }
-    export interface _air_assets_gltf_decoder_draco__DracoMeshLike {
-        num_points(): number;
-        num_faces(): number;
-    }
-    export interface _air_assets_gltf_decoder_draco__DracoStatusLike {
-        ok(): boolean;
-        code?(): number;
-    }
-    export interface _air_assets_gltf_decoder_draco__DracoAttributeLike {
-        num_components?(): number;
-    }
-    export interface _air_assets_gltf_decoder_draco__DracoArrayLike {
-        GetValue(index: number): number;
-    }
-    export interface _air_assets_gltf_decoder_draco__DracoDecoderLike {
-        GetEncodedGeometryType(buffer: _air_assets_gltf_decoder_draco__DracoBufferLike): number;
-        DecodeArrayToMesh(data: Int8Array | Uint8Array, length: number, mesh: _air_assets_gltf_decoder_draco__DracoMeshLike): _air_assets_gltf_decoder_draco__DracoStatusLike;
-        DecodeBufferToMesh(buffer: _air_assets_gltf_decoder_draco__DracoBufferLike, mesh: _air_assets_gltf_decoder_draco__DracoMeshLike): _air_assets_gltf_decoder_draco__DracoStatusLike;
-        GetAttributeByUniqueId(mesh: _air_assets_gltf_decoder_draco__DracoMeshLike, id: number): _air_assets_gltf_decoder_draco__DracoAttributeLike | null;
-        GetAttributeFloatForAllPoints(mesh: _air_assets_gltf_decoder_draco__DracoMeshLike, attribute: _air_assets_gltf_decoder_draco__DracoAttributeLike, out: _air_assets_gltf_decoder_draco__DracoArrayLike): boolean;
-        GetAttributeInt32ForAllPoints?(mesh: _air_assets_gltf_decoder_draco__DracoMeshLike, attribute: _air_assets_gltf_decoder_draco__DracoAttributeLike, out: _air_assets_gltf_decoder_draco__DracoArrayLike): boolean;
-        GetTrianglesUInt32Array(mesh: _air_assets_gltf_decoder_draco__DracoMeshLike, out: _air_assets_gltf_decoder_draco__DracoArrayLike): boolean;
-        GetFaceFromMesh?(mesh: _air_assets_gltf_decoder_draco__DracoMeshLike, face: number, out: _air_assets_gltf_decoder_draco__DracoArrayLike): boolean;
-    }
-    /** Texture slot names shared by feature population and material construction. */
-    export const _air_assets_gltf_material_features__TEXTURE_SLOTS: readonly [
-        "baseColor",
-        "metallicRoughness",
-        "normal",
-        "occlusion",
-        "emissive",
-        "specular",
-        "specularColor",
-        "clearcoat",
-        "clearcoatRoughness",
-        "clearcoatNormal",
-        "anisotropy",
-        "iridescence",
-        "iridescenceIor",
-        "iridescenceThickness",
-        "bump",
-        "transmission",
-        "volumeThickness",
-        "sheenColor",
-        "sheenRoughness"
-    ];
-    export type _air_assets_gltf_material_features__TextureSlotName = (typeof _air_assets_gltf_material_features__TEXTURE_SLOTS)[number];
-    export interface _air_assets_gltf_material_texture_slots__TextureCoordinates {
-        texCoord: number;
-        row0: math.Vec4;
-        row1: math.Vec4;
-    }
+    export type _air_rendering_glass_dom__Box = Pick<AirGlassSurfaceOptions, "x" | "y" | "width" | "height">;
+    export type _air_rendering_glass_dom__Style = Omit<AirGlassSurfaceOptions, keyof _air_rendering_glass_dom__Box>;
     export interface _air_effects_vignette__AirVignetteSettings {
         mode: "classic";
-        color: math.Color;
+        color: Color;
         center: {
             x: number;
             y: number;
@@ -78577,9 +79330,19 @@ declare namespace __private {
         clamp: number;
         diffusion: number;
         anamorphicRatio: number;
-        color: math.Color;
+        color: Color;
         fastMode: boolean;
     }
+    export const _air_rendering_environment_prefilter__faceNames: readonly [
+        "right",
+        "left",
+        "top",
+        "bottom",
+        "front",
+        "back"
+    ];
+    export type _air_rendering_environment_prefilter__Face = (typeof _air_rendering_environment_prefilter__faceNames)[number];
+    export type _air_rendering_environment_prefilter__BytesByFace = Record<_air_rendering_environment_prefilter__Face, Uint8Array>;
     /**
      * The first parameter of standard `Webassembly.instantiate` interface is the arraybuffer of wasm.
      * But the implementation on some platforms is not standard.
@@ -78625,42 +79388,42 @@ declare namespace __private {
         getDescriptorNameID(name: string): number;
         getDescriptorName(nameID: number): string;
     }
-    export interface ___node_modules_typescript_lib_libdom__EXT_color_buffer_half_float {
+    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__EXT_color_buffer_half_float {
         readonly FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE_EXT: GLenum;
         readonly RGB16F_EXT: GLenum;
         readonly RGBA16F_EXT: GLenum;
         readonly UNSIGNED_NORMALIZED_EXT: GLenum;
     }
-    export interface ___node_modules_typescript_lib_libdom__EXT_color_buffer_half_float {
+    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__EXT_color_buffer_half_float {
         readonly RGBA16F_EXT: GLenum;
         readonly RGB16F_EXT: GLenum;
         readonly FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE_EXT: GLenum;
         readonly UNSIGNED_NORMALIZED_EXT: GLenum;
     }
-    export interface ___node_modules_typescript_lib_libdom__EXT_color_buffer_float {
+    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__EXT_color_buffer_float {
     }
-    export interface ___node_modules_typescript_lib_libdom__EXT_color_buffer_float {
+    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__EXT_color_buffer_float {
     }
-    export interface ___node_modules_typescript_lib_libdom__WEBGL_multi_draw {
+    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_multi_draw {
         multiDrawArraysInstancedWEBGL(mode: GLenum, firstsList: Int32Array | GLint[], firstsOffset: GLuint, countsList: Int32Array | GLsizei[], countsOffset: GLuint, instanceCountsList: Int32Array | GLsizei[], instanceCountsOffset: GLuint, drawcount: GLsizei): void;
         multiDrawArraysWEBGL(mode: GLenum, firstsList: Int32Array | GLint[], firstsOffset: GLuint, countsList: Int32Array | GLsizei[], countsOffset: GLuint, drawcount: GLsizei): void;
         multiDrawElementsInstancedWEBGL(mode: GLenum, countsList: Int32Array | GLsizei[], countsOffset: GLuint, type: GLenum, offsetsList: Int32Array | GLsizei[], offsetsOffset: GLuint, instanceCountsList: Int32Array | GLsizei[], instanceCountsOffset: GLuint, drawcount: GLsizei): void;
         multiDrawElementsWEBGL(mode: GLenum, countsList: Int32Array | GLsizei[], countsOffset: GLuint, type: GLenum, offsetsList: Int32Array | GLsizei[], offsetsOffset: GLuint, drawcount: GLsizei): void;
     }
-    export interface ___node_modules_typescript_lib_libdom__WEBGL_multi_draw {
+    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_multi_draw {
         multiDrawArraysWEBGL(mode: GLenum, firstsList: GLint[] | Int32Array, firstsOffset: GLuint, countsList: GLsizei[] | Int32Array, countsOffset: GLuint, drawCount: GLsizei): void;
         multiDrawElementsWEBGL(mode: GLenum, countsList: GLint[] | Int32Array, countsOffset: GLuint, type: GLenum, offsetsList: GLsizei[] | Int32Array, OffsetsOffset: GLuint, drawCount: GLsizei): void;
         multiDrawArraysInstancedWEBGL(mode: GLenum, firstsList: GLint[] | Int32Array, firstsOffset: GLuint, countsList: GLsizei[] | Int32Array, countsOffset: GLuint, instanceCountsList: GLsizei[] | Int32Array, instanceCountsOffset: GLuint, drawCount: GLsizei): void;
         multiDrawElementsInstancedWEBGL(mode: GLenum, countsList: GLint[] | Int32Array, countsOffset: GLuint, type: GLenum, offsetsList: GLsizei[] | Int32Array, OffsetsOffset: GLuint, instanceCountsList: GLsizei[] | Int32Array, instanceCountsOffset: GLuint, drawCount: GLsizei): void;
     }
-    export interface ___node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc1 {
+    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc1 {
         readonly COMPRESSED_RGB_ETC1_WEBGL: GLenum;
     }
     // note that ETC1 is not supported with the compressedTexSubImage2D() method
-    export interface ___node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc1 {
+    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc1 {
         readonly COMPRESSED_RGB_ETC1_WEBGL: GLenum;
     }
-    export interface ___node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc {
+    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc {
         readonly COMPRESSED_R11_EAC: GLenum;
         readonly COMPRESSED_RG11_EAC: GLenum;
         readonly COMPRESSED_RGB8_ETC2: GLenum;
@@ -78672,7 +79435,7 @@ declare namespace __private {
         readonly COMPRESSED_SRGB8_ETC2: GLenum;
         readonly COMPRESSED_SRGB8_PUNCHTHROUGH_ALPHA1_ETC2: GLenum;
     }
-    export interface ___node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc {
+    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc {
         readonly COMPRESSED_R11_EAC: GLenum;
         readonly COMPRESSED_SIGNED_R11_EAC: GLenum;
         readonly COMPRESSED_RG11_EAC: GLenum;
@@ -78693,11 +79456,11 @@ declare namespace __private {
     /** @mangle */
     export interface _cocos_gfx_webgl2_webgl2_define__IWebGL2Extensions {
         EXT_texture_filter_anisotropic: EXT_texture_filter_anisotropic | null;
-        EXT_color_buffer_half_float: ___node_modules_typescript_lib_libdom__EXT_color_buffer_half_float | null;
-        EXT_color_buffer_float: ___node_modules_typescript_lib_libdom__EXT_color_buffer_float | null;
-        WEBGL_multi_draw: ___node_modules_typescript_lib_libdom__WEBGL_multi_draw | null;
-        WEBGL_compressed_texture_etc1: ___node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc1 | null;
-        WEBGL_compressed_texture_etc: ___node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc | null;
+        EXT_color_buffer_half_float: _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__EXT_color_buffer_half_float | null;
+        EXT_color_buffer_float: _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__EXT_color_buffer_float | null;
+        WEBGL_multi_draw: _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_multi_draw | null;
+        WEBGL_compressed_texture_etc1: _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc1 | null;
+        WEBGL_compressed_texture_etc: _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc | null;
         WEBGL_compressed_texture_pvrtc: _types_webGLextras__WEBGL_compressed_texture_pvrtc | null;
         WEBGL_compressed_texture_astc: WEBGL_compressed_texture_astc | null;
         WEBGL_compressed_texture_s3tc: WEBGL_compressed_texture_s3tc | null;
@@ -78979,7 +79742,7 @@ declare namespace __private {
         updateCameraUBO(camera: renderer.scene.Camera): void;
         updateShadowUBO(camera: renderer.scene.Camera): void;
         updateShadowUBOLight(globalDS: gfx.DescriptorSet, light: renderer.scene.Light, level?: number): void;
-        updateShadowUBORange(offset: number, data: math.Mat4 | math.Color): void;
+        updateShadowUBORange(offset: number, data: math.Mat4 | Color): void;
         destroy(): void;
     }
     export interface _air_spark_cocos_renderer__CocosRendererOptions {
@@ -79195,6 +79958,20 @@ declare namespace __private {
         getCamera(): null;
         setAnimationLoop(callback: _air_spark_cocos_renderer__AnimationLoopCallback | null): void;
     }
+    /**
+     * @en Create a Cocos AIR application on the given canvas.
+     * @zh 在指定 canvas 上创建 Cocos AIR 应用。canvas 支持元素或 CSS selector 字符串。
+     *
+     * @example
+     * ```ts
+     * import { createAirApp, Scene } from 'cocosair';
+     *
+     * const app = await createAirApp({ canvas: '#GameCanvas' }); // 或 canvas 元素
+     * app.run(new Scene('Main'));
+     * app.getScene(); // → Scene | null
+     * ```
+     */
+    export function _air_bootstrap__createAirApp(options: AirAppOptions): Promise<AirApp>;
     export interface _air_spark_cocos_renderer__SparkVector2Setter {
         set(x: number, y: number): unknown;
     }
@@ -79661,7 +80438,7 @@ declare namespace __private {
         equals(m: _air_spark_spark_math__MatrixStorage): boolean;
     }
 }
-export { Canvas as CanvasComponent, UIRenderer as RenderComponent, UIRenderer as UIRenderable, UIRenderer as Renderable2D, UITransform as UITransformComponent, Sprite as SpriteComponent, UIMeshRenderer as UIModelComponent, LabelOutline as LabelOutlineComponent, UIStaticBatch as UIStaticBatchComponent, UIOpacity as UIOpacityComponent, Label as LabelComponent, MaskComponent as Mask, GraphicsComponent as Graphics, MeshRenderer as ModelComponent, DirectionalLight as DirectionalLightComponent, Light as LightComponent, SphereLight as SphereLightComponent, SpotLight as SpotLightComponent, SkinnedMeshRenderer as SkinningModelComponent, SkinnedMeshBatchRenderer as BatchedSkinningModelComponent, SkinnedMeshUnit as SkinningModelUnit, Node as BaseNode, Camera as CameraComponent, ModelRenderer as RenderableComponent, Animation as AnimationComponent, SkeletalAnimation as SkeletalAnimationComponent, Button as ButtonComponent, EditBox as EditBoxComponent, Layout as LayoutComponent, ProgressBar as ProgressBarComponent, ScrollBar as ScrollBarComponent, ScrollView as ScrollViewComponent, Slider as SliderComponent, Toggle as ToggleComponent, ToggleContainer as ToggleContainerComponent, Widget as WidgetComponent, PageView as PageViewComponent, PageViewIndicator as PageViewIndicatorComponent, SafeArea as SafeAreaComponent, UICoordinateTracker as UICoordinateTrackerComponent, BlockInputEvents as BlockInputEventsComponent, AudioSource as AudioSourceComponent } from "./cocosair.module.js";
+export { Canvas as CanvasComponent, UIRenderer as RenderComponent, UIRenderer as UIRenderable, UIRenderer as Renderable2D, UITransform as UITransformComponent, Sprite as SpriteComponent, UIMeshRenderer as UIModelComponent, LabelOutline as LabelOutlineComponent, UIStaticBatch as UIStaticBatchComponent, UIOpacity as UIOpacityComponent, Label as LabelComponent, MaskComponent as Mask, GraphicsComponent as Graphics, MeshRenderer as ModelComponent, DirectionalLight as DirectionalLightComponent, Light as LightComponent, SphereLight as SphereLightComponent, SpotLight as SpotLightComponent, SkinnedMeshRenderer as SkinningModelComponent, SkinnedMeshBatchRenderer as BatchedSkinningModelComponent, SkinnedMeshUnit as SkinningModelUnit, Camera as CameraComponent, Node as BaseNode, ModelRenderer as RenderableComponent, Animation as AnimationComponent, SkeletalAnimation as SkeletalAnimationComponent, Button as ButtonComponent, EditBox as EditBoxComponent, Layout as LayoutComponent, ProgressBar as ProgressBarComponent, ScrollBar as ScrollBarComponent, ScrollView as ScrollViewComponent, Slider as SliderComponent, Toggle as ToggleComponent, ToggleContainer as ToggleContainerComponent, Widget as WidgetComponent, PageView as PageViewComponent, PageViewIndicator as PageViewIndicatorComponent, SafeArea as SafeAreaComponent, UICoordinateTracker as UICoordinateTrackerComponent, BlockInputEvents as BlockInputEventsComponent, AudioSource as AudioSourceComponent } from "./cocosair.module.js";
 import { isCCClassOrFastDefined as _isCCClassOrFastDefined, Details as _Details } from "./cocosair.module.js";
 export {};
 import * as __AirDtsCompatibility from "./cocosair.module.js";

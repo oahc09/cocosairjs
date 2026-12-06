@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-renderer="fallback">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Pelagic Observatory · Cocos AIR</title>
+        <link rel="stylesheet" href="./styles.css" />
+    </head>
+    <body>
+        <canvas id="GameCanvas" aria-hidden="true"></canvas>
+        <main class="hud">
+            <header class="masthead">
+                <div class="identity"><span class="mark" aria-hidden="true"></span> Pelagic Observatory</div>
+                <div class="signal"><span aria-hidden="true"></span><output id="signal">Initializing</output></div>
+            </header>
+            <section class="headline" aria-labelledby="title">
+                <p>South Pacific</p>
+                <h1 id="title">Ocean<br />watch.</h1>
+            </section>
+            <section class="glass observation" id="observation" aria-labelledby="mode-title">
+                <div class="observation-header">
+                    <h2 id="mode-title">Visible spectrum</h2>
+                    <span id="mode-band">RGB</span>
+                </div>
+                <p id="mode-description">Cloud systems and daylight across the southern ocean.</p>
+                <div class="target"><span aria-hidden="true">⊕</span> 23.4° S &nbsp; 154.2° W</div>
+            </section>
+            <footer class="instruments">
+                <fieldset class="spectrum">
+                    <legend>Observation mode</legend>
+                    <div class="glass selector" id="selector">
+                        <label><input type="radio" name="spectrum" value="0" checked /><span>Visible</span></label>
+                        <label><input type="radio" name="spectrum" value="1" /><span>Thermal</span></label>
+                        <label><input type="radio" name="spectrum" value="2" /><span>Currents</span></label>
+                    </div>
+                </fieldset>
+                <button class="glass transport" id="transport" type="button" aria-pressed="false">
+                    <span class="transport-icon" aria-hidden="true"></span><span id="transport-label">Pause orbit</span>
+                </button>
+            </footer>
+        </main>
+        <script type="module" src="./src/main.ts"></script>
+    </body>
+</html>

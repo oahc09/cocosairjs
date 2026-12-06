@@ -5324,6 +5324,77 @@
       }
     },
     {
+      "dir": "liquid-glass-hud",
+      "id": "liquid-glass-hud",
+      "version": "1.0.0",
+      "title": "Pelagic Observatory — Liquid Glass HUD",
+      "category": "rendering",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "在移动场景上用一次背景捕获驱动多个真折射 HUD 表面",
+        "points": [
+          "相机与图层隔离",
+          "CSS 像素形状与 DPR 背板坐标",
+          "折射、磨砂和滑动透镜",
+          "相机解绑和共享纹理释放"
+        ]
+      },
+      "effect": {
+        "functional": "一次场景捕获供主背景、磨砂面板、轨道、滑动透镜与按压按钮共同采样。按压液滴与跨控件透镜由原生玻璃层合成。",
+        "visual": "深青色轨道海洋观测界面，支持可见光、热成像和洋流画面。"
+      },
+      "api": {
+        "primary": [
+          "createAirRenderTarget"
+        ],
+        "supporting": [
+          "Camera",
+          "MeshRenderer",
+          "Material"
+        ],
+        "claims": [
+          "createAirRenderTarget",
+          "Camera",
+          "MeshRenderer",
+          "Material"
+        ]
+      },
+      "capabilities": [
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Shared orbital capture",
+            "Glass compositor",
+            "Captured scene presentation"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": []
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "no-runtime-error"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "interaction": [],
+        "lifecycle": [],
+        "capability": []
+      }
+    },
+    {
       "dir": "match3-classic",
       "id": "match3-classic",
       "version": "1.0.0",
@@ -19174,6 +19245,7 @@
       "probe-sh-lab"
     ],
     "rendering": [
+      "liquid-glass-hud",
       "render-composite",
       "campfire-night",
       "fog-accuracy",

@@ -39,6 +39,15 @@ const REGISTRY = [
         note: 'Original frozen LICENSE and used source notices; hashes verified by tools/build/builtin-assets.cjs --verify.',
     },
     {
+        component: 'Shader Effects Inc. E09 Glass math',
+        licenseFile: 'licenses/LICENSE_shader_effects_glass.txt',
+        sourceOfTruth: { kind: 'vendored', path: 'examples/shader-glass/LICENSE.reference.txt' },
+        licenseId: 'MIT (c) 2026 Shader Effects Inc.',
+        ships: 'default',
+        probes: ['air-glass-layer-'],
+        note: 'Screen-space adaptation of the E09 glass shader math; upstream pin is recorded in examples/shader-glass/UPSTREAM.md.',
+    },
+    {
         component: 'glslang (WebGPU shader translator)',
         licenseFile: 'vendor/webgpu/LICENSE-glslang.txt',
         sourceOfTruth: { kind: 'upstream', path: 'licenses/LICENSE_glslang.txt' },

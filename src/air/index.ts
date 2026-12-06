@@ -73,6 +73,8 @@ export * from './rendering/render-target';
 export * from './rendering/mrt-target';
 export * from './rendering/screen-effect';
 export * from './rendering/screen-pass';
+export * from './rendering/glass-layer';
+export * from './rendering/glass-dom';
 export * from './rendering/post-process';
 export * from './rendering/instance-batch';
 export { createAirInstanceMaterial, AIR_INSTANCE_ATTRIBUTES } from './rendering/instance-material';

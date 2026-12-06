@@ -23,6 +23,9 @@ Cocos AIR V0.1 基于以下第三方代码/数据构建。本文件为 Source Li
   4. `src/cocos/core/platform/debug.ts` — DebugInfos import 显式 `.json` 扩展
   （均为功能性最小修改，不改许可/版权归属。）
 - Air 自有代码：`src/air/**`（MIT，本项目）。
+- 液体玻璃层的折射、边缘光和 Vogel 采样沿用 E09 对 Shader Effects Inc. 的 MIT 适配。
+  原始来源见 [E09 来源记录](../examples/shader-glass/UPSTREAM.md)，随 SDK 分发的许可原文见
+  [LICENSE_shader_effects_glass.txt](../licenses/LICENSE_shader_effects_glass.txt)。
 
 ## 2. PAL 平台层（src/pal/**）
 
