@@ -1,0 +1,25 @@
+{
+  "repository": "https://github.com/wrong-nebula/tinyNeDO",
+  "commit": "bb4a19d99b2c19f9222e56e535c85ad089234c89",
+  "license": "Apache-2.0",
+  "upstreamGitBlobSha1": {
+    "LICENSE": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "NOTICE": "75ab3541725159631782adc7c27bed84f3c33a1a",
+    "engine.js": "f604f267f965cdd78b0bb3ad3fa4bca94d028745",
+    "mesh.js": "ddf478a559e00a339fca7701a9778110976fdf8f",
+    "shaders/normals.wgsl": "e15729df9f02b5601603e64d38e9b8680dc49987",
+    "shaders/physics_grad.wgsl": "c4563cfe58e766de7c26ea90e349766e248da07d",
+    "shaders/planar_dat.wgsl": "4b7dcecee1301705f028727166502840290b1329",
+    "shaders/tet_grad.wgsl": "938a421c57019276ce3aaab83fe4a1aa2659a5ee",
+    "shaders/tiny_nedo_v2.wgsl": "38a2198702fe76073a77a5448c0bb3baf8aa9457",
+    "shaders/tiny_nedo_v3_super.wgsl": "b9e174df7ab0e3b8fa4417b5ec1cd95ab097fa1c",
+    "weights/tiny_nedo_v3_w32.f32.bin": "2ab570c90dfccfc87c0da5466efcbdbca3453846",
+    "weights/tiny_nedo_v3_w32.manifest.json": "77d4538b05929b27d8d63ed3ec938558ba8ab31c"
+  },
+  "changes": {
+    "engine.mjs": "Renamed engine.js to use ESM; added one optional allocation hook so the AIR session can destroy every buffer.",
+    "mesh.mjs": "Renamed mesh.js to use ESM; same bytes.",
+    "weights/tiny_nedo_v3_w32.f32.bin.b64": "Base64 of exact upstream weight bytes, without re-training or quantization."
+  },
+  "decodedFp32WeightSha256": "72b518e2f42c788a4bb2090f354611052b607dc972e4bbea0f942b801737a9b1"
+}
