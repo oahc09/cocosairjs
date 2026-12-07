@@ -19,13 +19,13 @@ async function asset(name, signal) {
 }
 const fetchAssets = async signal => {
   const list = await Promise.all(tasks.map(async ([k,file])=>[k,await asset('vendor/shaders/'+file,signal)]));
-  const [encoded,render]=await Promise.all([
-    asset('vendor/weights/tiny_nedo_v3_w32.f32.bin.b64',signal),asset('curtain.wgsl',signal),
+  const [encoded,render,pickShader]=await Promise.all([
+    asset('vendor/weights/tiny_nedo_v3_w32.f32.bin.b64',signal),asset('curtain.wgsl',signal),asset('pick.wgsl',signal),
   ]);
   const raw=atob(encoded.trim());
   if(raw.length!==53536)throw new Error('Wrong tinyNeDO v3 FP32 weight length');
   const bytes=Uint8Array.from(raw,x=>x.charCodeAt(0));
-  return {shaders:Object.fromEntries(list),weights:bytes.buffer,render};
+  return {shaders:Object.fromEntries(list),weights:bytes.buffer,render,pickShader};
 };
 
 const deviceSessions=new WeakMap();
@@ -40,14 +40,14 @@ function watchLoss(device,dispose){
 export async function createCurtain(owner,{format,signal}={}) {
   const gpu=owner?.nativeDevice;
   if(!gpu || typeof gpu.createComputePipeline!=='function')throw new Error('AIR WebGPU required (no fallback)');
-  const {shaders,weights,render}=await fetchAssets(signal);
+  const {shaders,weights,render,pickShader}=await fetchAssets(signal);
   signal?.throwIfAborted();
   if(owner.nativeDevice!==gpu)throw new Error('AIR WebGPU device changed during initialization');
   const mesh=buildClothGrid(grid,grid,dimensions.width,dimensions.height,{
     origin:[0,dimensions.top,0],pinMask:(_x,_y,_z,i)=>i<grid,
   });
   const resources=new Set();
-  let depth=null, destroyed=false, frameCount=0, renderFrames=0;
+  let lastSphere=fixedSphere, depth=null, destroyed=false, frameCount=0, renderFrames=0;
   const track=b=>resources.add(b);
   const make=(size,usage,label)=>{const b=gpu.createBuffer({size,usage,label});track(b);return b;};
   const dispose=()=>{
@@ -79,8 +79,35 @@ export async function createCurtain(owner,{format,signal}={}) {
     });
     const indices=new Uint32Array(solver.numFaces*3);
     for(let i=0;i<solver.numFaces;i++)indices.set(mesh.faces.subarray(i*4,i*4+3),i*3);
-    const indexBuf=make(indices.byteLength,U.INDEX|U.COPY_DST,'AIR cloth indices');
+    const indexBuf=make(indices.byteLength,U.INDEX|U.COPY_DST|U.STORAGE,'AIR cloth indices');
     gpu.queue.writeBuffer(indexBuf,0,indices);
+    const pickQuery=make(32,U.UNIFORM|U.COPY_DST,'AIR cloth pointer query');
+    const pickResult=make(16,U.STORAGE|U.COPY_SRC,'AIR cloth pointer result');
+    const pickPipe=gpu.createComputePipeline({layout:'auto',compute:{
+      module:gpu.createShaderModule({code:pickShader}),entryPoint:'pick',
+    }});
+    const pickGroup=gpu.createBindGroup({layout:pickPipe.getBindGroupLayout(0),
+      entries:[pickQuery,solver.posCurrBuf,indexBuf,pickResult].map((buffer,binding)=>({binding,resource:{buffer}}))});
+    async function pick(x,y){
+      active();
+      if(!Number.isFinite(x)||!Number.isFinite(y))return null;
+      const staging=make(16,U.MAP_READ|U.COPY_DST,'AIR cloth on-press readback');
+      try{
+        gpu.queue.writeBuffer(pickQuery,0,new Float32Array([x,y,indices.length,grid,...lastSphere]));
+        const enc=gpu.createCommandEncoder(), pass=enc.beginComputePass();
+        pass.setPipeline(pickPipe);pass.setBindGroup(0,pickGroup);pass.dispatchWorkgroups(1);pass.end();
+        enc.copyBufferToBuffer(pickResult,0,staging,0,16);
+        gpu.queue.submit([enc.finish()]);
+        await staging.mapAsync(GPUMapMode.READ);
+        active();
+        const mapped=staging.getMappedRange();
+        const index=new Uint32Array(mapped)[0], pos=new Float32Array(mapped);
+        return index===0xffffffff ? null : {index,position:[pos[1],pos[2],pos[3]]};
+      }finally{
+        if(staging.mapState==='mapped')staging.unmap();
+        staging.destroy();resources.delete(staging);
+      }
+    }
     const globals=make(48,U.UNIFORM|U.COPY_DST,'AIR cloth view');
     const drawModule=gpu.createShaderModule({code:render});
     const attr=shaderLocation=>({arrayStride:16,attributes:[{shaderLocation,offset:0,format:'float32x4'}]});
@@ -116,9 +143,10 @@ export async function createCurtain(owner,{format,signal}={}) {
       pass.setVertexBuffer(0,solver.posCurrBuf);pass.setVertexBuffer(1,norms);pass.setIndexBuffer(indexBuf,'uint32');
       pass.drawIndexed(indices.length);pass.end();
       gpu.queue.submit([encoder.finish()]);
+      lastSphere=[...sphere];
       if(step)frameCount++;renderFrames++;
     }
-    api={frame,dispose,get info(){return {frameCount,renderFrames,vertices:solver.numVerts,triangles:solver.numFaces,liveResources:resources.size,destroyed};},
+    api={frame,pick,dispose,get info(){return {frameCount,renderFrames,vertices:solver.numVerts,triangles:solver.numFaces,liveResources:resources.size,destroyed};},
       // Probe only; the interactive path never maps either GPU buffer.
       probe:()=>{active();return {positions:solver.posCurrBuf,normals:norms,rest:mesh.positions.slice()};}};
   }catch(e){err=e;}

@@ -51,11 +51,12 @@ async function main(){
   assert.equal(await page.locator('#status').textContent(),'WebGPU · FP32');
   const frame=await page.locator('#GameCanvas').boundingBox();
   assert.ok(frame);
-  await page.mouse.move(frame.x+frame.width/2,frame.y+frame.height/2);
+  await page.mouse.move(frame.x+frame.width/2-100,frame.y+frame.height/2);
   await page.mouse.down();
+  await page.waitForFunction(()=>window.__curtainProbe.pull!==null);
   const pick=await page.evaluate(()=>window.__curtainProbe.pull);
   assert.ok(pick?.index>=33);
-  await page.mouse.move(frame.x+frame.width/2+34,frame.y+frame.height/2+20);
+  await page.mouse.move(frame.x+frame.width/2-66,frame.y+frame.height/2+20);
   const moved=await page.evaluate(()=>window.__curtainProbe.pull);
   assert.equal(moved.index,pick.index);
   assert.ok(moved.target[0]>pick.target[0]&&moved.target[1]<pick.target[1]);
@@ -151,13 +152,73 @@ async function main(){
    }finally{for(const buf of upstreamAllocations)buf.destroy();b.dispose();target.destroy();p.release();}
   });
   assert.deepEqual(errors,[]);
+  const live=await browser.newPage({viewport:{width:900,height:670}});
+  const liveErrors=[];
+  live.on('pageerror',e=>liveErrors.push(e.message));
+  live.on('console',e=>{if(e.type()==='error')liveErrors.push(e.text());});
+  if(software)await live.addInitScript(offscreenCanvas);
+  await live.goto(url+'index.html?probe');
+  await live.waitForFunction(()=>window.__curtainProbe?.field?.info.frameCount>=3,{}, {timeout:60000});
+  await live.locator('#wind').fill('0');
+  await live.locator('#GameCanvas').scrollIntoViewIfNeeded();
+  const box=await live.locator('#GameCanvas').boundingBox(), ar=box.width/box.height;
+  const pixel=(x,y)=>[box.x+box.width/2+x*box.width/(2.18*Math.max(ar,1)),
+     box.y+box.height/2-(y-.985)*box.height/(2.18*Math.max(1/ar,1))];
+  const snapshot=async()=>live.evaluate(async()=>{
+    const {field,owner}=window.__curtainProbe;
+    const gpu=owner.nativeDevice,p=field.probe().positions;
+    const b=gpu.createBuffer({size:1089*16,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+    try{
+      const e=gpu.createCommandEncoder();e.copyBufferToBuffer(p,0,b,0,1089*16);gpu.queue.submit([e.finish()]);
+      await b.mapAsync(GPUMapMode.READ);return Array.from(new Float32Array(b.getMappedRange()));
+    }finally{if(b.mapState==='mapped')b.unmap();b.destroy();}
+  });
+  const before=await snapshot();
+  await live.mouse.move(...pixel(-0.58,0.66));await live.mouse.down();
+  await live.waitForFunction(()=>window.__curtainProbe.pull!==null);
+  const held=await live.evaluate(()=>({index:window.__curtainProbe.pull.index,frame:window.__curtainProbe.field.info.frameCount}));
+  await live.mouse.move(...pixel(-1.47,0.72),{steps:5});
+  await live.waitForFunction(frame=>window.__curtainProbe.field.info.frameCount>=frame+15,held.frame,{timeout:60000});
+  await live.evaluate(()=>document.querySelector('#pause').click());
+  await live.waitForTimeout(100);
+  const bent=await snapshot();
+  let pullDistance=0;
+  for(let i=0;i<bent.length;i+=4)pullDistance=Math.max(pullDistance,Math.hypot(bent[i]-before[i],bent[i+1]-before[i+1],bent[i+2]-before[i+2]));
+  assert.ok(pullDistance>.12,'trusted gesture did not visibly bend the live cloth');
+  await live.mouse.up();
+  assert.equal(await live.evaluate(()=>window.__curtainProbe.pull),null);
+  const candidates=await live.evaluate(async()=>{
+    const f=window.__curtainProbe.field;
+    let edge=null,vacated=null;
+    const offsets=[[0,0],[.009,.009],[-.009,.009],[.009,-.009],[-.009,-.009]];
+    const stable=async(x,y,hit)=>{
+      for(const [dx,dy] of offsets)if(Boolean(await f.pick(x+dx,y+dy))!==hit)return false;
+      return true;
+    };
+    for(let y=.46;y<=1.40;y+=.045){
+      for(const x of [-.87,-.83,-.93])if(!edge&&await stable(x,y,true))edge=[x,y];
+      for(const x of [.74,.68,.62])if(!vacated&&await stable(x,y,false))vacated=[x,y];
+      if(edge&&vacated)break;
+    }
+    return {edge,vacated};
+  });
+  assert.ok(candidates.edge,'no visible bent cloth outside rest rectangle');
+  assert.ok(candidates.vacated,'no vacated sample inside rest rectangle');
+  await live.mouse.move(...pixel(...candidates.edge));await live.mouse.down();
+  await live.waitForFunction(()=>!window.__curtainProbe.picking);
+  assert.ok(await live.evaluate(()=>window.__curtainProbe.pull),'real mouse did not re-grab bent edge');
+  await live.mouse.up();
+  await live.mouse.move(...pixel(...candidates.vacated));await live.mouse.down();await live.waitForFunction(()=>!window.__curtainProbe.picking);
+  assert.equal(await live.evaluate(()=>window.__curtainProbe.pull),null,'empty area grabbed');
+  await live.mouse.up();
+  assert.deepEqual(liveErrors,[]);
   const unsupported=await browser.newPage();
   await unsupported.addInitScript(()=>Object.defineProperty(navigator,'gpu',{value:undefined}));
   await unsupported.goto(url+'index.html');
   await unsupported.waitForFunction(()=>document.querySelector('#status')?.dataset.error);
   assert.match(await unsupported.locator('#status').textContent(),/WebGPU/i);
   assert.equal(await unsupported.evaluate(()=>Boolean(window.__curtainProbe)),false);
-  console.log(JSON.stringify({backend:software?'Chromium native WebGPU API / SwiftShader offscreen':'Chromium native WebGPU / canvas',gpuUnavailableRejected:true,trustedMouseDrag:true,pauseControlToggled:true,...result},null,2));
+  console.log(JSON.stringify({backend:software?'Chromium native WebGPU API / SwiftShader offscreen':'Chromium native WebGPU / canvas',gpuUnavailableRejected:true,trustedMouseDrag:true,livePointerDeformation:pullDistance,bentEdgeRegrab:candidates.edge,vacatedPointRejected:candidates.vacated,pauseControlToggled:true,...result},null,2));
  }finally{await browser?.close();await new Promise(ok=>{server.close(ok);server.closeAllConnections?.();});}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
