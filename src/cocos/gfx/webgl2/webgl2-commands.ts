@@ -30,7 +30,7 @@ import { registerWebGL2Attachments, forgetWebGL2Attachments, beginWebGL2Attachme
     invalidateWebGL2IndexedBlend, applyWebGL2AttachmentOutputs } from '../../../air/rendering/webgl2-attachment-state';
 import {
     BufferUsageBit, ColorMask, CullMode, DynamicStateFlagBit, Filter, Format, TextureType, Type, FormatInfo,
-    FormatInfos, FormatType, FormatFeatureBit, FormatSize, LoadOp, MemoryUsageBit, SampleCount, ShaderStageFlagBit, TextureFlagBit,
+    FormatInfos, FormatType, FormatFeatureBit, FormatSize, LoadOp, MemoryUsageBit, SampleCount, ShaderStageFlagBit, StoreOp, TextureFlagBit,
     Color, Rect, BufferTextureCopy, BufferSource, DrawInfo, IndirectBuffer, UniformBlock, DynamicStates,
     UniformSamplerTexture, alignTo, Extent, formatAlignment, getTypedArrayConstructor, Offset, TextureBlit,
 } from '../base/define';
@@ -2098,6 +2098,66 @@ export function WebGL2CmdFuncBeginRenderPass (
             }
         }
     } // if (gpuFramebuffer)
+}
+
+/**
+ * Honour `StoreOp.DISCARD` at the end of a render pass (D10-01).
+ *
+ * WebGL2 has no native store operation, so a discarded attachment is expressed
+ * with `invalidateFramebuffer`, mirroring how `LoadOp.DISCARD` is handled in
+ * `WebGL2CmdFuncBeginRenderPass` above and how the WebGPU backend maps
+ * `StoreOp.DISCARD` to `storeOp: 'discard'`. Without this, every DISCARD
+ * declared upstream (shadow/custom/deferred depth-stencil, MRT colour
+ * attachments opted in by the caller) was silently stored on the default
+ * WebGL2 backend, forcing a tile writeback on TBDR GPUs.
+ *
+ * Callers must invoke this only after any MSAA resolve blit that reads the
+ * attachments, so the resolve source is discarded after it has been read.
+ * The default (swapchain) framebuffer is skipped: its `glFramebuffer` is
+ * null, its attachment enums differ (`COLOR`/`DEPTH`/`STENCIL`), and the
+ * browser owns presentation and the drawing-buffer lifetime. That keeps the
+ * main-window depth/stencil DISCARD declared in `root.ts` conservative
+ * instead of invalidating buffers a later pass may still load.
+ */
+export function WebGL2CmdFuncEndRenderPass (
+    device: WebGL2Device,
+    gpuRenderPass: IWebGL2GPURenderPass | null,
+    gpuFramebuffer: IWebGL2GPUFramebuffer | null,
+): void {
+    if (!gpuRenderPass || !gpuFramebuffer || !gpuFramebuffer.glFramebuffer) {
+        return;
+    }
+    const attachments = gfxStateCache.invalidateAttachments;
+    attachments.length = 0;
+    for (let j = 0; j < gpuRenderPass.colorAttachments.length; ++j) {
+        const colorAttachment = gpuRenderPass.colorAttachments[j];
+        if (colorAttachment.format !== Format.UNKNOWN && colorAttachment.storeOp === StoreOp.DISCARD) {
+            attachments.push(WebGLConstants.COLOR_ATTACHMENT0 + j);
+        }
+    }
+    const depthStencilAttachment = gpuRenderPass.depthStencilAttachment;
+    if (depthStencilAttachment && depthStencilAttachment.format !== Format.UNKNOWN) {
+        if (depthStencilAttachment.depthStoreOp === StoreOp.DISCARD) {
+            attachments.push(WebGLConstants.DEPTH_ATTACHMENT);
+        }
+        if (FormatInfos[depthStencilAttachment.format].hasStencil
+            && depthStencilAttachment.stencilStoreOp === StoreOp.DISCARD) {
+            attachments.push(WebGLConstants.STENCIL_ATTACHMENT);
+        }
+    }
+    if (!attachments.length) {
+        return;
+    }
+    const { gl } = device;
+    const cache = device.getStateCache();
+    if (cache.glFramebuffer !== gpuFramebuffer.glFramebuffer) {
+        gl.bindFramebuffer(WebGLConstants.DRAW_FRAMEBUFFER, gpuFramebuffer.glFramebuffer);
+        cache.glFramebuffer = gpuFramebuffer.glFramebuffer;
+    }
+    // The shared scratch list is cleared at the next begin/end, matching the
+    // LoadOp.DISCARD path; clearing it here would alias the array just handed
+    // to GL (and to any recording stub observing the call).
+    gl.invalidateFramebuffer(WebGLConstants.FRAMEBUFFER, attachments);
 }
 
 export function WebGL2CmdFuncBindStates (

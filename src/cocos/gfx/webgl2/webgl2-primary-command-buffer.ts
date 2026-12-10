@@ -32,16 +32,17 @@ import { WebGL2Buffer } from './webgl2-buffer';
 import { WebGL2CommandBuffer } from './webgl2-command-buffer';
 import {
     WebGL2CmdFuncBeginRenderPass, WebGL2CmdFuncBindStates, WebGL2CmdFuncBlitTexture, WebGL2CmdFuncCopyBuffersToTexture,
-    WebGL2CmdFuncDraw, WebGL2CmdFuncUpdateBuffer } from './webgl2-commands';
+    WebGL2CmdFuncDraw, WebGL2CmdFuncEndRenderPass, WebGL2CmdFuncUpdateBuffer } from './webgl2-commands';
 import { WebGL2Framebuffer } from './webgl2-framebuffer';
 import { WebGL2Texture } from './webgl2-texture';
 import { RenderPass } from '../base/render-pass';
 import { WebGL2RenderPass } from './webgl2-render-pass';
 import { WebGL2DeviceManager } from './webgl2-define';
 import { errorID } from '../../core/platform/debug';
-import { IWebGL2GPUFramebuffer } from './webgl2-gpu-objects';
+import { IWebGL2GPUFramebuffer, IWebGL2GPURenderPass } from './webgl2-gpu-objects';
 
-let currGPUFBO: IWebGL2GPUFramebuffer;
+let currGPUFBO: IWebGL2GPUFramebuffer | null = null;
+let currGPURenderPass: IWebGL2GPURenderPass | null = null;
 const textureBlit = new TextureBlit();
 /** @mangle */
 export class WebGL2PrimaryCommandBuffer extends WebGL2CommandBuffer {
@@ -58,9 +59,10 @@ export class WebGL2PrimaryCommandBuffer extends WebGL2CommandBuffer {
         clearStencil: number,
     ): void {
         currGPUFBO = (framebuffer as WebGL2Framebuffer).getGpuFramebuffer();
+        currGPURenderPass = (renderPass as WebGL2RenderPass).getGpuRenderPass();
         WebGL2CmdFuncBeginRenderPass(
             WebGL2DeviceManager.instance,
-            (renderPass as WebGL2RenderPass).getGpuRenderPass(),
+            currGPURenderPass,
             currGPUFBO,
             renderArea,
             clearColors,
@@ -89,6 +91,11 @@ export class WebGL2PrimaryCommandBuffer extends WebGL2CommandBuffer {
                     );
                 }
             }
+            // Discard only after the resolve blits above have read the
+            // multisample attachments (D10-01 StoreOp.DISCARD).
+            WebGL2CmdFuncEndRenderPass(WebGL2DeviceManager.instance, currGPURenderPass, currGPUFBO);
+            currGPUFBO = null;
+            currGPURenderPass = null;
         }
     }
 
