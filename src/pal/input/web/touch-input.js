@@ -110,8 +110,16 @@ export class TouchInputSource {
             y = tmp;
         }
         const dpr = screenAdapter.devicePixelRatio;
-        x *= dpr;
-        y *= dpr;
+        const scaleX = canvasRect.width > 0 && this._canvas ? this._canvas.width / canvasRect.width : dpr;
+        const scaleY = canvasRect.height > 0 && this._canvas ? this._canvas.height / canvasRect.height : dpr;
+        if (screenAdapter.isFrameRotated) {
+            x *= scaleY;
+            y *= scaleX;
+        }
+        else {
+            x *= scaleX;
+            y *= scaleY;
+        }
         return new Vec2(x, y);
     }
     on(eventType, callback, target) {

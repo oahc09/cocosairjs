@@ -99,8 +99,40 @@ function generate() {
             // Native touchcancel/scroll events can be non-cancelable. Preserve
             // touch retirement and dispatch without attempting an invalid cancel.
             replace('if (event.target === this._canvas) {', 'if (event.target === this._canvas && event.cancelable) {');
+            // AIR: scale CSS offsets by canvas buffer/CSS ratio, not bare DPR.
+            // When the host CSS-sizes the canvas away from buffer/DPR (embedded
+            // chat windows, max-width shrink, fixed-size back screens), DPR-only
+            // scaling shifts every hit test away from the visible pixels. In the
+            // standard full-window layout buffer/CSS == DPR, so this is a no-op.
+            replace(
+                `        const dpr = screenAdapter.devicePixelRatio;
+        x *= dpr;
+        y *= dpr;`,
+                `        const dpr = screenAdapter.devicePixelRatio;
+        const scaleX = canvasRect.width > 0 && this._canvas ? this._canvas.width / canvasRect.width : dpr;
+        const scaleY = canvasRect.height > 0 && this._canvas ? this._canvas.height / canvasRect.height : dpr;
+        if (screenAdapter.isFrameRotated) { x *= scaleY; y *= scaleX; } else { x *= scaleX; y *= scaleY; }`,
+            );
         }
         if (row.source === 'pal/input/web/mouse-input.ts') {
+            // AIR: scale CSS offsets by canvas buffer/CSS ratio, not bare DPR
+            // (see touch-input patch). Standard full-window layout is unchanged
+            // because buffer/CSS == DPR there; CSS-shrunk/embedded canvases get
+            // hit tests aligned with the visible pixels again.
+            replace(
+                `        const dpr = screenAdapter.devicePixelRatio;
+        let x = this._pointLocked ? (this._preMousePos.x / dpr + mouseEvent.movementX) : (mouseEvent.clientX - canvasRect.x);
+        let y = this._pointLocked ? (this._preMousePos.y / dpr - mouseEvent.movementY) : (canvasRect.y + canvasRect.height - mouseEvent.clientY);
+        x *= dpr;
+        y *= dpr;`,
+                `        const dpr = screenAdapter.devicePixelRatio;
+        const scaleX = canvasRect.width > 0 && this._canvas ? this._canvas.width / canvasRect.width : dpr;
+        const scaleY = canvasRect.height > 0 && this._canvas ? this._canvas.height / canvasRect.height : dpr;
+        let x = this._pointLocked ? (this._preMousePos.x / scaleX + mouseEvent.movementX) : (mouseEvent.clientX - canvasRect.x);
+        let y = this._pointLocked ? (this._preMousePos.y / scaleY - mouseEvent.movementY) : (canvasRect.y + canvasRect.height - mouseEvent.clientY);
+        x *= scaleX;
+        y *= scaleY;`,
+            );
             // Mouseup now bubbles to the existing window listener; dispatch it only once.
             replace("        this._canvas?.addEventListener('mouseup', this._handleMouseUp);\n", '');
             // Let host DOM listeners observe mouse input; cancel only canvas defaults.

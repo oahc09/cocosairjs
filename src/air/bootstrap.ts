@@ -60,6 +60,101 @@ import { VERSION } from '../cocos/core/global-exports';
 
 export type { AirApp, AirAppOptions } from './app';
 
+/**
+ * @en Structured startup-failure diagnostic attached to the rejected error as
+ * `error.airDiagnostic`, logged via console.error, mirrored to
+ * `canvas.dataset.airStartupError` (`stage:code`) and dispatched as a
+ * `cocosair:startup-error` CustomEvent on the canvas (when resolvable) and
+ * window. Hosts that forget to catch the createAirApp promise still get a
+ * visible, machine-readable reason instead of a silent blank/green canvas.
+ * @zh 启动失败的结构化诊断：挂在被拒绝的 error.airDiagnostic 上，经
+ * console.error 输出，同步写入 canvas.dataset.airStartupError（stage:code），
+ * 并在 canvas（可解析时）与 window 上派发 cocosair:startup-error 事件。
+ * 宿主即使忘记 catch createAirApp 的 Promise，也能拿到可见、可机读的失败原因，
+ * 而不是静默的空白/绿屏画布。
+ */
+export interface AirStartupDiagnostic {
+    /** Failing stage: admission | physics-prep | canvas-dom | context-health | game-init | post-init. */
+    readonly stage: string;
+    /** Stable error code when the failure carries one, otherwise 'AIR_E_STARTUP'. */
+    readonly code: string;
+    readonly message: string;
+    readonly renderer: string;
+    readonly canvas: Readonly<{ width: number; height: number; clientWidth: number; clientHeight: number }> | null;
+    /** Whether the WebGL2RenderingContext constructor exists (null outside a browser). */
+    readonly webgl2: boolean | null;
+    readonly userAgent: string | null;
+    /** One-line next step for the most common failure classes. */
+    readonly hint: string;
+}
+
+let startupStage = 'admission';
+
+function startupHint(stage: string, code: string): string {
+    if (code === 'WEBGL2_REQUIRED')
+        return 'WebGL 2 is unavailable: check browser/GPU support, hardware acceleration, and embedded-webview limits.';
+    if (code === 'WEBGPU_UNSUPPORTED')
+        return 'WebGPU was explicitly requested but is unavailable; there is no silent fallback to WebGL2.';
+    if (code.startsWith('AIR_E_CANVAS'))
+        return 'Check the canvas element/selector and that no other element uses id "GameCanvas".';
+    if (code === 'AIR_E_CONTAINER_CONFLICT' || code === 'AIR_E_SCREEN_CONFIG_CONFLICT')
+        return 'Fix the host container/screen configuration conflict named in the message, then reload.';
+    if (stage === 'game-init')
+        return 'Engine initialization failed; the first console error above this diagnostic usually names the root cause.';
+    return 'See the error code/message; startup did not complete and no scene was started.';
+}
+
+function reportStartupFailure(options: AirAppOptions, error: unknown): void {
+    try {
+        const err = (error ?? {}) as { code?: unknown; message?: unknown; airDiagnostic?: unknown };
+        if (err.airDiagnostic) return;
+        const code = typeof err.code === 'string' && err.code ? err.code : 'AIR_E_STARTUP';
+        let canvas: HTMLCanvasElement | null = null;
+        if (typeof document !== 'undefined') {
+            const raw = (options as AirAppOptions | undefined)?.canvas;
+            canvas =
+                raw instanceof HTMLCanvasElement
+                    ? raw
+                    : typeof raw === 'string'
+                      ? document.querySelector<HTMLCanvasElement>(raw)
+                      : null;
+        }
+        const diagnostic: AirStartupDiagnostic = Object.freeze({
+            stage: startupStage,
+            code,
+            message: typeof err.message === 'string' ? err.message : String(error),
+            renderer: options?.renderer ?? 'webgl2',
+            canvas: canvas
+                ? Object.freeze({
+                      width: canvas.width,
+                      height: canvas.height,
+                      clientWidth: canvas.clientWidth,
+                      clientHeight: canvas.clientHeight,
+                  })
+                : null,
+            webgl2:
+                typeof window === 'undefined' ? null : typeof globalThis.WebGL2RenderingContext !== 'undefined',
+            userAgent: typeof navigator === 'undefined' ? null : navigator.userAgent,
+            hint: startupHint(startupStage, code),
+        });
+        if (error && typeof error === 'object') {
+            Object.assign(error as object, { airDiagnostic: diagnostic });
+        }
+        console.error(
+            `[Cocos AIR] startup failed stage=${diagnostic.stage} code=${code}: ${diagnostic.message} Hint: ${diagnostic.hint}`,
+            diagnostic,
+        );
+        if (canvas) {
+            canvas.dataset.airStartupError = `${diagnostic.stage}:${code}`;
+            canvas.dispatchEvent(new CustomEvent('cocosair:startup-error', { detail: diagnostic, bubbles: true }));
+        } else if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('cocosair:startup-error', { detail: diagnostic }));
+        }
+    } catch {
+        // Diagnostics must never mask the original startup failure.
+    }
+}
+
 /** Prepare native wrappers and first-frame dimensions before the explicit PAL bind. */
 function ensureCanvasDOM(canvas: HTMLCanvasElement, options: AirNormalizedOptions): void {
     const hostFrame = prepareAirContainer(options);
@@ -124,7 +219,11 @@ export function createAirApp(options: AirAppOptions): Promise<AirApp> {
     // Resolve the upstream startup setting before admission and first-frame sizing.
     const resolved = options.pixelRatioCap == null && maximum != null
         ? { ...options, pixelRatioCap: maximum } : options;
-    return requestAirApp(resolved, () => initializeAirApp);
+    startupStage = 'admission';
+    return requestAirApp(resolved, () => initializeAirApp).catch((error: unknown) => {
+        reportStartupFailure(resolved, error);
+        throw error;
+    });
 }
 
 async function initializeAirApp(options: AirNormalizedOptions): Promise<AirApp> {
@@ -148,6 +247,7 @@ async function initializeAirApp(options: AirNormalizedOptions): Promise<AirApp> 
         twoD?.select();
     };
     try {
+        startupStage = 'physics-prep';
         // Transaction boundary deliberately precedes the very first backend await.
         if (options.physics2D === 'box2d-v3-wasm') {
             twoD = await acquireBox2D3({
@@ -160,12 +260,15 @@ async function initializeAirApp(options: AirNormalizedOptions): Promise<AirApp> 
         if (options.renderer === 'webgpu') configureWebGPUAssets(options.webgpuAssetBaseUrl);
         const exactFit = settings.querySettings(SettingsCategory.SCREEN, 'exactFitScreen');
         validateAirScreenMode(options.screenMode, exactFit);
+        startupStage = 'canvas-dom';
         ensureCanvasDOM(canvas, options);
         (screenAdapter as unknown as { bindCanvas: () => void }).bindCanvas();
+        startupStage = 'context-health';
         contextHealth = attachContextHealth(canvas, options.contextLoss);
         diagnostics = createAirDiagnostics(options.diagnostics ?? 'errors');
         game.once(Game.EVENT_PRE_SUBSYSTEM_INIT, selectBackend);
         game.once(Game.EVENT_POST_SUBSYSTEM_INIT, registerBuiltinAirAssets);
+        startupStage = 'game-init';
         await game.init({
             debugMode: options.diagnostics === 'warnings' ? DebugMode.WARN : DebugMode.ERROR,
             settingsPath: '',
@@ -180,6 +283,7 @@ async function initializeAirApp(options: AirNormalizedOptions): Promise<AirApp> 
             const device = deviceManager.gfxDevice as typeof deviceManager.gfxDevice & { nativeDevice: GPUDevice };
             contextHealth.watchWebGPUDevice(device.nativeDevice);
         }
+        startupStage = 'post-init';
         if (options.designResolution) {
             const { width, height, policy } = options.designResolution;
             view.setDesignResolutionSize(width, height, policy);
