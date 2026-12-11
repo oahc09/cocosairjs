@@ -14,7 +14,10 @@ const types = {
     TOUCH_END: 'touchend',
     TOUCH_CANCEL: 'touchcancel',
 };
-function fixture(code = source()) {
+function fixture(
+    code = source(),
+    { rotated = false, rect = { x: 5, y: 10, width: 100, height: 50 }, width = 200, height = 100 } = {},
+) {
     const listeners = new Map(),
         touches = new Map(),
         emitted = [],
@@ -22,14 +25,16 @@ function fixture(code = source()) {
     let focused = 0;
     const canvas = {
         addEventListener: (type, f) => listeners.set(type, f),
-        getBoundingClientRect: () => ({ x: 5, y: 10, width: 100, height: 50 }),
+        width,
+        height,
+        getBoundingClientRect: () => rect,
         focus: () => focused++,
     };
     const modules = {
         'internal:constants': { EDITOR: false, TEST: true, USE_XR: false },
         'pal/system-info': { systemInfo: { hasFeature: () => true } },
         'pal/screen-adapter': {
-            screenAdapter: { onCanvasBound: (f) => f(), devicePixelRatio: 2, isFrameRotated: false },
+            screenAdapter: { onCanvasBound: (f) => f(), devicePixelRatio: 2, isFrameRotated: rotated },
         },
         '../../../cocos/core/math': {
             Rect: class {
@@ -96,11 +101,11 @@ function fixture(code = source()) {
         { filename: FILE },
     );
     new module.exports.TouchInputSource();
-    function dispatch(type, cancelable, { target = canvas, ids = [7] } = {}) {
+    function dispatch(type, cancelable, { target = canvas, ids = [7], clientX = 15, clientY = 25 } = {}) {
         const event = new Event(type, { cancelable, bubbles: true });
         Object.defineProperty(event, 'target', { value: target });
         Object.defineProperty(event, 'changedTouches', {
-            value: ids.map((identifier) => ({ identifier, clientX: 15, clientY: 25 })),
+            value: ids.map((identifier) => ({ identifier, clientX, clientY })),
         });
         let cancellations = 0,
             stops = 0;
@@ -184,4 +189,19 @@ test('original unguarded callback attempts to cancel a native non-cancelable eve
     assert.equal(r.event.defaultPrevented, false);
     assert.equal(f.emitted.length, 1);
     assert.equal(f.touches.size, 0);
+});
+
+test('scaled non-square touch maps to the same local target with or without 90-degree rotation', () => {
+    for (const rotated of [false, true]) {
+        const rect = { x: 17, y: 29, width: rotated ? 384 : 364, height: rotated ? 364 : 384 };
+        const f = fixture(source(), { rotated, rect, width: 728, height: 768 });
+        const point = rotated ? { clientX: 305, clientY: 120 } : { clientX: 108, clientY: 125 };
+        f.dispatch(types.TOUCH_START, true, point);
+        f.dispatch(types.TOUCH_END, true, point);
+        assert.equal(f.emitted.length, 2);
+        for (const { event } of f.emitted) {
+            const { x, y } = event.changed[0];
+            assert.deepEqual([x, y], [182, 576], rotated ? 'rotated' : 'unrotated');
+        }
+    }
 });
