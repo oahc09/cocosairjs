@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>风幕 · CocosAirJS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e7eef2;background:#0b1117;font:14px/1.5 system-ui,sans-serif}main{max-width:1120px;padding:24px;margin:auto}header{display:flex;align-items:end;justify-content:space-between;gap:14px}h1{margin:.16em 0;font-size:clamp(24px,4vw,52px);line-height:1}.tag{letter-spacing:.15em;color:#96dcdc;font-size:11px}p{color:#a3b1be}canvas{display:block;width:100%;height:min(62vh,620px);min-height:288px;background:#0e1720;border-radius:13px;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.controls{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:14px 0}button{background:#152731;color:#eee;border:1px solid #37606a;border-radius:7px;padding:7px 12px}label{display:flex;align-items:center;gap:6px}#status[data-error]{color:#ffaf90}footer{color:#a3b1be}
+</style></head><body><main><header><div><div class="tag">COCOS AIR / PHYSICS STUDY 01</div><h1>风幕</h1></div><p id="status" role="status">正在启动 WebGPU</p></header>
+<p>向外拖拽布面，观察下摆变形；球在布后推挤，风力可调。</p>
+<canvas id="GameCanvas" aria-label="可拖拽布帘"></canvas>
+<div class="controls"><label>风力 <input id="wind" type="range" min="0" max="2" value="0.8" step="0.05"></label>
+<button id="pause" aria-pressed="false">暂停</button><button id="reset">重置</button></div>
+<footer>33 × 33 顶点 · tinyNeDO v3 FP32 · 仅 WebGPU，不回退 CPU</footer>
+<script type="module" src="./main.mjs"></script></main></body></html>
