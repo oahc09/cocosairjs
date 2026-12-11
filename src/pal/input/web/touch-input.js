@@ -110,8 +110,13 @@ export class TouchInputSource {
             y = tmp;
         }
         const dpr = screenAdapter.devicePixelRatio;
-        x *= dpr;
-        y *= dpr;
+        // The rotation above restores local axes; only the CSS extents swap.
+        const cssWidth = screenAdapter.isFrameRotated ? canvasRect.height : canvasRect.width;
+        const cssHeight = screenAdapter.isFrameRotated ? canvasRect.width : canvasRect.height;
+        const scaleX = cssWidth > 0 && this._canvas ? this._canvas.width / cssWidth : dpr;
+        const scaleY = cssHeight > 0 && this._canvas ? this._canvas.height / cssHeight : dpr;
+        x *= scaleX;
+        y *= scaleY;
         return new Vec2(x, y);
     }
     on(eventType, callback, target) {

@@ -27,7 +27,7 @@ import { displayOrder, group, range } from 'cc.decorator';
 import { Texture2D, TextureCube } from '../../asset/assets';
 import { Material } from '../../asset/assets/material';
 import { Mesh } from '../assets/mesh';
-import { Vec4, Enum, cclegacy, CCBoolean, CCFloat, assertIsTrue, _decorator, CCInteger, EventTarget, warnID, isValid } from '../../core';
+import { Vec4, Enum, cclegacy, CCBoolean, CCFloat, assertIsTrue, _decorator, CCInteger, EventTarget, warnID, isValid, js } from '../../core';
 import { scene } from '../../render-scene';
 import { MorphModel } from '../models/morph-model';
 import { Root } from '../../root';
@@ -615,6 +615,7 @@ export class MeshRenderer extends ModelRenderer {
 
     public onEnable (): void {
         super.onEnable();
+        this._warnIfUnderCanvas();
         this._watchGeometryInMesh();
         this.node.on(NodeEventType.MOBILITY_CHANGED, this.onMobilityChanged, this);
         this.node.on(NodeEventType.LIGHT_PROBE_BAKING_CHANGED, this.onLightProbeBakingChanged, this);
@@ -639,6 +640,31 @@ export class MeshRenderer extends ModelRenderer {
         this._onUpdateLocalReflectionProbeData();
         this._updateStandardSkin();
         this._attachToScene();
+    }
+
+    private _canvasAncestorWarned = false;
+
+    // AIR: a MeshRenderer under a Canvas is collected by the 3D pipeline, not
+    // the UI batcher, so it draws before UI sprites/labels in the same camera
+    // and is silently covered by them (the classic "shader quad does nothing"
+    // trap). Warn once with the two supported placements instead of failing
+    // silently. Detection uses the registered class name to avoid an import
+    // cycle with the 2D framework.
+    private _warnIfUnderCanvas (): void {
+        if (this._canvasAncestorWarned) { return; }
+        for (let node = this.node.parent; node; node = node.parent) {
+            const underCanvas = node.components.some((comp) => js.getClassName(comp) === 'cc.Canvas');
+            if (underCanvas) {
+                this._canvasAncestorWarned = true;
+                console.warn(
+                    `[Cocos AIR] MeshRenderer on node "${this.node.name}" is under a Canvas: ` +
+                    'it renders in the 3D pass before the UI batch, so UI sprites/labels draw over it. ' +
+                    'For an overlay, put it on its own layer with a dedicated camera ' +
+                    '(clearFlags DONT_CLEAR, higher priority); for UI-space mesh, use UIMeshRenderer.',
+                );
+                return;
+            }
+        }
     }
 
     public onDisable (): void {

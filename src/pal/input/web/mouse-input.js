@@ -71,10 +71,12 @@ export class MouseInputSource {
     _getLocation(mouseEvent) {
         const canvasRect = this._getCanvasRect();
         const dpr = screenAdapter.devicePixelRatio;
-        let x = this._pointLocked ? (this._preMousePos.x / dpr + mouseEvent.movementX) : (mouseEvent.clientX - canvasRect.x);
-        let y = this._pointLocked ? (this._preMousePos.y / dpr - mouseEvent.movementY) : (canvasRect.y + canvasRect.height - mouseEvent.clientY);
-        x *= dpr;
-        y *= dpr;
+        const scaleX = canvasRect.width > 0 && this._canvas ? this._canvas.width / canvasRect.width : dpr;
+        const scaleY = canvasRect.height > 0 && this._canvas ? this._canvas.height / canvasRect.height : dpr;
+        let x = this._pointLocked ? (this._preMousePos.x / scaleX + mouseEvent.movementX) : (mouseEvent.clientX - canvasRect.x);
+        let y = this._pointLocked ? (this._preMousePos.y / scaleY - mouseEvent.movementY) : (canvasRect.y + canvasRect.height - mouseEvent.clientY);
+        x *= scaleX;
+        y *= scaleY;
         return new Vec2(x, y);
     }
     _registerEvent() {
