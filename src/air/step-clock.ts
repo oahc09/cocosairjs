@@ -105,7 +105,7 @@ export function createStepClock (options: AirStepClockOptions = {}): AirStepCloc
         get stepped () { return stepped; },
         begin (): void {
             const owned = control.owned();
-            if (owned && pending) { throw new Error('[cocosair] begin(): a step is still pending.'); }
+            if (pending) { throw new Error('[cocosair] begin(): a step is still pending.'); }
             if (stepping) {
                 if (owned) { control.begin(); }
                 return;
@@ -117,22 +117,45 @@ export function createStepClock (options: AirStepClockOptions = {}): AirStepCloc
             // Admission precedes local stale/parallel rejection; no paused-owner escape.
             const owned = control.owned();
             if (!owned) {
-                // Original no-observer Promise ordering and cleanup are deliberately unchanged.
+                // Original no-observer Promise ordering is deliberately unchanged, except
+                // that a nested/parallel step is rejected like the owned path: without
+                // this guard a frame callback calling step() re-entered director.tick,
+                // advancing extra frames under duplicate step numbers.
                 assertPaused();
+                if (pending) { throw new Error('[cocosair] step(): a step is still pending.'); }
+                pending = true;
                 const index = stepped + 1;
                 return new Promise<AirStepFrame>((resolve, reject) => {
+                    let drew = false;
                     const timer = setTimeout(() => {
                         director.off(Director.EVENT_AFTER_DRAW, onLegacyDraw);
+                        pending = false;
                         reject(new Error(`[cocosair] step(): no AFTER_DRAW within ${stepTimeoutMs}ms`));
                     }, stepTimeoutMs);
                     function onLegacyDraw (): void {
                         director.off(Director.EVENT_AFTER_DRAW, onLegacyDraw);
                         clearTimeout(timer);
+                        drew = true;
+                        // A draw arriving after tick returned (late frame) also ends the step.
+                        if (!ticking) { pending = false; }
                         stepped = index;
                         resolve({ step: index, dt, afterDraw: true });
                     }
                     director.on(Director.EVENT_AFTER_DRAW, onLegacyDraw);
-                    director.tick(dt);
+                    let ticking = true;
+                    try {
+                        director.tick(dt);
+                    } catch (error) {
+                        director.off(Director.EVENT_AFTER_DRAW, onLegacyDraw);
+                        clearTimeout(timer);
+                        pending = false;
+                        reject(error);
+                    } finally {
+                        ticking = false;
+                        // Pending covers the whole tick, not just until AFTER_DRAW, so a
+                        // step nested in an AFTER_DRAW/END_FRAME callback is still rejected.
+                        if (drew) { pending = false; }
+                    }
                 });
             }
             if (pending) { throw new Error('[cocosair] step(): a step is still pending.'); }
@@ -182,7 +205,7 @@ export function createStepClock (options: AirStepClockOptions = {}): AirStepCloc
         },
         end (): void {
             const owned = control.owned();
-            if (owned && pending) { throw new Error('[cocosair] end(): a step is still pending.'); }
+            if (pending) { throw new Error('[cocosair] end(): a step is still pending.'); }
             if (!stepping) {
                 if (owned) { control.end(); }
                 return;
