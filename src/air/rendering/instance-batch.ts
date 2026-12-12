@@ -32,7 +32,6 @@ import '../../cocos/misc/intersect';
 import { API, Attribute, BufferInfo, BufferUsageBit, MemoryUsageBit, Format, PrimitiveMode } from '../../cocos/gfx';
 import { WebGL2Buffer } from '../../cocos/gfx/webgl2/webgl2-buffer';
 import { WebGL2Device } from '../../cocos/gfx/webgl2/webgl2-device';
-import { WebGL2CmdFuncUpdateBuffer } from '../../cocos/gfx/webgl2/webgl2-commands';
 import { BatchingSchemes } from '../../cocos/render-scene/core/pass';
 import { InstanceData, INSTANCE_BYTES, instanceError, instanceInteger } from './instance-data';
 import { AIR_INSTANCE_ATTRIBUTES, createAirInstanceMaterial } from './instance-material';
@@ -279,13 +278,7 @@ export function createAirInstanceBatch(options: AirInstanceBatchOptions): AirIns
                 return 0;
             }
             const bytes = data.staged.subarray(range.start * 16, (range.start + range.count) * 16);
-            WebGL2CmdFuncUpdateBuffer(
-                device,
-                buffer.getGpuBuffer(),
-                bytes,
-                range.start * INSTANCE_BYTES,
-                bytes.byteLength,
-            );
+            buffer.update(bytes, bytes.byteLength, range.start * INSTANCE_BYTES);
             const transformsChanged = data.publish(range.start, range.count);
             lastUploadBytes = bytes.byteLength;
             if (transformsChanged) updateBounds();

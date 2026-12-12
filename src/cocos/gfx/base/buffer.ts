@@ -121,5 +121,11 @@ export abstract class Buffer extends GFXObject {
      * @param buffer The new buffer data.
      * @param size Size in bytes to be updated.
      */
-    public abstract update (buffer: Readonly<BufferSource>, size?: number): void;
+    /**
+     * @en Update a byte range of the buffer. AIR D10-02: optional destination
+     * byte offset (default 0, preserving the original whole-buffer semantics).
+     * @zh 更新缓冲的字节区间。AIR D10-02：可选目标字节偏移（默认 0，保持原整缓冲语义）。
+     * @param offset Destination byte offset within the buffer.
+     */
+    public abstract update (buffer: Readonly<BufferSource>, size?: number, offset?: number): void;
 }

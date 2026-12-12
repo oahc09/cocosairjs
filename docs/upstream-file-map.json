@@ -2,7 +2,7 @@
   "meta": {
     "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a, V1.2 G0 冻结于 fffd9a514a bump)",
     "note": "Air Path 与 Upstream Path 一致(前缀 src/)；modified 文件另行标注 reason；upstreamPath=null 表示该行为 Air 原创文件或上游产物（仓库内无对应源文件），必须 modified:true 并在 reason 说明出处",
-    "modifiedCount": 332,
+    "modifiedCount": 333,
     "pal": {
       "revision": "9f0e30acb31f6d670f2c0bf818d61039846a2860",
       "license": "MIT",
@@ -3570,8 +3570,8 @@
       "airPath": "src/cocos/gfx/base/buffer.ts",
       "upstreamPath": "cocos/gfx/base/buffer.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
-      "modified": false,
-      "reason": "extraction copy"
+      "modified": true,
+      "reason": "extraction copy; AIR D10-02: Buffer.update optional destination byte offset."
     },
     {
       "airPath": "src/cocos/gfx/base/command-buffer.ts",
@@ -3732,7 +3732,7 @@
       "upstreamPath": "cocos/gfx/empty/empty-buffer.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "extraction copy; Cocos4 TS integration fffd9a514a..a56706c: Report actual GL buffer allocation on resize and bound batch growth; zero-size allocations update GL; preserve AIR byte-range/subview/UBO contracts."
+      "reason": "extraction copy; Cocos4 TS integration fffd9a514a..a56706c: Report actual GL buffer allocation on resize and bound batch growth; zero-size allocations update GL; preserve AIR byte-range/subview/UBO contracts; AIR D10-02: Buffer.update optional destination byte offset."
     },
     {
       "airPath": "src/cocos/gfx/empty/empty-command-buffer.ts",
@@ -3858,7 +3858,7 @@
       "upstreamPath": "cocos/gfx/webgl/webgl-buffer.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "extraction copy; Cocos4 TS integration fffd9a514a..a56706c: Report actual GL buffer allocation on resize and bound batch growth; zero-size allocations update GL; preserve AIR byte-range/subview/UBO contracts."
+      "reason": "extraction copy; Cocos4 TS integration fffd9a514a..a56706c: Report actual GL buffer allocation on resize and bound batch growth; zero-size allocations update GL; preserve AIR byte-range/subview/UBO contracts; AIR D10-02: Buffer.update optional destination byte offset."
     },
     {
       "airPath": "src/cocos/gfx/webgl/webgl-command-buffer.ts",
@@ -3998,7 +3998,7 @@
       "upstreamPath": "cocos/gfx/webgl2/webgl2-buffer.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "extraction copy; Cocos4 TS integration fffd9a514a..a56706c: Report actual GL buffer allocation on resize and bound batch growth; zero-size allocations update GL; preserve AIR byte-range/subview/UBO contracts."
+      "reason": "extraction copy; Cocos4 TS integration fffd9a514a..a56706c: Report actual GL buffer allocation on resize and bound batch growth; zero-size allocations update GL; preserve AIR byte-range/subview/UBO contracts; AIR D10-02: Buffer.update optional destination byte offset."
     },
     {
       "airPath": "src/cocos/gfx/webgl2/webgl2-command-buffer.ts",
@@ -8555,7 +8555,7 @@
       "upstreamPath": "cocos/gfx/webgpu/webgpu-buffer.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a)",
       "modified": true,
-      "reason": "AIR: preserve raw indirect buffer byte uploads alongside Cocos draw-info snapshots Validate WebGPU buffer and storage binding limits before native work."
+      "reason": "AIR: preserve raw indirect buffer byte uploads alongside Cocos draw-info snapshots Validate WebGPU buffer and storage binding limits before native work; AIR D10-02: Buffer.update optional destination byte offset."
     },
     {
       "airPath": "src/cocos/gfx/webgpu/webgpu-command-allocator.ts",

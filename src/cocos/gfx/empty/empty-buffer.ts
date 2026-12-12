@@ -51,5 +51,5 @@ export class EmptyBuffer extends Buffer {
         this._size = size;
         this._count = this._size / this._stride;
     }
-    public update (buffer: Readonly<BufferSource>, size?: number): void {}
+    public update (buffer: Readonly<BufferSource>, size?: number, offset?: number): void {}
 }
