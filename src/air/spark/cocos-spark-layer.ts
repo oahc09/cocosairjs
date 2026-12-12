@@ -38,6 +38,7 @@ import { CocosRenderer } from './cocos-renderer';
 import { Camera, Scene } from './spark-api-adapter';
 import { Vector4 } from './spark-math';
 import { SparkRenderer, SplatMesh } from './generated/spark-runtime';
+import { validateSparkMipOptions } from './mip-splatting';
 
 interface Rect {
     x: number;
@@ -125,6 +126,7 @@ export class CocosSparkLayer {
         this.renderer = new CocosRenderer(cc, app, canvas);
         this.renderer.autoClear = false;
         (this.renderer as any).ownsApp = false;
+        validateSparkMipOptions(sparkOptions);
         this.spark = new SparkRenderer({ renderer: this.renderer, ...sparkOptions });
         this.scene.add(this.spark as any);
         this._onRender = () => this.render();

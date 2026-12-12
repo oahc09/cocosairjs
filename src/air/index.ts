@@ -111,3 +111,4 @@ export * from './box3d-queries';
 export * from './motion/timeline';
 export * from './motion/targets';
 export * from './motion/stagger';
+export * from './animation/flat-track';
