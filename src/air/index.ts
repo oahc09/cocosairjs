@@ -77,6 +77,7 @@ export * from './rendering/glass-layer';
 export * from './rendering/glass-dom';
 export * from './rendering/post-process';
 export * from './rendering/instance-batch';
+export * from './rendering/buffer-update-ranges';
 export { createAirInstanceMaterial, AIR_INSTANCE_ATTRIBUTES } from './rendering/instance-material';
 export * from './rendering/morph-field';
 export * from './rendering/point-shapes';

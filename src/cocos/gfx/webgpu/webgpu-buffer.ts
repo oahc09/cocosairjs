@@ -149,7 +149,7 @@ export class WebGPUBuffer extends Buffer {
         this._hasChange = true;
     }
 
-    public update (buffer: BufferSource, size?: number): void {
+    public update (buffer: BufferSource, size?: number, offset = 0): void {
         if (this._isBufferView) {
             warnID(16380);
             return;
@@ -165,8 +165,8 @@ export class WebGPUBuffer extends Buffer {
         }
         // Make sure buffSize is a multiple of 4
         buffSize = Math.ceil(buffSize / 4.0) * 4;
-        if (this.size < buffSize) {
-            this.resize(buffSize);
+        if (this.size < offset + buffSize) {
+            this.resize(offset + buffSize);
         }
         this._hasChange = true;
         const device = WebGPUDeviceManager.instance;
@@ -175,7 +175,7 @@ export class WebGPUBuffer extends Buffer {
             device,
             this._gpuBuffer!,
             buffer,
-            0,
+            offset,
             buffSize,
         );
     }

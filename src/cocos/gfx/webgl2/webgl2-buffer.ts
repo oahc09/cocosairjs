@@ -133,7 +133,7 @@ export class WebGL2Buffer extends Buffer {
         }
     }
 
-    public update (buffer: Readonly<BufferSource>, size?: number): void {
+    public update (buffer: Readonly<BufferSource>, size?: number, offset = 0): void {
         if (this._isBufferView) {
             warnID(16380);
             return;
@@ -152,7 +152,7 @@ export class WebGL2Buffer extends Buffer {
             WebGL2DeviceManager.instance,
             this._gpuBuffer!,
             buffer as BufferSource,
-            0,
+            offset,
             buffSize,
         );
     }
