@@ -16,6 +16,9 @@ module.exports = {
         ],
         '^.+\\.js$': 'babel-jest',
     },
+    // 源码入口与构建入口导出面对齐后，spine/dragon-bones/physics 后端等
+    // @cocos/* ESM 依赖会进入 jest 图；放行其 babel 转译（默认忽略 node_modules）。
+    transformIgnorePatterns: ['/node_modules/(?!@cocos/)'],
     moduleNameMapper: {
         '^pal/worker$': '<rootDir>/src/air/platform/worker-web.ts',
         '^cocosair$': '<rootDir>/src/index.ts',
