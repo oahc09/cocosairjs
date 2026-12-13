@@ -2,7 +2,7 @@
   "meta": {
     "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a, V1.2 G0 冻结于 fffd9a514a bump)",
     "note": "Air Path 与 Upstream Path 一致(前缀 src/)；modified 文件另行标注 reason；upstreamPath=null 表示该行为 Air 原创文件或上游产物（仓库内无对应源文件），必须 modified:true 并在 reason 说明出处",
-    "modifiedCount": 333,
+    "modifiedCount": 334,
     "pal": {
       "revision": "9f0e30acb31f6d670f2c0bf818d61039846a2860",
       "license": "MIT",
@@ -9851,6 +9851,13 @@
       "baseline": "AIR Spark integration",
       "modified": true,
       "reason": "AIR: Spark 泼溅场景层，绑定 cc.Director/app 管线钩子并管理 splat 目标可见性与渲染钩子；不进根导出面（SPK-08）"
+    },
+    {
+      "airPath": "src/air/spark/mip-splatting.ts",
+      "upstreamPath": null,
+      "baseline": "AIR Spark integration",
+      "modified": true,
+      "reason": "AIR: D10-05 Mip-Splatting 策略层——上游 shader 已含 Σ+σ²I 低通与 det 能量补偿，本文件只做类型化选项/校验/训练模式/DPR 换算/深度策略与 CPU 参考数学；不进根导出面"
     },
     {
       "airPath": "src/exports/spark.ts",

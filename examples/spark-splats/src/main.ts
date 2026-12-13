@@ -16,7 +16,15 @@ try {
     camera.far = 100;
     app.run(scene);
     // A static dataset updates once; rendering continues through the native frame loop.
-    const layer = new CocosSparkLayer({ cc, app, camera, sparkOptions: { enableLod: false, autoUpdate: false } });
+    // D10-05 对照开关：?blur=0 关闭 Mip 低通看远距离闪烁；缺省即上游默认 0.3。
+    const blurParam = new URLSearchParams(location.search).get('blur');
+    const blurAmount = blurParam === null ? undefined : Number(blurParam);
+    const layer = new CocosSparkLayer({
+        cc,
+        app,
+        camera,
+        sparkOptions: { enableLod: false, autoUpdate: false, ...(blurAmount === undefined ? {} : { blurAmount }) },
+    });
     const node = new cc.Node('Splats');
     scene.addChild(node);
     const packed = new S.PackedSplats();
