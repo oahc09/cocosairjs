@@ -13,10 +13,8 @@
  * 私有触摸入口（Button._onTouchBegan/_onTouchEnded）仅用于在 headless 下
  * 驱动与 upstream-ui-font.test.ts 相同的已登记路径。
  */
-// Button 在构建产物导出表中存在，但源码入口 src/index.ts 未 re-export
-// src/exports/ui（与 upstream-ui-font.test.ts 相同，深路径导入）；见契约清单备注。
-import { Button } from '../../src/cocos/ui/button';
 import {
+    Button,
     Camera,
     Canvas,
     EffectAsset,
