@@ -1,3 +1,4 @@
+import { Buffer } from '../../src/cocos/gfx/base/buffer';
 import {
     AirBufferUpdateBatch,
     AirUpdatableBuffer,
@@ -11,18 +12,23 @@ import {
  * CPU timings are headless/jsdom numbers for the merge path only; they are
  * not GPU or physical-device evidence.
  */
-class FakeBuffer implements AirUpdatableBuffer {
-    size: number;
+class FakeBuffer extends Buffer implements AirUpdatableBuffer {
     image: Uint8Array;
     uploads: Array<{ offset: number; bytes: number }> = [];
 
     constructor(size: number) {
-        this.size = size;
+        super();
+        this._size = size;
         this.image = new Uint8Array(size).fill(0xaa);
     }
 
+    initialize(): void {}
+
+    destroy(): void {}
+
     resize(size: number): void {
-        this.size = size;
+        if (this.size === size) return;
+        this._size = size;
         const next = new Uint8Array(size).fill(0xaa);
         next.set(this.image.subarray(0, Math.min(size, this.image.byteLength)));
         this.image = next;
@@ -121,6 +127,31 @@ describe('D10-02 buffer update ranges', () => {
         expect(() => batch.flush()).toThrow(/AIR_BUFFER_RANGE_RESIZED/);
         expect(buffer.uploads).toHaveLength(0);
         expect(batch.pending).toBe(0);
+    });
+
+    test('R07: a resize round trip rejects queued stale bytes and does not merge fresh bytes into them', () => {
+        for (const appendFreshRange of [false, true]) {
+            const buffer = new FakeBuffer(256);
+            const batch = new AirBufferUpdateBatch(buffer);
+            batch.queue(0, new Uint8Array([1, 2, 3, 4]));
+            buffer.resize(512);
+            buffer.resize(256);
+            if (appendFreshRange) batch.queue(4, new Uint8Array([5, 6, 7, 8]));
+            expect(() => batch.flush()).toThrow(/AIR_BUFFER_RANGE_RESIZED/);
+            expect(buffer.uploads).toHaveLength(0);
+            expect(batch.pending).toBe(0);
+            batch.queue(4, new Uint8Array([5, 6, 7, 8]));
+            expect(batch.flush()).toEqual({ queued: 1, calls: 1, bytes: 4 });
+            expect(Array.from(buffer.image.subarray(0, 8))).toEqual([170, 170, 170, 170, 5, 6, 7, 8]);
+        }
+    });
+
+    test('R07: same-size resize remains a no-op for queued writes', () => {
+        const buffer = new FakeBuffer(256);
+        const batch = new AirBufferUpdateBatch(buffer);
+        batch.queue(0, new Uint8Array([1, 2, 3, 4]));
+        buffer.resize(256);
+        expect(batch.flush()).toEqual({ queued: 1, calls: 1, bytes: 4 });
     });
 
     test('R07: out-of-bounds and invalid ranges are rejected at queue time', () => {
