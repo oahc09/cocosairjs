@@ -773,15 +773,20 @@ export function createSSGIIndoorScene(width = 64, height = 48, options: SSGIScen
 // placeholders the integrator must bind through AirMRTTarget/screen-pass.
 // ---------------------------------------------------------------------------
 
+// GLSL sign(0.0) is zero; the fold must choose the positive side at zero,
+// like the TypeScript reference, or -Z collapses onto the +Z encoding.
 export const SSGI_PREPASS_FRAGMENT_GLSL = /* glsl */ `#version 300 es
 precision highp float;
 // Prepass: geometry only, no lighting. Depth comes from the depth attachment.
 layout(location = 0) out vec4 fragNormal; // rg=oct(normal) b=roughness a=validity
 in vec3 v_viewNormal;
 in float v_roughness;
+vec2 octSignNotZero(vec2 v) {
+    return vec2(v.x >= 0.0 ? 1.0 : -1.0, v.y >= 0.0 ? 1.0 : -1.0);
+}
 vec2 octEncode(vec3 n) {
     n /= (abs(n.x) + abs(n.y) + abs(n.z));
-    if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * sign(n.xy);
+    if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * octSignNotZero(n.xy);
     return n.xy * 0.5 + 0.5;
 }
 void main() {
