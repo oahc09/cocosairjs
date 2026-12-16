@@ -4,6 +4,8 @@ import {
     gatherSSGIOnce,
     iterateSSGIBounces,
     measureSSGINormalError,
+    ssgiOctDecode,
+    ssgiOctEncode,
     SSGIPrototype,
     SSGI_GATHER_FRAGMENT_GLSL,
     SSGI_PREPASS_FRAGMENT_GLSL,
@@ -214,6 +216,21 @@ describe('D10-04 SSGI prototype', () => {
     });
 
     test('R14: GLSL fragments exist for future GPU wiring and state their bounds', () => {
+        expect(ssgiOctEncode(0, 0, 1)).toEqual([0.5, 0.5]);
+        expect(ssgiOctEncode(0, 0, -1)).toEqual([1, 1]);
+        const normals: Array<[number, number, number]> = [
+            [0, 0, -1], [0, 0, 1], [0, 0.6, -0.8], [0, -0.6, -0.8],
+            [0.6, 0, -0.8], [-0.6, 0, -0.8],
+        ];
+        for (const normal of normals) {
+            const [u, v] = ssgiOctEncode(...normal);
+            const decoded: number[] = [];
+            ssgiOctDecode(u, v, decoded);
+            for (let c = 0; c < 3; c++) expect(decoded[c]).toBeCloseTo(normal[c], 7);
+        }
+
+        // GLSL sign(0.0) would collapse the encoded negative pole onto the positive pole.
+        expect(SSGI_PREPASS_FRAGMENT_GLSL).toContain('* octSignNotZero(n.xy);');
         expect(SSGI_PREPASS_FRAGMENT_GLSL).toContain('layout(location = 0)');
         expect(SSGI_PREPASS_FRAGMENT_GLSL).toContain('octEncode');
         expect(SSGI_GATHER_FRAGMENT_GLSL).toContain('u_history');
