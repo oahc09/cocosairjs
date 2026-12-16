@@ -504,17 +504,30 @@ export class AirRenderTarget {
         const data = floats ? new Float32Array(width * height * 4) : new Uint8Array(width * height * 4);
         const gl = this.device.gl;
         const previous = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
+        // The public readback returns tightly packed pixels regardless of caller GL state.
+        const previousPackBuffer = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING) as WebGLBuffer | null;
+        const packState = [
+            [gl.PACK_ALIGNMENT, 1],
+            [gl.PACK_ROW_LENGTH, 0],
+            [gl.PACK_SKIP_ROWS, 0],
+            [gl.PACK_SKIP_PIXELS, 0],
+        ];
+        const previousPackState = packState.map(([pname]) => gl.getParameter(pname) as number);
         try {
             gl.bindFramebuffer(
                 gl.READ_FRAMEBUFFER,
                 (this.output.window!.framebuffer as WebGL2Framebuffer).getGpuFramebuffer().glFramebuffer,
             );
             gl.readBuffer(gl.COLOR_ATTACHMENT0);
+            gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+            for (const [pname, value] of packState) gl.pixelStorei(pname, value);
             gl.readPixels(x, y, width, height, gl.RGBA, floats ? gl.FLOAT : gl.UNSIGNED_BYTE, data);
             const error = gl.getError();
             if (error !== gl.NO_ERROR)
                 failure('AIR_E_RENDER_TARGET_READ', `color readback failed with GL error ${error}`);
         } finally {
+            packState.forEach(([pname], index) => gl.pixelStorei(pname, previousPackState[index]));
+            gl.bindBuffer(gl.PIXEL_PACK_BUFFER, previousPackBuffer);
             gl.bindFramebuffer(gl.READ_FRAMEBUFFER, previous);
         }
         return data;
