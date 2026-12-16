@@ -72,6 +72,70 @@ function simulatedDevice(colorSamples: number[] = [], depthSamples: number[] = c
 describe('AirRenderTarget CPU option validation and explicit simulated fallback', () => {
     afterEach(() => jest.restoreAllMocks());
 
+    test('color readback uses a dense layout and restores the caller pack state', () => {
+        const { gl } = simulatedDevice();
+        const pbo = {};
+        const readFramebuffer = {};
+        const pack = new Map([
+            [0x0d05, 8],
+            [0x0d02, 5],
+            [0x0d03, 1],
+            [0x0d04, 1],
+        ]);
+        let buffer: unknown = pbo;
+        let readError = 0;
+        const originalGetParameter = gl.getParameter.getMockImplementation()!;
+        const readPixels = jest.fn(
+            (
+                _x: number,
+                _y: number,
+                width: number,
+                height: number,
+                _format: number,
+                _type: number,
+                data: Uint8Array,
+            ) => {
+                expect([width, height, data.length]).toEqual([3, 2, 24]);
+                expect([...pack.values()]).toEqual([1, 0, 0, 0]);
+                expect(buffer).toBeNull();
+                data.fill(7);
+            },
+        );
+        Object.assign(gl, {
+            PACK_ALIGNMENT: 0x0d05,
+            PACK_ROW_LENGTH: 0x0d02,
+            PACK_SKIP_ROWS: 0x0d03,
+            PACK_SKIP_PIXELS: 0x0d04,
+            PIXEL_PACK_BUFFER: 0x88eb,
+            PIXEL_PACK_BUFFER_BINDING: 0x88ed,
+            bindBuffer: jest.fn((_target: number, value: unknown) => {
+                buffer = value;
+            }),
+            pixelStorei: jest.fn((param: number, value: number) => pack.set(param, value)),
+            readBuffer: jest.fn(),
+            readPixels,
+            getError: jest.fn(() => readError),
+            NO_ERROR: 0,
+        });
+        gl.getParameter.mockImplementation((param) =>
+            param === 0x88ed ? buffer : pack.has(param) ? pack.get(param) : originalGetParameter(param),
+        );
+        const target = createAirRenderTarget({ width: 4, height: 2, colorFormat: 'rgba8', samples: 1 });
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, readFramebuffer);
+        const verifyRestored = () => {
+            expect([...pack.values()]).toEqual([8, 5, 1, 1]);
+            expect(buffer).toBe(pbo);
+            expect(gl.getParameter(gl.READ_FRAMEBUFFER_BINDING)).toBe(readFramebuffer);
+        };
+        expect(target.readColor({ width: 3, height: 2 })).toEqual(new Uint8Array(24).fill(7));
+        verifyRestored();
+
+        readError = 0x0502;
+        expect(() => target.readColor({ width: 3, height: 2 })).toThrow(/AIR_E_RENDER_TARGET_READ/);
+        verifyRestored();
+        target.dispose();
+    });
+
     test('explicit undefined options reject before native allocation', () => {
         const device = simulatedDevice();
         for (const name of ['colorFormat', 'depthFormat', 'samples', 'filter', 'scale', 'sampleFallback'])
