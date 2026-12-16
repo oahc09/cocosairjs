@@ -122,6 +122,8 @@ export function mergeAirBufferUpdateRanges(
 /** Minimal structural view of a GFX buffer this batcher can flush into. */
 export interface AirUpdatableBuffer {
     readonly size: number;
+    /** If provided, changes on every byte-size transition. Native GFX buffers expose it. */
+    readonly sizeRevision?: number;
     update(buffer: Uint8Array, size?: number, offset?: number): void;
 }
 
@@ -144,11 +146,13 @@ export class AirBufferUpdateBatch {
     private readonly _options: AirBufferUpdateMergeOptions;
     private _pending: AirBufferUpdateRange[] = [];
     private _queuedSize: number;
+    private _queuedSizeRevision: number | undefined;
 
     constructor(buffer: AirUpdatableBuffer, options: AirBufferUpdateMergeOptions = {}) {
         this._buffer = buffer;
         this._options = options;
         this._queuedSize = buffer.size;
+        this._queuedSizeRevision = buffer.sizeRevision;
     }
 
     get pending(): number {
@@ -162,7 +166,10 @@ export class AirBufferUpdateBatch {
             : new Uint8Array(data);
         const range = { offset, data: bytes.slice() };
         checkRange(range);
-        if (this._pending.length === 0) this._queuedSize = this._buffer.size;
+        if (this._pending.length === 0) {
+            this._queuedSize = this._buffer.size;
+            this._queuedSizeRevision = this._buffer.sizeRevision;
+        }
         if (offset + range.data.byteLength > this._buffer.size) {
             throw new RangeError(
                 `AIR_BUFFER_RANGE_BOUNDS offset=${offset} bytes=${range.data.byteLength} size=${this._buffer.size}`,
@@ -178,13 +185,13 @@ export class AirBufferUpdateBatch {
 
     /**
      * Merge and upload all queued ranges. Throws without issuing any upload
-     * if the buffer was resized since the first queued range (generation
-     * change), so a stale batch never lands in a resized buffer.
+     * on a size or size-revision change since the first queued range. A
+     * structural adapter without a size revision must clear before resizing.
      */
     flush(): AirBufferUpdateFlushResult {
         const queued = this._pending.length;
         if (queued === 0) return { queued: 0, calls: 0, bytes: 0 };
-        if (this._buffer.size !== this._queuedSize) {
+        if (this._buffer.size !== this._queuedSize || this._buffer.sizeRevision !== this._queuedSizeRevision) {
             this._pending.length = 0;
             throw new RangeError(
                 `AIR_BUFFER_RANGE_RESIZED queuedSize=${this._queuedSize} size=${this._buffer.size}`,

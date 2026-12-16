@@ -18,7 +18,11 @@ backend's 4-byte alignment (the command layer rejects misaligned ranges).
 `AirBufferUpdateBatch` is the explicit batching boundary: queue ranges during
 the frame, `flush()` once before drawing. Overlapping and adjacent ranges
 merge into the fewest equivalent uploads; queued data is snapshotted, and a
-batch queued before a buffer resize is rejected instead of landing stale.
+batch queued before a size change on an engine GFX buffer is rejected at
+flush, even when the buffer has returned to the original size. A custom
+adapter without `sizeRevision` only gets the final-size check: call
+`clear()` before resizing and requeue from the new storage. If bridging
+gaps, refresh the supplied CPU shadow after a resize before reusing it.
 
 ```ts
 import { AirBufferUpdateBatch } from 'cocosair.js';

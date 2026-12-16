@@ -89,8 +89,25 @@ export abstract class Buffer extends GFXObject {
     protected _usage: BufferUsage = BufferUsageBit.NONE;
     /** @mangle */
     protected _memUsage: MemoryUsage = MemoryUsageBit.NONE;
+    private _byteSize = 0;
+    private _sizeRevision = 0;
+
+    /** Increases on every change to the reported byte size, including a resize round trip. */
+    get sizeRevision (): number {
+        return this._sizeRevision;
+    }
+
     /** @mangle */
-    protected _size = 0;
+    protected get _size (): number {
+        return this._byteSize;
+    }
+
+    /** @mangle */
+    protected set _size (value: number) {
+        if (value === this._byteSize) return;
+        this._byteSize = value;
+        this._sizeRevision++;
+    }
     /** @mangle */
     protected _stride = 1;
     /** @mangle */
