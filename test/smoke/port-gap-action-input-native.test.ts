@@ -191,6 +191,32 @@ describe('PG-28 native backend adapter (real engine dispatch chain)', () => {
             touch('touchcancel', [8]);
             expect(state.held('touch')).toBe(false);
             expect(rawTouchStart).toHaveBeenCalledTimes(2);
+            // A start arriving at capacity must use a slot freed by the same timeout sweep.
+            // Keep this on the real PAL path; control only the age of the existing touch.
+            const { macro } = require('../../src/cocos/core/platform/macro');
+            const { touchManager } = require('../../src/pal/input/touch-manager');
+            const multiTouch = macro.ENABLE_MULTI_TOUCH;
+            try {
+                macro.ENABLE_MULTI_TOUCH = false;
+                touch('touchstart', [19]);
+                expect(touchManager.getAllTouches().map((t: any) => t.getID())).toEqual([19]);
+                touch('touchstart', [20]);
+                expect(touchManager.getTouch(20)).toBeUndefined(); // Fresh slot is not stolen.
+                const expired = touchManager.getTouch(19);
+                const modified = jest.spyOn(expired, 'lastModified', 'get');
+                try {
+                    modified.mockReturnValue(performance.now() - macro.TOUCH_TIMEOUT - 1);
+                    touch('touchstart', [21]);
+                    expect(touchManager.getAllTouches().map((t: any) => t.getID())).toEqual([21]);
+                    expect(rawTouchStart).toHaveBeenCalledTimes(4);
+                } finally {
+                    modified.mockRestore();
+                    touch('touchend', [21]);
+                    touchManager.releaseTouch(19);
+                }
+            } finally {
+                macro.ENABLE_MULTI_TOUCH = multiTouch;
+            }
             input.off(Input.EventType.TOUCH_START, rawTouchStart);
             adapter.dispose();
         });
