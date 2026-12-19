@@ -12,6 +12,7 @@ import { WebGPUDeviceManager } from '../../src/cocos/gfx/webgpu/define';
 
 const device = {
     nativeDevice: {
+        queue: { writeBuffer: jest.fn() },
         limits: { maxBufferSize: 1024, maxStorageBufferBindingSize: 256 },
         createBuffer: jest.fn(({ size }) => ({ size, destroy: jest.fn() })),
     },
@@ -26,6 +27,7 @@ beforeEach(() => {
     jest.spyOn(WebGPUDeviceManager, 'instance', 'get').mockReturnValue(device as never);
     (globalThis as any).GPUBufferUsage = { STORAGE: 128, COPY_DST: 8 };
     device.nativeDevice.createBuffer.mockClear();
+    device.nativeDevice.queue.writeBuffer.mockClear();
     device.memoryStatus.bufferSize = 0;
 });
 afterEach(() => {
@@ -74,4 +76,44 @@ test('rejects a whole storage range and admits aligned chunks of the same native
     expect(device.nativeDevice.createBuffer).toHaveBeenCalledTimes(1);
     expect(owner.gpuBuffer.gpuBuffer!.destroy).not.toHaveBeenCalled();
     owner.destroy();
+});
+
+test('rejects invalid byte ranges before changing a WebGPU buffer', () => {
+    const buffer = makeBuffer(16);
+    const native = buffer.gpuBuffer.gpuBuffer;
+    const source = new Uint8Array([1, 2, 3, 4]);
+    for (const [size, offset] of [[2, 4], [4, 2], [4, 18], [-1, 0], [3.5, 0], [4, -4], [4, 0.5]]) {
+        expect(() => buffer.update(source, size, offset)).toThrow('WEBGPU_BUFFER_UPDATE_RANGE');
+        expect(buffer.hasChange).toBe(false);
+        expect(buffer.size).toBe(16);
+        expect(buffer.gpuBuffer.gpuBuffer).toBe(native);
+        expect(device.memoryStatus.bufferSize).toBe(16);
+        expect(device.nativeDevice.createBuffer).toHaveBeenCalledTimes(1);
+        expect(device.nativeDevice.queue.writeBuffer).not.toHaveBeenCalled();
+    }
+    buffer.update(source, 4, 4);
+    expect(() => buffer.update(source, 2, 4)).toThrow('WEBGPU_BUFFER_UPDATE_RANGE');
+    expect(buffer.hasChange).toBe(true);
+    expect(device.nativeDevice.queue.writeBuffer).toHaveBeenCalledTimes(1);
+    buffer.destroy();
+});
+
+test('keeps aligned subviews, valid resize, and implicit WebGPU tail padding', () => {
+    const buffer = makeBuffer(16);
+    const source = new Uint8Array([99, 1, 2, 3, 4, 88]);
+    buffer.update(source.subarray(1, 5), 4, 4);
+    expect(device.nativeDevice.queue.writeBuffer).toHaveBeenLastCalledWith(
+        buffer.gpuBuffer.gpuBuffer, 4, new Uint8Array([1, 2, 3, 4]),
+    );
+    buffer.update(source.subarray(1, 4));
+    expect(device.nativeDevice.queue.writeBuffer).toHaveBeenLastCalledWith(
+        buffer.gpuBuffer.gpuBuffer, 0, new Uint8Array([1, 2, 3, 0]),
+    );
+    buffer.update(source.subarray(1, 5), 4, 16);
+    expect(buffer.size).toBe(20);
+    expect(device.memoryStatus.bufferSize).toBe(20);
+    expect(device.nativeDevice.queue.writeBuffer).toHaveBeenLastCalledWith(
+        buffer.gpuBuffer.gpuBuffer, 16, new Uint8Array([1, 2, 3, 4]),
+    );
+    buffer.destroy();
 });
