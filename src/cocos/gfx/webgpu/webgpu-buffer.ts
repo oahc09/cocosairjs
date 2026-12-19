@@ -155,20 +155,27 @@ export class WebGPUBuffer extends Buffer {
             return;
         }
 
+        const indirectCommands = (this._usage & BufferUsageBit.INDIRECT) && (buffer as IndirectBuffer).drawInfos;
         let buffSize: number;
         if (size !== undefined) {
             buffSize = size;
-        } else if ((this._usage & BufferUsageBit.INDIRECT) && (buffer as IndirectBuffer).drawInfos) {
+        } else if (indirectCommands) {
             buffSize = 0;
         } else {
             buffSize = (buffer as ArrayBuffer).byteLength;
         }
-        // Make sure buffSize is a multiple of 4
+        if (!indirectCommands && (!Number.isSafeInteger(offset) || offset < 0 || offset % 4
+            || (size !== undefined && (!Number.isSafeInteger(size) || size < 0 || size % 4)))) {
+            throw new Error('WEBGPU_BUFFER_UPDATE_RANGE');
+        }
+        // Implicit byte uploads may still pad their allocation tail.
         buffSize = Math.ceil(buffSize / 4.0) * 4;
+        if (!indirectCommands && !Number.isSafeInteger(offset + buffSize)) {
+            throw new Error('WEBGPU_BUFFER_UPDATE_RANGE');
+        }
         if (this.size < offset + buffSize) {
             this.resize(offset + buffSize);
         }
-        this._hasChange = true;
         const device = WebGPUDeviceManager.instance;
 
         WebGPUCmdFuncUpdateBuffer(
@@ -178,5 +185,6 @@ export class WebGPUBuffer extends Buffer {
             offset,
             buffSize,
         );
+        this._hasChange = true;
     }
 }
