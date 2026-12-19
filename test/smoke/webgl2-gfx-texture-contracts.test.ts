@@ -150,6 +150,25 @@ describe('WebGL2 texture view ownership and range contracts', () => {
         expect(view.gpuTextureView.baseLevel).toBe(3);
         expect(view.gpuTextureView.gpuTexture.mipLevel).toBe(texture.levelCount);
         expect(WebGL2CmdFuncResizeTexture).toHaveBeenCalledTimes(1);
+
+        const paths: [number, number[]][] = [
+            [1, [1, 1, 1, 1]],
+            [2, [2, 2, 1, 2]],
+            [5, [4, 2, 1, 5]],
+        ];
+        for (const [levels, expected] of paths) {
+            const owner = createTexture(TextureType.TEX2D, levels);
+            const sizes = [8, 2, 1, 16];
+            for (let index = 0; index < sizes.length; ++index) {
+                const size = sizes[index];
+                owner.resize(size, size);
+                expect(owner.levelCount).toBe(expected[index]);
+                expect(owner.gpuTexture.mipLevel).toBe(expected[index]);
+                expect(owner.gpuTextureView.levelCount).toBe(expected[index]);
+            }
+            owner.resize(16, 16);
+        }
+        expect(WebGL2CmdFuncResizeTexture).toHaveBeenCalledTimes(13);
     });
 
     it('rejects resizing a view before changing the owning resource or metadata', () => {

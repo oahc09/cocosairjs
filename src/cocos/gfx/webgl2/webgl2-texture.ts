@@ -36,6 +36,9 @@ export class WebGL2Texture extends Texture {
     private _gpuTexture: IWebGL2GPUTexture | null = null;
     private _gpuTextureView: IWebGL2GPUTextureView | null = null;
 
+    private _requestedMipLevels = 1;
+    private _fullMipChain = false;
+
     constructor () {
         super();
     }
@@ -96,6 +99,10 @@ export class WebGL2Texture extends Texture {
         ) * thisTextureInfo.layerCount;
 
         if (!self._isTextureView) {
+            self._requestedMipLevels = texInfo.levelCount;
+            // Keep allocation intent separate from the current, possibly clamped count.
+            self._fullMipChain = !isSwapchainTexture && texInfo.samples === 1 && texInfo.levelCount > 1
+                && texInfo.levelCount === Math.floor(Math.log2(Math.max(texInfo.width, texInfo.height, texInfo.depth))) + 1;
             self._gpuTexture = {
                 type: texInfo.type,
                 format: texInfo.format,
@@ -206,14 +213,8 @@ export class WebGL2Texture extends Texture {
             return;
         }
 
-        const previousMaxLevels = Math.floor(Math.log2(Math.max(thisTextureInfo.width, thisTextureInfo.height, self.depth))) + 1;
         const maxLevels = Math.max(1, Math.floor(Math.log2(Math.max(width, height, self.depth))) + 1);
-        if (thisTextureInfo.levelCount === previousMaxLevels) {
-            thisTextureInfo.levelCount = maxLevels;
-        } else if (thisTextureInfo.levelCount > 1) {
-            thisTextureInfo.levelCount = Math.min(thisTextureInfo.levelCount, maxLevels);
-        }
-        thisTextureInfo.levelCount = Math.max(1, thisTextureInfo.levelCount);
+        thisTextureInfo.levelCount = Math.max(1, self._fullMipChain ? maxLevels : Math.min(self._requestedMipLevels, maxLevels));
 
         const oldSize = self._size;
         thisTextureInfo.width = width;
