@@ -95,6 +95,16 @@ class TouchManager {
         return touch;
     }
     /**
+     * Updates an existing contact without acquiring ownership of a new one.
+     */
+    updateTouch(touchID, x, y) {
+        const touch = this.getTouch(touchID);
+        if (touch) {
+            this._updateTouch(touch, x, y);
+        }
+        return touch;
+    }
+    /**
      * Get all the current touches objects.
      * @returns
      */

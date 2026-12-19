@@ -67,7 +67,11 @@ export class TouchInputSource {
                     continue;
                 }
                 const location = this._getLocation(changedTouch, canvasRect);
-                const touch = touchManager.getOrCreateTouch(touchID, location.x, location.y);
+                // A START may have been blocked before reaching PAL, e.g. during a
+                // scene transition. Later events must not create an unowned touch.
+                const touch = eventType === InputEventType.TOUCH_START
+                    ? touchManager.getOrCreateTouch(touchID, location.x, location.y)
+                    : touchManager.updateTouch(touchID, location.x, location.y);
                 if (!touch) {
                     continue;
                 }
