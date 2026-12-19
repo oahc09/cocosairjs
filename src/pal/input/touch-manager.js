@@ -141,7 +141,8 @@ class TouchManager {
                 this.releaseTouch(touch.getID());
             }
         });
-        return maxSize >= this._touchMap.size;
+        // Reject only if the timeout sweep did not free a slot.
+        return this._touchMap.size >= maxSize;
     }
 }
 export const touchManager = new TouchManager();
