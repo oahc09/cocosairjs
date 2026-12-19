@@ -28,7 +28,7 @@ function report(root) {
     };
 }
 
-async function fixture(body, { args = [], onOutput } = {}) {
+async function fixture(body, { args = [], onOutput, manifestTests = ['fixture passes'] } = {}) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'test-inventory-runner-'));
     const runner = path.join(root, 'tools/verify/test-inventory.cjs');
     fs.mkdirSync(path.dirname(runner), { recursive: true });
@@ -37,7 +37,7 @@ async function fixture(body, { args = [], onOutput } = {}) {
     fs.copyFileSync(path.join(__dirname, 'test-inventory.cjs'), runner);
     fs.writeFileSync(path.join(root, 'test/smoke/fixture.test.js'), '// fixture\n');
     const manifestPath = path.join(root, 'docs/test-inventory.json');
-    const manifest = JSON.stringify({ suites: [{ file: 'test/smoke/fixture.test.js', tests: ['fixture passes'] }] });
+    const manifest = JSON.stringify({ suites: [{ file: 'test/smoke/fixture.test.js', tests: manifestTests }] });
     fs.writeFileSync(manifestPath, manifest);
     const fake = path.join(root, 'fake-jest.cjs');
     fs.writeFileSync(
@@ -252,4 +252,25 @@ test('only a complete successful run may create a fresh inventory', async () => 
     assert.equal(updated.status, 0);
     assert.equal(updated.manifestUnchanged, false);
     assert.match(updated.stdout, /"mode": "update"/);
+});
+
+test('rejects a missing occurrence even when a same-title test passed', async () => {
+    const result = await fixture('writeReport();', { manifestTests: ['fixture passes', 'fixture passes'] });
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /manifest test missing from run:.*fixture passes.*expected 2, observed 1/);
+    assert.equal(result.manifestUnchanged, true);
+});
+
+test('rejects surplus occurrences and accepts matching duplicate counts', async () => {
+    const body = `
+        report.testResults[0].assertionResults.push({fullName:'fixture passes',status:'passed'});
+        report.numTotalTests = report.numPassedTests = 2;
+        writeReport();
+    `;
+    const extra = await fixture(body);
+    assert.equal(extra.status, 1);
+    assert.match(extra.stdout, /new test not in manifest:.*fixture passes.*expected 1, observed 2/);
+    const matched = await fixture(body, { manifestTests: ['fixture passes', 'fixture passes'] });
+    assert.equal(matched.status, 0);
+    assert.equal(matched.manifestUnchanged, true);
 });
