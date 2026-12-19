@@ -6332,11 +6332,23 @@ class Buffer extends GFXObject {
   get flags() {
     return this._flags;
   }
+  get sizeRevision() {
+    return this._sizeRevision;
+  }
+  get _size() {
+    return this._byteSize;
+  }
+  set _size(value) {
+    if (value === this._byteSize) return;
+    this._byteSize = value;
+    this._sizeRevision++;
+  }
   constructor() {
     super(ObjectType.BUFFER);
     this._usage = BufferUsageBit.NONE;
     this._memUsage = MemoryUsageBit.NONE;
-    this._size = 0;
+    this._byteSize = 0;
+    this._sizeRevision = 0;
     this._stride = 1;
     this._count = 0;
     this._flags = BufferFlagBit.NONE;
@@ -43309,10 +43321,12 @@ class MouseInputSource {
   _getLocation(mouseEvent) {
     const canvasRect = this._getCanvasRect();
     const dpr = screenAdapter.devicePixelRatio;
-    let x = this._pointLocked ? this._preMousePos.x / dpr + mouseEvent.movementX : mouseEvent.clientX - canvasRect.x;
-    let y = this._pointLocked ? this._preMousePos.y / dpr - mouseEvent.movementY : canvasRect.y + canvasRect.height - mouseEvent.clientY;
-    x *= dpr;
-    y *= dpr;
+    const scaleX = canvasRect.width > 0 && this._canvas ? this._canvas.width / canvasRect.width : dpr;
+    const scaleY = canvasRect.height > 0 && this._canvas ? this._canvas.height / canvasRect.height : dpr;
+    let x = this._pointLocked ? this._preMousePos.x / scaleX + mouseEvent.movementX : mouseEvent.clientX - canvasRect.x;
+    let y = this._pointLocked ? this._preMousePos.y / scaleY - mouseEvent.movementY : canvasRect.y + canvasRect.height - mouseEvent.clientY;
+    x *= scaleX;
+    y *= scaleY;
     return new Vec2(x, y);
   }
   _registerEvent() {
@@ -43453,6 +43467,13 @@ class TouchManager {
     }
     return touch;
   }
+  updateTouch(touchID, x, y) {
+    const touch = this.getTouch(touchID);
+    if (touch) {
+      this._updateTouch(touch, x, y);
+    }
+    return touch;
+  }
   getAllTouches() {
     const touches = [];
     this._touchMap.forEach(touch => {
@@ -43485,7 +43506,7 @@ class TouchManager {
         this.releaseTouch(touch.getID());
       }
     });
-    return maxSize >= this._touchMap.size;
+    return this._touchMap.size >= maxSize;
   }
 }
 const touchManager = new TouchManager();
@@ -43525,7 +43546,7 @@ class TouchInputSource {
           continue;
         }
         const location = this._getLocation(changedTouch, canvasRect);
-        const touch = touchManager.getOrCreateTouch(touchID, location.x, location.y);
+        const touch = eventType === InputEventType.TOUCH_START ? touchManager.getOrCreateTouch(touchID, location.x, location.y) : touchManager.updateTouch(touchID, location.x, location.y);
         if (!touch) {
           continue;
         }
@@ -43565,8 +43586,12 @@ class TouchInputSource {
       y = tmp;
     }
     const dpr = screenAdapter.devicePixelRatio;
-    x *= dpr;
-    y *= dpr;
+    const cssWidth = screenAdapter.isFrameRotated ? canvasRect.height : canvasRect.width;
+    const cssHeight = screenAdapter.isFrameRotated ? canvasRect.width : canvasRect.height;
+    const scaleX = cssWidth > 0 && this._canvas ? this._canvas.width / cssWidth : dpr;
+    const scaleY = cssHeight > 0 && this._canvas ? this._canvas.height / cssHeight : dpr;
+    x *= scaleX;
+    y *= scaleY;
     return new Vec2(x, y);
   }
   on(eventType, callback, target) {
@@ -52178,6 +52203,7 @@ let MeshRenderer = (_dec8$q = ccclass$s('cc.MeshRenderer'), _dec9$m = executionO
     this._model = null;
     this._morphInstance = null;
     this._enableMorph = _initializer19$5 && _initializer19$5();
+    this._canvasAncestorWarned = false;
     const highQualityMode = settings.querySettings(SettingsCategory.RENDERING, 'highQualityMode');
     if (highQualityMode) {
       this._shadowCastingMode = ModelShadowCastingMode.ON;
@@ -52223,6 +52249,7 @@ let MeshRenderer = (_dec8$q = ccclass$s('cc.MeshRenderer'), _dec9$m = executionO
   }
   onEnable() {
     super.onEnable();
+    this._warnIfUnderCanvas();
     this._watchGeometryInMesh();
     this.node.on(NodeEventType.MOBILITY_CHANGED, this.onMobilityChanged, this);
     this.node.on(NodeEventType.LIGHT_PROBE_BAKING_CHANGED, this.onLightProbeBakingChanged, this);
@@ -52246,6 +52273,19 @@ let MeshRenderer = (_dec8$q = ccclass$s('cc.MeshRenderer'), _dec9$m = executionO
     this._onUpdateLocalReflectionProbeData();
     this._updateStandardSkin();
     this._attachToScene();
+  }
+  _warnIfUnderCanvas() {
+    if (this._canvasAncestorWarned) {
+      return;
+    }
+    for (let node = this.node.parent; node; node = node.parent) {
+      const underCanvas = node.components.some(comp => getClassName(comp) === 'cc.Canvas');
+      if (underCanvas) {
+        this._canvasAncestorWarned = true;
+        console.warn(`[Cocos AIR] MeshRenderer on node "${this.node.name}" is under a Canvas: ` + 'it renders in the 3D pass before the UI batch, so UI sprites/labels draw over it. ' + 'For an overlay, put it on its own layer with a dedicated camera ' + '(clearFlags DONT_CLEAR, higher priority); for UI-space mesh, use UIMeshRenderer.');
+        return;
+      }
+    }
   }
   onDisable() {
     if (this._model) {
@@ -102762,8 +102802,8 @@ class b2RigidBody2D {
 }
 
 const tempFilter = new b2$1.Filter();
-const lowerBound = new b2$1.Vec2();
-const upperBound = new b2$1.Vec2();
+const lowerBound$1 = new b2$1.Vec2();
+const upperBound$1 = new b2$1.Vec2();
 function getFilter(shape) {
   const comp = shape.collider;
   if (comp.body) {
@@ -102823,17 +102863,17 @@ class b2Shape2D {
       const fixture = fixtures[i];
       const count = fixture.GetShape().GetChildCount();
       for (let j = 0; j < count; j++) {
-        lowerBound.Copy(fixture.GetAABB(j).lowerBound);
-        upperBound.Copy(fixture.GetAABB(j).upperBound);
+        lowerBound$1.Copy(fixture.GetAABB(j).lowerBound);
+        upperBound$1.Copy(fixture.GetAABB(j).upperBound);
         if (fixture.GetShape().m_type === 2) {
           const skinWidth = fixture.GetShape().m_radius;
-          lowerBound.SelfAddXY(skinWidth, skinWidth);
-          upperBound.SelfSubXY(skinWidth, skinWidth);
+          lowerBound$1.SelfAddXY(skinWidth, skinWidth);
+          upperBound$1.SelfSubXY(skinWidth, skinWidth);
         }
-        if (lowerBound.x < minX) minX = lowerBound.x;
-        if (lowerBound.y < minY) minY = lowerBound.y;
-        if (upperBound.x > maxX) maxX = upperBound.x;
-        if (upperBound.y > maxY) maxY = upperBound.y;
+        if (lowerBound$1.x < minX) minX = lowerBound$1.x;
+        if (lowerBound$1.y < minY) minY = lowerBound$1.y;
+        if (upperBound$1.x > maxX) maxX = upperBound$1.x;
+        if (upperBound$1.y > maxY) maxY = upperBound$1.y;
       }
     }
     minX *= PHYSICS_2D_PTM_RATIO;
@@ -143169,8 +143209,8 @@ function createSessionScope() {
 
 const AIR_VERSION = '1.0.0';
 const AIR_REVISION = 100;
-const AIR_BUILD_DATE = "202612062231";
-const AIR_BUILD_NUMBER = 304;
+const AIR_BUILD_DATE = "202612191629";
+const AIR_BUILD_NUMBER = 306;
 class AirAppImpl {
   get session() {
     return this._scope;
@@ -147585,26 +147625,33 @@ class WebGPUBuffer extends Buffer {
     this._count = size / this._stride;
     this._hasChange = true;
   }
-  update(buffer, size) {
+  update(buffer, size, offset = 0) {
     if (this._isBufferView) {
       warnID(16380);
       return;
     }
+    const indirectCommands = this._usage & BufferUsageBit.INDIRECT && buffer.drawInfos;
     let buffSize;
     if (size !== undefined) {
       buffSize = size;
-    } else if (this._usage & BufferUsageBit.INDIRECT && buffer.drawInfos) {
+    } else if (indirectCommands) {
       buffSize = 0;
     } else {
       buffSize = buffer.byteLength;
     }
-    buffSize = Math.ceil(buffSize / 4.0) * 4;
-    if (this.size < buffSize) {
-      this.resize(buffSize);
+    if (!indirectCommands && (!Number.isSafeInteger(offset) || offset < 0 || offset % 4 || size !== undefined && (!Number.isSafeInteger(size) || size < 0 || size % 4))) {
+      throw new Error('WEBGPU_BUFFER_UPDATE_RANGE');
     }
-    this._hasChange = true;
+    buffSize = Math.ceil(buffSize / 4.0) * 4;
+    if (!indirectCommands && !Number.isSafeInteger(offset + buffSize)) {
+      throw new Error('WEBGPU_BUFFER_UPDATE_RANGE');
+    }
+    if (this.size < offset + buffSize) {
+      this.resize(offset + buffSize);
+    }
     const device = WebGPUDeviceManager.instance;
-    WebGPUCmdFuncUpdateBuffer(device, this._gpuBuffer, buffer, 0, buffSize);
+    WebGPUCmdFuncUpdateBuffer(device, this._gpuBuffer, buffer, offset, buffSize);
+    this._hasChange = true;
   }
 }
 
@@ -150329,6 +150376,60 @@ class WebGPUDevice extends Device {
 
 legacyCC.WebGPUDevice = WebGPUDevice;
 
+let startupStage = 'admission';
+function startupHint(stage, code) {
+  if (code === 'WEBGL2_REQUIRED') return 'WebGL 2 is unavailable: check browser/GPU support, hardware acceleration, and embedded-webview limits.';
+  if (code === 'WEBGPU_UNSUPPORTED') return 'WebGPU was explicitly requested but is unavailable; there is no silent fallback to WebGL2.';
+  if (code.startsWith('AIR_E_CANVAS')) return 'Check the canvas element/selector and that no other element uses id "GameCanvas".';
+  if (code === 'AIR_E_CONTAINER_CONFLICT' || code === 'AIR_E_SCREEN_CONFIG_CONFLICT') return 'Fix the host container/screen configuration conflict named in the message, then reload.';
+  if (stage === 'game-init') return 'Engine initialization failed; the first console error above this diagnostic usually names the root cause.';
+  return 'See the error code/message; startup did not complete and no scene was started.';
+}
+function reportStartupFailure(options, error) {
+  try {
+    var _options$renderer;
+    const err = error !== null && error !== void 0 ? error : {};
+    if (err.airDiagnostic) return;
+    const code = typeof err.code === 'string' && err.code ? err.code : 'AIR_E_STARTUP';
+    let canvas = null;
+    if (typeof document !== 'undefined') {
+      const raw = options == null ? void 0 : options.canvas;
+      canvas = raw instanceof HTMLCanvasElement ? raw : typeof raw === 'string' ? document.querySelector(raw) : null;
+    }
+    const diagnostic = Object.freeze({
+      stage: startupStage,
+      code,
+      message: typeof err.message === 'string' ? err.message : String(error),
+      renderer: (_options$renderer = options == null ? void 0 : options.renderer) !== null && _options$renderer !== void 0 ? _options$renderer : 'webgl2',
+      canvas: canvas ? Object.freeze({
+        width: canvas.width,
+        height: canvas.height,
+        clientWidth: canvas.clientWidth,
+        clientHeight: canvas.clientHeight
+      }) : null,
+      webgl2: typeof window === 'undefined' ? null : typeof globalThis.WebGL2RenderingContext !== 'undefined',
+      userAgent: typeof navigator === 'undefined' ? null : navigator.userAgent,
+      hint: startupHint(startupStage, code)
+    });
+    if (error && typeof error === 'object') {
+      Object.assign(error, {
+        airDiagnostic: diagnostic
+      });
+    }
+    console.error(`[Cocos AIR] startup failed stage=${diagnostic.stage} code=${code}: ${diagnostic.message} Hint: ${diagnostic.hint}`, diagnostic);
+    if (canvas) {
+      canvas.dataset.airStartupError = `${diagnostic.stage}:${code}`;
+      canvas.dispatchEvent(new CustomEvent('cocosair:startup-error', {
+        detail: diagnostic,
+        bubbles: true
+      }));
+    } else if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('cocosair:startup-error', {
+        detail: diagnostic
+      }));
+    }
+  } catch {}
+}
 function ensureCanvasDOM(canvas, options) {
   var _window$devicePixelRa, _hostFrame$clientWidt, _hostFrame$clientHeig;
   const hostFrame = prepareAirContainer(options);
@@ -150366,7 +150467,11 @@ function createAirApp(options) {
     ...options,
     pixelRatioCap: maximum
   } : options;
-  return requestAirApp(resolved, () => initializeAirApp);
+  startupStage = 'admission';
+  return requestAirApp(resolved, () => initializeAirApp).catch(error => {
+    reportStartupFailure(resolved, error);
+    throw error;
+  });
 }
 async function initializeAirApp(options) {
   const canvas = options.canvas;
@@ -150390,6 +150495,7 @@ async function initializeAirApp(options) {
   };
   try {
     var _options$diagnostics;
+    startupStage = 'physics-prep';
     if (options.physics2D === 'box2d-v3-wasm') {
       twoD = await acquireBox2D3({
         assetBaseUrl: options.box2d3AssetBaseUrl,
@@ -150401,12 +150507,15 @@ async function initializeAirApp(options) {
     if (options.renderer === 'webgpu') configureWebGPUAssets(options.webgpuAssetBaseUrl);
     const exactFit = settings.querySettings(SettingsCategory.SCREEN, 'exactFitScreen');
     validateAirScreenMode(options.screenMode, exactFit);
+    startupStage = 'canvas-dom';
     ensureCanvasDOM(canvas, options);
     screenAdapter.bindCanvas();
+    startupStage = 'context-health';
     contextHealth = attachContextHealth(canvas, options.contextLoss);
     diagnostics = createAirDiagnostics((_options$diagnostics = options.diagnostics) !== null && _options$diagnostics !== void 0 ? _options$diagnostics : 'errors');
     game.once(Game.EVENT_PRE_SUBSYSTEM_INIT, selectBackend);
     game.once(Game.EVENT_POST_SUBSYSTEM_INIT, registerBuiltinAirAssets);
+    startupStage = 'game-init';
     await game.init({
       debugMode: options.diagnostics === 'warnings' ? DebugMode.WARN : DebugMode.ERROR,
       settingsPath: '',
@@ -150425,6 +150534,7 @@ async function initializeAirApp(options) {
       const device = deviceManager.gfxDevice;
       contextHealth.watchWebGPUDevice(device.nativeDevice);
     }
+    startupStage = 'post-init';
     if (options.designResolution) {
       const {
         width,
@@ -150675,7 +150785,7 @@ function createStepClock(options = {}) {
     },
     begin() {
       const owned = control.owned();
-      if (owned && pending) {
+      if (pending) {
         throw new Error('[cocosair] begin(): a step is still pending.');
       }
       if (stepping) {
@@ -150693,15 +150803,25 @@ function createStepClock(options = {}) {
       const owned = control.owned();
       if (!owned) {
         assertPaused();
+        if (pending) {
+          throw new Error('[cocosair] step(): a step is still pending.');
+        }
+        pending = true;
         const index = stepped + 1;
         return new Promise((resolve, reject) => {
+          let drew = false;
           const timer = setTimeout(() => {
             director.off(Director.EVENT_AFTER_DRAW, onLegacyDraw);
+            pending = false;
             reject(new Error(`[cocosair] step(): no AFTER_DRAW within ${stepTimeoutMs}ms`));
           }, stepTimeoutMs);
           function onLegacyDraw() {
             director.off(Director.EVENT_AFTER_DRAW, onLegacyDraw);
             clearTimeout(timer);
+            drew = true;
+            if (!ticking) {
+              pending = false;
+            }
             stepped = index;
             resolve({
               step: index,
@@ -150710,7 +150830,20 @@ function createStepClock(options = {}) {
             });
           }
           director.on(Director.EVENT_AFTER_DRAW, onLegacyDraw);
-          director.tick(dt);
+          let ticking = true;
+          try {
+            director.tick(dt);
+          } catch (error) {
+            director.off(Director.EVENT_AFTER_DRAW, onLegacyDraw);
+            clearTimeout(timer);
+            pending = false;
+            reject(error);
+          } finally {
+            ticking = false;
+            if (drew) {
+              pending = false;
+            }
+          }
         });
       }
       if (pending) {
@@ -150796,7 +150929,7 @@ function createStepClock(options = {}) {
     },
     end() {
       const owned = control.owned();
-      if (owned && pending) {
+      if (pending) {
         throw new Error('[cocosair] end(): a step is still pending.');
       }
       if (!stepping) {
@@ -172316,6 +172449,40 @@ function WebGL2CmdFuncBeginRenderPass(device, gpuRenderPass, gpuFramebuffer, ren
     }
   }
 }
+function WebGL2CmdFuncEndRenderPass(device, gpuRenderPass, gpuFramebuffer) {
+  if (!gpuRenderPass || !gpuFramebuffer || !gpuFramebuffer.glFramebuffer) {
+    return;
+  }
+  const attachments = gfxStateCache.invalidateAttachments;
+  attachments.length = 0;
+  for (let j = 0; j < gpuRenderPass.colorAttachments.length; ++j) {
+    const colorAttachment = gpuRenderPass.colorAttachments[j];
+    if (colorAttachment.format !== Format.UNKNOWN && colorAttachment.storeOp === StoreOp.DISCARD) {
+      attachments.push(WebGLConstants.COLOR_ATTACHMENT0 + j);
+    }
+  }
+  const depthStencilAttachment = gpuRenderPass.depthStencilAttachment;
+  if (depthStencilAttachment && depthStencilAttachment.format !== Format.UNKNOWN) {
+    if (depthStencilAttachment.depthStoreOp === StoreOp.DISCARD) {
+      attachments.push(WebGLConstants.DEPTH_ATTACHMENT);
+    }
+    if (FormatInfos[depthStencilAttachment.format].hasStencil && depthStencilAttachment.stencilStoreOp === StoreOp.DISCARD) {
+      attachments.push(WebGLConstants.STENCIL_ATTACHMENT);
+    }
+  }
+  if (!attachments.length) {
+    return;
+  }
+  const {
+    gl
+  } = device;
+  const cache = device.getStateCache();
+  if (cache.glFramebuffer !== gpuFramebuffer.glFramebuffer) {
+    gl.bindFramebuffer(WebGLConstants.DRAW_FRAMEBUFFER, gpuFramebuffer.glFramebuffer);
+    cache.glFramebuffer = gpuFramebuffer.glFramebuffer;
+  }
+  gl.invalidateFramebuffer(WebGLConstants.FRAMEBUFFER, attachments);
+}
 function WebGL2CmdFuncBindStates(device, gpuPipelineState, gpuInputAssembler, gpuDescriptorSets, dynamicOffsets, dynamicStates) {
   if (gpuPipelineState != null && gpuPipelineState.bs && !gpuPipelineState.bs.targets[0]) throw Object.assign(new Error('WEBGL2_BLEND_TARGET_MISSING: 0'), {
     code: 'WEBGL2_BLEND_TARGET_MISSING',
@@ -173718,13 +173885,20 @@ class AirRenderTarget {
     const data = floats ? new Float32Array(width * height * 4) : new Uint8Array(width * height * 4);
     const gl = this.device.gl;
     const previous = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
+    const previousPackBuffer = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING);
+    const packState = [[gl.PACK_ALIGNMENT, 1], [gl.PACK_ROW_LENGTH, 0], [gl.PACK_SKIP_ROWS, 0], [gl.PACK_SKIP_PIXELS, 0]];
+    const previousPackState = packState.map(([pname]) => gl.getParameter(pname));
     try {
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.output.window.framebuffer.getGpuFramebuffer().glFramebuffer);
       gl.readBuffer(gl.COLOR_ATTACHMENT0);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+      for (const [pname, value] of packState) gl.pixelStorei(pname, value);
       gl.readPixels(x, y, width, height, gl.RGBA, floats ? gl.FLOAT : gl.UNSIGNED_BYTE, data);
       const error = gl.getError();
       if (error !== gl.NO_ERROR) failure('AIR_E_RENDER_TARGET_READ', `color readback failed with GL error ${error}`);
     } finally {
+      packState.forEach(([pname], index) => gl.pixelStorei(pname, previousPackState[index]));
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, previousPackBuffer);
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, previous);
     }
     return data;
@@ -179669,7 +179843,7 @@ function createAirInstanceBatch(options) {
         return 0;
       }
       const bytes = data.staged.subarray(range.start * 16, (range.start + range.count) * 16);
-      WebGL2CmdFuncUpdateBuffer(device, buffer.getGpuBuffer(), bytes, range.start * INSTANCE_BYTES, bytes.byteLength);
+      buffer.update(bytes, bytes.byteLength, range.start * INSTANCE_BYTES);
       const transformsChanged = data.publish(range.start, range.count);
       lastUploadBytes = bytes.byteLength;
       if (transformsChanged) updateBounds();
@@ -179729,6 +179903,128 @@ function createAirInstanceBatch(options) {
   director.on(Director.EVENT_BEFORE_DRAW, sync);
   sync();
   return handle;
+}
+
+function checkRange(range) {
+  if (!Number.isSafeInteger(range.offset) || range.offset < 0) {
+    throw new RangeError(`AIR_BUFFER_RANGE_OFFSET ${range.offset}`);
+  }
+  if (!(range.data instanceof Uint8Array)) {
+    throw new TypeError('AIR_BUFFER_RANGE_DATA');
+  }
+}
+function mergeAirBufferUpdateRanges(ranges, options = {}) {
+  var _options$maxGapBytes;
+  const maxGap = (_options$maxGapBytes = options.maxGapBytes) !== null && _options$maxGapBytes !== void 0 ? _options$maxGapBytes : 0;
+  if (!Number.isSafeInteger(maxGap) || maxGap < 0) throw new RangeError(`AIR_BUFFER_RANGE_GAP ${maxGap}`);
+  const sorted = ranges.filter(range => {
+    checkRange(range);
+    return range.data.byteLength > 0;
+  }).map((range, index) => ({
+    range,
+    index
+  })).sort((a, b) => a.range.offset - b.range.offset || a.index - b.index);
+  const groups = [];
+  for (const entry of sorted) {
+    const {
+      range
+    } = entry;
+    const last = groups[groups.length - 1];
+    const gap = last ? range.offset - last.end : Infinity;
+    const bridgeable = gap <= 0 || gap <= maxGap && !!options.shadow;
+    if (!last || !bridgeable) {
+      groups.push({
+        start: range.offset,
+        end: range.offset + range.data.byteLength,
+        members: [entry]
+      });
+    } else {
+      last.end = Math.max(last.end, range.offset + range.data.byteLength);
+      last.members.push(entry);
+    }
+  }
+  const merged = groups.map(group => {
+    const data = new Uint8Array(group.end - group.start);
+    if (options.shadow && group.end > options.shadow.byteLength) {
+      const covered = group.members.some(({
+        range
+      }) => range.offset <= options.shadow.byteLength && range.offset + range.data.byteLength >= group.end);
+      if (!covered) throw new RangeError('AIR_BUFFER_RANGE_SHADOW');
+    }
+    if (options.shadow) {
+      data.set(options.shadow.subarray(group.start, Math.min(group.end, options.shadow.byteLength)));
+    }
+    for (const {
+      range
+    } of [...group.members].sort((a, b) => a.index - b.index)) {
+      data.set(range.data, range.offset - group.start);
+    }
+    return {
+      offset: group.start,
+      data
+    };
+  });
+  return merged;
+}
+class AirBufferUpdateBatch {
+  constructor(buffer, options = {}) {
+    this._buffer = void 0;
+    this._options = void 0;
+    this._pending = [];
+    this._queuedSize = void 0;
+    this._queuedSizeRevision = void 0;
+    this._buffer = buffer;
+    this._options = options;
+    this._queuedSize = buffer.size;
+    this._queuedSizeRevision = buffer.sizeRevision;
+  }
+  get pending() {
+    return this._pending.length;
+  }
+  queue(offset, data) {
+    const bytes = ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength) : new Uint8Array(data);
+    const range = {
+      offset,
+      data: bytes.slice()
+    };
+    checkRange(range);
+    if (this._pending.length === 0) {
+      this._queuedSize = this._buffer.size;
+      this._queuedSizeRevision = this._buffer.sizeRevision;
+    }
+    if (offset + range.data.byteLength > this._buffer.size) {
+      throw new RangeError(`AIR_BUFFER_RANGE_BOUNDS offset=${offset} bytes=${range.data.byteLength} size=${this._buffer.size}`);
+    }
+    this._pending.push(range);
+    return this;
+  }
+  clear() {
+    this._pending.length = 0;
+  }
+  flush() {
+    const queued = this._pending.length;
+    if (queued === 0) return {
+      queued: 0,
+      calls: 0,
+      bytes: 0
+    };
+    if (this._buffer.size !== this._queuedSize || this._buffer.sizeRevision !== this._queuedSizeRevision) {
+      this._pending.length = 0;
+      throw new RangeError(`AIR_BUFFER_RANGE_RESIZED queuedSize=${this._queuedSize} size=${this._buffer.size}`);
+    }
+    const merged = mergeAirBufferUpdateRanges(this._pending, this._options);
+    this._pending.length = 0;
+    let bytes = 0;
+    for (const range of merged) {
+      this._buffer.update(range.data, range.data.byteLength, range.offset);
+      bytes += range.data.byteLength;
+    }
+    return {
+      queued,
+      calls: merged.length,
+      bytes
+    };
+  }
 }
 
 let effect = null;
@@ -183246,6 +183542,325 @@ function createAirMotionStagger({
   return Object.freeze(values.map(distance => (distance - nearest) * step));
 }
 
+const MODE_STEP = 0;
+const MODE_LINEAR = 1;
+const MODE_CUBIC = 2;
+const modeCode = mode => {
+  if (mode === 'step') return MODE_STEP;
+  if (mode === 'linear') return MODE_LINEAR;
+  if (mode === 'cubic') return MODE_CUBIC;
+  throw new Error(`AirFlatTrack: unknown interpolation ${String(mode)}`);
+};
+class AirFlatTrack {
+  constructor(source) {
+    var _source$interpolation, _source$generation;
+    this.times = void 0;
+    this.values = void 0;
+    this.inTangents = void 0;
+    this.outTangents = void 0;
+    this.modes = void 0;
+    this.components = void 0;
+    this.generation = void 0;
+    const {
+      times,
+      values,
+      components
+    } = source;
+    if (!Number.isInteger(components) || components <= 0) {
+      throw new Error(`AirFlatTrack: components must be a positive integer, got ${components}`);
+    }
+    if (times.length === 0) {
+      throw new Error('AirFlatTrack: at least one keyframe is required');
+    }
+    if (values.length !== times.length * components) {
+      throw new Error(`AirFlatTrack: values length ${values.length} != keys ${times.length} * components ${components}`);
+    }
+    this.times = Float32Array.from(times);
+    for (let i = 0; i < this.times.length; i++) {
+      if (!Number.isFinite(this.times[i])) {
+        throw new Error(`AirFlatTrack: time[${i}] is not finite`);
+      }
+      if (i > 0 && this.times[i] < this.times[i - 1]) {
+        throw new Error(`AirFlatTrack: times must be non-decreasing (index ${i})`);
+      }
+    }
+    this.values = Float32Array.from(values);
+    const tangent = (input, name) => {
+      if (input === undefined) return null;
+      if (input.length !== values.length) {
+        throw new Error(`AirFlatTrack: ${name} length ${input.length} != values length ${values.length}`);
+      }
+      return Float32Array.from(input);
+    };
+    this.inTangents = tangent(source.inTangents, 'inTangents');
+    this.outTangents = tangent(source.outTangents, 'outTangents');
+    this.modes = new Uint8Array(times.length);
+    const interpolation = (_source$interpolation = source.interpolation) !== null && _source$interpolation !== void 0 ? _source$interpolation : 'linear';
+    if (typeof interpolation === 'string') {
+      this.modes.fill(modeCode(interpolation));
+    } else {
+      if (interpolation.length !== times.length) {
+        throw new Error('AirFlatTrack: per-key interpolation length must equal key count');
+      }
+      interpolation.forEach((mode, i) => {
+        this.modes[i] = modeCode(mode);
+      });
+    }
+    this.components = components;
+    this.generation = (_source$generation = source.generation) !== null && _source$generation !== void 0 ? _source$generation : 0;
+  }
+  get keyCount() {
+    return this.times.length;
+  }
+  get duration() {
+    return this.times[this.times.length - 1] - this.times[0];
+  }
+  get byteLength() {
+    var _this$inTangents$byte, _this$inTangents, _this$outTangents$byt, _this$outTangents;
+    return this.times.byteLength + this.values.byteLength + this.modes.byteLength + ((_this$inTangents$byte = (_this$inTangents = this.inTangents) == null ? void 0 : _this$inTangents.byteLength) !== null && _this$inTangents$byte !== void 0 ? _this$inTangents$byte : 0) + ((_this$outTangents$byt = (_this$outTangents = this.outTangents) == null ? void 0 : _this$outTangents.byteLength) !== null && _this$outTangents$byt !== void 0 ? _this$outTangents$byt : 0);
+  }
+  isStale(currentGeneration) {
+    return currentGeneration !== this.generation;
+  }
+  sample(time, out, offset = 0, hint = -1) {
+    const {
+      times,
+      values,
+      components
+    } = this;
+    const last = times.length - 1;
+    if (time <= times[0]) {
+      let index = 0;
+      if (time === times[0]) {
+        while (index < last && times[index + 1] === times[0]) index++;
+      }
+      this.copyKey(index, out, offset);
+      return index;
+    }
+    if (time >= times[last]) {
+      this.copyKey(last, out, offset);
+      return last;
+    }
+    let segment = hint;
+    if (segment < 0 || segment >= last || time < times[segment] || time >= times[segment + 1]) {
+      let lo = 0;
+      let hi = last;
+      while (lo < hi) {
+        const mid = lo + hi + 1 >>> 1;
+        if (times[mid] <= time) lo = mid;else hi = mid - 1;
+      }
+      segment = lo;
+    } else {
+      while (segment + 1 < last && times[segment + 1] <= time) segment++;
+    }
+    const next = segment + 1;
+    const dt = times[next] - times[segment];
+    const mode = this.modes[segment];
+    if (mode === MODE_STEP || dt <= 0) {
+      this.copyKey(segment, out, offset);
+      return segment;
+    }
+    const t = (time - times[segment]) / dt;
+    const baseA = segment * components;
+    const baseB = next * components;
+    if (mode === MODE_LINEAR) {
+      for (let c = 0; c < components; c++) {
+        const a = values[baseA + c];
+        out[offset + c] = a + (values[baseB + c] - a) * t;
+      }
+    } else {
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const h00 = 2 * t3 - 3 * t2 + 1;
+      const h10 = t3 - 2 * t2 + t;
+      const h01 = -2 * t3 + 3 * t2;
+      const h11 = t3 - t2;
+      for (let c = 0; c < components; c++) {
+        const outTangent = this.outTangents ? this.outTangents[baseA + c] : 0;
+        const inTangent = this.inTangents ? this.inTangents[baseB + c] : 0;
+        out[offset + c] = h00 * values[baseA + c] + h10 * dt * outTangent + h01 * values[baseB + c] + h11 * dt * inTangent;
+      }
+    }
+    return segment;
+  }
+  sampleQuat(time, out, offset = 0, hint = -1) {
+    if (this.components !== 4) {
+      throw new Error(`AirFlatTrack.sampleQuat: components must be 4, got ${this.components}`);
+    }
+    const {
+      times,
+      values
+    } = this;
+    const last = times.length - 1;
+    const segment = this.sample(time, out, offset, hint);
+    const mode = time > times[0] && time < times[last] ? this.modes[segment] : MODE_STEP;
+    if (mode === MODE_LINEAR && segment < last) {
+      const dt = times[segment + 1] - times[segment];
+      if (dt > 0) {
+        const t = (time - times[segment]) / dt;
+        const baseA = segment * 4;
+        const baseB = (segment + 1) * 4;
+        let dot = 0;
+        for (let c = 0; c < 4; c++) dot += values[baseA + c] * values[baseB + c];
+        const sign = dot < 0 ? -1 : 1;
+        dot = Math.min(1, Math.abs(dot));
+        if (dot > 0.9995) {
+          for (let c = 0; c < 4; c++) {
+            const a = values[baseA + c];
+            out[offset + c] = a + (sign * values[baseB + c] - a) * t;
+          }
+        } else {
+          const theta = Math.acos(dot);
+          const sinTheta = Math.sin(theta);
+          const wa = Math.sin((1 - t) * theta) / sinTheta;
+          const wb = sign * Math.sin(t * theta) / sinTheta;
+          for (let c = 0; c < 4; c++) {
+            out[offset + c] = wa * values[baseA + c] + wb * values[baseB + c];
+          }
+        }
+      }
+    }
+    let length = 0;
+    for (let c = 0; c < 4; c++) length += out[offset + c] * out[offset + c];
+    length = Math.sqrt(length);
+    if (!(length > 1e-12)) {
+      throw new Error('AirFlatTrack.sampleQuat: sampled zero quaternion');
+    }
+    for (let c = 0; c < 4; c++) out[offset + c] /= length;
+    return segment;
+  }
+  copyKey(index, out, offset) {
+    const base = index * this.components;
+    for (let c = 0; c < this.components; c++) {
+      out[offset + c] = this.values[base + c];
+    }
+  }
+}
+function compileAirFlatRealTrack(curve, generation = 0) {
+  const times = [];
+  const values = [];
+  const inTangents = [];
+  const outTangents = [];
+  const interpolation = [];
+  for (const [time, key] of curve.keyframes()) {
+    var _key$leftTangent, _key$rightTangent;
+    times.push(time);
+    values.push(key.value);
+    inTangents.push((_key$leftTangent = key.leftTangent) !== null && _key$leftTangent !== void 0 ? _key$leftTangent : 0);
+    outTangents.push((_key$rightTangent = key.rightTangent) !== null && _key$rightTangent !== void 0 ? _key$rightTangent : 0);
+    interpolation.push(key.interpolationMode === 1 ? 'step' : key.interpolationMode === 2 ? 'cubic' : 'linear');
+  }
+  return new AirFlatTrack({
+    times,
+    values,
+    components: 1,
+    interpolation,
+    inTangents,
+    outTangents,
+    generation
+  });
+}
+class AirFlatTrackCursor {
+  constructor(track, events, startTime) {
+    this.time = void 0;
+    this.segment = -1;
+    this.eventIndex = void 0;
+    this.track = track;
+    this.events = events;
+    this.time = startTime !== null && startTime !== void 0 ? startTime : track.times[0];
+    this.eventIndex = events ? lowerBound(events.times, this.time) : 0;
+  }
+  sample(out, offset = 0) {
+    this.segment = this.track.sample(this.time, out, offset, this.segment);
+  }
+  sampleQuat(out, offset = 0) {
+    this.segment = this.track.sampleQuat(this.time, out, offset, this.segment);
+  }
+  advance(dt, loop = false, onEvent) {
+    const start = this.track.times[0];
+    const end = this.track.times[this.track.times.length - 1];
+    const span = end - start;
+    if (span <= 0 || dt === 0) {
+      this.time = Math.min(end, Math.max(start, this.time));
+      return this.time;
+    }
+    let remaining = dt;
+    while (remaining !== 0) {
+      const target = this.time + remaining;
+      if (target >= start && target <= end) {
+        this.fireBetween(this.time, target, onEvent);
+        this.time = target;
+        remaining = 0;
+      } else if (!loop) {
+        const clamped = target > end ? end : start;
+        this.fireBetween(this.time, clamped, onEvent);
+        this.time = clamped;
+        remaining = 0;
+      } else if (target > end) {
+        this.fireBetween(this.time, end, onEvent);
+        remaining = target - end;
+        this.time = start;
+        this.eventIndex = 0;
+        if (this.events) this.eventIndex = upperBound(this.events.times, start);
+      } else {
+        this.fireBetween(this.time, start, onEvent);
+        remaining = target - start;
+        this.time = end;
+        if (this.events) this.eventIndex = this.events.times.length;
+      }
+    }
+    this.segment = -1;
+    return this.time;
+  }
+  fireBetween(from, to, onEvent) {
+    if (!this.events || !onEvent || from === to) return;
+    const {
+      times,
+      payloads
+    } = this.events;
+    if (to > from) {
+      let index = upperBound(times, from);
+      while (index < times.length && times[index] <= to) {
+        onEvent(payloads[index], times[index]);
+        index++;
+      }
+      this.eventIndex = index;
+    } else {
+      let index = upperBound(times, from) - 1;
+      while (index >= 0 && times[index] >= to) {
+        onEvent(payloads[index], times[index]);
+        index--;
+      }
+      this.eventIndex = index + 1;
+    }
+  }
+}
+function lowerBound(times, value) {
+  let lo = 0;
+  let hi = times.length;
+  while (lo < hi) {
+    const mid = lo + hi >>> 1;
+    if (times[mid] < value) lo = mid + 1;else hi = mid;
+  }
+  return lo;
+}
+function createAirFlatEvents(events) {
+  const sorted = [...events].sort((a, b) => a.time - b.time);
+  return {
+    times: Float32Array.from(sorted.map(event => event.time)),
+    payloads: sorted.map(event => event.payload)
+  };
+}
+function upperBound(times, value) {
+  let lo = 0;
+  let hi = times.length;
+  while (lo < hi) {
+    const mid = lo + hi >>> 1;
+    if (times[mid] <= value) lo = mid + 1;else hi = mid;
+  }
+  return lo;
+}
+
 function wrapWorker(worker, release) {
   let stopped = false;
   return {
@@ -184140,7 +184755,7 @@ class WebGL2Buffer extends Buffer {
       }
     }
   }
-  update(buffer, size) {
+  update(buffer, size, offset = 0) {
     if (this._isBufferView) {
       warnID(16380);
       return;
@@ -184153,7 +184768,7 @@ class WebGL2Buffer extends Buffer {
     } else {
       buffSize = buffer.byteLength;
     }
-    WebGL2CmdFuncUpdateBuffer(WebGL2DeviceManager.instance, this._gpuBuffer, buffer, 0, buffSize);
+    WebGL2CmdFuncUpdateBuffer(WebGL2DeviceManager.instance, this._gpuBuffer, buffer, offset, buffSize);
   }
 }
 
@@ -184675,7 +185290,8 @@ class WebGL2PipelineState extends PipelineState {
   }
 }
 
-let currGPUFBO;
+let currGPUFBO = null;
+let currGPURenderPass = null;
 const textureBlit = new TextureBlit();
 class WebGL2PrimaryCommandBuffer extends WebGL2CommandBuffer {
   constructor() {
@@ -184683,7 +185299,8 @@ class WebGL2PrimaryCommandBuffer extends WebGL2CommandBuffer {
   }
   beginRenderPass(renderPass, framebuffer, renderArea, clearColors, clearDepth, clearStencil) {
     currGPUFBO = framebuffer.getGpuFramebuffer();
-    WebGL2CmdFuncBeginRenderPass(WebGL2DeviceManager.instance, renderPass.getGpuRenderPass(), currGPUFBO, renderArea, clearColors, clearDepth, clearStencil);
+    currGPURenderPass = renderPass.getGpuRenderPass();
+    WebGL2CmdFuncBeginRenderPass(WebGL2DeviceManager.instance, currGPURenderPass, currGPUFBO, renderArea, clearColors, clearDepth, clearStencil);
     this._isInRenderPass = true;
   }
   endRenderPass() {
@@ -184699,6 +185316,9 @@ class WebGL2PrimaryCommandBuffer extends WebGL2CommandBuffer {
           WebGL2CmdFuncBlitTexture(WebGL2DeviceManager.instance, colorView.gpuTexture, colorView.gpuTexture.resolveTex, [textureBlit], Filter.POINT);
         }
       }
+      WebGL2CmdFuncEndRenderPass(WebGL2DeviceManager.instance, currGPURenderPass, currGPUFBO);
+      currGPUFBO = null;
+      currGPURenderPass = null;
     }
   }
   draw(infoOrAssembler) {
@@ -185033,6 +185653,8 @@ class WebGL2Texture extends Texture {
     super();
     this._gpuTexture = null;
     this._gpuTextureView = null;
+    this._requestedMipLevels = 1;
+    this._fullMipChain = false;
   }
   get gpuTexture() {
     return this._gpuTexture;
@@ -185077,6 +185699,8 @@ class WebGL2Texture extends Texture {
     self._isPowerOf2 = IsPowerOf2(thisTextureInfo.width) && IsPowerOf2(thisTextureInfo.height);
     self._size = FormatSurfaceSize(thisTextureInfo.format, self.width, self.height, self.depth, thisTextureInfo.levelCount) * thisTextureInfo.layerCount;
     if (!self._isTextureView) {
+      self._requestedMipLevels = texInfo.levelCount;
+      self._fullMipChain = !isSwapchainTexture && texInfo.samples === 1 && texInfo.levelCount > 1 && texInfo.levelCount === Math.floor(Math.log2(Math.max(texInfo.width, texInfo.height, texInfo.depth))) + 1;
       self._gpuTexture = {
         type: texInfo.type,
         format: texInfo.format,
@@ -185179,14 +185803,8 @@ class WebGL2Texture extends Texture {
     if (thisTextureInfo.width === width && thisTextureInfo.height === height) {
       return;
     }
-    const previousMaxLevels = Math.floor(Math.log2(Math.max(thisTextureInfo.width, thisTextureInfo.height, self.depth))) + 1;
     const maxLevels = Math.max(1, Math.floor(Math.log2(Math.max(width, height, self.depth))) + 1);
-    if (thisTextureInfo.levelCount === previousMaxLevels) {
-      thisTextureInfo.levelCount = maxLevels;
-    } else if (thisTextureInfo.levelCount > 1) {
-      thisTextureInfo.levelCount = Math.min(thisTextureInfo.levelCount, maxLevels);
-    }
-    thisTextureInfo.levelCount = Math.max(1, thisTextureInfo.levelCount);
+    thisTextureInfo.levelCount = Math.max(1, self._fullMipChain ? maxLevels : Math.min(self._requestedMipLevels, maxLevels));
     const oldSize = self._size;
     thisTextureInfo.width = width;
     thisTextureInfo.height = height;
@@ -185794,7 +186412,7 @@ class EmptyBuffer extends Buffer {
     this._size = size;
     this._count = this._size / this._stride;
   }
-  update(buffer, size) {}
+  update(buffer, size, offset) {}
 }
 
 class EmptyCommandBuffer extends CommandBuffer {
@@ -187191,5 +187809,5 @@ var legacy_rendering = /*#__PURE__*/Object.freeze({
 
 legacyCC.legacy_rendering = legacy_rendering;
 
-export { AIR_BUILD_DATE, AIR_BUILD_NUMBER, AIR_ICON_PLACEHOLDER, AIR_INSTANCE_ATTRIBUTES, AIR_REVISION, AIR_SCREEN_PASS_LAYER, AIR_VERSION, Acceleration, AirActionError, AirAppImpl, AirColorContractError, AirContentSizeFitter, AirGlyphIconLayer, AirGlyphText, AirMRTTarget, AirPixelGrid, AirPixelPerfect, AirRenderTarget, AirTransmissionCapture, AirTypewriter, AirUIMesh, AlphaKey, AmbientInfo, AnimCurve, Animation$2 as Animation, AnimationClip, Animation$2 as AnimationComponent, AnimationManager, AnimationState$1 as AnimationState, Asset, AssetBank, AssetLibrary, AssetManager, AsyncDelegate, Atlas, AudioClip, AudioPCMDataView, AudioService, AudioSource, AudioSource as AudioSourceComponent, BASELINE_RATIO, BITMASK_TAG, Node$1 as BaseNode, BaseRenderData, SkinnedMeshBatchRenderer as BatchedSkinningModelComponent, BatchingUtility, Billboard, BitMask, BitmapFont, BlockInputEvents, BlockInputEvents as BlockInputEventsComponent, BloomStage, BoxCharacterController, BoxCollider, BoxCollider2D, BoxCollider as BoxColliderComponent, BufferAsset, BuiltinResMgr, Burst, Button, Button as ButtonComponent, CCBoolean, CCClass, CCFloat, CCInteger, CCLoader, CCObject, CCObjectFlags, CCString, CacheMode, CachedArray, CallbacksInvoker, Camera, Camera as CameraComponent, Canvas, Canvas as CanvasComponent, CapsuleCharacterController, CapsuleCollider, CapsuleCollider as CapsuleColliderComponent, CharacterController, CharacterControllerContact, CircleCollider2D, Collider, Collider2D, Collider as ColliderComponent, Color, ColorKey, ColorOvertimeModule, CompactValueTypeArray, Component, ConeCollider, ConfigurableConstraint, ConstantForce, Constraint, Contact2DType, CurveRange, CylinderCollider, CylinderCollider as CylinderColliderComponent, DEFAULT_OCTREE_DEPTH, DEFAULT_WORLD_MAX_POS, DEFAULT_WORLD_MIN_POS, DebugMode, DebugView, DeferredPipeline, Details, DirectionalLight, DirectionalLight as DirectionalLightComponent, Director, DirectorEvent, DistanceJoint2D, DynamicAtlasManager, EAxisDirection, ECollider2DType, EColliderType, EJoint2DType, ENUM_TAG, EPSILON$3 as EPSILON, EPhysics2DDrawFlags, EPhysicsDrawFlags, ERaycast2DType, ERigidBody2DType, ERigidBodyType, EXT_MESHOPT_COMPRESSION, EasingMethod, EditBox, EditBox as EditBoxComponent, EditorExtendable, EffectAsset, EmptyDevice, Enum, Event, EventAcceleration, EventGamepad, EventHMD, EventHandheld, EventHandle, EventHandler, EventInfo, EventKeyboard, EventMouse, EventTarget, EventTouch, Eventify, ExtrapolationMode, FeedStatusController, FixedConstraint, FixedJoint2D, FogInfo, Font, ForceOvertimeModule, ForwardFlow, ForwardPipeline, ForwardStage, GCObject, GLTFAsset, GLTFError, GLTFExtensionRegistry, GLTFLoader, Game, GbufferStage, GeometryRenderer, Gradient, GradientRange, Graphics, Graphics as GraphicsComponent, HALF_PI, HingeConstraint, HingeJoint2D, HorizontalTextAlignment, HtmlTextParser, ImageAsset, Input, InstanceMaterialType, InstancedBuffer, Intersection2D, JavaScript, Joint2D, JsonAsset, KHR_DRACO_MESH_COMPRESSION, KHR_MESHOPT_COMPRESSION, KHR_MESH_QUANTIZATION, KTX2_RAW_MIME, KeyCode, LOD, LODGroup, LRUCache, Label, LabelAtlas, Label as LabelComponent, LabelOutline, LabelOutline as LabelOutlineComponent, LabelShadow, Layers, Layout$1 as Layout, Layout$1 as LayoutComponent, Light, Light as LightComponent, LightProbeInfo, LightingStage, LimitVelocityOvertimeModule, MATH_FLOAT_ARRAY, MIDDLE_RATIO, MainFlow, Mask, Mask as MaskComponent, MaskType, Mat3, Mat4, Material, MathBase, MaxDPR, Mesh, MeshBuffer, MeshCollider, MeshCollider as MeshColliderComponent, MeshRenderData, MeshRenderer, MissingScript, MobilityMode, MeshRenderer as ModelComponent, ModelRenderer, MotionStreak, MotionStreakAssemblerManager, MouseJoint2D, Node$1 as Node, NodeActivator, NodeEventType, NodePool, NodeSpace, NoiseModule, ObjectCurve, OctreeInfo, Overflow$1 as Overflow, PHYSICS_2D_PTM_RATIO, PageView, PageView as PageViewComponent, PageViewIndicator, PageViewIndicator as PageViewIndicatorComponent, ParticleAlignmentSpace, ParticleArcMode, ParticleAsset, ParticleCullingMode, Mode$1 as ParticleCurveMode, ParticleEmitLocation, ParticleModuleRandSeed, ParticleRenderMode, ParticleShapeType, ParticleSpace, ParticleSystem, ParticleSystem2D, ParticleSystem2DAssembler, ParticleTextureMode, ParticleTrailMode, ParticleUtils, PhysicsMaterial as PhysicMaterial, Physics2DManifoldType, Physics2DUtils, PhysicsGroup$1 as PhysicsGroup, PhysicsGroup2D, PhysicsLineStripCastResult, PhysicsMaterial, PhysicsRayResult, PhysicsSystem, PhysicsSystem2D, PipelineEventProcessor, PipelineEventType, PipelineInputAssemblerData, PipelineSceneData, PipelineStateManager, PlaneCollider, PointLight, PointToPointConstraint, PolygonCollider2D, Pool$1 as Pool, PostProcessStage, PostSettingsInfo, Prefab, PrefabLink, Primitive, PrivateNode, Profiler, ProgressBar, ProgressBar as ProgressBarComponent, QuadRenderData, Quat, QuatCurve, QuatInterpolationMode, RangedDirectionalLight, RatioSampler, RealCurve, RealInterpolationMode, Rect, RecyclePool, ReflectionProbe, ReflectionProbeFlow, ReflectionProbeManager, ReflectionProbeStage, ReflectionProbeType, RelativeJoint2D, UIRenderer as RenderComponent, RenderData$1 as RenderData, RenderFlow, RenderPipeline, RenderRoot2D, RenderStage, RenderTexture, UIRenderer as Renderable2D, ModelRenderer as RenderableComponent, Renderer, RenderingSubMesh, ResolutionPolicy, RichText as RichTextComponent, RigidBody, RigidBody2D, RigidBody as RigidBodyComponent, Root, RotationOvertimeModule, SUPPORTED_IMAGE_MIMES, SafeArea, SafeArea as SafeAreaComponent, Scene, SceneAsset, SceneGlobals, SceneStack, Scheduler, Script, ScrollBar, ScrollBar as ScrollBarComponent, ScrollView, ScrollView as ScrollViewComponent, Settings, SettingsCategory, ShadowFlow, ShadowStage, ShadowsInfo, ShapeModule, SimplexCollider, Size, SizeOvertimeModule, SkelAnimDataHub, SkeletalAnimation, SkeletalAnimation as SkeletalAnimationComponent, SkeletalAnimationState, Skeleton$1 as Skeleton, SkinInfo, SkinnedMeshBatchRenderer, SkinnedMeshRenderer, SkinnedMeshUnit, SkinnedMeshRenderer as SkinningModelComponent, SkinnedMeshUnit as SkinningModelUnit, SkyboxInfo, Slider, Slider as SliderComponent, SliderJoint2D, Socket, Sorting, Sorting2D, SortingLayers, SphereCollider, SphereCollider as SphereColliderComponent, SphereLight, SphereLight as SphereLightComponent, SpotLight, SpotLight as SpotLightComponent, SpringJoint2D, Sprite, SpriteAtlas, Sprite as SpriteComponent, SpriteFrame, SpriteFrameEvent, SpriteRenderer, StencilManager, SubContextView, System, SystemEvent, SystemEventType, SystemPriority, TRANSMISSION_LAYER, TTFFont, TWO_PI, TangentWeightMode, TerrainCollider, TextAsset, Texture2D, TextureAnimationModule, TextureCube, TiledLayer, TiledMap, TiledMapAsset, TiledObjectGroup, TiledTile, TiledUserNodeData, Toggle, Toggle as ToggleComponent, ToggleContainer, ToggleContainer as ToggleContainerComponent, Touch, TrailModule, TransformBit, Tween, TweenAction, TweenSystem, TypeScript, Batcher2D as UI, UIComponent, UICoordinateTracker, UICoordinateTracker as UICoordinateTrackerComponent, UIDrawBatch, UIMesh, UIMeshRenderer, UIMeshRenderer as UIModelComponent, UIOpacity, UIOpacity as UIOpacityComponent, UIRenderer as UIRenderable, UIRenderer, UIReorderComponent, UIStaticBatch, UIStaticBatch as UIStaticBatchComponent, UITransform, UITransform as UITransformComponent, vertexFormat as UIVertexFormat, engineVersion as VERSION, ValueType, Vec2, Vec3, Vec4, VelocityOvertimeModule, VerticalTextAlignment, VideoClip, VideoPlayer, View, ViewGroup, WebGL2Device, WebView, WheelJoint2D, Widget, Widget as WidgetComponent, WorkerPool, WorldNode3DToLocalNodeUI, WorldNode3DToWorldNodeUI, __checkObsoleteInNamespace__, __checkObsolete__, _decorator, _resetDebugSetting, absMax, absMaxComponent, airActionSourceKey, airGraphicsCommandsToSvg, airPixelOrtho, animation, applyMixins, approx, approxGE, approxGT, approxLE, approxLT, assert, assertID, assertIsNonNullable, assertIsTrue, assertValidSource, assertsArrayIndex, assetManager, attachAirBloom, attachAirMotionDriver, attachAirSpriteMask, attachAirVignette, attachContextHealth, bezier$1 as bezier, bezierByTime, binarySearch, binarySearchBy, binarySearchEpsilon, bindAirMotionNode, bindAirMotionOpacity, bindAirMotionUniform, bindAirPrefilteredEnvironment, bits, buildSkeletonTree, builtinResMgr, ccenum, cclegacy, checkWorkerScript, clamp$1 as clamp, clamp01, color$1 as color, computeRatioByType, configureGLTFLoaderDefaults, convertUtils, createActionInput, createActionState, createAirApp, createAirBone2dPlayer, createAirDOMOverlay, createAirGlassDOMAdapter, createAirGlassLayer, createAirGpuParticleField, createAirGradientEffect, createAirHTMLSource, createAirInstanceBatch, createAirInstanceMaterial, createAirMRTTarget, createAirMorphField, createAirMotionStagger, createAirMotionTimeline, createAirParticleSystem, createAirPostProcess, createAirPrefilteredEnvironment, createAirRenderTarget, createAirScreenEffect, createAirScreenPass, createAirTextureSprite, createAirUIBlendScope, createAirUnlitFogEffect, createAtlasHandle, createAtlasSpriteFrame, createBitmapFont, createBox3DKinematicTarget, createDefaultPipeline, createDracoDecoder, createKTX2Transcoder, createMeshoptDecoder, createPrimitiveGeometry, createSessionGate, createSessionScope, createStepClock, createUICanvas, createWorker, debug, debugID, defaultTransmissionVisibility, deprecateModuleExportedName, describeAirTextureFormat, deserialize, deserializeTag, detectImageMime, director, disallowAnimation, displayName, displayOrder, dracoCompressionFactory, index$2 as dragonBones, drawAirGraphics, dynamicAtlasManager, easing, editable, editorExtrasTag, enumerableProps, equals$2 as equals, error$1 as error, errorID, find, flattenCodeArray, floatToHalf, formerlySerializedAs$3 as formerlySerializedAs, fragmentText, frameObject, game, garbageCollectionManager, geometry, getAirHTMLSourceSupport, getBaselineOffset, getBox2D3Stats, getEnglishWordPartAtFirst, getEnglishWordPartAtLast, getError, getOptimalWorkerCount, getPathFromRoot, getPhaseID$1 as getPhaseID, getSerializationMetadata, getSymbolAt, getSymbolCodeAt, getSymbolLength, getWorkerCapabilities, getWorkerConcurrencyLimit, getWorldTransformUntilRoot, index$5 as gfx, graphicsAssemblerManager as graphicsAssembler, halfToFloat, input, inspectAirAnimationControllers, inspectAirDirectionalLights, inspectAirGeometry, inspectAirMaterial, inspectAirMeshMaterial, instantiate, instantiateTiledObjects, inverseLerp, isAirDepthFormat, isAirSRGBFormat, isCCClassOrFastDefined, isCCObject, isDisplayStats, isEnglishWordPartAtFirst, isEnglishWordPartAtLast, isKTX2, isKTX2Available, isMeshoptAvailable, isSupportStandardWorker, isTransmissionMaterial, isUnicodeCJK, isUnicodeSpace, isValid, isWorkerSupported, js$1 as js, labelAssembler, labelNode, layoutAirGlyphs, lerp, loadAssetAsync, loadAtlas, loadBitmapFont, loadBox2D3, loadTiledMap, loadWasmModuleSpine, loader, log, logID, macro, markAsWarning, mat4, math, measureAirGlyphFallback, index$6 as memop, meshQuantizationFactory, meshoptCompressionFactory, misc, murmurhash2_32_gc, native$1 as native, nextPow2, override$1 as override, parseAirGlyphTags, parseAtlasText, parseBone2dProject, parseFnt, path, physics, pingPong, define$1 as pipeline, index$1 as postProcess, preTransforms, prefilterAirEnvironment, primitives, profiler, pseudoRandom, pseudoRandomRange, pseudoRandomRangeInt, quat$1 as quat, queryBox3DCommittedColliders, queryBox3DCommittedRay, random$1 as random, randomRange, randomRangeInt, range$1 as range, rangeStep, rasterizeAirGraphics, readBox3DBodyMotion, readConstraintState as readBox3DConstraintState, rect, registerBox3DBeforeStep, registerGLTFLoader, removeProperty, renderer, rendering, repeat$2 as repeat, replaceProperty, resolveAirPixelRatio, resolveAirTextureFormat, resources, restoreBindPose, safeMeasureText, sampleAirImageShape, sampleAirTextShape, sampleAirTriangleShape, sampleAnimationCurve, sampleBone2dProject, screen$1 as screen, selectPhysics2DBackend, selectPhysicsBackend, selector$1 as selector, serializable$c as serializable, serializeTag, setDefaultLogTimes, setDisplayStats, setPropertyEnumType, setPropertyEnumTypeOnAttrs, setRandGenerator, setTextureSupportForTesting, settings, shift, size, slide, index$3 as sp, spriteAssembler, spriteNode, sys, systemEvent, tiledLayerAssembler, toDegree, toRadian, tooltip, tween, tweenProgress, tweenUtil, url, utils, v2$1 as v2, v3, v4, validateAirGraphicsCommands, validateAirPrefilteredEnvironment, validateAirTextureColorContract, view, visible, visibleRect, warn, warnID, wasm, widgetManager };
+export { AIR_BUILD_DATE, AIR_BUILD_NUMBER, AIR_ICON_PLACEHOLDER, AIR_INSTANCE_ATTRIBUTES, AIR_REVISION, AIR_SCREEN_PASS_LAYER, AIR_VERSION, Acceleration, AirActionError, AirAppImpl, AirBufferUpdateBatch, AirColorContractError, AirContentSizeFitter, AirFlatTrack, AirFlatTrackCursor, AirGlyphIconLayer, AirGlyphText, AirMRTTarget, AirPixelGrid, AirPixelPerfect, AirRenderTarget, AirTransmissionCapture, AirTypewriter, AirUIMesh, AlphaKey, AmbientInfo, AnimCurve, Animation$2 as Animation, AnimationClip, Animation$2 as AnimationComponent, AnimationManager, AnimationState$1 as AnimationState, Asset, AssetBank, AssetLibrary, AssetManager, AsyncDelegate, Atlas, AudioClip, AudioPCMDataView, AudioService, AudioSource, AudioSource as AudioSourceComponent, BASELINE_RATIO, BITMASK_TAG, Node$1 as BaseNode, BaseRenderData, SkinnedMeshBatchRenderer as BatchedSkinningModelComponent, BatchingUtility, Billboard, BitMask, BitmapFont, BlockInputEvents, BlockInputEvents as BlockInputEventsComponent, BloomStage, BoxCharacterController, BoxCollider, BoxCollider2D, BoxCollider as BoxColliderComponent, BufferAsset, BuiltinResMgr, Burst, Button, Button as ButtonComponent, CCBoolean, CCClass, CCFloat, CCInteger, CCLoader, CCObject, CCObjectFlags, CCString, CacheMode, CachedArray, CallbacksInvoker, Camera, Camera as CameraComponent, Canvas, Canvas as CanvasComponent, CapsuleCharacterController, CapsuleCollider, CapsuleCollider as CapsuleColliderComponent, CharacterController, CharacterControllerContact, CircleCollider2D, Collider, Collider2D, Collider as ColliderComponent, Color, ColorKey, ColorOvertimeModule, CompactValueTypeArray, Component, ConeCollider, ConfigurableConstraint, ConstantForce, Constraint, Contact2DType, CurveRange, CylinderCollider, CylinderCollider as CylinderColliderComponent, DEFAULT_OCTREE_DEPTH, DEFAULT_WORLD_MAX_POS, DEFAULT_WORLD_MIN_POS, DebugMode, DebugView, DeferredPipeline, Details, DirectionalLight, DirectionalLight as DirectionalLightComponent, Director, DirectorEvent, DistanceJoint2D, DynamicAtlasManager, EAxisDirection, ECollider2DType, EColliderType, EJoint2DType, ENUM_TAG, EPSILON$3 as EPSILON, EPhysics2DDrawFlags, EPhysicsDrawFlags, ERaycast2DType, ERigidBody2DType, ERigidBodyType, EXT_MESHOPT_COMPRESSION, EasingMethod, EditBox, EditBox as EditBoxComponent, EditorExtendable, EffectAsset, EmptyDevice, Enum, Event, EventAcceleration, EventGamepad, EventHMD, EventHandheld, EventHandle, EventHandler, EventInfo, EventKeyboard, EventMouse, EventTarget, EventTouch, Eventify, ExtrapolationMode, FeedStatusController, FixedConstraint, FixedJoint2D, FogInfo, Font, ForceOvertimeModule, ForwardFlow, ForwardPipeline, ForwardStage, GCObject, GLTFAsset, GLTFError, GLTFExtensionRegistry, GLTFLoader, Game, GbufferStage, GeometryRenderer, Gradient, GradientRange, Graphics, Graphics as GraphicsComponent, HALF_PI, HingeConstraint, HingeJoint2D, HorizontalTextAlignment, HtmlTextParser, ImageAsset, Input, InstanceMaterialType, InstancedBuffer, Intersection2D, JavaScript, Joint2D, JsonAsset, KHR_DRACO_MESH_COMPRESSION, KHR_MESHOPT_COMPRESSION, KHR_MESH_QUANTIZATION, KTX2_RAW_MIME, KeyCode, LOD, LODGroup, LRUCache, Label, LabelAtlas, Label as LabelComponent, LabelOutline, LabelOutline as LabelOutlineComponent, LabelShadow, Layers, Layout$1 as Layout, Layout$1 as LayoutComponent, Light, Light as LightComponent, LightProbeInfo, LightingStage, LimitVelocityOvertimeModule, MATH_FLOAT_ARRAY, MIDDLE_RATIO, MainFlow, Mask, Mask as MaskComponent, MaskType, Mat3, Mat4, Material, MathBase, MaxDPR, Mesh, MeshBuffer, MeshCollider, MeshCollider as MeshColliderComponent, MeshRenderData, MeshRenderer, MissingScript, MobilityMode, MeshRenderer as ModelComponent, ModelRenderer, MotionStreak, MotionStreakAssemblerManager, MouseJoint2D, Node$1 as Node, NodeActivator, NodeEventType, NodePool, NodeSpace, NoiseModule, ObjectCurve, OctreeInfo, Overflow$1 as Overflow, PHYSICS_2D_PTM_RATIO, PageView, PageView as PageViewComponent, PageViewIndicator, PageViewIndicator as PageViewIndicatorComponent, ParticleAlignmentSpace, ParticleArcMode, ParticleAsset, ParticleCullingMode, Mode$1 as ParticleCurveMode, ParticleEmitLocation, ParticleModuleRandSeed, ParticleRenderMode, ParticleShapeType, ParticleSpace, ParticleSystem, ParticleSystem2D, ParticleSystem2DAssembler, ParticleTextureMode, ParticleTrailMode, ParticleUtils, PhysicsMaterial as PhysicMaterial, Physics2DManifoldType, Physics2DUtils, PhysicsGroup$1 as PhysicsGroup, PhysicsGroup2D, PhysicsLineStripCastResult, PhysicsMaterial, PhysicsRayResult, PhysicsSystem, PhysicsSystem2D, PipelineEventProcessor, PipelineEventType, PipelineInputAssemblerData, PipelineSceneData, PipelineStateManager, PlaneCollider, PointLight, PointToPointConstraint, PolygonCollider2D, Pool$1 as Pool, PostProcessStage, PostSettingsInfo, Prefab, PrefabLink, Primitive, PrivateNode, Profiler, ProgressBar, ProgressBar as ProgressBarComponent, QuadRenderData, Quat, QuatCurve, QuatInterpolationMode, RangedDirectionalLight, RatioSampler, RealCurve, RealInterpolationMode, Rect, RecyclePool, ReflectionProbe, ReflectionProbeFlow, ReflectionProbeManager, ReflectionProbeStage, ReflectionProbeType, RelativeJoint2D, UIRenderer as RenderComponent, RenderData$1 as RenderData, RenderFlow, RenderPipeline, RenderRoot2D, RenderStage, RenderTexture, UIRenderer as Renderable2D, ModelRenderer as RenderableComponent, Renderer, RenderingSubMesh, ResolutionPolicy, RichText as RichTextComponent, RigidBody, RigidBody2D, RigidBody as RigidBodyComponent, Root, RotationOvertimeModule, SUPPORTED_IMAGE_MIMES, SafeArea, SafeArea as SafeAreaComponent, Scene, SceneAsset, SceneGlobals, SceneStack, Scheduler, Script, ScrollBar, ScrollBar as ScrollBarComponent, ScrollView, ScrollView as ScrollViewComponent, Settings, SettingsCategory, ShadowFlow, ShadowStage, ShadowsInfo, ShapeModule, SimplexCollider, Size, SizeOvertimeModule, SkelAnimDataHub, SkeletalAnimation, SkeletalAnimation as SkeletalAnimationComponent, SkeletalAnimationState, Skeleton$1 as Skeleton, SkinInfo, SkinnedMeshBatchRenderer, SkinnedMeshRenderer, SkinnedMeshUnit, SkinnedMeshRenderer as SkinningModelComponent, SkinnedMeshUnit as SkinningModelUnit, SkyboxInfo, Slider, Slider as SliderComponent, SliderJoint2D, Socket, Sorting, Sorting2D, SortingLayers, SphereCollider, SphereCollider as SphereColliderComponent, SphereLight, SphereLight as SphereLightComponent, SpotLight, SpotLight as SpotLightComponent, SpringJoint2D, Sprite, SpriteAtlas, Sprite as SpriteComponent, SpriteFrame, SpriteFrameEvent, SpriteRenderer, StencilManager, SubContextView, System, SystemEvent, SystemEventType, SystemPriority, TRANSMISSION_LAYER, TTFFont, TWO_PI, TangentWeightMode, TerrainCollider, TextAsset, Texture2D, TextureAnimationModule, TextureCube, TiledLayer, TiledMap, TiledMapAsset, TiledObjectGroup, TiledTile, TiledUserNodeData, Toggle, Toggle as ToggleComponent, ToggleContainer, ToggleContainer as ToggleContainerComponent, Touch, TrailModule, TransformBit, Tween, TweenAction, TweenSystem, TypeScript, Batcher2D as UI, UIComponent, UICoordinateTracker, UICoordinateTracker as UICoordinateTrackerComponent, UIDrawBatch, UIMesh, UIMeshRenderer, UIMeshRenderer as UIModelComponent, UIOpacity, UIOpacity as UIOpacityComponent, UIRenderer as UIRenderable, UIRenderer, UIReorderComponent, UIStaticBatch, UIStaticBatch as UIStaticBatchComponent, UITransform, UITransform as UITransformComponent, vertexFormat as UIVertexFormat, engineVersion as VERSION, ValueType, Vec2, Vec3, Vec4, VelocityOvertimeModule, VerticalTextAlignment, VideoClip, VideoPlayer, View, ViewGroup, WebGL2Device, WebView, WheelJoint2D, Widget, Widget as WidgetComponent, WorkerPool, WorldNode3DToLocalNodeUI, WorldNode3DToWorldNodeUI, __checkObsoleteInNamespace__, __checkObsolete__, _decorator, _resetDebugSetting, absMax, absMaxComponent, airActionSourceKey, airGraphicsCommandsToSvg, airPixelOrtho, animation, applyMixins, approx, approxGE, approxGT, approxLE, approxLT, assert, assertID, assertIsNonNullable, assertIsTrue, assertValidSource, assertsArrayIndex, assetManager, attachAirBloom, attachAirMotionDriver, attachAirSpriteMask, attachAirVignette, attachContextHealth, bezier$1 as bezier, bezierByTime, binarySearch, binarySearchBy, binarySearchEpsilon, bindAirMotionNode, bindAirMotionOpacity, bindAirMotionUniform, bindAirPrefilteredEnvironment, bits, buildSkeletonTree, builtinResMgr, ccenum, cclegacy, checkWorkerScript, clamp$1 as clamp, clamp01, color$1 as color, compileAirFlatRealTrack, computeRatioByType, configureGLTFLoaderDefaults, convertUtils, createActionInput, createActionState, createAirApp, createAirBone2dPlayer, createAirDOMOverlay, createAirFlatEvents, createAirGlassDOMAdapter, createAirGlassLayer, createAirGpuParticleField, createAirGradientEffect, createAirHTMLSource, createAirInstanceBatch, createAirInstanceMaterial, createAirMRTTarget, createAirMorphField, createAirMotionStagger, createAirMotionTimeline, createAirParticleSystem, createAirPostProcess, createAirPrefilteredEnvironment, createAirRenderTarget, createAirScreenEffect, createAirScreenPass, createAirTextureSprite, createAirUIBlendScope, createAirUnlitFogEffect, createAtlasHandle, createAtlasSpriteFrame, createBitmapFont, createBox3DKinematicTarget, createDefaultPipeline, createDracoDecoder, createKTX2Transcoder, createMeshoptDecoder, createPrimitiveGeometry, createSessionGate, createSessionScope, createStepClock, createUICanvas, createWorker, debug, debugID, defaultTransmissionVisibility, deprecateModuleExportedName, describeAirTextureFormat, deserialize, deserializeTag, detectImageMime, director, disallowAnimation, displayName, displayOrder, dracoCompressionFactory, index$2 as dragonBones, drawAirGraphics, dynamicAtlasManager, easing, editable, editorExtrasTag, enumerableProps, equals$2 as equals, error$1 as error, errorID, find, flattenCodeArray, floatToHalf, formerlySerializedAs$3 as formerlySerializedAs, fragmentText, frameObject, game, garbageCollectionManager, geometry, getAirHTMLSourceSupport, getBaselineOffset, getBox2D3Stats, getEnglishWordPartAtFirst, getEnglishWordPartAtLast, getError, getOptimalWorkerCount, getPathFromRoot, getPhaseID$1 as getPhaseID, getSerializationMetadata, getSymbolAt, getSymbolCodeAt, getSymbolLength, getWorkerCapabilities, getWorkerConcurrencyLimit, getWorldTransformUntilRoot, index$5 as gfx, graphicsAssemblerManager as graphicsAssembler, halfToFloat, input, inspectAirAnimationControllers, inspectAirDirectionalLights, inspectAirGeometry, inspectAirMaterial, inspectAirMeshMaterial, instantiate, instantiateTiledObjects, inverseLerp, isAirDepthFormat, isAirSRGBFormat, isCCClassOrFastDefined, isCCObject, isDisplayStats, isEnglishWordPartAtFirst, isEnglishWordPartAtLast, isKTX2, isKTX2Available, isMeshoptAvailable, isSupportStandardWorker, isTransmissionMaterial, isUnicodeCJK, isUnicodeSpace, isValid, isWorkerSupported, js$1 as js, labelAssembler, labelNode, layoutAirGlyphs, lerp, loadAssetAsync, loadAtlas, loadBitmapFont, loadBox2D3, loadTiledMap, loadWasmModuleSpine, loader, log, logID, macro, markAsWarning, mat4, math, measureAirGlyphFallback, index$6 as memop, mergeAirBufferUpdateRanges, meshQuantizationFactory, meshoptCompressionFactory, misc, murmurhash2_32_gc, native$1 as native, nextPow2, override$1 as override, parseAirGlyphTags, parseAtlasText, parseBone2dProject, parseFnt, path, physics, pingPong, define$1 as pipeline, index$1 as postProcess, preTransforms, prefilterAirEnvironment, primitives, profiler, pseudoRandom, pseudoRandomRange, pseudoRandomRangeInt, quat$1 as quat, queryBox3DCommittedColliders, queryBox3DCommittedRay, random$1 as random, randomRange, randomRangeInt, range$1 as range, rangeStep, rasterizeAirGraphics, readBox3DBodyMotion, readConstraintState as readBox3DConstraintState, rect, registerBox3DBeforeStep, registerGLTFLoader, removeProperty, renderer, rendering, repeat$2 as repeat, replaceProperty, resolveAirPixelRatio, resolveAirTextureFormat, resources, restoreBindPose, safeMeasureText, sampleAirImageShape, sampleAirTextShape, sampleAirTriangleShape, sampleAnimationCurve, sampleBone2dProject, screen$1 as screen, selectPhysics2DBackend, selectPhysicsBackend, selector$1 as selector, serializable$c as serializable, serializeTag, setDefaultLogTimes, setDisplayStats, setPropertyEnumType, setPropertyEnumTypeOnAttrs, setRandGenerator, setTextureSupportForTesting, settings, shift, size, slide, index$3 as sp, spriteAssembler, spriteNode, sys, systemEvent, tiledLayerAssembler, toDegree, toRadian, tooltip, tween, tweenProgress, tweenUtil, url, utils, v2$1 as v2, v3, v4, validateAirGraphicsCommands, validateAirPrefilteredEnvironment, validateAirTextureColorContract, view, visible, visibleRect, warn, warnID, wasm, widgetManager };
 //# sourceMappingURL=cocosair.module.js.map

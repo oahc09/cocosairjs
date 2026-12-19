@@ -11135,8 +11135,12 @@ export namespace gfx {
         protected _usage: BufferUsage;
         /** @mangle */
         protected _memUsage: MemoryUsage;
+        /** Increases on every change to the reported byte size, including a resize round trip. */
+        get sizeRevision(): number;
         /** @mangle */
-        protected _size: number;
+        protected get _size(): number;
+        /** @mangle */
+        protected set _size(value: number);
         /** @mangle */
         protected _stride: number;
         /** @mangle */
@@ -11160,7 +11164,13 @@ export namespace gfx {
          * @param buffer The new buffer data.
          * @param size Size in bytes to be updated.
          */
-        abstract update(buffer: Readonly<BufferSource>, size?: number): void;
+        /**
+         * @en Update a byte range of the buffer. AIR D10-02: optional destination
+         * byte offset (default 0, preserving the original whole-buffer semantics).
+         * @zh 更新缓冲的字节区间。AIR D10-02：可选目标字节偏移（默认 0，保持原整缓冲语义）。
+         * @param offset Destination byte offset within the buffer.
+         */
+        abstract update(buffer: Readonly<BufferSource>, size?: number, offset?: number): void;
     }
     /**
      * @en GFX command buffer.
@@ -58632,6 +58642,38 @@ export class AirAppImpl implements AirApp {
     releaseScene(): Promise<AirSceneReleaseReceipt>;
     close(): Promise<AirSceneReleaseReceipt>;
 }
+/**
+ * @en Structured startup-failure diagnostic attached to the rejected error as
+ * `error.airDiagnostic`, logged via console.error, mirrored to
+ * `canvas.dataset.airStartupError` (`stage:code`) and dispatched as a
+ * `cocosair:startup-error` CustomEvent on the canvas (when resolvable) and
+ * window. Hosts that forget to catch the createAirApp promise still get a
+ * visible, machine-readable reason instead of a silent blank/green canvas.
+ * @zh 启动失败的结构化诊断：挂在被拒绝的 error.airDiagnostic 上，经
+ * console.error 输出，同步写入 canvas.dataset.airStartupError（stage:code），
+ * 并在 canvas（可解析时）与 window 上派发 cocosair:startup-error 事件。
+ * 宿主即使忘记 catch createAirApp 的 Promise，也能拿到可见、可机读的失败原因，
+ * 而不是静默的空白/绿屏画布。
+ */
+export interface AirStartupDiagnostic {
+    /** Failing stage: admission | physics-prep | canvas-dom | context-health | game-init | post-init. */
+    readonly stage: string;
+    /** Stable error code when the failure carries one, otherwise 'AIR_E_STARTUP'. */
+    readonly code: string;
+    readonly message: string;
+    readonly renderer: string;
+    readonly canvas: Readonly<{
+        width: number;
+        height: number;
+        clientWidth: number;
+        clientHeight: number;
+    }> | null;
+    /** Whether the WebGL2RenderingContext constructor exists (null outside a browser). */
+    readonly webgl2: boolean | null;
+    readonly userAgent: string | null;
+    /** One-line next step for the most common failure classes. */
+    readonly hint: string;
+}
 export function getAirHTMLSourceSupport(canvas: HTMLCanvasElement, mode?: {
     snapshot?: boolean;
 }): AirHTMLSourceSupport;
@@ -62114,6 +62156,77 @@ export interface AirInstanceBatch {
     raycast(ray: geometry.Ray, maxDistance?: number): AirInstanceHit | null;
     dispose(): void;
 }
+/**
+ * Merge update ranges into the fewest equivalent uploads. Overlapping bytes
+ * resolve in input order (later ranges win). Returned data is freshly
+ * allocated; inputs are not retained.
+ */
+export function mergeAirBufferUpdateRanges(ranges: readonly AirBufferUpdateRange[], options?: AirBufferUpdateMergeOptions): AirBufferUpdateRange[];
+/**
+ * D10-02 dynamic buffer update ranges.
+ *
+ * The GFX command layer always accepted a destination byte offset, but
+ * `Buffer.update` hard-coded 0, so partial uploads either re-uploaded the
+ * whole buffer or bypassed the public API (instance-batch did the latter).
+ * `Buffer.update(buffer, size, offset)` now exposes the offset; this helper
+ * adds the explicit batching boundary on top: queue byte ranges during a
+ * frame, then `flush()` merges overlapping/adjacent ranges into the fewest
+ * equivalent uploads. Sparse ranges are only merged across a gap when the
+ * caller supplies a complete CPU shadow of the buffer (so gap bytes are
+ * rewritten with their current values, never invented) and the gap is within
+ * `maxGapBytes`. Queued data is snapshotted at queue time, so later mutation
+ * of the source view cannot change a pending upload. Nothing is uploaded
+ * until `flush()` — the immediate `Buffer.update` semantics are unchanged.
+ */
+export interface AirBufferUpdateRange {
+    /** Destination byte offset within the buffer. */
+    offset: number;
+    /** Bytes to write at `offset`. */
+    data: Uint8Array;
+}
+export interface AirBufferUpdateMergeOptions {
+    /**
+     * Largest gap (bytes) that may be bridged when merging sparse ranges.
+     * Bridging requires `shadow`; without a shadow only overlapping or
+     * exactly adjacent ranges merge. Default 0 (never bridge).
+     */
+    maxGapBytes?: number;
+    /** Complete CPU shadow of the destination buffer, used for gap bytes. */
+    shadow?: Uint8Array;
+}
+/** Minimal structural view of a GFX buffer this batcher can flush into. */
+export interface AirUpdatableBuffer {
+    readonly size: number;
+    /** If provided, changes on every byte-size transition. Native GFX buffers expose it. */
+    readonly sizeRevision?: number;
+    update(buffer: Uint8Array, size?: number, offset?: number): void;
+}
+export interface AirBufferUpdateFlushResult {
+    /** Ranges queued since the previous flush. */
+    queued: number;
+    /** Actual `Buffer.update` calls issued after merging. */
+    calls: number;
+    /** Total bytes uploaded (including bridged gap bytes, if any). */
+    bytes: number;
+}
+/**
+ * Explicit batching boundary for dynamic buffer uploads. One batcher per
+ * buffer; `flush()` is the visibility boundary — ranges queued after a flush
+ * are never merged into uploads issued before it.
+ */
+export class AirBufferUpdateBatch {
+    constructor(buffer: AirUpdatableBuffer, options?: AirBufferUpdateMergeOptions);
+    get pending(): number;
+    /** Queue a byte range; `data` is snapshotted. Views keep their byteOffset semantics. */
+    queue(offset: number, data: ArrayBufferView | ArrayBuffer): this;
+    clear(): void;
+    /**
+     * Merge and upload all queued ranges. Throws without issuing any upload
+     * on a size or size-revision change since the first queued range. A
+     * structural adapter without a size revision must clear before resizing.
+     */
+    flush(): AirBufferUpdateFlushResult;
+}
 /** Indexed instancing with immutable shape atlases; transition updates only material uniforms. WebGL2. */
 export function createAirMorphField(options: AirMorphFieldOptions): AirMorphField;
 export type AirMorphSurface = "unlit" | "polished";
@@ -62928,6 +63041,105 @@ export interface AirMotionGrid {
     readonly step: number;
     readonly from?: "start" | "center" | "end" | "random";
     readonly seed?: number;
+}
+/** 从原生 RealCurve 形状（keyframes 迭代器）编译快照，不修改源曲线。 */
+export function compileAirFlatRealTrack(curve: {
+    keyframes(): Iterable<readonly [
+        number,
+        {
+            value: number;
+            interpolationMode?: number;
+            leftTangent?: number;
+            rightTangent?: number;
+        }
+    ]>;
+}, generation?: number): AirFlatTrack;
+/** 扁平事件表：时间 SoA + 载荷引用数组（对象语义保留，不扁平化载荷）。 */
+export function createAirFlatEvents(events: readonly {
+    time: number;
+    payload: unknown;
+}[]): {
+    times: Float32Array;
+    payloads: unknown[];
+};
+/**
+ * Cocos Air — 扁平动画轨道（D10-03 原型，opt-in）。
+ *
+ * 审计结论（2026-12-12）：原生 KeyframeCurve 的时间是 number[]，值是每关键帧
+ * 一个对象（RealKeyframeValue 含 value/左右切线/权重/flags，QuatTrack 每帧一个
+ * Quat 对象）；glTF 导入逐分量逐帧建对象（realKeys）。大批量角色/长动画下对象
+ * 膨胀真实存在，但原生曲线同时承担编辑可变性、序列化与 easing 语义，不能直接
+ * 替换。本模块是导入后编译的不可变 SoA 快照：时间/值/切线为 Float32Array，
+ * 插值模式为 Uint8Array，采样写入调用方提供的 out 数组、零分配；编辑仍走原生
+ * 曲线，改完以 generation 递增重新编译，旧快照显式失效。事件/对象轨道不进
+ * 本模块，保留原语义（事件仅提供扁平时间表 + 每实例游标）。
+ *
+ * 语义与原生/glTF 对齐：STEP 取段首值；LINEAR 分量插值；CUBIC 为 glTF
+ * CUBICSPLINE 的分量 Hermite（切线乘 dt），四元数 cubic 后归一化（与
+ * sampleCubicQuaternion 一致）；四元数 linear 为最短弧 slerp 并归一化。
+ * 重复时间戳：精确命中时最后一帧胜出，零宽段不参与插值。采样时间在范围外
+ * clamp 到端点（循环/倒放由游标层处理）。
+ */
+export type AirFlatInterpolation = "step" | "linear" | "cubic";
+export interface AirFlatTrackSource {
+    /** 非递减关键帧时间（秒），允许重复。 */
+    times: ArrayLike<number>;
+    /** 每帧 components 个分量，行优先。 */
+    values: ArrayLike<number>;
+    components: number;
+    /** 全轨统一插值，或逐帧模式（取段首帧模式，与原生一致）。默认 linear。 */
+    interpolation?: AirFlatInterpolation | readonly AirFlatInterpolation[];
+    /** CUBIC 入切线，布局同 values；缺省为 0。 */
+    inTangents?: ArrayLike<number>;
+    /** CUBIC 出切线，布局同 values；缺省为 0。 */
+    outTangents?: ArrayLike<number>;
+    /** 编译来源 generation；编辑后递增，旧快照据此判定失效。 */
+    generation?: number;
+}
+export class AirFlatTrack {
+    readonly times: Float32Array;
+    readonly values: Float32Array;
+    readonly inTangents: Float32Array | null;
+    readonly outTangents: Float32Array | null;
+    readonly modes: Uint8Array;
+    readonly components: number;
+    readonly generation: number;
+    constructor(source: AirFlatTrackSource);
+    get keyCount(): number;
+    get duration(): number;
+    /** SoA 数据总字节数（不含对象头），与对象轨道 retained heap 对照用。 */
+    get byteLength(): number;
+    /** 快照是否已因源编辑（generation 递增）失效。 */
+    isStale(currentGeneration: number): boolean;
+    /**
+     * 无分配采样：结果写入 out[offset..offset+components)，返回 out。
+     * hint 为上次段索引（游标用），顺序播放时避免二分；传 -1 走二分。
+     */
+    sample(time: number, out: Float32Array | number[], offset?: number, hint?: number): number;
+    /**
+     * 四元数采样（components 必须为 4，xyz w 布局）：linear 最短弧 slerp，
+     * cubic 分量 Hermite 后归一化，step 取段首。结果归一化写入 out。
+     */
+    sampleQuat(time: number, out: Float32Array | number[], offset?: number, hint?: number): number;
+}
+/**
+ * 每实例游标：共享不可变轨道，游标/时间/事件状态独立。
+ * advance 支持正放、倒放与循环，跨越的事件按方向顺序回调。
+ */
+export class AirFlatTrackCursor {
+    readonly track: AirFlatTrack;
+    time: number;
+    constructor(track: AirFlatTrack, events?: {
+        times: Float32Array;
+        payloads: readonly unknown[];
+    } | undefined, startTime?: number);
+    sample(out: Float32Array | number[], offset?: number): void;
+    sampleQuat(out: Float32Array | number[], offset?: number): void;
+    /**
+     * 推进 dt（可为负）。loop 时在 [start, end] 内回绕（多次回绕逐圈发事件）；
+     * 非 loop 时 clamp 到端点。事件在 (from, to]（正放）或 [to, from)（倒放）触发。
+     */
+    advance(dt: number, loop?: boolean, onEvent?: (payload: unknown, time: number) => void): number;
 }
 /**
  * @en
@@ -65902,8 +66114,11 @@ declare class CocosRenderer {
         readonly "AirActionError": typeof AirActionError;
         readonly "AirAppImpl": typeof AirAppImpl;
         readonly "AirAssetError": typeof AirAssetError;
+        readonly "AirBufferUpdateBatch": typeof AirBufferUpdateBatch;
         readonly "AirColorContractError": typeof AirColorContractError;
         readonly "AirContentSizeFitter": typeof AirContentSizeFitter;
+        readonly "AirFlatTrack": typeof AirFlatTrack;
+        readonly "AirFlatTrackCursor": typeof AirFlatTrackCursor;
         readonly "AirGlyphIconLayer": typeof AirGlyphIconLayer;
         readonly "AirGlyphText": typeof AirGlyphText;
         readonly "AirMRTTarget": typeof AirMRTTarget;
@@ -65927,7 +66142,11 @@ declare class CocosRenderer {
         readonly "AssetManager": typeof AssetManager;
         readonly "AsyncDelegate": typeof AsyncDelegate;
         readonly "Atlas": typeof Atlas;
+        readonly "AudioClip": typeof AudioClip;
+        readonly "AudioPCMDataView": typeof AudioPCMDataView;
         readonly "AudioService": typeof AudioService;
+        readonly "AudioSource": typeof AudioSource;
+        readonly "AudioSourceComponent": typeof AudioSource;
         readonly "BASELINE_RATIO": typeof BASELINE_RATIO;
         readonly "BITMASK_TAG": typeof BITMASK_TAG;
         readonly "BaseNode": typeof Node;
@@ -65937,9 +66156,17 @@ declare class CocosRenderer {
         readonly "Billboard": typeof Billboard;
         readonly "BitMask": typeof BitMask;
         readonly "BitmapFont": typeof BitmapFont;
+        readonly "BlockInputEvents": typeof BlockInputEvents;
+        readonly "BlockInputEventsComponent": typeof BlockInputEvents;
+        readonly "BoxCharacterController": typeof physics.BoxCharacterController;
+        readonly "BoxCollider": typeof physics.BoxCollider;
+        readonly "BoxCollider2D": typeof BoxCollider2D;
+        readonly "BoxColliderComponent": typeof physics.BoxCollider;
         readonly "BufferAsset": typeof BufferAsset;
         readonly "BuiltinResMgr": typeof BuiltinResMgr;
         readonly "Burst": typeof Burst;
+        readonly "Button": typeof Button;
+        readonly "ButtonComponent": typeof Button;
         readonly "CCBoolean": typeof CCBoolean;
         readonly "CCClass": typeof CCClass;
         readonly "CCFloat": typeof CCFloat;
@@ -65955,12 +66182,28 @@ declare class CocosRenderer {
         readonly "CameraComponent": typeof Camera;
         readonly "Canvas": typeof Canvas;
         readonly "CanvasComponent": typeof Canvas;
+        readonly "CapsuleCharacterController": typeof physics.CapsuleCharacterController;
+        readonly "CapsuleCollider": typeof physics.CapsuleCollider;
+        readonly "CapsuleColliderComponent": typeof physics.CapsuleCollider;
+        readonly "CharacterController": typeof physics.CharacterController;
+        readonly "CharacterControllerContact": typeof physics.CharacterControllerContact;
+        readonly "CircleCollider2D": typeof CircleCollider2D;
+        readonly "Collider": typeof physics.Collider;
+        readonly "Collider2D": typeof Collider2D;
+        readonly "ColliderComponent": typeof physics.Collider;
         readonly "Color": typeof Color;
         readonly "ColorKey": typeof ColorKey;
         readonly "ColorOvertimeModule": typeof ColorOvertimeModule;
         readonly "CompactValueTypeArray": typeof CompactValueTypeArray;
         readonly "Component": typeof Component;
+        readonly "ConeCollider": typeof physics.ConeCollider;
+        readonly "ConfigurableConstraint": typeof physics.ConfigurableConstraint;
+        readonly "ConstantForce": typeof physics.ConstantForce;
+        readonly "Constraint": typeof physics.Constraint;
+        readonly "Contact2DType": typeof Contact2DType;
         readonly "CurveRange": typeof CurveRange;
+        readonly "CylinderCollider": typeof physics.CylinderCollider;
+        readonly "CylinderColliderComponent": typeof physics.CylinderCollider;
         readonly "DEFAULT_OCTREE_DEPTH": typeof DEFAULT_OCTREE_DEPTH;
         readonly "DEFAULT_WORLD_MAX_POS": typeof DEFAULT_WORLD_MAX_POS;
         readonly "DEFAULT_WORLD_MIN_POS": typeof DEFAULT_WORLD_MIN_POS;
@@ -65971,11 +66214,23 @@ declare class CocosRenderer {
         readonly "DirectionalLightComponent": typeof DirectionalLight;
         readonly "Director": typeof Director;
         readonly "DirectorEvent": typeof DirectorEvent;
+        readonly "DistanceJoint2D": typeof DistanceJoint2D;
         readonly "DynamicAtlasManager": typeof DynamicAtlasManager;
+        readonly "EAxisDirection": typeof physics.EAxisDirection;
+        readonly "ECollider2DType": typeof ECollider2DType;
+        readonly "EColliderType": typeof physics.EColliderType;
+        readonly "EJoint2DType": typeof EJoint2DType;
         readonly "ENUM_TAG": typeof ENUM_TAG;
         readonly "EPSILON": typeof math.EPSILON;
+        readonly "EPhysics2DDrawFlags": typeof EPhysics2DDrawFlags;
+        readonly "EPhysicsDrawFlags": typeof physics.EPhysicsDrawFlags;
+        readonly "ERaycast2DType": typeof ERaycast2DType;
+        readonly "ERigidBody2DType": typeof ERigidBody2DType;
+        readonly "ERigidBodyType": typeof physics.ERigidBodyType;
         readonly "EXT_MESHOPT_COMPRESSION": typeof EXT_MESHOPT_COMPRESSION;
         readonly "EasingMethod": typeof EasingMethod;
+        readonly "EditBox": typeof EditBox;
+        readonly "EditBoxComponent": typeof EditBox;
         readonly "EditorExtendable": typeof EditorExtendable;
         readonly "EffectAsset": typeof EffectAsset;
         readonly "Enum": typeof Enum;
@@ -65994,6 +66249,8 @@ declare class CocosRenderer {
         readonly "Eventify": typeof Eventify;
         readonly "ExtrapolationMode": typeof ExtrapolationMode;
         readonly "FeedStatusController": typeof FeedStatusController;
+        readonly "FixedConstraint": typeof physics.FixedConstraint;
+        readonly "FixedJoint2D": typeof FixedJoint2D;
         readonly "FogInfo": typeof FogInfo;
         readonly "Font": typeof Font;
         readonly "ForceOvertimeModule": typeof ForceOvertimeModule;
@@ -66003,17 +66260,23 @@ declare class CocosRenderer {
         readonly "GLTFExtensionRegistry": typeof GLTFExtensionRegistry;
         readonly "GLTFLoader": typeof GLTFLoader;
         readonly "Game": typeof Game;
+        readonly "GeometryRenderer": typeof GeometryRenderer;
         readonly "Gradient": typeof Gradient;
         readonly "GradientRange": typeof GradientRange;
+        readonly "Graphics": typeof GraphicsComponent;
         readonly "GraphicsComponent": typeof GraphicsComponent;
         readonly "HALF_PI": typeof math.HALF_PI;
+        readonly "HingeConstraint": typeof physics.HingeConstraint;
+        readonly "HingeJoint2D": typeof HingeJoint2D;
         readonly "HorizontalTextAlignment": typeof HorizontalTextAlignment;
         readonly "HtmlTextParser": typeof HtmlTextParser;
         readonly "ImageAsset": typeof ImageAsset;
         readonly "Input": typeof Input;
         readonly "InstanceMaterialType": typeof InstanceMaterialType;
         readonly "InstancedBuffer": typeof InstancedBuffer;
+        readonly "Intersection2D": typeof Intersection2D;
         readonly "JavaScript": typeof JavaScript;
+        readonly "Joint2D": typeof Joint2D;
         readonly "JsonAsset": typeof JsonAsset;
         readonly "KHR_DRACO_MESH_COMPRESSION": typeof KHR_DRACO_MESH_COMPRESSION;
         readonly "KHR_MESHOPT_COMPRESSION": typeof KHR_MESHOPT_COMPRESSION;
@@ -66030,13 +66293,17 @@ declare class CocosRenderer {
         readonly "LabelOutlineComponent": typeof LabelOutline;
         readonly "LabelShadow": typeof LabelShadow;
         readonly "Layers": typeof Layers;
+        readonly "Layout": typeof Layout;
+        readonly "LayoutComponent": typeof Layout;
         readonly "Light": typeof Light;
         readonly "LightComponent": typeof Light;
         readonly "LightProbeInfo": typeof LightProbeInfo;
         readonly "LimitVelocityOvertimeModule": typeof LimitVelocityOvertimeModule;
         readonly "MATH_FLOAT_ARRAY": typeof math.MATH_FLOAT_ARRAY;
         readonly "MIDDLE_RATIO": typeof MIDDLE_RATIO;
+        readonly "Mask": typeof MaskComponent;
         readonly "MaskComponent": typeof MaskComponent;
+        readonly "MaskType": typeof MaskType;
         readonly "Mat3": typeof math.Mat3;
         readonly "Mat4": typeof math.Mat4;
         readonly "Material": typeof Material;
@@ -66044,12 +66311,17 @@ declare class CocosRenderer {
         readonly "MaxDPR": typeof MaxDPR;
         readonly "Mesh": typeof Mesh;
         readonly "MeshBuffer": typeof MeshBuffer;
+        readonly "MeshCollider": typeof physics.MeshCollider;
+        readonly "MeshColliderComponent": typeof physics.MeshCollider;
         readonly "MeshRenderData": typeof MeshRenderData;
         readonly "MeshRenderer": typeof MeshRenderer;
         readonly "MissingScript": typeof MissingScript;
         readonly "MobilityMode": typeof MobilityMode;
         readonly "ModelComponent": typeof MeshRenderer;
         readonly "ModelRenderer": typeof ModelRenderer;
+        readonly "MotionStreak": typeof MotionStreak;
+        readonly "MotionStreakAssemblerManager": typeof MotionStreakAssemblerManager;
+        readonly "MouseJoint2D": typeof MouseJoint2D;
         readonly "Node": typeof Node;
         readonly "NodeActivator": typeof NodeActivator;
         readonly "NodeEventType": typeof NodeEventType;
@@ -66059,8 +66331,14 @@ declare class CocosRenderer {
         readonly "ObjectCurve": typeof ObjectCurve;
         readonly "OctreeInfo": typeof OctreeInfo;
         readonly "Overflow": typeof Overflow;
+        readonly "PHYSICS_2D_PTM_RATIO": typeof PHYSICS_2D_PTM_RATIO;
+        readonly "PageView": typeof PageView;
+        readonly "PageViewComponent": typeof PageView;
+        readonly "PageViewIndicator": typeof PageViewIndicator;
+        readonly "PageViewIndicatorComponent": typeof PageViewIndicator;
         readonly "ParticleAlignmentSpace": typeof ParticleAlignmentSpace;
         readonly "ParticleArcMode": typeof ParticleArcMode;
+        readonly "ParticleAsset": typeof ParticleAsset;
         readonly "ParticleCullingMode": typeof ParticleCullingMode;
         readonly "ParticleCurveMode": typeof ParticleCurveMode;
         readonly "ParticleEmitLocation": typeof ParticleEmitLocation;
@@ -66069,21 +66347,39 @@ declare class CocosRenderer {
         readonly "ParticleShapeType": typeof ParticleShapeType;
         readonly "ParticleSpace": typeof ParticleSpace;
         readonly "ParticleSystem": typeof ParticleSystem;
+        readonly "ParticleSystem2D": typeof ParticleSystem2D;
+        readonly "ParticleSystem2DAssembler": typeof ParticleSystem2DAssembler;
         readonly "ParticleTextureMode": typeof ParticleTextureMode;
         readonly "ParticleTrailMode": typeof ParticleTrailMode;
         readonly "ParticleUtils": typeof ParticleUtils;
+        readonly "PhysicMaterial": typeof physics.PhysicsMaterial;
+        readonly "Physics2DManifoldType": typeof Physics2DManifoldType;
+        readonly "Physics2DUtils": typeof Physics2DUtils;
+        readonly "PhysicsGroup": typeof PhysicsGroup;
+        readonly "PhysicsGroup2D": typeof PhysicsGroup2D;
+        readonly "PhysicsLineStripCastResult": typeof physics.PhysicsLineStripCastResult;
+        readonly "PhysicsMaterial": typeof physics.PhysicsMaterial;
+        readonly "PhysicsRayResult": typeof physics.PhysicsRayResult;
+        readonly "PhysicsSystem": typeof physics.PhysicsSystem;
+        readonly "PhysicsSystem2D": typeof PhysicsSystem2D;
         readonly "PipelineEventProcessor": typeof PipelineEventProcessor;
         readonly "PipelineEventType": typeof PipelineEventType;
         readonly "PipelineInputAssemblerData": typeof PipelineInputAssemblerData;
         readonly "PipelineSceneData": typeof PipelineSceneData;
         readonly "PipelineStateManager": typeof PipelineStateManager;
+        readonly "PlaneCollider": typeof physics.PlaneCollider;
         readonly "PointLight": typeof PointLight;
+        readonly "PointToPointConstraint": typeof physics.PointToPointConstraint;
+        readonly "PolygonCollider2D": typeof PolygonCollider2D;
         readonly "Pool": typeof memop.Pool;
         readonly "PostSettingsInfo": typeof PostSettingsInfo;
         readonly "Prefab": typeof Prefab;
         readonly "PrefabLink": typeof PrefabLink;
         readonly "Primitive": typeof Primitive;
         readonly "PrivateNode": typeof PrivateNode;
+        readonly "Profiler": typeof Profiler;
+        readonly "ProgressBar": typeof ProgressBar;
+        readonly "ProgressBarComponent": typeof ProgressBar;
         readonly "QuadRenderData": typeof QuadRenderData;
         readonly "Quat": typeof Quat;
         readonly "QuatCurve": typeof QuatCurve;
@@ -66099,6 +66395,7 @@ declare class CocosRenderer {
         readonly "ReflectionProbe": typeof ReflectionProbe;
         readonly "ReflectionProbeManager": typeof ReflectionProbeManager;
         readonly "ReflectionProbeType": typeof ReflectionProbeType;
+        readonly "RelativeJoint2D": typeof RelativeJoint2D;
         readonly "RenderComponent": typeof UIRenderer;
         readonly "RenderData": typeof RenderData;
         readonly "RenderRoot2D": typeof RenderRoot2D;
@@ -66107,10 +66404,16 @@ declare class CocosRenderer {
         readonly "RenderableComponent": typeof ModelRenderer;
         readonly "Renderer": typeof Renderer;
         readonly "RenderingSubMesh": typeof RenderingSubMesh;
+        readonly "ResolutionPolicy": typeof ResolutionPolicy;
         readonly "RichTextComponent": typeof RichTextComponent;
+        readonly "RigidBody": typeof physics.RigidBody;
+        readonly "RigidBody2D": typeof RigidBody2D;
+        readonly "RigidBodyComponent": typeof physics.RigidBody;
         readonly "Root": typeof Root;
         readonly "RotationOvertimeModule": typeof RotationOvertimeModule;
         readonly "SUPPORTED_IMAGE_MIMES": typeof SUPPORTED_IMAGE_MIMES;
+        readonly "SafeArea": typeof SafeArea;
+        readonly "SafeAreaComponent": typeof SafeArea;
         readonly "Scene": typeof Scene;
         readonly "SceneAsset": typeof SceneAsset;
         readonly "SceneGlobals": typeof SceneGlobals;
@@ -66118,10 +66421,15 @@ declare class CocosRenderer {
         readonly "Scheduler": typeof Scheduler;
         readonly "Screen": typeof Screen;
         readonly "Script": typeof Script;
+        readonly "ScrollBar": typeof ScrollBar;
+        readonly "ScrollBarComponent": typeof ScrollBar;
+        readonly "ScrollView": typeof ScrollView;
+        readonly "ScrollViewComponent": typeof ScrollView;
         readonly "Settings": typeof Settings;
         readonly "SettingsCategory": typeof SettingsCategory;
         readonly "ShadowsInfo": typeof ShadowsInfo;
         readonly "ShapeModule": typeof ShapeModule;
+        readonly "SimplexCollider": typeof physics.SimplexCollider;
         readonly "Size": typeof math.Size;
         readonly "SizeOvertimeModule": typeof SizeOvertimeModule;
         readonly "SkelAnimDataHub": typeof SkelAnimDataHub;
@@ -66136,11 +66444,20 @@ declare class CocosRenderer {
         readonly "SkinningModelComponent": typeof SkinnedMeshRenderer;
         readonly "SkinningModelUnit": typeof SkinnedMeshUnit;
         readonly "SkyboxInfo": typeof SkyboxInfo;
+        readonly "Slider": typeof Slider;
+        readonly "SliderComponent": typeof Slider;
+        readonly "SliderJoint2D": typeof SliderJoint2D;
         readonly "Socket": typeof Socket;
+        readonly "Sorting": typeof Sorting;
+        readonly "Sorting2D": typeof Sorting2D;
+        readonly "SortingLayers": typeof SortingLayers;
+        readonly "SphereCollider": typeof physics.SphereCollider;
+        readonly "SphereColliderComponent": typeof physics.SphereCollider;
         readonly "SphereLight": typeof SphereLight;
         readonly "SphereLightComponent": typeof SphereLight;
         readonly "SpotLight": typeof SpotLight;
         readonly "SpotLightComponent": typeof SpotLight;
+        readonly "SpringJoint2D": typeof SpringJoint2D;
         readonly "Sprite": typeof Sprite;
         readonly "SpriteAtlas": typeof SpriteAtlas;
         readonly "SpriteComponent": typeof Sprite;
@@ -66148,6 +66465,7 @@ declare class CocosRenderer {
         readonly "SpriteFrameEvent": typeof SpriteFrameEvent;
         readonly "SpriteRenderer": typeof SpriteRenderer;
         readonly "StencilManager": typeof StencilManager;
+        readonly "SubContextView": typeof SubContextView;
         readonly "System": typeof System;
         readonly "SystemEvent": typeof SystemEvent;
         readonly "SystemEventType": typeof SystemEventType;
@@ -66156,10 +66474,21 @@ declare class CocosRenderer {
         readonly "TTFFont": typeof TTFFont;
         readonly "TWO_PI": typeof math.TWO_PI;
         readonly "TangentWeightMode": typeof TangentWeightMode;
+        readonly "TerrainCollider": typeof physics.TerrainCollider;
         readonly "TextAsset": typeof TextAsset;
         readonly "Texture2D": typeof Texture2D;
         readonly "TextureAnimationModule": typeof TextureAnimationModule;
         readonly "TextureCube": typeof TextureCube;
+        readonly "TiledLayer": typeof TiledLayer;
+        readonly "TiledMap": typeof TiledMap;
+        readonly "TiledMapAsset": typeof TiledMapAsset;
+        readonly "TiledObjectGroup": typeof TiledObjectGroup;
+        readonly "TiledTile": typeof TiledTile;
+        readonly "TiledUserNodeData": typeof TiledUserNodeData;
+        readonly "Toggle": typeof Toggle;
+        readonly "ToggleComponent": typeof Toggle;
+        readonly "ToggleContainer": typeof ToggleContainer;
+        readonly "ToggleContainerComponent": typeof ToggleContainer;
         readonly "Touch": typeof Touch;
         readonly "TrailModule": typeof TrailModule;
         readonly "TransformBit": typeof TransformBit;
@@ -66169,6 +66498,8 @@ declare class CocosRenderer {
         readonly "TypeScript": typeof TypeScript;
         readonly "UI": typeof UI;
         readonly "UIComponent": typeof UIComponent;
+        readonly "UICoordinateTracker": typeof UICoordinateTracker;
+        readonly "UICoordinateTrackerComponent": typeof UICoordinateTracker;
         readonly "UIDrawBatch": typeof UIDrawBatch;
         readonly "UIMesh": typeof UIMesh;
         readonly "UIMeshRenderer": typeof UIMeshRenderer;
@@ -66177,6 +66508,7 @@ declare class CocosRenderer {
         readonly "UIOpacityComponent": typeof UIOpacity;
         readonly "UIRenderable": typeof UIRenderer;
         readonly "UIRenderer": typeof UIRenderer;
+        readonly "UIReorderComponent": typeof UIReorderComponent;
         readonly "UIStaticBatch": typeof UIStaticBatch;
         readonly "UIStaticBatchComponent": typeof UIStaticBatch;
         readonly "UITransform": typeof UITransform;
@@ -66189,6 +66521,14 @@ declare class CocosRenderer {
         readonly "Vec4": typeof Vec4;
         readonly "VelocityOvertimeModule": typeof VelocityOvertimeModule;
         readonly "VerticalTextAlignment": typeof VerticalTextAlignment;
+        readonly "VideoClip": typeof VideoClip;
+        readonly "VideoPlayer": typeof VideoPlayer;
+        readonly "View": typeof View;
+        readonly "ViewGroup": typeof ViewGroup;
+        readonly "WebView": typeof WebView;
+        readonly "WheelJoint2D": typeof WheelJoint2D;
+        readonly "Widget": typeof Widget;
+        readonly "WidgetComponent": typeof Widget;
         readonly "WorkerPool": typeof WorkerPool;
         readonly "WorldNode3DToLocalNodeUI": typeof WorldNode3DToLocalNodeUI;
         readonly "WorldNode3DToWorldNodeUI": typeof WorldNode3DToWorldNodeUI;
@@ -66238,6 +66578,7 @@ declare class CocosRenderer {
         readonly "clamp": typeof math.clamp;
         readonly "clamp01": typeof math.clamp01;
         readonly "color": typeof math.color;
+        readonly "compileAirFlatRealTrack": typeof compileAirFlatRealTrack;
         readonly "computeRatioByType": typeof computeRatioByType;
         readonly "configureGLTFLoaderDefaults": typeof configureGLTFLoaderDefaults;
         readonly "convertUtils": typeof convertUtils;
@@ -66246,6 +66587,7 @@ declare class CocosRenderer {
         readonly "createAirApp": typeof __private._air_bootstrap__createAirApp;
         readonly "createAirBone2dPlayer": typeof createAirBone2dPlayer;
         readonly "createAirDOMOverlay": typeof createAirDOMOverlay;
+        readonly "createAirFlatEvents": typeof createAirFlatEvents;
         readonly "createAirGlassDOMAdapter": typeof createAirGlassDOMAdapter;
         readonly "createAirGlassLayer": typeof createAirGlassLayer;
         readonly "createAirGpuParticleField": typeof createAirGpuParticleField;
@@ -66292,6 +66634,7 @@ declare class CocosRenderer {
         readonly "displayName": typeof _decorator.displayName;
         readonly "displayOrder": typeof _decorator.displayOrder;
         readonly "dracoCompressionFactory": typeof dracoCompressionFactory;
+        readonly "dragonBones": typeof dragonBones;
         readonly "drawAirGraphics": typeof drawAirGraphics;
         readonly "dynamicAtlasManager": typeof dynamicAtlasManager;
         readonly "easing": typeof easing;
@@ -66327,6 +66670,7 @@ declare class CocosRenderer {
         readonly "getWorkerConcurrencyLimit": typeof getWorkerConcurrencyLimit;
         readonly "getWorldTransformUntilRoot": typeof getWorldTransformUntilRoot;
         readonly "gfx": typeof gfx;
+        readonly "graphicsAssembler": typeof graphicsAssembler;
         readonly "halfToFloat": typeof math.halfToFloat;
         readonly "input": typeof input;
         readonly "inspectAirAnimationControllers": typeof inspectAirAnimationControllers;
@@ -66363,6 +66707,7 @@ declare class CocosRenderer {
         readonly "loadBitmapFont": typeof loadBitmapFont;
         readonly "loadBox2D3": typeof loadBox2D3;
         readonly "loadTiledMap": typeof loadTiledMap;
+        readonly "loadWasmModuleSpine": typeof sp.loadWasmModuleSpine;
         readonly "loader": typeof loader;
         readonly "log": typeof log;
         readonly "logID": typeof logID;
@@ -66372,6 +66717,7 @@ declare class CocosRenderer {
         readonly "math": typeof math;
         readonly "measureAirGlyphFallback": typeof measureAirGlyphFallback;
         readonly "memop": typeof memop;
+        readonly "mergeAirBufferUpdateRanges": typeof mergeAirBufferUpdateRanges;
         readonly "meshQuantizationFactory": typeof meshQuantizationFactory;
         readonly "meshoptCompressionFactory": typeof meshoptCompressionFactory;
         readonly "misc": typeof misc;
@@ -66384,11 +66730,14 @@ declare class CocosRenderer {
         readonly "parseBone2dProject": typeof parseBone2dProject;
         readonly "parseFnt": typeof parseFnt;
         readonly "path": typeof path;
+        readonly "physics": typeof physics;
         readonly "pingPong": typeof math.pingPong;
         readonly "pipeline": typeof pipeline;
+        readonly "postProcess": typeof postProcess;
         readonly "preTransforms": typeof math.preTransforms;
         readonly "prefilterAirEnvironment": typeof prefilterAirEnvironment;
         readonly "primitives": typeof primitives;
+        readonly "profiler": typeof profiler;
         readonly "pseudoRandom": typeof math.pseudoRandom;
         readonly "pseudoRandomRange": typeof math.pseudoRandomRange;
         readonly "pseudoRandomRangeInt": typeof math.pseudoRandomRangeInt;
@@ -66423,6 +66772,7 @@ declare class CocosRenderer {
         readonly "screen": typeof screen;
         readonly "selectPhysics2DBackend": typeof selectPhysics2DBackend;
         readonly "selectPhysicsBackend": typeof selectPhysicsBackend;
+        readonly "selector": typeof selector;
         readonly "serializable": typeof _decorator.serializable;
         readonly "serializeTag": typeof serializeTag;
         readonly "setDefaultLogTimes": typeof setDefaultLogTimes;
@@ -66435,10 +66785,12 @@ declare class CocosRenderer {
         readonly "shift": typeof shift;
         readonly "size": typeof math.size;
         readonly "slide": typeof _decorator.slide;
+        readonly "sp": typeof sp;
         readonly "spriteAssembler": typeof spriteAssembler;
         readonly "spriteNode": typeof spriteNode;
         readonly "sys": typeof sys;
         readonly "systemEvent": typeof systemEvent;
+        readonly "tiledLayerAssembler": typeof tiledLayerAssembler;
         readonly "toDegree": typeof math.toDegree;
         readonly "toRadian": typeof math.toRadian;
         readonly "tooltip": typeof _decorator.tooltip;
@@ -66453,11 +66805,13 @@ declare class CocosRenderer {
         readonly "validateAirGraphicsCommands": typeof validateAirGraphicsCommands;
         readonly "validateAirPrefilteredEnvironment": typeof validateAirPrefilteredEnvironment;
         readonly "validateAirTextureColorContract": typeof validateAirTextureColorContract;
+        readonly "view": typeof view;
         readonly "visible": typeof _decorator.visible;
         readonly "visibleRect": typeof visibleRect;
         readonly "warn": typeof warn;
         readonly "warnID": typeof warnID;
         readonly "wasm": typeof wasm;
+        readonly "widgetManager": typeof widgetManager;
     }, app: AirApp, canvas: HTMLCanvasElement, options?: __private._air_spark_cocos_renderer__CocosRendererOptions);
     constructor(cc: __private._air_spark_cocos_renderer__AirEngineSurface, app: __private._air_spark_cocos_renderer__AirAppSurface, canvas: HTMLCanvasElement, options?: __private._air_spark_cocos_renderer__CocosRendererOptions);
     getContext(): WebGL2RenderingContext;
@@ -66562,6 +66916,79 @@ declare class CocosSparkLayer {
     render(): boolean;
     dispose(): void;
 }
+/** 深度一致性策略：与上游材质默认一致，Reverse-Z 不支持。 */
+declare const SPARK_DEPTH_POLICY: Readonly<{
+    depthTest: true;
+    depthWrite: false;
+    reverseZ: false;
+    sortMetric: "radial";
+}>;
+/** 上游 SparkRenderer 默认值，AIR 默认策略与之逐值一致。 */
+declare const SPARK_MIP_DEFAULTS: Readonly<ResolvedSparkMipSplatting>;
+/**
+ * CPU 参考实现：与上游 splatVertex.glsl 逐式对应
+ * （preBlur → detOrig → 低通 → det → alpha 补偿 → 特征值），
+ * 供回归测试与离线评估使用，不参与运行时渲染。
+ */
+declare function applySparkCovarianceLowPass(cov: SparkCovariance2D, blurAmount: number, preBlurAmount?: number): SparkLowPassResult;
+declare function resolveSparkMipSplatting(options?: SparkMipSplattingOptions): ResolvedSparkMipSplatting;
+/** CSS 像素 σ → blurAmount（设备像素²）。 */
+declare function sparkBlurAmountForSigma(sigmaCssPixels: number, devicePixelRatio?: number): number;
+/**
+ * 校验透传给 SparkRenderer 的 sparkOptions 中与本层相关的键。
+ * 只拒绝明确非法/不支持的请求，不改写任何值（默认视觉不变）。
+ */
+declare function validateSparkMipOptions(sparkOptions: Record<string, unknown>): void;
+export interface ResolvedSparkMipSplatting {
+    trainingMode: SparkTrainingMode;
+    blurAmount: number;
+    preBlurAmount: number;
+}
+export interface SparkCovariance2D {
+    a: number;
+    b: number;
+    d: number;
+}
+export interface SparkLowPassResult extends SparkCovariance2D {
+    detOrig: number;
+    det: number;
+    /** alpha 能量补偿系数 sqrt(detOrig/det)，与上游 shader 一致。 */
+    alphaScale: number;
+    eigen1: number;
+    eigen2: number;
+}
+export interface SparkMipSplattingOptions {
+    /** 资产训练方式。未知 metadata 用 'unknown'（默认），不自动猜测。 */
+    trainingMode?: SparkTrainingMode;
+    /** 低通核方差，设备像素²。默认上游 0.3（σ≈0.55px）。0 表示关闭低通。 */
+    blurAmount?: number;
+    /** 预模糊方差，设备像素²，加在能量补偿之前。默认 0；'standard' 模式默认取 blurAmount。 */
+    preBlurAmount?: number;
+    /** 以 CSS 像素 σ 表达低通核，与 blurAmount 二选一；须配合 devicePixelRatio 换算。 */
+    sigmaCssPixels?: number;
+    devicePixelRatio?: number;
+}
+/**
+ * Cocos Air — Spark Mip-Splatting 策略层（D10-05）。
+ *
+ * 审计结论（2026-12-12）：冻结上游 Spark 2.3.1 的 splatVertex shader 已经实现
+ * Mip-Splatting 等价低通：投影 2D 协方差 Σ 加屏幕空间核（a/d += blurAmount，
+ * 默认 0.3 px²，σ≈0.55 设备像素），并以 sqrt(detOrig/det) 缩放 alpha 做能量
+ * 补偿；preBlurAmount（默认 0）加在 detOrig 计算之前，用于匹配非抗混叠训练的
+ * 资产。因此 AIR 不重写 shader 算法，本层只补上游缺失的工程边界：
+ *
+ * - 类型化选项与校验：blurAmount/preBlurAmount 此前经 sparkOptions 无类型透传，
+ *   NaN/负值会静默污染 det 与特征值；现在显式拒绝。
+ * - 训练模式显式声明：'antialiased' | 'standard' | 'unknown'。上游 parser 不读
+ *   任何抗混叠 metadata 标记，未知资产不自动猜测，保持上游默认（0.3 / 0）；
+ *   只有调用方显式声明 'standard' 时才启用 preBlur 策略值。
+ * - DPR 单位换算：blurAmount 是设备像素²；以 CSS 像素 σ 表达时须乘 DPR²。
+ * - 深度策略明示：depthTest=true、depthWrite=false、径向排序；Reverse-Z 全链
+ *   （投影/清深度/比较）均不支持，请求即明确拒绝，不静默降级。
+ *
+ * 默认行为与上游完全一致：不传任何选项时视觉结果不变。
+ */
+export type SparkTrainingMode = "antialiased" | "standard" | "unknown";
 declare class PMREMGenerator {
     _renderer: __private._air_spark_pmrem__PMREMRenderer;
     _pingPongRenderTarget: __private._air_spark_spark_api_adapter__WebGLRenderTarget | null;
@@ -80495,5 +80922,5 @@ declare namespace __private {
     export import _cocos_spine_skeleton__SkeletonDrawData = __AirDtsCompatibility.sp.SkeletonDrawData;
     export import _cocos_spine_skeleton__SpineDefaultAnimsEnum = __AirDtsCompatibility.sp.SpineDefaultAnimsEnum;
 }
-export type { AirAssetError, CUBEUV_SAMPLING_GLSL, CocosRenderer, CocosSparkLayer, PMREMGenerator, QuatKeyframeValue, RealKeyframeValue, Screen, __private, pmremLayout, sparkMath, sparkRuntime };
+export type { AirAssetError, CUBEUV_SAMPLING_GLSL, CocosRenderer, CocosSparkLayer, PMREMGenerator, QuatKeyframeValue, RealKeyframeValue, SPARK_DEPTH_POLICY, SPARK_MIP_DEFAULTS, Screen, __private, applySparkCovarianceLowPass, pmremLayout, resolveSparkMipSplatting, sparkBlurAmountForSigma, sparkMath, sparkRuntime, validateSparkMipOptions };
 export {};
