@@ -4,6 +4,7 @@ import * as path from 'path';
 import { KeyCode } from '../../src/cocos/input/types';
 import {
     createActionState,
+    forgetInterruptedActionSource,
     airActionSourceKey,
     type AirActionSource,
     type AirActionPointerPattern,
@@ -90,6 +91,16 @@ describe('PG-28 source-set OR semantics', () => {
         state.release('touch', hud(9));
         expect(state.heldSources('touch').map((s) => s.pointerId)).toEqual([4]);
         expect(state.release('touch', domPointer(3))).toBe(false); // 重复释放是 no-op
+        const interrupted: AirActionSource = { backend: 'native', pointerId: 9 };
+        state.consumeTick();
+        state.press('touch', interrupted);
+        state.press('touch', hud(9));
+        forgetInterruptedActionSource(state, interrupted);
+        expect(state.heldSources('touch')).toEqual([domPointer(4), hud(9)]);
+        expect(state.consumeTick().transitions.map(({ kind, source }) => ({ kind, source }))).toEqual([
+            { kind: 'press', source: hud(9) },
+        ]);
+        expect(state.held('fire')).toBe(true);
     });
 
     test('manual HUD press/release works without pre-declared bindings; unknown action throws', () => {

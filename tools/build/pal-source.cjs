@@ -161,6 +161,7 @@ function generate() {
             );
         }
         source = patchStartupBinding(source, row.source);
+        source = require('./touch-transition-patch.cjs').patchTouchContinuity(source, row.source);
         source = require('./audio-cancellation-patch.cjs').patchAudioCancellation(source, row.source);
         source = require('./audio-readiness-patch.cjs').patchAudioReadiness(source, row.source);
         source = require('./audio-playback-patch.cjs').patchAudioPlayback(source, row.source);
