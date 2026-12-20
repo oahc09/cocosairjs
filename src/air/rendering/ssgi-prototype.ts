@@ -820,13 +820,19 @@ vec3 octDecode(vec2 f) {
     if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * sign(n.xy);
     return normalize(n);
 }
+// Packed octahedral coordinates and the validity bit are not filterable.
+vec4 samplePackedNormal(vec2 uv) {
+    ivec2 size = textureSize(u_normal, 0);
+    ivec2 pixel = clamp(ivec2(uv * vec2(size)), ivec2(0), size - 1);
+    return texelFetch(u_normal, pixel, 0);
+}
 vec3 viewPosition(vec2 uv) {
     float depth = texture(u_depth, uv).r;
     vec4 view = u_invProjection * vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
     return view.xyz / view.w;
 }
 void main() {
-    vec4 packed = texture(u_normal, v_uv);
+    vec4 packed = samplePackedNormal(v_uv);
     if (packed.a < 0.5) { fragIndirect = vec4(0.0); return; }
     vec3 n = octDecode(packed.rg);
     vec3 p = viewPosition(v_uv);
@@ -839,7 +845,7 @@ void main() {
         float angle = rotation + float(s) * 2.3999632; // golden angle
         vec2 sampleUv = v_uv + vec2(cos(angle), sin(angle)) * radius * u_texel;
         if (any(lessThan(sampleUv, vec2(0.0))) || any(greaterThan(sampleUv, vec2(1.0)))) continue;
-        vec4 samplePacked = texture(u_normal, sampleUv);
+        vec4 samplePacked = samplePackedNormal(sampleUv);
         if (samplePacked.a < 0.5) continue;
         vec3 delta = viewPosition(sampleUv) - p;
         float distance2 = dot(delta, delta);

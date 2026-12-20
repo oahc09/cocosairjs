@@ -244,5 +244,9 @@ describe('D10-04 SSGI prototype', () => {
         expect(SSGI_GATHER_FRAGMENT_GLSL).toContain('texelFetch(u_historyValidity, pixel, 0).r >= 0.5');
         expect(SSGI_GATHER_FRAGMENT_GLSL).toContain('u_energyCap');
         expect(SSGI_GATHER_FRAGMENT_GLSL).toContain('packed.a < 0.5');
+        expect(SSGI_GATHER_FRAGMENT_GLSL).toContain('texelFetch(u_normal, pixel, 0)');
+        expect(SSGI_GATHER_FRAGMENT_GLSL).toContain('samplePackedNormal(v_uv)');
+        expect(SSGI_GATHER_FRAGMENT_GLSL).toContain('samplePackedNormal(sampleUv)');
+        expect(SSGI_GATHER_FRAGMENT_GLSL).not.toMatch(/texture\(u_normal,/);
     });
 });

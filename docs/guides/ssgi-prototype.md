@@ -38,6 +38,9 @@
 - **GLSL 片段** `SSGI_PREPASS_FRAGMENT_GLSL` / `SSGI_GATHER_FRAGMENT_GLSL`：
   供未来 GPU 接入的源码字符串，**未接默认管线**，uniform/sampler 名为
   占位，接入时须经 `AirMRTTarget`/screen-pass 绑定并做真实 GPU 验证。
+  八面体编码坐标跨折叠边界不能直接插值：两个有效负极 texel 混合后可能变成正极，
+  有效位也会被混合。中心和圆盘采样均读取单个 level-0 法线 texel，不受绑定的过滤模式影响；
+  这不改变辐射、深度或历史采样，接入方仍须保证输入的像素坐标和深度对齐。
   逐像素拒绝历史时，接入方应在**当前帧像素坐标**生成有效性掩码（已考虑重投影后的历史深度、
   法线和有效性），把 `validityMask` 的 0/1 扩展为同尺寸线性 RGBA8 的 R 字节 0/255，
   绑定到 `u_historyValidity` 并设置 `u_useHistoryValidity=true`。着色器不会对掩码进行历史位移，
