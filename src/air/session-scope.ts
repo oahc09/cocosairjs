@@ -40,6 +40,7 @@ export interface AirSessionScope {
     token(): AirSessionToken;
     /** Cleanup is invoked at most once; unregister transfers its ownership to the caller. */
     own(cleanup: () => void | Promise<void>, label?: string): () => void;
+    /** State snapshots are delivered in transition order, including nested transitions. */
     onChange(callback: (change: AirSessionChange) => void): () => void;
     offChange(callback: (change: AirSessionChange) => void): void;
     /** Default 5s deadline. Does not wait for rendering or restore a lost context. */
@@ -53,16 +54,30 @@ export function createSessionScope (): AirSessionScope {
     const callbacks = new Map<number, { label: string; cleanup: () => void | Promise<void> }>();
     const listeners = new Set<(change: AirSessionChange) => void>();
     const subscriptions = new Map<(change: AirSessionChange) => void, Set<(change: AirSessionChange) => void>>();
+    const notifications: { change: AirSessionChange; recipients: Array<(change: AirSessionChange) => void> }[] = [];
+    let notifying = false;
     const notify = (): void => {
-        const change = Object.freeze({ generation, active, reason });
-        for (const listener of [...listeners]) { try { listener(change); } catch { /* Observer isolation. */ } }
+        notifications.push({ change: Object.freeze({ generation, active, reason }), recipients: [...listeners] });
+        if (notifying) return;
+        notifying = true;
+        try {
+            // Reentrant transitions enqueue snapshots instead of overtaking the current event.
+            for (const { change, recipients } of notifications) {
+                for (const listener of recipients) {
+                    try { listener(change); } catch { /* Observer isolation. */ }
+                }
+            }
+        } finally {
+            notifying = false;
+            notifications.length = 0;
+        }
     };
     return {
         get generation () { return generation; }, get active () { return active; },
         get deactivateReason () { return reason; }, get ownedCount () { return callbacks.size; },
         activate () {
             if (disposal) throw airError('AIR_E_SESSION_CLOSED', 'Create a new scope after disposal.');
-            generation++; active = true; reason = null; notify(); return generation;
+            const activated = ++generation; active = true; reason = null; notify(); return activated;
         },
         deactivate (value = 'deactivate') { active = false; reason = value; notify(); },
         token () {
