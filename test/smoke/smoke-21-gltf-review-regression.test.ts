@@ -136,8 +136,12 @@ describe('V0.5 review regression', () => {
     test('volume attenuation uses pow(color, d/dist), not the 1-color approximation', () => {
         const frag = sourceOf();
         expect(frag).toMatch(
-            /trAtten = pow\(clamp\(airAttenuation\.rgb, vec3\(0\.0\), vec3\(1\.0\)\), vec3\(trThick \/ max\(airAttenuation\.w, 1e-4\)\)\)/,
+            /trAtten = pow\(clamp\(airAttenuation\.rgb, vec3\(0\.0\), vec3\(1\.0\)\), vec3\(trPath \/ max\(airAttenuation\.w, 1e-4\)\)\)/,
         );
+        expect(frag).toContain('float trPath = trThick;');
+        expect(frag).toContain('trPath = length(trRay);');
+        expect(frag).toContain('vec3 trAtten = vec3(1.0);');
+        expect(frag).toContain('if (trPath > 0.0) trAtten = pow');
         // the 1-color linear approximation (exp(-(1-color)*...)) is gone; pow form remains
         expect(frag).not.toMatch(/exp\?\(-\(vec3\(1\.0\) - clamp/);
         expect(frag).toMatch(/trAtten = pow\(clamp\(airAttenuation/);

@@ -1,10 +1,13 @@
 import { AirChunkReader, AirChunkReaderError } from '../../src/air/assets/chunk-reader';
+import { setFlagsFromString } from 'v8';
+import { runInNewContext } from 'vm';
+import { setImmediate } from 'timers';
 
 /**
  * D10-06 streaming chunk reader (R18-R20). Synthetic streams are generated
  * in-process by a deterministic PRNG and hashed incrementally; nothing is
  * materialized whole or written to disk. Heap numbers are headless/jsdom
- * retained-heap deltas (gc-forced only when the runner exposes gc), not
+ * retained-heap deltas measured after collection, not
  * device evidence.
  */
 
@@ -85,6 +88,25 @@ function retainedHeap(): number {
     return usage.heapUsed + usage.arrayBuffers;
 }
 
+function getCollector(): () => void {
+    const gc = (globalThis as { gc?: () => void }).gc;
+    if (gc) return gc;
+    setFlagsFromString('--expose_gc');
+    try {
+        return runInNewContext('gc') as () => void;
+    } finally {
+        setFlagsFromString('--no-expose_gc');
+    }
+}
+
+async function collectRetainedHeap(gc: () => void): Promise<number> {
+    gc();
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    gc();
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    return retainedHeap();
+}
+
 async function expectCode(promise: Promise<unknown>, code: string): Promise<AirChunkReaderError> {
     try {
         await promise;
@@ -98,7 +120,7 @@ async function expectCode(promise: Promise<unknown>, code: string): Promise<AirC
 
 describe('D10-06 streaming chunk reader', () => {
     test('R18: 20/40/80MiB x 1/16/64KiB chunks hash-identical with bounded queue', async () => {
-        const gc = (globalThis as { gc?: () => void }).gc;
+        const gc = getCollector();
         const peakBySize = new Map<number, number>();
         const heapBySize = new Map<number, number>();
         const expectedBySize = expectedHashes([20, 40, 80]);
@@ -106,8 +128,7 @@ describe('D10-06 streaming chunk reader', () => {
             const totalBytes = sizeMiB * MIB;
             const expected = expectedBySize.get(sizeMiB) as number;
             for (const chunkKiB of [1, 16, 64]) {
-                gc?.();
-                const heapBefore = retainedHeap();
+                const heapBefore = await collectRetainedHeap(gc);
                 const started = Date.now();
                 const reader = new AirChunkReader(syntheticStream(totalBytes, chunkKiB * KIB), {
                     maxTotalBytes: totalBytes,
@@ -125,8 +146,7 @@ describe('D10-06 streaming chunk reader', () => {
                     consumed += bytes.byteLength;
                 }
                 const elapsedMs = Date.now() - started;
-                gc?.();
-                const heapDelta = retainedHeap() - heapBefore;
+                const heapDelta = (await collectRetainedHeap(gc)) - heapBefore;
                 const stats = reader.stats;
                 // eslint-disable-next-line no-console
                 console.log(
@@ -158,8 +178,7 @@ describe('D10-06 streaming chunk reader', () => {
         );
         // Plan criterion: 2x input => <=2.5x peak increment; here 4x input, peak is flat.
         expect(peakRatio).toBeLessThanOrEqual(2.5);
-        // Retained heap must not grow with the payload (generous bound for
-        // allocator/JIT noise when gc is unavailable).
+        // Retained heap must not grow with the payload after collection.
         expect(heapBySize.get(80) as number).toBeLessThan(32 * MIB);
     }, 240000);
 
