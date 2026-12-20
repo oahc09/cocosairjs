@@ -435,6 +435,12 @@ export class AssetBank {
                 this._settleOneFailed(record, entry, waiter, record.revoked ? 'AIR_E_REVOKED' : 'AIR_E_ABORTED');
                 continue;
             }
+            // Completion callbacks can release the last reference and even install a new
+            // entry for this key. Do not hand out an asset this entry no longer owns.
+            if (this._entries.get(record.key) !== entry) {
+                this._settleOneFailed(record, entry, waiter, 'AIR_E_REVOKED');
+                continue;
+            }
             record.waiters.delete(waiter);
             this._detachAbort(waiter);
             waiter.resolve(asset);

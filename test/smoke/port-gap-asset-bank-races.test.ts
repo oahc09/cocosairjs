@@ -92,6 +92,42 @@ describe('PG-32 AssetBank race boundaries (Lead review)', () => {
         } finally { bank.releaseAll(); spy.mockRestore(); }
     });
 
+    test('release from completion progress cannot deliver a retired entry after a same-key reload', async () => {
+        const url = '/pg32-release-reload.json';
+        const callbacks: Array<(error: Error | null, asset?: Asset) => void> = [];
+        const spy = jest.spyOn(assetManager, 'loadRemote').mockImplementation(((key, options, callback) => {
+            callbacks.push(typeof options === 'function' ? options : callback);
+        }) as never);
+        const bank = new AssetBank();
+        const retired = new Asset();
+        const replacement = new Asset();
+        retired.addRef(); // Unrelated owner is not part of the bank's subscription.
+        try {
+            let fresh: Promise<Asset> | undefined;
+            const old = bank
+                .load(url, (current) => {
+                    if (current !== 1) return;
+                    expect(bank.release(url)).toBe(true);
+                    fresh = bank.load(url);
+                    callbacks[1](null, replacement);
+                })
+                .then(
+                    () => 'resolved',
+                    (error) => error.code,
+                );
+            callbacks[0](null, retired);
+            expect(await old).toBe('AIR_E_REVOKED');
+            expect(await fresh).toBe(replacement);
+            expect(retired.refCount).toBe(1);
+            expect(bank.refCount(url)).toBe(1);
+            expect(bank.inFlightCount).toBe(0);
+        } finally {
+            bank.releaseAll();
+            spy.mockRestore();
+            retired.decRef(false);
+        }
+    });
+
     test('cancelling inside completion progress does not adopt that subscriber', async () => {
         let complete: (error: Error | null, asset?: Asset) => void;
         const spy = jest.spyOn(assetManager, 'loadRemote').mockImplementation(((url, callback) => { complete = callback; }) as never);
