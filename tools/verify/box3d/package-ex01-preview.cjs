@@ -40,7 +40,12 @@ function write(relative, bytes, provenance) {
         provenance,
     });
 }
-const identityBytes = read(example, 'source-identity.json', 'source-identity');
+// Keep frozen evidence out of the live example source tree. Accept older
+// worktrees passed to this tool without changing the packaged filename.
+const archivedIdentity = 'docs/physics/box3d/delivery/ex01-source75-identity.json';
+const identityBytes = fs.existsSync(path.join(worktree, archivedIdentity))
+    ? read(worktree, archivedIdentity, 'source-identity')
+    : read(example, 'source-identity.json', 'source-identity');
 const identity = JSON.parse(identityBytes);
 for (const item of identity.files) {
     const bytes = fs.readFileSync(path.join(worktree, item.path));
