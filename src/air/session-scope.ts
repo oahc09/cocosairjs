@@ -79,7 +79,12 @@ export function createSessionScope (): AirSessionScope {
             if (disposal) return () => {};
             const owned = (change: AirSessionChange): void => callback(change);
             const set = subscriptions.get(callback) ?? new Set(); set.add(owned); subscriptions.set(callback, set); listeners.add(owned);
-            return () => { listeners.delete(owned); set.delete(owned); if (!set.size) subscriptions.delete(callback); };
+            return () => {
+                listeners.delete(owned);
+                set.delete(owned);
+                // A stale release must not clear a later registration of the same callback.
+                if (!set.size && subscriptions.get(callback) === set) subscriptions.delete(callback);
+            };
         },
         offChange (callback) {
             const set = subscriptions.get(callback); if (!set) return;
