@@ -449,6 +449,8 @@ The TMX parser retains the modern `class` attribute (falling back to legacy `typ
 
 The native single-cell and rectangle setters share `_updateTileForGID`. A changed tile still updates the existing culling bookkeeping, and now also queues its renderer so a stationary camera or disabled culling does not strand the edit. The existing UI renderer queue coalesces multiple requests in the same frame. Public GID/flag semantics, culling geometry and TSX animation are unchanged.
 
+Rectangle writes also clip at the right and bottom layer edges without wrapping to the next row. Clipped source cells are still consumed, so each remaining source row keeps its alignment. Existing left/top origin clamping and GID/flag behavior are unchanged.
+
 ## Tiled animation timing
 
 Native TSX clips use elapsed cycle time and half-open frame intervals. A large engine tick can cross several frames or whole loops without losing the fractional remainder. The XML parser admits only nonempty clips with finite positive frame durations; missing frame grids also leave the original static tile in place. Existing layer transform and static edit refresh behavior is unchanged.
