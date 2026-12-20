@@ -108,6 +108,38 @@ test('clamped seek and reduced motion apply the final nested step', () => {
     expect(reduced.playing).toBe(false);
 });
 
+test.each(['implicit', 'afterEnd', 'label'] as const)(
+    'a %s successor keeps ownership when a nested group rounds its endpoint',
+    (mode) => {
+        const nested = [{ at: 0.1, group: [{ at: 0.2, group: [{ at: 0.3, channel: 'x', to: 9, duration: 0 }] }] }];
+        const step = { channel: 'x', to: 12, duration: 0 };
+        const entries =
+            mode === 'implicit'
+                ? [...nested, step]
+                : mode === 'afterEnd'
+                  ? [...nested, { ...step, at: { afterEnd: 0 } }]
+                  : [...nested, { label: 'end' }, { ...step, at: { label: 'end' } }];
+        const x = channel(1);
+        const onFinish = jest.fn(() => x.read());
+        const timeline = createAirMotionTimeline(entries, { x }, { onFinish });
+
+        timeline.play();
+        timeline.advance(0.5);
+        expect(x.read()).toBe(1);
+        timeline.advance(0.2);
+        expect(x.read()).toBe(12);
+        expect(onFinish).toHaveReturnedWith(12);
+        expect(onFinish).toHaveBeenCalledTimes(1);
+
+        timeline.seek(1);
+        expect(x.read()).toBe(12);
+        expect(onFinish).toHaveBeenCalledTimes(1);
+        const y = channel(2);
+        createAirMotionTimeline(entries, { x: y }, { reducedMotion: true }).play();
+        expect(y.read()).toBe(12);
+    },
+);
+
 test('seek never fires finish; explicit play, pause, revert, destruction and reduced motion', () => {
     const value = channel(5);
     const onFinish = jest.fn();
