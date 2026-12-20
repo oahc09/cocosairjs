@@ -647,7 +647,7 @@ export class TiledLayer extends UIRenderer {
 
     /**
       * @en
-      * Sets the tiles gid (gid = tile global id) at a given tiles rect.
+      * Sets the tile GIDs (tile global IDs) in a rectangle. Values beyond the right or bottom edge are ignored.
       * @zh
       * 设置给定区域的 tile 的 gid (gid = tile 全局 id)，
       * @method setTilesGIDAt
@@ -662,12 +662,15 @@ export class TiledLayer extends UIRenderer {
         if (!gids || gids.length === 0 || totalCols <= 0) return;
         if (beginRow < 0) beginRow = 0;
         if (beginCol < 0) beginCol = 0;
+        const { width, height } = this._layerSize!;
+        if (beginCol >= width || beginRow >= height) return;
         let gidsIdx = 0;
         const endCol = beginCol + totalCols;
-        for (let row = beginRow; ; row++) {
+        for (let row = beginRow; row < height; row++) {
             for (let col = beginCol; col < endCol; col++) {
                 if (gidsIdx >= gids.length) return;
-                this._updateTileForGID(gids[gidsIdx] as unknown as MixedGID, col, row);
+                // Consume clipped columns so the next source row stays aligned.
+                if (col < width) this._updateTileForGID(gids[gidsIdx] as unknown as MixedGID, col, row);
                 gidsIdx++;
             }
         }

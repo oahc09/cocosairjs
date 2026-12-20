@@ -35,6 +35,27 @@ describe('Static Tiled layer mutations', () => {
         expect(schedule).toHaveBeenCalled();
     });
 
+    test.each([true, false])('clips a batch rectangle at the right and bottom edges (culling=%s)', (culling) => {
+        const { layer, schedule } = staticLayer(culling);
+        layer.setTilesGIDAt([2, 1, 2, 0, 2, 1, 2, 2, 2], 1, 0, 3);
+        expect(layer.tiles).toEqual([0, 2, 2, 0]);
+        expect(schedule).toHaveBeenCalledTimes(2);
+    });
+
+    test('a batch wholly past the right edge does not touch or dirty any cell', () => {
+        const { layer, schedule } = staticLayer(true);
+        layer.setTilesGIDAt([1, 2], 2, 0, 2);
+        expect(layer.tiles).toEqual([0, 1, 2, 1]);
+        expect(schedule).not.toHaveBeenCalled();
+        expect(layer.isCullingDirty()).toBe(false);
+    });
+
+    test('preserves existing left and top origin clamping for a short final row', () => {
+        const { layer } = staticLayer(false);
+        layer.setTilesGIDAt([1, 2, 1], -1, -1, 2);
+        expect(layer.tiles).toEqual([1, 2, 1, 1]);
+    });
+
     test('identical single or batch data does not schedule work', () => {
         const { layer, schedule } = staticLayer(false);
         layer.setTileGIDAt(1 as MixedGID, 1, 0);
