@@ -220,10 +220,11 @@ export function createAirApp(options: AirAppOptions): Promise<AirApp> {
     const resolved = options.pixelRatioCap == null && maximum != null
         ? { ...options, pixelRatioCap: maximum } : options;
     startupStage = 'admission';
-    return requestAirApp(resolved, () => initializeAirApp).catch((error: unknown) => {
+    const promise = requestAirApp(resolved, () => initializeAirApp);
+    void promise.catch((error: unknown) => {
         reportStartupFailure(resolved, error);
-        throw error;
     });
+    return promise;
 }
 
 async function initializeAirApp(options: AirNormalizedOptions): Promise<AirApp> {
