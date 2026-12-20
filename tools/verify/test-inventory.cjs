@@ -236,16 +236,22 @@ async function main() {
             if (!cur) {
                 continue;
             } // already reported as not executed
-            const want = entry.tests.slice().sort();
-            const got = cur.map((t) => t.title).sort();
-            for (const title of want) {
-                if (!got.includes(title)) {
-                    failures.push(`manifest test missing from run: ${entry.file} :: ${title}`);
-                }
+            // A parameterized suite may report the same full title for several
+            // rows. One passing row cannot satisfy every manifest occurrence.
+            const want = new Map();
+            const got = new Map();
+            for (const title of entry.tests) {
+                want.set(title, (want.get(title) || 0) + 1);
             }
-            for (const title of got) {
-                if (!want.includes(title)) {
-                    failures.push(`new test not in manifest: ${entry.file} :: ${title}`);
+            for (const { title } of cur) {
+                got.set(title, (got.get(title) || 0) + 1);
+            }
+            for (const title of [...new Set([...want.keys(), ...got.keys()])].sort()) {
+                const expected = want.get(title) || 0;
+                const observed = got.get(title) || 0;
+                if (expected !== observed) {
+                    const reason = observed < expected ? 'manifest test missing from run' : 'new test not in manifest';
+                    failures.push(`${reason}: ${entry.file} :: ${title} (expected ${expected}, observed ${observed})`);
                 }
             }
         }
