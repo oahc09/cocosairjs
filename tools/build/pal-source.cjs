@@ -95,6 +95,17 @@ function generate() {
             replace('result.width *= dpr;', 'result.width = Math.round(result.width * dpr);');
             replace('result.height *= dpr;', 'result.height = Math.round(result.height * dpr);');
         }
+        if (row.source === 'pal/input/web/gamepad-input.ts') {
+            replace(
+                '        const cachedButtons = cachedGamepad.buttons;',
+                `        // A different XR input source can reuse a hand between frames.
+        if (currGamepad.buttons.length !== cachedGamepad.buttons.length
+            || currGamepad.axes.length !== cachedGamepad.axes.length) {
+            return true;
+        }
+        const cachedButtons = cachedGamepad.buttons;`,
+            );
+        }
         if (row.source === 'pal/input/web/touch-input.ts') {
             // Native touchcancel/scroll events can be non-cancelable. Preserve
             // touch retirement and dispatch without attempting an invalid cancel.
