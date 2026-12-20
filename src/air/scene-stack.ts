@@ -32,6 +32,7 @@
  * 「新导航立即取代在途转场」语义处理。本文件为 Air 原创。
  */
 
+import { retireTransitionTouches } from '../cocos/input/transition-touch-retirement';
 import { Node } from '../cocos/scene-graph/node';
 import { Scene } from '../cocos/scene-graph/scene';
 import { isValid } from '../cocos/core/data/object';
@@ -183,6 +184,9 @@ export class SceneStack {
         this._blockListener = (e: Event): void => {
             this.inputBlockedCount += 1;
             e.stopImmediatePropagation();
+            if (e.type === 'touchend' && this._canvas) {
+                retireTransitionTouches(this._canvas, (e as TouchEvent).changedTouches);
+            }
         };
         for (const type of ['mousedown', 'mouseup', 'mousemove', 'touchstart', 'touchmove', 'touchend', 'keydown', 'keyup', 'wheel']) {
             this._canvas.addEventListener(type, this._blockListener, { capture: true });

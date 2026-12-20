@@ -48,9 +48,10 @@
  */
 
 import { input, Input } from '../cocos/input';
-import type { EventKeyboard, EventTouch } from '../cocos/input/types';
+import { transitionActionListeners } from '../cocos/input/transition-touch-retirement';
+import type { EventKeyboard, EventTouch, Touch as EngineTouch } from '../cocos/input/types';
 import type { AirActionResetReason, AirActionSource, AirActionState } from './action-state';
-import { AirActionError } from './action-state';
+import { AirActionError, forgetInterruptedActionSource } from './action-state';
 import { code2KeyCode } from '../pal/input/keycodes';
 
 export type { AirActionResetReason };
@@ -243,6 +244,9 @@ export function createActionInput (options: AirActionInputOptions): AirActionInp
         if (kind === 'down') pointerDown(source);
         else pointerUp(source);
     };
+    const onTransitionTouchRetire = (touches: readonly EngineTouch[]) => {
+        for (const touch of touches) forgetInterruptedActionSource(state, { backend: 'native', pointerId: touch.getID() });
+    };
     const onNativeTouchStart = (event: EventTouch) => nativeTouch(event, 'down');
     const onNativeTouchEnd = (event: EventTouch) => nativeTouch(event, 'up');
     const onNativeTouchCancel = (event: EventTouch) => nativeTouch(event, 'up');
@@ -384,6 +388,7 @@ export function createActionInput (options: AirActionInputOptions): AirActionInp
                 input.on(Input.EventType.TOUCH_END, onNativeTouchEnd);
                 input.on(Input.EventType.TOUCH_CANCEL, onNativeTouchCancel);
                 input.on(Input.EventType.MOUSE_LEAVE, onNativeMouseLeave);
+                transitionActionListeners.add(onTransitionTouchRetire);
                 nativeAttached = true;
             } else {
                 domRegistrations = domRegistrationsFor();
@@ -404,6 +409,7 @@ export function createActionInput (options: AirActionInputOptions): AirActionInp
                 input.off(Input.EventType.TOUCH_END, onNativeTouchEnd);
                 input.off(Input.EventType.TOUCH_CANCEL, onNativeTouchCancel);
                 input.off(Input.EventType.MOUSE_LEAVE, onNativeMouseLeave);
+                transitionActionListeners.delete(onTransitionTouchRetire);
                 nativeAttached = false;
             } else if (domRegistrations) {
                 for (const reg of domRegistrations) reg.target.removeEventListener(reg.type, reg.handler, reg.capture);

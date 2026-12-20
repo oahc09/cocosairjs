@@ -26,7 +26,9 @@ import { Node } from '../../scene-graph/node';
 import { Input, input } from '../../input';
 import { Event, EventMouse, EventTouch } from '../../input/types';
 import { DispatcherEventType, NodeEventProcessor } from '../../scene-graph/node-event-processor';
-import { CCObjectFlags, js } from '../../core';
+import { CCObjectFlags, error, js } from '../../core';
+import { registerTransitionTouchUI } from '../../input/transition-touch-retirement';
+import { touchManager } from '../../../pal/input/touch-manager';
 import { InputEventType } from '../../input/types/event-enum';
 import { EventDispatcherPriority, IEventDispatcher } from '../../input/input';
 
@@ -266,3 +268,17 @@ class PointerEventDispatcher implements IEventDispatcher {
 }
 
 export const pointerEventDispatcher = new PointerEventDispatcher();
+
+registerTransitionTouchUI((touches) => {
+    for (const touch of touches) {
+        const event = new EventTouch([touch], false, InputEventType.TOUCH_CANCEL, touchManager.getAllTouches());
+        event.touch = touch;
+        try {
+            pointerEventDispatcher.dispatchEvent(event);
+        } catch (cause) {
+            error(Object.assign(new Error('[AIR_E_INPUT_LISTENER] Transition cancellation failed.'), {
+                code: 'AIR_E_INPUT_LISTENER', cause,
+            }));
+        }
+    }
+});

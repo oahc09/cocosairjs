@@ -27,6 +27,7 @@ import { screenAdapter } from 'pal/screen-adapter';
 import { Rect, Vec2 } from '../../../cocos/core/math';
 import { EventTarget } from '../../../cocos/core/event';
 import { EventTouch } from '../../../cocos/input/types';
+import { transitionTouchSources } from '../../../cocos/input/transition-touch-retirement';
 import { touchManager } from '../touch-manager';
 import { InputEventType } from '../../../cocos/input/types/event-enum';
 import { Feature } from '../../system-info/enum-type';
@@ -34,6 +35,7 @@ import { warn } from '../../../cocos/core/platform/debug';
 export class TouchInputSource {
     constructor() {
         this._eventTarget = new EventTarget();
+        this._physicalContacts = new WeakMap();
         screenAdapter.onCanvasBound(() => this._bindCanvas());
     }
     _bindCanvas() {
@@ -45,6 +47,24 @@ export class TouchInputSource {
             // In Editor, we don't receive touch event but maybe receive simulated touch event.
             if (!EDITOR) {
                 this._registerEvent();
+                const canvas = this._canvas;
+                if (canvas) {
+                    transitionTouchSources.set(canvas, (ids) => {
+                        if (canvas !== this._canvas)
+                            return [];
+                        const retired = [];
+                        for (const id of ids) {
+                            const touch = touchManager.getTouch(id);
+                            // An intercepted START or mouse simulation is not an admitted physical contact.
+                            if (!touch || this._physicalContacts.get(touch) !== canvas)
+                                continue;
+                            this._physicalContacts.delete(touch);
+                            touchManager.releaseTouch(id);
+                            retired.push(touch);
+                        }
+                        return retired;
+                    });
+                }
             }
         }
     }
@@ -69,13 +89,17 @@ export class TouchInputSource {
                 const location = this._getLocation(changedTouch, canvasRect);
                 // A START may have been blocked before reaching PAL, e.g. during a
                 // scene transition. Later events must not create an unowned touch.
+                const old = eventType === InputEventType.TOUCH_START ? touchManager.getTouch(touchID) : undefined;
                 const touch = eventType === InputEventType.TOUCH_START
                     ? touchManager.getOrCreateTouch(touchID, location.x, location.y)
                     : touchManager.updateTouch(touchID, location.x, location.y);
                 if (!touch) {
                     continue;
                 }
+                if (eventType === InputEventType.TOUCH_START && !old && this._canvas)
+                    this._physicalContacts.set(touch, this._canvas);
                 if (eventType === InputEventType.TOUCH_END || eventType === InputEventType.TOUCH_CANCEL) {
+                    this._physicalContacts.delete(touch);
                     touchManager.releaseTouch(touchID);
                 }
                 handleTouches.push(touch);

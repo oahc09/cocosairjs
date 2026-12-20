@@ -211,6 +211,12 @@ interface PendingEdge {
 
 const BACKENDS: ReadonlySet<string> = new Set(['native', 'dom', 'manual']);
 const AXIS_CLAMP = 1;
+const forgetSourceByState = new WeakMap<AirActionState, (source: AirActionSource) => void>();
+
+/** @internal Clear one interrupted source without publishing a gameplay edge. */
+export function forgetInterruptedActionSource (state: AirActionState, source: AirActionSource): void {
+    forgetSourceByState.get(state)?.(source);
+}
 
 /** @en Canonical identity of a source; distinct channels/alias keys never share a key. @zh source 的规范身份；不同通道/别名键永不共享同一 key。 */
 export function airActionSourceKey (source: AirActionSource): string {
@@ -331,7 +337,7 @@ export function createActionState (options: AirActionStateOptions): AirActionSta
     const freezeSources = (name: string): readonly AirActionSource[] =>
         Object.freeze([...active.get(name)!.values()].map((entry) => Object.freeze({ ...entry.source })));
 
-    return Object.freeze({
+    const state: AirActionState = Object.freeze({
         actions: Object.freeze(names),
 
         mode (action) {
@@ -473,4 +479,10 @@ export function createActionState (options: AirActionStateOptions): AirActionSta
             resetRecord = Object.freeze({ reason, at: Date.now(), count: resetCount });
         },
     });
+    forgetSourceByState.set(state, (source) => {
+        const key = airActionSourceKey(source);
+        for (const entries of active.values()) entries.delete(key);
+        pending = pending.filter((edge) => airActionSourceKey(edge.source) !== key);
+    });
+    return state;
 }
