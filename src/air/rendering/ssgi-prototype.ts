@@ -28,7 +28,7 @@
  * reference below freezes the contracts a future GPU integration must honour
  * (prepass attachments, normal encoding, history validity, energy bounds);
  * the GLSL strings at the bottom are for that future integration and are not
- * compiled or wired into the default pipeline. Screen-space GI only sees
+ * wired into the default pipeline. Screen-space GI only sees
  * on-screen radiance: off-screen/occluded emitters contribute nothing, so
  * this must never be presented as complete global illumination.
  *
@@ -768,7 +768,7 @@ export function createSSGIIndoorScene(width = 64, height = 48, options: SSGIScen
 }
 
 // ---------------------------------------------------------------------------
-// GLSL fragments for a future GPU integration. NOT compiled, NOT wired into
+// GLSL fragments for a future GPU integration. NOT wired into
 // the default pipeline or the Cocos effect system; uniform/sampler names are
 // placeholders the integrator must bind through AirMRTTarget/screen-pass.
 // ---------------------------------------------------------------------------
@@ -802,13 +802,15 @@ uniform sampler2D u_sourceRadiance; // linear HDR, pre-tonemap
 uniform sampler2D u_normal;         // prepass RGBA8, a=validity
 uniform sampler2D u_depth;          // raw depth, clear 1
 uniform sampler2D u_history;        // previous indirect (own buffer, not TAA/SSR)
+uniform sampler2D u_historyValidity; // current-pixel mask: normalized R=0 or 1
+uniform bool u_useHistoryValidity;   // enabled only when an aligned mask is bound
 uniform sampler2D u_albedo;
 uniform vec2 u_texel;
 uniform vec2 u_cameraShiftUv;       // from previous view-projection reprojection
 uniform float u_radiusPixels;
 uniform float u_strength;           // (0,1): contraction with albedo <= 1
 uniform float u_energyCap;
-uniform float u_historyAlpha;       // 0 when history invalid this frame
+uniform float u_historyAlpha;       // weight of the current estimate; 1 for a full reset
 uniform mat4 u_invProjection;       // depth -> view position
 in vec2 v_uv;
 layout(location = 0) out vec4 fragIndirect;
@@ -852,9 +854,23 @@ void main() {
     }
     vec3 indirect = texture(u_albedo, v_uv).rgb *
         min(vec3(u_energyCap), sum * (u_strength / (weightSum + 0.02)));
-    // History validity (depth/normal/cut/resize) is resolved CPU-side into
-    // u_historyAlpha and the shift; invalid pixels get alpha 1 (no blend).
-    vec3 history = texture(u_history, v_uv - u_cameraShiftUv).rgb;
-    fragIndirect = vec4(mix(history, indirect, u_historyAlpha), 1.0);
+    // Depth/normal validity is resolved by the caller for the *current* pixel.
+    // Only history radiance is sampled at the reprojected coordinates.
+    vec2 historyUv = v_uv - u_cameraShiftUv;
+    bool acceptHistory = u_historyAlpha < 1.0 &&
+        all(greaterThanEqual(historyUv, vec2(0.0))) && all(lessThan(historyUv, vec2(1.0)));
+    if (acceptHistory && u_useHistoryValidity) {
+        ivec2 maskSize = textureSize(u_historyValidity, 0);
+        acceptHistory = all(greaterThan(maskSize, ivec2(0))) && all(equal(maskSize, textureSize(u_normal, 0)));
+        if (acceptHistory) {
+            ivec2 pixel = ivec2(v_uv * vec2(maskSize));
+            acceptHistory = texelFetch(u_historyValidity, pixel, 0).r >= 0.5;
+        }
+    }
+    if (acceptHistory) {
+        vec3 history = texture(u_history, historyUv).rgb;
+        indirect = mix(history, indirect, max(u_historyAlpha, 0.0));
+    }
+    fragIndirect = vec4(indirect, 1.0);
 }
 `;
