@@ -96,6 +96,16 @@ function generate() {
             replace('result.height *= dpr;', 'result.height = Math.round(result.height * dpr);');
         }
         if (row.source === 'pal/input/web/gamepad-input.ts') {
+            // Unmapped Web Gamepads can omit controls in the standard layout.
+            for (const control of [
+                'SOUTH', 'EAST', 'WEST', 'NORTH', 'L1', 'L2', 'L3', 'R1', 'R2', 'R3',
+                'SHARE', 'OPTIONS', 'DPAD_UP', 'DPAD_DOWN', 'DPAD_LEFT', 'DPAD_RIGHT',
+            ]) {
+                replace(
+                    `return webGamepad.buttons[BUTTON_${control}].value;`,
+                    `return webGamepad.buttons[BUTTON_${control}]?.value ?? 0;`,
+                );
+            }
             replace(
                 '        const cachedButtons = cachedGamepad.buttons;',
                 `        // A different XR input source can reuse a hand between frames.

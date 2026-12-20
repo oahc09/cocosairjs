@@ -397,6 +397,10 @@ AIR modifies cocos/2d/assembler/label/{text-output-data,text-processing,ttfUtils
 
 This preserves RichText segment advance, wrapping and alignment without a RichText-specific position patch or a new SDK export. Padding uses the existing outline/shadow union, including positive and negative offsets; it is not an independent 2\*blur+abs(offset) estimate. Regression: test/smoke/smoke-33-label-shadow.test.ts and tools/debug/probes/label-shadow-probe/. Browser test runtime may include source RichText through tools/verify/build-label-shadow.cjs; default SDK export policy is unchanged. Multiline shadow text is painted once instead of being overpainted by both effect and text passes. Auto-sized quads also honor canvas integer dimensions when shadow is disabled, preventing a sampling-scale jump on shadow toggles.
 
+## Web gamepads with fewer buttons
+
+Ordinary Web Gamepad controls that are absent from a device's button array now read as neutral (0) instead of throwing. Available button values, axis behavior, polling, and WebXR mapping are unchanged. The PAL generator applies this compatibility adjustment without changing the frozen upstream source. See `tools/verify/pal-web-gamepad-buttons.test.cjs`.
+
 ## PAL public-source replacement (2026-10-01)
 
 Core cocos4 remains pinned to alpha.34 / 557b06f7e636572a15a426eb8c2387f40b92798a. PAL alone now derives from the public MIT parent 9f0e30acb31f6d670f2c0bf818d61039846a2860 of the private-repository move db5462603e20d5fa56814380274ad475bf388fb2. This is a distinct, explicit source baseline; it does not relicense the retired UNLICENSED npm package.
