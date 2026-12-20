@@ -58894,6 +58894,8 @@ export interface AirStepClockOptions {
     /** 单步 AFTER_DRAW 等待超时毫秒（默认 2000；超时抛错而非静默成功）。 */
     stepTimeoutMs?: number;
 }
+/** @internal Clear one interrupted source without publishing a gameplay edge. */
+export function forgetInterruptedActionSource(state: AirActionState, source: AirActionSource): void;
 /** @en Canonical identity of a source; distinct channels/alias keys never share a key. @zh source 的规范身份；不同通道/别名键永不共享同一 key。 */
 export function airActionSourceKey(source: AirActionSource): string;
 /** @en Runtime source validation with stable AIR_E_* failures. @zh 运行期 source 校验，失败抛稳定 AIR_E_* 错误。 */
@@ -66647,6 +66649,7 @@ declare class CocosRenderer {
         readonly "find": typeof utils.find;
         readonly "flattenCodeArray": typeof flattenCodeArray;
         readonly "floatToHalf": typeof math.floatToHalf;
+        readonly "forgetInterruptedActionSource": typeof forgetInterruptedActionSource;
         readonly "formerlySerializedAs": typeof _decorator.formerlySerializedAs;
         readonly "fragmentText": typeof fragmentText;
         readonly "frameObject": typeof frameObject;

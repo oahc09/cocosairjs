@@ -43428,6 +43428,21 @@ class MouseInputSource {
   dispatchEventsInCache() {}
 }
 
+const transitionTouchSources = new WeakMap();
+const transitionActionListeners = new Set();
+let uiListener;
+function registerTransitionTouchUI(listener) {
+  uiListener = listener;
+}
+function retireTransitionTouches(canvas, changed) {
+  const take = transitionTouchSources.get(canvas);
+  if (!take || !changed) return;
+  const touches = take(Array.from(changed, t => t.identifier));
+  if (!touches.length) return;
+  for (const listener of transitionActionListeners) listener(touches);
+  uiListener == null ? void 0 : uiListener(touches);
+}
+
 const tempVec2$1 = new Vec2();
 class TouchManager {
   constructor() {
@@ -43514,6 +43529,7 @@ const touchManager = new TouchManager();
 class TouchInputSource {
   constructor() {
     this._eventTarget = new EventTarget();
+    this._physicalContacts = new WeakMap();
     screenAdapter.onCanvasBound(() => this._bindCanvas());
   }
   _bindCanvas() {
@@ -43524,6 +43540,21 @@ class TouchInputSource {
       }
       {
         this._registerEvent();
+        const canvas = this._canvas;
+        if (canvas) {
+          transitionTouchSources.set(canvas, ids => {
+            if (canvas !== this._canvas) return [];
+            const retired = [];
+            for (const id of ids) {
+              const touch = touchManager.getTouch(id);
+              if (!touch || this._physicalContacts.get(touch) !== canvas) continue;
+              this._physicalContacts.delete(touch);
+              touchManager.releaseTouch(id);
+              retired.push(touch);
+            }
+            return retired;
+          });
+        }
       }
     }
   }
@@ -43546,11 +43577,14 @@ class TouchInputSource {
           continue;
         }
         const location = this._getLocation(changedTouch, canvasRect);
+        const old = eventType === InputEventType.TOUCH_START ? touchManager.getTouch(touchID) : undefined;
         const touch = eventType === InputEventType.TOUCH_START ? touchManager.getOrCreateTouch(touchID, location.x, location.y) : touchManager.updateTouch(touchID, location.x, location.y);
         if (!touch) {
           continue;
         }
+        if (eventType === InputEventType.TOUCH_START && !old && this._canvas) this._physicalContacts.set(touch, this._canvas);
         if (eventType === InputEventType.TOUCH_END || eventType === InputEventType.TOUCH_CANCEL) {
+          this._physicalContacts.delete(touch);
           touchManager.releaseTouch(touchID);
         }
         handleTouches.push(touch);
@@ -79296,7 +79330,21 @@ class PointerEventDispatcher {
     this._isListDirty = true;
   }
 }
-new PointerEventDispatcher();
+const pointerEventDispatcher = new PointerEventDispatcher();
+registerTransitionTouchUI(touches => {
+  for (const touch of touches) {
+    const event = new EventTouch([touch], false, InputEventType.TOUCH_CANCEL, touchManager.getAllTouches());
+    event.touch = touch;
+    try {
+      pointerEventDispatcher.dispatchEvent(event);
+    } catch (cause) {
+      error$1(Object.assign(new Error('[AIR_E_INPUT_LISTENER] Transition cancellation failed.'), {
+        code: 'AIR_E_INPUT_LISTENER',
+        cause
+      }));
+    }
+  }
+});
 
 const _dsInfo = new DescriptorSetInfo(null);
 const m4_1 = new Mat4();
@@ -143209,8 +143257,8 @@ function createSessionScope() {
 
 const AIR_VERSION = '1.0.0';
 const AIR_REVISION = 100;
-const AIR_BUILD_DATE = "202612191629";
-const AIR_BUILD_NUMBER = 306;
+const AIR_BUILD_DATE = "202612201313";
+const AIR_BUILD_NUMBER = 310;
 class AirAppImpl {
   get session() {
     return this._scope;
@@ -150468,10 +150516,11 @@ function createAirApp(options) {
     pixelRatioCap: maximum
   } : options;
   startupStage = 'admission';
-  return requestAirApp(resolved, () => initializeAirApp).catch(error => {
+  const promise = requestAirApp(resolved, () => initializeAirApp);
+  void promise.catch(error => {
     reportStartupFailure(resolved, error);
-    throw error;
   });
+  return promise;
 }
 async function initializeAirApp(options) {
   const canvas = options.canvas;
@@ -150959,6 +151008,11 @@ class AirActionError extends Error {
 }
 const BACKENDS = new Set(['native', 'dom', 'manual']);
 const AXIS_CLAMP = 1;
+const forgetSourceByState = new WeakMap();
+function forgetInterruptedActionSource(state, source) {
+  var _forgetSourceByState$;
+  (_forgetSourceByState$ = forgetSourceByState.get(state)) == null ? void 0 : _forgetSourceByState$(source);
+}
 function airActionSourceKey(source) {
   const code = source.physicalCode !== undefined ? String(source.physicalCode) : '';
   const kc = source.keyCode !== undefined ? String(source.keyCode) : '';
@@ -151074,7 +151128,7 @@ function createActionState(options) {
   const freezeSources = name => Object.freeze([...active.get(name).values()].map(entry => Object.freeze({
     ...entry.source
   })));
-  return Object.freeze({
+  const state = Object.freeze({
     actions: Object.freeze(names),
     mode(action) {
       assertKnownAction(action);
@@ -151236,6 +151290,12 @@ function createActionState(options) {
       });
     }
   });
+  forgetSourceByState.set(state, source => {
+    const key = airActionSourceKey(source);
+    for (const entries of active.values()) entries.delete(key);
+    pending = pending.filter(edge => airActionSourceKey(edge.source) !== key);
+  });
+  return state;
 }
 
 function createSessionGate() {
@@ -151349,6 +151409,12 @@ function createActionInput(options) {
       pointerId: touch.getID()
     };
     if (kind === 'down') pointerDown(source);else pointerUp(source);
+  };
+  const onTransitionTouchRetire = touches => {
+    for (const touch of touches) forgetInterruptedActionSource(state, {
+      backend: 'native',
+      pointerId: touch.getID()
+    });
   };
   const onNativeTouchStart = event => nativeTouch(event, 'down');
   const onNativeTouchEnd = event => nativeTouch(event, 'up');
@@ -151576,6 +151642,7 @@ function createActionInput(options) {
         input.on(Input.EventType.TOUCH_END, onNativeTouchEnd);
         input.on(Input.EventType.TOUCH_CANCEL, onNativeTouchCancel);
         input.on(Input.EventType.MOUSE_LEAVE, onNativeMouseLeave);
+        transitionActionListeners.add(onTransitionTouchRetire);
         nativeAttached = true;
       } else {
         domRegistrations = domRegistrationsFor();
@@ -151594,6 +151661,7 @@ function createActionInput(options) {
         input.off(Input.EventType.TOUCH_END, onNativeTouchEnd);
         input.off(Input.EventType.TOUCH_CANCEL, onNativeTouchCancel);
         input.off(Input.EventType.MOUSE_LEAVE, onNativeMouseLeave);
+        transitionActionListeners.delete(onTransitionTouchRetire);
         nativeAttached = false;
       } else if (domRegistrations) {
         for (const reg of domRegistrations) reg.target.removeEventListener(reg.type, reg.handler, reg.capture);
@@ -157331,6 +157399,9 @@ class SceneStack {
     this._blockListener = e => {
       this.inputBlockedCount += 1;
       e.stopImmediatePropagation();
+      if (e.type === 'touchend' && this._canvas) {
+        retireTransitionTouches(this._canvas, e.changedTouches);
+      }
     };
     for (const type of ['mousedown', 'mouseup', 'mousemove', 'touchstart', 'touchmove', 'touchend', 'keydown', 'keyup', 'wheel']) {
       this._canvas.addEventListener(type, this._blockListener, {
@@ -159720,7 +159791,7 @@ function gltfPhysicalEffect() {
         throw new Error(`physical effect: '${emissiveAnchor}' missing in ${shader.name} [${language}]`);
       }
       frag = frag.replace(emissiveAnchor, `${ccIBL}\n#if USE_AIR_CLEARCOAT\nfinalColor += s.emissive * (1.0 - clamp(airCCFactorTex, 0.0, 1.0) * (0.04 + 0.96 * pow(1.0 - max(dot(airCCNormal, V), 0.0), 5.0)));\n#else\n${emissiveAnchor}\n#endif`);
-      const transmission = ['#if USE_AIR_TRANSMISSION', '{', 'float trF = clamp(airTrFactorTex, 0.0, 1.0);', 'if (trF > 0.0) {', `float trIor = max(${TRANSMISSION_CONSTANT}.y, 1.0);`, 'vec3 trN = normalize(N);', 'vec3 trV = normalize(V);', 'float trThick = max(airThickTex, 1e-4);', 'vec3 trView = (cc_matView * vec4(s.position, 1.0)).xyz;', 'vec3 trBaseView = (mat3(cc_matView) * refract(-trV, trN, 1.0 / trIor));', 'vec2 trOffset = trBaseView.xy / max(abs(trView.z), 1.0) * trThick * 0.5;', 'vec4 trClip0 = cc_matViewProj * vec4(s.position, 1.0);', 'vec2 trScreen = trClip0.xy / max(abs(trClip0.w), 1e-4) * 0.5 + 0.5;', 'float trFlip = cc_cameraPos.w > 0.0 ? -1.0 : 1.0;', 'vec2 trUv = clamp(trScreen + trOffset * trFlip, ' + SCENE_INFO_CONSTANT + '.zw, vec2(1.0) - ' + SCENE_INFO_CONSTANT + '.zw);', `bool trProjected = ${OPTICS_CONSTANT}.x == 1.0 || ${OPTICS_CONSTANT}.x == 3.0;`, 'float trPath = trThick;', 'if (trProjected) {', '  vec3 trRay = airTransmissionRay(trV, trN, trIor, airThickTex);', `  trUv = clamp(airProjectTransmission(position, trRay, trUv), ${SCENE_INFO_CONSTANT}.zw * 0.5, vec2(1.0) - ${SCENE_INFO_CONSTANT}.zw * 0.5);`, '  trPath = length(trRay);', '}', 'vec3 trAtten = pow(clamp(' + ATTENUATION_CONSTANT + '.rgb, vec3(0.0), vec3(1.0)), vec3(max(trPath, 1e-8) / max(' + ATTENUATION_CONSTANT + '.w, 1e-4)));', 'if (trProjected && trPath < 1e-8) trAtten = vec3(1.0);', 'vec3 trColor = airSampleTransmission(trUv, s.roughness, trIor) * trAtten;', '#if USE_AIR_DISPERSION', `float trDisp = max(${TRANSMISSION_CONSTANT}.w, 0.0);`, 'if (trDisp > 0.0) {', 'float trHalf = (trIor - 1.0) * 0.025 * trDisp;', 'float trIorR = max(trIor - trHalf, 1.0001);', 'float trIorB = trIor + trHalf;', 'vec2 trRV = (mat3(cc_matView) * refract(-trV, trN, 1.0 / trIorR)).xy / max(abs(trView.z), 1.0) * trThick * 0.5;', 'vec2 trBV = (mat3(cc_matView) * refract(-trV, trN, 1.0 / trIorB)).xy / max(abs(trView.z), 1.0) * trThick * 0.5;', 'vec2 uvR = clamp(trScreen + trRV * trFlip, ' + SCENE_INFO_CONSTANT + '.zw, vec2(1.0) - ' + SCENE_INFO_CONSTANT + '.zw);', 'vec2 uvB = clamp(trScreen + trBV * trFlip, ' + SCENE_INFO_CONSTANT + '.zw, vec2(1.0) - ' + SCENE_INFO_CONSTANT + '.zw);', 'if (trProjected) {', `  uvR = clamp(airProjectTransmission(position, airTransmissionRay(trV, trN, trIorR, airThickTex), uvR), ${SCENE_INFO_CONSTANT}.zw * 0.5, vec2(1.0) - ${SCENE_INFO_CONSTANT}.zw * 0.5);`, `  uvB = clamp(airProjectTransmission(position, airTransmissionRay(trV, trN, trIorB, airThickTex), uvB), ${SCENE_INFO_CONSTANT}.zw * 0.5, vec2(1.0) - ${SCENE_INFO_CONSTANT}.zw * 0.5);`, '}', 'trColor.r = airSampleTransmission(uvR, s.roughness, trIorR).r * trAtten.r;', 'trColor.b = airSampleTransmission(uvB, s.roughness, trIorB).b * trAtten.b;', '}', '#endif', 'finalColor = mix(finalColor, trColor, trF * (1.0 - s.metallic));', '}', '}', '#endif', 'return vec4(finalColor, s.albedo.a);'].join(nl);
+      const transmission = ['#if USE_AIR_TRANSMISSION', '{', 'float trF = clamp(airTrFactorTex, 0.0, 1.0);', 'if (trF > 0.0) {', `float trIor = max(${TRANSMISSION_CONSTANT}.y, 1.0);`, 'vec3 trN = normalize(N);', 'vec3 trV = normalize(V);', 'float trThick = max(airThickTex, 1e-4);', 'vec3 trView = (cc_matView * vec4(s.position, 1.0)).xyz;', 'vec3 trBaseView = (mat3(cc_matView) * refract(-trV, trN, 1.0 / trIor));', 'vec2 trOffset = trBaseView.xy / max(abs(trView.z), 1.0) * trThick * 0.5;', 'vec4 trClip0 = cc_matViewProj * vec4(s.position, 1.0);', 'vec2 trScreen = trClip0.xy / max(abs(trClip0.w), 1e-4) * 0.5 + 0.5;', 'float trFlip = cc_cameraPos.w > 0.0 ? -1.0 : 1.0;', 'vec2 trUv = clamp(trScreen + trOffset * trFlip, ' + SCENE_INFO_CONSTANT + '.zw, vec2(1.0) - ' + SCENE_INFO_CONSTANT + '.zw);', `bool trProjected = ${OPTICS_CONSTANT}.x == 1.0 || ${OPTICS_CONSTANT}.x == 3.0;`, 'float trPath = trThick;', 'if (trProjected) {', '  vec3 trRay = airTransmissionRay(trV, trN, trIor, airThickTex);', `  trUv = clamp(airProjectTransmission(position, trRay, trUv), ${SCENE_INFO_CONSTANT}.zw * 0.5, vec2(1.0) - ${SCENE_INFO_CONSTANT}.zw * 0.5);`, '  trPath = length(trRay);', '}', 'vec3 trAtten = vec3(1.0);', 'if (trPath > 0.0) trAtten = pow(clamp(' + ATTENUATION_CONSTANT + '.rgb, vec3(0.0), vec3(1.0)), vec3(trPath / max(' + ATTENUATION_CONSTANT + '.w, 1e-4)));', 'vec3 trColor = airSampleTransmission(trUv, s.roughness, trIor) * trAtten;', '#if USE_AIR_DISPERSION', `float trDisp = max(${TRANSMISSION_CONSTANT}.w, 0.0);`, 'if (trDisp > 0.0) {', 'float trHalf = (trIor - 1.0) * 0.025 * trDisp;', 'float trIorR = max(trIor - trHalf, 1.0001);', 'float trIorB = trIor + trHalf;', 'vec2 trRV = (mat3(cc_matView) * refract(-trV, trN, 1.0 / trIorR)).xy / max(abs(trView.z), 1.0) * trThick * 0.5;', 'vec2 trBV = (mat3(cc_matView) * refract(-trV, trN, 1.0 / trIorB)).xy / max(abs(trView.z), 1.0) * trThick * 0.5;', 'vec2 uvR = clamp(trScreen + trRV * trFlip, ' + SCENE_INFO_CONSTANT + '.zw, vec2(1.0) - ' + SCENE_INFO_CONSTANT + '.zw);', 'vec2 uvB = clamp(trScreen + trBV * trFlip, ' + SCENE_INFO_CONSTANT + '.zw, vec2(1.0) - ' + SCENE_INFO_CONSTANT + '.zw);', 'if (trProjected) {', `  uvR = clamp(airProjectTransmission(position, airTransmissionRay(trV, trN, trIorR, airThickTex), uvR), ${SCENE_INFO_CONSTANT}.zw * 0.5, vec2(1.0) - ${SCENE_INFO_CONSTANT}.zw * 0.5);`, `  uvB = clamp(airProjectTransmission(position, airTransmissionRay(trV, trN, trIorB, airThickTex), uvB), ${SCENE_INFO_CONSTANT}.zw * 0.5, vec2(1.0) - ${SCENE_INFO_CONSTANT}.zw * 0.5);`, '}', 'trColor.r = airSampleTransmission(uvR, s.roughness, trIorR).r * trAtten.r;', 'trColor.b = airSampleTransmission(uvB, s.roughness, trIorB).b * trAtten.b;', '}', '#endif', 'finalColor = mix(finalColor, trColor, trF * (1.0 - s.metallic));', '}', '}', '#endif', 'return vec4(finalColor, s.albedo.a);'].join(nl);
       const returnAnchor = 'return vec4(finalColor, s.albedo.a);';
       if (!frag.includes(returnAnchor)) {
         throw new Error(`physical effect: return missing in ${shader.name} [${language}]`);
@@ -187809,5 +187880,5 @@ var legacy_rendering = /*#__PURE__*/Object.freeze({
 
 legacyCC.legacy_rendering = legacy_rendering;
 
-export { AIR_BUILD_DATE, AIR_BUILD_NUMBER, AIR_ICON_PLACEHOLDER, AIR_INSTANCE_ATTRIBUTES, AIR_REVISION, AIR_SCREEN_PASS_LAYER, AIR_VERSION, Acceleration, AirActionError, AirAppImpl, AirBufferUpdateBatch, AirColorContractError, AirContentSizeFitter, AirFlatTrack, AirFlatTrackCursor, AirGlyphIconLayer, AirGlyphText, AirMRTTarget, AirPixelGrid, AirPixelPerfect, AirRenderTarget, AirTransmissionCapture, AirTypewriter, AirUIMesh, AlphaKey, AmbientInfo, AnimCurve, Animation$2 as Animation, AnimationClip, Animation$2 as AnimationComponent, AnimationManager, AnimationState$1 as AnimationState, Asset, AssetBank, AssetLibrary, AssetManager, AsyncDelegate, Atlas, AudioClip, AudioPCMDataView, AudioService, AudioSource, AudioSource as AudioSourceComponent, BASELINE_RATIO, BITMASK_TAG, Node$1 as BaseNode, BaseRenderData, SkinnedMeshBatchRenderer as BatchedSkinningModelComponent, BatchingUtility, Billboard, BitMask, BitmapFont, BlockInputEvents, BlockInputEvents as BlockInputEventsComponent, BloomStage, BoxCharacterController, BoxCollider, BoxCollider2D, BoxCollider as BoxColliderComponent, BufferAsset, BuiltinResMgr, Burst, Button, Button as ButtonComponent, CCBoolean, CCClass, CCFloat, CCInteger, CCLoader, CCObject, CCObjectFlags, CCString, CacheMode, CachedArray, CallbacksInvoker, Camera, Camera as CameraComponent, Canvas, Canvas as CanvasComponent, CapsuleCharacterController, CapsuleCollider, CapsuleCollider as CapsuleColliderComponent, CharacterController, CharacterControllerContact, CircleCollider2D, Collider, Collider2D, Collider as ColliderComponent, Color, ColorKey, ColorOvertimeModule, CompactValueTypeArray, Component, ConeCollider, ConfigurableConstraint, ConstantForce, Constraint, Contact2DType, CurveRange, CylinderCollider, CylinderCollider as CylinderColliderComponent, DEFAULT_OCTREE_DEPTH, DEFAULT_WORLD_MAX_POS, DEFAULT_WORLD_MIN_POS, DebugMode, DebugView, DeferredPipeline, Details, DirectionalLight, DirectionalLight as DirectionalLightComponent, Director, DirectorEvent, DistanceJoint2D, DynamicAtlasManager, EAxisDirection, ECollider2DType, EColliderType, EJoint2DType, ENUM_TAG, EPSILON$3 as EPSILON, EPhysics2DDrawFlags, EPhysicsDrawFlags, ERaycast2DType, ERigidBody2DType, ERigidBodyType, EXT_MESHOPT_COMPRESSION, EasingMethod, EditBox, EditBox as EditBoxComponent, EditorExtendable, EffectAsset, EmptyDevice, Enum, Event, EventAcceleration, EventGamepad, EventHMD, EventHandheld, EventHandle, EventHandler, EventInfo, EventKeyboard, EventMouse, EventTarget, EventTouch, Eventify, ExtrapolationMode, FeedStatusController, FixedConstraint, FixedJoint2D, FogInfo, Font, ForceOvertimeModule, ForwardFlow, ForwardPipeline, ForwardStage, GCObject, GLTFAsset, GLTFError, GLTFExtensionRegistry, GLTFLoader, Game, GbufferStage, GeometryRenderer, Gradient, GradientRange, Graphics, Graphics as GraphicsComponent, HALF_PI, HingeConstraint, HingeJoint2D, HorizontalTextAlignment, HtmlTextParser, ImageAsset, Input, InstanceMaterialType, InstancedBuffer, Intersection2D, JavaScript, Joint2D, JsonAsset, KHR_DRACO_MESH_COMPRESSION, KHR_MESHOPT_COMPRESSION, KHR_MESH_QUANTIZATION, KTX2_RAW_MIME, KeyCode, LOD, LODGroup, LRUCache, Label, LabelAtlas, Label as LabelComponent, LabelOutline, LabelOutline as LabelOutlineComponent, LabelShadow, Layers, Layout$1 as Layout, Layout$1 as LayoutComponent, Light, Light as LightComponent, LightProbeInfo, LightingStage, LimitVelocityOvertimeModule, MATH_FLOAT_ARRAY, MIDDLE_RATIO, MainFlow, Mask, Mask as MaskComponent, MaskType, Mat3, Mat4, Material, MathBase, MaxDPR, Mesh, MeshBuffer, MeshCollider, MeshCollider as MeshColliderComponent, MeshRenderData, MeshRenderer, MissingScript, MobilityMode, MeshRenderer as ModelComponent, ModelRenderer, MotionStreak, MotionStreakAssemblerManager, MouseJoint2D, Node$1 as Node, NodeActivator, NodeEventType, NodePool, NodeSpace, NoiseModule, ObjectCurve, OctreeInfo, Overflow$1 as Overflow, PHYSICS_2D_PTM_RATIO, PageView, PageView as PageViewComponent, PageViewIndicator, PageViewIndicator as PageViewIndicatorComponent, ParticleAlignmentSpace, ParticleArcMode, ParticleAsset, ParticleCullingMode, Mode$1 as ParticleCurveMode, ParticleEmitLocation, ParticleModuleRandSeed, ParticleRenderMode, ParticleShapeType, ParticleSpace, ParticleSystem, ParticleSystem2D, ParticleSystem2DAssembler, ParticleTextureMode, ParticleTrailMode, ParticleUtils, PhysicsMaterial as PhysicMaterial, Physics2DManifoldType, Physics2DUtils, PhysicsGroup$1 as PhysicsGroup, PhysicsGroup2D, PhysicsLineStripCastResult, PhysicsMaterial, PhysicsRayResult, PhysicsSystem, PhysicsSystem2D, PipelineEventProcessor, PipelineEventType, PipelineInputAssemblerData, PipelineSceneData, PipelineStateManager, PlaneCollider, PointLight, PointToPointConstraint, PolygonCollider2D, Pool$1 as Pool, PostProcessStage, PostSettingsInfo, Prefab, PrefabLink, Primitive, PrivateNode, Profiler, ProgressBar, ProgressBar as ProgressBarComponent, QuadRenderData, Quat, QuatCurve, QuatInterpolationMode, RangedDirectionalLight, RatioSampler, RealCurve, RealInterpolationMode, Rect, RecyclePool, ReflectionProbe, ReflectionProbeFlow, ReflectionProbeManager, ReflectionProbeStage, ReflectionProbeType, RelativeJoint2D, UIRenderer as RenderComponent, RenderData$1 as RenderData, RenderFlow, RenderPipeline, RenderRoot2D, RenderStage, RenderTexture, UIRenderer as Renderable2D, ModelRenderer as RenderableComponent, Renderer, RenderingSubMesh, ResolutionPolicy, RichText as RichTextComponent, RigidBody, RigidBody2D, RigidBody as RigidBodyComponent, Root, RotationOvertimeModule, SUPPORTED_IMAGE_MIMES, SafeArea, SafeArea as SafeAreaComponent, Scene, SceneAsset, SceneGlobals, SceneStack, Scheduler, Script, ScrollBar, ScrollBar as ScrollBarComponent, ScrollView, ScrollView as ScrollViewComponent, Settings, SettingsCategory, ShadowFlow, ShadowStage, ShadowsInfo, ShapeModule, SimplexCollider, Size, SizeOvertimeModule, SkelAnimDataHub, SkeletalAnimation, SkeletalAnimation as SkeletalAnimationComponent, SkeletalAnimationState, Skeleton$1 as Skeleton, SkinInfo, SkinnedMeshBatchRenderer, SkinnedMeshRenderer, SkinnedMeshUnit, SkinnedMeshRenderer as SkinningModelComponent, SkinnedMeshUnit as SkinningModelUnit, SkyboxInfo, Slider, Slider as SliderComponent, SliderJoint2D, Socket, Sorting, Sorting2D, SortingLayers, SphereCollider, SphereCollider as SphereColliderComponent, SphereLight, SphereLight as SphereLightComponent, SpotLight, SpotLight as SpotLightComponent, SpringJoint2D, Sprite, SpriteAtlas, Sprite as SpriteComponent, SpriteFrame, SpriteFrameEvent, SpriteRenderer, StencilManager, SubContextView, System, SystemEvent, SystemEventType, SystemPriority, TRANSMISSION_LAYER, TTFFont, TWO_PI, TangentWeightMode, TerrainCollider, TextAsset, Texture2D, TextureAnimationModule, TextureCube, TiledLayer, TiledMap, TiledMapAsset, TiledObjectGroup, TiledTile, TiledUserNodeData, Toggle, Toggle as ToggleComponent, ToggleContainer, ToggleContainer as ToggleContainerComponent, Touch, TrailModule, TransformBit, Tween, TweenAction, TweenSystem, TypeScript, Batcher2D as UI, UIComponent, UICoordinateTracker, UICoordinateTracker as UICoordinateTrackerComponent, UIDrawBatch, UIMesh, UIMeshRenderer, UIMeshRenderer as UIModelComponent, UIOpacity, UIOpacity as UIOpacityComponent, UIRenderer as UIRenderable, UIRenderer, UIReorderComponent, UIStaticBatch, UIStaticBatch as UIStaticBatchComponent, UITransform, UITransform as UITransformComponent, vertexFormat as UIVertexFormat, engineVersion as VERSION, ValueType, Vec2, Vec3, Vec4, VelocityOvertimeModule, VerticalTextAlignment, VideoClip, VideoPlayer, View, ViewGroup, WebGL2Device, WebView, WheelJoint2D, Widget, Widget as WidgetComponent, WorkerPool, WorldNode3DToLocalNodeUI, WorldNode3DToWorldNodeUI, __checkObsoleteInNamespace__, __checkObsolete__, _decorator, _resetDebugSetting, absMax, absMaxComponent, airActionSourceKey, airGraphicsCommandsToSvg, airPixelOrtho, animation, applyMixins, approx, approxGE, approxGT, approxLE, approxLT, assert, assertID, assertIsNonNullable, assertIsTrue, assertValidSource, assertsArrayIndex, assetManager, attachAirBloom, attachAirMotionDriver, attachAirSpriteMask, attachAirVignette, attachContextHealth, bezier$1 as bezier, bezierByTime, binarySearch, binarySearchBy, binarySearchEpsilon, bindAirMotionNode, bindAirMotionOpacity, bindAirMotionUniform, bindAirPrefilteredEnvironment, bits, buildSkeletonTree, builtinResMgr, ccenum, cclegacy, checkWorkerScript, clamp$1 as clamp, clamp01, color$1 as color, compileAirFlatRealTrack, computeRatioByType, configureGLTFLoaderDefaults, convertUtils, createActionInput, createActionState, createAirApp, createAirBone2dPlayer, createAirDOMOverlay, createAirFlatEvents, createAirGlassDOMAdapter, createAirGlassLayer, createAirGpuParticleField, createAirGradientEffect, createAirHTMLSource, createAirInstanceBatch, createAirInstanceMaterial, createAirMRTTarget, createAirMorphField, createAirMotionStagger, createAirMotionTimeline, createAirParticleSystem, createAirPostProcess, createAirPrefilteredEnvironment, createAirRenderTarget, createAirScreenEffect, createAirScreenPass, createAirTextureSprite, createAirUIBlendScope, createAirUnlitFogEffect, createAtlasHandle, createAtlasSpriteFrame, createBitmapFont, createBox3DKinematicTarget, createDefaultPipeline, createDracoDecoder, createKTX2Transcoder, createMeshoptDecoder, createPrimitiveGeometry, createSessionGate, createSessionScope, createStepClock, createUICanvas, createWorker, debug, debugID, defaultTransmissionVisibility, deprecateModuleExportedName, describeAirTextureFormat, deserialize, deserializeTag, detectImageMime, director, disallowAnimation, displayName, displayOrder, dracoCompressionFactory, index$2 as dragonBones, drawAirGraphics, dynamicAtlasManager, easing, editable, editorExtrasTag, enumerableProps, equals$2 as equals, error$1 as error, errorID, find, flattenCodeArray, floatToHalf, formerlySerializedAs$3 as formerlySerializedAs, fragmentText, frameObject, game, garbageCollectionManager, geometry, getAirHTMLSourceSupport, getBaselineOffset, getBox2D3Stats, getEnglishWordPartAtFirst, getEnglishWordPartAtLast, getError, getOptimalWorkerCount, getPathFromRoot, getPhaseID$1 as getPhaseID, getSerializationMetadata, getSymbolAt, getSymbolCodeAt, getSymbolLength, getWorkerCapabilities, getWorkerConcurrencyLimit, getWorldTransformUntilRoot, index$5 as gfx, graphicsAssemblerManager as graphicsAssembler, halfToFloat, input, inspectAirAnimationControllers, inspectAirDirectionalLights, inspectAirGeometry, inspectAirMaterial, inspectAirMeshMaterial, instantiate, instantiateTiledObjects, inverseLerp, isAirDepthFormat, isAirSRGBFormat, isCCClassOrFastDefined, isCCObject, isDisplayStats, isEnglishWordPartAtFirst, isEnglishWordPartAtLast, isKTX2, isKTX2Available, isMeshoptAvailable, isSupportStandardWorker, isTransmissionMaterial, isUnicodeCJK, isUnicodeSpace, isValid, isWorkerSupported, js$1 as js, labelAssembler, labelNode, layoutAirGlyphs, lerp, loadAssetAsync, loadAtlas, loadBitmapFont, loadBox2D3, loadTiledMap, loadWasmModuleSpine, loader, log, logID, macro, markAsWarning, mat4, math, measureAirGlyphFallback, index$6 as memop, mergeAirBufferUpdateRanges, meshQuantizationFactory, meshoptCompressionFactory, misc, murmurhash2_32_gc, native$1 as native, nextPow2, override$1 as override, parseAirGlyphTags, parseAtlasText, parseBone2dProject, parseFnt, path, physics, pingPong, define$1 as pipeline, index$1 as postProcess, preTransforms, prefilterAirEnvironment, primitives, profiler, pseudoRandom, pseudoRandomRange, pseudoRandomRangeInt, quat$1 as quat, queryBox3DCommittedColliders, queryBox3DCommittedRay, random$1 as random, randomRange, randomRangeInt, range$1 as range, rangeStep, rasterizeAirGraphics, readBox3DBodyMotion, readConstraintState as readBox3DConstraintState, rect, registerBox3DBeforeStep, registerGLTFLoader, removeProperty, renderer, rendering, repeat$2 as repeat, replaceProperty, resolveAirPixelRatio, resolveAirTextureFormat, resources, restoreBindPose, safeMeasureText, sampleAirImageShape, sampleAirTextShape, sampleAirTriangleShape, sampleAnimationCurve, sampleBone2dProject, screen$1 as screen, selectPhysics2DBackend, selectPhysicsBackend, selector$1 as selector, serializable$c as serializable, serializeTag, setDefaultLogTimes, setDisplayStats, setPropertyEnumType, setPropertyEnumTypeOnAttrs, setRandGenerator, setTextureSupportForTesting, settings, shift, size, slide, index$3 as sp, spriteAssembler, spriteNode, sys, systemEvent, tiledLayerAssembler, toDegree, toRadian, tooltip, tween, tweenProgress, tweenUtil, url, utils, v2$1 as v2, v3, v4, validateAirGraphicsCommands, validateAirPrefilteredEnvironment, validateAirTextureColorContract, view, visible, visibleRect, warn, warnID, wasm, widgetManager };
+export { AIR_BUILD_DATE, AIR_BUILD_NUMBER, AIR_ICON_PLACEHOLDER, AIR_INSTANCE_ATTRIBUTES, AIR_REVISION, AIR_SCREEN_PASS_LAYER, AIR_VERSION, Acceleration, AirActionError, AirAppImpl, AirBufferUpdateBatch, AirColorContractError, AirContentSizeFitter, AirFlatTrack, AirFlatTrackCursor, AirGlyphIconLayer, AirGlyphText, AirMRTTarget, AirPixelGrid, AirPixelPerfect, AirRenderTarget, AirTransmissionCapture, AirTypewriter, AirUIMesh, AlphaKey, AmbientInfo, AnimCurve, Animation$2 as Animation, AnimationClip, Animation$2 as AnimationComponent, AnimationManager, AnimationState$1 as AnimationState, Asset, AssetBank, AssetLibrary, AssetManager, AsyncDelegate, Atlas, AudioClip, AudioPCMDataView, AudioService, AudioSource, AudioSource as AudioSourceComponent, BASELINE_RATIO, BITMASK_TAG, Node$1 as BaseNode, BaseRenderData, SkinnedMeshBatchRenderer as BatchedSkinningModelComponent, BatchingUtility, Billboard, BitMask, BitmapFont, BlockInputEvents, BlockInputEvents as BlockInputEventsComponent, BloomStage, BoxCharacterController, BoxCollider, BoxCollider2D, BoxCollider as BoxColliderComponent, BufferAsset, BuiltinResMgr, Burst, Button, Button as ButtonComponent, CCBoolean, CCClass, CCFloat, CCInteger, CCLoader, CCObject, CCObjectFlags, CCString, CacheMode, CachedArray, CallbacksInvoker, Camera, Camera as CameraComponent, Canvas, Canvas as CanvasComponent, CapsuleCharacterController, CapsuleCollider, CapsuleCollider as CapsuleColliderComponent, CharacterController, CharacterControllerContact, CircleCollider2D, Collider, Collider2D, Collider as ColliderComponent, Color, ColorKey, ColorOvertimeModule, CompactValueTypeArray, Component, ConeCollider, ConfigurableConstraint, ConstantForce, Constraint, Contact2DType, CurveRange, CylinderCollider, CylinderCollider as CylinderColliderComponent, DEFAULT_OCTREE_DEPTH, DEFAULT_WORLD_MAX_POS, DEFAULT_WORLD_MIN_POS, DebugMode, DebugView, DeferredPipeline, Details, DirectionalLight, DirectionalLight as DirectionalLightComponent, Director, DirectorEvent, DistanceJoint2D, DynamicAtlasManager, EAxisDirection, ECollider2DType, EColliderType, EJoint2DType, ENUM_TAG, EPSILON$3 as EPSILON, EPhysics2DDrawFlags, EPhysicsDrawFlags, ERaycast2DType, ERigidBody2DType, ERigidBodyType, EXT_MESHOPT_COMPRESSION, EasingMethod, EditBox, EditBox as EditBoxComponent, EditorExtendable, EffectAsset, EmptyDevice, Enum, Event, EventAcceleration, EventGamepad, EventHMD, EventHandheld, EventHandle, EventHandler, EventInfo, EventKeyboard, EventMouse, EventTarget, EventTouch, Eventify, ExtrapolationMode, FeedStatusController, FixedConstraint, FixedJoint2D, FogInfo, Font, ForceOvertimeModule, ForwardFlow, ForwardPipeline, ForwardStage, GCObject, GLTFAsset, GLTFError, GLTFExtensionRegistry, GLTFLoader, Game, GbufferStage, GeometryRenderer, Gradient, GradientRange, Graphics, Graphics as GraphicsComponent, HALF_PI, HingeConstraint, HingeJoint2D, HorizontalTextAlignment, HtmlTextParser, ImageAsset, Input, InstanceMaterialType, InstancedBuffer, Intersection2D, JavaScript, Joint2D, JsonAsset, KHR_DRACO_MESH_COMPRESSION, KHR_MESHOPT_COMPRESSION, KHR_MESH_QUANTIZATION, KTX2_RAW_MIME, KeyCode, LOD, LODGroup, LRUCache, Label, LabelAtlas, Label as LabelComponent, LabelOutline, LabelOutline as LabelOutlineComponent, LabelShadow, Layers, Layout$1 as Layout, Layout$1 as LayoutComponent, Light, Light as LightComponent, LightProbeInfo, LightingStage, LimitVelocityOvertimeModule, MATH_FLOAT_ARRAY, MIDDLE_RATIO, MainFlow, Mask, Mask as MaskComponent, MaskType, Mat3, Mat4, Material, MathBase, MaxDPR, Mesh, MeshBuffer, MeshCollider, MeshCollider as MeshColliderComponent, MeshRenderData, MeshRenderer, MissingScript, MobilityMode, MeshRenderer as ModelComponent, ModelRenderer, MotionStreak, MotionStreakAssemblerManager, MouseJoint2D, Node$1 as Node, NodeActivator, NodeEventType, NodePool, NodeSpace, NoiseModule, ObjectCurve, OctreeInfo, Overflow$1 as Overflow, PHYSICS_2D_PTM_RATIO, PageView, PageView as PageViewComponent, PageViewIndicator, PageViewIndicator as PageViewIndicatorComponent, ParticleAlignmentSpace, ParticleArcMode, ParticleAsset, ParticleCullingMode, Mode$1 as ParticleCurveMode, ParticleEmitLocation, ParticleModuleRandSeed, ParticleRenderMode, ParticleShapeType, ParticleSpace, ParticleSystem, ParticleSystem2D, ParticleSystem2DAssembler, ParticleTextureMode, ParticleTrailMode, ParticleUtils, PhysicsMaterial as PhysicMaterial, Physics2DManifoldType, Physics2DUtils, PhysicsGroup$1 as PhysicsGroup, PhysicsGroup2D, PhysicsLineStripCastResult, PhysicsMaterial, PhysicsRayResult, PhysicsSystem, PhysicsSystem2D, PipelineEventProcessor, PipelineEventType, PipelineInputAssemblerData, PipelineSceneData, PipelineStateManager, PlaneCollider, PointLight, PointToPointConstraint, PolygonCollider2D, Pool$1 as Pool, PostProcessStage, PostSettingsInfo, Prefab, PrefabLink, Primitive, PrivateNode, Profiler, ProgressBar, ProgressBar as ProgressBarComponent, QuadRenderData, Quat, QuatCurve, QuatInterpolationMode, RangedDirectionalLight, RatioSampler, RealCurve, RealInterpolationMode, Rect, RecyclePool, ReflectionProbe, ReflectionProbeFlow, ReflectionProbeManager, ReflectionProbeStage, ReflectionProbeType, RelativeJoint2D, UIRenderer as RenderComponent, RenderData$1 as RenderData, RenderFlow, RenderPipeline, RenderRoot2D, RenderStage, RenderTexture, UIRenderer as Renderable2D, ModelRenderer as RenderableComponent, Renderer, RenderingSubMesh, ResolutionPolicy, RichText as RichTextComponent, RigidBody, RigidBody2D, RigidBody as RigidBodyComponent, Root, RotationOvertimeModule, SUPPORTED_IMAGE_MIMES, SafeArea, SafeArea as SafeAreaComponent, Scene, SceneAsset, SceneGlobals, SceneStack, Scheduler, Script, ScrollBar, ScrollBar as ScrollBarComponent, ScrollView, ScrollView as ScrollViewComponent, Settings, SettingsCategory, ShadowFlow, ShadowStage, ShadowsInfo, ShapeModule, SimplexCollider, Size, SizeOvertimeModule, SkelAnimDataHub, SkeletalAnimation, SkeletalAnimation as SkeletalAnimationComponent, SkeletalAnimationState, Skeleton$1 as Skeleton, SkinInfo, SkinnedMeshBatchRenderer, SkinnedMeshRenderer, SkinnedMeshUnit, SkinnedMeshRenderer as SkinningModelComponent, SkinnedMeshUnit as SkinningModelUnit, SkyboxInfo, Slider, Slider as SliderComponent, SliderJoint2D, Socket, Sorting, Sorting2D, SortingLayers, SphereCollider, SphereCollider as SphereColliderComponent, SphereLight, SphereLight as SphereLightComponent, SpotLight, SpotLight as SpotLightComponent, SpringJoint2D, Sprite, SpriteAtlas, Sprite as SpriteComponent, SpriteFrame, SpriteFrameEvent, SpriteRenderer, StencilManager, SubContextView, System, SystemEvent, SystemEventType, SystemPriority, TRANSMISSION_LAYER, TTFFont, TWO_PI, TangentWeightMode, TerrainCollider, TextAsset, Texture2D, TextureAnimationModule, TextureCube, TiledLayer, TiledMap, TiledMapAsset, TiledObjectGroup, TiledTile, TiledUserNodeData, Toggle, Toggle as ToggleComponent, ToggleContainer, ToggleContainer as ToggleContainerComponent, Touch, TrailModule, TransformBit, Tween, TweenAction, TweenSystem, TypeScript, Batcher2D as UI, UIComponent, UICoordinateTracker, UICoordinateTracker as UICoordinateTrackerComponent, UIDrawBatch, UIMesh, UIMeshRenderer, UIMeshRenderer as UIModelComponent, UIOpacity, UIOpacity as UIOpacityComponent, UIRenderer as UIRenderable, UIRenderer, UIReorderComponent, UIStaticBatch, UIStaticBatch as UIStaticBatchComponent, UITransform, UITransform as UITransformComponent, vertexFormat as UIVertexFormat, engineVersion as VERSION, ValueType, Vec2, Vec3, Vec4, VelocityOvertimeModule, VerticalTextAlignment, VideoClip, VideoPlayer, View, ViewGroup, WebGL2Device, WebView, WheelJoint2D, Widget, Widget as WidgetComponent, WorkerPool, WorldNode3DToLocalNodeUI, WorldNode3DToWorldNodeUI, __checkObsoleteInNamespace__, __checkObsolete__, _decorator, _resetDebugSetting, absMax, absMaxComponent, airActionSourceKey, airGraphicsCommandsToSvg, airPixelOrtho, animation, applyMixins, approx, approxGE, approxGT, approxLE, approxLT, assert, assertID, assertIsNonNullable, assertIsTrue, assertValidSource, assertsArrayIndex, assetManager, attachAirBloom, attachAirMotionDriver, attachAirSpriteMask, attachAirVignette, attachContextHealth, bezier$1 as bezier, bezierByTime, binarySearch, binarySearchBy, binarySearchEpsilon, bindAirMotionNode, bindAirMotionOpacity, bindAirMotionUniform, bindAirPrefilteredEnvironment, bits, buildSkeletonTree, builtinResMgr, ccenum, cclegacy, checkWorkerScript, clamp$1 as clamp, clamp01, color$1 as color, compileAirFlatRealTrack, computeRatioByType, configureGLTFLoaderDefaults, convertUtils, createActionInput, createActionState, createAirApp, createAirBone2dPlayer, createAirDOMOverlay, createAirFlatEvents, createAirGlassDOMAdapter, createAirGlassLayer, createAirGpuParticleField, createAirGradientEffect, createAirHTMLSource, createAirInstanceBatch, createAirInstanceMaterial, createAirMRTTarget, createAirMorphField, createAirMotionStagger, createAirMotionTimeline, createAirParticleSystem, createAirPostProcess, createAirPrefilteredEnvironment, createAirRenderTarget, createAirScreenEffect, createAirScreenPass, createAirTextureSprite, createAirUIBlendScope, createAirUnlitFogEffect, createAtlasHandle, createAtlasSpriteFrame, createBitmapFont, createBox3DKinematicTarget, createDefaultPipeline, createDracoDecoder, createKTX2Transcoder, createMeshoptDecoder, createPrimitiveGeometry, createSessionGate, createSessionScope, createStepClock, createUICanvas, createWorker, debug, debugID, defaultTransmissionVisibility, deprecateModuleExportedName, describeAirTextureFormat, deserialize, deserializeTag, detectImageMime, director, disallowAnimation, displayName, displayOrder, dracoCompressionFactory, index$2 as dragonBones, drawAirGraphics, dynamicAtlasManager, easing, editable, editorExtrasTag, enumerableProps, equals$2 as equals, error$1 as error, errorID, find, flattenCodeArray, floatToHalf, forgetInterruptedActionSource, formerlySerializedAs$3 as formerlySerializedAs, fragmentText, frameObject, game, garbageCollectionManager, geometry, getAirHTMLSourceSupport, getBaselineOffset, getBox2D3Stats, getEnglishWordPartAtFirst, getEnglishWordPartAtLast, getError, getOptimalWorkerCount, getPathFromRoot, getPhaseID$1 as getPhaseID, getSerializationMetadata, getSymbolAt, getSymbolCodeAt, getSymbolLength, getWorkerCapabilities, getWorkerConcurrencyLimit, getWorldTransformUntilRoot, index$5 as gfx, graphicsAssemblerManager as graphicsAssembler, halfToFloat, input, inspectAirAnimationControllers, inspectAirDirectionalLights, inspectAirGeometry, inspectAirMaterial, inspectAirMeshMaterial, instantiate, instantiateTiledObjects, inverseLerp, isAirDepthFormat, isAirSRGBFormat, isCCClassOrFastDefined, isCCObject, isDisplayStats, isEnglishWordPartAtFirst, isEnglishWordPartAtLast, isKTX2, isKTX2Available, isMeshoptAvailable, isSupportStandardWorker, isTransmissionMaterial, isUnicodeCJK, isUnicodeSpace, isValid, isWorkerSupported, js$1 as js, labelAssembler, labelNode, layoutAirGlyphs, lerp, loadAssetAsync, loadAtlas, loadBitmapFont, loadBox2D3, loadTiledMap, loadWasmModuleSpine, loader, log, logID, macro, markAsWarning, mat4, math, measureAirGlyphFallback, index$6 as memop, mergeAirBufferUpdateRanges, meshQuantizationFactory, meshoptCompressionFactory, misc, murmurhash2_32_gc, native$1 as native, nextPow2, override$1 as override, parseAirGlyphTags, parseAtlasText, parseBone2dProject, parseFnt, path, physics, pingPong, define$1 as pipeline, index$1 as postProcess, preTransforms, prefilterAirEnvironment, primitives, profiler, pseudoRandom, pseudoRandomRange, pseudoRandomRangeInt, quat$1 as quat, queryBox3DCommittedColliders, queryBox3DCommittedRay, random$1 as random, randomRange, randomRangeInt, range$1 as range, rangeStep, rasterizeAirGraphics, readBox3DBodyMotion, readConstraintState as readBox3DConstraintState, rect, registerBox3DBeforeStep, registerGLTFLoader, removeProperty, renderer, rendering, repeat$2 as repeat, replaceProperty, resolveAirPixelRatio, resolveAirTextureFormat, resources, restoreBindPose, safeMeasureText, sampleAirImageShape, sampleAirTextShape, sampleAirTriangleShape, sampleAnimationCurve, sampleBone2dProject, screen$1 as screen, selectPhysics2DBackend, selectPhysicsBackend, selector$1 as selector, serializable$c as serializable, serializeTag, setDefaultLogTimes, setDisplayStats, setPropertyEnumType, setPropertyEnumTypeOnAttrs, setRandGenerator, setTextureSupportForTesting, settings, shift, size, slide, index$3 as sp, spriteAssembler, spriteNode, sys, systemEvent, tiledLayerAssembler, toDegree, toRadian, tooltip, tween, tweenProgress, tweenUtil, url, utils, v2$1 as v2, v3, v4, validateAirGraphicsCommands, validateAirPrefilteredEnvironment, validateAirTextureColorContract, view, visible, visibleRect, warn, warnID, wasm, widgetManager };
 //# sourceMappingURL=cocosair.module.js.map

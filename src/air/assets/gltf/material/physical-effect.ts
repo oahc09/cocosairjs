@@ -552,12 +552,12 @@ export function gltfPhysicalEffect(): EffectAsset {
                 // Absorption over the path length, then refracted background sample (single tap).
                 // Beer-Lambert per spec: transmittance = attenuationColor ^ (d / attenuationDistance)
                 // (equivalently exp(-(-ln color) * d / dist); exact for dark media unlike the 1-color approximation).
-                'vec3 trAtten = pow(clamp(' +
+                'vec3 trAtten = vec3(1.0);',
+                'if (trPath > 0.0) trAtten = pow(clamp(' +
                     ATTENUATION_CONSTANT +
-                    '.rgb, vec3(0.0), vec3(1.0)), vec3(max(trPath, 1e-8) / max(' +
+                    '.rgb, vec3(0.0), vec3(1.0)), vec3(trPath / max(' +
                     ATTENUATION_CONSTANT +
                     '.w, 1e-4)));',
-                'if (trProjected && trPath < 1e-8) trAtten = vec3(1.0);',
                 'vec3 trColor = airSampleTransmission(trUv, s.roughness, trIor) * trAtten;',
                 '#if USE_AIR_DISPERSION',
                 `float trDisp = max(${TRANSMISSION_CONSTANT}.w, 0.0);`,

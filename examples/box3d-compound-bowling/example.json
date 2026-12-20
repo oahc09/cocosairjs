@@ -26,7 +26,14 @@
       "不得使用模拟/teleport 或降低断言替代真实 Box3D 验收",
       "不得以 CPU 或路由测试宣称视觉/物理通过"
     ],
-    "evidence": []
+    "evidence": [
+      {
+        "api": "createAirApp",
+        "source": "src/main.ts",
+        "validator": "scene-ready",
+        "sourceLocation": "L670"
+      }
+    ]
   },
   "capabilities": ["physics"],
   "scene": {
@@ -38,12 +45,12 @@
     "steps": []
   },
   "ready": {
-    "validators": []
+    "validators": ["scene-ready"]
   },
   "validation": {
-    "functional": [],
+    "functional": ["scene-ready", "no-runtime-error"],
     "interaction": [],
-    "visual": [],
+    "visual": ["visible-frame"],
     "lifecycle": [],
     "capability": []
   },
@@ -54,5 +61,6 @@
   "screenshot": {},
   "license": {
     "assets": "程序化场景；随仓库 MIT 授权。"
-  }
+  },
+  "assets": []
 }
