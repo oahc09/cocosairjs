@@ -405,7 +405,7 @@ export class GamepadInputDevice {
             }
             const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
-                return webGamepad.buttons[BUTTON_NORTH].value;
+                return webGamepad.buttons[BUTTON_NORTH]?.value ?? 0;
             }
             return 0;
         };
@@ -420,7 +420,7 @@ export class GamepadInputDevice {
             }
             const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
-                return webGamepad.buttons[BUTTON_EAST].value;
+                return webGamepad.buttons[BUTTON_EAST]?.value ?? 0;
             }
             return 0;
         };
@@ -435,7 +435,7 @@ export class GamepadInputDevice {
             }
             const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
-                return webGamepad.buttons[BUTTON_WEST].value;
+                return webGamepad.buttons[BUTTON_WEST]?.value ?? 0;
             }
             return 0;
         };
@@ -450,7 +450,7 @@ export class GamepadInputDevice {
             }
             const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
-                return webGamepad.buttons[BUTTON_SOUTH].value;
+                return webGamepad.buttons[BUTTON_SOUTH]?.value ?? 0;
             }
             return 0;
         };
@@ -458,7 +458,7 @@ export class GamepadInputDevice {
         this._buttonL1.getValue = () => {
             const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
-                return webGamepad.buttons[BUTTON_L1].value;
+                return webGamepad.buttons[BUTTON_L1]?.value ?? 0;
             }
             return 0;
         };
@@ -473,7 +473,7 @@ export class GamepadInputDevice {
             }
             const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
-                return webGamepad.buttons[BUTTON_L2].value;
+                return webGamepad.buttons[BUTTON_L2]?.value ?? 0;
             }
             return 0;
         };
@@ -493,7 +493,7 @@ export class GamepadInputDevice {
             }
             const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
-                return webGamepad.buttons[BUTTON_L3].value;
+                return webGamepad.buttons[BUTTON_L3]?.value ?? 0;
             }
             return 0;
         };
@@ -501,7 +501,7 @@ export class GamepadInputDevice {
         this._buttonR1.getValue = () => {
             const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
-                return webGamepad.buttons[BUTTON_R1].value;
+                return webGamepad.buttons[BUTTON_R1]?.value ?? 0;
             }
             return 0;
         };
@@ -516,7 +516,7 @@ export class GamepadInputDevice {
             }
             const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
-                return webGamepad.buttons[BUTTON_R2].value;
+                return webGamepad.buttons[BUTTON_R2]?.value ?? 0;
             }
             return 0;
         };
@@ -536,7 +536,7 @@ export class GamepadInputDevice {
             }
             const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
-                return webGamepad.buttons[BUTTON_R3].value;
+                return webGamepad.buttons[BUTTON_R3]?.value ?? 0;
             }
             return 0;
         };
@@ -556,7 +556,7 @@ export class GamepadInputDevice {
         this._buttonShare.getValue = () => {
             const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
-                return webGamepad.buttons[BUTTON_SHARE].value;
+                return webGamepad.buttons[BUTTON_SHARE]?.value ?? 0;
             }
             return 0;
         };
@@ -564,7 +564,7 @@ export class GamepadInputDevice {
         this._buttonOptions.getValue = () => {
             const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
-                return webGamepad.buttons[BUTTON_OPTIONS].value;
+                return webGamepad.buttons[BUTTON_OPTIONS]?.value ?? 0;
             }
             return 0;
         };
@@ -572,7 +572,7 @@ export class GamepadInputDevice {
         dpadUp.getValue = () => {
             const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
-                return webGamepad.buttons[BUTTON_DPAD_UP].value;
+                return webGamepad.buttons[BUTTON_DPAD_UP]?.value ?? 0;
             }
             return 0;
         };
@@ -580,7 +580,7 @@ export class GamepadInputDevice {
         dpadDown.getValue = () => {
             const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
-                return webGamepad.buttons[BUTTON_DPAD_DOWN].value;
+                return webGamepad.buttons[BUTTON_DPAD_DOWN]?.value ?? 0;
             }
             return 0;
         };
@@ -588,7 +588,7 @@ export class GamepadInputDevice {
         dpadLeft.getValue = () => {
             const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
-                return webGamepad.buttons[BUTTON_DPAD_LEFT].value;
+                return webGamepad.buttons[BUTTON_DPAD_LEFT]?.value ?? 0;
             }
             return 0;
         };
@@ -596,7 +596,7 @@ export class GamepadInputDevice {
         dpadRight.getValue = () => {
             const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
-                return webGamepad.buttons[BUTTON_DPAD_RIGHT].value;
+                return webGamepad.buttons[BUTTON_DPAD_RIGHT]?.value ?? 0;
             }
             return 0;
         };
