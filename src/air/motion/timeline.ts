@@ -113,6 +113,7 @@ export function createAirMotionTimeline(
 ): AirMotionTimeline {
     const planned = new Map<string, Segment[]>();
     let order = 0;
+    let lastAbsoluteEnd = 0;
     const compile = (group: readonly AirMotionEntry[], base: number, depth: number): number => {
         if (!Array.isArray(group) || depth > 24) throw new RangeError('Invalid motion group');
         const labels = new Map<string, number>();
@@ -157,13 +158,17 @@ export function createAirMotionTimeline(
                 };
                 const list = planned.get(entry.channel) ?? [];
                 list.push(segment);
+                lastAbsoluteEnd = Math.max(lastAbsoluteEnd, segment.end);
                 planned.set(entry.channel, list);
                 end = Math.max(end, finite(position + entry.duration, 'local end'));
             }
         }
         return end;
     };
-    const duration = compile(entries, 0, 0);
+    const localDuration = compile(entries, 0, 0);
+    // Nested offsets can round differently in the group cursor and in the
+    // absolute sample times. Never stop before a compiled endpoint.
+    const duration = Math.max(localDuration, lastAbsoluteEnd);
     const lanes: Lane[] = [];
     for (const [name, segments] of planned) {
         const channel = channels[name];

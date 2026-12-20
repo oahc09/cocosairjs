@@ -61,6 +61,53 @@ test('at equal starts, later declaration replaces earlier; zero duration is a st
     expect(x.read()).toBe(12);
 });
 
+test('decimal nested groups reach the final step before firing onFinish', () => {
+    const x = channel(1);
+    const onFinish = jest.fn(() => x.read());
+    const timeline = createAirMotionTimeline(
+        [
+            {
+                at: 0.1,
+                group: [{ at: 0.2, group: [{ at: 0.3, channel: 'x', to: 9, duration: 0 }] }],
+            },
+        ],
+        { x },
+        { onFinish },
+    );
+
+    timeline.play();
+    timeline.advance(0.5);
+    expect(x.read()).toBe(1);
+    expect(onFinish).not.toHaveBeenCalled();
+    timeline.advance(0.2);
+    expect(x.read()).toBe(9);
+    expect(timeline.time).toBe(timeline.duration);
+    expect(timeline.playing).toBe(false);
+    expect(onFinish).toHaveReturnedWith(9);
+    expect(onFinish).toHaveBeenCalledTimes(1);
+});
+
+test('clamped seek and reduced motion apply the final nested step', () => {
+    const entries = [
+        {
+            at: 0.1,
+            group: [{ at: 0.2, group: [{ at: 0.3, channel: 'x', to: 9, duration: 0 }] }],
+        },
+    ];
+    const x = channel(1);
+    const y = channel(2);
+    const onFinish = jest.fn();
+    const timeline = createAirMotionTimeline(entries, { x }, { onFinish });
+    const reduced = createAirMotionTimeline(entries, { x: y }, { reducedMotion: true });
+
+    timeline.seek(1);
+    expect(x.read()).toBe(9);
+    expect(onFinish).not.toHaveBeenCalled();
+    reduced.play();
+    expect(y.read()).toBe(9);
+    expect(reduced.playing).toBe(false);
+});
+
 test('seek never fires finish; explicit play, pause, revert, destruction and reduced motion', () => {
     const value = channel(5);
     const onFinish = jest.fn();
