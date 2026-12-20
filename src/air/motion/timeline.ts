@@ -113,33 +113,52 @@ export function createAirMotionTimeline(
 ): AirMotionTimeline {
     const planned = new Map<string, Segment[]>();
     let order = 0;
-    const compile = (group: readonly AirMotionEntry[], base: number, depth: number): number => {
+    const compile = (
+        group: readonly AirMotionEntry[],
+        base: number,
+        depth: number,
+    ): { local: number; absolute: number } => {
         if (!Array.isArray(group) || depth > 24) throw new RangeError('Invalid motion group');
-        const labels = new Map<string, number>();
+        const labels = new Map<string, { local: number; absolute: number }>();
         let end = 0;
+        let absoluteEnd = base;
         for (const entry of group as readonly AirMotionEntry[]) {
             if (++order > 16384) throw new RangeError('Motion entry limit exceeded');
             if (!entry || typeof entry !== 'object') throw new TypeError('Invalid motion entry');
             const at = entry.at;
             let position = end;
-            if (typeof at === 'number') position = at;
-            else if (at !== undefined) {
+            // Keep local validation, but an appended entry must not precede
+            // its group's actual compiled end due to rounding.
+            const cursor = Math.max(base + end, absoluteEnd);
+            let anchor = cursor;
+            if (typeof at === 'number') {
+                position = at;
+                anchor = base + at;
+            } else if (at !== undefined) {
                 if (!at || typeof at !== 'object') throw new TypeError('Invalid motion position');
                 if ('label' in at) {
                     const target = labels.get(at.label);
                     if (target === undefined) throw new Error(`Unknown motion label: ${at.label}`);
-                    position = target + (at.offset ?? 0);
-                } else position = end + at.afterEnd;
+                    const offset = at.offset ?? 0;
+                    position = target.local + offset;
+                    anchor = target.absolute + offset;
+                } else {
+                    position = end + at.afterEnd;
+                    anchor = cursor + at.afterEnd;
+                }
             }
             if (finite(position, 'position') < 0) throw new RangeError('Motion position cannot precede its group');
-            const start = finite(base + position, 'start');
+            const start = Math.max(base, finite(anchor, 'start'));
             if ('label' in entry) {
                 if (!validName(entry.label) || labels.has(entry.label))
                     throw new Error('Invalid or duplicate motion label');
-                labels.set(entry.label, position);
+                labels.set(entry.label, { local: position, absolute: start });
                 end = Math.max(end, position);
+                absoluteEnd = Math.max(absoluteEnd, start);
             } else if ('group' in entry) {
-                end = Math.max(end, finite(position + compile(entry.group, start, depth + 1), 'group end'));
+                const child = compile(entry.group, start, depth + 1);
+                end = Math.max(end, finite(position + child.local, 'group end'));
+                absoluteEnd = Math.max(absoluteEnd, child.absolute);
             } else {
                 if (!validName(entry.channel) || !Object.prototype.hasOwnProperty.call(channels, entry.channel)) {
                     throw new Error(`Unknown motion channel: ${entry.channel}`);
@@ -159,11 +178,13 @@ export function createAirMotionTimeline(
                 list.push(segment);
                 planned.set(entry.channel, list);
                 end = Math.max(end, finite(position + entry.duration, 'local end'));
+                absoluteEnd = Math.max(absoluteEnd, segment.end);
             }
         }
-        return end;
+        return { local: end, absolute: absoluteEnd };
     };
-    const duration = compile(entries, 0, 0);
+    const end = compile(entries, 0, 0);
+    const duration = Math.max(end.local, end.absolute);
     const lanes: Lane[] = [];
     for (const [name, segments] of planned) {
         const channel = channels[name];
