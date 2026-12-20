@@ -36,8 +36,14 @@
 - **合成场景** `createSSGIIndoorScene`：红/绿侧墙、暖色地板、发光天花灯带、
   中性后墙、彩色球池（球面法线）、可选中央遮挡盒；线性辐射、tonemap 前。
 - **GLSL 片段** `SSGI_PREPASS_FRAGMENT_GLSL` / `SSGI_GATHER_FRAGMENT_GLSL`：
-  供未来 GPU 接入的源码字符串，**未编译、未接默认管线**，uniform/sampler 名为
+  供未来 GPU 接入的源码字符串，**未接默认管线**，uniform/sampler 名为
   占位，接入时须经 `AirMRTTarget`/screen-pass 绑定并做真实 GPU 验证。
+  逐像素拒绝历史时，接入方应在**当前帧像素坐标**生成有效性掩码（已考虑重投影后的历史深度、
+  法线和有效性），把 `validityMask` 的 0/1 扩展为同尺寸线性 RGBA8 的 R 字节 0/255，
+  绑定到 `u_historyValidity` 并设置 `u_useHistoryValidity=true`。着色器不会对掩码进行历史位移，
+  只有历史颜色使用 `u_cameraShiftUv`；越界历史、尺寸不符的掩码和无效像素都直接使用本帧估计。
+  `u_historyAlpha` 是本帧估计的权重（首帧、cut 或 resize 时设为 1）；若未接入掩码，
+  `u_useHistoryValidity` 默认关闭，只保留整帧权重和越界检查。
 
 ```ts
 import { createSSGIIndoorScene, SSGIPrototype } from '../src/air/rendering/ssgi-prototype';
@@ -82,8 +88,8 @@ oct8/rgb8/rg16f-oct 为 8B/px（1080p 约 15.82MiB），rgba16f 或加 velocity 
 
 - **真实 GPU 时间与带宽**：无 GPU 接入，prepass/gather 的 GPU elapsed、附件实际
   外存读写、移动 TBDR 影响均未测，不得宣称性能收益。
-- **GLSL 未编译**：片段字符串未进 Cocos effect 系统、未在 WebGL2/WebGPU 编译运行；
-  WebGPU 路径（WGSL、storage 格式）未覆盖。
+- **GLSL 集成未验证**：独立 WebGL2/SwiftShader 双像素读回只验证历史混合与越界，
+  未接入 Cocos effect 系统，也不代表物理 GPU 或 WebGPU 路径（WGSL、storage 格式）通过。
 - **真实场景接入**：无示例场景、无第 1/8/32/64 帧截图对照；合成 G-buffer 的
   位置/法线是程序化近似，不代表引擎 Forward 管线输出。
 - **透明物/离屏贡献/薄遮挡漏光**：原型明确排除或已知限制，接入前须定策略。

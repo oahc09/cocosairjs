@@ -219,8 +219,12 @@ describe('D10-04 SSGI prototype', () => {
         expect(ssgiOctEncode(0, 0, 1)).toEqual([0.5, 0.5]);
         expect(ssgiOctEncode(0, 0, -1)).toEqual([1, 1]);
         const normals: Array<[number, number, number]> = [
-            [0, 0, -1], [0, 0, 1], [0, 0.6, -0.8], [0, -0.6, -0.8],
-            [0.6, 0, -0.8], [-0.6, 0, -0.8],
+            [0, 0, -1],
+            [0, 0, 1],
+            [0, 0.6, -0.8],
+            [0, -0.6, -0.8],
+            [0.6, 0, -0.8],
+            [-0.6, 0, -0.8],
         ];
         for (const normal of normals) {
             const [u, v] = ssgiOctEncode(...normal);
@@ -234,6 +238,10 @@ describe('D10-04 SSGI prototype', () => {
         expect(SSGI_PREPASS_FRAGMENT_GLSL).toContain('layout(location = 0)');
         expect(SSGI_PREPASS_FRAGMENT_GLSL).toContain('octEncode');
         expect(SSGI_GATHER_FRAGMENT_GLSL).toContain('u_history');
+        expect(SSGI_GATHER_FRAGMENT_GLSL).toContain('u_historyAlpha < 1.0');
+        expect(SSGI_GATHER_FRAGMENT_GLSL).toContain('lessThan(historyUv, vec2(1.0))');
+        expect(SSGI_GATHER_FRAGMENT_GLSL).toContain('ivec2 pixel = ivec2(v_uv * vec2(maskSize));');
+        expect(SSGI_GATHER_FRAGMENT_GLSL).toContain('texelFetch(u_historyValidity, pixel, 0).r >= 0.5');
         expect(SSGI_GATHER_FRAGMENT_GLSL).toContain('u_energyCap');
         expect(SSGI_GATHER_FRAGMENT_GLSL).toContain('packed.a < 0.5');
     });
