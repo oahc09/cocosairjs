@@ -299,6 +299,11 @@ export class GamepadInputDevice {
         else if (!currGamepad || !cachedGamepad) {
             return true;
         }
+        // A different XR input source can reuse a hand between frames.
+        if (currGamepad.buttons.length !== cachedGamepad.buttons.length
+            || currGamepad.axes.length !== cachedGamepad.axes.length) {
+            return true;
+        }
         const cachedButtons = cachedGamepad.buttons;
         for (let j = 0; j < cachedButtons.length; ++j) {
             const cachedButton = cachedButtons[j];
