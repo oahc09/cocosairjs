@@ -53,6 +53,7 @@ import type { EventKeyboard, EventTouch, Touch as EngineTouch } from '../cocos/i
 import type { AirActionResetReason, AirActionSource, AirActionState } from './action-state';
 import { AirActionError, forgetInterruptedActionSource } from './action-state';
 import { code2KeyCode } from '../pal/input/keycodes';
+import { hasSceneStackInputBlock } from './scene-stack-input-block';
 
 export type { AirActionResetReason };
 
@@ -210,11 +211,15 @@ export function createActionInput (options: AirActionInputOptions): AirActionInp
         for (const action of state.actionsFor(source)) state.release(action, source);
     };
     const pointerDown = (source: AirActionSource) => {
-        if (!admitted()) return;
+        if (!admitted() || (source.backend === 'dom' && hasSceneStackInputBlock(canvas))) return;
         for (const action of state.actionsFor(source)) state.press(action, source);
     };
     const pointerUp = (source: AirActionSource) => {
         if (!admitted()) return;
+        if (source.backend === 'dom' && hasSceneStackInputBlock(canvas)) {
+            forgetInterruptedActionSource(state, source);
+            return;
+        }
         for (const action of state.actionsFor(source)) state.release(action, source);
     };
 

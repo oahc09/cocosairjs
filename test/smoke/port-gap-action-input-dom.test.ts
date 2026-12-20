@@ -3,6 +3,7 @@
 // 断言按实际 domChannel 分派；pointer 家族的真实验证归浏览器采集（Lead 统一接线）。
 import { createActionState, type AirActionState } from '../../src/air/action-state';
 import { createActionInput, createSessionGate, type AirActionInput } from '../../src/air/action-input';
+import { acquireSceneStackInputBlock } from '../../src/air/scene-stack-input-block';
 
 const LEGACY = typeof window.PointerEvent !== 'function';
 
@@ -177,6 +178,39 @@ describe('PG-28 dom backend adapter (real DOM listeners)', () => {
             window.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 4 }));
             expect(state.held('touch')).toBe(false);
         }
+
+        // Active scene transition: retirement belongs to this pointer, not a gameplay release.
+        const gesture = (down: boolean, id: number) => {
+            if (LEGACY) {
+                fireTouch(canvas, down ? 'touchstart' : 'touchend', [id]);
+            } else {
+                canvas.dispatchEvent(new PointerEvent(down ? 'pointerdown' : 'pointerup', {
+                    bubbles: true, pointerId: id, pointerType: 'touch',
+                }));
+            }
+        };
+        state.reset('restart');
+        pressKey(canvas, 'KeyF');
+        gesture(true, 71);
+        expect(state.consumeTick().pressed).toEqual(['fire', 'touch']);
+        const unlockA = acquireSceneStackInputBlock(canvas);
+        const unlockB = acquireSceneStackInputBlock(canvas);
+        try {
+            unlockA();
+            unlockA();
+            gesture(false, 71);
+            gesture(true, 73);
+            expect(state.heldSources('touch')).toEqual([]);
+            expect(state.consumeTick().transitions).toEqual([]);
+            expect(state.held('fire')).toBe(true);
+        } finally {
+            unlockA();
+            unlockB();
+        }
+        gesture(true, 74);
+        expect(state.consumeTick().pressed).toEqual(['touch']);
+        gesture(false, 74);
+        expect(state.consumeTick().released).toEqual(['touch']);
     });
 
     test('attach never steals focus; requestFocus is explicit for Start/Resume', () => {

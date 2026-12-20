@@ -36,6 +36,7 @@ import { retireTransitionTouches } from '../cocos/input/transition-touch-retirem
 import { Node } from '../cocos/scene-graph/node';
 import { Scene } from '../cocos/scene-graph/scene';
 import { isValid } from '../cocos/core/data/object';
+import { acquireSceneStackInputBlock } from './scene-stack-input-block';
 
 /** @en A persistent page handle. @zh 常驻页面句柄。 */
 export interface PageHandle {
@@ -74,6 +75,7 @@ export class SceneStack {
     private _transitionTimer: ReturnType<typeof setTimeout> | null = null;
     private _transitionResolve: ((handle: PageHandle) => void) | null = null;
     private _blockListener: ((e: Event) => void) | null = null;
+    private _releaseDomInputBlock: (() => void) | null = null;
     private _canvas: HTMLCanvasElement | null;
     /** 过渡期输入被屏蔽的累计次数（测试观测面）。 */
     inputBlockedCount = 0;
@@ -191,6 +193,7 @@ export class SceneStack {
         for (const type of ['mousedown', 'mouseup', 'mousemove', 'touchstart', 'touchmove', 'touchend', 'keydown', 'keyup', 'wheel']) {
             this._canvas.addEventListener(type, this._blockListener, { capture: true });
         }
+        this._releaseDomInputBlock = acquireSceneStackInputBlock(this._canvas);
     }
 
     private _endInputBlock (): void {
@@ -199,6 +202,8 @@ export class SceneStack {
             this._canvas.removeEventListener(type, this._blockListener, { capture: true } as EventListenerOptions);
         }
         this._blockListener = null;
+        this._releaseDomInputBlock?.();
+        this._releaseDomInputBlock = null;
     }
 
     /** @en Cleanup（测试/页面销毁）。 @zh 清理：摘除屏蔽监听并销毁全部页面。 */
