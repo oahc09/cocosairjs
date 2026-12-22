@@ -81,3 +81,35 @@ void main(){vec2 uv=viewport.xy+v_uv*viewport.zw;
  c=clamp(c,0.0,1.0);
  cc_FragColor=vec4(params.w>0.5?c:encodeSRGB(c),src.a);
 }`;
+
+// Only the opt-in output variant uses these samples. The legacy POST_OUTPUT is byte-identical.
+// Radii and chromatic offsets are measured in viewport-height units, independent of aspect.
+const POST_FLARE_HELPERS = `
+float airFlareEdge(vec2 p) {
+ vec2 edge=min(p,vec2(1.0)-p);
+ return smoothstep(0.0,0.035,min(edge.x,edge.y));
+}
+vec3 airGhost(vec2 p,vec2 direction){
+ vec2 off=direction*flareParams.y;
+ vec2 r=p+off,b=p-off;
+ return vec3(texture(bloomTexture,clamp(r,vec2(0.0),vec2(1.0))).r*airFlareEdge(r),
+             texture(bloomTexture,clamp(p,vec2(0.0),vec2(1.0))).g*airFlareEdge(p),
+             texture(bloomTexture,clamp(b,vec2(0.0),vec2(1.0))).b*airFlareEdge(b));
+}
+vec3 airFlare(vec2 p){
+ vec2 delta=p-vec2(0.5);
+ float aspect=aaParams.y/max(aaParams.x,0.000001);
+ float radius=length(delta*vec2(aspect,1.0));
+ vec2 direction=delta/max(radius,0.00001);
+ vec3 ghosts=airGhost(vec2(0.5)-delta,direction)*0.55
+            +airGhost(vec2(0.5)-delta*1.5,direction)*0.30
+            +airGhost(vec2(0.5)-delta*0.6,direction)*0.15;
+ float h=(radius-0.32)/0.09;
+ float halo=exp(-h*h);
+ return ghosts+0.25*halo*airGhost(vec2(0.5)-delta+direction*0.2,direction);
+}
+`;
+export const POST_OUTPUT_FLARE = POST_FLARE_HELPERS + POST_OUTPUT.replace(
+    'vec3 c=max(src.rgb+texture(bloomTexture,uv).rgb*params.y,vec3(0.0))*params.x;',
+    'vec3 c=max(src.rgb+texture(bloomTexture,uv).rgb*params.y+airFlare(v_uv)*flareParams.x,vec3(0.0))*params.x;',
+);

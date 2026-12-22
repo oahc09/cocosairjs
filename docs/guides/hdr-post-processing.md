@@ -15,6 +15,7 @@ const post = createAirPostProcess(camera, {
 
 post.setOptions({ toneMapping: 'reinhard', exposure: 0.8 });
 post.setOptions({ bloom: { enabled: false } });
+post.setOptions({ lensFlare: { enabled: true, intensity: 0.35, dispersion: 0.0025 } }); // 可选，全 viewport
 console.log(post.info); // 实际尺寸、层数、采样数、设置和自有资源数
 post.dispose(); // 恢复相机原目标；重复调用安全
 ```
@@ -44,9 +45,15 @@ post.dispose(); // 恢复相机原目标；重复调用安全
 
 层数、分辨率比例和采样数是创建选项；其余参数可以用 `setOptions` 原子更新。未知字段、非有限值和越界值报 `AIR_E_POST_PROCESS`。不支持的 HDR 附件明确失败，不静默回落到 LDR。当前不支持 WebGPU 或自定义/延迟管线。
 
+## 可选屏幕空间镜头光晕（Lens Flare）
+
+默认关闭。启用 `lensFlare.enabled` 后，输出阶段复用现有线性 HDR Bloom 阈值与降采样/上采样结果，计算镜像鬼影、视口比例修正的光环与 RGB 偏移，再与场景叠加、曝光、统一 tone mapping 和 sRGB 编码。不占用额外纹理或绘制阶段；开启时有额外片元采样成本，若 Bloom 禁用则仅为光晕运行原有过滤链。Bloom 的 threshold、softKnee 和 scatter 同时控制光晕源；`lensFlare.intensity` 独立控制叠加（默认 0.35，范围 0–8），`dispersion` 为画面高度归一化偏移（默认 0.0025，范围 0–0.05）。关闭或强度 0 使用原输出 shader，不增加光晕采样。透明度仍来自捕获颜色。
+
+首版仅全 viewport（0,0,1,1）、WebGL2 默认 ForwardPipeline；若光晕启用而 camera.rect 改为分屏/子 viewport，创建、设置和渲染均明确报 `AIR_E_POST_PROCESS`，不进行可能串色的合成。要使用子 viewport，须先关闭光晕。效果是屏幕空间近似，不含屏外光源、光学鬼影实测或真实镜片污渍。
+
 ## 生命周期与输出
 
-目标尺寸随原输出窗口变化，支持相机 viewport 和原有 RenderTexture 输出。一个相机只允许一个句柄；启用期间不要改写 `camera.targetTexture`。`setEnabled(false)` 恢复原目标并保留缓冲供再次启用；`dispose()` 释放自有目标、材质、全屏几何和 PSO，销毁相机节点也会触发释放。四个固定 effect 的布局与 shader 缓存按内建资源方式共享保留，不应当把它们视为实例资源泄漏。
+目标尺寸随原输出窗口变化，支持相机 viewport 和原有 RenderTexture 输出。一个相机只允许一个句柄；启用期间不要改写 `camera.targetTexture`。`setEnabled(false)` 恢复原目标并保留缓冲供再次启用；`dispose()` 释放自有目标、材质、全屏几何和 PSO，销毁相机节点也会触发释放。四个原有 effect 和按需创建的光晕输出 effect 的布局与 shader 缓存按内建资源方式共享保留，不应当把它们视为实例资源泄漏。
 
 统一出口只输出颜色，不把捕获目标的深度复制到原目标；后续相机若依赖前一相机的深度，应另外安排深度共享。`source.readColor()` 用于诊断线性 HDR 捕获值，不是最终显示图，也不证明 compositor 已呈现。不要手动销毁 `source` 或改写其附件。
 
