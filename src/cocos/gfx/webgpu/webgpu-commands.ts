@@ -238,6 +238,7 @@ function GFXFormatToWGPUTextureFormat (format: Format): GPUTextureFormat {
     case Format.RGBA32UI: return 'rgba32uint';
     case Format.RGBA32F: return 'rgba32float';
     case Format.RGB10A2: return 'rgb10a2unorm';
+    case Format.R11G11B10F: return 'rg11b10ufloat';
 
     case Format.DEPTH: return 'depth24plus';
     case Format.DEPTH_STENCIL: return 'depth24plus-stencil8';
@@ -299,6 +300,7 @@ function wGPUTextureFormatToGFXFormat (format: GPUTextureFormat): Format {
     case 'rgba32uint': return Format.RGBA32UI;
     case 'rgba32float': return Format.RGBA32F;
     case 'rgb10a2unorm': return Format.RGB10A2;
+    case 'rg11b10ufloat': return Format.R11G11B10F;
     case 'depth24plus': return Format.DEPTH;
     case 'depth24plus-stencil8': return Format.DEPTH_STENCIL;
     case 'bc1-rgba-unorm': return Format.BC1_ALPHA;
@@ -614,11 +616,12 @@ export function WebGPUCmdFuncCreateBuffer (device: WebGPUDevice, gpuBuffer: IWeb
     gpuBuffer.gpuBuffer = nativeDevice.createBuffer(bufferDesc);
 }
 
-export function WebGPUCmdFuncDestroyBuffer (device: WebGPUDevice, gpuBuffer: IWebGPUGPUBuffer): void {
+export function WebGPUCmdFuncDestroyBuffer (
+    device: WebGPUDevice, gpuBuffer: IWebGPUGPUBuffer, native = device.nativeDevice,
+): void {
     const buffer = gpuBuffer.gpuBuffer;
     gpuBuffer.gpuBuffer = null;
     if (!buffer) return;
-    const native = device.nativeDevice;
     // Encoded GFX draws retain their original native bind groups until submission or abandonment.
     if (native) retireWebGPUResource(native, buffer);
     else buffer.destroy();
@@ -1692,6 +1695,7 @@ export function TextureSampleTypeTrait (format: Format): GPUTextureSampleType {
     case Format.RG8SN:
     case Format.SRGB8_A8:
     case Format.RGB10A2:
+    case Format.R11G11B10F:
     case Format.RGBA16F:
     case Format.R16F:
     case Format.RG16F:
@@ -1718,7 +1722,6 @@ export function TextureSampleTypeTrait (format: Format): GPUTextureSampleType {
     case Format.R32I:
         return 'sint';
     case Format.R32F:
-    case Format.R11G11B10F:
     case Format.RG32F:
     case Format.RGBA32F:
         return 'unfilterable-float';

@@ -207,6 +207,20 @@ describe('glTF T5.1 physical materials', () => {
         physical.destroy();
     });
 
+    test('specularColorFactor preserves HDR tint when strength is omitted', () => {
+        const source = { extensions: { KHR_materials_specular: { specularColorFactor: [2, 0.5, 0] } } };
+        expect(() => validate(specularFactory, [source])).not.toThrow();
+        const features = physicalFeatures(source);
+        expect(physicalScalars(features).specular).toEqual({ factor0: 1, factor1: 2, color: [2, 0.5, 0] });
+        const material = createGLTFMaterial(features, [], false);
+        const color = read(material, PHYSICAL_COLOR_CONSTANT)!;
+        expect([color.x, color.y, color.z, color.w]).toEqual([2, 0.5, 0, 1]);
+        material.destroy();
+        expect(() =>
+            validate(specularFactory, [{ extensions: { KHR_materials_specular: { specularColorFactor: 'rgb' } } }]),
+        ).toThrow(/specularColorFactor/);
+    });
+
     test('specular textures bind the physical samplers; unlit ignores BRDF modifiers', () => {
         const texture = new Texture2D();
         const mapped = createGLTFMaterial(

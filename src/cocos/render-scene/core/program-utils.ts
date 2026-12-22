@@ -35,7 +35,7 @@ export interface IMacroInfo {
     isDefault: boolean;
 }
 
-function mapDefine (info: EffectAsset.IDefineInfo, def: number | string | boolean): string {
+function mapDefine (info: EffectAsset.IDefineInfo, def: number | string | boolean | undefined): string {
     switch (info.type) {
     case 'boolean': return typeof def === 'number' ? def.toString() : (def ? '1' : '0');
     case 'string': return def !== undefined ? def as string : info.options![0];
@@ -53,7 +53,7 @@ export function prepareDefines (defs: MacroRecord, tDefs: EffectAsset.IDefineInf
         const name = tmpl.name;
         const v = defs[name];
         const value = mapDefine(tmpl, v);
-        const isDefault = !v || v === '0';
+        const isDefault = value === mapDefine(tmpl, undefined);
         macros.push({ name, value, isDefault });
     }
     return macros;
@@ -92,12 +92,12 @@ export function getVariantKey (programInfo: IProgramInfo, defines: MacroRecord):
         for (let i = 0; i < tmplDefs.length; i++) {
             const tmplDef = tmplDefs[i];
             const value = defines[tmplDef.name];
-            if (!value || !tmplDef._map) {
+            if (value === undefined || !tmplDef._map) {
                 continue;
             }
             const mapped = tmplDef._map(value);
             const offset = tmplDef._offset;
-            key += `${offset}${mapped}|`;
+            if (mapped !== 0) key += `${offset}:${mapped}|`;
         }
         return `${key}${programInfo.hash}`;
     }
@@ -105,7 +105,7 @@ export function getVariantKey (programInfo: IProgramInfo, defines: MacroRecord):
     for (let i = 0; i < tmplDefs.length; i++) {
         const tmplDef = tmplDefs[i];
         const value = defines[tmplDef.name];
-        if (!value || !tmplDef._map) {
+        if (value === undefined || !tmplDef._map) {
             continue;
         }
         const mapped = tmplDef._map(value);

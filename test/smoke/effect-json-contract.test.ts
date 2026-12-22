@@ -1,3 +1,4 @@
+import { getVariantKey, prepareDefines } from '../../src/cocos/render-scene/core/program-utils';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { EffectAsset, Material, Vec4, createAirApp } from '../../src';
@@ -182,5 +183,28 @@ describe('compiled effect registration contract', () => {
             next.destroy();
             first.destroy();
         }
+    });
+});
+
+describe('shader macro cache identity', () => {
+    test('explicit numeric zero differs from the negative default', () => {
+        const def = { name: 'SIGNED', type: 'number', range: [-2, 2], _offset: 0, _map: (v: number) => v + 2 } as const;
+        const program = { defines: [def], hash: 5, uber: false } as any;
+        expect(getVariantKey(program, {})).toBe(getVariantKey(program, { SIGNED: -2 }));
+        expect(getVariantKey(program, { SIGNED: 0 })).not.toBe(getVariantKey(program, {}));
+        expect(prepareDefines({ SIGNED: 0 }, program.defines)[0]).toMatchObject({ value: '0', isDefault: false });
+        expect(prepareDefines({ SIGNED: -2 }, program.defines)[0].isDefault).toBe(true);
+    });
+    test('uber variant keys distinguish offset and mapped value boundaries', () => {
+        const program = {
+            defines: [
+                { name: 'A', _offset: 1, _map: (v: number) => v },
+                { name: 'B', _offset: 12, _map: (v: number) => v },
+            ],
+            hash: 5,
+            uber: true,
+        } as any;
+        expect(getVariantKey(program, { A: 23 })).not.toBe(getVariantKey(program, { B: 3 }));
+        expect(getVariantKey(program, { A: 0, B: 0 })).toBe(getVariantKey(program, {}));
     });
 });
