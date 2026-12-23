@@ -114,3 +114,31 @@ video-basic 的 webkit 行在三引擎矩阵是 F-135 在册间歇（复跑即�
 ---
 
 上一篇：[Physics 2D and 3D 碰撞、层与后端](./physics-2d-and-3d.md) ｜ 下一篇：[2D 资产与效果](./2d-assets-and-effects.md)
+
+## 六路业务混音控制（商业游戏 SDK）
+
+`AudioMixer` 在现有 `AudioSource` 上管理 master、music、sfx、voice、ui、ambient 六路独立的音量和静音；业务不需要重新实现播放器。Master 与子通道增益相乘，原 `AudioService.setBgmVolume` 和每次播放音量仍作为该声音的基础音量。
+
+```ts
+import { AudioMixer, AudioService } from 'cocosair';
+
+const mixer = new AudioMixer();
+const audio = new AudioService(scene, { mixer, maxSfxVoices: 8 });
+mixer.load(localStorage, 'my-game-audio-v1'); // 仅业务主动读取/写入
+mixer.setVolume('master', 0.8);
+mixer.setVolume('music', 0.5);
+mixer.setMuted('voice', true);
+await audio.load('river', '/assets/river.wav');
+const river = audio.playSound('river', { bus: 'ambient', loop: true, volume: 0.6 });
+mixer.fade('ambient', 0, 1.5);
+// 用业务时钟调用 mixer.advance(deltaSeconds)，不要传帧数。
+mixer.save(localStorage, 'my-game-audio-v1');
+// 退出场景或停止环境声时显式释放。
+river?.stop();
+app.session.own(() => audio.dispose(), 'audio-service');
+```
+
+- `playSound` 支持 sfx、voice、ui、ambient；非音乐声音共用已有上限，超限返回 null 并计数，不排队。循环声音确认启动后由返回的 handle 或服务 dispose 显式停止；未确认启动的循环在 5 秒后回收并发位。原 `playSfx` 的合法音量输入及独占 BGM API 保持兼容。
+- `fade` 使用业务给定的秒 delta，确定性线性插值；直接设置音量取消同一路尚未结束的 fade。暂停时不调用 advance，则 fade 也冻结。它不是采样级 DSP 淡变。
+- `snapshot/restore` 和 `save/load` 的版本 1 格式只持久化六路当前设置，坏数据或不支持的版本在任何修改前拒绝；存储失败由调用方处理。服务不自动修改 localStorage。
+- 此层是逻辑增益混音，不能替代物理音频设备或 WebAudio 3D spatial panner；真实空间衰减、声像和设备试听仍需单独实现/验收。

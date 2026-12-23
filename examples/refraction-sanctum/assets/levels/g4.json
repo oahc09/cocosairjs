@@ -1,0 +1,61 @@
+{
+  "id": "g4",
+  "theme": "garden",
+  "en": "Living Gate",
+  "zh": "感光之门",
+  "width": 10,
+  "height": 9,
+  "sources": [
+    {
+      "x": 0,
+      "y": 4,
+      "direction": 1,
+      "color": 7
+    }
+  ],
+  "receivers": [
+    {
+      "id": "green",
+      "x": 9,
+      "y": 4,
+      "mask": 2
+    },
+    {
+      "id": "blue",
+      "x": 4,
+      "y": 8,
+      "mask": 4
+    }
+  ],
+  "pieces": [
+    {
+      "id": "p",
+      "x": 4,
+      "y": 4,
+      "kind": "prism",
+      "orientation": 1
+    },
+    {
+      "id": "gate",
+      "x": 7,
+      "y": 4,
+      "kind": "gate",
+      "sensor": "s"
+    }
+  ],
+  "solution": [
+    {
+      "kind": "rotate",
+      "id": "p"
+    }
+  ],
+  "sensors": [
+    {
+      "id": "s",
+      "x": 4,
+      "y": 1,
+      "mask": 1
+    }
+  ],
+  "walls": []
+}

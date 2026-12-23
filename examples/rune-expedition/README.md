@@ -1,0 +1,22 @@
+# Rune Expedition · native CocosAirJS benchmark
+
+Original deterministic three-chapter deckbuilder. Native CocosAirJS R12 WebGL2 scene, Graphics, Label and Button; no DOM game controls or competing runtime. This is an internal demonstration, not an accepted Steam release.
+
+## Run
+Install the pinned R12 consumer tarball as `cocosair` (see package-lock.json; use the exact archive, SHA256 d49d3ac22a927cdf92ce6b92913b188a372fb9be5e60a37c058bd705273cc072). From the repository root compile the actual rule recipes using TS 4.9.5:
+
+    node node_modules/typescript/bin/tsc --strict --target es2020 --module es2020 --skipLibCheck --outDir examples/rune-expedition/rules tools/recipes/rune-expedition-run.ts
+    node node_modules/typescript/bin/tsc --strict --target es2020 --module commonjs --skipLibCheck --outDir examples/rune-expedition/oracle tools/recipes/rune-expedition-run.ts
+
+Add `{"type":"commonjs"}` to oracle/package.json. Start `node serve.cjs` from this directory, open http://127.0.0.1:8080/. The server resolves extensionless rule imports; not a production hosting server. Automated real pointer test: `CHROME=/absolute/path/to/chrome-headless-shell node verify.cjs`; set `FULL=1` to play the complete Warden seed 11 campaign. Test uses a separately compiled canonical rule oracle, not browser dispatch shortcuts. Storage state is a synthetic test run.
+
+Current UI: title, archetype, route, battle, reward, shop, event, rest, terminal, resume. One slot; new confirmed archetype replaces old run. Save failure rolls back a campaign action. Native pointer controls; no claim of full keyboard/gamepad/audio/i18n/settings, physical GPU, human difficulty/time, or Steam validation.
+
+## Product experience and audio
+The current candidate includes native pause/settings, EN/ZH content, persisted locale, trusted keyboard navigation (Tab/arrows, Enter/Space, Esc) and native touch controls. Master volume and mute are persisted separately via SDK AudioMixer. AudioService uses seven original generated PCM WAV assets (regenerate with `python generate-audio.py`); no third-party audio assets. It starts music after first gesture and plays UI/card/turn/reward/victory/defeat cues. Audio assets serve as audio/wav. Use `CHROME=... node ux-verify.cjs` and `CHROME=... node audio-verify.cjs` for focused input/locale/audio tests. Audio verification measures player clock and mixer gains, not human listening quality. All historical evidence is scoped to the corresponding source version; `game.pre-audio.mjs` and `locale.pre-audio.mjs` preserve the source used in the separate art-only replay.
+
+## Integrated full replay and ordinary profile persistence
+`FULL=1 CHROME=... node integrated-profile-verify.cjs` runs with a brand-new persistent Chromium profile, not a copied storage snapshot. It switches to Chinese and 60% volume, deliberately injects a campaign write failure once (state and trace unchanged, visible rollback error), then retries the actual route button. After the first reward, it closes Chromium and relaunches the same profile and origin, checks exact campaign save and settings, and continues via the real native button. The complete current audio-enabled build reaches victory after 202 actual committed native input actions, 21 cleared nodes, 3 bosses, 33/72 HP; every campaign action is compared to the independent compiled rules. A separate ordinary profile starts clean, English, and default audio. Errors: none. The reward screenshots before/after normal browser close are byte-identical. The rule-only held-out cohort of 102 unique seed/role combinations produced 60 wins, 42 valid defeats, no illegal states; this is not a human difficulty or playtime measurement. Cloud software WebGL2 only, no physical GPU/Windows/Steam acceptance. Human onboarding, unlock progression, commercial art polish, and all release acceptance gates remain separate.
+
+## Integrated SDK candidate (2026-12-23)
+The current runtime includes bilingual menus, audio recovery, the progression/practice profile, host-acknowledged campaign saves, action/gamepad menu handling and exit. The exact R12 consumer is installed via the repository root `npm run commercial:install -- <verified-tarball>`. Use `node serve.cjs` here. The source and portable content are internal candidates; real Windows/Steam, physical controller, human play duration and rights review remain open. See `docs/commercial-game/task-status-2026-12-23.md`.

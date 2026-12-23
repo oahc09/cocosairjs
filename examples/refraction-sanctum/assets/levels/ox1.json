@@ -1,0 +1,105 @@
+{
+  "id": "ox1",
+  "theme": "obsidian",
+  "en": "Serpent Circuit",
+  "zh": "蛇形长路",
+  "width": 10,
+  "height": 9,
+  "sources": [
+    {
+      "x": 0,
+      "y": 7,
+      "direction": 1,
+      "color": 1
+    }
+  ],
+  "receivers": [
+    {
+      "id": "rx",
+      "x": 6,
+      "y": 6,
+      "mask": 1
+    }
+  ],
+  "pieces": [
+    {
+      "id": "a",
+      "x": 5,
+      "y": 7,
+      "kind": "slider",
+      "orientation": 1,
+      "axis": "x",
+      "min": 2,
+      "max": 5
+    },
+    {
+      "id": "b",
+      "x": 2,
+      "y": 4,
+      "kind": "slider",
+      "orientation": 1,
+      "axis": "y",
+      "min": 2,
+      "max": 4
+    },
+    {
+      "id": "c",
+      "x": 7,
+      "y": 2,
+      "kind": "mirror",
+      "orientation": 0
+    },
+    {
+      "id": "d",
+      "x": 7,
+      "y": 6,
+      "kind": "mirror",
+      "orientation": 1
+    }
+  ],
+  "solution": [
+    {
+      "kind": "slide",
+      "id": "a",
+      "delta": -1
+    },
+    {
+      "kind": "slide",
+      "id": "a",
+      "delta": -1
+    },
+    {
+      "kind": "slide",
+      "id": "a",
+      "delta": -1
+    },
+    {
+      "kind": "rotate",
+      "id": "a"
+    },
+    {
+      "kind": "slide",
+      "id": "b",
+      "delta": -1
+    },
+    {
+      "kind": "slide",
+      "id": "b",
+      "delta": -1
+    },
+    {
+      "kind": "rotate",
+      "id": "b"
+    },
+    {
+      "kind": "rotate",
+      "id": "c"
+    },
+    {
+      "kind": "rotate",
+      "id": "d"
+    }
+  ],
+  "sensors": [],
+  "walls": []
+}

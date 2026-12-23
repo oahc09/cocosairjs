@@ -1,0 +1,12 @@
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {digest,mountAssets} from './local-resource-contract.mjs';
+const [,,sourceArg,outArg]=process.argv;if(!sourceArg||!outArg)throw Error('usage: prepare-rune-host <rune-expedition example> <new output directory>');
+const source=fs.realpathSync(sourceArg),out=path.resolve(outArg),here=path.dirname(fileURLToPath(import.meta.url));fs.mkdirSync(out);const root=path.join(out,'resources');fs.mkdirSync(root);
+const manifest=[],transforms=[];
+function emit(id,bytes){const to=path.join(root,id);fs.mkdirSync(path.dirname(to),{recursive:true});fs.writeFileSync(to,bytes,{flag:'wx'});manifest.push({id,size:bytes.length,sha256:digest(bytes)})}
+const mainFiles=['index.html','game.mjs','locale.mjs','portraits.mjs','progression.mjs','campaign-store.mjs','sound.mjs','menu-actions.mjs'];
+for(const id of mainFiles)emit(id,fs.readFileSync(path.join(source,id)));
+const ruleDir=path.join(source,'rules');for(const f of fs.readdirSync(ruleDir).sort()){if(!f.endsWith('.js'))continue;const from=fs.readFileSync(path.join(ruleDir,f)),txt=from.toString('utf8'),patched=txt.replace(/(from ['"]\.\/[A-Za-z0-9_-]+)(['"])/g,(_,$1,$2)=>$1+'.js'+$2),bytes=Buffer.from(patched);if(!bytes.equals(from))transforms.push({id:'rules/'+f,before:digest(from),after:digest(bytes),reason:'explicit ESM extension in custom protocol'});emit('rules/'+f,bytes)}
+for(const f of fs.readdirSync(path.join(source,'assets/audio')).sort()){if(!f.endsWith('.wav'))throw Error('unexpected audio asset');emit('assets/audio/'+f,fs.readFileSync(path.join(source,'assets/audio',f)))}
+const bundle='node_modules/cocosair/build/npm/cocosair.module.js',bundleBytes=fs.readFileSync(path.join(source,bundle));if(digest(bundleBytes)!=='753a479bec1a31fef4bc362f00a6d255ae63abca263ab318c3704c461f779b18')throw Error('expected exact installed R12');emit(bundle,bundleBytes);
+for(const f of ['main.mjs','preload.cjs','package.json','save-slot.mjs','local-resource-contract.mjs'])fs.copyFileSync(path.join(here,f),path.join(out,f),fs.constants.COPYFILE_EXCL);
+manifest.sort((a,b)=>a.id.localeCompare(b.id));const mounted=mountAssets(root,manifest);fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify(manifest,null,2));fs.writeFileSync(path.join(out,'receipt.json'),JSON.stringify({scope:'internal actual game host candidate',sdkHash:digest(bundleBytes),assets:mounted.count,size:mounted.bytes,transforms},null,2));console.log('GAME_HOST_PREPARED',mounted.count,mounted.bytes);

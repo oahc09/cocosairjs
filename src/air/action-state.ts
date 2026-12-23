@@ -213,6 +213,62 @@ const BACKENDS: ReadonlySet<string> = new Set(['native', 'dom', 'manual']);
 const AXIS_CLAMP = 1;
 const forgetSourceByState = new WeakMap<AirActionState, (source: AirActionSource) => void>();
 
+/** Replacement map for routed keyboard/pointer sources. Missing actions are unbound. */
+export type AirActionInputBindings = Readonly<Record<string, NonNullable<AirActionDefinition['sources']>>>;
+type BindingTables = {
+    bindings: Map<string, Map<string, AirActionBinding>>;
+    reverse: Map<string, string[]>;
+    patterns: Map<string, Array<{ pattern: AirActionPointerPattern; value: number }>>;
+};
+const bindingTablesByState = new WeakMap<AirActionState, BindingTables>();
+const replaceRoutedByState = new WeakMap<AirActionState, (tables: BindingTables) => void>();
+
+/**
+ * Atomically replace native/dom binding routes for a context or user remap.
+ * Mode declarations and manual/HUD bindings are unchanged. Conflicting controls
+ * are rejected before mutation; currently held native/dom sources are forgotten
+ * without creating gameplay edges. A fresh key/pointer press is required.
+ */
+export function replaceActionInputBindings(state: AirActionState, sources: AirActionInputBindings): void {
+    const replace = replaceRoutedByState.get(state);
+    if (!replace) throw new AirActionError('AIR_E_INVALID_SOURCE', 'state does not support routed bindings');
+    for (const name of Object.keys(sources)) {
+        if (!state.actions.includes(name)) throw new AirActionError('AIR_E_UNKNOWN_ACTION', 'unknown action: ' + name);
+    }
+    const actions: Record<string, AirActionDefinition> = Object.create(null);
+    for (const name of state.actions) {
+        const list = sources[name] ?? [];
+        for (const entry of list) {
+            if (!entry || typeof entry !== 'object') throw new AirActionError('AIR_E_INVALID_SOURCE', 'invalid routed source');
+            const source = ((entry as AirActionBinding).source ?? entry) as AirActionSource | AirActionPointerPattern;
+            if (source.backend === 'manual') throw new AirActionError('AIR_E_INVALID_SOURCE', 'manual routes are not replaceable');
+        }
+        actions[name] = { mode: state.mode(name), sources: list };
+    }
+    // Reuse declaration validation. The temporary reducer is never attached.
+    const tables = bindingTablesByState.get(createActionState({ actions }))!;
+    for (const [key, matches] of tables.reverse) {
+        if (matches.length > 1) throw new AirActionError('AIR_E_INVALID_SOURCE', 'conflicting routed binding: ' + key);
+    }
+    const pointerOwners = new Map<AirActionBackend, string>();
+    for (const [name, patterns] of tables.patterns) {
+        for (const { pattern } of patterns) {
+            const owner = pointerOwners.get(pattern.backend);
+            if (owner && owner !== name) throw new AirActionError('AIR_E_INVALID_SOURCE', 'conflicting pointer pattern');
+            pointerOwners.set(pattern.backend, name);
+        }
+    }
+    for (const [name, bindings] of tables.bindings) {
+        for (const { source } of bindings.values()) {
+            const owner = pointerOwners.get(source.backend);
+            if (source.pointerId !== undefined && owner && owner !== name) {
+                throw new AirActionError('AIR_E_INVALID_SOURCE', 'pointer pattern conflicts with explicit pointer');
+            }
+        }
+    }
+    replace(tables);
+}
+
 /** @internal Clear one interrupted source without publishing a gameplay edge. */
 export function forgetInterruptedActionSource (state: AirActionState, source: AirActionSource): void {
     forgetSourceByState.get(state)?.(source);
@@ -483,6 +539,31 @@ export function createActionState (options: AirActionStateOptions): AirActionSta
         const key = airActionSourceKey(source);
         for (const entries of active.values()) entries.delete(key);
         pending = pending.filter((edge) => airActionSourceKey(edge.source) !== key);
+    });
+    bindingTablesByState.set(state, { bindings, reverse, patterns });
+    replaceRoutedByState.set(state, (tables) => {
+        // Forget routed sources only. Independent manual/gamepad/HUD state survives.
+        for (const entries of active.values()) {
+            for (const [key, entry] of entries) if (entry.source.backend !== 'manual') entries.delete(key);
+        }
+        pending = pending.filter(edge => edge.source.backend === 'manual');
+        for (const name of names) {
+            const perAction = bindings.get(name)!;
+            for (const [key, binding] of perAction) if (binding.source.backend !== 'manual') perAction.delete(key);
+            for (const [key, binding] of tables.bindings.get(name)!) perAction.set(key, binding);
+            const manual = (patterns.get(name) ?? []).filter(item => item.pattern.backend === 'manual');
+            const list = [...manual, ...(tables.patterns.get(name) ?? [])];
+            if (list.length) patterns.set(name, list);
+            else patterns.delete(name);
+        }
+        reverse.clear();
+        for (const [name, perAction] of bindings) {
+            for (const key of perAction.keys()) {
+                const routed = reverse.get(key) ?? [];
+                routed.push(name);
+                reverse.set(key, routed);
+            }
+        }
     });
     return state;
 }

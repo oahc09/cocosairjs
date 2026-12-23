@@ -1,0 +1,73 @@
+{
+  "id": "a3",
+  "theme": "aurora",
+  "en": "Crossing Rails",
+  "zh": "交叉轨道",
+  "width": 10,
+  "height": 9,
+  "sources": [
+    {
+      "x": 0,
+      "y": 6,
+      "direction": 1,
+      "color": 7
+    }
+  ],
+  "receivers": [
+    {
+      "id": "red",
+      "x": 0,
+      "y": 2,
+      "mask": 1
+    },
+    {
+      "id": "green",
+      "x": 5,
+      "y": 0,
+      "mask": 2
+    },
+    {
+      "id": "blue",
+      "x": 9,
+      "y": 2,
+      "mask": 4
+    }
+  ],
+  "pieces": [
+    {
+      "id": "a",
+      "x": 3,
+      "y": 6,
+      "kind": "slider",
+      "orientation": 0,
+      "axis": "x",
+      "min": 2,
+      "max": 5
+    },
+    {
+      "id": "p",
+      "x": 5,
+      "y": 2,
+      "kind": "prism",
+      "orientation": 1
+    }
+  ],
+  "solution": [
+    {
+      "kind": "slide",
+      "id": "a",
+      "delta": 1
+    },
+    {
+      "kind": "slide",
+      "id": "a",
+      "delta": 1
+    },
+    {
+      "kind": "rotate",
+      "id": "p"
+    }
+  ],
+  "sensors": [],
+  "walls": []
+}

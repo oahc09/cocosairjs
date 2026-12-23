@@ -115,3 +115,83 @@ Lead S23另测Chromium原生冻结/恢复及最小化/还原命令：页面仍�
 
 - 结合 `createAirApp` 可将适配器绑定 `app.session`，并用 `app.session.own(() => input.dispose())` 归还监听器。`releaseScene` 失活会立即清状态，随后清理解绑；新场景使用新 scope 和新适配器。
 - 会话所有权、releaseScene/close 范围由 PG-30 定义；`AirActionSessionGate` 是它的连接点，不代替会话管理。
+
+## 商业游戏输入上下文与标准手柄
+
+`replaceActionInputBindings(state, bindings)` 更换同一个 reducer 上 native/dom 键鼠和指针路由（未列出的动作解除这些路由），不会替换动作 mode，也保留 manual/HUD 输入。冲突控制及指针通配冲突在提交前拒绝，失败不改变当前路由；成功时撤销旧 native/dom 按住和待消费边沿，需要再次真实按下。DOM repeat 不会重新武装新绑定。初始 `createActionState` 的原有多动作绑定合同保持不变；严格冲突检查只应用于显式替换 API。
+
+`createGamepadActionInput` 显式创建标准手柄适配器，与现有 `createActionInput` 共用 reducer，而不是建立第二套动作状态机。业务在每次输入采样后消费动作边沿：
+
+```ts
+import {
+    createActionState, createActionInput, createGamepadActionInput,
+    replaceActionInputBindings,
+} from 'cocosair';
+
+const state = createActionState({
+    actions: { confirm: {}, jump: {}, moveX: { mode: 'axis' } },
+});
+const keyboard = createActionInput({ state, backend: 'dom', canvas });
+keyboard.attach();
+const controller = createGamepadActionInput({
+    state, context: 'game',
+    contexts: {
+        game: [
+            { action: 'jump', control: 'button', index: 0 },
+            { action: 'moveX', control: 'axis', index: 0, deadZone: 0.2 },
+        ],
+        menu: [{ action: 'confirm', control: 'button', index: 0 }],
+    },
+});
+
+function enterMenu() {
+    // 在同一业务 tick 内更新两类路由。
+    replaceActionInputBindings(state, {
+        confirm: [{ backend: 'dom', physicalCode: 'Enter' }],
+    });
+    controller.setContext('menu');
+}
+
+function inputTick() {
+    controller.sample();
+    return state.consumeTick();
+}
+```
+
+- `rebind(context, action, bindings)` 原子替换指定动作的手柄绑定；同一上下文重复使用相同 slot/control 会拒绝。绑定初始上下文切换、断开重接和失焦后必须先观测到中立再触发，防止按住 Confirm 时跨菜单自动选择。未收到设备事件、轮询也未观测到空 slot 时，浏览器无法可靠判定物理手柄替换。
+- 仅支持标准 Web Gamepad 映射；非标准布局不猜测。轴使用一维死区并线性重映射，按钮使用阈值；多个手柄的 source 隔离，轴贡献由已有 reducer 合计。
+- 窗口失焦或文档隐藏时撤销手柄贡献，恢复时由业务显式 `resume()`，再观测中立。可传入 session 的 active 检查；结束时 `dispose()` 解除事件与本适配器的 source。
+- `supportsDualRumble(slot)` 仅检查标准手柄声明的能力，不发出震动、不承诺设备执行效果；没有声明则返回 false。
+- 当前源级/浏览器模拟控制器验证不能代替 Windows、Steam Input 或真 Xbox 手柄验收。
+
+## 原生 Button 的菜单焦点与模态层
+
+`createMenuFocus` 不创建额外的 UI 系统：它管理现有 `Button` 的逻辑 ID、键鼠/手柄动作和原生点击的单一业务回调。每个菜单层可声明首选焦点、失效后备选和返回处理。
+
+```ts
+const menu = createMenuFocus({
+    focusChanged: (item, layerId) => {
+        // 业务将可见焦点框移到 item.button.node；item=null 时隐藏。
+    },
+});
+// 先启动场景，确保 Button 已进入 activeInHierarchy。
+menu.open({
+    id: 'main',
+    items: [
+        { id: 'start', button: startButton, activate: startGame },
+        { id: 'settings', button: settingsButton, activate: openSettings },
+    ],
+    initial: 'settings',
+    fallback: 'start',
+});
+function inputTick() {
+    controller.sample();
+    menu.consume(state.consumeTick());
+}
+app.session.own(() => menu.dispose(), 'menu-focus');
+```
+
+- 默认动作名为 previous/next/confirm/back，动作映射由既有 ActionState 负责。用 `open` / `close` 管理子层，返回只处理最上层。切换输入上下文时调用手柄适配器的 setContext；该适配器负责已按住的按钮先回到中立再武装。
+- 一次 consume 最多执行一个逻辑菜单命令；指针由原生 Button CLICK 负责，忽略带 pointerId 的映射动作，避免重复触发。业务使用唯一 activate 回调，不额外注册执行同一命令的 clickEvents。键盘确认不伪造原生点击事件。
+- 父层重建时调用 `replace`（ID 与原层相同），关闭子层后按逻辑控件 ID 恢复有效焦点，否则使用可用 fallback；禁用、隐藏、待销毁节点不参与导航。若焦点失效，先恢复可见后备项，不把同一次确认执行到新目标。无可用控件时清空焦点，返回仍可调用。
+- UI 状态变化后可调用 refresh；focusChanged 负责绘制可辨识的焦点框。当前焦点路由不声称 Canvas 屏幕阅读器或 Windows DPI 实机无障碍认证。

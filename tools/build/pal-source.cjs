@@ -96,6 +96,158 @@ function generate() {
             replace('result.height *= dpr;', 'result.height = Math.round(result.height * dpr);');
         }
         if (row.source === 'pal/input/web/gamepad-input.ts') {
+            replace(
+                '    private static _cachedWebGamepads: (WebGamepad | null)[] = [];',
+                '    private static _cachedWebGamepads = new Map<number, IGamepadCacheInfo>();',
+            );
+            replace(
+                `    private static _totalGamepadCnt = 0;
+    private static _updateGamepadCnt (): void {
+        let cnt = 0;
+        for (let i = 0, l = GamepadInputDevice._cachedWebGamepads.length; i < l; i++) {
+            if (GamepadInputDevice._cachedWebGamepads[i]) cnt++;
+        }
+        GamepadInputDevice._totalGamepadCnt = cnt;
+    }
+
+    private static _registerEvent (): void {
+        GamepadInputDevice._ensureDirectorDefined(() => {
+            GamepadInputDevice._cachedWebGamepads = GamepadInputDevice._getWebGamePads();
+            GamepadInputDevice._updateGamepadCnt();
+            legacyCC.director.on(legacyCC.Director.EVENT_BEGIN_FRAME, GamepadInputDevice._scanGamepads);
+        });
+        window.addEventListener('gamepadconnected', (e) => {
+            GamepadInputDevice._cachedWebGamepads[e.gamepad.index] = e.gamepad;
+            GamepadInputDevice._updateGamepadCnt();
+            const device = GamepadInputDevice._getOrCreateInputDevice(e.gamepad.index, true);
+            GamepadInputDevice._eventTarget.emit(InputEventType.GAMEPAD_CHANGE, new EventGamepad(InputEventType.GAMEPAD_CHANGE, device));
+        });
+        window.addEventListener('gamepaddisconnected', (e) => {
+            GamepadInputDevice._cachedWebGamepads[e.gamepad.index] = null;
+            GamepadInputDevice._updateGamepadCnt();
+            const device = GamepadInputDevice._getOrCreateInputDevice(e.gamepad.index, false);
+            GamepadInputDevice._removeInputDevice(e.gamepad.index);
+            GamepadInputDevice._eventTarget.emit(InputEventType.GAMEPAD_CHANGE, new EventGamepad(InputEventType.GAMEPAD_CHANGE, device));
+        });
+    }
+
+    private static _scanWebGamepads (devices: GamepadInputDevice[]): void {
+        const allDisconnected = GamepadInputDevice._totalGamepadCnt === 0;
+        if (allDisconnected) return;
+
+        const webGamepads = GamepadInputDevice._getWebGamePads();
+        if (!webGamepads) {
+            return;
+        }
+        for (let i = 0; i < webGamepads.length; ++i) {
+            const webGamepad = webGamepads[i];
+            if (!webGamepad) {
+                continue;
+            }
+            const cachedWebGamepad = GamepadInputDevice._cachedWebGamepads[webGamepad.index];
+            // TODO: what if cachedWebGamepad is null
+            if (cachedWebGamepad) {
+                let device: GamepadInputDevice | undefined;
+                const cachedButtons = cachedWebGamepad.buttons;
+                for (let j = 0; j < cachedButtons.length; ++j) {
+                    const cachedButton = cachedButtons[j];
+                    const button = webGamepad.buttons[j];
+                    if (Math.abs(cachedButton.value - button.value) > EPSILON) {
+                        device = GamepadInputDevice._getOrCreateInputDevice(webGamepad.index, true);
+                        break;
+                    }
+                }
+                if (device) {
+                    devices.push(device);
+                    continue;
+                }
+
+                const cachedAxes = cachedWebGamepad.axes;
+                for (let j = 0; j < cachedAxes.length; ++j) {
+                    const cachedAxisValue = cachedAxes[j];
+                    const axisValue = webGamepad.axes[j];
+                    if (Math.abs(cachedAxisValue - axisValue) > EPSILON) {
+                        device = GamepadInputDevice._getOrCreateInputDevice(webGamepad.index, true);
+                        break;
+                    }
+                }
+                if (device) {
+                    devices.push(device);
+                    continue;
+                }
+            }
+        }
+        // update cache
+        GamepadInputDevice._cachedWebGamepads = webGamepads;
+    }`,
+                `    // Poll snapshots reconcile connection events missed across focus changes and
+    // avoid comparing a live, mutating Gamepad object to itself.
+    private static _connectWebGamepad (pad: WebGamepad): GamepadInputDevice {
+        const known = GamepadInputDevice._cachedWebGamepads.has(pad.index);
+        GamepadInputDevice._cachedWebGamepads.set(pad.index, GamepadInputDevice._copyCacheGamepadValue(pad)!);
+        const device = GamepadInputDevice._getOrCreateInputDevice(pad.index, true);
+        if (!known) {
+            GamepadInputDevice._eventTarget.emit(InputEventType.GAMEPAD_CHANGE, new EventGamepad(InputEventType.GAMEPAD_CHANGE, device));
+        }
+        return device;
+    }
+
+    private static _disconnectWebGamepad (id: number): void {
+        if (!GamepadInputDevice._cachedWebGamepads.delete(id)) return;
+        const device = GamepadInputDevice._getOrCreateInputDevice(id, false);
+        GamepadInputDevice._removeInputDevice(id);
+        GamepadInputDevice._eventTarget.emit(InputEventType.GAMEPAD_CHANGE, new EventGamepad(InputEventType.GAMEPAD_CHANGE, device));
+    }
+
+    private static _registerEvent (): void {
+        GamepadInputDevice._ensureDirectorDefined(() => {
+            legacyCC.director.on(legacyCC.Director.EVENT_BEGIN_FRAME, GamepadInputDevice._scanGamepads);
+        });
+        window.addEventListener('gamepadconnected', (e) => {
+            // Do not discard pending control changes on duplicate connection events.
+            if (!GamepadInputDevice._cachedWebGamepads.has(e.gamepad.index)) GamepadInputDevice._connectWebGamepad(e.gamepad);
+        });
+        window.addEventListener('gamepaddisconnected', (e) => {
+            GamepadInputDevice._disconnectWebGamepad(e.gamepad.index);
+        });
+    }
+
+    private static _scanWebGamepads (devices: GamepadInputDevice[]): void {
+        const webGamepads = GamepadInputDevice._getWebGamePads();
+        if (!webGamepads) return;
+        const seen = new Set<number>();
+        for (const pad of webGamepads) {
+            if (!pad || pad.connected === false || seen.has(pad.index)) continue;
+            seen.add(pad.index);
+            const cached = GamepadInputDevice._cachedWebGamepads.get(pad.index);
+            if (!cached) {
+                devices.push(GamepadInputDevice._connectWebGamepad(pad));
+                continue;
+            }
+            const changed = pad.buttons.length !== cached.buttons.length || pad.axes.length !== cached.axes.length
+                || pad.buttons.some((button, i) => Math.abs(button.value - cached.buttons[i]) > EPSILON)
+                || pad.axes.some((axis, i) => Math.abs(axis - cached.axes[i]) > EPSILON);
+            GamepadInputDevice._cachedWebGamepads.set(pad.index, GamepadInputDevice._copyCacheGamepadValue(pad)!);
+            if (changed) devices.push(GamepadInputDevice._getOrCreateInputDevice(pad.index, true));
+        }
+        for (const id of GamepadInputDevice._cachedWebGamepads.keys()) {
+            if (!seen.has(id)) GamepadInputDevice._disconnectWebGamepad(id);
+        }
+    }`,
+            );
+            // A retired Web Gamepad event handle must not read a replacement at the same index.
+            replace('    private _connected = false;', '    private _connected = false;\n    private _retired = false;');
+            replace(
+                '        js.array.fastRemoveAt(GamepadInputDevice.all, removeIndex);',
+                '        GamepadInputDevice.all[removeIndex]._retired = true;\n        js.array.fastRemoveAt(GamepadInputDevice.all, removeIndex);',
+            );
+            source = replaceExactly(
+                source,
+                'const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);',
+                'const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);',
+                row.source + ': retire web handle',
+                26,
+            );
             // Unmapped Web Gamepads can omit controls in the standard layout.
             for (const control of [
                 'SOUTH', 'EAST', 'WEST', 'NORTH', 'L1', 'L2', 'L3', 'R1', 'R2', 'R3',

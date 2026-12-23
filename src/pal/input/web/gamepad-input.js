@@ -113,6 +113,7 @@ export class GamepadInputDevice {
     constructor(deviceId) {
         this._deviceId = -1;
         this._connected = false;
+        this._retired = false;
         this._webPoseState = {
             [Pose.HAND_LEFT]: { position: Vec3.ZERO, orientation: Quat.IDENTITY },
             [Pose.HAND_RIGHT]: { position: Vec3.ZERO, orientation: Quat.IDENTITY },
@@ -142,6 +143,7 @@ export class GamepadInputDevice {
         if (removeIndex === -1) {
             return;
         }
+        GamepadInputDevice.all[removeIndex]._retired = true;
         js.array.fastRemoveAt(GamepadInputDevice.all, removeIndex);
     }
     static _getOrCreateInputDevice(id, connected) {
@@ -162,81 +164,62 @@ export class GamepadInputDevice {
             }
         }, 50);
     }
-    static _updateGamepadCnt() {
-        let cnt = 0;
-        for (let i = 0, l = GamepadInputDevice._cachedWebGamepads.length; i < l; i++) {
-            if (GamepadInputDevice._cachedWebGamepads[i])
-                cnt++;
+    // Poll snapshots reconcile connection events missed across focus changes and
+    // avoid comparing a live, mutating Gamepad object to itself.
+    static _connectWebGamepad(pad) {
+        const known = GamepadInputDevice._cachedWebGamepads.has(pad.index);
+        GamepadInputDevice._cachedWebGamepads.set(pad.index, GamepadInputDevice._copyCacheGamepadValue(pad));
+        const device = GamepadInputDevice._getOrCreateInputDevice(pad.index, true);
+        if (!known) {
+            GamepadInputDevice._eventTarget.emit(InputEventType.GAMEPAD_CHANGE, new EventGamepad(InputEventType.GAMEPAD_CHANGE, device));
         }
-        GamepadInputDevice._totalGamepadCnt = cnt;
+        return device;
+    }
+    static _disconnectWebGamepad(id) {
+        if (!GamepadInputDevice._cachedWebGamepads.delete(id))
+            return;
+        const device = GamepadInputDevice._getOrCreateInputDevice(id, false);
+        GamepadInputDevice._removeInputDevice(id);
+        GamepadInputDevice._eventTarget.emit(InputEventType.GAMEPAD_CHANGE, new EventGamepad(InputEventType.GAMEPAD_CHANGE, device));
     }
     static _registerEvent() {
         GamepadInputDevice._ensureDirectorDefined(() => {
-            GamepadInputDevice._cachedWebGamepads = GamepadInputDevice._getWebGamePads();
-            GamepadInputDevice._updateGamepadCnt();
             legacyCC.director.on(legacyCC.Director.EVENT_BEGIN_FRAME, GamepadInputDevice._scanGamepads);
         });
         window.addEventListener('gamepadconnected', (e) => {
-            GamepadInputDevice._cachedWebGamepads[e.gamepad.index] = e.gamepad;
-            GamepadInputDevice._updateGamepadCnt();
-            const device = GamepadInputDevice._getOrCreateInputDevice(e.gamepad.index, true);
-            GamepadInputDevice._eventTarget.emit(InputEventType.GAMEPAD_CHANGE, new EventGamepad(InputEventType.GAMEPAD_CHANGE, device));
+            // Do not discard pending control changes on duplicate connection events.
+            if (!GamepadInputDevice._cachedWebGamepads.has(e.gamepad.index))
+                GamepadInputDevice._connectWebGamepad(e.gamepad);
         });
         window.addEventListener('gamepaddisconnected', (e) => {
-            GamepadInputDevice._cachedWebGamepads[e.gamepad.index] = null;
-            GamepadInputDevice._updateGamepadCnt();
-            const device = GamepadInputDevice._getOrCreateInputDevice(e.gamepad.index, false);
-            GamepadInputDevice._removeInputDevice(e.gamepad.index);
-            GamepadInputDevice._eventTarget.emit(InputEventType.GAMEPAD_CHANGE, new EventGamepad(InputEventType.GAMEPAD_CHANGE, device));
+            GamepadInputDevice._disconnectWebGamepad(e.gamepad.index);
         });
     }
     static _scanWebGamepads(devices) {
-        const allDisconnected = GamepadInputDevice._totalGamepadCnt === 0;
-        if (allDisconnected)
-            return;
         const webGamepads = GamepadInputDevice._getWebGamePads();
-        if (!webGamepads) {
+        if (!webGamepads)
             return;
-        }
-        for (let i = 0; i < webGamepads.length; ++i) {
-            const webGamepad = webGamepads[i];
-            if (!webGamepad) {
+        const seen = new Set();
+        for (const pad of webGamepads) {
+            if (!pad || pad.connected === false || seen.has(pad.index))
+                continue;
+            seen.add(pad.index);
+            const cached = GamepadInputDevice._cachedWebGamepads.get(pad.index);
+            if (!cached) {
+                devices.push(GamepadInputDevice._connectWebGamepad(pad));
                 continue;
             }
-            const cachedWebGamepad = GamepadInputDevice._cachedWebGamepads[webGamepad.index];
-            // TODO: what if cachedWebGamepad is null
-            if (cachedWebGamepad) {
-                let device;
-                const cachedButtons = cachedWebGamepad.buttons;
-                for (let j = 0; j < cachedButtons.length; ++j) {
-                    const cachedButton = cachedButtons[j];
-                    const button = webGamepad.buttons[j];
-                    if (Math.abs(cachedButton.value - button.value) > EPSILON) {
-                        device = GamepadInputDevice._getOrCreateInputDevice(webGamepad.index, true);
-                        break;
-                    }
-                }
-                if (device) {
-                    devices.push(device);
-                    continue;
-                }
-                const cachedAxes = cachedWebGamepad.axes;
-                for (let j = 0; j < cachedAxes.length; ++j) {
-                    const cachedAxisValue = cachedAxes[j];
-                    const axisValue = webGamepad.axes[j];
-                    if (Math.abs(cachedAxisValue - axisValue) > EPSILON) {
-                        device = GamepadInputDevice._getOrCreateInputDevice(webGamepad.index, true);
-                        break;
-                    }
-                }
-                if (device) {
-                    devices.push(device);
-                    continue;
-                }
-            }
+            const changed = pad.buttons.length !== cached.buttons.length || pad.axes.length !== cached.axes.length
+                || pad.buttons.some((button, i) => Math.abs(button.value - cached.buttons[i]) > EPSILON)
+                || pad.axes.some((axis, i) => Math.abs(axis - cached.axes[i]) > EPSILON);
+            GamepadInputDevice._cachedWebGamepads.set(pad.index, GamepadInputDevice._copyCacheGamepadValue(pad));
+            if (changed)
+                devices.push(GamepadInputDevice._getOrCreateInputDevice(pad.index, true));
         }
-        // update cache
-        GamepadInputDevice._cachedWebGamepads = webGamepads;
+        for (const id of GamepadInputDevice._cachedWebGamepads.keys()) {
+            if (!seen.has(id))
+                GamepadInputDevice._disconnectWebGamepad(id);
+        }
     }
     static _scanGamepads() {
         devicesTmp.length = 0;
@@ -403,7 +386,7 @@ export class GamepadInputDevice {
                 }
                 return 0;
             }
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return webGamepad.buttons[BUTTON_NORTH]?.value ?? 0;
             }
@@ -418,7 +401,7 @@ export class GamepadInputDevice {
                 }
                 return 0;
             }
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return webGamepad.buttons[BUTTON_EAST]?.value ?? 0;
             }
@@ -433,7 +416,7 @@ export class GamepadInputDevice {
                 }
                 return 0;
             }
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return webGamepad.buttons[BUTTON_WEST]?.value ?? 0;
             }
@@ -448,7 +431,7 @@ export class GamepadInputDevice {
                 }
                 return 0;
             }
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return webGamepad.buttons[BUTTON_SOUTH]?.value ?? 0;
             }
@@ -456,7 +439,7 @@ export class GamepadInputDevice {
         };
         this._buttonL1 = new InputSourceButton();
         this._buttonL1.getValue = () => {
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return webGamepad.buttons[BUTTON_L1]?.value ?? 0;
             }
@@ -471,7 +454,7 @@ export class GamepadInputDevice {
                 }
                 return 0;
             }
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return webGamepad.buttons[BUTTON_L2]?.value ?? 0;
             }
@@ -491,7 +474,7 @@ export class GamepadInputDevice {
                 }
                 return 0;
             }
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return webGamepad.buttons[BUTTON_L3]?.value ?? 0;
             }
@@ -499,7 +482,7 @@ export class GamepadInputDevice {
         };
         this._buttonR1 = new InputSourceButton();
         this._buttonR1.getValue = () => {
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return webGamepad.buttons[BUTTON_R1]?.value ?? 0;
             }
@@ -514,7 +497,7 @@ export class GamepadInputDevice {
                 }
                 return 0;
             }
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return webGamepad.buttons[BUTTON_R2]?.value ?? 0;
             }
@@ -534,7 +517,7 @@ export class GamepadInputDevice {
                 }
                 return 0;
             }
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return webGamepad.buttons[BUTTON_R3]?.value ?? 0;
             }
@@ -542,19 +525,19 @@ export class GamepadInputDevice {
         };
         // this._buttonTouchPad = new InputSourceButton();
         // this._buttonTouchPad.getValue = () => {
-        //     const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+        //     const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
         //     if (webGamepad) { return webGamepad.buttons[BUTTON_TOUCH_PAD].value; }
         //     return 0;
         // };
         // this._buttonHome = new InputSourceButton();
         // this._buttonHome.getValue = () => {
-        //     const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+        //     const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
         //     if (webGamepad) { return webGamepad.buttons[BUTTON_HOME].value; }
         //     return 0;
         // };
         this._buttonShare = new InputSourceButton();
         this._buttonShare.getValue = () => {
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return webGamepad.buttons[BUTTON_SHARE]?.value ?? 0;
             }
@@ -562,7 +545,7 @@ export class GamepadInputDevice {
         };
         this._buttonOptions = new InputSourceButton();
         this._buttonOptions.getValue = () => {
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return webGamepad.buttons[BUTTON_OPTIONS]?.value ?? 0;
             }
@@ -570,7 +553,7 @@ export class GamepadInputDevice {
         };
         const dpadUp = new InputSourceButton();
         dpadUp.getValue = () => {
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return webGamepad.buttons[BUTTON_DPAD_UP]?.value ?? 0;
             }
@@ -578,7 +561,7 @@ export class GamepadInputDevice {
         };
         const dpadDown = new InputSourceButton();
         dpadDown.getValue = () => {
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return webGamepad.buttons[BUTTON_DPAD_DOWN]?.value ?? 0;
             }
@@ -586,7 +569,7 @@ export class GamepadInputDevice {
         };
         const dpadLeft = new InputSourceButton();
         dpadLeft.getValue = () => {
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return webGamepad.buttons[BUTTON_DPAD_LEFT]?.value ?? 0;
             }
@@ -594,7 +577,7 @@ export class GamepadInputDevice {
         };
         const dpadRight = new InputSourceButton();
         dpadRight.getValue = () => {
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return webGamepad.buttons[BUTTON_DPAD_RIGHT]?.value ?? 0;
             }
@@ -617,7 +600,7 @@ export class GamepadInputDevice {
                 }
                 return 0;
             }
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return this._axisToButtons(webGamepad.axes[AXIS_LEFT_STICK_Y]).negative;
             }
@@ -639,7 +622,7 @@ export class GamepadInputDevice {
                 }
                 return 0;
             }
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return this._axisToButtons(webGamepad.axes[AXIS_LEFT_STICK_Y]).positive;
             }
@@ -661,7 +644,7 @@ export class GamepadInputDevice {
                 }
                 return 0;
             }
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return this._axisToButtons(webGamepad.axes[AXIS_LEFT_STICK_X]).negative;
             }
@@ -683,7 +666,7 @@ export class GamepadInputDevice {
                 }
                 return 0;
             }
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return this._axisToButtons(webGamepad.axes[AXIS_LEFT_STICK_X]).positive;
             }
@@ -706,7 +689,7 @@ export class GamepadInputDevice {
                 }
                 return 0;
             }
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return this._axisToButtons(webGamepad.axes[AXIS_RIGHT_STICK_Y]).negative;
             }
@@ -728,7 +711,7 @@ export class GamepadInputDevice {
                 }
                 return 0;
             }
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return this._axisToButtons(webGamepad.axes[AXIS_RIGHT_STICK_Y]).positive;
             }
@@ -750,7 +733,7 @@ export class GamepadInputDevice {
                 }
                 return 0;
             }
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return this._axisToButtons(webGamepad.axes[AXIS_RIGHT_STICK_X]).negative;
             }
@@ -772,7 +755,7 @@ export class GamepadInputDevice {
                 }
                 return 0;
             }
-            const webGamepad = GamepadInputDevice._getWebGamepad(this.deviceId);
+            const webGamepad = this._retired ? undefined : GamepadInputDevice._getWebGamepad(this.deviceId);
             if (webGamepad) {
                 return this._axisToButtons(webGamepad.axes[AXIS_RIGHT_STICK_X]).positive;
             }
@@ -824,7 +807,6 @@ export class GamepadInputDevice {
 GamepadInputDevice.all = [];
 GamepadInputDevice.xr = null;
 GamepadInputDevice._eventTarget = new EventTarget();
-GamepadInputDevice._cachedWebGamepads = [];
+GamepadInputDevice._cachedWebGamepads = new Map();
 GamepadInputDevice._cachedWebXRGamepadMap = null;
 GamepadInputDevice._intervalId = -1;
-GamepadInputDevice._totalGamepadCnt = 0;

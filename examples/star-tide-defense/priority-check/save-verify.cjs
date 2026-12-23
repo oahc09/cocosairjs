@@ -1,0 +1,5 @@
+const {StarTideDefense}=require('./star-tide-defense.js'),assert=require('node:assert/strict');
+const a=new StarTideDefense(123,'navigator','lunar-basin');for(let i=0;i<1500;i++){const s=a.snapshot();if(s.phase==='upgrade')a.choose(0);else if(s.phase==='playing')a.step({x:Math.cos(i/100),y:Math.sin(i/100),dash:i%181===0});else break}
+const envelope=a.save(),restored=StarTideDefense.restore(JSON.parse(JSON.stringify(envelope)));assert.deepEqual(restored.snapshot(),a.snapshot());const bad=JSON.parse(JSON.stringify(envelope));bad.state.player.hp=9999;assert.throws(()=>StarTideDefense.restore(bad),/checksum/);assert.throws(()=>StarTideDefense.restore({...envelope,version:2}),/version/);
+for(let i=0;i<600;i++){const s=a.snapshot();if(s.phase==='upgrade'){a.choose(0);restored.choose(0)}else if(s.phase==='playing'){const u={x:Math.cos(i/50),y:Math.sin(i/50),dash:i%99===0};a.step(u);restored.step(u)}else break}
+assert.deepEqual(restored.snapshot(),a.snapshot());console.log('PASS restore and identical continuation',a.snapshot().tick,'checksum and version rejection');

@@ -409,6 +409,7 @@ export class Game extends EventTarget {
                 } else {
                     input._clearEvents();
                     this._paused = false;
+                    this._startTime = performance.now();
                     this._pacer?.start();
                 }
             },
@@ -575,7 +576,7 @@ export class Game extends EventTarget {
      * @zh 提供给引擎调用暂停游戏接口。
      */
     private pauseByEngine (): void {
-        if (this._paused) { return; }
+        // Record background ownership even when an application pause already holds.
         this._pausedByEngine = true;
         this.pause();
     }

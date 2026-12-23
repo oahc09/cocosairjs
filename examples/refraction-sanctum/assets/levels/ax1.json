@@ -1,0 +1,127 @@
+{
+  "id": "ax1",
+  "theme": "aurora",
+  "en": "Relay of Gates",
+  "zh": "双重光闸",
+  "width": 10,
+  "height": 9,
+  "sources": [
+    {
+      "x": 0,
+      "y": 2,
+      "direction": 1,
+      "color": 1
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "direction": 1,
+      "color": 2
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "direction": 1,
+      "color": 4
+    }
+  ],
+  "receivers": [
+    {
+      "id": "b",
+      "x": 9,
+      "y": 7,
+      "mask": 4
+    }
+  ],
+  "pieces": [
+    {
+      "id": "a",
+      "x": 2,
+      "y": 2,
+      "kind": "slider",
+      "orientation": 1,
+      "axis": "x",
+      "min": 2,
+      "max": 4
+    },
+    {
+      "id": "b",
+      "x": 3,
+      "y": 5,
+      "kind": "slider",
+      "orientation": 1,
+      "axis": "x",
+      "min": 3,
+      "max": 7
+    },
+    {
+      "id": "first",
+      "x": 2,
+      "y": 5,
+      "kind": "gate",
+      "sensor": "s1"
+    },
+    {
+      "id": "second",
+      "x": 3,
+      "y": 7,
+      "kind": "gate",
+      "sensor": "s2"
+    }
+  ],
+  "solution": [
+    {
+      "kind": "slide",
+      "id": "a",
+      "delta": 1
+    },
+    {
+      "kind": "slide",
+      "id": "a",
+      "delta": 1
+    },
+    {
+      "kind": "rotate",
+      "id": "a"
+    },
+    {
+      "kind": "slide",
+      "id": "b",
+      "delta": 1
+    },
+    {
+      "kind": "slide",
+      "id": "b",
+      "delta": 1
+    },
+    {
+      "kind": "slide",
+      "id": "b",
+      "delta": 1
+    },
+    {
+      "kind": "slide",
+      "id": "b",
+      "delta": 1
+    },
+    {
+      "kind": "rotate",
+      "id": "b"
+    }
+  ],
+  "sensors": [
+    {
+      "id": "s1",
+      "x": 4,
+      "y": 0,
+      "mask": 1
+    },
+    {
+      "id": "s2",
+      "x": 7,
+      "y": 3,
+      "mask": 2
+    }
+  ],
+  "walls": []
+}

@@ -1,5 +1,7 @@
 # UPSTREAM
 
+2026-12-23 普通 Web Gamepad：冻结 PAL 生成器以独立数值快照比较按钮与轴长度，并轮询校正漏掉的连接/断开通知；重复事件不重发连接状态，已断开的旧手柄对象不能读取同槽位新手柄。冻结 vendor 不变，XR 扫描逻辑不变。验证仅含浏览器模拟控制器，不代表实体手柄验收。
+
 2026-12-19 Web PAL touch ownership: register the existing orphaned-continuation and expired-slot fixes in the reproducible PAL generator. Generated touch-manager and touch-input bytes match the committed implementations.
 
 2026-12-12 D10-02 dynamic buffer update ranges: `Buffer.update(buffer, size, offset)` gains an optional destination byte offset (default 0, original semantics unchanged) across the base class and the WebGL/WebGL2/WebGPU/empty backends. The GFX command layer always accepted an offset, but `Buffer.update` hard-coded 0, so partial uploads re-uploaded whole buffers or bypassed the public API (AIR instance-batch called `WebGL2CmdFuncUpdateBuffer` directly; it now uses `buffer.update`). AIR adds `AirBufferUpdateBatch`/`mergeAirBufferUpdateRanges` (`src/air/rendering/buffer-update-ranges.ts`): an explicit queue/flush boundary that merges overlapping/adjacent ranges, bridges sparse gaps only with a complete CPU shadow within a byte threshold, snapshots queued data, and rejects batches queued before a resize. Regression: `test/smoke/buffer-update-ranges.test.ts` (R05-R07). GPU/physical-device upload timing is BLOCKED on real hardware and is not claimed here; see `docs/guides/buffer-updates.md`.

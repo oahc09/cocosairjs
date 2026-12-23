@@ -38,3 +38,16 @@ ai/**/*.md
 **/*.gltf
 **/*.glb
 **/assets/**
+
+# Internal commercial SDK game rule artifacts are strict tsc outputs and are
+# byte-verified by tools/commercial-sdk/verify-recipes.mjs. Shipping HTML is
+# part of the frozen portable-revision asset manifest, not reformatted in place.
+/examples/rune-expedition/rules/
+/examples/rune-expedition/oracle/
+/examples/rune-expedition/index.html
+/examples/star-tide-defense/rules/
+/examples/star-tide-defense/priority-check/*.js
+/examples/star-tide-defense/index.html
+/examples/refraction-sanctum/rules/
+/examples/refraction-sanctum/advanced-check/*.js
+/examples/refraction-sanctum/index.html
