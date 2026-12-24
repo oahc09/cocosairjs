@@ -152,6 +152,44 @@ describe('PG-28 dom backend adapter (real DOM listeners)', () => {
         expect(state.held('fire')).toBe(false);
     });
 
+    test('nested restart delivers each gate generation once and returns its own generation', () => {
+        const gate = createSessionGate();
+        const observed: number[] = [];
+        let nested = 0;
+        gate.onChange!((change) => {
+            if (change.generation === 1) nested = gate.activate();
+        });
+        gate.onChange!((change) => observed.push(change.generation));
+        expect(gate.activate()).toBe(1);
+        expect(nested).toBe(2);
+        expect(observed).toEqual([1, 2]);
+        expect(gate.generation).toBe(2);
+    });
+
+    test('nested pause preserves the start transition, and leaves the DOM adapter inactive', () => {
+        const gate = createSessionGate();
+        const changes: Array<[boolean, string | null]> = [];
+        gate.onChange!((change) => {
+            if (change.active) gate.deactivate('pause');
+        });
+        const gated = createActionInput({ state, backend: 'dom', canvas, session: gate });
+        const resets: Array<string | undefined> = [];
+        gate.onChange!((change) => {
+            changes.push([change.active, change.reason]);
+            resets.push(state.lastReset()?.reason);
+        });
+        try {
+            gated.attach();
+            gate.activate();
+            expect(changes).toEqual([[true, null], [false, 'pause']]);
+            expect(resets).toEqual(['restart', 'deactivate']);
+            pressKey(canvas, 'KeyF');
+            expect(state.held('fire')).toBe(false);
+        } finally {
+            gated.dispose();
+        }
+    });
+
     test('explicit canvas pointer and multi-touch independence on the legacy channel', () => {
         adapter.attach();
         if (LEGACY) {
