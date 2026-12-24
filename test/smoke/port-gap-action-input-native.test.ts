@@ -61,7 +61,7 @@ describe('PG-28 native backend adapter (real engine dispatch chain)', () => {
     function key(type: 'keydown' | 'keyup', code: string, repeat = false) {
         canvasEl().dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true, repeat }));
     }
-    function touch(type: 'touchstart' | 'touchend' | 'touchcancel', ids: number[]) {
+    function touch(type: 'touchstart' | 'touchmove' | 'touchend' | 'touchcancel', ids: number[]) {
         const touches = ids.map((identifier) => ({ identifier, clientX: 0, clientY: 0 }));
         canvasEl().dispatchEvent(
             new TouchEvent(type, {
@@ -191,31 +191,41 @@ describe('PG-28 native backend adapter (real engine dispatch chain)', () => {
             touch('touchcancel', [8]);
             expect(state.held('touch')).toBe(false);
             expect(rawTouchStart).toHaveBeenCalledTimes(2);
-            // A start arriving at capacity must use a slot freed by the same timeout sweep.
-            // Keep this on the real PAL path; control only the age of the existing touch.
+            // If the render clock is stopped, PAL must still age contacts by input activity.
             const { macro } = require('../../src/cocos/core/platform/macro');
             const { touchManager } = require('../../src/pal/input/touch-manager');
+            const { game } = require('../../src/cocos/game');
             const multiTouch = macro.ENABLE_MULTI_TOUCH;
+            const timeout = macro.TOUCH_TIMEOUT;
+            let now = timeout * 3;
+            const inputClock = jest.spyOn(performance, 'now').mockImplementation(() => now);
+            const frameClock = jest.spyOn(game, 'frameStartTime', 'get').mockReturnValue(0);
             try {
                 macro.ENABLE_MULTI_TOUCH = false;
                 touch('touchstart', [19]);
-                expect(touchManager.getAllTouches().map((t: any) => t.getID())).toEqual([19]);
+                expect(touchManager.getTouch(19).lastModified).toBe(0); // Public frame timestamp is unchanged.
                 touch('touchstart', [20]);
-                expect(touchManager.getTouch(20)).toBeUndefined(); // Fresh slot is not stolen.
-                const expired = touchManager.getTouch(19);
-                const modified = jest.spyOn(expired, 'lastModified', 'get');
-                try {
-                    modified.mockReturnValue(performance.now() - macro.TOUCH_TIMEOUT - 1);
-                    touch('touchstart', [21]);
-                    expect(touchManager.getAllTouches().map((t: any) => t.getID())).toEqual([21]);
-                    expect(rawTouchStart).toHaveBeenCalledTimes(4);
-                } finally {
-                    modified.mockRestore();
-                    touch('touchend', [21]);
-                    touchManager.releaseTouch(19);
-                }
+                expect(touchManager.getTouch(20)).toBeUndefined(); // The first frame has not run.
+                frameClock.mockReturnValue(123); // Last frame before pause; now the renderer stays frozen.
+                now += timeout - 1;
+                touch('touchmove', [19]);
+                expect(touchManager.getTouch(19).lastModified).toBe(123);
+                now += timeout;
+                touch('touchstart', [20]);
+                expect(touchManager.getAllTouches().map((t: any) => t.getID())).toEqual([19]); // Exactly at timeout.
+                now += 1;
+                touch('touchmove', [20]); // A rejected ID cannot create a contact or refresh another one.
+                touch('touchstart', [21]);
+                expect(touchManager.getAllTouches().map((t: any) => t.getID())).toEqual([21]); // Reused in this START.
+                expect(rawTouchStart).toHaveBeenCalledTimes(4);
+                touch('touchend', [21]);
+                touch('touchstart', [19]);
+                expect(touchManager.getAllTouches().map((t: any) => t.getID())).toEqual([19]); // ID reuse.
             } finally {
+                for (const id of [19, 20, 21]) touchManager.releaseTouch(id);
                 macro.ENABLE_MULTI_TOUCH = multiTouch;
+                frameClock.mockRestore();
+                inputClock.mockRestore();
             }
             input.off(Input.EventType.TOUCH_START, rawTouchStart);
             adapter.dispose();
