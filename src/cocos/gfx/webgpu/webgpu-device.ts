@@ -91,9 +91,12 @@ let loadWebGPUPromise: Promise<void> | undefined;
 
 export function loadWebGPUWasmModule (): Promise<void> {
     if (loadWebGPUPromise) return loadWebGPUPromise;
-    loadWebGPUPromise = Promise.resolve()
-        .then(() => waitForWebGPUWasmInstantiation());
-    return loadWebGPUPromise;
+    const attempt = Promise.resolve().then(() => waitForWebGPUWasmInstantiation());
+    loadWebGPUPromise = attempt;
+    void attempt.catch(() => {
+        if (loadWebGPUPromise === attempt) loadWebGPUPromise = undefined;
+    });
+    return attempt;
 }
 
 export class WebGPUDevice extends Device {
@@ -229,7 +232,8 @@ export class WebGPUDevice extends Device {
             const integer = /(?:uint|sint)$/.test(native);
             const depth = native.startsWith('depth');
             if (!integer && !depth && (!native.includes('32float') || exts.has('float32-filterable'))) bits |= FormatFeatureBit.LINEAR_FILTER;
-            if (!compressed && !notRenderable.has(native)) bits |= FormatFeatureBit.RENDER_TARGET;
+            if (!compressed && !notRenderable.has(native)
+                && (native !== 'rg11b10ufloat' || exts.has('rg11b10ufloat-renderable'))) bits |= FormatFeatureBit.RENDER_TARGET;
             if (storage.has(native)) bits |= FormatFeatureBit.STORAGE_TEXTURE;
             this._formatFeatures[format] = bits;
             this._textureExclusive[format] = false;
@@ -344,7 +348,7 @@ export class WebGPUDevice extends Device {
         } else {
             warn('Filterable 32-bit float textures support is not available');
         }
-        for (const feature of ['texture-compression-bc', 'texture-compression-etc2', 'texture-compression-astc', 'indirect-first-instance'] as GPUFeatureName[]) {
+        for (const feature of ['texture-compression-bc', 'texture-compression-etc2', 'texture-compression-astc', 'indirect-first-instance', 'rg11b10ufloat-renderable'] as GPUFeatureName[]) {
             if (this._adapter.features.has(feature)) submitFeatures.push(feature);
         }
         // Use the negotiated device limits for allocations. Adapter limits are only ceilings.

@@ -299,7 +299,6 @@ export class AnimationState extends Playable {
     };
     private declare _playbackRange: { min: number; max: number; };
     private _playbackDuration = 0.0;
-    private _invDuration = 1.0;
     private _poseOutput: PoseOutput | null = null;
     private _weight = 1.0;
     private _clipEval: ReturnType<AnimationClip['createEvaluator']> | undefined;
@@ -353,7 +352,6 @@ export class AnimationState extends Playable {
         const clip = this._clip;
 
         this.duration = clip.duration;
-        this._invDuration = 1.0 / this.duration;
         this._speed = clip.speed;
         this.wrapMode = clip.wrapMode;
         this.frameRate = clip.sample;
@@ -471,10 +469,13 @@ export class AnimationState extends Playable {
 
     public setTime (time: number): void {
         this._currentFramePlayed = false;
+        // An explicit seek starts a new sampling interval, not a completed loop.
+        this._lastIterations = NaN;
+        this._lastWrapInfo = null;
         this.time = time || 0.0;
 
         if (!EDITOR_NOT_IN_PREVIEW) {
-            const info = this.getWrappedInfo(time, this._wrappedInfo);
+            const info = this.getWrappedInfo(this.time, this._wrappedInfo);
             this._clipEventEval?.ignore(info.ratio, info.direction);
         }
     }
@@ -587,40 +588,24 @@ export class AnimationState extends Playable {
     }
 
     private simpleProcess (): void {
-        const playbackStart = this._playbackRange.min;
-        const playbackDuration = this._playbackDuration;
-
-        let time = 0.0;
-        let ratio = 0.0;
-        if (playbackDuration !== 0.0) {
-            time = this.time % playbackDuration;
-            if (time < 0.0) {
-                time += playbackDuration;
-            }
-            const realTime = playbackStart + time;
-            ratio = realTime * this._invDuration;
-        }
-        this._sampleCurves(playbackStart + time);
+        // Keep the unbounded-loop fast path in step with current/sample().
+        // The reusable info object avoids allocating on each update.
+        const info = this.getWrappedInfo(this.time, this._wrappedInfo);
+        this._sampleCurves(info.time);
 
         if (this._clipEventEval || this._clipEmbeddedPlayerEval) {
-            const wrapInfo = this.getWrappedInfo(this.time, this._wrappedInfo);
             if (!EDITOR_NOT_IN_PREVIEW) {
-                this._sampleEvents(wrapInfo);
+                this._sampleEvents(info);
             }
-
-            this._sampleEmbeddedPlayers(wrapInfo);
+            this._sampleEmbeddedPlayers(info);
         }
 
         if (this._allowLastFrame) {
-            if (Number.isNaN(this._lastIterations)) {
-                this._lastIterations = ratio;
-            }
-
-            if ((this.time > 0 && this._lastIterations > ratio) || (this.time < 0 && this._lastIterations < ratio)) {
+            if (!Number.isNaN(this._lastIterations)
+                && Math.floor(info.iterations) > Math.floor(this._lastIterations)) {
                 this.emit(AnimationStateEventType.LASTFRAME, this);
             }
-
-            this._lastIterations = ratio;
+            this._lastIterations = info.iterations;
         }
     }
 
@@ -658,8 +643,8 @@ export class AnimationState extends Playable {
         const repeatCount = this.repeatCount;
 
         if (playbackDuration === 0.0) {
-            info.time = 0.0;
-            info.ratio = 0.0;
+            info.time = playbackStart;
+            info.ratio = this.duration === 0.0 ? 0.0 : playbackStart / this.duration;
             info.direction = 1.0;
             info.stopped = !!Number.isFinite(repeatCount);
             info.iterations = 0.0;

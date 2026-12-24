@@ -35,7 +35,7 @@ export function configureWebGPUAssets (url?: string): void {
 
 export function waitForWebGPUWasmInstantiation (): Promise<void> {
     if (initialization) return initialization;
-    initialization = (async () => {
+    const attempt = (async () => {
         const base = assetBase ?? (defaultAssetBase.startsWith('__AIR_')
             ? new URL('build/webgpu/', document.baseURI).href : defaultAssetBase);
         async function load (name: string): Promise<any> {
@@ -73,5 +73,10 @@ export function waitForWebGPUWasmInstantiation (): Promise<void> {
             });
         }
     })();
-    return initialization;
+    initialization = attempt;
+    // A failed asset attempt must not permanently poison subsequent initialization.
+    void attempt.catch(() => {
+        if (initialization === attempt) initialization = undefined;
+    });
+    return attempt;
 }

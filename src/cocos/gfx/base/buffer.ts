@@ -132,6 +132,11 @@ export abstract class Buffer extends GFXObject {
      */
     public abstract resize (size: number): void;
 
+    /** GPU-only byte copy at a submitted-work boundary. Unsupported backends fail explicitly. */
+    public copyFrom (_source: Buffer, _byteCount: number, _sourceOffset = 0, _destinationOffset = 0): void {
+        throw new Error('GFX_BUFFER_COPY_UNSUPPORTED');
+    }
+
     /**
      * @en Update the buffer data.
      * @zh 更新缓冲内容。
