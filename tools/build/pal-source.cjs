@@ -75,11 +75,19 @@ function generate() {
             source = require('./screen-layout-patch.cjs').patchScreenLayout(source);
             replace(
                 'return Math.min(window.devicePixelRatio ?? 1, 2);',
-                'const airCap = Number((window as any).__CCDPR_CAP__); const cap = Number.isFinite(airCap) && airCap > 0 ? airCap : (this._maxDevicePixelRatio ?? 2); return Math.min(window.devicePixelRatio ?? 1, cap);',
+                'const airCap = Number((window as any).__CCDPR_CAP__); const cap = Number.isFinite(airCap) && airCap > 0 ? airCap : (this._maxDevicePixelRatio ?? 2); return Math.min(window.devicePixelRatio ?? 1, cap) * this._airRenderScale;',
             );
             replace(
                 '    public get devicePixelRatio',
                 `    private _maxDevicePixelRatio: number | null = null;
+    private _airRenderScale = 1;
+    public setAirRenderScale (canvas: HTMLCanvasElement, scale: number): void {
+        if (!this._canvasBound || this._gameCanvas !== canvas || this._layoutStopped)
+            throw new Error('Render scale requires the bound canvas.');
+        if (scale === this._airRenderScale) return;
+        this._airRenderScale = scale;
+        this._updateContainer();
+    }
     public get maxDevicePixelRatio (): number | null { return this._maxDevicePixelRatio; }
     public get devicePixelRatio`,
             );
@@ -92,8 +100,8 @@ function generate() {
         }
         this._maxDevicePixelRatio = maximum ?? null;`,
             );
-            replace('result.width *= dpr;', 'result.width = Math.round(result.width * dpr);');
-            replace('result.height *= dpr;', 'result.height = Math.round(result.height * dpr);');
+            replace('result.width *= dpr;', 'result.width = this._airRenderScale !== 1 && result.width > 0 ? Math.max(1, Math.round(result.width * dpr)) : Math.round(result.width * dpr);');
+            replace('result.height *= dpr;', 'result.height = this._airRenderScale !== 1 && result.height > 0 ? Math.max(1, Math.round(result.height * dpr)) : Math.round(result.height * dpr);');
         }
         if (row.source === 'pal/input/web/gamepad-input.ts') {
             replace(

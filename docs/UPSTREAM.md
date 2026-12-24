@@ -731,3 +731,7 @@ reuses the native WebGL2/legacy pipeline and glTF stack, omitting aggregate feat
 roots not required by the viewer workload. The AIR-only backend-facade override
 selects a fail-closed WebGL2 profile without touching the full registration path.
 No extracted `src/cocos/` files are edited.
+
+### Runtime presentation density
+
+The AIR PAL transformation adds a canvas-bound render-scale multiplier to the already capped DPR. The native PAL resize notification keeps View, input and the presentation swapchain in the same coordinate space; the vendored PAL baseline is unchanged. This is independent of upstream pipeline shading scale.

@@ -70,6 +70,8 @@ declare module 'pal/screen-adapter' {
          * Absent on adapters that ignore this setting.
          */
         public readonly maxDevicePixelRatio?: number | null;
+        /** @internal Web presentation density. Called only after AIR app/target/scale admission. */
+        public setAirRenderScale (canvas: HTMLCanvasElement, scale: number): void;
         /**
          * The ratio of pixel sizes:
          * the size of one CSS pixel to the size of one physical pixel.

@@ -25,7 +25,7 @@ function adapter (legacy = false) {
     Object.assign(a, { _gameFrame: { clientWidth: 900, clientHeight: 900, style: { width: '', height: '' } },
         _gameContainer: { clientWidth: 900, clientHeight: 900, style: { width: '100%', height: '100%' } },
         _cachedFrameStyle: { width: '0px', height: '0px' }, _cachedContainerStyle: { width: '0px', height: '0px' },
-        _measuredLayout: '', _layoutFrame: 0, _isProportionalToFrame: false, _exactFitScreen: false,
+        _airRenderScale: 1, _canvasBound: true, _gameCanvas: {}, _measuredLayout: '', _layoutFrame: 0, _isProportionalToFrame: false, _exactFitScreen: false,
         _supportFullScreen: false, _isHeadlessMode: false, handleResizeEvent: true, emit: jest.fn() });
     return { a, context, tasks, disconnect, notify: () => observe?.() };
 }
@@ -46,6 +46,26 @@ describe('responsive host native size transaction', () => {
         a._gameFrame.clientWidth = 900;
         a.emit.mockImplementation(() => a._updateContainer()); a._updateContainer();
         expect(a.emit).toHaveBeenCalledTimes(1);
+    });
+    test('presentation scale follows capped DPR without changing it; rejects foreign and retired canvas', () => {
+        const { a, context } = adapter();
+        a._updateContainer(); a.emit.mockClear();
+        a.setAirRenderScale(a._gameCanvas, 0.5); a.setAirRenderScale(a._gameCanvas, 0.5);
+        expect(a.emit.mock.calls).toEqual([['window-resize', 675, 675]]);
+        expect(context.window.__CCDPR_CAP__).toBe(1.5);
+        expect(() => a.setAirRenderScale({}, 1)).toThrow();
+        context.window.devicePixelRatio = 1;
+        a._updateContainer(); expect(a.emit).toHaveBeenLastCalledWith('window-resize', 450, 450);
+        a.setAirRenderScale(a._gameCanvas, 1);
+        expect(a.emit).toHaveBeenLastCalledWith('window-resize', 900, 900);
+        a.destroyLayoutObserver(); expect(() => a.setAirRenderScale(a._gameCanvas, 0.5)).toThrow();
+    });
+    test('a hidden host defers render scaling until reveal; tiny visible axes stay drawable', () => {
+        const { a } = adapter(); a._updateContainer(); a.emit.mockClear();
+        a._gameFrame.clientWidth = 0; a.setAirRenderScale(a._gameCanvas, 0.25);
+        expect(a.emit).not.toHaveBeenCalled();
+        a._gameFrame.clientWidth = 1; a._updateContainer();
+        expect(a.emit).toHaveBeenLastCalledWith('window-resize', 1, 338);
     });
     test('parent observation coalesces, respects auto-resize switch and cancels on disposal', () => {
         const { a, tasks, notify, disconnect } = adapter(); a._observeLayout();
