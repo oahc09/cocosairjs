@@ -32,6 +32,7 @@ class TouchManager {
          * A map from touch ID to touch object.
          */
         this._touchMap = new Map();
+        this._lastInputAt = new WeakMap();
         this._maxTouches = 8;
     }
     /**
@@ -133,6 +134,7 @@ class TouchManager {
         touch.getLocation(tempVec2);
         touch.setPrevPoint(tempVec2);
         touch.setPoint(x, y);
+        this._lastInputAt.set(touch, performance.now());
     }
     _checkTouchMapSizeMoreThanMax(touchID) {
         if (this._touchMap.has(touchID)) {
@@ -145,7 +147,7 @@ class TouchManager {
         // Handle when exceed the max number of touches
         const now = performance.now();
         this._touchMap.forEach((touch) => {
-            if (now - touch.lastModified > macro.TOUCH_TIMEOUT) {
+            if (now - (this._lastInputAt.get(touch) ?? now) > macro.TOUCH_TIMEOUT) {
                 logID(2302, touch.getID());
                 // TODO: need to handle touch cancel event when exceed the max number of touches ?
                 this.releaseTouch(touch.getID());

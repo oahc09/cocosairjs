@@ -5,6 +5,16 @@ function patchTouchContinuity(source, file) {
         source = replaceExactly(source, a, b, file + ': touch continuity');
     };
     if (file === 'pal/input/touch-manager.ts') {
+        // Capacity belongs to native input delivery, not to the game/render frame clock.
+        replace(
+            '    private readonly _maxTouches = 8;',
+            '    private readonly _lastInputAt = new WeakMap<Touch, number>();\n    private readonly _maxTouches = 8;',
+        );
+        replace('        touch.setPoint(x, y);', '        touch.setPoint(x, y);\n        this._lastInputAt.set(touch, performance.now());');
+        replace(
+            '            if (now - touch.lastModified > macro.TOUCH_TIMEOUT) {',
+            '            if (now - (this._lastInputAt.get(touch) ?? now) > macro.TOUCH_TIMEOUT) {',
+        );
         // Preserve the merged ownership and timeout-slot fixes on regeneration.
         replace(
             '    /**\n     * Get all the current touches objects.',
