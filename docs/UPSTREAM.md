@@ -677,6 +677,10 @@ Context health marks a lost native WebGL2 context as invalid for the remainder o
 
 Native keys targeted at DOM descendants of the bound canvas no longer enter PAL keydown handling or cancel browser editing. Keyup still reaches the existing engine chain to retire keys held before DOM focus, while leaving DOM defaults and propagation intact. Direct canvas keys and explicitly forwarded events keep their prior behavior. The change is applied by `tools/build/startup-binding-patch.cjs` and regenerated into `src/pal/input/web/keyboard-input.js`; frozen public MIT PAL source and its headers remain unchanged. Focused native-input CPU regression and the real Chrome HTML texture probe cover this boundary.
 
+### Opt-in native Tab navigation on the Web canvas (2026-12-24)
+
+The existing PAL startup adaptation also reads the bound canvas's `data-air-tab-navigation="browser"` attribute. With native Tab enabled, DOM navigation and release of held keys on blur remain local to that canvas; the default game mode and explicit dispatch entry points stay compatible. No vendor-source or license changes. See [Input and Events](manual/input-and-events.md).
+
 ### Mixed-format MRT output masks (2026-11-15, implementation in progress)
 
 The WebGPU pipeline adapter reflects only the selected fragment entry point's final WGSL return interface. Unwritten color targets use a zero write mask; integer targets never blend. Shared blend state uses target zero, while independent state requires a supplied target at each attachment. Reflection that cannot prove the interface rejects MRT with a structured diagnostic, rather than treating unknown outputs as a successful empty interface. The AIR helper is bounded and does not introduce a new shader language/compiler.

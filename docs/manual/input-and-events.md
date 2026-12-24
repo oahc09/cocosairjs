@@ -25,6 +25,20 @@
 
 DOM 事件传播与引擎 `input`/节点派发是两条不同的路径。Web PAL 在 canvas 的鼠标、触摸、wheel 和键盘处理器中调用 `stopPropagation()`，阻止原生事件继续向父 DOM/window 冒泡；canvas 事件还会调用 `preventDefault()`，避免浏览器滚动等默认行为。它不阻止已执行的 window 捕获监听器，也不等同于节点的 `propagationStopped`。默认 DOM 传播策略保持不变。
 
+### 允许 Tab 离开画布（可选，仅 Web）
+
+默认情况下，画布聚焦后，Tab 和其他游戏按键一样交给引擎。若页面同时有工具栏或表单，可只在传给 `createAirApp` 的画布上启用浏览器焦点导航：
+
+```html
+<button>上一个控件</button>
+<canvas id="GameCanvas" tabindex="0" data-air-tab-navigation="browser"></canvas>
+<button>工具栏</button>
+```
+
+也可在运行时设置 `canvas.dataset.airTabNavigation = 'browser'`；删除该属性即可恢复游戏模式。属性不改变页面的 Tab 顺序，也不会主动聚焦或额外安装页面监听器。启用后，画布上的 Tab / Shift+Tab（包括重复 Tab）走原生 DOM，不会再发送游戏 Tab 事件；箭头、Q、Space 等游戏键不变。移出画布时，引擎释放仍由它持有的游戏键，避免 Shift 或方向键卡住。宿主若自行取消 DOM 的 Tab 默认行为，浏览器仍可能不移焦。
+
+此设置只影响 Web PAL 从该画布收到的 DOM 事件，不改变显式注入输入的约定。其他画布和工具栏的键盘行为由它们自己决定。这个属性随宿主 DOM 元素保留，不属于场景；切换场景不会清除它。独立注册的快捷键或动作映射也须避免重复消费 Tab；不要再加拦截 Tab 的捕获监听器。
+
 ### canvas 聚焦后的 DOM 快捷键
 
 应用原先使用 window 冒泡快捷键时，点击画布后可能收不到事件。选择原生 `input`，或将该应用的快捷键改为 window capture；同一动作不要同时接两条通道。以下是应用侧绑定配方，不是新增 SDK API：

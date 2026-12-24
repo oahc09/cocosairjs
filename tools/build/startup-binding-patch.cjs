@@ -60,6 +60,51 @@ exports.patchStartupBinding = (source, file) => {
                 "import { KeyboardCallback } from 'pal/input';",
                 "import { KeyboardCallback } from 'pal/input';\nimport { screenAdapter } from 'pal/screen-adapter';",
             );
+            // Ownership is local to the selected canvas. Explicit input injection bypasses this DOM policy.
+            replace(
+                `        canvas?.addEventListener('keydown', this._handleKeyboardDown.bind(this));
+        canvas?.addEventListener('keyup', this._handleKeyboardUp.bind(this));`,
+                `        if (!canvas) return;
+        const browserTabs = (): boolean => canvas.getAttribute?.('data-air-tab-navigation') === 'browser';
+        const held = new Set<string>();
+        const retired = new Set<string>();
+        let tabOwner: 'browser' | 'game' | null = null;
+        canvas.addEventListener('keydown', (event: KeyboardEvent) => {
+            if (event.target === canvas) {
+                if (event.code === 'Tab' || event.key === 'Tab') {
+                    if (!event.repeat || tabOwner === null) tabOwner = browserTabs() ? 'browser' : 'game';
+                    if (tabOwner === 'browser') return;
+                }
+                if (event.repeat && retired.has(event.code)) return;
+                retired.delete(event.code);
+                held.add(event.code);
+            }
+            this._handleKeyboardDown(event);
+        });
+        canvas.addEventListener('keyup', (event: KeyboardEvent) => {
+            const owned = held.delete(event.code);
+            if (event.code === 'Tab' || event.key === 'Tab') {
+                const browserOwned = tabOwner === 'browser' || (tabOwner === null && browserTabs() && !owned);
+                tabOwner = null;
+                if (browserOwned) return;
+            }
+            if (retired.delete(event.code) || (browserTabs() && !owned)) return;
+            this._handleKeyboardUp(event);
+        });
+        canvas.addEventListener('blur', () => {
+            const release = tabOwner === 'browser' || browserTabs();
+            tabOwner = null;
+            if (!release) { held.clear(); return; }
+            const codes = Array.from(held);
+            held.clear();
+            // The physical keyup can now target a sibling control; retire engine state exactly once.
+            for (const code of codes) {
+                retired.add(code);
+                const up = this._getInputEvent({ code }, InputEventType.KEY_UP);
+                this._eventTarget.emit(InputEventType.KEY_UP, up);
+            }
+        });`,
+            );
             replace(
                 '    private _handleKeyboardDown (event: KeyboardEvent): void {',
                 `    // Native HTML-in-Canvas descendants keep their browser keyboard defaults.
