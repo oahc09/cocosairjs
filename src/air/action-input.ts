@@ -94,19 +94,33 @@ export function createSessionGate (): AirActionSessionGate {
     let active = false;
     let reason: string | null = null;
     const listeners = new Set<(change: AirActionSessionChange) => void>();
+    const pending: { change: AirActionSessionChange; recipients: Array<(change: AirActionSessionChange) => void> }[] = [];
+    let notifying = false;
     const notify = (): void => {
-        for (const listener of [...listeners]) listener({ generation, active, reason });
+        pending.push({ change: Object.freeze({ generation, active, reason }), recipients: [...listeners] });
+        if (notifying) return;
+        notifying = true;
+        try {
+            // A listener may start or retire another generation. Deliver each transition
+            // to its original recipients before draining the next one.
+            for (const { change, recipients } of pending) {
+                for (const listener of recipients) listener(change);
+            }
+        } finally {
+            pending.length = 0;
+            notifying = false;
+        }
     };
     return {
         get generation () { return generation; },
         get active () { return active; },
         get deactivateReason () { return reason; },
         activate () {
-            generation += 1;
+            const activated = ++generation;
             active = true;
             reason = null;
             notify();
-            return generation;
+            return activated;
         },
         deactivate (r) {
             active = false;
