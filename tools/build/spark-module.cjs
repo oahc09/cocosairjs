@@ -19,6 +19,7 @@ async function buildSparkModule(outDir = path.join(root, 'build')) {
         sourcemap: true,
         metafile: true,
         write: false,
+        banner: { js: '/*! Spark redistribution notices: ./spark-notices/docs/licenses/spark-actual-build/REVIEW.md */' },
         keepNames: true,
         plugins: [
             {
@@ -39,6 +40,11 @@ async function buildSparkModule(outDir = path.join(root, 'build')) {
         /(?:^|\/)src\/(?:cocos|pal|exports\/base)\//.test(file.replace(/\\/g, '/')),
     );
     if (forbidden.length) throw new Error('Spark must not bundle Cocos: ' + forbidden.join(', '));
+    // The verified notice directory must accompany the independent module and its source map.
+    const noticeTools = require('./spark-notices.cjs');
+    noticeTools.verifySparkBundle(root, result.outputFiles.find((file) => file.path.endsWith('spark.module.js')).contents);
+    const notices = noticeTools.writeSparkNotices(root, outDir);
+    console.log('[spark] verified original notices: ' + notices.length);
     fs.mkdirSync(outDir, { recursive: true });
     for (const file of result.outputFiles) fs.writeFileSync(file.path, file.contents);
     fs.mkdirSync(path.join(outDir, 'metadata'), { recursive: true });

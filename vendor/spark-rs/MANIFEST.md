@@ -13,11 +13,7 @@ Spark 的排序/解码 WASM 与其 wasm-bindgen glue。本目录是**只读冻�
   「本仓用 Rust 编译产生」。其 Rust 侧源码逐字节镜像在本仓 `vendor/spark/rust/`（tree `23e1a2a0…`）。
 - License: MIT（与 Spark 项目同源，© 2025 WORLD LABS TECHNOLOGIES, INC.），原文见本目录 `LICENSE`
   与 `licenses/LICENSE_spark.txt`（两者与 `vendor/spark/LICENSE` 逐字节一致）。
-- **已知缺口（不冒充清晰）**：本 wasm 由上游链接的 Rust 传递依赖 crate 编译而成，其逐个 crate 的许可文本
-  已按保守候选闭包转录至 `docs/licenses/`（见 `spark-materials.json`），但实际链接组成仍待证明。处置登记见 `docs/license-decisions.json` 的 `Spark spark-rs WASM + glue` 条目
-  （disposition=pending，阻断公开仓库分发核验及新增 Spark 变体构建）。
-  `vendor/spark/rust/Cargo.lock` 只是候选依赖集合；必须先取得与实际 WASM 构建绑定的特性、目标、
-  工具链和依赖信息，再逐项核验适用许可证及必要 NOTICE，不能把候选清单当成实际链接证明。
+- **2026-12-24 许可复核**：已将原始 WASM/glue 与确切上游构建绑定，74 条实际编译记录、保守 84 个依赖及标准库原文见 `docs/licenses/spark-actual-build/actual-build.json` 和 `REVIEW.md`。状态仅针对此冻结字节 accepted，独立模块分发须携带完整 `spark-notices/`。未声称最终链接 SBOM、本地 Rust 重建或旧 PAL 历史授权完成。更换任一绑定字节须重新复核。
 
 ## 发运形态（与 `build/gltf-decoders/` 的关键差异）
 

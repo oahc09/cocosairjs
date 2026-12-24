@@ -610,6 +610,8 @@ Spark 是本项目除 `cocos4` 之外的**第二个上游**，按只读冻结源
 或 glue 的 wasm-bindgen 生成形态改变。届时须更新本表的 SHA-256、`MANIFEST.md` 行、`docs/evidence/spark/` 清单与 `npm run verify:decoders` 同族审计，
 不得沿用旧 SHA 声称「已重建」。任何文档都不得把本资产写成「本仓用 Rust 编译产生」。
 
+**2026-12-24 更新**：上列 2026-10 的未决登记经复核，仅确切冻结 WASM/glue 的实际编译依赖及保守许可覆盖已登记 accepted，必须随发 spark-notices/。见 [实际证据](licenses/spark-actual-build/actual-build.json)；旧 PAL 历史仍阻塞仓库整体分发，未作 Rust 重建或最终链接 SBOM 声明。
+
 ## Spark 发运边界与接线状态（SPK-11/12，登记于 2026-10-11，接线后于 2026-10-12 全量复采）
 
 当前可验证事实（本文件登记时点实测）：

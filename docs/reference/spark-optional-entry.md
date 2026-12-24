@@ -21,6 +21,8 @@ npm run build:spark
 | build/spark-types/                    | 集成层生成声明及冻结上游声明，原生 gfx/数学类型引用主 SDK         |
 | build/metadata/spark.module.meta.json | 构建依赖图，检查没有打包 Cocos/PAL 实现；不是运行时资源           |
 
+`build/spark-notices/` 同时生成，保留逐包原始许可、版权、Rust standard library 原文及精确构建证据。分发独立模块、map 或含 Spark 的 Gallery 时必须随发完整目录。
+
 旧 cocosair.module.spark.js 与 map 已退役，由独立构建删除。没有再复制主引擎的 JS；部署时将主 JS 和 Spark JS 放在同一目录。使用压缩主引擎时，应保持该 canonical 主入口 URL 指向压缩实现，不能让应用与 Spark 载入两个不同 URL 的引擎副本。
 
 ## 使用
@@ -54,7 +56,7 @@ AIR 集成层的声明由 TypeScript 从真实源码生成，native-gfx 类型�
 
 WASM 是 vendor/spark-rs 中的上游发行字节，未经本环境 Rust 重建；JS/glue/WASM 及 fflate 的来源、许可与 SHA 仍由原 MANIFEST 和资产门禁检查。见 [上游差异](../UPSTREAM.md)、[第三方许可](../THIRD_PARTY_LICENSES.md) 和 docs/license-decisions.json。
 
-spark-rs 静态链接 crate 的转付许可链仍登记为 pending。因此目前提供仓库内构建与本地使用，独立模块尚不纳入 npm files/exports，也不新增 cocosair.js/spark 包子入口。拆分没有解除现有发布限制，不宣称 npm 发布就绪。
+2026-12-24 已复核确切冻结 WASM 的实际编译依赖及原文材料，详见 [Spark 许可评审](../licenses/spark-actual-build/REVIEW.md)。独立模块仍不纳入 npm files/exports，也不新增 cocosair.js/spark 包子入口；旧 PAL 历史仍阻塞仓库整体发行，不宣称 npm 发布就绪。
 
 ## 验证
 

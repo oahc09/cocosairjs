@@ -59,6 +59,9 @@ async function buildArtifact() {
     if (manifest.examples.some((ex) => ex.id === 'spark-splats')) {
         const moduleFile = path.join(REPO, 'build', 'spark.module.js');
         if (!fs.existsSync(moduleFile)) throw new Error('Spark example requires npm run build:spark');
+        const noticeTools = require('../build/spark-notices.cjs');
+        noticeTools.verifySparkBundle(REPO, fs.readFileSync(moduleFile));
+        noticeTools.copySparkNotices(REPO, path.join(REPO, 'build'), ARTIFACT);
         fs.copyFileSync(moduleFile, path.join(ARTIFACT, 'spark.module.js'));
     }
 

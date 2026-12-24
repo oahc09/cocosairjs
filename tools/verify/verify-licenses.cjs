@@ -217,8 +217,16 @@ function distributionFailures(decisions, scope) {
             failures.push('公开 Git 历史中的旧 PAL 再分发授权未闭环；当前 MIT 替换和风险接受不能替代历史授权');
         }
     }
-    if (scope !== 'default' && !authorized(decisions['spark-rs WASM 与 wasm-bindgen glue'])) {
-        failures.push('Spark WASM 实际构建的传递依赖许可未闭环；仓库文件和内嵌变体均属于分发核验范围');
+    if (scope !== 'default') {
+        if (!authorized(decisions['spark-rs WASM 与 wasm-bindgen glue'])) {
+            failures.push('Spark WASM 实际构建的传递依赖许可未闭环；仓库文件和内嵌变体均属于分发核验范围');
+        } else {
+            try {
+                require('../build/spark-notices.cjs').prepareSparkNotices(ROOT);
+            } catch (error) {
+                failures.push('Spark WASM 构建许可材料校验失败: ' + error.message);
+            }
+        }
     }
     return failures;
 }

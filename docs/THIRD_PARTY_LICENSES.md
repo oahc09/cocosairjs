@@ -128,6 +128,8 @@ Box2D、Cannon 和 DragonBones 为源码构建及类型检查保留在 devDepend
 
 ## 9. Spark 解码 WASM 与 wasm-bindgen glue（SPK-11 资产登记，2026-10-11；2026-10-12 落位形态与门禁复采）
 
+**2026-12-24 补充**：下列为历史资产、许可缺口登记。当前精确冻结字节已完成实际构建证据及原文复核，见 [逐包许可台账](licenses/spark-actual-build/actual-build.json) 和 [评审及随发要求](licenses/spark-actual-build/REVIEW.md)。独立 Spark 分发必须携带完整 spark-notices/，不代表仓库整体发行放行。
+
 - 身份：`spark_rs_bg.wasm` 1 554 721 B / SHA-256 `974320be5859f426967a2d9cc237e5eae1aca98b55e35087022d6d884b2dcce7`；`spark_rs.js`（wasm-bindgen glue）47 694 B / SHA-256 `a4b2cc7226f2e4c9bf397b56da3520e6c6f7d65b55e486783ef9bffac3b4bf72`。二者取自上游 `@sparkjsdev/spark` 2.3.1 的 **dist 发行件**（对应提交 `699e3ad06ef78fe7f5f4375f705ef4d17c948993`），其 Rust 侧源码逐字节镜像在本仓 `vendor/spark/rust/`（git 子树 `23e1a2a05c28c625dfae7e28eeeb9aafbdec151b`）。
 - **未重建声明**：本环境没有执行 `cargo` / `vendor/spark/rust/build_rust_wasm.sh`，因此该 WASM 是**源等价发行件**，不是本仓编译产物；任何文档、清单与提交说明都不得写成「本仓用 Rust 重建」。可复核出处即上条的两条 SHA 与冻结提交号。
 - 落位与发运形态（**2026-10-12 订正本节首版预写的 `build/spark-rs/` 口径**）：资产实际逐字节落在 `vendor/spark-rs/`，目录内带 `LICENSE` 与
