@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Character Action Lab</title>
+        <style>
+            html,
+            body,
+            #GameDiv,
+            #Cocos3dGameContainer {
+                margin: 0;
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+                background: #192132;
+            }
+            canvas {
+                display: block;
+                width: 100%;
+                height: 100%;
+            }
+            aside {
+                position: absolute;
+                top: 16px;
+                left: 16px;
+                color: #e8f1ff;
+                font: 14px/1.6 system-ui;
+                background: #192132d0;
+                padding: 12px;
+                border-radius: 8px;
+            }
+            h1 {
+                font-size: 20px;
+                margin: 0;
+            }
+            button {
+                padding: 8px;
+                margin: 4px;
+            }
+            #status {
+                max-width: 480px;
+            }
+        </style>
+        <script type="importmap">
+            { "imports": { "cocosair": "/build/cocosair.module.js" } }
+        </script>
+    </head>
+    <body>
+        <div id="GameDiv">
+            <div id="Cocos3dGameContainer"><canvas id="GameCanvas"></canvas></div>
+        </div>
+        <aside>
+            <h1>Character Action Lab</h1>
+            <div>Native GLB bones · A controlled · B always walking</div>
+            <div>
+                <button id="idle">Idle</button><button id="walk">Walk</button><button id="dash">Dash (one shot)</button
+                ><button id="interrupt">Interrupt</button><button id="pause">Pause A</button
+                ><button id="resume">Resume A</button><button id="close">Close scene</button>
+            </div>
+            <div id="status">Loading…</div>
+        </aside>
+        <script type="module" src="./src/action-lab.ts"></script>
+    </body>
+</html>

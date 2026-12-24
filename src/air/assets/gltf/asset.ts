@@ -304,7 +304,9 @@ export class GLTFAsset extends Asset {
                         return;
                     }
                     disposed = true;
-                    animation.stop();
+                    // Scene release may already have destroyed the root and its components.
+                    if (!root.isValid) { return; }
+                    if (animation.isValid) { animation.stop(); }
                     root.active = false;
                     root.destroy();
                 },

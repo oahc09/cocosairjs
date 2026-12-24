@@ -133,12 +133,35 @@ test('unobserved direct frame behavior remains legacy, and active legacy adoptio
 test('pre-observation engine tracking does not invent application intent', () => {
     const h = harness();
     assert.equal(h.reason('background', true), undefined);
-    h.registry.legacyEngine(h.game, () => h.reason('application', true));
-    h.paused = true;
+    h.registry.legacyEngine(h.game, () => assert.deepEqual(h.reason('application', true), { changed: true }));
+    assert.equal(h.paused, true);
     h.observe();
     assert.equal(h.observation.diagnostics().backgroundPaused, true);
     assert.equal(h.observation.diagnostics().applicationPaused, false);
     assert.throws(() => h.client().begin(), /semantically paused/);
+});
+test('legacy pause reasons compose in either order without prematurely restarting', () => {
+    const h = harness();
+    const background = (paused) => {
+        assert.equal(h.reason('background', paused), undefined);
+        h.registry.legacyEngine(h.game, () => h.reason('application', paused));
+    };
+    const app = (paused) => h.reason('application', paused);
+    app(true);
+    background(true);
+    background(false);
+    assert.equal(h.paused, true);
+    app(false);
+    assert.equal(h.paused, false);
+    background(true);
+    app(true);
+    app(false);
+    assert.equal(h.paused, true);
+    background(false);
+    assert.equal(h.paused, false);
+    h.observe();
+    assert.equal(h.observation.diagnostics().applicationPaused, false);
+    assert.equal(h.observation.diagnostics().backgroundPaused, false);
 });
 test('ambiguous legacy private-cache disagreement fails closed', () => {
     const h = harness();
@@ -368,5 +391,6 @@ test('never-observed termination preserves the original Game path', () => {
     assert.equal(h.registry.terminate(h.game), false);
     assert.equal(h.registry.terminal(h.game), false);
     assert.equal(h.effects, 0);
-    assert.equal(h.reason('application', true), undefined);
+    assert.deepEqual(h.reason('application', true), { changed: true });
+    assert.equal(h.paused, true);
 });

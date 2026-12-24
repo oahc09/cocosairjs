@@ -1,0 +1,118 @@
+{
+  "id": "a4",
+  "theme": "aurora",
+  "en": "The Last Lumen",
+  "zh": "最后一道光",
+  "width": 10,
+  "height": 9,
+  "sources": [
+    {
+      "x": 0,
+      "y": 4,
+      "direction": 1,
+      "color": 7
+    }
+  ],
+  "receivers": [
+    {
+      "id": "red",
+      "x": 9,
+      "y": 1,
+      "mask": 1
+    },
+    {
+      "id": "green",
+      "x": 9,
+      "y": 4,
+      "mask": 2
+    },
+    {
+      "id": "blue",
+      "x": 9,
+      "y": 7,
+      "mask": 4
+    }
+  ],
+  "pieces": [
+    {
+      "id": "p",
+      "x": 4,
+      "y": 4,
+      "kind": "prism",
+      "orientation": 1
+    },
+    {
+      "id": "a",
+      "x": 4,
+      "y": 2,
+      "kind": "slider",
+      "orientation": 1,
+      "axis": "y",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "id": "b",
+      "x": 4,
+      "y": 6,
+      "kind": "slider",
+      "orientation": 0,
+      "axis": "y",
+      "min": 6,
+      "max": 7
+    },
+    {
+      "id": "g1",
+      "x": 7,
+      "y": 4,
+      "kind": "gate",
+      "sensor": "s1"
+    },
+    {
+      "id": "g2",
+      "x": 7,
+      "y": 7,
+      "kind": "gate",
+      "sensor": "s2"
+    }
+  ],
+  "solution": [
+    {
+      "kind": "rotate",
+      "id": "p"
+    },
+    {
+      "kind": "slide",
+      "id": "a",
+      "delta": -1
+    },
+    {
+      "kind": "rotate",
+      "id": "a"
+    },
+    {
+      "kind": "slide",
+      "id": "b",
+      "delta": 1
+    },
+    {
+      "kind": "rotate",
+      "id": "b"
+    }
+  ],
+  "sensors": [
+    {
+      "id": "s1",
+      "x": 6,
+      "y": 1,
+      "mask": 1
+    },
+    {
+      "id": "s2",
+      "x": 6,
+      "y": 7,
+      "mask": 4
+    }
+  ],
+  "walls": []
+}

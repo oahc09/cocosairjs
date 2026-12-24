@@ -15,6 +15,7 @@ const {
     excludedFeatureInputs,
     prepareCompatibleGiftOptions,
     collectEntrySurface,
+    pinCanonicalAppExport,
     reconcileExports,
     normalizeSdkSelfReferences,
     collectPrivateAliasCandidates,
@@ -718,4 +719,106 @@ void [a,b,wrong];`,
     } finally {
         fs.rmSync(directory, { recursive: true, force: true });
     }
+});
+
+test('default SDK pins bootstrap export over the viewer while preserving viewer types and legacy qualified binding', (t) => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'air-dts-app-collision-'));
+    t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+    const write = (name, code) => {
+        const file = path.join(directory, name);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, code);
+        return file;
+    };
+    const bootstrap = write(
+        'air/bootstrap.d.ts',
+        [
+            "export interface AirAppOptions { renderer?: 'webgl2' | 'webgpu'; canvas: string; }",
+            'export declare function createAirApp(options: AirAppOptions): Promise<number>;',
+        ].join('\n'),
+    );
+    const main = write('exports/air.d.ts', "export * from '../air/bootstrap';");
+    const viewer = write(
+        'exports/air-viewer.d.ts',
+        [
+            "import { createAirApp as bootstrap } from '../air/bootstrap';",
+            "export type AirViewerAppOptions = { renderer?: 'webgl2'; canvas: string; };",
+            'export declare const reference: { readonly createAirApp: typeof bootstrap };',
+            'export declare function createAirApp(options: AirViewerAppOptions): Promise<number>;',
+        ].join('\n'),
+    );
+    const entry = write('virtual-cc.d.ts', "export * from './exports/air-viewer'; export * from './exports/air';");
+    const options = {
+        rootDir: directory,
+        input: [bootstrap, main, viewer, entry],
+        entries: { cc: entry },
+        name: 'cc',
+        rootModule: 'index',
+        privateJsDocTag: 'engineInternal',
+        priority: [entry],
+        groups: [{ test: /^cc$/, path: path.join(directory, 'cc.d.ts') }],
+        nonExportedSymbolDistribution: [{ sourceModule: /.*/, targetModule: 'cc' }],
+    };
+    const { configured, surface } = prepareCompatibleGiftOptions(options, [main]);
+    const originalEntry = fs.readFileSync(entry, 'utf8');
+    const legacy = gift.bundle(options).groups[0].code;
+    assert.match(legacy, /export function createAirApp\(options: AirViewerAppOptions\)/);
+    assert.match(legacy, /_air_bootstrap__createAirApp/);
+    const pinned = pinCanonicalAppExport(options, [main], surface);
+    assert.equal(surface.canonicalAppSource, 'air/bootstrap.d.ts');
+    assert.equal(pinned.alias.name, '_air_bootstrap__createAirApp');
+    assert.equal(pinCanonicalAppExport(options, [viewer], surface), null, 'viewer profile cannot be widened');
+    assert.throws(() =>
+        pinCanonicalAppExport(options, [main], { ...surface, canonicalAppSource: 'exports/air-viewer.d.ts' }),
+    );
+    fs.writeFileSync(entry, pinned.source);
+    const current = gift.bundle(configured).groups[0].code;
+    fs.writeFileSync(entry, originalEntry);
+    assert.match(current, /export function createAirApp\(options: AirAppOptions\)/);
+    const { name, ...binding } = pinned.alias;
+    const restored = restorePrivateTypeAliases(current, legacy, new Map([[name, binding]]));
+    assert.deepEqual(
+        restored.retained.map((x) => x.name),
+        [name],
+    );
+    const code = reconcileExports(
+        restored.code
+            .replace(/^\s*declare module "cc" \{\s*/, '')
+            .replace(/\}\s*$/, '')
+            .replace(/(["'])cc\1/g, '"./sdk"'),
+        surface,
+    );
+    write('sdk.d.ts', code);
+    const consumer = write(
+        'consumer.ts',
+        [
+            "import {createAirApp, type AirViewerAppOptions, type __private} from './sdk';",
+            "const webgpu: Promise<number> = createAirApp({canvas:'#game',renderer:'webgpu'});",
+            "const webgl: Promise<number> = createAirApp({canvas:'#game',renderer:'webgl2'});",
+            'const previousQualified: typeof __private._air_bootstrap__createAirApp = createAirApp;',
+            '// @ts-expect-error viewer must stay WebGL2-only',
+            "const badViewer: AirViewerAppOptions = {canvas:'#game',renderer:'webgpu'};",
+            '// @ts-expect-error unsupported backend still rejected',
+            "createAirApp({canvas:'#game',renderer:'unsupported'});",
+            'void [webgpu,webgl,previousQualified,badViewer];',
+        ].join('\n'),
+    );
+    const program = ts.createProgram([consumer], {
+        strict: true,
+        noEmit: true,
+        skipLibCheck: false,
+        target: ts.ScriptTarget.ES2020,
+        moduleResolution: ts.ModuleResolutionKind.NodeJs,
+        types: [],
+    });
+    const errors = ts.getPreEmitDiagnostics(program);
+    assert.equal(
+        errors.length,
+        0,
+        ts.formatDiagnosticsWithColorAndContext(errors, {
+            getCanonicalFileName: (f) => f,
+            getCurrentDirectory: () => directory,
+            getNewLine: () => '\n',
+        }),
+    );
 });

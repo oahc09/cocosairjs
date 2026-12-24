@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Crystal Trail</title>
+    <style>
+        body {
+            margin: 0;
+            background: #172332;
+            color: #fff;
+            font: 18px system-ui;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 75vh;
+        }
+        header,
+        nav {
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        button {
+            padding: 8px 20px;
+            font: inherit;
+        }
+        #error {
+            color: #ffc0be;
+        }
+    </style>
+    <header><strong>Crystal Trail</strong><span id="score">Loading…</span></header>
+    <canvas id="GameCanvas" aria-label="3D Crystal Trail board"></canvas>
+    <nav>
+        <button id="left" disabled>← Left</button><button id="right" disabled>Right →</button>
+        <button id="reset" disabled>Restart</button><span id="error" role="alert"></span>
+    </nav>
+    <script type="module" src="./game.mjs"></script>
+</html>

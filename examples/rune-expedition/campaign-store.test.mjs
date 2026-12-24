@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';import {createCampaignStore} from './campaign-store.mjs';
+let data=new Map();const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+const web=await createCampaignStore({storage,bridge:null});assert.equal(web.read(),null);await web.write({v:1});assert.deepEqual(web.read(),{v:1});
+let committed={v:2},deny=false;const bridge={load:async()=>({ok:true,value:{payload:committed,revision:4}}),save:async p=>{if(deny)return {ok:false,error:'storage-error'};committed=structuredClone(p);return {ok:true,value:{revision:5,version:1,directoryFlush:true}}},quit:async()=>({ok:true})};
+const desktop=await createCampaignStore({storage,bridge});assert.equal(desktop.mode,'desktop-host');assert.deepEqual(desktop.read(),{v:2});await desktop.write({v:3});assert.deepEqual(desktop.read(),{v:3});deny=true;await assert.rejects(desktop.write({v:4}),/storage-error/);assert.deepEqual(desktop.read(),{v:3});assert.deepEqual(web.read(),{v:1});assert.equal(await desktop.quit(),true);
+const blocked=await createCampaignStore({storage,bridge:{...bridge,load:async()=>({ok:false,error:'no valid save'})}});assert.throws(()=>blocked.read(),/no valid save/);await assert.rejects(blocked.write({v:9}),/no valid save/);console.log('PASS browser and native port, no silent fallback, failed ack unchanged, exit bounded');

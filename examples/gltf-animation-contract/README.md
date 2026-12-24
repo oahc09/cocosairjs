@@ -15,3 +15,11 @@ node tools/verify/competitive-animation-browser.cjs --engine=all --screenshots=o
 ```
 
 Run from the repository root with Playwright and its matching browser binaries available. The verifier covers both local models, native completion/looping, pause/resume, Fox clip switching, pose/Morph differences, shared resources, private material variants and rendered canvas changes. It binds the bundle SHA-256 and rejects a concurrent rebuild; it never builds or writes canonical evidence. Screenshots are optional.
+
+### Commercial SDK R03 action-state training
+
+`action-lab.html` is an optional standalone route using the same licensed local Fox GLB. It has real bone animation on two separate native instances with shared meshes; no scene or asset from existing gameplay is replaced. A uses Survey (idle), Walk and Run (one-shot dash), while B keeps walking. Use the buttons to start a blend, interrupt a dash, pause/resume A or close the scene.
+
+The native CrossFade intentionally permits outgoing states to keep sampling. A gameplay marker must therefore have an admission policy: the current logical action alone can emit effects; a dash emits at most one effect per action entry. Repeated clicks while a dash is active do not rearm it. In a measured interrupt/re-entry case, crossFade reused the outgoing Run state's 0.2s position. The lab handles a fresh one-shot entry into an already-playing outgoing state with immediate native play, explicitly restarting its timeline at zero. This is a gameplay policy, not a change to global CrossFade semantics. Fresh states still blend normally. The scene owns its parsed asset, created ground objects and DOM listeners through the session scope.
+
+Read the acceptance record in `docs/commercial-game/animation-actions-r03-2026-12-23.md`. The scope is the current cloud Chromium software GPU, not full platform/device/IK/root-motion or release acceptance.

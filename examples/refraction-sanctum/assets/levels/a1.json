@@ -1,0 +1,65 @@
+{
+  "id": "a1",
+  "theme": "aurora",
+  "en": "Remote Switch",
+  "zh": "遥控光闸",
+  "width": 10,
+  "height": 9,
+  "sources": [
+    {
+      "x": 0,
+      "y": 2,
+      "direction": 1,
+      "color": 1
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "direction": 1,
+      "color": 2
+    }
+  ],
+  "receivers": [
+    {
+      "id": "rx",
+      "x": 9,
+      "y": 5,
+      "mask": 2
+    }
+  ],
+  "pieces": [
+    {
+      "id": "a",
+      "x": 3,
+      "y": 3,
+      "kind": "slider",
+      "orientation": 0,
+      "axis": "y",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "id": "gate",
+      "x": 6,
+      "y": 5,
+      "kind": "gate",
+      "sensor": "s"
+    }
+  ],
+  "solution": [
+    {
+      "kind": "slide",
+      "id": "a",
+      "delta": -1
+    }
+  ],
+  "sensors": [
+    {
+      "id": "s",
+      "x": 3,
+      "y": 0,
+      "mask": 1
+    }
+  ],
+  "walls": []
+}

@@ -7351,7 +7351,7 @@
       "upstreamPath": "public-pal/pal/input/web/gamepad-input.ts",
       "baseline": "cocos4 public PAL @ 9f0e30acb31f6d670f2c0bf818d61039846a2860",
       "modified": true,
-      "reason": "MIT public source TypeScript -> JavaScript, reproducible by tools/build/pal-source.cjs; absent ordinary Web Gamepad buttons read as neutral"
+      "reason": "MIT public source TypeScript -> JavaScript, reproducible by tools/build/pal-source.cjs; absent ordinary Web Gamepad buttons read as neutral; poll value snapshots handle layout changes and reconcile lost connect/disconnect events; retired Web handles cannot read reused slots"
     },
     {
       "airPath": "src/pal/input/web/handheld-input.js",

@@ -1,4 +1,4 @@
-import { createAirApp, Node, Scene, Component, Asset, game, director, isValid } from '../../src';
+import { createAirApp, Node, Scene, Component, Asset, game, director, isValid, GLTFLoader } from '../../src';
 
 describe('PG-30 native paused scene release', () => {
     let app: Awaited<ReturnType<typeof createAirApp>>, destroyed = 0;
@@ -58,6 +58,23 @@ describe('PG-30 native paused scene release', () => {
         expect(result.status).toBe('released'); expect(isValid(privateAsset)).toBe(false);
         expect(isValid(shared)).toBe(true); expect(shared.refCount).toBe(1);
         shared.decRef(false); shared.destroy();
+    });
+    test('glTF instance owned by a released scene can be disposed after native destruction', async () => {
+        const scene = new Scene('GLTF');
+        app.run(scene);
+        game.pause();
+        const asset = await new GLTFLoader().parseAsync(JSON.stringify({
+            asset: { version: '2.0' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ name: 'Owned' }],
+        }));
+        const instance = asset.instantiate();
+        scene.addChild(instance.root);
+        app.session!.own(() => { instance.dispose(); asset.destroy(); }, 'gltf-model');
+        const result = await app.releaseScene!();
+        expect(result.status).toBe('released');
+        expect(result.failures).toEqual([]);
+        expect(isValid(instance.root)).toBe(false);
+        expect(isValid(asset)).toBe(false);
+        expect(() => instance.dispose()).not.toThrow();
     });
     test('close is terminal, shared, and subsequent initialization requires reload', async () => {
         const first = app.close!(), second = app.close!(); expect(first).toBe(second);

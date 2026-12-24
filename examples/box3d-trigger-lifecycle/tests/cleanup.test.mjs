@@ -76,12 +76,13 @@ test('construction plus cleanup failures both retained and owned references pres
 import {readFileSync} from 'node:fs';
 test('live wiring registers Node/Material/Mesh before fallible setup and uses public cleanup helpers',()=>{
  const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8'),cleanup=readFileSync(new URL('../src/cleanup.mjs',import.meta.url),'utf8');
- assert.match(main,/new Material\(\); assets\.push\(m\); m\.initialize/);
- assert.match(main,/new Mesh\(\); assets\.push\(mesh\);/);
- assert.match(main,/new Node\(name\);ownedNodes\.push\(node\);node\.active=false/);
+ assert.match(main,/new Material\(\);\s*assets\.push\(m\);\s*m\.initialize/);
+ assert.match(main,/new Mesh\(\);\s*assets\.push\(mesh\);/);
+ assert.match(main,/new Node\(name\);\s*ownedNodes\.push\(node\);\s*node\.active\s*=\s*false/);
  assert.equal((main.match(/new Node\(/g)??[]).length,1);
- assert.match(main,/await mountOwned\(/);assert.match(main,/nodes:ownedNodes,assets/);
- assert.ok(main.indexOf('await release(true); // scene')<main.indexOf('await closeOnce.invoke'));
+ assert.match(main,/await mountOwned\(/);assert.match(main,/nodes:\s*ownedNodes,\s*assets/);
+ const releaseIndex=main.indexOf('await release(true); // scene'),closeIndex=main.indexOf('await closeOnce.invoke');
+ assert.ok(releaseIndex>=0&&closeIndex>releaseIndex);
  assert.doesNotMatch(main+cleanup,/\._deferredDestroy\(|\._flushAirReleaseQueue\(/);
  assert.doesNotMatch(main,/failed.*retry Close/i);
 });

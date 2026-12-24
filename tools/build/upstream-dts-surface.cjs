@@ -204,10 +204,44 @@ function collectEntrySurface(options) {
     collectValues(symbol);
     for (const name of values) names.add(name);
     assert(values.size, 'main declaration entry has no runtime values');
+    const app = checker.getExportsOfModule(symbol).find((exported) => exported.name === 'createAirApp');
+    const appTarget = app && (app.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(app) : app);
+    const appSource = appTarget?.declarations?.[0]?.getSourceFile().fileName;
     return {
         names: [...names].sort(),
         values: [...values].sort(),
         typeOnly: [...names].filter((name) => !values.has(name)).sort(),
+        ...(appSource && values.has('createAirApp')
+            ? { canonicalAppSource: path.relative(options.rootDir, appSource).split(path.sep).join('/') }
+            : {}),
+    };
+}
+
+// The compatible all-feature entry includes both the lightweight viewer and
+// default SDK. They export distinct functions with the same name. Wildcard
+// ordering selected the viewer's narrower signature in tfig even though the JS
+// default entry exports the bootstrap function. Explicitly bind only the
+// default SDK's source-derived function while retaining every legacy type root.
+function pinCanonicalAppExport(options, entryFiles, surface) {
+    const main = path.resolve(options.rootDir, 'exports/air.d.ts');
+    if (!entryFiles.some((file) => path.resolve(file) === main)) return null;
+    assert.equal(surface.canonicalAppSource, 'air/bootstrap.d.ts', 'default createAirApp source identity changed');
+    const entry = options.entries.cc;
+    let request = path
+        .relative(path.dirname(entry), main)
+        .split(path.sep)
+        .join('/')
+        .replace(/\.d\.ts$/, '');
+    if (!request.startsWith('.')) request = './' + request;
+    const original = fs.readFileSync(entry, 'utf8');
+    const source = original + '\nexport { createAirApp } from ' + JSON.stringify(request) + ';\n';
+    // If tfig moves the formerly qualified bootstrap function into the root
+    // namespace, retain the exact legacy qualified alias to that same value.
+    const privateName =
+        '_' + surface.canonicalAppSource.replace(/\.d\.ts$/, '').replace(/[/\\-]/g, '_') + '__createAirApp';
+    return {
+        source,
+        alias: { name: privateName, target: ['createAirApp'], source: surface.canonicalAppSource },
     };
 }
 
@@ -478,7 +512,31 @@ async function withMainDeclarations(root, build, receipt) {
         });
         const candidates = collectPrivateAliasCandidates(options);
         const legacy = original(options);
-        const result = original(configured);
+        const pinned = pinCanonicalAppExport(options, entryFiles, surface);
+        let result;
+        if (pinned) {
+            const { name, ...binding } = pinned.alias;
+            const previous = candidates.get(name);
+            assert(
+                !previous || (previous.source === binding.source && previous.target.join('.') === 'createAirApp'),
+                'conflicting canonical compatibility alias: ' + name,
+            );
+            candidates.set(name, binding);
+            const entry = options.entries.cc;
+            const originalEntry = fs.readFileSync(entry, 'utf8');
+            try {
+                fs.writeFileSync(entry, pinned.source);
+                result = original(configured);
+            } finally {
+                fs.writeFileSync(entry, originalEntry);
+            }
+            receipt.compatibilityTypeGraph.canonicalRuntimeExports = {
+                createAirApp: binding.source,
+                entrySha256: require('node:crypto').createHash('sha256').update(pinned.source).digest('hex'),
+            };
+        } else {
+            result = original(configured);
+        }
         for (const group of result.groups) {
             if (!/^\s*declare module "cc" \{/.test(group.code)) continue;
             const prior = legacy.groups.find((item) => item.path === group.path);
@@ -534,6 +592,7 @@ module.exports = {
     excludedFeatureInputs,
     prepareCompatibleGiftOptions,
     collectEntrySurface,
+    pinCanonicalAppExport,
     reconcileExports,
     normalizeSdkSelfReferences,
     collectPrivateAliasCandidates,

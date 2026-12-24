@@ -1,0 +1,64 @@
+{
+  "id": "g3",
+  "theme": "garden",
+  "en": "Prismatic Branch",
+  "zh": "棱镜枝条",
+  "width": 10,
+  "height": 9,
+  "sources": [
+    {
+      "x": 0,
+      "y": 4,
+      "direction": 1,
+      "color": 7
+    }
+  ],
+  "receivers": [
+    {
+      "id": "red",
+      "x": 9,
+      "y": 1,
+      "mask": 1
+    },
+    {
+      "id": "green",
+      "x": 9,
+      "y": 4,
+      "mask": 2
+    },
+    {
+      "id": "blue",
+      "x": 4,
+      "y": 8,
+      "mask": 4
+    }
+  ],
+  "pieces": [
+    {
+      "id": "p",
+      "x": 4,
+      "y": 4,
+      "kind": "prism",
+      "orientation": 1
+    },
+    {
+      "id": "a",
+      "x": 4,
+      "y": 1,
+      "kind": "mirror",
+      "orientation": 1
+    }
+  ],
+  "solution": [
+    {
+      "kind": "rotate",
+      "id": "p"
+    },
+    {
+      "kind": "rotate",
+      "id": "a"
+    }
+  ],
+  "sensors": [],
+  "walls": []
+}

@@ -333,9 +333,15 @@ export class GameClockControlRegistry {
         const entry = this.#entry(target);
         this.#admit(entry);
         if (!entry.observer) {
-            if (reason === 'background') entry.backgroundPaused = paused;
-            else if (!entry.legacyEngine) entry.applicationPaused = paused;
-            return undefined; // Preserve original cache, callback and pacer ordering.
+            if (reason === 'background') {
+                entry.backgroundPaused = paused;
+                return undefined; // Native hide/show notifications still precede legacy pause/resume.
+            }
+            if (!entry.legacyEngine) entry.applicationPaused = paused;
+            const nextPaused = pacerPause(snapshot(entry));
+            const changed = entry.source.readPaused() !== nextPaused;
+            entry.source.applyPaused(nextPaused, entry.backgroundPaused);
+            return { changed };
         }
         const next = {
             ...snapshot(entry),

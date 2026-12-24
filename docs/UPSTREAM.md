@@ -1,5 +1,7 @@
 # UPSTREAM
 
+2026-12-23 普通 Web Gamepad：冻结 PAL 生成器以独立数值快照比较按钮与轴长度，并轮询校正漏掉的连接/断开通知；重复事件不重发连接状态，已断开的旧手柄对象不能读取同槽位新手柄。冻结 vendor 不变，XR 扫描逻辑不变。验证仅含浏览器模拟控制器，不代表实体手柄验收。
+
 2026-12-22 D12 upstream update: preserve the frozen Cocos baseline. Add explicit owner-bound GPU-only buffer copying at a submitted-work boundary (existing resize does not preserve contents). Fix WebGPU packed HDR format mapping and optional render attachment negotiation, allow retry of failed shader-translator asset initialization, prevent shader variant key collisions on explicit numeric zero and uber field boundaries, align animation seek/sample range and loop notification semantics, and step 2D physics on exact fixed-time boundaries. These are targeted source differences, not a blanket claim of WebGPU or real-device acceptance.
 
 2026-12-19 Web PAL touch ownership: register the existing orphaned-continuation and expired-slot fixes in the reproducible PAL generator. Generated touch-manager and touch-input bytes match the committed implementations.

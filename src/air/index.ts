@@ -39,7 +39,9 @@ export type { AirDiagnostics, AirDiagnosticMessage, AirDiagnosticMode } from './
 export * from './step-clock';
 export * from './action-state';
 export * from './action-input';
+export * from './gamepad-action-input';
 export * from './ui-kit';
+export * from './menu-focus';
 export * from './ui-mesh';
 export * from './ui-content-size-fitter';
 export * from './ui-pixel-perfect';
@@ -56,6 +58,7 @@ export * from './ui-blend';
 export * from './effects/sprite-mask';
 export * from './scene-stack';
 export * from './audio-service';
+export * from './audio-mixer';
 export * from './utils';
 export * from './primitive-geometry';
 export * from './particles';
@@ -112,3 +115,7 @@ export * from './motion/timeline';
 export * from './motion/targets';
 export * from './motion/stagger';
 export * from './animation/flat-track';
+
+export * from './i18n';
+
+export * from './assets/game-manifest';
