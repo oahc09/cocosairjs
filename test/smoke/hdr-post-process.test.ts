@@ -1,4 +1,11 @@
-import { airToneMap, airLinearToSRGB, normalizePostSettings } from '../../src/air/rendering/post-process-settings';
+import {
+    airToneMap,
+    airLinearToSRGB,
+    normalizePostSettings,
+    assertLensFlareViewport,
+    usesLensFlare,
+} from '../../src/air/rendering/post-process-settings';
+import { POST_OUTPUT, POST_OUTPUT_FLARE } from '../../src/air/rendering/post-process-shaders';
 import { normalizeEffectShader } from '../../src/air/rendering/effect-json-contract';
 import {
     beginAirCameraOutput,
@@ -41,6 +48,50 @@ describe('HDR post-process contracts', () => {
         expect(next.exposure).toBe(2);
         expect(next.fxaa).toBe(false);
         expect(normalizePostSettings({ fxaa: true }, next).fxaa).toBe(true);
+    });
+
+    test('lens flare is opt-in, independent from bloom and retains validated nested options', () => {
+        const defaults = normalizePostSettings({});
+        expect(defaults.lensFlare).toEqual({ enabled: false, intensity: 0.35, dispersion: 0.0025 });
+        expect(usesLensFlare(defaults)).toBe(false);
+        const before = normalizePostSettings(
+            { bloom: { enabled: false }, lensFlare: { enabled: true, intensity: 1 } },
+            defaults,
+        );
+        expect(usesLensFlare(before)).toBe(true);
+        expect(before.bloom.enabled).toBe(false);
+        expect(normalizePostSettings({ lensFlare: { dispersion: 0.01 } }, before).lensFlare).toEqual({
+            enabled: true,
+            intensity: 1,
+            dispersion: 0.01,
+        });
+        expect(usesLensFlare(normalizePostSettings({ lensFlare: { intensity: 0 } }, before))).toBe(false);
+        expect(usesLensFlare(normalizePostSettings({ lensFlare: { enabled: false } }, before))).toBe(false);
+        const snapshot = JSON.stringify(before);
+        for (const input of [
+            null,
+            [],
+            { enabled: 1 },
+            { intensity: -1 },
+            { intensity: 9 },
+            { dispersion: NaN },
+            { dispersion: 0.051 },
+            { unknown: true },
+        ])
+            expect(() => normalizePostSettings({ lensFlare: input } as any, before)).toThrow('AIR_E_POST_PROCESS');
+        expect(JSON.stringify(before)).toBe(snapshot);
+    });
+
+    test('lens flare rejects partial viewports even at zero intensity; ordinary HDR remains unchanged', () => {
+        const partial = { x: 0, y: 0, width: 0.5, height: 1 };
+        const enabled = normalizePostSettings({ lensFlare: { enabled: true, intensity: 0 } });
+        expect(() => assertLensFlareViewport(enabled, { x: 0, y: 0, width: 1, height: 1 })).not.toThrow();
+        expect(() => assertLensFlareViewport(enabled, partial)).toThrow('AIR_E_POST_PROCESS');
+        expect(() => assertLensFlareViewport(normalizePostSettings({}), partial)).not.toThrow();
+        expect(POST_OUTPUT).not.toContain('flareParams');
+        expect(POST_OUTPUT_FLARE).toContain('airFlare(v_uv)*flareParams.x');
+        expect(POST_OUTPUT_FLARE).toContain('vec4(params.w>0.5?c:encodeSRGB(c),src.a)');
+        expect(POST_OUTPUT_FLARE).toContain('float halo=exp(-h*h)');
     });
 
     test('legacy and surface output bridges are opt-in, idempotent, and leave fog conditions intact', () => {

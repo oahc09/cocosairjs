@@ -54,8 +54,10 @@ import {
     AirPostProcessState,
     normalizePostSettings,
     postProcessError,
+    usesLensFlare,
+    assertLensFlareViewport,
 } from './post-process-settings';
-import { POST_PREFILTER, POST_DOWN, POST_UP, POST_OUTPUT } from './post-process-shaders';
+import { POST_PREFILTER, POST_DOWN, POST_UP, POST_OUTPUT, POST_OUTPUT_FLARE } from './post-process-shaders';
 export type {
     AirPostProcessOptions,
     AirPostProcessSettings,
@@ -63,7 +65,9 @@ export type {
     AirToneMapping,
 } from './post-process-settings';
 
-type Kind = 'prefilter' | 'down' | 'up' | 'output';
+type Kind = 'prefilter' | 'down' | 'up' | 'output' | 'output-flare';
+const isOutput = (kind: Kind): boolean => kind === 'output' || kind === 'output-flare';
+const outputKind = (state: AirPostProcessState): Kind => usesLensFlare(state) ? 'output-flare' : 'output';
 interface Stage {
     kind: Kind;
     input: AirRenderTarget;
@@ -73,7 +77,7 @@ interface Stage {
     pso: PipelineState | null;
     unbind: (() => void)[];
 }
-// Four immutable, shared effect/layout/shader caches, like the engine's builtin resources.
+// Immutable shared effects, including a lazy opt-in output variant, like builtin resources.
 // Targets, materials, IA and PSOs are owned by each handle and are released on dispose.
 const effects = new Map<Kind, EffectAsset>();
 const owners = new WeakMap<Camera, AirPostProcess>();
@@ -81,13 +85,14 @@ let serial = 0;
 function effectFor(kind: Kind): EffectAsset {
     let effect = effects.get(kind);
     if (effect?.isValid && EffectAsset.get(effect.name) === effect) return effect;
-    const bodies = { prefilter: POST_PREFILTER, down: POST_DOWN, up: POST_UP, output: POST_OUTPUT };
+    const bodies = { prefilter: POST_PREFILTER, down: POST_DOWN, up: POST_UP, output: POST_OUTPUT, 'output-flare': POST_OUTPUT_FLARE };
     effect = createAirScreenEffect({
         name: `air-post-hdr-${kind}-v1`,
         body: bodies[kind],
-        constants: kind === 'output' ? ['params', 'viewport', 'aaParams'] : ['params'],
+        constants: kind === 'output-flare' ? ['params', 'viewport', 'aaParams', 'flareParams']
+            : kind === 'output' ? ['params', 'viewport', 'aaParams'] : ['params'],
         samplers:
-            kind === 'output'
+            isOutput(kind)
                 ? ['sourceTexture', 'bloomTexture']
                 : kind === 'up'
                   ? ['sourceTexture', 'baseTexture']
@@ -135,6 +140,7 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
     if (![1, 2, 4, 8].includes(samples)) postProcessError('samples must be 1,2,4 or 8');
     if (!(camera instanceof Camera) || !camera.isValid || !camera.node)
         postProcessError('camera must be a valid camera component');
+    assertLensFlareViewport(settings, camera.rect);
     if (owners.has(camera)) postProcessError('this camera already owns a post-process handle');
     const root = director.root;
     if (!root || root.device.gfxAPI !== API.WEBGL2 || !(root.pipeline instanceof ForwardPipeline))
@@ -181,7 +187,7 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
         try {
             material.initialize({ effectAsset: effectFor(kind) });
             unbind.push(input.bindColor(material, 'sourceTexture'));
-            if (base) unbind.push(base.bindColor(material, kind === 'output' ? 'bloomTexture' : 'baseTexture'));
+            if (base) unbind.push(base.bindColor(material, isOutput(kind) ? 'bloomTexture' : 'baseTexture'));
             return { kind, input, target, base, material, unbind, pso: null };
         } catch (error) {
             unbind.forEach((fn) => fn());
@@ -223,7 +229,7 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
                 nextStages.push(createStage('up', input, target, down[i]));
                 input = target;
             }
-            nextStages.push(createStage('output', source!, undefined, input));
+            nextStages.push(createStage(outputKind(settings), source!, undefined, input));
         } catch (error) {
             destroyStages(nextStages, nextTargets);
             throw error;
@@ -235,6 +241,15 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
         chainHeight = source!.info.height;
         actualLevels = down.length;
     };
+    // Swap just the output variant transactionally; keep the HDR source and pyramid.
+    const replaceOutput = (next: AirPostProcessState) => {
+        const last = stages[stages.length - 1];
+        const kind = outputKind(next);
+        if (!last || last.kind === kind) return;
+        const replacement = createStage(kind, last.input, undefined, last.base);
+        stages[stages.length - 1] = replacement;
+        destroyStages([last], []);
+    };
     const sync = () => {
         const window = outputWindow();
         if (!window || !window.width || !window.height) postProcessError('output window is unavailable');
@@ -243,6 +258,7 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
     };
     const beforeRender = () => {
         if (!enabled) return;
+        assertLensFlareViewport(settings, camera.rect);
         if (camera.targetTexture !== source!.renderTexture)
             postProcessError('camera target changed; dispose and recreate the handle');
         sync();
@@ -271,16 +287,18 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
     };
     const params = new Vec4(),
         aaParams = new Vec4(),
+        flareParams = new Vec4(),
         viewport = new Vec4(),
         rect = new Rect(),
         clear = [new Color(0, 0, 0, 0)];
     const afterRender = (native: unknown) => {
         if (!enabled || native !== camera.camera) return;
+        assertLensFlareViewport(settings, camera.rect);
         makeOutputPass();
         const commands = pipeline.commandBuffers[0];
         for (const stage of stages) {
-            if (stage.kind !== 'output' && !settings.bloom.enabled) continue;
-            if (stage.kind === 'output') {
+            if (!isOutput(stage.kind) && !settings.bloom.enabled && !usesLensFlare(settings)) continue;
+            if (isOutput(stage.kind)) {
                 const hardwareSRGB = outputPass!.colorAttachments[0].format === Format.SRGB8_A8;
                 params.set(
                     settings.exposure,
@@ -293,6 +311,10 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
                 stage.material.setProperty('viewport', viewport);
                 aaParams.set(1 / stage.input.info.width, 1 / stage.input.info.height, settings.fxaa ? 1 : 0, 0);
                 stage.material.setProperty('aaParams', aaParams);
+                if (stage.kind === 'output-flare') {
+                    flareParams.set(settings.lensFlare.intensity, settings.lensFlare.dispersion, 0, 0);
+                    stage.material.setProperty('flareParams', flareParams);
+                }
             } else {
                 params.set(
                     1 / stage.input.info.width,
@@ -411,12 +433,15 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
                 intermediateFormat: 'rgba16f' as const,
                 ownedTargets: disposed ? 0 : 1 + targets.length,
                 ownedMaterials: stages.length,
-                settings: Object.freeze({ ...settings, bloom: Object.freeze({ ...settings.bloom }) }),
+                settings: Object.freeze({ ...settings, bloom: Object.freeze({ ...settings.bloom }), lensFlare: Object.freeze({ ...settings.lensFlare }) }),
             });
         },
         setOptions(next) {
             assertAlive();
-            settings = normalizePostSettings(next, settings);
+            const candidate = normalizePostSettings(next, settings);
+            assertLensFlareViewport(candidate, camera.rect);
+            replaceOutput(candidate);
+            settings = candidate;
         },
         setEnabled(value) {
             assertAlive();
@@ -429,6 +454,7 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
                 if (camera.targetTexture !== previousTarget)
                     postProcessError('camera target changed; recreate the handle');
                 if (!camera.isValid) postProcessError('camera is invalid');
+                assertLensFlareViewport(settings, camera.rect);
                 sync();
                 detach = source!.attachCamera(camera, beforeRender);
                 // Resolve must run before the output callback, including after re-enabling MSAA capture.
