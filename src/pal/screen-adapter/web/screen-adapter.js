@@ -75,18 +75,26 @@ class ScreenAdapter extends EventTarget {
         }
         return !!document[this._fn.fullscreenElement];
     }
+    setAirRenderScale(canvas, scale) {
+        if (!this._canvasBound || this._gameCanvas !== canvas || this._layoutStopped)
+            throw new Error('Render scale requires the bound canvas.');
+        if (scale === this._airRenderScale)
+            return;
+        this._airRenderScale = scale;
+        this._updateContainer();
+    }
     get maxDevicePixelRatio() { return this._maxDevicePixelRatio; }
     get devicePixelRatio() {
         // TODO: remove the down sampling operation in DPR after supporting resolutionScale
         const airCap = Number(window.__CCDPR_CAP__);
         const cap = Number.isFinite(airCap) && airCap > 0 ? airCap : (this._maxDevicePixelRatio ?? 2);
-        return Math.min(window.devicePixelRatio ?? 1, cap);
+        return Math.min(window.devicePixelRatio ?? 1, cap) * this._airRenderScale;
     }
     get windowSize() {
         const result = this._windowSizeInCssPixels;
         const dpr = this.devicePixelRatio;
-        result.width = Math.round(result.width * dpr);
-        result.height = Math.round(result.height * dpr);
+        result.width = this._airRenderScale !== 1 && result.width > 0 ? Math.max(1, Math.round(result.width * dpr)) : Math.round(result.width * dpr);
+        result.height = this._airRenderScale !== 1 && result.height > 0 ? Math.max(1, Math.round(result.height * dpr)) : Math.round(result.height * dpr);
         return result;
     }
     set windowSize(size) {
@@ -243,6 +251,7 @@ class ScreenAdapter extends EventTarget {
         this.isFrameRotated = false;
         this.handleResizeEvent = true;
         this._maxDevicePixelRatio = null;
+        this._airRenderScale = 1;
         this._isProportionalToFrame = false;
         this._cachedFrameStyle = { width: '0px', height: '0px' };
         this._cachedContainerStyle = { width: '0px', height: '0px' };

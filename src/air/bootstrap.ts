@@ -30,7 +30,7 @@
  * 经引擎原生 loadBuiltinAssets 流程注册。
  */
 
-import { game, Game } from '../cocos/game';
+import { director, game, Game } from '../cocos/game';
 import { DebugMode } from '../cocos/core/platform/debug';
 import { AirAppImpl, AIR_VERSION, AIR_REVISION, AIR_BUILD_DATE, AIR_BUILD_NUMBER } from './app';
 import type { AirApp, AirAppOptions } from './app';
@@ -44,6 +44,7 @@ import type { Box3DPreparedWorld } from './physics/box3d/prepare';
 import { attachContextHealth } from './context-health';
 import { createAirDiagnostics } from './diagnostics';
 import {
+    airError,
     requestAirApp,
     airBootstrapRegistry,
     registerAirInitializer,
@@ -225,6 +226,29 @@ export function createAirApp(options: AirAppOptions): Promise<AirApp> {
         reportStartupFailure(resolved, error);
     });
     return promise;
+}
+
+/**
+ * Set the active app's presentation density relative to its normal, capped DPR.
+ * [0.25, 1], inclusive. Pass 1 to restore full resolution. CSS size and design
+ * resolution are unchanged. This is not a post-process shading scale.
+ */
+export function setAirRenderScale(app: AirApp, scale: number): void {
+    if (!Number.isFinite(scale) || scale < 0.25 || scale > 1)
+        throw new RangeError('Render scale must be a finite number in [0.25, 1].');
+    const owner = airBootstrapRegistry();
+    if (owner.status !== 'ready' || owner.app !== app || owner.options?.canvas !== app.canvas)
+        throw airError('AIR_E_RENDER_SCALE_OWNER', 'Render scale requires the active app in this document.');
+    const root = director.root;
+    // View uses Root.resize, which broadcasts to every on-screen swapchain.
+    // Never resize a second on-screen target implicitly. Offscreen windows are not affected.
+    if (owner.options.renderMode === 3 || !root?.mainWindow?.swapchain
+        || root.windows.some((w) => w !== root.mainWindow && w.swapchain))
+        throw airError('AIR_E_RENDER_SCALE_TARGET', 'Render scale requires a single main presentation swapchain.');
+    const health = app.contextHealth.snapshot();
+    if (health.state !== 'healthy' || health.isContextLost)
+        throw airError('AIR_E_RENDER_SCALE_CONTEXT', 'Render scale requires a healthy rendering context.');
+    screenAdapter.setAirRenderScale(app.canvas, scale);
 }
 
 async function initializeAirApp(options: AirNormalizedOptions): Promise<AirApp> {

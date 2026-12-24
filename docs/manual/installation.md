@@ -357,3 +357,19 @@ npm run dev
 本仓根文件使用 type: commonjs 供 Node 构建工具运行；build/package.json 使用 type: module 声明生成的 JS 是 ESM；gltf-decoders/package.json 则声明对应第三方文件的 CommonJS 格式。这些文件控制模块解析，不包含引擎实现，也不会自动发布。
 
 可选 Spark 模块使用 npm run build:spark 单独生成，暂不纳入默认 npm files/exports；见[独立模块说明](../reference/spark-optional-entry.md)。
+
+### 运行时调低渲染分辨率
+
+`pixelRatioCap` 是启动上限；画质切换不需要重建应用、改浏览器变量或手动派发 DOM resize。使用主 ESM 入口：
+
+```ts
+import { createAirApp, setAirRenderScale } from 'cocosair';
+
+const app = await createAirApp({ canvas: '#GameCanvas', pixelRatioCap: 1.5 });
+setAirRenderScale(app, 0.5); // 两轴各缩小一半，像素数约为原来的四分之一
+setAirRenderScale(app, 1); // 恢复当前屏幕按启动上限计算的正常密度
+```
+
+允许范围是有限数值 `[0.25, 1]`，不支持超采样。调整的是当前主交换链实际呈现的分辨率，不是 `pipeline.shadingScale`。CSS 与设计分辨率不变；屏幕坐标以当前缓冲像素计，UI 点击仍按设计坐标换算。订阅 `view.on('canvas-resize', ...)` 可在布局生效后读取 `app.canvas.width/height`。相同值不会重复触发；隐藏容器保留最后有效缓冲，重新显示时应用最新设置。自建离屏纹理不会自动改尺寸。
+
+接口只接受当前文档已启动、上下文健康的应用；关闭后不可用。同一文档不支持多个独立 AIR 应用。如果根节点另有带交换链的在屏窗口，操作会在修改前拒绝，而不会改变其他目标。
