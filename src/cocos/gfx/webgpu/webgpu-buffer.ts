@@ -33,6 +33,8 @@ import {
     BufferViewInfo,
 } from '../base/define';
 import { WebGPUDeviceManager } from './define';
+import type { WebGPUDevice } from './webgpu-device';
+import { assertWebGPUDeviceActive, assertWebGPUResourceUsesIdle } from '../../../air/rendering/webgpu-resource-lifetime';
 import {
     WebGPUCmdFuncCreateBuffer,
     WebGPUCmdFuncDestroyBuffer,
@@ -48,6 +50,8 @@ export class WebGPUBuffer extends Buffer {
 
     private _gpuBuffer: IWebGPUBuffer | null = null;
     private _indirectBuffer: IndirectBuffer | null = null;
+    private _owner: WebGPUDevice | null = null;
+    private _nativeOwner: GPUDevice | null = null;
     private _hasChange: boolean = false;
     get hasChange (): boolean {
         return this._hasChange;
@@ -112,7 +116,10 @@ export class WebGPUBuffer extends Buffer {
                 this._gpuBuffer.indirects = this._indirectBuffer!.drawInfos;
             }
             const device = WebGPUDeviceManager.instance;
+            const native = assertWebGPUDeviceActive(device);
             WebGPUCmdFuncCreateBuffer(device, this._gpuBuffer);
+            this._owner = device;
+            this._nativeOwner = native;
 
             device.memoryStatus.bufferSize += this._size;
         }
@@ -120,13 +127,14 @@ export class WebGPUBuffer extends Buffer {
 
     public destroy (): void {
         if (this._gpuBuffer) {
-            if (!this._isBufferView) {
-                const device = WebGPUDeviceManager.instance;
-                WebGPUCmdFuncDestroyBuffer(device, this._gpuBuffer);
-                device.memoryStatus.bufferSize -= this._size;
+            if (!this._isBufferView && this._owner && this._nativeOwner) {
+                WebGPUCmdFuncDestroyBuffer(this._owner, this._gpuBuffer, this._nativeOwner);
+                this._owner.memoryStatus.bufferSize -= this._size;
             }
             this._hasChange = true;
             this._gpuBuffer = null;
+            this._owner = null;
+            this._nativeOwner = null;
         }
     }
 
@@ -140,12 +148,57 @@ export class WebGPUBuffer extends Buffer {
         if (oldSize === size) { return; }
 
         if (this._gpuBuffer) {
-            const device = WebGPUDeviceManager.instance;
+            const device = this.ownerDevice();
             WebGPUCmdFuncResizeBuffer(device, this._gpuBuffer, size);
             device.memoryStatus.bufferSize += size - oldSize;
         }
         this._size = size;
         this._count = size / this._stride;
+        this._hasChange = true;
+    }
+
+    private ownerDevice (): WebGPUDevice {
+        const owner = this._owner;
+        if (!owner || !this._nativeOwner || assertWebGPUDeviceActive(owner) !== this._nativeOwner) {
+            throw new Error('WEBGPU_BUFFER_OWNER_INVALID');
+        }
+        return owner;
+    }
+
+    /**
+     * Queue a native-to-native copy, without a CPU shadow. For growth allocate the
+     * replacement explicitly, copy the retained prefix, rebuild bindings and destroy
+     * the old buffer after its last submitted use. Views and host-managed indirect
+     * commands are excluded; their metadata does not track native-byte copies.
+     */
+    public copyFrom (source: Buffer, byteCount: number, sourceOffset = 0, destinationOffset = 0): void {
+        if (!(source instanceof WebGPUBuffer) || this._isBufferView || source._isBufferView
+            || !this._gpuBuffer?.gpuBuffer || !source._gpuBuffer?.gpuBuffer
+            || ((this.usage | source.usage) & BufferUsageBit.INDIRECT)) {
+            throw new Error('WEBGPU_BUFFER_COPY_RESOURCE');
+        }
+        const owner = this.ownerDevice();
+        if (source.ownerDevice() !== owner || source._nativeOwner !== this._nativeOwner) {
+            throw new Error('WEBGPU_BUFFER_COPY_OWNER');
+        }
+        const native = this._nativeOwner!;
+        const src = source._gpuBuffer.gpuBuffer;
+        const dst = this._gpuBuffer.gpuBuffer;
+        if (src === dst) throw new Error('WEBGPU_BUFFER_COPY_ALIAS');
+        if (!(source._gpuBuffer.gpuTarget & GPUBufferUsage.COPY_SRC)
+            || !(this._gpuBuffer.gpuTarget & GPUBufferUsage.COPY_DST)) {
+            throw new Error('WEBGPU_BUFFER_COPY_USAGE');
+        }
+        if (![byteCount, sourceOffset, destinationOffset].every(value => Number.isSafeInteger(value)
+            && value >= 0 && value % 4 === 0)
+            || byteCount === 0 || byteCount > source.size - sourceOffset || byteCount > this.size - destinationOffset
+            || byteCount > src.size - sourceOffset || byteCount > dst.size - destinationOffset) {
+            throw new Error('WEBGPU_BUFFER_COPY_RANGE');
+        }
+        assertWebGPUResourceUsesIdle(native);
+        const encoder = native.createCommandEncoder();
+        encoder.copyBufferToBuffer(src, sourceOffset, dst, destinationOffset, byteCount);
+        native.queue.submit([encoder.finish()]);
         this._hasChange = true;
     }
 
@@ -176,7 +229,7 @@ export class WebGPUBuffer extends Buffer {
         if (this.size < offset + buffSize) {
             this.resize(offset + buffSize);
         }
-        const device = WebGPUDeviceManager.instance;
+        const device = this.ownerDevice();
 
         WebGPUCmdFuncUpdateBuffer(
             device,

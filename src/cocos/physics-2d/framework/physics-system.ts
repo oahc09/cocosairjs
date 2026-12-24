@@ -291,7 +291,7 @@ export class PhysicsSystem2D extends Eventify(System) {
 
         this._accumulator += deltaTime;
         let substepIndex = 0;
-        while (substepIndex++ < this._maxSubSteps && this._accumulator > fixedTimeStep) {
+        while (substepIndex++ < this._maxSubSteps && this._accumulator >= fixedTimeStep) {
             this.physicsWorld.step(fixedTimeStep, velocityIterations, positionIterations);
             this._accumulator -= fixedTimeStep;
         }

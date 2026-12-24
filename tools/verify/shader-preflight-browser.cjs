@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const { startExampleServer } = require('./competitive-example-server.cjs');
 const { launchOptions } = require('./browser-engines.cjs');
 const { loopbackBrowserEnv } = require('./loopback-browser-env.cjs');
+const { bindShaderEvidence } = require('./shader-preflight-evidence.cjs');
 const { verifySourceBinding } = require('../build/source-binding.cjs');
 const root = path.resolve(__dirname, '../..');
 const args = Object.fromEntries(process.argv.slice(2).map((value) => value.replace(/^--/, '').split('=')));
@@ -59,7 +60,68 @@ void main(){Palette p;p.color=vec3(0,1,0);vec3 a=shade(p,false);vec3 b=shade(p,t
         owned = [],
         own = (value) => (owned.push(value), value);
     let target;
+    // Scope observation to this fixture's GL context and restore methods before disposal.
+    const gl = device.gl;
+    const submitted = [],
+        linked = [],
+        nativeFrames = [];
+    const compiled = new WeakMap(),
+        programs = new WeakMap(),
+        restore = [];
+    let capturingCompile = false,
+        observing = false,
+        draws = [];
+    function wrap(name, observe) {
+        const own = Object.getOwnPropertyDescriptor(gl, name);
+        const original = gl[name];
+        Object.defineProperty(gl, name, {
+            configurable: true,
+            writable: true,
+            value: function (...args) {
+                return observe(original, this, args);
+            },
+        });
+        restore.push(() => (own ? Object.defineProperty(gl, name, own) : delete gl[name]));
+    }
     try {
+        wrap('compileShader', (original, receiver, args) => {
+            const result = original.apply(receiver, args);
+            if (!capturingCompile) return result;
+            const shader = args[0];
+            const type = gl.getShaderParameter(shader, gl.SHADER_TYPE);
+            const record = {
+                stage: type === gl.VERTEX_SHADER ? 'vert' : type === gl.FRAGMENT_SHADER ? 'frag' : 'unknown',
+                source: gl.getShaderSource(shader),
+                ok: !!gl.getShaderParameter(shader, gl.COMPILE_STATUS),
+            };
+            compiled.set(shader, record);
+            submitted.push(record);
+            return result;
+        });
+        wrap('linkProgram', (original, receiver, args) => {
+            const result = original.apply(receiver, args);
+            if (!capturingCompile) return result;
+            const program = args[0];
+            const records = (gl.getAttachedShaders(program) || []).map((shader) => compiled.get(shader));
+            if (records.length && records.every(Boolean)) {
+                const record = {
+                    id: linked.length + 1,
+                    stages: records.map((stage) => stage.stage),
+                    stageSources: Object.fromEntries(records.map((stage) => [stage.stage, stage.source])),
+                    ok: !!gl.getProgramParameter(program, gl.LINK_STATUS),
+                };
+                linked.push(record);
+                programs.set(program, record.id);
+            }
+            return result;
+        });
+        for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+            wrap(name, (original, receiver, args) => {
+                if (observing)
+                    draws.push({ method: name, program: programs.get(gl.getParameter(gl.CURRENT_PROGRAM)) ?? null });
+                return original.apply(receiver, args);
+            });
+        }
         target = m.createAirMRTTarget({
             width: 4,
             height: 4,
@@ -108,7 +170,12 @@ void main(){Palette p;p.color=vec3(0,1,0);vec3 a=shade(p,false);vec3 b=shade(p,t
         let state, compileWallMs;
         function prepare() {
             const before = performance.now();
-            state = own(device.createPipelineState(pipeline));
+            capturingCompile = true;
+            try {
+                state = own(device.createPipelineState(pipeline));
+            } finally {
+                capturingCompile = false;
+            }
             compileWallMs = performance.now() - before;
         }
         if (arm !== 'cold') prepare();
@@ -118,6 +185,8 @@ void main(){Palette p;p.color=vec3(0,1,0);vec3 a=shade(p,false);vec3 b=shade(p,t
             if (arm !== 'standard') await new Promise((resolve) => requestAnimationFrame(resolve));
             const before = performance.now();
             if (!state) prepare();
+            draws = [];
+            observing = true;
             command.begin();
             target.beginPass(command);
             try {
@@ -130,12 +199,14 @@ void main(){Palette p;p.color=vec3(0,1,0);vec3 a=shade(p,false);vec3 b=shade(p,t
             }
             command.end();
             device.queue.submit([command]);
+            observing = false;
             const submitted = performance.now();
             pixels = read();
             if (device.gl.getError() !== device.gl.NO_ERROR) throw Error('Unexpected GL error');
             const missing = expected.flatMap((marker, index) =>
                 marker.join() === pixels[index].join() ? [] : [index],
             );
+            nativeFrames.push({ index: i + 1, draws, pixels });
             frames.push({
                 index: i + 1,
                 cpuEncodeAndSubmitMs: submitted - before,
@@ -166,9 +237,11 @@ void main(){Palette p;p.color=vec3(0,1,0);vec3 a=shade(p,false);vec3 b=shade(p,t
             gpuValidatedByThisProbe: frames.every((frame) => frame.missingOutputMarkers.length === 0),
             pixels,
             sources: normalized.glsl3,
+            nativeShaderEvidence: { normalized: normalized.glsl3, submitted, linked, frames: nativeFrames },
             ...(comparison ? { firstFrameProbe: comparison } : {}),
         };
     } finally {
+        for (const undo of restore.reverse()) undo();
         for (const value of owned.reverse()) value.destroy();
         target?.dispose();
         await app.close();
@@ -191,7 +264,13 @@ void main(){Palette p;p.color=vec3(0,1,0);vec3 a=shade(p,false);vec3 b=shade(p,t
             assert.equal(hash(path.join(root, file)), expected, file);
         for (const [file, expected] of Object.entries(receipt.outputs))
             assert.equal(hash(path.join(root, 'build', file)), expected, file);
-        const inputs = [bundle, bundle + '.map', __filename, path.join(root, 'build/shader-preflight.js')];
+        const inputs = [
+            bundle,
+            bundle + '.map',
+            __filename,
+            require.resolve('./shader-preflight-evidence.cjs'),
+            path.join(root, 'build/shader-preflight.js'),
+        ];
         report.fingerprints = Object.fromEntries(
             inputs.map((file) => [path.relative(root, file).replace(/\\/g, '/'), hash(file)]),
         );
@@ -205,6 +284,7 @@ void main(){Palette p;p.color=vec3(0,1,0);vec3 a=shade(p,false);vec3 b=shade(p,t
         report.browser = browser.version();
         report.browserEngine = engine;
         const sdk = '/' + path.relative(root, bundle).replace(/\\/g, '/');
+        report.shaderEvidence = [];
         async function run(arm) {
             // Each lane owns a fresh page and context; driver-wide shader caches
             // are not cleared, so this is not a hardware cold-cache benchmark.
@@ -218,7 +298,8 @@ void main(){Palette p;p.color=vec3(0,1,0);vec3 a=shade(p,false);vec3 b=shade(p,t
                     server.origin + '/' + path.relative(root, path.join(out, 'index.html')).replace(/\\/g, '/'),
                 );
                 const result = await page.evaluate(contracts, { sdk, arm });
-                assert.equal(result.backend, result.expectedBackend);
+                const evidence = bindShaderEvidence(result, arm);
+                report.shaderEvidence.push(evidence);
                 return result;
             } finally {
                 await page.context().close();

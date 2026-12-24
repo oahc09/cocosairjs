@@ -23,8 +23,8 @@
  * KHR_materials_specular: F0 strength factor (specularFactor scalar, [0,2], default 1) and a
  * per-channel F0 color (specularColorFactor rgb, >=0 — the spec allows HDR values above 1;
  * early draft vec4 packing specularFactor[0..3] is also accepted). Optional textures:
- *  - specularTexture: G channel holds strength (2*value, matching Khronos Sample Renderer)
- *  - specularColorTexture: RGB multiplies the dielectric/metallic-specular color
+ *  - specularTexture: A channel holds the linear strength
+ *  - specularColorTexture: sRGB RGB decoded to linear dielectric specular color
  * Only normalized scalars feed the material surface; texture channel semantics are asserted
  * here so malformed textureInfos fail with a stable code rather than rendering wrong.
  */
@@ -52,7 +52,7 @@ export function specularFactory (context: GLTFParserContext): GLTFExtensionHandl
                         throw new GLTFError('GLTF_EXTENSION_INVALID', `material ${index}: specularFactor must be [0,2]`, name);
                     }
                     // Spec: the specular color factor may EXCEED [1,1,1] (HDR F0 tints).
-                    if (rgb.length !== 3 || !rgb.every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0)) {
+                    if (!Array.isArray(rgb) || rgb.length !== 3 || !rgb.every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0)) {
                         throw new GLTFError('GLTF_EXTENSION_INVALID', `material ${index}: specularColorFactor must be rgb >= 0`, name);
                     }
                 } else {
@@ -70,11 +70,12 @@ export function specularFactory (context: GLTFParserContext): GLTFExtensionHandl
             const ext = features.source.extensions?.[name] as { specularFactor?: number[] | number; specularColorFactor?: number[] } | undefined;
             if (!ext) { return; }
             const physical = physicalScalars(features);
-            if (typeof ext.specularFactor === 'number') {
+            const sf = ext.specularFactor ?? 1;
+            if (typeof sf === 'number') {
                 const rgb = ext.specularColorFactor ?? [1, 1, 1];
-                physical.specular = { factor0: ext.specularFactor, factor1: rgb[0], color: [rgb[0], rgb[1], rgb[2]] };
+                physical.specular = { factor0: sf, factor1: rgb[0], color: [rgb[0], rgb[1], rgb[2]] };
             } else {
-                const factor = ext.specularFactor ?? [1, 1, 1, 1];
+                const factor = sf;
                 physical.specular = { factor0: factor[0], factor1: factor[1], color: [factor[1], factor[2], factor[3]] };
             }
         },

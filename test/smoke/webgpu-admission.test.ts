@@ -1,3 +1,5 @@
+import { configureWebGPUAssets } from '../../src/cocos/gfx/webgpu/instantiated';
+import { loadWebGPUWasmModule } from '../../src/cocos/gfx/webgpu/webgpu-device';
 import { normalizeAirOptions, equalAirOptions } from '../../src/air/app-config';
 
 describe('explicit WebGPU admission', () => {
@@ -31,4 +33,16 @@ describe('explicit WebGPU admission', () => {
         expect(first.webgpuAssetBaseUrl).toBe(new URL('/first/', document.baseURI).href);
         expect(equalAirOptions(first, second)).toBe(false);
     });
+});
+
+test('failed translator initialization releases asset configuration for retry', async () => {
+    configureWebGPUAssets('not-a-valid-base');
+    const first = loadWebGPUWasmModule();
+    expect(loadWebGPUWasmModule()).toBe(first);
+    await expect(first).rejects.toMatchObject({ code: 'WEBGPU_SHADER_ASSETS_FAILED' });
+    expect(() => configureWebGPUAssets('another-invalid-base')).not.toThrow();
+    const retry = loadWebGPUWasmModule();
+    expect(retry).not.toBe(first);
+    await expect(retry).rejects.toMatchObject({ code: 'WEBGPU_SHADER_ASSETS_FAILED' });
+    configureWebGPUAssets(undefined);
 });

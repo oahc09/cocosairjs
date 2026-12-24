@@ -3,12 +3,21 @@ import {
     Color,
     CommandBufferInfo,
     Format,
+    FormatFeatureBit,
+    TextureUsageBit,
     LoadOp,
     Rect,
     TextureType,
 } from '../../src/cocos/gfx/base/define';
 import { WebGPUDeviceManager } from '../../src/cocos/gfx/webgpu/define';
-import { GFXFormatToWGPUFormat, WebGPUCmdFuncCopyTextureToBuffer } from '../../src/cocos/gfx/webgpu/webgpu-commands';
+import {
+    GFXFormatToWGPUFormat,
+    WGPUFormatToGFXFormat,
+    TextureSampleTypeTrait,
+    WebGPUCmdFuncCopyTextureToBuffer,
+    WebGPUCmdFuncCreateTexture,
+} from '../../src/cocos/gfx/webgpu/webgpu-commands';
+import { WebGPUDevice } from '../../src/cocos/gfx/webgpu/webgpu-device';
 import { WebGPUCommandBuffer } from '../../src/cocos/gfx/webgpu/webgpu-command-buffer';
 
 function fixture() {
@@ -232,5 +241,82 @@ describe('WebGPU offscreen partial color clear encoding (CPU descriptor doubles 
         expect(staging.mapAsync).toHaveBeenCalledWith(1);
         expect(staging.unmap).toHaveBeenCalledTimes(1);
         expect(staging.destroy).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('R11G11B10F optional render attachment', () => {
+    test.each([false, true])('advertises only granted capabilities (%s)', (granted) => {
+        const format = Format.R11G11B10F;
+        const host: any = { _formatFeatures: new Array(Format.COUNT), _textureExclusive: new Array(Format.COUNT) };
+        const nativeFeatures = new Set(granted ? ['rg11b10ufloat-renderable'] : []);
+        (WebGPUDevice.prototype as any).initFormatFeatures.call(host, nativeFeatures);
+        const caps = host._formatFeatures[format];
+        expect(GFXFormatToWGPUFormat(format)).toBe('rg11b10ufloat');
+        expect(WGPUFormatToGFXFormat('rg11b10ufloat')).toBe(format);
+        expect(TextureSampleTypeTrait(format)).toBe('float');
+        expect(caps).toBe(
+            FormatFeatureBit.SAMPLED_TEXTURE |
+                FormatFeatureBit.LINEAR_FILTER |
+                (granted ? FormatFeatureBit.RENDER_TARGET : 0),
+        );
+        expect(host._formatFeatures[Format.RGBA16F] & FormatFeatureBit.RENDER_TARGET).toBeTruthy();
+        expect(caps & FormatFeatureBit.STORAGE_TEXTURE).toBeFalsy();
+        const usage = { COPY_SRC: 1, COPY_DST: 2, TEXTURE_BINDING: 4, STORAGE_BINDING: 8, RENDER_ATTACHMENT: 16 };
+        const prev = Object.getOwnPropertyDescriptor(globalThis, 'GPUTextureUsage');
+        Object.defineProperty(globalThis, 'GPUTextureUsage', { configurable: true, value: usage });
+        try {
+            const createTexture = jest.fn(() => ({}));
+            const device: any = { isLost: false, nativeDevice: { createTexture }, getFormatFeatures: () => caps };
+            const make = (bits: number): any => ({
+                type: TextureType.TEX2D,
+                format,
+                usage: bits,
+                width: 4,
+                height: 4,
+                depth: 1,
+                arrayLayer: 1,
+                mipLevel: 1,
+                samples: 1,
+                flags: 0,
+                isPowerOf2: true,
+            });
+            WebGPUCmdFuncCreateTexture(device, make(TextureUsageBit.SAMPLED | TextureUsageBit.TRANSFER_DST));
+            expect(createTexture).toHaveBeenLastCalledWith(
+                expect.objectContaining({ format: 'rg11b10ufloat', usage: 6 | (granted ? 16 : 0) }),
+            );
+            if (granted) WebGPUCmdFuncCreateTexture(device, make(TextureUsageBit.COLOR_ATTACHMENT));
+            else
+                expect(() => WebGPUCmdFuncCreateTexture(device, make(TextureUsageBit.COLOR_ATTACHMENT))).toThrow(
+                    'WEBGPU_TEXTURE_USAGE_UNSUPPORTED',
+                );
+            expect(() => WebGPUCmdFuncCreateTexture(device, make(TextureUsageBit.STORAGE))).toThrow(
+                'WEBGPU_STORAGE_FORMAT_UNSUPPORTED',
+            );
+            expect(createTexture).toHaveBeenCalledTimes(granted ? 2 : 1);
+        } finally {
+            if (prev) Object.defineProperty(globalThis, 'GPUTextureUsage', prev);
+            else Reflect.deleteProperty(globalThis, 'GPUTextureUsage');
+        }
+    });
+    test.each([false, true])('requests only adapter-supported packed HDR feature (%s)', async (supported) => {
+        const requestDevice = jest.fn().mockRejectedValue(new Error('test-stop-before-wasm'));
+        const adapter = {
+            features: new Set(supported ? ['rg11b10ufloat-renderable'] : []),
+            limits: { maxVertexAttributes: 16, maxSampledTexturesPerShaderStage: 16 },
+            requestDevice,
+        };
+        const prev = Object.getOwnPropertyDescriptor(navigator, 'gpu');
+        Object.defineProperty(navigator, 'gpu', { configurable: true, value: { requestAdapter: async () => adapter } });
+        try {
+            await expect((WebGPUDevice.prototype as any).initDevice.call({}, {})).rejects.toMatchObject({
+                code: 'WEBGPU_DEVICE_REQUEST_FAILED',
+            });
+            expect(requestDevice.mock.calls[0][0].requiredFeatures.includes('rg11b10ufloat-renderable')).toBe(
+                supported,
+            );
+        } finally {
+            if (prev) Object.defineProperty(navigator, 'gpu', prev);
+            else Reflect.deleteProperty(navigator, 'gpu');
+        }
     });
 });

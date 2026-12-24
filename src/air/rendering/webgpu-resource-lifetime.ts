@@ -69,6 +69,13 @@ export function beginWebGPUResourceUse(device: object): () => void {
     };
 }
 
+/** An immediate queue copy cannot pass GFX work that has not been submitted yet. */
+export function assertWebGPUResourceUsesIdle(device: object): void {
+    const state = lifetime(device);
+    if (state.closed) throw new Error('WEBGPU_DEVICE_LOST');
+    if (state.active.size) throw new Error('WEBGPU_BUFFER_COPY_PENDING_USE');
+}
+
 /** Detach the old native handle before calling this; later scopes cannot reference it. */
 export function retireWebGPUResource(device: object, resource: NativeResource): void {
     const state = lifetime(device);
