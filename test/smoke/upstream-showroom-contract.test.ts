@@ -70,4 +70,15 @@ describe('U09 CPU input/source contracts, not browser acceptance', () => {
         for (const material of gltf.materials)
             expect(material.extensions.KHR_materials_iridescence.iridescenceIor).toBe(1.3);
     });
+    test('every selectable swatch is a referenced named material, not an unused rig declaration', () => {
+        const folder = join(__dirname, '../../examples/material-inspection-showroom/assets');
+        const rig = JSON.parse(readFileSync(join(folder, 'inspection-rig.gltf'), 'utf8'));
+        const palette = JSON.parse(readFileSync(join(folder, 'material-palette.gltf'), 'utf8'));
+        expect(palette.materials).toEqual(rig.materials);
+        expect(palette.materials.map((material: { name: string }) => material.name)).toEqual(
+            Array.from({ length: 12 }, (_, i) => `Swatch ${String(i + 1).padStart(2, '0')}`),
+        );
+        const referenced = palette.meshes[0].primitives.map((primitive: { material: number }) => primitive.material);
+        expect(new Set(referenced)).toEqual(new Set(Array.from({ length: 12 }, (_, i) => i)));
+    });
 });
