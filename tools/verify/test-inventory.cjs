@@ -12,18 +12,23 @@
  *
  * Execute:  node tools/verify/test-inventory.cjs [-- <extra jest args>]
  * Rebase:   node tools/verify/test-inventory.cjs --update        (deliberate)
- * Produce:  docs/test-inventory.json
+ * Discover: node tools/verify/test-inventory.cjs --discover (paths only, no test result)
+ * Produce:  docs/test-inventory.json (only --update after a full successful run)
  */
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
+const { createHash } = require('crypto');
 const { constants } = require('os');
 
 const root = path.resolve(__dirname, '../..');
 const MANIFEST_PATH = path.join(root, 'docs', 'test-inventory.json');
 const SUITE_DIR = path.join(root, 'test', 'smoke');
 const argv = process.argv.slice(2);
-const UPDATE = argv.includes('--update');
+const options = argv.includes('--') ? argv.slice(0, argv.indexOf('--')) : argv;
+const UPDATE = options.includes('--update');
+const DISCOVER = options.includes('--discover');
+const ACCEPT_REMOVALS = options.includes('--accept-removals');
 const extraArgs = argv.includes('--') ? argv.slice(argv.indexOf('--') + 1) : [];
 
 function rel(p) {
@@ -34,11 +39,16 @@ function suitesOnDisk() {
     if (!fs.existsSync(SUITE_DIR)) {
         return [];
     }
-    return fs
-        .readdirSync(SUITE_DIR)
-        .filter((f) => /\.test\.(ts|tsx|js)$/.test(f))
-        .map((f) => rel(path.join(SUITE_DIR, f)))
-        .sort();
+    const files = [];
+    function walk(dir) {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            const file = path.join(dir, entry.name);
+            if (entry.isDirectory()) walk(file);
+            else if (entry.isFile() && /\.test\.(ts|tsx|js)$/.test(entry.name)) files.push(rel(file));
+        }
+    }
+    walk(SUITE_DIR);
+    return files.sort();
 }
 
 function jestBin() {
@@ -55,6 +65,101 @@ function jestBin() {
         }
     }
     return candidates.find((c) => c && fs.existsSync(c)) || null;
+}
+
+// A frozen baseline only describes names from a previously successful run.
+function readManifest() {
+    if (!fs.existsSync(MANIFEST_PATH)) return null;
+    const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
+    if (!manifest || !Array.isArray(manifest.suites)) throw Error('invalid frozen test inventory');
+    const files = new Set();
+    for (const entry of manifest.suites) {
+        if (
+            !entry ||
+            typeof entry.file !== 'string' ||
+            !/^test\/smoke\/(?:[^/\\]+\/)*[^/\\]+\.test\.(?:ts|tsx|js)$/.test(entry.file) ||
+            entry.file.split('/').some((part) => part === '.' || part === '..') ||
+            files.has(entry.file) ||
+            !Array.isArray(entry.tests) ||
+            !entry.tests.length ||
+            entry.tests.some((title) => typeof title !== 'string' || !title.trim())
+        )
+            throw Error('invalid or duplicate frozen suite entry');
+        files.add(entry.file);
+    }
+    return manifest;
+}
+const hashPaths = (paths) =>
+    createHash('sha256')
+        .update(paths.join('\n') + '\n')
+        .digest('hex');
+const difference = (a, b) => a.filter((value) => !b.includes(value));
+
+// Pure discovery: no passed assertion claims, no import of historical results,
+// and no write access to the frozen manifest. An unselected disk suite is an error.
+function discover() {
+    const disk = suitesOnDisk();
+    const manifest = readManifest();
+    const frozen = (manifest?.suites || []).map((entry) => entry.file).sort();
+    const failures = [];
+    const bin = jestBin();
+    let discovered = [];
+    if (!bin) failures.push('jest binary not resolvable');
+    else {
+        const result = spawnSync(process.execPath, [bin, '--rootDir', root, '--listTests', '--json', '--runInBand'], {
+            cwd: root,
+            encoding: 'utf8',
+            maxBuffer: 8 * 1024 * 1024,
+        });
+        if (result.stderr) process.stderr.write(result.stderr);
+        if (result.error || result.status !== 0 || result.signal)
+            failures.push(
+                'Jest discovery did not complete: ' + (result.error?.message || result.signal || result.status),
+            );
+        else {
+            try {
+                const list = JSON.parse(result.stdout);
+                if (!Array.isArray(list) || list.some((file) => typeof file !== 'string' || !path.isAbsolute(file)))
+                    throw Error('expected an array of absolute suite paths');
+                discovered = list.map(rel).sort();
+                if (new Set(discovered).size !== discovered.length) throw Error('duplicate normalized paths');
+            } catch (error) {
+                failures.push('invalid Jest discovery: ' + error.message);
+            }
+        }
+    }
+    if (JSON.stringify(disk) !== JSON.stringify(suitesOnDisk())) failures.push('suite files changed during discovery');
+    const notDiscovered = difference(disk, discovered);
+    const unexpected = difference(discovered, disk);
+    const added = difference(disk, frozen);
+    const removed = difference(frozen, disk);
+    if (!disk.length) failures.push('no test/smoke suites on disk');
+    if (!manifest) failures.push('frozen inventory missing');
+    if (notDiscovered.length || unexpected.length) failures.push('Jest discovery does not match test/smoke files');
+    if (removed.length) failures.push('frozen suites missing from disk; review intentional removal separately');
+    console.log(
+        JSON.stringify(
+            {
+                schema: 'cocosair-test-discovery-v1',
+                mode: 'discover',
+                discoveryOk: failures.length === 0,
+                acceptance: 'NOT_RUN',
+                baseline: {
+                    file: rel(MANIFEST_PATH),
+                    suites: frozen.length,
+                    sha256: manifest ? createHash('sha256').update(fs.readFileSync(MANIFEST_PATH)).digest('hex') : null,
+                },
+                disk: { paths: disk, sha256: hashPaths(disk) },
+                jest: { paths: discovered, sha256: hashPaths(discovered) },
+                changes: { added, removed, notDiscovered, unexpected },
+                frozenPathSetCurrent: !!manifest && !added.length && !removed.length,
+                failures,
+            },
+            null,
+            2,
+        ),
+    );
+    return failures.length ? 1 : 0;
 }
 
 // Keep JSON separate from live stdout/stderr; neither a quiet suite nor a heartbeat
@@ -182,14 +287,26 @@ function validateReport(report) {
 }
 
 async function main() {
+    if (
+        options.some((arg) => !['--discover', '--update', '--accept-removals'].includes(arg)) ||
+        new Set(options).size !== options.length ||
+        (DISCOVER && (UPDATE || ACCEPT_REMOVALS || extraArgs.length)) ||
+        (ACCEPT_REMOVALS && !UPDATE)
+    ) {
+        console.error('Invalid options: --discover must be standalone; --accept-removals requires --update');
+        return 1;
+    }
+    if (DISCOVER) return discover();
     const failures = [];
     const disk = suitesOnDisk();
+    if (!disk.length) failures.push('no test/smoke suites on disk');
     const { report, error, exitCode, signal } = await runJest();
     if (error) {
         console.log(JSON.stringify({ ok: false, failures: [error], jestExitCode: exitCode, signal }, null, 2));
         return exitCode || 1;
     }
 
+    if (JSON.stringify(disk) !== JSON.stringify(suitesOnDisk())) failures.push('suite files changed during run');
     const observed = new Map(); // rel suite path -> [{ title, status }]
     for (const tr of report.testResults || []) {
         const file = rel(tr.name || '');
@@ -197,6 +314,8 @@ async function main() {
         if (tr.testExecError || tr.status !== 'passed') {
             failures.push(`suite failed to execute: ${file}`);
         }
+        if (observed.has(file)) failures.push(`duplicate normalized suite: ${file}`);
+        if (!tests.length) failures.push(`empty assertion evidence: ${file}`);
         observed.set(file, tests);
     }
 
@@ -221,12 +340,12 @@ async function main() {
     }
 
     // 2 + 3: match the committed manifest
-    const manifest = fs.existsSync(MANIFEST_PATH) ? JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8')) : null;
+    const manifest = readManifest();
     if (!manifest && !UPDATE) {
         failures.push(`required manifest missing: ${rel(MANIFEST_PATH)}`);
     }
-    if (manifest && !UPDATE) {
-        if (JSON.stringify(manifest.suites.map((s) => s.file)) !== JSON.stringify(disk)) {
+    if (manifest) {
+        if (!UPDATE && JSON.stringify(manifest.suites.map((s) => s.file)) !== JSON.stringify(disk)) {
             failures.push(
                 `suite set drifted from ${rel(MANIFEST_PATH)} (manifest ${manifest.suites.length}, on disk ${disk.length}); regenerate with --update only when intentional`,
             );
@@ -234,8 +353,9 @@ async function main() {
         for (const entry of manifest.suites) {
             const cur = observed.get(entry.file);
             if (!cur) {
+                if (!UPDATE || !ACCEPT_REMOVALS) failures.push(`frozen suite missing from run: ${entry.file}`);
                 continue;
-            } // already reported as not executed
+            }
             // A parameterized suite may report the same full title for several
             // rows. One passing row cannot satisfy every manifest occurrence.
             const want = new Map();
@@ -249,7 +369,7 @@ async function main() {
             for (const title of [...new Set([...want.keys(), ...got.keys()])].sort()) {
                 const expected = want.get(title) || 0;
                 const observed = got.get(title) || 0;
-                if (expected !== observed) {
+                if (expected !== observed && (!UPDATE || (observed < expected && !ACCEPT_REMOVALS))) {
                     const reason = observed < expected ? 'manifest test missing from run' : 'new test not in manifest';
                     failures.push(`${reason}: ${entry.file} :: ${title} (expected ${expected}, observed ${observed})`);
                 }
@@ -269,7 +389,9 @@ async function main() {
     };
 
     if (UPDATE && failures.length === 0) {
-        fs.writeFileSync(MANIFEST_PATH, JSON.stringify({ ...current, suites: current.suites }, null, 2) + '\n');
+        const temporary = MANIFEST_PATH + '.' + process.pid + '.tmp';
+        fs.writeFileSync(temporary, JSON.stringify(current, null, 2) + '\n', { flag: 'wx' });
+        fs.renameSync(temporary, MANIFEST_PATH);
     }
 
     const ok = failures.length === 0;
