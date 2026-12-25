@@ -123,6 +123,48 @@ function imageDiff(a, b) {
                     row.initial,
                 );
                 const canvas = page.locator('#GameCanvas');
+                check(
+                    row,
+                    'twelve displayed samples bind twelve distinct palette entries',
+                    new Set(row.initial.sampleSwatches).size === 12 && !row.initial.sampleSwatches.includes(null),
+                    row.initial.sampleSwatches,
+                );
+                let previousSwatchFrame;
+                for (const i of [0, 9, 11]) {
+                    await page.locator('#material').selectOption(String(i));
+                    await page.evaluate(() => window.__inspection.frame());
+                    const swatchFrame = await canvas.screenshot();
+                    const difference = previousSwatchFrame && imageDiff(previousSwatchFrame, swatchFrame);
+                    await page.locator('#apply').click();
+                    const bound = await page.evaluate(() => window.__inspection.state());
+                    check(
+                        row,
+                        `palette index ${i} binds, renders and accepts Apply`,
+                        bound.selectedSwatch === `Swatch ${String(i + 1).padStart(2, '0')}` &&
+                            !bound.error &&
+                            bound.log[bound.log.length - 1]?.event === 'material-applied' &&
+                            (!difference || difference.changed > 4),
+                        { identity: bound.selectedSwatch, difference },
+                    );
+                    previousSwatchFrame = swatchFrame;
+                }
+                const select = page.locator('#material');
+                await select.evaluate((element) => {
+                    const invalid = new Option('Invalid test index', '99');
+                    element.add(invalid);
+                    element.value = '99';
+                    element.dispatchEvent(new Event('change'));
+                    invalid.remove();
+                });
+                const rejected = await page.evaluate(() => window.__inspection.state());
+                check(
+                    row,
+                    'unknown index preserves the last valid material and selection',
+                    rejected.selectedSwatch === 'Swatch 12' && (await select.inputValue()) === '11' && !!rejected.error,
+                    { identity: rejected.selectedSwatch, error: rejected.error },
+                );
+                await page.locator('#material').selectOption('0');
+                await page.evaluate(() => window.__inspection.frame());
                 const before = await canvas.screenshot();
                 fs.writeFileSync(path.join(out, `${id}-before.png`), before);
                 await canvas.scrollIntoViewIfNeeded();
@@ -275,7 +317,11 @@ function imageDiff(a, b) {
                 check(
                     row,
                     'thirty settled native ownership cycles',
-                    row.lifecycle.status === 'PASS' && row.lifecycle.cycles.length === 30,
+                    row.lifecycle.status === 'PASS' &&
+                        row.lifecycle.cycles.length === 30 &&
+                        row.lifecycle.cycles.every(
+                            (cycle, i) => cycle.swatch === `Swatch ${String((i % 12) + 1).padStart(2, '0')}`,
+                        ),
                     row.lifecycle,
                 );
                 row.close = await page.evaluate(() => window.__inspection.close());

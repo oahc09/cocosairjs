@@ -62,6 +62,7 @@ const themes: Record<string, [string, string]> = {
     ],
 };
 const assetURL = '/examples/material-inspection-showroom/assets/inspection-rig.gltf';
+const paletteURL = '/examples/material-inspection-showroom/assets/material-palette.gltf';
 const crystalURL = '/examples/material-inspection-showroom/assets/crystal.gltf';
 
 export async function runShowroom(theme = 'material-inspection-showroom'): Promise<void> {
@@ -130,10 +131,12 @@ export async function runShowroom(theme = 'material-inspection-showroom'): Promi
         closed = false;
     let controller: AbortController | null = null;
     let asset: GLTFAsset | null = null,
+        paletteAsset: GLTFAsset | null = null,
         crystal: GLTFAsset | null = null,
         gem: GLTFInstance | null = null;
     let capture: AirTransmissionCapture | null = null;
     const rigs: Array<GLTFInstance | null> = [null, null, null];
+    let palette: Material[] = [];
     let swatches: MeshRenderer[] = [],
         exhibitNodes: Node[] = [],
         ownedAssets: Array<{ destroy(): unknown }> = [];
@@ -174,10 +177,19 @@ export async function runShowroom(theme = 'material-inspection-showroom'): Promi
         selected = id;
         el<HTMLSelectElement>('selection').value = id;
         const r = activeRenderer();
+        el<HTMLSelectElement>('material').value = String(palette.indexOf(r?.getSharedMaterial(0) as Material));
         el<HTMLInputElement>('morph').value = String(r instanceof SkinnedMeshRenderer ? r.getWeight(0, 0) : 0);
         if (id.startsWith('rig-') && rigs[Number(id.slice(4))])
             el<HTMLInputElement>('position').value = String(rigs[Number(id.slice(4))]!.root.position.x);
         record('select', { selected });
+    }
+    function bindSwatch(renderer: MeshRenderer, index: number): string {
+        const material = palette[index];
+        if (!Number.isInteger(index) || !material) throw new RangeError('Unknown showroom swatch.');
+        renderer.setSharedMaterial(material, 0);
+        const instance = renderer.getMaterialInstance(0);
+        if (!instance || instance.parent !== material) throw new Error('Swatch did not bind to this renderer.');
+        return material.name;
     }
     function mountRig(index: number): void {
         if (!asset || rigs[index]) return;
@@ -194,8 +206,7 @@ export async function runShowroom(theme = 'material-inspection-showroom'): Promi
         state.time = index * 0.4;
         state.sample();
         const renderer = instance.root.getComponentsInChildren(MeshRenderer)[0];
-        renderer.setSharedMaterial(asset.materials[index * 4], 0);
-        renderer.getMaterialInstance(0);
+        bindSwatch(renderer, index * 4);
     }
     function release(): void {
         controller?.abort();
@@ -220,12 +231,13 @@ export async function runShowroom(theme = 'material-inspection-showroom'): Promi
         swatches = [];
         ownedAssets.forEach((item) => item.destroy());
         ownedAssets = [];
-        for (const item of [asset, crystal])
+        palette = [];
+        for (const item of [asset, paletteAsset, crystal])
             if (item) {
                 item.destroy();
                 item.decRef(false);
             }
-        asset = crystal = null;
+        asset = paletteAsset = crystal = null;
         capture = null;
         phase = 'released';
         record('release');
@@ -234,11 +246,13 @@ export async function runShowroom(theme = 'material-inspection-showroom'): Promi
         const values: Array<{ name: string; ref: object; released?: () => boolean }> = [];
         for (const [name, item] of [
             ['rig-asset', asset],
+            ['palette-asset', paletteAsset],
             ['crystal-asset', crystal],
         ] as const)
             if (item) values.push({ name, ref: item, released: () => !item.isValid && item.refCount === 0 });
         for (const [name, item] of [
             ['rig', asset],
+            ['palette', paletteAsset],
             ['crystal', crystal],
         ] as const)
             if (item) {
@@ -294,23 +308,35 @@ export async function runShowroom(theme = 'material-inspection-showroom'): Promi
             httpCache: el<HTMLSelectElement>('httpCache').value as RequestCache,
             credentials: 'same-origin' as const,
         };
-        let loaded: GLTFAsset | null = null,
-            loadedCrystal: GLTFAsset | null = null;
-        try {
-            loaded = await new GLTFLoader({
-                request,
-                signal,
-                onProgress: (progress) => {
-                    if (token === generation) record('loader-progress', { ...progress });
-                },
-            }).loadAsync(assetURL);
-            if (signal.aborted || token !== generation || closed) {
-                loaded.destroy();
+        const loader = new GLTFLoader({
+            request,
+            signal,
+            onProgress: (progress) => {
+                if (token === generation) record('loader-progress', { ...progress });
+            },
+        });
+        let pending: GLTFAsset | null = null;
+        const retain = (loaded: GLTFAsset): GLTFAsset => {
+            if (signal.aborted || token !== generation || closed)
                 throw new DOMException('Superseded load', 'AbortError');
-            }
-            asset = loaded;
-            asset.addRef();
-            loaded = null;
+            loaded.addRef();
+            pending = null;
+            return loaded;
+        };
+        try {
+            pending = await loader.loadAsync(assetURL);
+            asset = retain(pending);
+            // The benchmark rig stays immutable. Its loader only instantiates the material used by its mesh.
+            pending = await loader.loadAsync(paletteURL);
+            paletteAsset = retain(pending);
+            const byName = new Map(paletteAsset.materials.map((material) => [material.name, material] as const));
+            if (byName.size !== paletteAsset.materials.length) throw new Error('Duplicate showroom swatch name.');
+            palette = Array.from({ length: 12 }, (_, i) => {
+                const name = `Swatch ${String(i + 1).padStart(2, '0')}`;
+                const material = byName.get(name);
+                if (!material) throw new Error(`Missing showroom swatch: ${name}`);
+                return material;
+            });
             phase = 'mounting';
             record('rig-parsed', { materials: asset.materials.length });
             const captureNode = new Node('Single transmission capture');
@@ -319,20 +345,8 @@ export async function runShowroom(theme = 'material-inspection-showroom'): Promi
             capture = captureNode.addComponent(AirTransmissionCapture);
             capture.mainCamera = camera;
             // Capture must be armed before parsing a transmission material.
-            loadedCrystal = await new GLTFLoader({
-                request,
-                signal,
-                onProgress: (progress) => {
-                    if (token === generation) record('loader-progress', { ...progress });
-                },
-            }).loadAsync(crystalURL);
-            if (signal.aborted || token !== generation || closed) {
-                loadedCrystal.destroy();
-                throw new DOMException('Superseded load', 'AbortError');
-            }
-            crystal = loadedCrystal;
-            crystal.addRef();
-            loadedCrystal = null;
+            pending = await loader.loadAsync(crystalURL);
+            crystal = retain(pending);
             gem = crystal.instantiate();
             gem.root.setPosition(0, -1.25, 0);
             gem.root.setScale(0.55, 0.55, 0.55);
@@ -347,8 +361,7 @@ export async function runShowroom(theme = 'material-inspection-showroom'): Promi
                 node.setPosition(((i % 6) - 2.5) * 1.25, -2.65 + Math.floor(i / 6) * 0.85, 0.4);
                 const renderer = node.addComponent(MeshRenderer);
                 renderer.mesh = sphere;
-                renderer.setSharedMaterial(asset.materials[i], 0);
-                renderer.getMaterialInstance(0);
+                bindSwatch(renderer, i);
                 swatches.push(renderer);
             }
             const floorMesh = utils.createMesh(primitives.box({ width: 12, height: 0.12, length: 6 }));
@@ -410,8 +423,7 @@ export async function runShowroom(theme = 'material-inspection-showroom'): Promi
             select(selected);
             record('mounted', { instances: 3, samples: 12 });
         } catch (cause) {
-            loaded?.destroy();
-            loadedCrystal?.destroy();
+            pending?.destroy();
             if (token === generation) {
                 release();
                 phase = signal.aborted ? 'cancelled' : 'failed';
@@ -433,10 +445,18 @@ export async function runShowroom(theme = 'material-inspection-showroom'): Promi
     listen(el('selection'), 'change', () => select(el<HTMLSelectElement>('selection').value));
     listen(el('material'), 'change', () => {
         const renderer = activeRenderer();
-        if (!renderer || !asset) return;
-        renderer.setSharedMaterial(asset.materials[Number(el<HTMLSelectElement>('material').value)], 0);
-        renderer.getMaterialInstance(0);
-        record('material-switched', { selected });
+        if (!renderer) return;
+        const control = el<HTMLSelectElement>('material');
+        const previous = palette.indexOf(renderer.getSharedMaterial(0) as Material);
+        try {
+            const name = bindSwatch(renderer, control.value === '' ? -1 : Number(control.value));
+            error = '';
+            el('error').textContent = '';
+            record('material-switched', { selected, name });
+        } catch (cause) {
+            control.value = String(previous);
+            fail(cause);
+        }
     });
     listen(el('apply'), 'click', () => {
         try {
@@ -639,14 +659,13 @@ export async function runShowroom(theme = 'material-inspection-showroom'): Promi
             for (let i = 0; i < 30; i++) {
                 select(`rig-${i % 3}`);
                 const r = activeRenderer();
-                if (r && asset) {
-                    r.setSharedMaterial(asset.materials[i % 12], 0);
-                    r.getMaterialInstance(0);
-                }
+                if (!r) throw new Error('Lifecycle cycle requires a live renderer.');
+                const swatch = bindSwatch(r, i % 12);
                 lifecycle();
                 const report = await (window as any).__lifecycle();
                 const observation = {
                     cycle: i,
+                    swatch,
                     report: JSON.parse(JSON.stringify(report)),
                     listeners: listenerCount,
                     sessionOwned: scope.ownedCount,
@@ -695,6 +714,8 @@ export async function runShowroom(theme = 'material-inspection-showroom'): Promi
             sessionOwned: scope.ownedCount,
             error,
             selectedMaterial: material?.name,
+            selectedSwatch: material?.parent?.name ?? null,
+            sampleSwatches: swatches.map((sample) => sample.getSharedMaterial(0)?.name ?? null),
             film: material?.getProperty('airIridescence'),
             uv: material?.getProperty('airAlbedoUV0'),
             camera: { yaw, pitch, distance, near: camera.near, far: camera.far },

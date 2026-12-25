@@ -74,65 +74,65 @@
         "api": "GLTFAsset.instantiate",
         "source": "src/showroom.ts",
         "validator": "asset-loaded",
-        "sourceLocation": "L184"
+        "sourceLocation": "L196"
       },
       {
         "api": "Material.setProperty",
         "source": "src/showroom.ts",
         "validator": "frame-diff",
-        "sourceLocation": "L358"
+        "sourceLocation": "L371"
       },
       {
         "api": "AirTransmissionCapture",
         "source": "src/showroom.ts",
         "validator": "visible-frame",
-        "sourceLocation": "L319"
+        "sourceLocation": "L345"
       },
       {
         "api": "GLTFLoader",
         "source": "src/showroom.ts",
         "validator": "asset-loaded",
-        "sourceLocation": "L300"
+        "sourceLocation": "L311"
       },
       {
         "api": "Animation",
         "source": "src/showroom.ts",
         "validator": "animation-playing",
-        "sourceLocation": "L170"
+        "sourceLocation": "L173"
       },
       {
         "api": "MeshRenderer.setWeight",
         "source": "src/showroom.ts",
         "validator": "frame-diff",
-        "sourceLocation": "L495"
+        "sourceLocation": "L515"
       },
       {
         "api": "Camera.screenPointToRay",
         "source": "src/showroom.ts",
         "validator": "frame-diff",
-        "sourceLocation": "L579"
+        "sourceLocation": "L599"
       },
       {
         "api": "createAirRenderTarget",
         "source": "src/showroom.ts",
         "validator": "visible-frame",
-        "sourceLocation": "L396"
+        "sourceLocation": "L409"
       },
       {
         "api": "AirRenderTarget.readColor",
         "source": "src/showroom.ts",
         "validator": "visible-frame",
-        "sourceLocation": "L756"
+        "sourceLocation": "L777"
       },
       {
         "api": "AirRenderTarget.dispose",
         "source": "src/showroom.ts",
         "validator": "resource-released",
-        "sourceLocation": "L206"
+        "sourceLocation": "L217"
       }
     ]
   },
-  "assets": ["assets/inspection-rig.gltf", "assets/crystal.gltf", "assets/checker.png"],
+  "assets": ["assets/inspection-rig.gltf", "assets/crystal.gltf", "assets/checker.png", "assets/material-palette.gltf"],
   "scene": {
     "expectedGraph": {
       "nodes": [
@@ -211,7 +211,7 @@
           "provenance": [
             {
               "source": "material-inspection-showroom/src/showroom.ts",
-              "line": 65,
+              "line": 66,
               "text": "const crystalURL = '/examples/material-inspection-showroom/assets/crystal.gltf';"
             }
           ]
@@ -223,6 +223,16 @@
               "source": "material-inspection-showroom/assets/inspection-rig.gltf",
               "line": 143,
               "text": "\"uri\": \"checker.png\""
+            }
+          ]
+        },
+        {
+          "path": "assets/material-palette.gltf",
+          "provenance": [
+            {
+              "source": "material-inspection-showroom/src/showroom.ts",
+              "line": 65,
+              "text": "const paletteURL = '/examples/material-inspection-showroom/assets/material-palette.gltf';"
             }
           ]
         }
