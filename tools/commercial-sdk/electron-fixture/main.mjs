@@ -1,3 +1,4 @@
+import {classifyWindowsGpu} from './windows-gpu-evidence.mjs';
 import {app,BrowserWindow,ipcMain,protocol,session} from 'electron';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -47,7 +48,14 @@ app.whenReady().then(async()=>{
  await win.loadURL(expected);
  const before=await waitFor(()=>win.webContents.executeJavaScript("window.witness?.appStarted==='Main'?window.witness:null"));
  console.log('HOST_METRICS='+JSON.stringify({content:win.getContentSize(),dom:await win.webContents.executeJavaScript('({width:innerWidth,height:innerHeight})'),before}));
- assert.ok(before.width>=100&&before.height>=100,'framebuffer not sized');if(process.platform==='win32'){assert.ok(before.gpu&&!/swiftshader|llvmpipe|software|Microsoft Basic Render|warp/i.test(before.gpu),'Windows hardware GPU witness unavailable');}assert.deepEqual(before.output,[[20,60,120,255],[20,60,120,255],[20,60,120,255]]);
+ assert.ok(before.width>=100&&before.height>=100,'framebuffer not sized');
+ let windowsGpu;
+ if(process.platform==='win32'){
+  windowsGpu=classifyWindowsGpu(before.gpu,await app.getGPUInfo('complete'));
+  console.log('WINDOWS_GPU_EVIDENCE='+JSON.stringify({renderer:before.gpu,...windowsGpu}));
+  assert.equal(windowsGpu.status,'hardware-candidate','Windows hardware GPU witness unavailable');
+ }
+ assert.deepEqual(before.output,[[20,60,120,255],[20,60,120,255],[20,60,120,255]]);
  const r11=m.get('/r11-asset-witness.mjs')?await win.webContents.executeJavaScript("import('/r11-asset-witness.mjs').then(m=>m.runR11AssetWitness())"):null;
  if(r11){
   console.log('R11_ASSETS='+JSON.stringify(r11));
@@ -62,7 +70,7 @@ app.whenReady().then(async()=>{
   const restored=await win.webContents.executeJavaScript("commercial.load('slot1')");
   assert.equal(restored.value.payload.points,113);assert.equal(restored.value.revision,3);
   const state=await win.webContents.executeJavaScript("({sandboxed:commercial.sandboxed,contextIsolated:commercial.contextIsolated})");assert.deepEqual(state,{sandboxed:true,contextIsolated:true});
-  const report={version:process.versions.electron,before,restored,state,events,assets:m.count,r11,gpuFeatureStatus:app.getGPUFeatureStatus()};writeFileSync(path.join(dataDir,'host-restart.json'),JSON.stringify(report,null,2));console.log('HOST_RESTART='+JSON.stringify(report));
+  const report={version:process.versions.electron,before,windowsGpu,restored,state,events,assets:m.count,r11,gpuFeatureStatus:app.getGPUFeatureStatus()};writeFileSync(path.join(dataDir,'host-restart.json'),JSON.stringify(report,null,2));console.log('HOST_RESTART='+JSON.stringify(report));
   app.exit(0);return;
  }
  if(process.env.AIR_HOST_WITNESS_PNG){const shot=await win.webContents.capturePage();assert.ok(!shot.isEmpty());writeFileSync(process.env.AIR_HOST_WITNESS_PNG,shot.toPNG());}
@@ -73,6 +81,6 @@ app.whenReady().then(async()=>{
  const reloaded=new Promise(r=>win.webContents.once('did-finish-load',r));win.reload();await reloaded;const ready=await waitFor(()=>win.webContents.executeJavaScript("window.witness?.appStarted==='Main'?window.witness:null"));
  const restored=await win.webContents.executeJavaScript("commercial.load('slot1')");assert.equal(restored.value.payload.points,113);assert.equal(restored.value.revision,3);assert.deepEqual(ready.output,before.output);
  assert.equal(saveReceipts.length,3);assert.ok(saveReceipts.every(x=>typeof x.directoryFlush==='boolean'));
- const report={version:process.versions.electron,chromium:process.versions.chrome,sandbox:win.webContents.getLastWebPreferences().sandbox,before,result,rejectedSender:reject,restored,denied,events,saveReceipts,assets:m.count,r11,gpuFeatureStatus:app.getGPUFeatureStatus()};writeFileSync(path.join(dataDir,'host-result.json'),JSON.stringify(report,null,2));console.log('HOST_RESULT='+JSON.stringify(report));
+ const report={version:process.versions.electron,chromium:process.versions.chrome,sandbox:win.webContents.getLastWebPreferences().sandbox,before,windowsGpu,result,rejectedSender:reject,restored,denied,events,saveReceipts,assets:m.count,r11,gpuFeatureStatus:app.getGPUFeatureStatus()};writeFileSync(path.join(dataDir,'host-result.json'),JSON.stringify(report,null,2));console.log('HOST_RESULT='+JSON.stringify(report));
  app.exit(0);
 }).catch(e=>{console.error('HOST_FAILURE',e);try{writeFileSync(path.join(dataDir,'host-failure.txt'),String(e))}catch{}app.exit(1)});
