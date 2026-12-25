@@ -90,3 +90,30 @@ detach();
 快照保存相机、flow/stage、透明标记、原数组顺序、model/node/submodel/pass 索引、priority、depth、program、blend 和 depthWrite。工具不会根据这些字段重新排序；只读取 `CachedArray.length` 个有效元素，忽略尾部缓存。字段依赖已固定的 `ForwardStage._renderQueues`、`RenderQueue._passDesc` 和 `CachedArray.array/length`；字段变化或无法映射当前相机模型时返回 `unavailable`。
 
 这证明的是各原生排序队列中的实际顺序，范围不包括 custom pipeline、instancing/batching、UI 或队列外辅助绘制，不把多个队列拼成全帧 GPU draw trace。直接调用 `inspectAirRenderQueues(root, nativeCamera)` 只获取当时数据，标记 `caller-snapshot`；需证明排序完成的相机边界时使用 observer。
+
+## Native WGSL render attachments (WebGPU)
+
+The existing `createAirRenderTarget` remains a WebGL2 camera helper.
+`createAirMRTTarget` already supports Cocos GFX command passes on WebGPU, including ordinary depth (`gfx.Format.DEPTH` maps to native `depth24plus`). For custom native passes requiring a **specific** float32 depth representation, use the scoped WebGPU pair below.
+
+```ts
+import { createAirWebGPURenderTarget } from 'cocosair.js';
+
+// app was initialized explicitly with renderer: 'webgpu'.
+const target = await createAirWebGPURenderTarget(app, {
+    width: 640,
+    height: 360,
+    colorFormat: 'rgba16float',
+    depthFormat: 'depth32float',
+});
+const { colorView, depthView } = target.attachments;
+// Borrow these in a native GPU render-pass descriptor and sampling bind group.
+// Submit or abandon all native command encoders referencing this generation before resizing.
+await target.resize(320, 180);
+// Rebuild borrowed native views/bind groups using target.attachments.
+target.dispose();
+```
+
+- Uses the same active application's native device; no second adapter, context or device. The color texture is `rgba8unorm` or `rgba16float`; the optional depth texture is `depth32float` (no stencil) or `none`. Defaults are rgba16float + depth32float. Both are single-level, single-sample, 2D and have only `RENDER_ATTACHMENT | TEXTURE_BINDING` usage. They are not `RenderTexture` assets, and the helper does not attach cameras, allocate samplers or perform readback, resolving or mip generation.
+- Dimensions are integral backing pixels and validated against native limits. Successful resize changes both textures and views together; no-op resize retains their identity, allocation errors retain the previous generation, and overlapping resize is rejected. The caller owns native command submissions and must submit or abandon recorded-but-unsubmitted work before retiring its generation.
+- Dispose is idempotent; it removes the health and scene-scope registration. A scene release/app close or device-loss notification retires the target. After disposal or owner loss, the current attachment access/resize rejects. The device and attachment handles are borrowed, not resources the caller should destroy.
