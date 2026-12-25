@@ -1,4 +1,5 @@
 /* F01 native indexed instancing: actual GL draws, pixels, committed bounds/picking and ownership. */
+const { verifyExampleProbeSources } = require('./example-probe-source-binding.cjs');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -25,6 +26,9 @@ const report = {
 const inputs = [
     bundle,
     bundle + '.map',
+    bundle + '.sources.json',
+    path.resolve(__dirname, '../build/source-binding.cjs'),
+    path.resolve(__dirname, 'example-probe-source-binding.cjs'),
     __filename,
     'src/air/rendering/instance-data.ts',
     'src/air/rendering/instance-material.ts',
@@ -84,23 +88,9 @@ const timer = setTimeout(() => {
 (async () => {
     let browser;
     try {
-        const map = JSON.parse(fs.readFileSync(bundle + '.map'));
-        report.sourceBindings = inputs
-            .filter((v) => v.startsWith('src/'))
-            .map((file) => {
-                const i = map.sources.findIndex((v) => v.replace(/\\/g, '/').endsWith('/' + file));
-                return {
-                    file,
-                    matches:
-                        i >= 0 &&
-                        map.sourcesContent[i].replace(/\r\n/g, '\n') ===
-                            fs.readFileSync(path.resolve(root, file), 'utf8').replace(/\r\n/g, '\n'),
-                };
-            });
-        assert.ok(
-            report.sourceBindings.every((v) => v.matches),
-            'candidate source map must match current implementation',
-        );
+        const requiredSources = inputs.filter((v) => v.startsWith('src/'));
+        report.sourceBinding = verifyExampleProbeSources(root, bundle, requiredSources);
+        report.sourceBindings = report.sourceBinding.required; // Preserve the existing F01 report shape.
         await new Promise((r) => server.listen(0, '127.0.0.1', r));
         browser = await require('playwright').chromium.launch({
             ...launchOptions('chromium'),
@@ -375,6 +365,11 @@ const timer = setTimeout(() => {
             'borrowed geometry survives while owned GPU/CPU buffers release',
             'linear HDR integration',
         ].map((name) => ({ name, status: 'PASS' }));
+        assert.deepEqual(
+            verifyExampleProbeSources(root, bundle, requiredSources),
+            report.sourceBinding,
+            'source binding changed during probe',
+        );
         report.completed = true;
     } catch (e) {
         report.failure = String(e.stack || e);
