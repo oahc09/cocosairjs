@@ -44,6 +44,7 @@ import {
     Billboard,
     Texture2D,
     ImageAsset,
+    isValid,
 } from 'cocosair';
 import {
     UBO_CC_GLOBAL_GLSL4,
@@ -53,6 +54,7 @@ import {
     UBO_CC_LOCAL_GLSL4,
     UBO_CC_LOCAL_GLSL1,
 } from '../../shared/shader-blocks.js';
+import { installAssetLifecycle } from '../../shared/asset-lifecycle.js';
 
 // ===========================================================================
 // GLSL — neon-sky / neon-facade / neon-glow
@@ -1094,9 +1096,12 @@ async function main(): Promise<void> {
     skyRenderer.setSharedMaterial(skyMaterial, 0);
 
     // ---- Billboard 柔光纹理（程序化径向衰减；颜色烧进纹理，因为组件材质不可达只能用默认 tint）----
-    makeGlowTexture('red', 255, 60, 60);
-    makeGlowTexture('cyan', 150, 240, 255);
-    makeGlowTexture('warm', 255, 170, 90);
+    const createGlowAssets = (): void => {
+        makeGlowTexture('red', 255, 60, 60);
+        makeGlowTexture('cyan', 150, 240, 255);
+        makeGlowTexture('warm', 255, 170, 90);
+    };
+    createGlowAssets();
 
     facadeMaterial = makeMaterial(facadeEffect, { USE_INSTANCING: true });
     facadeMaterial.setProperty('fogColor', new Vec4(FOG_COLOR.r / 255, FOG_COLOR.g / 255, FOG_COLOR.b / 255, 1));
@@ -1137,14 +1142,19 @@ async function main(): Promise<void> {
     rsz.setSharedMaterial(streetMaterialB, 0);
 
     // ---- 城市 ----
-    cityRt = buildCity(state.seed);
-    state.buildings = cityRt.buildings.length;
-    state.cars = cityRt.cars.length;
-    state.rainDrops = CITY.rainDrops;
-    state.billboards = cityRt.billboards.length;
+    const buildOwnedCity = (): void => {
+        cityRt = buildCity(state.seed);
+        state.buildings = cityRt.buildings.length;
+        state.cars = cityRt.cars.length;
+        state.rainDrops = CITY.rainDrops;
+        state.billboards = cityRt.billboards.length;
+    };
+    buildOwnedCity();
+    let lifecycleBusy = false;
 
     // ---- 每帧：车流位移 + 警示灯尺寸呼吸（AFTER_UPDATE）----
     director.on(Director.EVENT_AFTER_UPDATE, () => {
+        if (lifecycleBusy) return;
         const half = halfExtent + 6;
         for (let i = 0; i < cityRt.cars.length; i++) {
             const c = cityRt.cars[i];
@@ -1236,15 +1246,49 @@ async function main(): Promise<void> {
             fog: { enabled: true, type: 1, density: FOG_DENSITY },
         }),
         reset: () => {
+            if (lifecycleBusy) throw new Error('City lifecycle is rebuilding resources.');
             cityRt.root.destroy(); // 仅销毁节点树；共享 mesh/材质保留
             state.seed = (state.seed * 1103515245 + 12345) % 2147483647;
-            cityRt = buildCity(state.seed);
-            state.buildings = cityRt.buildings.length;
-            state.cars = cityRt.cars.length;
-            state.billboards = cityRt.billboards.length;
+            buildOwnedCity();
             return state.seed;
         },
     };
+
+    // The city owns its generated glow textures and images. The shared
+    // facade/geometry resources are app-scoped and are deliberately reused.
+    const ownedCityAssets = () => [
+        { name: 'City node subtree', ref: cityRt.root },
+        ...Object.entries(glowTextures).flatMap(([name, texture]) => [
+            {
+                name: name + ' glow Texture2D',
+                ref: texture,
+                released: () => !isValid(texture) && !texture.getGFXTexture(),
+            },
+            { name: name + ' glow ImageAsset', ref: texture.image },
+        ]),
+    ];
+    installAssetLifecycle({
+        label: 'neon-city glow ownership',
+        hold: () => (lifecycleBusy ? [] : ownedCityAssets()),
+        release: () => {
+            lifecycleBusy = true;
+            cityRt.root.removeFromParent();
+            cityRt.root.destroy();
+            beaconPulses.length = 0;
+            for (const [name, texture] of Object.entries(glowTextures)) {
+                const image = texture.image;
+                texture.destroy();
+                image?.destroy();
+                delete glowTextures[name];
+            }
+        },
+        reacquire: async () => {
+            createGlowAssets();
+            buildOwnedCity();
+            lifecycleBusy = false;
+            return ownedCityAssets();
+        },
+    });
 
     app.run(scene);
 }
