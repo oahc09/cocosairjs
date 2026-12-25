@@ -2,7 +2,12 @@
 module.exports = {
     preset: 'ts-jest',
     testEnvironment: 'jsdom',
-    modulePathIgnorePatterns: ['<rootDir>/build/reports/'],
+    // The frozen rendering-contract evidence contains a historical copy of the package manifest.
+    // Keep it on disk for evidence readers, but never index that copied source as a live Jest module.
+    modulePathIgnorePatterns: [
+        '<rootDir>/build/reports/',
+        '<rootDir>/docs/evidence/examples/rendering-contracts/sources/',
+    ],
     setupFiles: ['<rootDir>/test/setup-dom.js', '<rootDir>/test/setup-engine.js'],
     testMatch: ['<rootDir>/test/smoke/*.test.ts'],
     transform: {
