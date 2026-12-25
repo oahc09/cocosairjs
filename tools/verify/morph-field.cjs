@@ -1,4 +1,5 @@
 /* F03 local Chromium: shader morph pixels, indexed draws, upload traffic and physical GPU deletion. */
+const { verifyExampleProbeSources } = require('./example-probe-source-binding.cjs');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -17,6 +18,9 @@ fs.mkdirSync(out);
 const inputs = [
     bundle,
     bundle + '.map',
+    bundle + '.sources.json',
+    path.resolve(__dirname, '../build/source-binding.cjs'),
+    path.resolve(__dirname, 'example-probe-source-binding.cjs'),
     __filename,
     ...['morph-data', 'morph-material', 'morph-field', 'point-text', 'point-shapes', 'instance-batch'].map((name) =>
         path.join(root, 'src/air/rendering', name + '.ts'),
@@ -68,16 +72,8 @@ const timer = setTimeout(() => {
 (async () => {
     let browser;
     try {
-        const map = JSON.parse(fs.readFileSync(bundle + '.map'));
-        for (const f of inputs.filter((f) => f.startsWith(path.join(root, 'src') + path.sep))) {
-            const name = path.relative(root, f).replace(/\\/g, '/'),
-                i = map.sources.findIndex((s) => s.replace(/\\/g, '/').endsWith('/' + name));
-            assert.ok(
-                i >= 0 &&
-                    map.sourcesContent[i].replace(/\r\n/g, '\n') === fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'),
-                'source binding ' + name,
-            );
-        }
+        const requiredSources = inputs.filter((v) => v.startsWith(path.join(root, 'src') + path.sep));
+        report.sourceBinding = verifyExampleProbeSources(root, bundle, requiredSources);
         await new Promise((r) => server.listen(0, '127.0.0.1', r));
         browser = await require('playwright').chromium.launch({
             ...launchOptions('chromium'),
@@ -681,6 +677,11 @@ const timer = setTimeout(() => {
         assert.ok(report.example.disposed);
         assert.deepEqual(report.errors, []);
         for (const f of inputs) assert.equal(hash(f), fingerprints[path.relative(root, f).replace(/\\/g, '/')]);
+        assert.deepEqual(
+            verifyExampleProbeSources(root, bundle, requiredSources),
+            report.sourceBinding,
+            'source binding changed during probe',
+        );
         report.completed = true;
     } catch (error) {
         report.failure = String(error.stack || error);

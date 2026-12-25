@@ -1,4 +1,5 @@
 /* Focused F02 native particles: code-first initialization, pixels, clock and resource ownership. */
+const { verifyExampleProbeSources } = require('./example-probe-source-binding.cjs');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -17,6 +18,9 @@ fs.mkdirSync(out, { recursive: false });
 const inputs = [
     bundle,
     bundle + '.map',
+    bundle + '.sources.json',
+    path.resolve(__dirname, '../build/source-binding.cjs'),
+    path.resolve(__dirname, 'example-probe-source-binding.cjs'),
     __filename,
     path.join(root, 'src/air/particles.ts'),
     path.join(root, 'src/air/index.ts'),
@@ -70,19 +74,10 @@ const timer = setTimeout(() => {
 (async () => {
     let browser;
     try {
-        const map = JSON.parse(fs.readFileSync(bundle + '.map'));
-        // The re-export-only index is tree-shaken out of source maps; fingerprint it above.
-        for (const f of inputs.filter(
+        const requiredSources = inputs.filter(
             (v) => v.startsWith(path.join(root, 'src') + path.sep) && !v.endsWith(path.sep + 'index.ts'),
-        )) {
-            const logical = path.relative(root, f).replace(/\\/g, '/');
-            const i = map.sources.findIndex((v) => v.replace(/\\/g, '/').endsWith('/' + logical));
-            assert.ok(
-                i >= 0 &&
-                    map.sourcesContent[i].replace(/\r\n/g, '\n') === fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'),
-                'source map binding: ' + logical,
-            );
-        }
+        );
+        report.sourceBinding = verifyExampleProbeSources(root, bundle, requiredSources);
         await new Promise((r) => server.listen(0, '127.0.0.1', r));
         browser = await require('playwright').chromium.launch({
             ...launchOptions('chromium'),
@@ -442,6 +437,11 @@ const timer = setTimeout(() => {
         });
         assert.deepEqual(report.errors, []);
         for (const f of inputs) assert.equal(hash(f), fingerprints[path.relative(root, f).replace(/\\/g, '/')]);
+        assert.deepEqual(
+            verifyExampleProbeSources(root, bundle, requiredSources),
+            report.sourceBinding,
+            'source binding changed during probe',
+        );
         report.completed = true;
     } catch (error) {
         report.failure = String(error.stack || error);
