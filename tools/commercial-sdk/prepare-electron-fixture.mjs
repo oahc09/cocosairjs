@@ -5,7 +5,7 @@ const here=path.dirname(fileURLToPath(import.meta.url)),out=path.resolve(outArg)
 fs.mkdirSync(out);const res=path.join(out,'resources');
 fs.mkdirSync(path.join(res,'src'),{recursive:true});fs.mkdirSync(path.join(res,'wasm'));fs.mkdirSync(path.join(res,'node_modules/cocosair/build/npm'),{recursive:true});
 const copy=(source,dest)=>fs.copyFileSync(source,dest,fs.constants.COPYFILE_EXCL);
-for(const f of ['main.mjs','preload.cjs','package.json'])copy(path.join(here,'electron-fixture',f),path.join(out,f));
+for(const f of ['main.mjs','preload.cjs','package.json','windows-gpu-evidence.mjs'])copy(path.join(here,'electron-fixture',f),path.join(out,f));
 for(const f of ['local-resource-contract.mjs','game-platform.mjs','save-slot.mjs'])copy(path.join(here,f),path.join(out,f));
 for(const f of ['index.html','worker.mjs','rogue.html'])copy(path.join(here,'electron-fixture',f),path.join(res,f));
 copy(path.join(here,'game-platform.mjs'),path.join(res,'game-platform.mjs'));copy(path.join(here,'fixtures','witness.mjs'),path.join(res,'witness.mjs'));
