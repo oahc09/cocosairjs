@@ -1,3 +1,4 @@
+import { phaseInSelectedFrame } from '../../examples/tiledmap-basic/probe-phase';
 import { TiledMap } from '../../src/cocos/tiledmap/tiled-map';
 import { GID, TiledAnimation, TiledGrid } from '../../src/cocos/tiledmap/tiled-types';
 import { TMXMapInfo } from '../../src/cocos/tiledmap/tmx-xml-parser';
@@ -96,5 +97,41 @@ describe('Native Tiled animation clock', () => {
           </tileset>
         </map>`;
         expect(new TMXMapInfo(xml, {}, {}, {}, {}).getTileAnimations().size).toBe(0);
+    });
+});
+
+describe('TiledMap example clock probe', () => {
+    test.each([
+        [0, 0],
+        [0.125, 1],
+        [0.374, 1],
+        [0.375, 2],
+        [0.5, 2],
+        [0.749, 2],
+        [0.75, 0],
+    ])('accepts the selected frame at %s, and rejects any other index', (dt, expected) => {
+        const clip = createClip([0.125, 0.25, 0.375]);
+        clip.map.lateUpdate(dt);
+        expect(clip.animation.frameIdx).toBe(expected);
+        expect(phaseInSelectedFrame(clip.animation)).toBe(true);
+        expect(phaseInSelectedFrame({ ...clip.animation, frameIdx: (expected + 1) % 3 })).toBe(false);
+    });
+
+    test('accepts the engine decimal boundary, rejects invalid and unwrapped state', () => {
+        const clip = createClip([0.1, 0.2, 0.1]);
+        clip.map.lateUpdate(0.3);
+        expect(phaseInSelectedFrame(clip.animation)).toBe(true);
+        expect(phaseInSelectedFrame({ ...clip.animation, frameIdx: 1 })).toBe(false);
+        for (const dt of [-1, NaN, Infinity, 0.4, 2.4]) {
+            expect(phaseInSelectedFrame({ ...clip.animation, dt })).toBe(false);
+        }
+        for (const frameIdx of [-1, 1.5, 3, NaN]) {
+            expect(phaseInSelectedFrame({ ...clip.animation, frameIdx })).toBe(false);
+        }
+        for (const duration of [0, -1, Infinity, NaN]) {
+            expect(phaseInSelectedFrame({ dt: 0, frameIdx: 0, frames: [{ duration }] })).toBe(false);
+        }
+        expect(phaseInSelectedFrame(null)).toBe(false);
+        expect(phaseInSelectedFrame({ dt: 0, frameIdx: 0, frames: [] })).toBe(false);
     });
 });
