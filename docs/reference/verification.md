@@ -56,3 +56,10 @@ V0.6 汇总报告由 `tools/verify/recipe-review-gate.cjs` 在运行时生成；
 ## 上游更新候选
 
 分轨 Gate、完整 CPU 分批执行、请求/材质/首帧/实验与展台采集器见[上游候选验证](upstream-update-verification.md)。新工具不把 CPU、静态规格或预期拒绝升级为 GPU/Agent PASS。
+
+## 测试清单与验收证据分离
+
+- `npm run discover:test-inventory`：真实 Jest --listTests 与磁盘路径对账，报告当前路径、SHA-256、冻结基线路径增删及漏选。明确 `acceptance: NOT_RUN`，零退出仅发现成功，不含断言通过数、不改冻结文件。
+- `npm run verify:test-inventory -- -- --runInBand`：完整执行与冻结断言名及重复次数门槛保留。任何失败、跳过、缺失、空证据、异常退出不通过。
+- `node tools/verify/test-inventory.cjs --update -- --runInBand`：全量实际通过之后才重建冻结文件。明确审查过的删除/更名需另外指定 `--accept-removals`，仍需全部当前测试通过。不得导入历史或局部绿结果。
+- `--discover` 与重建、过滤参数互斥，发现结果不等于发布验收。

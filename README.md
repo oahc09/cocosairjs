@@ -318,7 +318,7 @@ cocosair.js/
 | `npm run verify:benchmark`      | Benchmark 工具类型检查、编译诊断、指标聚合及隔离/超时回归；不生成性能成绩                                                                                                                                |
 | `npm run verify:api-coverage`   | 逐 API 执行证明与发布覆盖门槛（Core 100% / Important 90% / Advanced 80%）；`--check` 可只读核对报告是否对应当期库存、规格和证据                                                                          |
 | `npm run verify:release`        | 发布候选总门禁：干净工作树、覆盖率、示例数、许可、示例/DevTools/Gallery/三浏览器证据与当前构建一致性                                                                                                     |
-| `npm test`                      | smoke tests（jsdom + HEADLESS 渲染模式；当期数量以 `docs/test-inventory.json` 为准）                                                                                                                     |
+| `npm test`                      | smoke tests（jsdom + HEADLESS 渲染模式；冻结验收基线见 `docs/test-inventory.json`，实时路径发现用 `npm run discover:test-inventory`）                                                                    |
 | `npm run analyze`               | 更新 docs 中的抽取清单与文件映射，依赖图写入 build/reports/                                                                                                                                              |
 | `npm run baseline`              | 在上游引擎目录复现 Web 基线构建；前置条件见 AGENTS.md                                                                                                                                                    |
 

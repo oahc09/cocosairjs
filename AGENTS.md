@@ -40,7 +40,7 @@ npm run build
 npm run dev
 ```
 
-`package.json` currently defines 48 `scripts`; run them from the repository root, except `baseline` (it reads `cwd/cc.config.json`, which does not exist here — invoke `tools/baseline/build-baseline.cjs` from the upstream cocos4 root instead). `npm test` is equivalent to `npm run test`; pass arguments with `npm run <name> -- <args>`. `docs/reference/npm-scripts.md` is the authoritative per-script catalogue of purpose, outputs, and **write behavior** — read the entry (or the script header) before running anything unfamiliar, because a name containing `verify` does not necessarily indicate a read-only operation.
+`package.json` currently defines 51 `scripts`; run them from the repository root, except `baseline` (it reads `cwd/cc.config.json`, which does not exist here — invoke `tools/baseline/build-baseline.cjs` from the upstream cocos4 root instead). `npm test` is equivalent to `npm run test`; pass arguments with `npm run <name> -- <args>`. `docs/reference/npm-scripts.md` is the authoritative per-script catalogue of purpose, outputs, and **write behavior** — read the entry (or the script header) before running anything unfamiliar, because a name containing `verify` does not necessarily indicate a read-only operation.
 
 The rules below are the parts you must know before running scripts rather than looking up:
 

@@ -28,7 +28,10 @@ function report(root) {
     };
 }
 
-async function fixture(body, { args = [], onOutput, manifestTests = ['fixture passes'] } = {}) {
+async function fixture(
+    body,
+    { args = [], onOutput, setup, extraManifest = [], manifestTests = ['fixture passes'] } = {},
+) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'test-inventory-runner-'));
     const runner = path.join(root, 'tools/verify/test-inventory.cjs');
     fs.mkdirSync(path.dirname(runner), { recursive: true });
@@ -37,7 +40,9 @@ async function fixture(body, { args = [], onOutput, manifestTests = ['fixture pa
     fs.copyFileSync(path.join(__dirname, 'test-inventory.cjs'), runner);
     fs.writeFileSync(path.join(root, 'test/smoke/fixture.test.js'), '// fixture\n');
     const manifestPath = path.join(root, 'docs/test-inventory.json');
-    const manifest = JSON.stringify({ suites: [{ file: 'test/smoke/fixture.test.js', tests: manifestTests }] });
+    const manifest = JSON.stringify({
+        suites: [{ file: 'test/smoke/fixture.test.js', tests: manifestTests }, ...extraManifest],
+    });
     fs.writeFileSync(manifestPath, manifest);
     const fake = path.join(root, 'fake-jest.cjs');
     fs.writeFileSync(
@@ -45,12 +50,13 @@ async function fixture(body, { args = [], onOutput, manifestTests = ['fixture pa
         `
         const fs = require('node:fs');
         const root = ${JSON.stringify(root)};
-        const outFile = process.argv.find(a => a.startsWith('--outputFile=')).slice('--outputFile='.length);
+        const outFile = process.argv.find(a => a.startsWith('--outputFile='))?.slice('--outputFile='.length);
         const report = ${JSON.stringify(report(root))};
         const writeReport = () => fs.writeFileSync(outFile, JSON.stringify(report));
         ${body}
     `,
     );
+    if (setup) setup(root);
     const child = spawn(process.execPath, [runner, ...args], {
         env: { ...process.env, JEST_BIN: fake },
         stdio: ['ignore', 'pipe', 'pipe'],
@@ -78,7 +84,9 @@ async function fixture(body, { args = [], onOutput, manifestTests = ['fixture pa
             stdout,
             stderr,
             manifestUnchanged: fs.existsSync(manifestPath) && fs.readFileSync(manifestPath, 'utf8') === manifest,
-            tempReports: fs.readdirSync(path.join(root, 'build')).filter((f) => f.startsWith('.test-inventory-')),
+            tempReports: fs.existsSync(path.join(root, 'build'))
+                ? fs.readdirSync(path.join(root, 'build')).filter((f) => f.startsWith('.test-inventory-'))
+                : [],
             forwarded: fs.existsSync(path.join(root, 'signal-received')),
         };
     } finally {
@@ -273,4 +281,124 @@ test('rejects surplus occurrences and accepts matching duplicate counts', async 
     const matched = await fixture(body, { manifestTests: ['fixture passes', 'fixture passes'] });
     assert.equal(matched.status, 0);
     assert.equal(matched.manifestUnchanged, true);
+});
+
+async function discovery(body, options = {}) {
+    return fixture(
+        `
+        if (!process.argv.includes('--listTests') || outFile) process.exit(99);
+        const existing = root + '/test/smoke/fixture.test.js';
+        ${body}
+    `,
+        { ...options, args: ['--discover', ...(options.args || [])] },
+    );
+}
+
+test('new discovered suite does not create acceptance claims', async () => {
+    const r = await discovery("console.log(JSON.stringify([existing, root+'/test/smoke/added.test.ts']));", {
+        setup: (root) => fs.writeFileSync(path.join(root, 'test/smoke/added.test.ts'), '// unexecuted'),
+    });
+    assert.equal(r.status, 0);
+    const a = JSON.parse(r.stdout);
+    assert.equal(a.discoveryOk, true);
+    assert.equal(a.acceptance, 'NOT_RUN');
+    assert.equal(a.frozenPathSetCurrent, false);
+    assert.deepEqual(a.changes.added, ['test/smoke/added.test.ts']);
+    assert.equal(a.disk.sha256, a.jest.sha256);
+    assert.equal('ok' in a, false);
+    assert.equal('totals' in a, false);
+    assert.equal(r.manifestUnchanged, true);
+    assert.deepEqual(r.tempReports, []);
+});
+test('discovery exposes deleted, unselected, extra and duplicate paths', async () => {
+    for (const [body, field, setup] of [
+        ['console.log("[]");', 'removed', (root) => fs.unlinkSync(path.join(root, 'test/smoke/fixture.test.js'))],
+        ['console.log("[]");', 'notDiscovered'],
+        ['console.log(JSON.stringify([existing,root+"/extra.test.ts"]));', 'unexpected'],
+        ['console.log(JSON.stringify([existing,root+"/test/smoke/../smoke/fixture.test.js"]));', null],
+    ]) {
+        const r = await discovery(body, { setup });
+        assert.equal(r.status, 1);
+        const a = JSON.parse(r.stdout);
+        assert.equal(a.acceptance, 'NOT_RUN');
+        assert.equal(a.discoveryOk, false);
+        if (field) assert.equal(a.changes[field].length, 1);
+        else assert.match(a.failures.join(' '), /duplicate normalized/);
+        assert.equal(r.manifestUnchanged, true);
+    }
+});
+test('malformed and missing list evidence never passes discovery', async () => {
+    for (const body of [
+        '',
+        'console.log("null");',
+        'console.log("bad");',
+        'console.log(JSON.stringify([existing]));process.exit(7);',
+    ]) {
+        const r = await discovery(body);
+        assert.equal(r.status, 1);
+        assert.equal(JSON.parse(r.stdout).acceptance, 'NOT_RUN');
+        assert.equal(r.manifestUnchanged, true);
+    }
+});
+test('discovery and update or filtered run arguments are mutually exclusive', async () => {
+    for (const args of [['--update'], ['--', '--testPathPattern=partial'], ['--accept-removals']]) {
+        const r = await discovery('console.log(JSON.stringify([existing]));', { args });
+        assert.equal(r.status, 1);
+        assert.match(r.stderr, /--discover must be standalone/);
+        assert.equal(r.manifestUnchanged, true);
+    }
+});
+test('a deleted test title cannot silently rebaseline', async () => {
+    const body = "report.testResults[0].assertionResults[0].fullName='renamed';writeReport();";
+    const r = await fixture(body, { args: ['--update'] });
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /manifest test missing/);
+    assert.equal(r.manifestUnchanged, true);
+    const approved = await fixture(body, { args: ['--update', '--accept-removals'] });
+    assert.equal(approved.status, 0);
+    assert.equal(approved.manifestUnchanged, false);
+});
+test('empty or skipped evidence never updates even with reviewed removals', async () => {
+    for (const body of [
+        'report.testResults[0].assertionResults=[];report.numTotalTests=report.numPassedTests=0;',
+        "report.testResults[0].assertionResults[0].status='pending';report.numPassedTests=0;report.numPendingTests=1;",
+    ]) {
+        const r = await fixture(body + 'writeReport();', { args: ['--update', '--accept-removals'] });
+        assert.equal(r.status, 1);
+        assert.equal(r.manifestUnchanged, true);
+    }
+});
+test('deleted frozen suites require review; additional passing tests may rebaseline', async () => {
+    const extraManifest = [{ file: 'test/smoke/old.test.ts', tests: ['old expectation'] }];
+    const r = await fixture('writeReport();', { args: ['--update'], extraManifest });
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /frozen suite missing/);
+    assert.equal(r.manifestUnchanged, true);
+    const approved = await fixture('writeReport();', { args: ['--update', '--accept-removals'], extraManifest });
+    assert.equal(approved.status, 0);
+    const added = await fixture(
+        "report.testResults[0].assertionResults.push({fullName:'new test',status:'passed'});report.numPassedTests=report.numTotalTests=2;writeReport();",
+        { args: ['--update'] },
+    );
+    assert.equal(added.status, 0);
+    assert.equal(added.manifestUnchanged, false);
+});
+test('changing source-path snapshot during discovery must fail', async () => {
+    const r = await discovery(
+        "fs.writeFileSync(root+'/test/smoke/concurrent.test.ts','//added');console.log(JSON.stringify([existing]));",
+    );
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /suite files changed during discovery/);
+});
+test('physically present nested suites cannot be hidden by a flat testMatch', async () => {
+    const r = await discovery('console.log(JSON.stringify([existing]));', {
+        setup: (root) => {
+            fs.mkdirSync(path.join(root, 'test/smoke/nested'));
+            fs.writeFileSync(path.join(root, 'test/smoke/nested/new.test.ts'), '// excluded');
+        },
+    });
+    const a = JSON.parse(r.stdout);
+    assert.equal(r.status, 1);
+    assert.equal(a.acceptance, 'NOT_RUN');
+    assert.deepEqual(a.changes.notDiscovered, ['test/smoke/nested/new.test.ts']);
 });
