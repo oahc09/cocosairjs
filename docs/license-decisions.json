@@ -85,11 +85,11 @@
       "resolution": "Use exclusively the frozen public MIT TS sources plus explicit AIR canvas/DPR adaptations. Verify source SHA-256 and Git blob identities, reproduce all JS/d.ts outputs, preserve notices, and reject old binary fingerprints. Core cocos4 baseline is unchanged."
     },
     "spark-rs WASM 与 wasm-bindgen glue": {
-      "disposition": "pending",
-      "recorded": "2026-10-12",
-      "blocking": true,
+      "disposition": "accepted",
+      "recorded": "2026-12-24",
+      "blocking": false,
       "obligation": "spark-rs 的 MIT 原文（vendor/spark-rs/LICENSE，与 vendor/spark/LICENSE 逐字节一致）只覆盖 Rust 源码本身；产物 spark_rs_bg.wasm 由 Rust 工具链编译，静态链接进二进制的第三方 crate 各自带许可（多为 MIT/Apache-2.0），上游 2.3.1 dist 未随 wasm 附带 crate 清单或 NOTICE。再分发该二进制需要闭合这条转付许可链。",
-      "currentState": "已发运为源等价发行件并登记字节指纹（vendor/spark-rs/MANIFEST.md：spark_rs_bg.wasm 1554721B sha256 974320be…，spark_rs.js 47694B sha256 a4b2cc72…，LICENSE 1088B sha256 51829693…），未在本环境用 Rust 重建；WASM 字节以构建期 base64 内联进可选 spark 变体产物，默认产物不含（verify:spark-assets + verify:licenses 双重断言）。 2026-11-01: imported and hash-checked conservative dependency license materials; actual linked build provenance remains pending.",
+      "currentState": "2026-12-24: actual upstream build witness, exact bytes and conservative original notices reviewed; 74 observed compile packages (72 registry + 2 workspace), 60 WASM candidates / 14 host-only; all 84 closure packages retained. Not a linked-only SBOM or local Rust rebuild.",
       "optionsForOwner": [
         "取得或重建带 crate 清单的 WASM（cargo about / cargo license 输出 NOTICE），把 crate 级许可一并登记后再放行 spark 变体",
         "暂缓新增 Spark 对外发行；现有公开副本及历史另行处置，删除当前文件不能证明已收回历史副本。"
@@ -100,7 +100,7 @@
         "npm run verify:spark-assets",
         "npm run verify:licenses"
       ],
-      "resolution": "未决：公开 Git 中的原始 WASM、glue、内嵌生成源码、map 和变体均纳入分发核验；不发布 npm 或默认产物隔离不能解除这些范围的阻塞。取得与实际二进制构建相绑定的依赖和许可材料后复核，不以 owner 风险接受替代授权。",
+      "resolution": "For only the bound frozen WASM/glue, accept public permissive license grants with original notices, the Rust library copyright aggregation and source provenance. Optional Spark distribution includes spark-notices/; no riskAccepted waiver. Reassess changed bytes, omitted notices or other release scopes; historical PAL remains separately pending.",
       "blockingScopes": [
         "repository",
         "spark"
@@ -111,6 +111,56 @@
         "docs/licenses/wasm-feature-classification.json",
         "docs/licenses/WASM-CRATE-LICENSE-LIST-ZH.md",
         "docs/licenses/rust-1.98.1/COPYRIGHT-library.html"
+      ],
+      "authorizationEvidence": [
+        {
+          "path": "docs/licenses/spark-actual-build/actual-build.json",
+          "sha256": "73f40dd00aaf644e5cfcd69025595d13203bceaab35d891d1dd8bf94bcf965ed"
+        },
+        {
+          "path": "docs/licenses/spark-actual-build/REVIEW.md",
+          "sha256": "8854b51a142f2ab493d8838e2a7e831f3cf927dee8494ffb0d73362eeba51a1c"
+        },
+        {
+          "path": "docs/licenses/spark-actual-build/byte-and-glue.json",
+          "sha256": "41cb37252d5fc33b7a62484b12fb73124caa5b4b6bbb4a6c6771f629554d424d"
+        },
+        {
+          "path": "docs/licenses/spark-actual-build/compile.log",
+          "sha256": "ed719328b89ca2bbc6c3b921e3f35a5fe3ae038f086f618d2097b73e40e4ca2f"
+        },
+        {
+          "path": "docs/licenses/spark-actual-build/job-metadata.json",
+          "sha256": "5e71a187e811e21c9e3acc190af3e809e30017914ae1601c8abce6e2f622e5c7"
+        },
+        {
+          "path": "docs/licenses/spark-actual-build/glue-sourcemap.json",
+          "sha256": "b22a2f874cbb3a5d74430897467930b39d74090d9a3aad5c0cd6adb554c3e4e3"
+        },
+        {
+          "path": "docs/licenses/spark-actual-build/registry-notice-readback.json",
+          "sha256": "c0a71c05574278bd3e12b50224f4015c7309aeba8a4350a9e0edf3ea80604c10"
+        },
+        {
+          "path": "docs/licenses/spark-materials.json",
+          "sha256": "643a938f90bd65c3bee15c8648db2b9826e2d3e03c209b88e60fd4109aae8d99"
+        },
+        {
+          "path": "docs/licenses/wasm-crates.json",
+          "sha256": "363709fc7dfc8bdb240713d6faaeabfcbef92df467532be30307eefc523012ea"
+        },
+        {
+          "path": "docs/licenses/wasm-feature-classification.json",
+          "sha256": "b86503c37eff8cb669747df6ea8b88a76cdea52539f4b9db050593e2f7b951f8"
+        },
+        {
+          "path": "docs/licenses/rust-1.98.1/stdlib-source.json",
+          "sha256": "9de5d33f8ec1a22fe6b229507f9e05aeb23803b6d362c60db3c892701d74b62f"
+        },
+        {
+          "path": "docs/licenses/rust-1.98.1/compiler-notice-source.json",
+          "sha256": "0f63b5d8e075f34394d6409dd1a043b175e30c3c4a4015cdccc6239c1c5728fa"
+        }
       ]
     }
   }

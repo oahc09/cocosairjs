@@ -1,6 +1,7 @@
 # 分发授权与依赖安全状态
 
-核验日期：2026-11-01。当前结论为 **BLOCKED**，不是侵权认定。仓库风险接受记录不能替代第三方授权。
+更新日期：2026-12-24。
+仓库整体结论仍为 **BLOCKED**（旧 PAL 历史），不是侵权认定。Spark 单独范围见下文。仓库风险接受记录不能替代第三方授权。
 
 ## PAL 历史
 
@@ -13,17 +14,17 @@
 
 原始 WASM、glue、内嵌生成源码、source map 和已跟踪的变体 bundle 都属于公开仓库分发核验范围。默认 npm SDK 不包含 Spark，不能解除这些范围的授权阻塞。
 
-已复用原 Spark 移植项目中的许可材料，并逐文件核对原有清单的字节长度和 SHA-256：
+2026-11-01 的历史核验复用了原 Spark 移植项目中的许可材料，并逐文件核对原有清单的字节长度和 SHA-256：
 
 - [材料绑定清单](../licenses/spark-materials.json)：257 个文件，与本仓 WASM 和 Cargo.lock 哈希绑定。
 - [候选依赖](../licenses/wasm-crates.json)：84 个闭包节点，包括 2 个本地包和 82 个 registry crate；逐项核对 registry archive checksum 与本仓锁表一致。
 - [许可原文索引](../licenses/WASM-CRATE-LICENSE-LIST-ZH.md)、[feature/cfg 静态分类](../licenses/wasm-feature-classification.json)及 Rust 标准库的完整 `COPYRIGHT-library.html` 随材料保留。
 
-本次未重新下载 crate 原包、运行 Rust 构建或声称独立重现原构建。上述材料保守覆盖候选依赖，包括部分主机构建和未激活节点；它不是最终链接后的二进制 SBOM。Rust 标准库材料与编译器全树元数据须区分，不能把元数据中的全部组件误称为 WASM 运行时依赖。
+2026-11-01 未重新下载 crate 原包、运行 Rust 构建或声称独立重现原构建。上述材料保守覆盖候选依赖，包括部分主机构建和未激活节点；它不是最终链接后的二进制 SBOM。Rust 标准库材料与编译器全树元数据须区分，不能把元数据中的全部组件误称为 WASM 运行时依赖。
 
-仍需补齐实际构建的依赖选择、特性、目标、工具链和二进制来源关联，并复核各项许可证、版权及必要 NOTICE 的适用义务。若采用重建产物，须生成新的完整来源与产物记录，不能沿用旧二进制指纹。
+2026-12-24 复核了与确切 WASM/glue 绑定的上游实际构建日志、Cargo.lock、工具链、feature/cfg、72 个实际 registry crate 和 141 份原文。74 个编译节点（60 个 WASM 候选、14 个纯主机候选）与保守覆盖 84 节点分别登记；不是最终链接 SBOM。详见 [实际构建逐包台账](../licenses/spark-actual-build/actual-build.json) 和 [许可评审](../licenses/spark-actual-build/REVIEW.md)。
 
-状态继续 pending。未来接受记录必须保留经审阅的 `authorizationEvidence` 文件路径及 SHA-256；仅修改状态或增加 `riskAccepted` 不能通过门禁。
+仅此冻结字节的公开许可评审登记 accepted，原门禁保留并增加完整材料校验；独立模块及含 Spark 的 Gallery 必须随发 spark-notices/ 原文目录。未来重建须重新取证，不得沿用旧字节记录。
 
 ## 门禁范围
 
@@ -33,7 +34,7 @@ npm run verify:licenses -- --scope=default
 npm run verify:licenses -- --scope=spark
 ```
 
-默认 `repository` 范围覆盖已知 PAL 历史和 Spark 分发问题，目前应失败。`default` 仅核验默认 SDK；它的 PASS 不代表公开仓库或历史已获授权。`spark` 在许可缺口闭环前失败；Spark 构建器在写任何新产物之前拒绝 pending 状态。发布就绪门禁使用默认 repository 范围。
+默认 `repository` 范围仍因旧 PAL 历史授权失败。`default` 仅核验默认 SDK；它的 PASS 不代表公开仓库或历史已获授权。`spark` 对已评审、精确绑定、完整原文的冻结产物核验，任何 pending 或材料不匹配均在写新产物前失败。发布就绪门禁仍使用默认 repository 范围。
 
 ## 开发依赖与 Actions
 
