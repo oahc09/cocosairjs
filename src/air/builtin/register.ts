@@ -62,7 +62,7 @@ function registerEffect(data: (typeof effects)[number], stages: (typeof glsl4)[n
         const source = stages[index];
         if (source) {
             shaderInfo.glsl4 = source;
-            shaderInfo.glsl3 = { vert: toGlsl3(source.vert), frag: toGlsl3(source.frag) };
+            shaderInfo.glsl3 = { vert: toGlsl3(source.vert).replace(/\bgl_VertexIndex\b/g, 'gl_VertexID'), frag: toGlsl3(source.frag) };
         }
     });
     effect.hideInEditor = true;
