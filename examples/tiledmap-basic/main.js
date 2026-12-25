@@ -54,7 +54,7 @@ import {
     ResolutionPolicy,
 } from 'cocosair';
 import { installAssetLifecycle } from '../shared/asset-lifecycle.js';
-
+import { phaseInSelectedFrame } from './probe-phase.js';
 const UI_LAYER = Layers.Enum.UI_3D;
 const r = (v, n = 4) => Math.round(v * 10 ** n) / 10 ** n;
 const safe = (fn) => {
@@ -430,7 +430,7 @@ function runSequence() {
         isoAnimatedCount: isoMap['_animations'].size,
         framesSpec: ani ? ani.frames.map((f) => `${Number(f.tileid)}@${r(f.duration, 3)}`).join(',') : null,
         frameIdxInCycle: !!ani && ani.frameIdx >= 0 && ani.frameIdx < ani.frames.length,
-        dtWithinFrame: !!ani && ani.dt >= 0 && ani.dt < 0.5,
+        dtWithinFrame: phaseInSelectedFrame(ani),
         groundHasAnimation: ground.hasAnimation(),
         diamondHasAnimation: diamond.hasAnimation(),
         // 格 (1,1) 的 gid 恒为 1，动画换的是 `_texGrids[1]` 指向的 UV 对象
