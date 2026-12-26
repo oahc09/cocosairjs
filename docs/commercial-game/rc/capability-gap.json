@@ -1,0 +1,1130 @@
+{
+  "schema": 1,
+  "baselineCommit": "3abc8e384ddc57fec2d9e857153f67133ead9fd9",
+  "candidateCommit": null,
+  "sdkTarballSha256": null,
+  "releaseManifestSha256": null,
+  "historicalLedger": "task",
+  "scope": "Feature evidence and signed release evidence are distinct. This initial review covers source identities, mappings and prerequisites only.",
+  "sources": {
+    "task": {
+      "path": "docs/commercial-game/task-status.json",
+      "gitBlob": "248c1bde8218bb6f58c95c1ffd8918135f7631f8"
+    },
+    "pkg": {
+      "path": "package.json",
+      "gitBlob": "650e50f79b658a88df9f5b36c22ba9769c5ec35e"
+    },
+    "lock": {
+      "path": "package-lock.json",
+      "gitBlob": "5de2869888ab0ae590ec3ed8865eec7138b8e485"
+    },
+    "host": {
+      "path": "tools/commercial-sdk/game-host/main.mjs",
+      "gitBlob": "c328efd0d88bde62b652c641242a7da3d7823a82"
+    },
+    "cli": {
+      "path": "tools/commercial-sdk/cli/main.mjs",
+      "gitBlob": "cee9f06b2d0dbffae8ad8a17b87c54f068e7bf92"
+    },
+    "store": {
+      "path": "tools/commercial-sdk/save-slot.mjs",
+      "gitBlob": "e824ccfce7906259350754c09ea54c75e0a2094e"
+    },
+    "gpu": {
+      "path": "tools/commercial-sdk/electron-fixture/windows-gpu-evidence.mjs",
+      "gitBlob": "b29c278da0be388ac5cb3ea65bf3f31002a1a832"
+    },
+    "platform": {
+      "path": "tools/commercial-sdk/game-platform.mjs",
+      "gitBlob": "9197b9750a4b9f54fd1a4cf79daed0628208f4a1"
+    },
+    "pack": {
+      "path": "tools/commercial-sdk/game-content/portable-pack.mjs",
+      "gitBlob": "a8fba7a978a59b1c0a3c9302312910abfdb7000f"
+    },
+    "rune": {
+      "path": "examples/rune-expedition/game.mjs",
+      "gitBlob": "34dc06884926039bc640825e56092902ac1aacb8"
+    },
+    "tide": {
+      "path": "examples/star-tide-defense/game.mjs",
+      "gitBlob": "d94af3914df0315e89afa82134010e27e0a9df1c"
+    },
+    "glass": {
+      "path": "examples/refraction-sanctum/game.mjs",
+      "gitBlob": "aefc6cf2812561af8ec1d9a255d37fd332cdec9b"
+    },
+    "animation": {
+      "path": "docs/commercial-game/animation-actions-r03-2026-12-23.md",
+      "gitBlob": "d5a724fd7adf547b7cfcb57627734658fdb4a6e6"
+    },
+    "physics": {
+      "path": "docs/commercial-game/physics-backends-r04-2026-12-23.md",
+      "gitBlob": "e4317f29695f243ef621e9a3bb66d97bfd28d36f"
+    },
+    "nav": {
+      "path": "examples/star-tide-defense/navigation.mjs",
+      "gitBlob": "de286509f75fba1da8783f1438f2403e5005e66f"
+    },
+    "audio": {
+      "path": "src/air/audio-mixer.ts",
+      "gitBlob": "f50e1adb19029a9e30a4412b6a0e66621cbd16e2"
+    },
+    "i18n": {
+      "path": "src/air/i18n.ts",
+      "gitBlob": "c26266db9ff0e045c0b4ef7d0ef9303daf802d37"
+    },
+    "pad": {
+      "path": "src/air/gamepad-action-input.ts",
+      "gitBlob": "260511d29df084a3f9c83163e2602fa79eb20ba8"
+    },
+    "perf": {
+      "path": "docs/commercial-game/render-performance-r02-2026-12-23.md",
+      "gitBlob": "3dfa67ee67dae01b84c4ac0fe61540e8a1ff619a"
+    },
+    "render": {
+      "path": "docs/commercial-game/render-quality-r01-2026-12-23.md",
+      "gitBlob": "97becb58addad6e6251c19a7a14f97fc6d26e10d"
+    },
+    "assets": {
+      "path": "tools/commercial-sdk/local-resource-contract.mjs",
+      "gitBlob": "dab1c5f6f37156e46a226aee42916390e08662b8"
+    },
+    "stage": {
+      "path": "tools/commercial-sdk/stage-windows.mjs",
+      "gitBlob": "c9979697e26484d43450fbe4353e41c239fc988f"
+    },
+    "inventory": {
+      "path": "tools/verify/test-inventory.cjs",
+      "gitBlob": "5aac689e564aca9783c295bc6ba310ec4e2f561e"
+    },
+    "licenses": {
+      "path": "tools/verify/verify-licenses.cjs",
+      "gitBlob": "f11c9e038fe1e50bd1d49b383ea69aa1038126f9"
+    },
+    "consumer": {
+      "path": "tools/verify/consumer-acceptance.cjs",
+      "gitBlob": "467665075b3ca1f5b87927c9f42b09247d2c7fb9"
+    },
+    "release": {
+      "path": "tools/verify/release-readiness.cjs",
+      "gitBlob": "8fb76a22f7ac5ec76c2cbfc591b161ca0fadf6ad"
+    }
+  },
+  "G0": {
+    "id": "G0",
+    "status": "PARTIAL",
+    "owner": "RC lead / independent reviewer",
+    "testId": "RC-G0",
+    "requires": [
+      "frozen artifact identities",
+      "hardware and software capability matrix",
+      "agreed thresholds and named independent reviewer"
+    ],
+    "evidence": []
+  },
+  "tasks": [
+    {
+      "id": "D01",
+      "priority": "P0",
+      "historicalStatus": "待验证",
+      "status": "BLOCKED",
+      "action": "extend-or-verify",
+      "owner": "Desktop / platform",
+      "work": "RC03-01",
+      "testId": "RC-D01",
+      "sources": [
+        "host",
+        "stage"
+      ],
+      "gap": "同一真机三宿主对照和最终ADR",
+      "required": "三方案实际对照/不可行证据、ADR、正式宿主版本",
+      "gates": [
+        "RG01",
+        "RG07"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware"
+      ],
+      "historicalRef": "task#/tasks/0"
+    },
+    {
+      "id": "D02",
+      "priority": "P0",
+      "historicalStatus": "阻塞",
+      "status": "BLOCKED",
+      "action": "extend-or-verify",
+      "owner": "Desktop / platform",
+      "work": "RC03-02/04/09",
+      "testId": "RC-D02",
+      "sources": [
+        "stage",
+        "host"
+      ],
+      "gap": "Windows静态包未执行",
+      "required": "三真实EXE在干净支持系统断网完整运行",
+      "gates": [
+        "RG01",
+        "RG06"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware"
+      ],
+      "historicalRef": "task#/tasks/1"
+    },
+    {
+      "id": "D03",
+      "priority": "P0",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "Desktop / platform",
+      "work": "RC02-02/03、RC03-02/08",
+      "testId": "RC-D03",
+      "sources": [
+        "host",
+        "platform"
+      ],
+      "gap": "Windows平台事件/路径/日志/Web与Desktop真实同业务",
+      "required": "双端同一码及数据契约、宿主原生适配实证",
+      "gates": [
+        "RG01",
+        "RG05",
+        "RG06",
+        "RG08"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "sdk",
+        "hardware",
+        "steam"
+      ],
+      "historicalRef": "task#/tasks/2"
+    },
+    {
+      "id": "D04",
+      "priority": "P0",
+      "historicalStatus": "待验证",
+      "status": "BLOCKED",
+      "action": "extend-or-verify",
+      "owner": "Desktop / platform",
+      "work": "RC03-03/04、RC05-07",
+      "testId": "RC-D04",
+      "sources": [
+        "gpu",
+        "host"
+      ],
+      "gap": "#82仅诊断宿主，休眠/GPU/崩溃",
+      "required": "三游戏实际GPU诊断、失焦休眠恢复、可诊断退出",
+      "gates": [
+        "RG01",
+        "RG06",
+        "RG07"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware"
+      ],
+      "historicalRef": "task#/tasks/3"
+    },
+    {
+      "id": "D05",
+      "priority": "P0",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "Desktop / platform",
+      "work": "RC03-05、RC07-05",
+      "testId": "RC-D05",
+      "sources": [
+        "host",
+        "assets"
+      ],
+      "gap": "Windows生产宿主边界及安全审计",
+      "required": "正式包受控正负例、依赖与宿主安全复核",
+      "gates": [
+        "RG01",
+        "RG10"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "rights"
+      ],
+      "historicalRef": "task#/tasks/4"
+    },
+    {
+      "id": "G01",
+      "priority": "P0",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "Games / graphics",
+      "work": "RC05-01/02、RC06",
+      "testId": "RC-G01",
+      "sources": [
+        "rune",
+        "tide",
+        "glass"
+      ],
+      "gap": "完整应用生命周期/8h/100次取消失败路径",
+      "required": "实际100次切换、8小时连续及异步负例",
+      "gates": [
+        "RG04",
+        "RG12"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "review"
+      ],
+      "historicalRef": "task#/tasks/5"
+    },
+    {
+      "id": "G02",
+      "priority": "P0",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "Games / graphics",
+      "work": "RC04-03/04、RC05-01",
+      "testId": "RC-G02",
+      "sources": [
+        "tide"
+      ],
+      "gap": "不同帧率规则一致和实体GPU压力",
+      "required": "稳定tick回放、池清理、真机压力",
+      "gates": [
+        "RG02",
+        "RG04",
+        "RG12"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "review"
+      ],
+      "historicalRef": "task#/tasks/6"
+    },
+    {
+      "id": "G03",
+      "priority": "P0",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "Desktop / platform",
+      "work": "RC03-08、RC05-04/05/06、RC08-07",
+      "testId": "RC-G03",
+      "sources": [
+        "store",
+        "host"
+      ],
+      "gap": "Windows磁盘满、中断、迁移、云冲突",
+      "required": "实际跨进程存档、异常保护、云冲突与迁移",
+      "gates": [
+        "RG05"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "steam"
+      ],
+      "historicalRef": "task#/tasks/7"
+    },
+    {
+      "id": "G04",
+      "priority": "P0",
+      "historicalStatus": "待验证",
+      "status": "BLOCKED",
+      "action": "extend-or-verify",
+      "owner": "Desktop / platform",
+      "work": "RC03-06、RC08-08",
+      "testId": "RC-G04",
+      "sources": [
+        "pad",
+        "platform"
+      ],
+      "gap": "实体手柄热插拔/震动/SteamInput",
+      "required": "实体手柄与键鼠完整输入流、能力检测与重绑",
+      "gates": [
+        "RG06",
+        "RG07",
+        "RG11"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "steam"
+      ],
+      "historicalRef": "task#/tasks/8"
+    },
+    {
+      "id": "G05",
+      "priority": "P0",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "Desktop / platform",
+      "work": "RC03-07、RC05-07、RC06",
+      "testId": "RC-G05",
+      "sources": [
+        "audio",
+        "rune",
+        "tide",
+        "glass"
+      ],
+      "gap": "人耳循环/淡变、真实空间与并发",
+      "required": "实机音频/混音/连续听感/故障恢复与释放",
+      "gates": [
+        "RG04",
+        "RG06",
+        "RG12"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "review"
+      ],
+      "historicalRef": "task#/tasks/9"
+    },
+    {
+      "id": "G06",
+      "priority": "P0",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "Games / graphics",
+      "work": "RC03-04/06、RC06",
+      "testId": "RC-G06",
+      "sources": [
+        "rune",
+        "tide",
+        "glass"
+      ],
+      "gap": "全玩法分辨率、DPI、实体手柄与焦点",
+      "required": "4种分辨率+窗口DPI+游戏中状态实际截图与交互",
+      "gates": [
+        "RG06",
+        "RG09",
+        "RG12"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "review"
+      ],
+      "historicalRef": "task#/tasks/10"
+    },
+    {
+      "id": "G07",
+      "priority": "P1",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "Games / graphics",
+      "work": "RC06、RC07-03",
+      "testId": "RC-G07",
+      "sources": [
+        "i18n",
+        "rune",
+        "tide",
+        "glass"
+      ],
+      "gap": "全量双语、长文案、字形与授权",
+      "required": "双语人工流程、字体/文案与布局审核",
+      "gates": [
+        "RG06",
+        "RG09",
+        "RG10",
+        "RG12"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "rights",
+        "review"
+      ],
+      "historicalRef": "task#/tasks/11"
+    },
+    {
+      "id": "A01",
+      "priority": "P0",
+      "historicalStatus": "通过",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "SDK / QA",
+      "work": "RC02-01/04/06",
+      "testId": "RC-A01",
+      "sources": [
+        "assets",
+        "pack"
+      ],
+      "gap": "已有依赖图/完整性；需最终SDK重验",
+      "required": "最终RC真实依赖图、正常/负例、资源回收",
+      "gates": [
+        "RG08",
+        "RG10",
+        "RG12"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "sdk",
+        "hardware",
+        "rights",
+        "review"
+      ],
+      "historicalRef": "task#/tasks/12"
+    },
+    {
+      "id": "A02",
+      "priority": "P1",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "SDK / QA",
+      "work": "RC02-05",
+      "testId": "RC-A02",
+      "sources": [
+        "pack"
+      ],
+      "gap": "真实格式转换、失败与视觉/体积对比",
+      "required": "各适用格式真样本、转换和渲染数据",
+      "gates": [
+        "RG08",
+        "RG09",
+        "RG12"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "sdk",
+        "hardware",
+        "review"
+      ],
+      "historicalRef": "task#/tasks/13"
+    },
+    {
+      "id": "A03",
+      "priority": "P0",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "SDK / QA",
+      "work": "RC02-06/08、RC07-01/03、RC08-05",
+      "testId": "RC-A03",
+      "sources": [
+        "pack",
+        "licenses"
+      ],
+      "gap": "实际发行清单、许可、Steam差分",
+      "required": "无关包哈希不变、发行权属、真实更新字节",
+      "gates": [
+        "RG08",
+        "RG10",
+        "RG11"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "sdk",
+        "steam",
+        "rights"
+      ],
+      "historicalRef": "task#/tasks/14"
+    },
+    {
+      "id": "R01",
+      "priority": "P1",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "Games / graphics",
+      "work": "RC04-01/08、RC06",
+      "testId": "RC-R01",
+      "sources": [
+        "render"
+      ],
+      "gap": "商业视觉参考、适用IBL/后处理与真实GPU",
+      "required": "固定镜头、参考对比、实际GPU、人工审阅",
+      "gates": [
+        "RG02",
+        "RG07",
+        "RG09"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "review"
+      ],
+      "historicalRef": "task#/tasks/15"
+    },
+    {
+      "id": "R02",
+      "priority": "P1",
+      "historicalStatus": "阻塞",
+      "status": "BLOCKED",
+      "action": "extend-or-verify",
+      "owner": "Games / graphics",
+      "work": "RC04-02/03、RC05-03",
+      "testId": "RC-R02",
+      "sources": [
+        "perf",
+        "tide"
+      ],
+      "gap": "真实帧时间、P95尾延迟、B压力",
+      "required": "真机3轮数据、高负荷无降级、A/B画质及性能",
+      "gates": [
+        "RG02",
+        "RG04",
+        "RG09"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "review"
+      ],
+      "historicalRef": "task#/tasks/16"
+    },
+    {
+      "id": "R03",
+      "priority": "P1",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "Games / graphics",
+      "work": "RC04-05、RC06",
+      "testId": "RC-R03",
+      "sources": [
+        "animation"
+      ],
+      "gap": "真实游戏角色/机关动画及适用高级能力",
+      "required": "业务动画转换/事件/中断真渲染、压力及清理",
+      "gates": [
+        "RG04",
+        "RG09",
+        "RG12"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "review"
+      ],
+      "historicalRef": "task#/tasks/17"
+    },
+    {
+      "id": "R04",
+      "priority": "P1",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "Games / graphics",
+      "work": "RC04-06、RC05-01/02",
+      "testId": "RC-R04",
+      "sources": [
+        "physics"
+      ],
+      "gap": "原物理后端完整压力、角色控制器边界",
+      "required": "EX01/EX05与适用后端真实矩阵、实际玩法调用",
+      "gates": [
+        "RG02",
+        "RG04",
+        "RG07",
+        "RG12"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "review"
+      ],
+      "historicalRef": "task#/tasks/18"
+    },
+    {
+      "id": "R05",
+      "priority": "P1",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "Games / graphics",
+      "work": "RC04-07、RC06-B",
+      "testId": "RC-R05",
+      "sources": [
+        "nav"
+      ],
+      "gap": "真实目标性能、拥挤活性、业务AI",
+      "required": "路径/避障/不可达/训练与业务分别实证",
+      "gates": [
+        "RG02",
+        "RG04",
+        "RG12"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "review"
+      ],
+      "historicalRef": "task#/tasks/19"
+    },
+    {
+      "id": "P01",
+      "priority": "P1",
+      "historicalStatus": "通过",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "Games / graphics",
+      "work": "RC06-A/B/C、RC05-01",
+      "testId": "RC-P01",
+      "sources": [
+        "rune",
+        "tide",
+        "glass"
+      ],
+      "gap": "历史核心玩法已过；缺人工与最终版本",
+      "required": "三游戏同RC完整通关与规则边界、人工试玩",
+      "gates": [
+        "RG12"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "review"
+      ],
+      "historicalRef": "task#/tasks/20"
+    },
+    {
+      "id": "T01",
+      "priority": "P0",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "SDK / QA",
+      "work": "RC02-02/03/07、RC03-09、RC08-01",
+      "testId": "RC-T01",
+      "sources": [
+        "cli",
+        "stage"
+      ],
+      "gap": "CLI固定R12，新项目实际Windows打包运行",
+      "required": "新目录SDK/CLI离线创建、构建、真EXE启动、prepare",
+      "gates": [
+        "RG01",
+        "RG08",
+        "RG11"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "sdk",
+        "hardware",
+        "steam"
+      ],
+      "historicalRef": "task#/tasks/21"
+    },
+    {
+      "id": "T02",
+      "priority": "P0",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "SDK / QA",
+      "work": "RC00/01、RC02-08、RC04、RC07-01",
+      "testId": "RC-T02",
+      "sources": [
+        "inventory",
+        "release"
+      ],
+      "gap": "最新产物完整日志、性能、SBOM",
+      "required": "精确commit/包hash/硬件/日志/轨迹/SBOM、证据索引",
+      "gates": [
+        "RG02",
+        "RG08",
+        "RG10"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "sdk",
+        "hardware",
+        "rights"
+      ],
+      "historicalRef": "task#/tasks/22"
+    },
+    {
+      "id": "S01",
+      "priority": "P0",
+      "historicalStatus": "阻塞",
+      "status": "BLOCKED",
+      "action": "extend-or-verify",
+      "owner": "Desktop / platform",
+      "work": "RC08-01/04/05",
+      "testId": "RC-S01",
+      "sources": [
+        "cli",
+        "stage"
+      ],
+      "gap": "实际可上传配置与Steam测试安装",
+      "required": "真实AppID/Depot/BuildID、私有分支安装更新",
+      "gates": [
+        "RG11"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "steam"
+      ],
+      "historicalRef": "task#/tasks/23"
+    },
+    {
+      "id": "S02",
+      "priority": "P1",
+      "historicalStatus": "阻塞",
+      "status": "BLOCKED",
+      "action": "extend-or-verify",
+      "owner": "Desktop / platform",
+      "work": "RC08-02/03/06",
+      "testId": "RC-S02",
+      "sources": [
+        "platform"
+      ],
+      "gap": "实际Steamworks online/offline及统计成就",
+      "required": "真平台接口、回调、成就/统计、异常路径",
+      "gates": [
+        "RG11"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "steam"
+      ],
+      "historicalRef": "task#/tasks/24"
+    },
+    {
+      "id": "S03",
+      "priority": "P1",
+      "historicalStatus": "阻塞",
+      "status": "BLOCKED",
+      "action": "extend-or-verify",
+      "owner": "Desktop / platform",
+      "work": "RC08-03/07/08",
+      "testId": "RC-S03",
+      "sources": [
+        "store",
+        "pad"
+      ],
+      "gap": "真实云冲突、Overlay、SteamInput",
+      "required": "双设备云同步/冲突、真实客户端焦点/手柄",
+      "gates": [
+        "RG05",
+        "RG06",
+        "RG11"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "steam"
+      ],
+      "historicalRef": "task#/tasks/25"
+    },
+    {
+      "id": "S04",
+      "priority": "P0",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "Desktop / platform",
+      "work": "RC05-06、RC07、RC08-05",
+      "testId": "RC-S04",
+      "sources": [
+        "stage",
+        "licenses"
+      ],
+      "gap": "正式更新/回滚、权属和披露",
+      "required": "实际版本升级回滚、商店功能与真实合规",
+      "gates": [
+        "RG05",
+        "RG10",
+        "RG11"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "steam",
+        "rights"
+      ],
+      "historicalRef": "task#/tasks/26"
+    },
+    {
+      "id": "Q01",
+      "priority": "P0",
+      "historicalStatus": "阻塞",
+      "status": "BLOCKED",
+      "action": "extend-or-verify",
+      "owner": "SDK / QA",
+      "work": "RC03/04/05/06",
+      "testId": "RC-Q01",
+      "sources": [
+        "gpu",
+        "perf"
+      ],
+      "gap": "真机长稳/GPU/输入与异常矩阵",
+      "required": "RG01–07适用项完整记录及实际性能原始数据",
+      "gates": [
+        "RG01",
+        "RG02",
+        "RG03",
+        "RG04",
+        "RG05",
+        "RG06",
+        "RG07"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware",
+        "steam"
+      ],
+      "historicalRef": "task#/tasks/27"
+    },
+    {
+      "id": "Q02",
+      "priority": "P0",
+      "historicalStatus": "待验证",
+      "status": "NOT_RUN",
+      "action": "extend-or-verify",
+      "owner": "SDK / QA",
+      "work": "RC01、RC02、RC07",
+      "testId": "RC-Q02",
+      "sources": [
+        "inventory",
+        "consumer",
+        "release"
+      ],
+      "gap": "全量新主线CI/公开契约/包体积",
+      "required": "完整测试、Examples、消费、发行包及增长说明",
+      "gates": [
+        "RG08",
+        "RG10"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "sdk",
+        "rights"
+      ],
+      "historicalRef": "task#/tasks/28"
+    },
+    {
+      "id": "Q03",
+      "priority": "P1",
+      "historicalStatus": "阻塞",
+      "status": "BLOCKED",
+      "action": "extend-or-verify",
+      "owner": "SDK / QA",
+      "work": "RC04-08、RC08-09",
+      "testId": "RC-Q03",
+      "sources": [
+        "platform"
+      ],
+      "gap": "Steam Deck实体设备缺失",
+      "required": "真Deck/Proton及1280×800/输入/休眠/性能；Windows-only单列",
+      "gates": [
+        "RG07"
+      ],
+      "evidence": [],
+      "dependencies": [
+        "hardware"
+      ],
+      "historicalRef": "task#/tasks/29"
+    },
+    {
+      "id": "X01",
+      "priority": "P2",
+      "historicalStatus": "未开始",
+      "status": "NOT_RUN",
+      "action": "defer",
+      "owner": "Backlog",
+      "work": "后续池",
+      "testId": "RC-X01",
+      "sources": [
+        "task"
+      ],
+      "gap": "联机、Lobby、同步（未来）",
+      "required": "独立立项，不阻塞v1.0，非PASS且不冒称实现",
+      "gates": [],
+      "evidence": [],
+      "dependencies": [],
+      "historicalRef": "task#/tasks/30"
+    },
+    {
+      "id": "X02",
+      "priority": "P2",
+      "historicalStatus": "未开始",
+      "status": "NOT_RUN",
+      "action": "defer",
+      "owner": "Backlog",
+      "work": "后续池",
+      "testId": "RC-X02",
+      "sources": [
+        "task"
+      ],
+      "gap": "Mod/Workshop、DLC、运营（未来）",
+      "required": "独立立项，不阻塞v1.0，非PASS且不冒称实现",
+      "gates": [],
+      "evidence": [],
+      "dependencies": [],
+      "historicalRef": "task#/tasks/31"
+    }
+  ],
+  "gates": [
+    {
+      "id": "RG01",
+      "title": "独立运行",
+      "owner": "RC03 / 每游戏每支持OS真实日志、实际录屏、包SHA、设备配置",
+      "required": "在干净 Windows 10/11 x64支持版本，无Node/npm/IDE/外部浏览器开发依赖；三正式包均实际启动断网，完成主菜单→游玩→存档、结算/正常退出；硬件渲染正常",
+      "testId": "RC-RG01",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "RG02",
+      "title": "目标性能",
+      "owner": "RC04 / 原始帧序列、GPU/CPU/显存、场景/输入、对照图、质量配置",
+      "required": "1080p默认画质目标档60FPS、P95≤16.7ms、P99≤33.3ms，预热60s/采样180s/3轮；至少B 500活跃敌/300投射物/1000可见粒子；无未解释严重卡顿和软件GPU，完整保留核心视觉/玩法；低档目标预冻结",
+      "testId": "RC-RG02",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "RG03",
+      "title": "冷启动",
+      "owner": "RC03/RC04 / 同包新进程启动记录、计时起止、设备",
+      "required": "轻量游戏目标≤5秒，从进程启动至核心界面可交互；较大游戏预算须RC00预先冻结；每款在目标硬件冷进程启动3次（独立场次），报告所有时间与是否全部满足；禁止把加载中动画可见算可交互",
+      "testId": "RC-RG03",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "RG04",
+      "title": "稳定性",
+      "owner": "RC05 / 连续heartbeat、进程ID、内存/GPU/资源轨迹、退出收据",
+      "required": "各游戏8小时连续无崩溃/死锁/关键异常，100次切换，预热后资源计数回归；冻结泄漏容差，真实内存/显存指标和趋势满足，异步退出与资源清理通过；不合并分段时间",
+      "testId": "RC-RG04",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "RG05",
+      "title": "存档",
+      "owner": "RC03/05/08 / 真实保存文件哈希、代际、事务结果及跨设备记录",
+      "required": "各游戏正常重启、进程中断等价断电、磁盘满、损坏、旧版升级及回滚、真实云冲突（平台适用）；最后有效存档不丢失；错误明确；不能用Linux注入替代Windows与Steam正式场景",
+      "testId": "RC-RG05",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "RG06",
+      "title": "交互兼容",
+      "owner": "RC03/06 / 按游戏/模式/语言/输入方式记录截图/录像/结果",
+      "required": "720p/1080p/1440p/4K实际游戏中UI关键状态，DPI、全屏/窗口、多屏/Alt+Tab；真实键鼠、实体手柄与热插拔及重绑；中文/英文无关键遮挡",
+      "testId": "RC-RG06",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "RG07",
+      "title": "GPU/设备兼容",
+      "owner": "RC04/08 / 真机型号、PCI/driver、renderer、设备报告、Deck独立收据",
+      "required": "Intel/AMD/NVIDIA 三实体GPU厂商真实游戏运行，支持OS与驱动明确，实际GPU加速；Steam Deck独立按原条件签收，Windows-only范围注明Deck未验，不冒称兼容/Verified",
+      "testId": "RC-RG07",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "RG08",
+      "title": "Web无回归",
+      "owner": "RC01/02 / 实际套件发现清单、全套JSON、Actions或可复现日志、产物hash",
+      "required": "当前主线全量适用 Jest/Examples/SDK消费者/构建及可选功能测试，原API及包体积变化可解释，无桌面依赖污染。全量CI/测试收据与最终SDK来源绑定",
+      "testId": "RC-RG08",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "RG09",
+      "title": "视觉质量",
+      "owner": "RC04/06 / 参考图、截图、差异区域、审阅签名、场景种子",
+      "required": "三款产品固定参考、真实GPU截图/局部对照/实玩录像、原生场景状态；预先冻结差异阈值与人工审阅项目；无严重瑕疵、缺字、错误材质、关键玩法视觉丢失；宣传图不作运行证据",
+      "testId": "RC-RG09",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "RG10",
+      "title": "授权与合规",
+      "owner": "RC07 / 包级SBOM、原始Notice、素材来源记录、内容披露及独立审阅",
+      "required": "最终实际分发内容的许可证、SBOM、素材、字体、音频、实际AI使用披露、隐私安全；无阻塞性未知或未授权内容；对许可范围与平台声明负责",
+      "testId": "RC-RG10",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "RG11",
+      "title": "Steam",
+      "owner": "RC08 / 平台Build收据、客户端安装与更新日志、版本hash、授权记录",
+      "required": "真实授权AppID/Depot/BuildID，私有分支安装、启动、实际更新/回滚、离线和承诺功能；真实Steamworks/Cloud/Input相关验证按S02/S03及范围执行，不以上传准备包或测试AppID代替",
+      "testId": "RC-RG11",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "RG12",
+      "title": "产品",
+      "owner": "RC06/RC09 / 规则数量报告、人工测试记录、实际截图/录像、缺陷清单",
+      "required": "三款内容数量达原计划、实际人工完整流程、A三构筑30–45min、B连续20min、C全部关卡60–90min目标体验、标题/设置/存档/结算/再玩、首发候选无P0/P1问题；独立Reviewer签收",
+      "testId": "RC-RG12",
+      "status": "NOT_RUN",
+      "evidence": []
+    }
+  ],
+  "evidencePolicy": "This is a frozen planning baseline, not a release decision. Historical passes are not RC passes. Keep signed observations in a separate evidence ledger.",
+  "prerequisites": {
+    "sdk": {
+      "owner": "SDK / QA",
+      "missing": "Current main pack, generated declarations and consumer toolchain",
+      "requiredFor": [
+        "RG08"
+      ]
+    },
+    "hardware": {
+      "owner": "Device operator",
+      "missing": "Authorized Windows hosts with physical Intel, AMD, NVIDIA GPUs; physical controller and Deck",
+      "requiredFor": [
+        "RG01",
+        "RG02",
+        "RG03",
+        "RG04",
+        "RG05",
+        "RG06",
+        "RG07",
+        "RG09",
+        "RG12"
+      ]
+    },
+    "steam": {
+      "owner": "Steamworks account owner",
+      "missing": "Authorized product AppID, depot, private branch, test account and two clients",
+      "requiredFor": [
+        "RG05",
+        "RG11"
+      ]
+    },
+    "rights": {
+      "owner": "Release owner",
+      "missing": "Final distribution inventory and rights review",
+      "requiredFor": [
+        "RG10"
+      ]
+    },
+    "review": {
+      "owner": "Independent reviewer",
+      "missing": "Human playthrough and independent final candidate sign-off",
+      "requiredFor": [
+        "RG09",
+        "RG12"
+      ]
+    }
+  }
+}
