@@ -149,6 +149,7 @@ export async function runShowroom(theme = 'material-inspection-showroom'): Promi
         if (log.length > 180) log.shift();
     }
     function fail(cause: unknown): void {
+        if (closed) return; // A superseded fetch may reject after the terminal snapshot.
         error = String(cause);
         el('error').textContent = error;
         record('error', { error });
@@ -814,12 +815,40 @@ export async function runShowroom(theme = 'material-inspection-showroom'): Promi
         director.off(Director.EVENT_AFTER_DRAW, onDraw);
         listenerCount--;
     });
-    scope.own(() => {
+    // releaseScene destroys the native scene synchronously, before queued scope.own callbacks.
+    // Retire camera bindings, assets and listeners on the synchronous terminal transition instead.
+    // Session observers are isolated: keep any error for the real owner receipt, never report a false PASS.
+    const retirementErrors: unknown[] = [];
+    function retire(): void {
+        if (closed) return;
         closed = true;
-        release();
-        cleanups.splice(0).forEach((cleanup) => cleanup());
+        try {
+            release();
+        } catch (cause) {
+            retirementErrors.push(cause);
+        }
+        for (const cleanup of cleanups.splice(0)) {
+            try {
+                cleanup();
+            } catch (cause) {
+                retirementErrors.push(cause);
+            }
+        }
         delete (window as any).__lifecycle;
         delete (window as any).__lifecycleHold;
+        phase = retirementErrors.length ? 'close-failed' : 'closed';
+    }
+    const stopRetirement = scope.onChange(({ active, reason }) => {
+        if (!active && (reason === 'close' || reason === 'release' || reason === 'dispose')) retire();
+    });
+    listenerCount++;
+    cleanups.push(() => {
+        stopRetirement();
+        listenerCount--;
+    });
+    scope.own(() => {
+        retire();
+        if (retirementErrors.length) throw new Error(retirementErrors.map(String).join('; '));
     }, 'inspection-owned-resources-and-listeners');
     (window as any).__airApp = app;
     (window as any).__inspection = {

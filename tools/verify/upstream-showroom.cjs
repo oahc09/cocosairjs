@@ -324,7 +324,38 @@ function imageDiff(a, b) {
                         ),
                     row.lifecycle,
                 );
-                row.close = await page.evaluate(() => window.__inspection.close());
+                // Hold native resources across the real app close; counters alone cannot prove disposal.
+                row.retirement = await page.evaluate(async () => {
+                    const { builtinResMgr, Camera, MeshRenderer } = await import('/build/cocosair.module.js');
+                    const scene = window.__airApp.getScene();
+                    const shared = builtinResMgr.get('builtin-standard-material');
+                    const samples = scene.children.filter((node) => node.name.startsWith('Material sample '));
+                    const renderers = samples.map((node) => node.getComponent(MeshRenderer));
+                    const materials = renderers.map((renderer) => renderer.getMaterialInstance(0));
+                    const meshes = [...new Set(renderers.map((renderer) => renderer.mesh))];
+                    const targets = scene
+                        .getComponentsInChildren(Camera)
+                        .map((camera) => camera.targetTexture)
+                        .filter(Boolean);
+                    const first = window.__inspection.close();
+                    const second = window.__airApp.close();
+                    const receipt = await first;
+                    const snapshot = window.__inspection.state();
+                    document.getElementById('rebuild').click();
+                    return {
+                        receipt,
+                        sameClose: first === second && (await second) === receipt,
+                        stable: JSON.stringify(snapshot) === JSON.stringify(window.__inspection.state()),
+                        hooksRemoved: !window.__lifecycle && !window.__lifecycleHold,
+                        samples: samples.length === 12 && samples.every((node) => !node.isValid),
+                        materials:
+                            materials.length === 12 && materials.every((material) => material.passes.length === 0),
+                        meshes: meshes.length === 1 && meshes.every((mesh) => !mesh.isValid),
+                        targets: targets.length >= 2 && targets.every((target) => !target.isValid),
+                        shared: !!shared?.isValid && shared.passes.length > 0,
+                    };
+                });
+                row.close = row.retirement.receipt;
                 const closed = await page.evaluate(() => window.__inspection.state());
                 check(
                     row,
@@ -334,6 +365,16 @@ function imageDiff(a, b) {
                         closed.materialSamples === 0 &&
                         row.close.status === 'released',
                     { close: row.close, closed },
+                );
+                const { receipt, ...checks } = row.retirement;
+                check(
+                    row,
+                    'native close retires owned resources but preserves shared defaults and a stable state',
+                    Object.values(checks).every((entry) => entry === true) &&
+                        closed.phase === 'closed' &&
+                        closed.sessionOwned === 0 &&
+                        closed.targets.length === 0,
+                    checks,
                 );
                 check(row, 'no unhandled page errors', row.errors.length === 0, row.errors);
                 row.status = row.checks.every((check) => check.pass) ? 'PASS' : 'FAIL';
