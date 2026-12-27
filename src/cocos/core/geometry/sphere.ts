@@ -22,7 +22,7 @@
  THE SOFTWARE.
 */
 
-import { Mat4, Quat, Vec3 } from '../math';
+import { absMaxComponent, Mat4, Quat, Vec3 } from '../math';
 import { ShapeType } from './enums';
 import { AABB } from './aabb';
 
@@ -30,7 +30,6 @@ const _v3_tmp = new Vec3();
 const _offset = new Vec3();
 const _min = new Vec3();
 const _max = new Vec3();
-function maxComponent (v: Vec3): number { return Math.max(Math.max(v.x, v.y), v.z); }
 
 /**
  * @en
@@ -230,7 +229,7 @@ export class Sphere {
      */
     public transform (m: Mat4, pos: Vec3, rot: Quat, scale: Vec3, out: Sphere): void {
         Vec3.transformMat4(out.center, this.center, m);
-        out.radius = this.radius * maxComponent(scale);
+        this.setScale(scale, out);
     }
 
     /**
@@ -255,7 +254,7 @@ export class Sphere {
      * @param out @en The sphere which the scale will be applied to. @zh 缩放的目标。
      */
     public setScale (scale: Vec3, out: Sphere): void {
-        out.radius = this.radius * maxComponent(scale);
+        out.radius = this.radius * Math.abs(absMaxComponent(scale));
     }
 
     /**

@@ -125,7 +125,7 @@ export default function cylinder (radiusTop = 0.5, radiusBottom = 0.5, height = 
 
         // this will be used to calculate the normal
         const r = radiusTop - radiusBottom;
-        const slope = r * r / height * Math.sign(r);
+        const slope = r / height;
 
         // generate positions, normals and uvs
         for (let y = 0; y <= heightSegments; y++) {
