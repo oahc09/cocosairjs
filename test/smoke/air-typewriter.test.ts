@@ -205,6 +205,26 @@ describe('AirTypewriter', () => {
         node.destroy();
     });
 
+    test.each(['show', 'hide'])('instant replacement cancels an active %s pass', (pass) => {
+        const { node, glyph, writer, tick } = rig('story');
+        const completed: string[] = [];
+        writer.onTextShowed = () => {
+            completed.push('show');
+        };
+        writer.onTextDisappeared = () => {
+            completed.push('hide');
+        };
+        if (pass === 'show') writer.showText();
+        else writer.hideText();
+        writer.useTypewriter = false;
+        expect(writer.showText('🌿a')).toBe(2);
+        expect([writer.isShowingText, writer.isHidingText, writer.visibleCharacterCount]).toEqual([false, false, 2]);
+        tick(1);
+        expect(glyph.isCharacterVisible(1)).toBe(true);
+        expect(completed).toEqual([]);
+        node.destroy();
+    });
+
     test('showText replaces the string and restarts from nothing visible', () => {
         const { node, glyph, writer } = rig('abc');
         writer.waitForNormalChars = 0.05;

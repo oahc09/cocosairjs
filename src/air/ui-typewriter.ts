@@ -138,8 +138,11 @@ export class AirTypewriter extends Component {
         if (value !== undefined) target.string = value;
         this._reset();
         if (!this.useTypewriter) {
+            this._showing = false;
+            this._hiding = false;
+            this._index = target.characterCount;
             target.maxVisibleCharacters = Infinity;
-            return target.characterCount;
+            return this._index;
         }
         this._showing = true;
         this._hiding = false;
