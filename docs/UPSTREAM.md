@@ -739,3 +739,7 @@ No extracted `src/cocos/` files are edited.
 ### Runtime presentation density
 
 The AIR PAL transformation adds a canvas-bound render-scale multiplier to the already capped DPR. The native PAL resize notification keeps View, input and the presentation swapchain in the same coordinate space; the vendored PAL baseline is unchanged. This is independent of upstream pipeline shading scale.
+
+### Mirrored sphere bounds
+
+AIR uses the largest absolute scale component for a transformed geometry sphere. Negative scale reflects an axis but does not shrink its length. Builtin sphere collider radius updates use the same rule as node transform synchronization; no external physics backend is changed.
