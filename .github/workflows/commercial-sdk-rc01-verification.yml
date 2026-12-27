@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 3
           ref: ${{ github.sha }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -28,7 +29,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/rc01-receipt"
           {
             git rev-parse HEAD
-            git rev-parse HEAD^
+            git merge-base --is-ancestor 2a1398320789dfe8c5a4cd08a3901cf58312a885 HEAD
+            printf 'baseline=%s\n' 2a1398320789dfe8c5a4cd08a3901cf58312a885
             node --version
             npm --version
             sha256sum package-lock.json docs/test-inventory.json
