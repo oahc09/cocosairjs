@@ -1,5 +1,7 @@
 # UPSTREAM
 
+2026-12-27 tapered primitive normals: cylinder side normals now use the radial change per unit height, including cones generated through the same path. End caps and equal-radius cylinders are unchanged. See `test/smoke/tapered-cylinder-normals.test.ts`.
+
 2026-12-23 普通 Web Gamepad：冻结 PAL 生成器以独立数值快照比较按钮与轴长度，并轮询校正漏掉的连接/断开通知；重复事件不重发连接状态，已断开的旧手柄对象不能读取同槽位新手柄。冻结 vendor 不变，XR 扫描逻辑不变。验证仅含浏览器模拟控制器，不代表实体手柄验收。
 
 2026-12-22 D12 upstream update: preserve the frozen Cocos baseline. Add explicit owner-bound GPU-only buffer copying at a submitted-work boundary (existing resize does not preserve contents). Fix WebGPU packed HDR format mapping and optional render attachment negotiation, allow retry of failed shader-translator asset initialization, prevent shader variant key collisions on explicit numeric zero and uber field boundaries, align animation seek/sample range and loop notification semantics, and step 2D physics on exact fixed-time boundaries. These are targeted source differences, not a blanket claim of WebGPU or real-device acceptance.
@@ -737,5 +739,9 @@ No extracted `src/cocos/` files are edited.
 ### Runtime presentation density
 
 The AIR PAL transformation adds a canvas-bound render-scale multiplier to the already capped DPR. The native PAL resize notification keeps View, input and the presentation swapchain in the same coordinate space; the vendored PAL baseline is unchanged. This is independent of upstream pipeline shading scale.
+
+### Mirrored sphere bounds
+
+AIR uses the largest absolute scale component for a transformed geometry sphere. Negative scale reflects an axis but does not shrink its length. Builtin sphere collider radius updates use the same rule as node transform synchronization; no external physics backend is changed.
 
 2026-12-27 Geometry: `geometry.distance.pt_point_line` projects onto the finite segment using B − A. The upstream extraction reversed this direction, so interior points could snap to the wrong endpoint. Endpoint clamping and the zero-length fallback are retained. Regression: `test/smoke/closest-point-on-segment.test.ts`.
