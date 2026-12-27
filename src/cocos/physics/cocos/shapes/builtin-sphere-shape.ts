@@ -25,7 +25,6 @@
 import { Vec3, geometry } from '../../../core';
 import { BuiltinShape } from './builtin-shape';
 import { ISphereShape } from '../../spec/i-physics-shape';
-import { maxComponent } from '../../utils/util';
 import { SphereCollider } from '../../../../exports/physics-framework';
 
 const tempMin = new Vec3();
@@ -33,8 +32,7 @@ const tempMax = new Vec3();
 export class BuiltinSphereShape extends BuiltinShape implements ISphereShape {
     updateRadius (): void {
         this.localSphere.radius = this.collider.radius;
-        const s = maxComponent(this.collider.node.worldScale);
-        this.worldSphere.radius = this.localSphere.radius * s;
+        this.localSphere.setScale(this.collider.node.worldScale, this.worldSphere);
     }
 
     get localSphere (): geometry.Sphere {
