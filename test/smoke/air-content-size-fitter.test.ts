@@ -94,6 +94,26 @@ describe('AirContentSizeFitter', () => {
         container.destroy();
     });
 
+    test.each([
+        [-2, 3, 56, 48],
+        [2, -3, 104, 60],
+        [-2, -3, 56, 60],
+    ])('mirrored child at scale (%i, %i) is measured about its own anchor', (sx, sy, width, height) => {
+        const container = makeNode('hud', 10, 10);
+        const child = addChild(container, 12, -3, 20, 12);
+        child.getComponent(UITransform)!.setAnchorPoint(0, 0.25);
+        child.setScale(sx, sy, 1);
+        const component = fitter(container, 'preferred', 'preferred');
+
+        component.fitNow();
+        expect(sizeOf(container)).toEqual([64, 12]);
+        component.affectedByScale = true;
+        component.fitNow();
+        expect(sizeOf(container)).toEqual([width, height]);
+        expect(component.fitNow()).toBe(false);
+        container.destroy();
+    });
+
     test('sprite frames measure TRIMMED and RAW; CUSTOM contributes nothing', () => {
         const frame = new SpriteFrame();
         frame.rect = new Rect(4, 4, 64, 32);
