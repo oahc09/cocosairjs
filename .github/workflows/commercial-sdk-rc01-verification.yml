@@ -1,0 +1,79 @@
+# RC01 verification only: one dedicated branch, no deployment or repository writes.
+name: Commercial SDK RC01 verification
+"on":
+  push:
+    branches:
+      - ci/commercial-sdk-rc01-validation-20261227
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      AIR_CI_SOFTWARE_GL: "1"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      CI: "true"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.23.3
+      - name: Record public source and toolchain receipt
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rc01-receipt"
+          {
+            git rev-parse HEAD
+            git rev-parse HEAD^
+            node --version
+            npm --version
+            sha256sum package-lock.json docs/test-inventory.json
+          } | tee "$RUNNER_TEMP/rc01-receipt/source.txt"
+      - name: Install locked dependencies
+        id: install
+        run: npm ci --ignore-scripts
+      - name: Discover exact public test inventory
+        id: discovery
+        if: steps.install.outcome == 'success'
+        run: npm run discover:test-inventory
+      - name: Validate the full Jest inventory once
+        id: inventory
+        if: always() && steps.install.outcome == 'success'
+        run: |
+          set -euo pipefail
+          npm run verify:test-inventory -- -- --maxWorkers=2
+      - name: Run separate commercial Node regression lane
+        id: commercial
+        if: always() && steps.install.outcome == 'success'
+        run: |
+          set -euo pipefail
+          node --test tools/commercial-sdk/rc/check-baseline.test.mjs examples/rune-expedition/campaign-store.test.mjs examples/refraction-sanctum/board-finish.test.mjs tools/commercial-sdk/windows-gpu-evidence.test.mjs
+      - name: Record outcomes (no secrets or private artifacts)
+        if: always()
+        env:
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          DISCOVERY_OUTCOME: ${{ steps.discovery.outcome }}
+          INVENTORY_OUTCOME: ${{ steps.inventory.outcome }}
+          COMMERCIAL_OUTCOME: ${{ steps.commercial.outcome }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rc01-receipt"
+          {
+            printf 'install=%s\n' "$INSTALL_OUTCOME"
+            printf 'discovery=%s\n' "$DISCOVERY_OUTCOME"
+            printf 'inventory=%s\n' "$INVENTORY_OUTCOME"
+            printf 'commercial=%s\n' "$COMMERCIAL_OUTCOME"
+            printf 'scope=public source and synthetic Node fixtures only; no Windows/GPU/Steam acceptance\n'
+          } | tee "$RUNNER_TEMP/rc01-receipt/outcomes.txt"
+      - name: Preserve allowlisted public verification receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rc01-public-receipt
+          path: ${{ runner.temp }}/rc01-receipt/*.txt
+          if-no-files-found: error
+          retention-days: 14
