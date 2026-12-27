@@ -135,6 +135,32 @@ describe('D10-03 flat animation tracks', () => {
             return fired;
         };
 
+
+        test('callback-free reverse traversal does not queue boundary payloads for a later observer', () => {
+            const cursor = new AirFlatTrackCursor(track, events, 2);
+            cursor.advance(-1);
+            const fired: unknown[] = [];
+            cursor.advance(-1, false, (p) => fired.push(p));
+            expect(fired).toEqual(['start']);
+        });
+
+        test('assigning time away and back without an advance does not rearm the reverse boundary', () => {
+            const cursor = new AirFlatTrackCursor(track, events, 2);
+            const fired: unknown[] = [];
+            cursor.advance(-1, false, (p) => fired.push(p));
+            expect(fired).toEqual(['end', 'b', 'a']);
+            fired.length = 0;
+            cursor.time = 1.5;
+            cursor.time = 1;
+            cursor.advance(-1, false, (p) => fired.push(p));
+            expect(fired).toEqual(['start']);
+            // A numerically different departure does start a new segment.
+            cursor.time = 2;
+            fired.length = 0;
+            cursor.advance(-1, false, (p) => fired.push(p));
+            expect(fired).toEqual(['end', 'b', 'a']);
+        });
+
         test('two reverse frames deliver each distinct payload once, even with an idle frame', () => {
             const whole = trace([-2]);
             expect(whole).toEqual(['end', 'b', 'a', 'start']);
