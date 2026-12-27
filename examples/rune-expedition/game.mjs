@@ -1,6 +1,6 @@
 import {createMenuActions} from './menu-actions.mjs';
 import { createAirApp,Scene,Node,createUICanvas,labelNode,Label,Button,UITransform,Graphics,Color } from './node_modules/cocosair/build/npm/cocosair.module.js';
-import {createCampaignStore} from './campaign-store.mjs';
+import {createCampaignStore,commitCampaignCommand} from './campaign-store.mjs';
 import {createRuneSound} from './sound.mjs';
 import {portrait} from './portraits.mjs';
 import {readProgress,practicePassed,observeCampaign,challengeUnlocked,CHALLENGE_SEED} from './progression.mjs';
@@ -48,7 +48,7 @@ const fx=effects=>effects.map(e=>t(effectNames[e.kind])+' '+e.amount).join('  ·
 const cardColor=c=>roles[c.role]?.accent||C.gold;
 const save=()=>campaignStore.write(run.save());
 function readSave(){const data=campaignStore.read();if(!data)return null;return createRuneCampaign(data.seed,data.archetype,data);}
-async function commit(cmd){const before=run.save();const snapshot=run.dispatch(cmd);try{if(!practice)await save()}catch(e){run=createRuneCampaign(before.seed,before.archetype,before);throw new Error('Save failed; action rolled back: '+e.message)}trace.push({before:before.state.revision,after:snapshot.revision,command:cmd,phase:snapshot.phase,practice});notice='';if(practice&&(snapshot.phase==='reward'||snapshot.phase==='defeat')){practiceWon=snapshot.phase==='reward';if(practiceWon){try{progress=practicePassed()}catch(e){notice=String(e.message||e)}}screen='practice-done';sound.cue(practiceWon?'reward':'defeat');render();return}if(!practice){try{progress=observeCampaign(run.save())}catch(e){notice=String(e.message||e)}}if(snapshot.phase==='victory')sound.cue('victory');else if(snapshot.phase==='defeat')sound.cue('defeat');else if(snapshot.phase==='reward')sound.cue('reward');else if(cmd.kind==='battle')sound.cue(cmd.action.kind==='play'?'card':'turn');else if(cmd.kind==='route'||cmd.kind==='reward')sound.cue('choose','ui');render()}
+async function commit(cmd){const {before,snapshot}=await commitCampaignCommand({run,cmd,store:campaignStore,practice,restore:s=>{run=createRuneCampaign(s.seed,s.archetype,s)},suspend:()=>{run=null;screen='title'}});trace.push({before:before.state.revision,after:snapshot.revision,command:cmd,phase:snapshot.phase,practice});notice='';if(practice&&(snapshot.phase==='reward'||snapshot.phase==='defeat')){practiceWon=snapshot.phase==='reward';if(practiceWon){try{progress=practicePassed()}catch(e){notice=String(e.message||e)}}screen='practice-done';sound.cue(practiceWon?'reward':'defeat');render();return}if(!practice){try{progress=observeCampaign(run.save())}catch(e){notice=String(e.message||e)}}if(snapshot.phase==='victory')sound.cue('victory');else if(snapshot.phase==='defeat')sound.cue('defeat');else if(snapshot.phase==='reward')sound.cue('reward');else if(cmd.kind==='battle')sound.cue(cmd.action.kind==='play'?'card':'turn');else if(cmd.kind==='route'||cmd.kind==='reward')sound.cue('choose','ui');render()}
 async function start(role){practice=false;run=createRuneCampaign(seed,role);try{await save()}catch(e){run=null;throw e}trace=[];screen='game';notice='';render()}
 function command(s,kind,extras={}){return commit({kind,revision:s.revision,...extras})}
 function head(title,sub){text(40,17,530,36,title,25,C.gold);text(44,53,520,20,sub,13,C.muted);line(35,83,1245,83,C.edge)}
