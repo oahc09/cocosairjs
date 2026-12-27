@@ -110,6 +110,7 @@ export class AirTypewriter extends Component {
     private _index = 0;
     private _timer = 0;
     private _pendingWait = 0;
+    private _passRevision = 0;
 
     get isShowingText (): boolean {
         return this._showing;
@@ -227,7 +228,10 @@ export class AirTypewriter extends Component {
         }
         target.maxVisibleCharacters = this._index + 1;
         const grapheme = target.glyphAt(this._index)?.char ?? '';
+        const revision = this._passRevision;
         this.onCharacterVisible?.(grapheme);
+        // A callback can start another pass. Its index and first wait belong to the replacement.
+        if (revision !== this._passRevision) return;
         this._index++;
         // The pause is attributed to the grapheme that has not appeared yet; past the last one only
         // `waitForLastCharacter` is left before the pass finishes.
@@ -296,6 +300,7 @@ export class AirTypewriter extends Component {
     }
 
     private _reset (): void {
+        this._passRevision++;
         this.glyphText.maxVisibleCharacters = 0;
         this._index = 0;
         this._timer = 0;
