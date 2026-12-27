@@ -311,6 +311,7 @@ export function compileAirFlatRealTrack(
 export class AirFlatTrackCursor {
     public time: number;
     private segment = -1;
+    private previousReverseArrival?: number;
     private eventIndex: number;
 
     constructor(
@@ -332,7 +333,8 @@ export class AirFlatTrackCursor {
 
     /**
      * 推进 dt（可为负）。loop 时在 [start, end] 内回绕（多次回绕逐圈发事件）；
-     * 非 loop 时 clamp 到端点。事件在 (from, to]（正放）或 [to, from)（倒放）触发。
+     * 非 loop 时 clamp 到端点。持续正放使用 (from, to]，持续倒放使用 [to, from)。
+     * 首次倒放、换向或回绕到 end 时，保留原有的倒放起点事件。
      */
     public advance(dt: number, loop = false, onEvent?: (payload: unknown, time: number) => void): number {
         const start = this.track.times[0];
@@ -373,7 +375,12 @@ export class AirFlatTrackCursor {
     }
 
     private fireBetween(from: number, to: number, onEvent?: (payload: unknown, time: number) => void): void {
-        if (!this.events || !onEvent || from === to) return;
+        if (from === to) return;
+        // A reverse step owns its arrival. The next step must not replay it.
+        // Reversing direction, seeking elsewhere or wrapping to end starts a new leg.
+        const includeReverseDeparture = this.previousReverseArrival !== from;
+        this.previousReverseArrival = to < from ? to : undefined;
+        if (!this.events || !onEvent) return;
         const { times, payloads } = this.events;
         if (to > from) {
             let index = upperBound(times, from);
@@ -383,7 +390,7 @@ export class AirFlatTrackCursor {
             }
             this.eventIndex = index;
         } else {
-            let index = upperBound(times, from) - 1; // reverse crossing includes the departure instant
+            let index = (includeReverseDeparture ? upperBound(times, from) : lowerBound(times, from)) - 1;
             while (index >= 0 && times[index] >= to) {
                 onEvent(payloads[index], times[index]);
                 index--;
