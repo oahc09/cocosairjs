@@ -51,7 +51,7 @@ export class BuiltinBoxShape extends BuiltinShape implements IBoxShape {
 
     updateSize (): void {
         Vec3.multiplyScalar(this.localObb.halfExtents, this.collider.size, 0.5);
-        Vec3.multiply(this.worldObb.halfExtents, this.localObb.halfExtents, this.collider.node.worldScale);
+        this.localObb.setScale(this.collider.node.worldScale, this.worldObb);
     }
 
     onLoad (): void {
