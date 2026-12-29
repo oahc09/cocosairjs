@@ -747,3 +747,5 @@ AIR uses the largest absolute scale component for a transformed geometry sphere.
 2026-12-27 Geometry: `geometry.distance.pt_point_line` projects onto the finite segment using B − A. The upstream extraction reversed this direction, so interior points could snap to the wrong endpoint. Endpoint clamping and the zero-length fallback are retained. Regression: `test/smoke/closest-point-on-segment.test.ts`.
 
 2026-12-27 animation key insertion: `KeyframeCurve.addKeyFrame()` and `updateTime()` use the binary-search insertion position for intermediate keys. This keeps times sorted and preserves sampling for real, quaternion and legacy animation curves; duplicate-time policy is unchanged.
+
+2026-12-29 primitives: `wireframed()` and its legacy index-array helper now deduplicate triangle edges without truncating 32-bit vertex indices. First-visit orientation and order are unchanged. Regression: `test/smoke/wide-wireframe-indices.test.ts`.
