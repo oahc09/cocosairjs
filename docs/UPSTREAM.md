@@ -740,6 +740,10 @@ No extracted `src/cocos/` files are edited.
 
 The AIR PAL transformation adds a canvas-bound render-scale multiplier to the already capped DPR. The native PAL resize notification keeps View, input and the presentation swapchain in the same coordinate space; the vendored PAL baseline is unchanged. This is independent of upstream pipeline shading scale.
 
+### Closest point on a transformed plane
+
+AIR projects using the squared normal length, since transforming a plane can change the length of its normal without changing its geometric meaning. `geometry.distance.pt_point_plane` supports snapping a point in place; its zero-normal fallback leaves the point unchanged. The plane-equation numerator used by ray/line intersection is unchanged. Regression: `test/smoke/closest-point-on-plane.test.ts`.
+
 ### Mirrored sphere bounds
 
 AIR uses the largest absolute scale component for a transformed geometry sphere. Negative scale reflects an axis but does not shrink its length. Builtin sphere collider radius updates use the same rule as node transform synchronization; no external physics backend is changed.
