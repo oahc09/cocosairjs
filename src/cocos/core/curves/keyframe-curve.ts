@@ -274,8 +274,8 @@ export class KeyframeCurve<TKeyframeValue> implements CurveBase, Iterable<KeyFra
             values.push(value);
         } else {
             assertIsTrue(nFrames > 1);
-            times.splice(iNext - 1, 0, time);
-            values.splice(iNext - 1, 0, value);
+            times.splice(iNext, 0, time);
+            values.splice(iNext, 0, value);
         }
         return iNext;
     }
