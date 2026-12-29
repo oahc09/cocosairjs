@@ -90,17 +90,19 @@ export function instantiateTiledObjects(
                 const x = object.x - transform.width * transform.anchorX;
                 const y = object.y - transform.height * (1 - transform.anchorY);
                 const node = factory({ source, properties: Object.freeze({ ...object.properties }), group });
-                if (node === undefined) continue;
-                let ancestor: Node | null = group.node;
-                while (ancestor && ancestor !== node) ancestor = ancestor.parent;
-                if (!(node instanceof Node) || !isValid(node, true) || node.parent || ancestor) {
-                    throw new Error('Tiled object factory must return a fresh detached Node');
+                if (node !== undefined) {
+                    let ancestor: Node | null = group.node;
+                    while (ancestor && ancestor !== node) ancestor = ancestor.parent;
+                    if (!(node instanceof Node) || !isValid(node, true) || node.parent || ancestor) {
+                        throw new Error('Tiled object factory must return a fresh detached Node');
+                    }
+                    nodes.push(node);
                 }
-                nodes.push(node);
                 if (!isValid(map, true) || map.tmxAsset !== asset
                     || group.node.parent !== map.node || group.getRawObjects() !== sources) {
                     throw new Error('TiledMap changed during object instantiation');
                 }
+                if (node === undefined) continue;
                 // Match native text/image placement; the parent already accounts for map anchor and group offset.
                 node.layer = group.node.layer;
                 node.setPosition(x, y, 0);

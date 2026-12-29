@@ -71,5 +71,6 @@ const markers = instantiateTiledObjects(map, new Map([
 如需额外偏移，在根节点之下创建子节点。
 
 每张地图只持有一个活动句柄，两张地图分别实例化。工厂抛错时回滚本次已接管的根节点；
+即使回调返回 `undefined`，若它替换了地图，当前实例化也会中止并回滚，不再分派旧地图的标记。
 应用仍负责释放工厂未返回的临时资源。先 `dispose()` 再替换 `tmxAsset`，即使新旧地图组同名也不复用旧业务节点；
 若从 URL 加载资源，销毁地图后再释放 `loadTiledMap` 的素材句柄。
