@@ -149,7 +149,7 @@ export function pt_point_obb (out: Vec3, point: Vec3, obb_: OBB): Vec3 {
  * @param linePointB @en Point B on the line. @zh 线上的某点 B。
  */
 export function pt_point_line (out: Vec3, point: Vec3, linePointA: Vec3, linePointB: Vec3): void {
-    Vec3.subtract(X, linePointA, linePointB);
+    Vec3.subtract(X, linePointB, linePointA);
     const dir = X.clone();
     const dirSquaredLength = Vec3.lengthSqr(dir);
 
