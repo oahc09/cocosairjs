@@ -33,7 +33,11 @@ const { queued, calls, bytes } = batch.flush();
 ```
 
 Sparse ranges are not bridged by default — bridging rewrites gap bytes, so it
-requires a complete CPU shadow of the buffer plus a gap threshold:
+requires a gap threshold and a CPU shadow containing the current bytes of
+every bridged gap. A complete shadow always suffices; a prefix starting at
+offset zero also works when all bridged gaps lie within it. Queued writes
+need no shadow coverage of their own. An uncovered bridged gap rejects the
+whole flush before any upload:
 
 ```ts
 const batch = new AirBufferUpdateBatch(buffer, { maxGapBytes: 64, shadow });
