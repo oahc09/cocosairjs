@@ -116,18 +116,19 @@ function measureChildren (node: Node, affectedByScale: boolean): AirFitMeasure |
         if (!child.active) continue;
         const childTransform = child.getComponent(UITransform);
         if (!childTransform) continue;
-        const scaleX = affectedByScale ? Math.abs(child.scale.x) : 1;
-        const scaleY = affectedByScale ? Math.abs(child.scale.y) : 1;
+        const scaleX = affectedByScale ? child.scale.x : 1;
+        const scaleY = affectedByScale ? child.scale.y : 1;
         const width = childTransform.width * scaleX;
         const height = childTransform.height * scaleY;
-        // Child positions are relative to this node's anchor point, so the rect spans
-        // [-anchor * size, (1 - anchor) * size] on each axis.
-        const left = child.position.x - childTransform.anchorX * width;
-        const bottom = child.position.y - childTransform.anchorY * height;
-        if (left < minX) minX = left;
-        if (left + width > maxX) maxX = left + width;
-        if (bottom < minY) minY = bottom;
-        if (bottom + height > maxY) maxY = bottom + height;
+        // Scale both endpoints about the child's anchor. A mirror reverses their order.
+        const x0 = child.position.x - childTransform.anchorX * width;
+        const x1 = x0 + width;
+        const y0 = child.position.y - childTransform.anchorY * height;
+        const y1 = y0 + height;
+        minX = Math.min(minX, x0, x1);
+        maxX = Math.max(maxX, x0, x1);
+        minY = Math.min(minY, y0, y1);
+        maxY = Math.max(maxY, y0, y1);
         count++;
     }
     if (count === 0) return null;
