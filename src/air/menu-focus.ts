@@ -106,8 +106,10 @@ export function createMenuFocus(options: AirMenuFocusOptions): AirMenuFocus {
         if (disposed || top() !== layer || !eligible(item)) return;
         // Pointer and action confirmation share this single command. The native
         // Button click is never synthesized by an action or re-emitted here.
+        const definition = layer.definition;
         focus(layer, item.id);
-        if (top() === layer && eligible(item)) item.activate();
+        // A focus observer can replace the commands on this same layer.
+        if (top() === layer && layer.definition === definition && eligible(item)) item.activate();
     };
     const bind = (layer: LayerState): void => {
         for (const item of layer.definition.items) {

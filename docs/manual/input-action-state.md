@@ -194,4 +194,5 @@ app.session.own(() => menu.dispose(), 'menu-focus');
 - 默认动作名为 previous/next/confirm/back，动作映射由既有 ActionState 负责。用 `open` / `close` 管理子层，返回只处理最上层。切换输入上下文时调用手柄适配器的 setContext；该适配器负责已按住的按钮先回到中立再武装。
 - 一次 consume 最多执行一个逻辑菜单命令；指针由原生 Button CLICK 负责，忽略带 pointerId 的映射动作，避免重复触发。业务使用唯一 activate 回调，不额外注册执行同一命令的 clickEvents。键盘确认不伪造原生点击事件。
 - 父层重建时调用 `replace`（ID 与原层相同），关闭子层后按逻辑控件 ID 恢复有效焦点，否则使用可用 fallback；禁用、隐藏、待销毁节点不参与导航。若焦点失效，先恢复可见后备项，不把同一次确认执行到新目标。无可用控件时清空焦点，返回仍可调用。
+- 若 `focusChanged` 在一次点击或确认期间同步 `replace` 当前层，即使复用同一个 Button 和逻辑 ID，也不执行旧命令或转发到新命令；下次输入才执行新命令。
 - UI 状态变化后可调用 refresh；focusChanged 负责绘制可辨识的焦点框。当前焦点路由不声称 Canvas 屏幕阅读器或 Windows DPI 实机无障碍认证。
