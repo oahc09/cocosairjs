@@ -205,6 +205,70 @@ describe('AirTypewriter', () => {
         node.destroy();
     });
 
+    test.each(['show', 'hide'])('instant replacement cancels an active %s pass', (pass) => {
+        const { node, glyph, writer, tick } = rig('story');
+        const completed: string[] = [];
+        writer.onTextShowed = () => {
+            completed.push('show');
+        };
+        writer.onTextDisappeared = () => {
+            completed.push('hide');
+        };
+        if (pass === 'show') writer.showText();
+        else writer.hideText();
+        writer.useTypewriter = false;
+        expect(writer.showText('🌿a')).toBe(2);
+        expect([writer.isShowingText, writer.isHidingText, writer.visibleCharacterCount]).toEqual([false, false, 2]);
+        tick(1);
+        expect(glyph.isCharacterVisible(1)).toBe(true);
+        expect(completed).toEqual([]);
+        node.destroy();
+    });
+
+    test.each(['instant', 'animated'])('character callback can replace a reveal with %s text', (mode) => {
+        const { node, glyph, writer, tick } = rig('story');
+        const events: string[] = [];
+        writer.waitForNormalChars = 0.03;
+        writer.onTypewriterStart = () => void events.push('start');
+        writer.onTextShowed = () => void events.push('showed');
+        writer.onTextDisappeared = () => void events.push('disappeared');
+        writer.onCharacterVisible = (ch) => {
+            events.push(ch);
+            if (ch === 's') {
+                // Preserve the original callback order: the glyph is visible before the count advances.
+                expect(glyph.isCharacterVisible(0)).toBe(true);
+                expect(writer.visibleCharacterCount).toBe(0);
+                writer.useTypewriter = mode !== 'instant';
+                expect(writer.showText('🌿a')).toBe(2);
+            }
+        };
+        writer.showText();
+        tick(0.03);
+        expect(glyph.string).toBe('🌿a');
+        expect(writer.isHidingText).toBe(false);
+        if (mode === 'instant') {
+            for (const dt of [0, 1]) {
+                tick(dt);
+                expect(writer.visibleCharacterCount).toBe(2);
+                expect(writer.isShowingText).toBe(false);
+                expect([0, 1].map((i) => glyph.isCharacterVisible(i))).toEqual([true, true]);
+                expect(events).toEqual(['start', 's']);
+            }
+        } else {
+            expect(writer.visibleCharacterCount).toBe(0);
+            expect(writer.isShowingText).toBe(true);
+            expect(glyph.isCharacterVisible(0)).toBe(false);
+            tick(0.03);
+            expect(writer.visibleCharacterCount).toBe(1);
+            expect(events).toEqual(['start', 's', 'start', '🌿']);
+            tick(0.03);
+            expect(writer.visibleCharacterCount).toBe(2);
+            expect(writer.isShowingText).toBe(false);
+            expect(events).toEqual(['start', 's', 'start', '🌿', 'a', 'showed']);
+        }
+        node.destroy();
+    });
+
     test('showText replaces the string and restarts from nothing visible', () => {
         const { node, glyph, writer } = rig('abc');
         writer.waitForNormalChars = 0.05;
