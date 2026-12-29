@@ -30,7 +30,7 @@
  * adds the explicit batching boundary on top: queue byte ranges during a
  * frame, then `flush()` merges overlapping/adjacent ranges into the fewest
  * equivalent uploads. Sparse ranges are only merged across a gap when the
- * caller supplies a complete CPU shadow of the buffer (so gap bytes are
+ * caller supplies a CPU shadow covering the gap (so gap bytes are
  * rewritten with their current values, never invented) and the gap is within
  * `maxGapBytes`. Queued data is snapshotted at queue time, so later mutation
  * of the source view cannot change a pending upload. Nothing is uploaded
@@ -51,7 +51,7 @@ export interface AirBufferUpdateMergeOptions {
      * exactly adjacent ranges merge. Default 0 (never bridge).
      */
     maxGapBytes?: number;
-    /** Complete CPU shadow of the destination buffer, used for gap bytes. */
+    /** Current destination bytes starting at offset 0; must cover every bridged gap. */
     shadow?: Uint8Array;
 }
 
@@ -93,21 +93,17 @@ export function mergeAirBufferUpdateRanges(
         if (!last || !bridgeable) {
             groups.push({ start: range.offset, end: range.offset + range.data.byteLength, members: [entry] });
         } else {
+            // Queued ranges supply their own bytes. Only the interval from
+            // the covered end to this next start needs a shadow.
+            if (gap > 0 && options.shadow && range.offset > options.shadow.byteLength) {
+                throw new RangeError('AIR_BUFFER_RANGE_SHADOW');
+            }
             last.end = Math.max(last.end, range.offset + range.data.byteLength);
             last.members.push(entry);
         }
     }
     const merged: AirBufferUpdateRange[] = groups.map((group) => {
         const data = new Uint8Array(group.end - group.start);
-        if (options.shadow && group.end > options.shadow.byteLength) {
-            // Only gap bytes come from the shadow; a shadow shorter than the
-            // span is fine as long as queued ranges cover the tail.
-            const covered = group.members.some(
-                ({ range }) => range.offset <= options.shadow!.byteLength
-                    && range.offset + range.data.byteLength >= group.end,
-            );
-            if (!covered) throw new RangeError('AIR_BUFFER_RANGE_SHADOW');
-        }
         if (options.shadow) {
             data.set(options.shadow.subarray(group.start, Math.min(group.end, options.shadow.byteLength)));
         }

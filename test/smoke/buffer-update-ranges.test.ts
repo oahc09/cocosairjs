@@ -83,6 +83,49 @@ describe('D10-02 buffer update ranges', () => {
         expect(wide.flush().calls).toBe(2); // gap 48 > threshold 8
     });
 
+    test('shadow prefix: splitting a fully supplied tail does not change uploads', () => {
+        const run = (split: boolean): FakeBuffer => {
+            const buffer = new FakeBuffer(20);
+            buffer.image.set([10, 11, 12, 13], 4);
+            const batch = new AirBufferUpdateBatch(buffer, { maxGapBytes: 4, shadow: buffer.image.slice(0, 8) });
+            const tail = Uint8Array.of(20, 21, 22, 23, 24, 25, 26, 27);
+            if (split) {
+                batch.queue(12, tail.subarray(4)).queue(8, tail.subarray(0, 4));
+            } else {
+                batch.queue(8, tail);
+            }
+            batch.queue(0, Uint8Array.of(1, 2, 3, 4));
+            expect(batch.flush()).toEqual({ queued: split ? 3 : 2, calls: 1, bytes: 16 });
+            return buffer;
+        };
+        const whole = run(false);
+        const split = run(true);
+        expect(split.uploads).toEqual(whole.uploads);
+        expect(split.image).toEqual(whole.image);
+        expect(Array.from(split.image)).toEqual([
+            1, 2, 3, 4, 10, 11, 12, 13, 20, 21, 22, 23, 24, 25, 26, 27, 170, 170, 170, 170,
+        ]);
+    });
+
+    test('shadow prefix: contiguous writes beyond the prefix do not read a gap', () => {
+        const buffer = new FakeBuffer(20);
+        const batch = new AirBufferUpdateBatch(buffer, { shadow: buffer.image.slice(0, 4) });
+        batch.queue(8, Uint8Array.of(1, 2, 3, 4)).queue(12, Uint8Array.of(5, 6, 7, 8));
+        expect(batch.flush()).toEqual({ queued: 2, calls: 1, bytes: 8 });
+        expect(buffer.uploads).toEqual([{ offset: 8, bytes: 8 }]);
+        expect(Array.from(buffer.image.subarray(8, 16))).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    });
+
+    test('shadow prefix: an actual uncovered gap rejects the entire batch before uploading', () => {
+        const buffer = new FakeBuffer(32);
+        const before = buffer.image.slice();
+        const batch = new AirBufferUpdateBatch(buffer, { maxGapBytes: 4, shadow: before.slice(0, 8) });
+        batch.queue(0, new Uint8Array(4)).queue(12, new Uint8Array(4)).queue(20, new Uint8Array(4));
+        expect(() => batch.flush()).toThrow('AIR_BUFFER_RANGE_SHADOW');
+        expect(buffer.uploads).toEqual([]);
+        expect(buffer.image).toEqual(before);
+    });
+
     test('R06: non-zero byteOffset subviews and index data keep byte semantics', () => {
         const backing = new Float32Array([9, 9, 1.5, 2.5, 9]);
         const buffer = new FakeBuffer(256);
