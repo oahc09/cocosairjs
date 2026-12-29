@@ -68,6 +68,7 @@ export interface AirStepClock {
     /** 退出手动步进，恢复真实时钟（幂等）。 */
     end(): void;
     readonly stepping: boolean;
+    /** Successful frames over the lifetime of this clock, across manual sessions. */
     readonly stepped: number;
 }
 
@@ -88,6 +89,7 @@ export function createStepClock (options: AirStepClockOptions = {}): AirStepCloc
     const stepTimeoutMs = options.stepTimeoutMs ?? 2000;
     let stepping = false;
     let stepped = 0;
+    let sessionStart = 0;
     let pending = false;
     const control = createGameClockClient(game);
 
@@ -111,6 +113,7 @@ export function createStepClock (options: AirStepClockOptions = {}): AirStepCloc
                 return;
             }
             if (!control.begin()) { game.pause(); }
+            sessionStart = stepped;
             stepping = true;
         },
         step (dt: number = 1 / frameRate): Promise<AirStepFrame> {
@@ -139,7 +142,7 @@ export function createStepClock (options: AirStepClockOptions = {}): AirStepCloc
                         // A draw arriving after tick returned (late frame) also ends the step.
                         if (!ticking) { pending = false; }
                         stepped = index;
-                        resolve({ step: index, dt, afterDraw: true });
+                        resolve({ step: index - sessionStart, dt, afterDraw: true });
                     }
                     director.on(Director.EVENT_AFTER_DRAW, onLegacyDraw);
                     let ticking = true;
@@ -178,7 +181,7 @@ export function createStepClock (options: AirStepClockOptions = {}): AirStepCloc
                         listening = false;
                     }
                     if (failed) { reject(error); }
-                    else { stepped = index; resolve({ step: index, dt, afterDraw: true }); }
+                    else { stepped = index; resolve({ step: index - sessionStart, dt, afterDraw: true }); }
                 };
                 function onDraw (): void {
                     if (ticking) { drew = true; }

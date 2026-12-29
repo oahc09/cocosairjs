@@ -304,6 +304,26 @@ describe('D10-09 step clock reentry and app lifecycle', () => {
         game.pause();
     });
 
+    test('receipt numbers restart per manual session without resetting lifetime frame diagnostics', async () => {
+        runScene('clock-two-captures');
+        const clock = createStepClock();
+        const receipts: number[] = [];
+        try {
+            for (let session = 0; session < 2; session++) {
+                clock.begin();
+                receipts.push((await clock.step()).step);
+                clock.begin(); // The same capture is still in progress.
+                receipts.push((await clock.step()).step);
+                clock.end();
+            }
+            expect(receipts).toEqual([1, 2, 1, 2]);
+            expect(clock.stepped).toBe(4);
+        } finally {
+            clock.end();
+            game.pause();
+        }
+    });
+
     test('nested step/begin/end inside a frame callback are rejected, one frame advances', async () => {
         runScene('clock-nested');
         const clock = createStepClock();
