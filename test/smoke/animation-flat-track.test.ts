@@ -120,6 +120,64 @@ describe('D10-03 flat animation tracks', () => {
         expect(cursor.time).toBe(0);
     });
 
+    describe('R09: reverse event boundaries', () => {
+        const track = new AirFlatTrack({ times: [0, 2], values: [0, 2], components: 1 });
+        const events = createAirFlatEvents([
+            { time: 0, payload: 'start' },
+            { time: 1, payload: 'a' },
+            { time: 1, payload: 'b' },
+            { time: 2, payload: 'end' },
+        ]);
+        const trace = (steps: number[], startTime = 2, loop = false): unknown[] => {
+            const cursor = new AirFlatTrackCursor(track, events, startTime);
+            const fired: unknown[] = [];
+            for (const dt of steps) cursor.advance(dt, loop, (p) => fired.push(p));
+            return fired;
+        };
+
+
+        test('callback-free reverse traversal does not queue boundary payloads for a later observer', () => {
+            const cursor = new AirFlatTrackCursor(track, events, 2);
+            cursor.advance(-1);
+            const fired: unknown[] = [];
+            cursor.advance(-1, false, (p) => fired.push(p));
+            expect(fired).toEqual(['start']);
+        });
+
+        test('assigning time away and back without an advance does not rearm the reverse boundary', () => {
+            const cursor = new AirFlatTrackCursor(track, events, 2);
+            const fired: unknown[] = [];
+            cursor.advance(-1, false, (p) => fired.push(p));
+            expect(fired).toEqual(['end', 'b', 'a']);
+            fired.length = 0;
+            cursor.time = 1.5;
+            cursor.time = 1;
+            cursor.advance(-1, false, (p) => fired.push(p));
+            expect(fired).toEqual(['start']);
+            // A numerically different departure does start a new segment.
+            cursor.time = 2;
+            fired.length = 0;
+            cursor.advance(-1, false, (p) => fired.push(p));
+            expect(fired).toEqual(['end', 'b', 'a']);
+        });
+
+        test('two reverse frames deliver each distinct payload once, even with an idle frame', () => {
+            const whole = trace([-2]);
+            expect(whole).toEqual(['end', 'b', 'a', 'start']);
+            expect(trace([-1, 0, -1])).toEqual(whole);
+        });
+
+        test('partitioning across repeated wraps preserves endpoints and event order', () => {
+            const whole = trace([-4], 1, true);
+            expect(whole).toEqual(['b', 'a', 'start', 'end', 'b', 'a', 'start', 'end', 'b', 'a']);
+            expect(trace([-1, -1, -1, -1], 1, true)).toEqual(whole);
+        });
+
+        test('switching direction still includes the reverse departure instant', () => {
+            expect(trace([1, -1, 1, -1], 0)).toEqual(['a', 'b', 'b', 'a', 'start', 'a', 'b', 'b', 'a', 'start']);
+        });
+    });
+
     test('R10: 100 characters share one track, cursors independent, edit invalidates', () => {
         const keys = 240;
         const times = Array.from({ length: keys }, (_, i) => i / 60);
