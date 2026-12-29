@@ -60,8 +60,10 @@ export function point_plane (point: Vec3, plane_: Plane): number {
  * @returns @en The result of the closest point, same as the `out` parameter. @zh 存储最近点的向量，与 `out` 参数为同一个对象。
  */
 export function pt_point_plane (out: Vec3, point: Vec3, plane_: Plane): Vec3 {
-    const t = point_plane(point, plane_);
-    return Vec3.subtract(out, point, Vec3.multiplyScalar(out, plane_.n, t));
+    // A transformed plane need not have a unit normal. Project without overwriting an aliased point.
+    const normalLengthSqr = Vec3.lengthSqr(plane_.n);
+    if (normalLengthSqr === 0) { return Vec3.copy(out, point); }
+    return Vec3.scaleAndAdd(out, point, plane_.n, -point_plane(point, plane_) / normalLengthSqr);
 }
 
 /**
