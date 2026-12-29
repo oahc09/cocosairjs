@@ -911,7 +911,7 @@
       "upstreamPath": "cocos/3d/misc/create-mesh.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a)",
       "modified": true,
-      "reason": "V1.2 G0 上游漂移修复：对齐 alpha.34 #336 (60f9352c56) createMesh 按最大索引值自适应 R16UI/R32UI；Air 副本逐字节等于官方原文; CB-04 retain zero-valued POINT_LIST via nullish defaults for static/dynamic meshes; pass topology remains explicit.; ENG-01/02/04: explicit capacity/index/readiness validation before out reset and allocation; omitted options retain 1024 defaults; empty typed streams reserve native layouts."
+      "reason": "V1.2 G0 上游漂移修复：对齐 alpha.34 #336 (60f9352c56) createMesh 按最大索引值自适应 R16UI/R32UI；Air 副本逐字节等于官方原文; CB-04 retain zero-valued POINT_LIST via nullish defaults for static/dynamic meshes; pass topology remains explicit.; ENG-01/02/04: explicit capacity/index/readiness validation before out reset and allocation; omitted options retain 1024 defaults; empty typed streams reserve native layouts. AIR: widen static indices at 0xFFFF to preserve the vertex on WebGL2 with fixed primitive restart."
     },
     {
       "airPath": "src/cocos/3d/misc/index.ts",

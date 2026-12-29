@@ -180,7 +180,8 @@ export function createMesh (geometry: IGeometry, out?: Mesh, options?: ICreateMe
     if (geometry.indices) {
         const { indices } = geometry;
         idxCount = indices.length;
-        if (indices.some((i) => i > 0xFFFF)) {
+        // On WebGL2, 0xFFFF is a restart token in a 16-bit index buffer, not a vertex.
+        if (indices.some((i) => i >= 0xFFFF)) {
             idxStride = 4;
             indexFormat = Format.R32UI;
         }

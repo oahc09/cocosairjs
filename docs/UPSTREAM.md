@@ -753,3 +753,11 @@ AIR uses the largest absolute scale component for a transformed geometry sphere.
 2026-12-27 animation key insertion: `KeyframeCurve.addKeyFrame()` and `updateTime()` use the binary-search insertion position for intermediate keys. This keeps times sorted and preserves sampling for real, quaternion and legacy animation curves; duplicate-time policy is unchanged.
 
 2026-12-29 primitives: `wireframed()` and its legacy index-array helper now deduplicate triangle edges without truncating 32-bit vertex indices. First-visit orientation and order are unchanged. Regression: `test/smoke/wide-wireframe-indices.test.ts`.
+
+### Static mesh index at the 16-bit restart boundary
+
+Static `utils.createMesh` treats each entry in `geometry.indices` as a vertex index. AIR stores
+index 65535 in a 32-bit element buffer: in a 16-bit WebGL2 indexed draw it is the fixed
+primitive-restart token, so a triangle referencing that vertex disappears without a GL error.
+The width is chosen by the indices used, not by the total vertex count. Indices up to 65534
+remain 16-bit; dynamic geometry with explicit index widths is unchanged.
