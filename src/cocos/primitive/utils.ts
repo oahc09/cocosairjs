@@ -31,17 +31,20 @@ import { IGeometry } from './define';
 export function wireframe (indices: number[]): number[] {
     const offsets = [[0, 1], [1, 2], [2, 0]];
     const lines: number[] = [];
-    const lineIDs = {};
+    const lineIDs = new Set<number | string>();
 
     for (let i = 0; i < indices.length; i += 3) {
         for (let k = 0; k < 3; ++k) {
             const i1 = indices[i + offsets[k][0]];
             const i2 = indices[i + offsets[k][1]];
 
-            // check if we already have the line in our lines
-            const id = (i1 > i2) ? ((i2 << 16) | i1) : ((i1 << 16) | i2);
-            if (lineIDs[id] === undefined) {
-                lineIDs[id] = 0;
+            // Keep the compact numeric key for narrow indices. A wider endpoint
+            // would overlap its neighbour's bits; keep that pair losslessly.
+            const lo = Math.min(i1, i2);
+            const hi = Math.max(i1, i2);
+            const id = hi <= 0xffff ? (lo << 16) | hi : `${lo}:${hi}`;
+            if (!lineIDs.has(id)) {
+                lineIDs.add(id);
                 lines.push(i1, i2);
             }
         }
