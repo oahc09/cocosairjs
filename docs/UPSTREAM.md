@@ -1,5 +1,7 @@
 # UPSTREAM
 
+2026-12-30 static mesh batching: `Mesh.merge` repacks each indexed primitive using its largest actual post-merge vertex reference (not the combined index count), avoids WebGL2 fixed-restart values, uses only uint16/uint32 on WebGPU, and records the aligned buffer offset. Regression: `test/smoke/static-mesh-batch-indices.test.ts`; WebGL2/WebGPU fixture: `test/fixtures/static-mesh-batch/index.html?vertices=257&backend=webgl2` (or `backend=webgpu`). No changes to `createMesh` input handling.
+
 2026-12-27 tapered primitive normals: cylinder side normals now use the radial change per unit height, including cones generated through the same path. End caps and equal-radius cylinders are unchanged. See `test/smoke/tapered-cylinder-normals.test.ts`.
 
 2026-12-23 普通 Web Gamepad：冻结 PAL 生成器以独立数值快照比较按钮与轴长度，并轮询校正漏掉的连接/断开通知；重复事件不重发连接状态，已断开的旧手柄对象不能读取同槽位新手柄。冻结 vendor 不变，XR 扫描逻辑不变。验证仅含浏览器模拟控制器，不代表实体手柄验收。

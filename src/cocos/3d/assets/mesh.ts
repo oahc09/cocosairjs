@@ -32,7 +32,7 @@ import { geometry, cclegacy, sys, warnID, Mat4, Quat, Vec3, assertIsTrue, murmur
 import { meshFailure, planDynamicUpdate } from '../misc/mesh-validation';
 import { RenderingSubMesh } from '../../asset/assets';
 import {
-    Attribute, Device, Buffer, BufferInfo, AttributeName, BufferUsageBit, Feature, Format,
+    API, Attribute, Device, Buffer, BufferInfo, AttributeName, BufferUsageBit, Feature, Format,
     FormatInfos, FormatType, MemoryUsageBit, PrimitiveMode, getTypedArrayConstructor, DrawInfo, FormatInfo, deviceManager, FormatFeatureBit,
 } from '../../gfx';
 import { Morph } from './morph';
@@ -963,12 +963,6 @@ export class Mesh extends Asset {
         }
 
         // merge index buffer
-        let idxCount = 0;
-        let idxStride = 2;
-        let ibView: Uint8Array | Uint16Array | Uint32Array;
-        let srcIBView: Uint8Array | Uint16Array | Uint32Array;
-        let dstIBView: Uint8Array | Uint16Array | Uint32Array;
-
         const primitives: Mesh.ISubMesh[] = new Array<Mesh.ISubMesh>(this._struct.primitives.length);
         for (let i = 0; i < this._struct.primitives.length; ++i) {
             const prim = this._struct.primitives[i];
@@ -985,69 +979,35 @@ export class Mesh extends Asset {
             }
 
             if (prim.indexView && dstPrim.indexView) {
-                idxCount = prim.indexView.count;
-                idxCount += dstPrim.indexView.count;
-
-                srcOffset = prim.indexView.offset;
-                dstOffset = dstPrim.indexView.offset;
-
-                if (idxCount < 256) {
-                    idxStride = 1;
-                } else if (idxCount < 65536) {
-                    idxStride = 2;
-                } else {
-                    idxStride = 4;
+                const srcIndices = this.readIndices(i)!;
+                const dstIndices = mesh.readIndices(i)!;
+                let maxIndex = 0;
+                for (let n = 0; n < srcIndices.length; ++n) {
+                    maxIndex = Math.max(maxIndex, srcIndices[n]);
                 }
-
+                for (let n = 0; n < dstIndices.length; ++n) {
+                    maxIndex = Math.max(maxIndex, vertBatchCount + dstIndices[n]);
+                }
+                // Sparse references can exceed the number of indices. In WebGL2 the
+                // all-ones index is reserved for fixed-index primitive restart.
+                // WebGPU has no uint8 index format.
+                const allowByteIndices = deviceManager.gfxDevice.gfxAPI !== API.WEBGPU;
+                const idxStride = maxIndex < 0xFF && allowByteIndices ? 1 : (maxIndex < 0xFFFF ? 2 : 4);
+                const idxCount = srcIndices.length + dstIndices.length;
                 const ib = new ArrayBuffer(idxCount * idxStride);
-                if (idxStride === 2) {
-                    ibView = new Uint16Array(ib);
-                } else if (idxStride === 1) {
-                    ibView = new Uint8Array(ib);
-                } else { // Uint32
-                    ibView = new Uint32Array(ib);
+                const ibView = new (getIndexStrideCtor(idxStride))(ib);
+                ibView.set(srcIndices);
+                for (let n = 0; n < dstIndices.length; ++n) {
+                    ibView[srcIndices.length + n] = vertBatchCount + dstIndices[n];
                 }
 
-                // merge src indices
-                if (prim.indexView.stride === 2) {
-                    srcIBView = new Uint16Array(this._data.buffer, srcOffset, prim.indexView.count);
-                } else if (prim.indexView.stride === 1) {
-                    srcIBView = new Uint8Array(this._data.buffer, srcOffset, prim.indexView.count);
-                } else { // Uint32
-                    srcIBView = new Uint32Array(this._data.buffer, srcOffset, prim.indexView.count);
-                }
-
-                if (idxStride === prim.indexView.stride) {
-                    ibView.set(srcIBView);
-                } else {
-                    for (let n = 0; n < prim.indexView.count; ++n) {
-                        ibView[n] = srcIBView[n];
-                    }
-                }
-                srcOffset += prim.indexView.length;
-
-                // merge dst indices
-                if (dstPrim.indexView.stride === 2) {
-                    dstIBView = new Uint16Array(mesh._data.buffer, dstOffset, dstPrim.indexView.count);
-                } else if (dstPrim.indexView.stride === 1) {
-                    dstIBView = new Uint8Array(mesh._data.buffer, dstOffset, dstPrim.indexView.count);
-                } else { // Uint32
-                    dstIBView = new Uint32Array(mesh._data.buffer, dstOffset, dstPrim.indexView.count);
-                }
-                for (let n = 0; n < dstPrim.indexView.count; ++n) {
-                    ibView[prim.indexView.count + n] = vertBatchCount + dstIBView[n];
-                }
-                dstOffset += dstPrim.indexView.length;
-
+                bufferBlob.setNextAlignment(idxStride);
                 primitives[i].indexView = {
-                    offset: bufferBlob.getLength(),
+                    offset: bufferBlob.addBuffer(ib),
                     length: ib.byteLength,
                     count: idxCount,
                     stride: idxStride,
                 };
-
-                bufferBlob.setNextAlignment(idxStride);
-                bufferBlob.addBuffer(ib);
             }
         }
 
