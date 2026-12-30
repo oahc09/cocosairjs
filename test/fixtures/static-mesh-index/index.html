@@ -1,0 +1,102 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Static mesh index boundary (WebGL2)</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+    }
+    #stage,
+    canvas {
+        width: 128px;
+        height: 128px;
+        display: block;
+    }
+</style>
+<div id="stage"><canvas id="GameCanvas" width="128" height="128"></canvas></div>
+<script type="module">
+    import {
+        createAirApp,
+        director,
+        Scene,
+        Node,
+        Camera,
+        Layers,
+        Color,
+        Vec3,
+        Material,
+        MeshRenderer,
+        utils,
+    } from '../../../build/cocosair.module.js';
+
+    // Open this fixture with ?index=65534, 65535 or 65536. All three should show
+    // the same orange triangle. The caller can inspect the latest driver call.
+    const index = Number(new URLSearchParams(location.search).get('index') ?? 65535);
+    if (![65534, 65535, 65536].includes(index)) throw Error('Unsupported boundary case');
+
+    const canvas = document.querySelector('canvas');
+    const app = await createAirApp({
+        canvas,
+        renderer: 'webgl2',
+        screenMode: 'container',
+        container: '#stage',
+        pixelRatioCap: 1,
+    });
+    director.root.pipeline.pipelineSceneData.isHDR = false;
+    const gl = canvas.getContext('webgl2');
+    const debug = gl.getExtension('WEBGL_debug_renderer_info');
+    const scene = new Scene('Static mesh index boundary');
+    const cameraNode = new Node('Camera');
+    scene.addChild(cameraNode);
+    cameraNode.setPosition(0, 0, 3);
+    const camera = cameraNode.addComponent(Camera);
+    camera.projection = Camera.ProjectionType.ORTHO;
+    camera.orthoHeight = 1;
+    camera.near = 0.1;
+    camera.far = 10;
+    camera.visibility = Layers.Enum.DEFAULT;
+    camera.priority = 0;
+    camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+    camera.clearColor = new Color(10, 20, 30, 255);
+
+    const positions = new Array(65537 * 3).fill(0);
+    positions[0] = -0.8;
+    positions[1] = -0.8;
+    positions[3] = 0.8;
+    positions[4] = -0.8;
+    for (const n of [65534, 65535, 65536]) positions[n * 3 + 1] = 0.8;
+    const mesh = utils.createMesh({
+        positions,
+        indices: [0, 1, index],
+        minPos: new Vec3(-0.8, -0.8, 0),
+        maxPos: new Vec3(0.8, 0.8, 0),
+    });
+    const mat = new Material();
+    mat.initialize({ effectName: 'builtin-unlit' });
+    mat.setProperty('mainColor', new Color(245, 80, 40, 255));
+    const node = new Node('Triangle');
+    node.layer = Layers.Enum.DEFAULT;
+    scene.addChild(node);
+    const renderer = node.addComponent(MeshRenderer);
+    renderer.mesh = mesh;
+    renderer.setMaterial(mat, 0);
+
+    const receipt = (window.meshBoundary = {
+        index,
+        vertices: mesh.struct.vertexBundles[0].view.count,
+        stride: mesh.struct.primitives[0].indexView.stride,
+        gpuStride: mesh.renderingSubMeshes[0].indexBuffer.stride,
+        indices: Array.from(mesh.readIndices(0)),
+        gfxAPI: director.root.device.gfxAPI,
+        webgl: gl.getParameter(gl.VERSION),
+        renderer: debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL),
+        glEvents: [],
+    });
+    const drawElements = gl.drawElements.bind(gl);
+    gl.drawElements = (mode, count, type, offset) => {
+        drawElements(mode, count, type, offset);
+        if (count === 3 && receipt.glEvents.length < 4)
+            receipt.glEvents.push({ mode, count, type, offset, error: gl.getError() });
+    };
+    app.run(scene);
+</script>

@@ -12,6 +12,21 @@ describe('competitive mesh topology contract', () => {
             mesh.destroy();
         },
     );
+    // Use a constant vertex count: the choice depends on the largest *referenced*
+    // vertex, not on how many unused vertices are present.
+    test.each([
+        [65534, 2],
+        [65535, 4],
+        [65536, 4],
+    ])('static index %i uses %i-byte elements without reserving a real vertex for restart', (index, stride) => {
+        const mesh = createMesh({ positions: new Array(65537 * 3).fill(0), indices: [0, 1, index] });
+        try {
+            expect(mesh.struct.primitives[0].indexView!.stride).toBe(stride);
+            expect(Array.from(mesh.readIndices(0)!)).toEqual([0, 1, index]);
+        } finally {
+            mesh.destroy();
+        }
+    });
     test('omitted topology keeps the triangle default', () => {
         const mesh = createMesh({ positions: [0, 0, 0, 1, 0, 0, 0, 1, 0] });
         expect(mesh.struct.primitives[0].primitiveMode).toBe(gfx.PrimitiveMode.TRIANGLE_LIST);
