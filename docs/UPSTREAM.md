@@ -752,6 +752,10 @@ AIR projects using the squared normal length, since transforming a plane can cha
 
 AIR uses the largest absolute scale component for a transformed geometry sphere. Negative scale reflects an axis but does not shrink its length. Builtin sphere collider radius updates use the same rule as node transform synchronization; no external physics backend is changed.
 
+### Initial builtin capsule collider dimensions
+
+The builtin physics backend applies the configured cylinder height when a capsule collider first loads, including a height set while its node was inactive. Initialization and subsequent height changes use the same setter. Regression: `test/smoke/builtin-capsule-initial-height.test.ts`.
+
 ### Mirrored box bounds
 
 AIR uses absolute scale components for OBB half extents in both transforms and builtin box collider size updates. Centers still follow the signed transform; the supplied rotation still determines the box axes. This preserves valid closest-point, sphere intersection, and AABB queries on reflected boxes; it does not add shear support. Regression: `test/smoke/mirrored-obb-bounds.test.ts`.
