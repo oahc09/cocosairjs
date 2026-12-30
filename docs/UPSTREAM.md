@@ -762,6 +762,10 @@ AIR uses absolute scale components for OBB half extents in both transforms and b
 
 2026-12-29 primitives: `wireframed()` and its legacy index-array helper now deduplicate triangle edges without truncating 32-bit vertex indices. First-visit orientation and order are unchanged. Regression: `test/smoke/wide-wireframe-indices.test.ts`.
 
+### Ray intersections on oriented box faces
+
+For a ray parallel to an OBB slab, the origin must lie between its two faces, inclusive. A parallel slab does not shorten the hit interval; a stationary ray has no forward hit. Regression: `test/smoke/ray-obb-parallel.test.ts`.
+
 ### Static mesh index at the 16-bit restart boundary
 
 Static `utils.createMesh` treats each entry in `geometry.indices` as a vertex index. AIR stores

@@ -205,7 +205,6 @@ const rayOBB = (function (): (ray: Ray, obb: OBB) => number {
     const size = new Array<number>(3);
     const f = new Array<number>(3);
     const e = new Array<number>(3);
-    const t = new Array<number>(6);
 
     return function (ray: Ray, obb: OBB): number {
         const halfExtents = obb.halfExtents;
@@ -233,38 +232,26 @@ const rayOBB = (function (): (ray: Ray, obb: OBB) => number {
         e[1] = vec3Dot(Y, p);
         e[2] = vec3Dot(Z, p);
 
+        let tmin = -Infinity;
+        let tmax = Infinity;
         for (let i = 0; i < 3; ++i) {
             if (f[i] === 0) {
-                if (-e[i] - size[i] > 0 || -e[i] + size[i] < 0) {
+                if (e[i] < -size[i] || e[i] > size[i]) {
                     return 0;
                 }
-                // Avoid div by 0!
-                f[i] = 0.0000001;
+                // Inside or on a parallel slab: it imposes no limit on the interval.
+                continue;
             }
-            // min
-            t[i * 2 + 0] = (e[i] + size[i]) / f[i];
-            // max
-            t[i * 2 + 1] = (e[i] - size[i]) / f[i];
+            const t0 = (e[i] - size[i]) / f[i];
+            const t1 = (e[i] + size[i]) / f[i];
+            tmin = mathMax(tmin, mathMin(t0, t1));
+            tmax = mathMin(tmax, mathMax(t0, t1));
+            if (tmax < 0 || tmin > tmax) {
+                return 0;
+            }
         }
-        const tmin = mathMax(
-            mathMax(
-                mathMin(t[0], t[1]),
-                mathMin(t[2], t[3]),
-            ),
-            mathMin(t[4], t[5]),
-        );
-        const tmax = mathMin(
-            mathMin(
-                mathMax(t[0], t[1]),
-                mathMax(t[2], t[3]),
-            ),
-            mathMax(t[4], t[5]),
-        );
-        if (tmax < 0 || tmin > tmax) {
-            return 0;
-        }
-
-        return tmin > 0 ? tmin : tmax; // ray origin inside aabb
+        // No finite exit for a stationary ray.
+        return tmin > 0 ? tmin : (tmax < Infinity ? tmax : 0);
     };
 }());
 
