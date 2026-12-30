@@ -2,7 +2,7 @@
   "meta": {
     "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a, V1.2 G0 冻结于 fffd9a514a bump)",
     "note": "Air Path 与 Upstream Path 一致(前缀 src/)；modified 文件另行标注 reason；upstreamPath=null 表示该行为 Air 原创文件或上游产物（仓库内无对应源文件），必须 modified:true 并在 reason 说明出处",
-    "modifiedCount": 347,
+    "modifiedCount": 350,
     "pal": {
       "revision": "9f0e30acb31f6d670f2c0bf818d61039846a2860",
       "license": "MIT",
@@ -757,7 +757,7 @@
       "upstreamPath": "cocos/3d/assets/mesh.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "PG-18/21: bone-space bounds use weak skeleton identity plus full bindpose data instead of trusting cached skeleton.hash; reset, dynamic data updates and destroy invalidate the cache. Weighted joint indices, attribute layout, weights, positions and bindposes reject invalid input with actionable AIR_E_SKINNING_* diagnostics. Unweighted/unused joints remain legal null bounds; only complete calculations enter the cache. Native mesh/model abstractions and upstream baseline are preserved.; ENG-01..04: native dynamic preflight, semantic partial streams, retained index validation, bounds refresh, retryable buffer allocation and cleanup. Invalid inputs commit no CPU/GPU update.  2026-10-24 A4: emit a geometry-commit event only after successful dynamic buffer/count/bounds updates. ; U05: optional instance morph weights are applied to POSITION displacements before bone-space bounds; base shared-mesh cache remains separate, with finite/layout guards."
+      "reason": "PG-18/21: bone-space bounds use weak skeleton identity plus full bindpose data instead of trusting cached skeleton.hash; reset, dynamic data updates and destroy invalidate the cache. Weighted joint indices, attribute layout, weights, positions and bindposes reject invalid input with actionable AIR_E_SKINNING_* diagnostics. Unweighted/unused joints remain legal null bounds; only complete calculations enter the cache. Native mesh/model abstractions and upstream baseline are preserved.; ENG-01..04: native dynamic preflight, semantic partial streams, retained index validation, bounds refresh, retryable buffer allocation and cleanup. Invalid inputs commit no CPU/GPU update.  2026-10-24 A4: emit a geometry-commit event only after successful dynamic buffer/count/bounds updates. ; U05: optional instance morph weights are applied to POSITION displacements before bone-space bounds; base shared-mesh cache remains separate, with finite/layout guards. Static batch merge uses the maximum actual rebased index, reserves fixed-restart markers, uses supported WebGPU index widths, and records the aligned index-buffer offset."
     },
     {
       "airPath": "src/cocos/3d/assets/morph-rendering.ts",
@@ -889,8 +889,8 @@
       "airPath": "src/cocos/3d/misc/batch-utils.ts",
       "upstreamPath": "cocos/3d/misc/batch-utils.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
-      "modified": false,
-      "reason": "extraction copy"
+      "modified": true,
+      "reason": "AIR static batching: transform merged positions into the destination node coordinate system to preserve source world geometry when roots differ."
     },
     {
       "airPath": "src/cocos/3d/misc/buffer-blob.ts",
@@ -911,7 +911,7 @@
       "upstreamPath": "cocos/3d/misc/create-mesh.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a)",
       "modified": true,
-      "reason": "V1.2 G0 上游漂移修复：对齐 alpha.34 #336 (60f9352c56) createMesh 按最大索引值自适应 R16UI/R32UI；Air 副本逐字节等于官方原文; CB-04 retain zero-valued POINT_LIST via nullish defaults for static/dynamic meshes; pass topology remains explicit.; ENG-01/02/04: explicit capacity/index/readiness validation before out reset and allocation; omitted options retain 1024 defaults; empty typed streams reserve native layouts."
+      "reason": "V1.2 G0 上游漂移修复：对齐 alpha.34 #336 (60f9352c56) createMesh 按最大索引值自适应 R16UI/R32UI；Air 副本逐字节等于官方原文; CB-04 retain zero-valued POINT_LIST via nullish defaults for static/dynamic meshes; pass topology remains explicit.; ENG-01/02/04: explicit capacity/index/readiness validation before out reset and allocation; omitted options retain 1024 defaults; empty typed streams reserve native layouts. AIR: widen static indices at 0xFFFF to preserve the vertex on WebGL2 with fixed primitive restart."
     },
     {
       "airPath": "src/cocos/3d/misc/index.ts",
@@ -3017,8 +3017,8 @@
       "airPath": "src/cocos/core/geometry/obb.ts",
       "upstreamPath": "cocos/core/geometry/obb.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
-      "modified": false,
-      "reason": "extraction copy"
+      "modified": true,
+      "reason": "AIR: scale OBB half extents by axis magnitudes to preserve mirrored bounds and intersections."
     },
     {
       "airPath": "src/cocos/core/geometry/plane.ts",
@@ -7714,8 +7714,8 @@
       "airPath": "src/cocos/physics/cocos/shapes/builtin-box-shape.ts",
       "upstreamPath": "cocos/physics/cocos/shapes/builtin-box-shape.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a)",
-      "modified": false,
-      "reason": "V1.2 批次 physics-builtin 回归抽取，官方原文"
+      "modified": true,
+      "reason": "AIR: use OBB scaling for builtin collider size updates so mirrored world bounds agree with transform sync."
     },
     {
       "airPath": "src/cocos/physics/cocos/shapes/builtin-capsule-shape.ts",

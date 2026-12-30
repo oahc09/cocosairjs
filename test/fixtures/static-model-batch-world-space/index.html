@@ -1,0 +1,125 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Static batch world-space check (WebGL2)</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+    }
+    #stage,
+    canvas {
+        width: 128px;
+        height: 128px;
+        display: block;
+    }
+</style>
+<div id="stage"><canvas id="GameCanvas" width="128" height="128"></canvas></div>
+<script type="module">
+    import {
+        createAirApp,
+        director,
+        Scene,
+        Node,
+        Camera,
+        Layers,
+        Color,
+        Vec3,
+        Material,
+        MeshRenderer,
+        utils,
+        BatchingUtility,
+    } from '../../../build/cocosair.module.js';
+
+    // Serve the repository after npm run build. Compare the two positions
+    // before and after window.applyStaticBatch(); ?root=equal is the control.
+    const mode = new URLSearchParams(location.search).get('root') || 'distinct';
+    if (!['equal', 'distinct', 'nested'].includes(mode)) throw Error('unknown root case');
+    const canvas = document.querySelector('canvas');
+    const app = await createAirApp({
+        canvas,
+        renderer: 'webgl2',
+        screenMode: 'container',
+        container: '#stage',
+        pixelRatioCap: 1,
+    });
+    director.root.pipeline.pipelineSceneData.isHDR = false;
+    const gl = canvas.getContext('webgl2');
+    const debug = gl.getExtension('WEBGL_debug_renderer_info');
+    const scene = new Scene('Static batched triangles');
+    const cameraNode = new Node('Camera');
+    scene.addChild(cameraNode);
+    cameraNode.setPosition(0, 0, 3);
+    const camera = cameraNode.addComponent(Camera);
+    camera.projection = Camera.ProjectionType.ORTHO;
+    camera.orthoHeight = 1;
+    camera.near = 0.1;
+    camera.far = 10;
+    camera.visibility = Layers.Enum.DEFAULT;
+    camera.priority = 0;
+    camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+    camera.clearColor = new Color(10, 20, 30, 255);
+
+    const mat = new Material();
+    mat.initialize({ effectName: 'builtin-unlit' });
+    mat.setProperty('mainColor', new Color(245, 80, 40, 255));
+    const sources = new Node('Sources');
+    const target = new Node('Batch');
+    scene.addChild(sources);
+    sources.setPosition(0.125, 0, 0);
+    if (mode === 'nested') {
+        const parent = new Node('Non-identity output parent');
+        scene.addChild(parent);
+        parent.setPosition(0.25, 0, 0);
+        parent.addChild(target);
+        target.setPosition(-0.5, 0, 0);
+    } else {
+        scene.addChild(target);
+        target.setPosition(mode === 'equal' ? 0.125 : -0.25, 0, 0);
+    }
+    const left = new Array(252 * 3).fill(0);
+    left.splice(30, 9, -0.625, -0.5, 0, -0.375, -0.5, 0, -0.5, 0.5, 0);
+    const right = [0.375, -0.5, 0, 0.625, -0.5, 0, 0.5, 0.5, 0];
+    for (const [positions, indices] of [
+        [left, [10, 11, 12]],
+        [right, [0, 1, 2]],
+    ]) {
+        const node = new Node('Source triangle');
+        node.layer = Layers.Enum.DEFAULT;
+        sources.addChild(node);
+        const renderer = node.addComponent(MeshRenderer);
+        renderer.mesh = utils.createMesh({
+            positions,
+            indices,
+            minPos: new Vec3(-0.85, -0.65, -0.01),
+            maxPos: new Vec3(0.85, 0.65, 0.01),
+        });
+        renderer.setMaterial(mat, 0);
+    }
+    const renderers = sources.getComponentsInChildren(MeshRenderer);
+    const indices = () => renderers.map((r) => Array.from(r.mesh.readIndices(0)));
+    const draws = [];
+    const drawElements = gl.drawElements.bind(gl);
+    gl.drawElements = (primitive, count, type, offset) => {
+        drawElements(primitive, count, type, offset);
+        if ((count === 3 || count === 6) && !draws.some((d) => d.count === count))
+            draws.push({ count, type, error: gl.getError() });
+    };
+    window.applyStaticBatch = () => {
+        if (!BatchingUtility.batchStaticModel(sources, target)) throw Error('Static batching rejected input');
+        const mesh = target.getComponent(MeshRenderer).mesh;
+        return {
+            sourceDisabled: renderers.every((r) => !r.enabled),
+            inputIndices: indices(),
+            outputIndices: Array.from(mesh.readIndices(0)),
+            outputStride: mesh.struct.primitives[0].indexView.stride,
+        };
+    };
+    app.run(scene);
+    window.batchWorld = {
+        mode,
+        inputIndices: indices(),
+        draws,
+        webgl: gl.getParameter(gl.VERSION),
+        renderer: debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL),
+    };
+</script>

@@ -1,0 +1,131 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Static batched triangles (WebGL2 / WebGPU)</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+    }
+    #stage,
+    canvas {
+        width: 128px;
+        height: 128px;
+        display: block;
+    }
+</style>
+<div id="stage"><canvas id="GameCanvas" width="128" height="128"></canvas></div>
+<script type="module">
+    import {
+        createAirApp,
+        director,
+        Scene,
+        Node,
+        Camera,
+        Layers,
+        Color,
+        Vec3,
+        Material,
+        MeshRenderer,
+        utils,
+        BatchingUtility,
+    } from '../../../build/cocosair.module.js';
+
+    // From the repo root: npm run build, serve the repo, open this page with
+    // ?vertices=252, 253, 255, 257, 65532, 65533 or 65535. Both halves should contain an orange triangle.
+    const params = new URLSearchParams(location.search);
+    const vertices = Number(params.get('vertices') ?? 257);
+    const backend = params.get('backend') ?? 'webgl2';
+    if (!['webgl2', 'webgpu'].includes(backend)) throw Error('Expected webgl2 or webgpu');
+    if (![252, 253, 255, 257, 65532, 65533, 65535].includes(vertices)) throw Error('Unsupported boundary case');
+
+    const canvas = document.querySelector('canvas');
+    const app = await createAirApp({
+        canvas,
+        renderer: backend,
+        webgpuAssetBaseUrl: new URL('../../../build/webgpu/', location.href).href,
+        screenMode: 'container',
+        container: '#stage',
+        pixelRatioCap: 1,
+    });
+    director.root.pipeline.pipelineSceneData.isHDR = false;
+    const gl = backend === 'webgl2' ? canvas.getContext('webgl2') : null;
+    const debug = gl?.getExtension('WEBGL_debug_renderer_info');
+    const validation = [];
+    if (!gl)
+        director.root.device.nativeDevice.addEventListener('uncapturederror', (e) => {
+            if (validation.length < 4) validation.push(e.error.message);
+        });
+    const scene = new Scene('Static batched triangles');
+    const cameraNode = new Node('Camera');
+    scene.addChild(cameraNode);
+    cameraNode.setPosition(0, 0, 3);
+    const camera = cameraNode.addComponent(Camera);
+    camera.projection = Camera.ProjectionType.ORTHO;
+    camera.orthoHeight = 1;
+    camera.near = 0.1;
+    camera.far = 10;
+    camera.visibility = Layers.Enum.DEFAULT;
+    camera.priority = 0;
+    camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+    camera.clearColor = new Color(10, 20, 30, 255);
+
+    const mat = new Material();
+    mat.initialize({ effectName: 'builtin-unlit' });
+    mat.setProperty('mainColor', new Color(245, 80, 40, 255));
+    const sources = new Node('Sources');
+    const target = new Node('Batch');
+    scene.addChild(sources);
+    scene.addChild(target);
+    const left = new Array(vertices * 3).fill(0);
+    left.splice(30, 9, -0.85, -0.65, 0, -0.15, -0.65, 0, -0.5, 0.65, 0);
+    const right = [0.15, -0.65, 0, 0.85, -0.65, 0, 0.5, 0.65, 0];
+    for (const [positions, indices] of [
+        [left, [10, 11, 12]],
+        [right, [0, 1, 2]],
+    ]) {
+        const node = new Node('Source triangle');
+        node.layer = Layers.Enum.DEFAULT;
+        sources.addChild(node);
+        const renderer = node.addComponent(MeshRenderer);
+        renderer.mesh = utils.createMesh({
+            positions,
+            indices,
+            minPos: new Vec3(-0.85, -0.65, -0.01),
+            maxPos: new Vec3(0.85, 0.65, 0.01),
+        });
+        renderer.setMaterial(mat, 0);
+    }
+    if (!BatchingUtility.batchStaticModel(sources, target)) throw Error('Static batching rejected input');
+    const mesh = target.getComponent(MeshRenderer).mesh;
+    const receipt = (window.meshBatch = {
+        backend,
+        sourceVertices: vertices,
+        sourceDisabled: sources.getComponentsInChildren(MeshRenderer).every((r) => !r.enabled),
+        vertices: mesh.struct.vertexBundles[0].view.count,
+        stride: mesh.struct.primitives[0].indexView.stride,
+        gpuStride: mesh.renderingSubMeshes[0].indexBuffer.stride,
+        indices: Array.from(mesh.readIndices(0)),
+        gfxAPI: director.root.device.gfxAPI,
+        webgl: gl?.getParameter(gl.VERSION),
+        renderer: debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL),
+        glEvents: [],
+        gpuEvents: [],
+        validation,
+    });
+    if (gl) {
+        const drawElements = gl.drawElements.bind(gl);
+        gl.drawElements = (mode, count, type, offset) => {
+            drawElements(mode, count, type, offset);
+            if (count === 6 && receipt.glEvents.length < 4) {
+                receipt.glEvents.push({ mode, count, type, offset, error: gl.getError() });
+            }
+        };
+    } else {
+        const drawIndexed = GPURenderPassEncoder.prototype.drawIndexed;
+        GPURenderPassEncoder.prototype.drawIndexed = function (...args) {
+            if (args[0] === 6 && receipt.gpuEvents.length < 4) receipt.gpuEvents.push(args);
+            return drawIndexed.apply(this, args);
+        };
+    }
+    app.run(scene);
+</script>

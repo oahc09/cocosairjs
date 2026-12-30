@@ -1,5 +1,7 @@
 # UPSTREAM
 
+2026-12-30 static mesh batching: `Mesh.merge` repacks each indexed primitive using its largest actual post-merge vertex reference (not the combined index count), avoids WebGL2 fixed-restart values, uses only uint16/uint32 on WebGPU, and records the aligned buffer offset. Regression: `test/smoke/static-mesh-batch-indices.test.ts`; WebGL2/WebGPU fixture: `test/fixtures/static-mesh-batch/index.html?vertices=257&backend=webgl2` (or `backend=webgpu`). No changes to `createMesh` input handling.
+
 2026-12-27 tapered primitive normals: cylinder side normals now use the radial change per unit height, including cones generated through the same path. End caps and equal-radius cylinders are unchanged. See `test/smoke/tapered-cylinder-normals.test.ts`.
 
 2026-12-23 普通 Web Gamepad：冻结 PAL 生成器以独立数值快照比较按钮与轴长度，并轮询校正漏掉的连接/断开通知；重复事件不重发连接状态，已断开的旧手柄对象不能读取同槽位新手柄。冻结 vendor 不变，XR 扫描逻辑不变。验证仅含浏览器模拟控制器，不代表实体手柄验收。
@@ -39,6 +41,8 @@ The same branch repairs declaration accuracy rather than replacing Spine: `spine
 2026-10-25 提交前拖尾边界复核：`particle/particle-system.ts` 将已有 CPU 拖尾按需初始化移到模拟前，避免初始关闭、运行中开启时模拟先访问未绑定的 owner/pool。`particle/renderer/trail.ts` 在 onInit 绑定所属系统后同步 renderer 拖尾材质；保留原生模拟、剔除与资源创建/释放流程。真实浏览器反例原先 indexCount=0（直接诊断暴露 null owner），修复后要求实际索引几何，不以 enable 字段代替绘制。记录见 [执行台账](../ai/ledgers/vibe-content-capabilities.md)。
 
 2026-10-25 F02 Code First 粒子接入：AIR 装配层导出原生 ParticleSystem 与模块，在 inactive Node 上配置后激活；不新增模拟器。`particle/renderer/trail.ts` 的 enable setter 在尚未绑定 ParticleSystem 时只保存状态，onInit 绑定后先解析材质再构造模型，避免提前访问 null 或创建缺少 transform 的模型。`animator/texture-animation.ts` 的 tiles setter 与 `renderer/particle-system-renderer-data.ts` 的 alignment setter 也在绑定前只保存配置，原生初始化继续负责刷新。基线与版权保持；进度和当前验证范围见 [执行台账](../ai/ledgers/vibe-content-capabilities.md)。
+
+2026-12-30 static batching: `BatchingUtility.batchStaticModel` now expresses each source model in the output node’s local space, preserving indexed world positions when the collection and output roots differ. The upstream baseline and mesh index representation are unchanged. [Regression fixture](../test/fixtures/static-model-batch-world-space/index.html).
 
 2026-10-24 A4 dynamic mesh synchronization: Mesh.updateSubMesh emits a commit event after updating buffers, counts and bounds. MeshRenderer subscribes at mesh/lifecycle binding boundaries and reuses onGeometryChanged for all sharing renderers, including their world transforms. Rebind and pre-destroy detach old listeners, including components never activated; pending destruction ignores updates. Manual notification remains compatible. This fixes the engine-local stale-bounds/draw-info contract, without attributing historical E02/E04 inputs.
 
@@ -752,8 +756,20 @@ AIR projects using the squared normal length, since transforming a plane can cha
 
 AIR uses the largest absolute scale component for a transformed geometry sphere. Negative scale reflects an axis but does not shrink its length. Builtin sphere collider radius updates use the same rule as node transform synchronization; no external physics backend is changed.
 
+### Mirrored box bounds
+
+AIR uses absolute scale components for OBB half extents in both transforms and builtin box collider size updates. Centers still follow the signed transform; the supplied rotation still determines the box axes. This preserves valid closest-point, sphere intersection, and AABB queries on reflected boxes; it does not add shear support. Regression: `test/smoke/mirrored-obb-bounds.test.ts`.
+
 2026-12-27 Geometry: `geometry.distance.pt_point_line` projects onto the finite segment using B − A. The upstream extraction reversed this direction, so interior points could snap to the wrong endpoint. Endpoint clamping and the zero-length fallback are retained. Regression: `test/smoke/closest-point-on-segment.test.ts`.
 
 2026-12-27 animation key insertion: `KeyframeCurve.addKeyFrame()` and `updateTime()` use the binary-search insertion position for intermediate keys. This keeps times sorted and preserves sampling for real, quaternion and legacy animation curves; duplicate-time policy is unchanged.
 
 2026-12-29 primitives: `wireframed()` and its legacy index-array helper now deduplicate triangle edges without truncating 32-bit vertex indices. First-visit orientation and order are unchanged. Regression: `test/smoke/wide-wireframe-indices.test.ts`.
+
+### Static mesh index at the 16-bit restart boundary
+
+Static `utils.createMesh` treats each entry in `geometry.indices` as a vertex index. AIR stores
+index 65535 in a 32-bit element buffer: in a 16-bit WebGL2 indexed draw it is the fixed
+primitive-restart token, so a triangle referencing that vertex disappears without a GL error.
+The width is chosen by the indices used, not by the total vertex count. Indices up to 65534
+remain 16-bit; dynamic geometry with explicit index widths is unchanged.

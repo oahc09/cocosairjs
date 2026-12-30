@@ -81,7 +81,8 @@ export class BatchingUtility {
         const batchedMesh = new Mesh();
         const worldMat = new Mat4();
         const rootWorldMatInv = new Mat4();
-        staticModelRoot.getWorldMatrix(rootWorldMatInv);
+        // Merged vertices live in the output node, not the collection root.
+        batchedRoot.getWorldMatrix(rootWorldMatInv);
         Mat4.invert(rootWorldMatInv, rootWorldMatInv);
         for (let i = 0; i < models.length; i++) {
             const comp = models[i];
