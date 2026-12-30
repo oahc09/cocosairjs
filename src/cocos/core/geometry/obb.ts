@@ -304,7 +304,7 @@ export class OBB {
         Vec3.transformMat4(out.center, this.center, m);
         // parent shape doesn't contain rotations for now
         Mat3.fromQuat(out.orientation, rot);
-        Vec3.multiply(out.halfExtents, this.halfExtents, scale);
+        this.setScale(scale, out);
     }
 
     /**
@@ -333,6 +333,8 @@ export class OBB {
      * @note @zh 此方法不会修改当前 OBB 的数据。 @en This method will not modify the data of current OBB.
      */
     public setScale (scale: Vec3, out: OBB): void {
-        Vec3.multiply(out.halfExtents, this.halfExtents, scale);
+        // Half extents are distances: reflecting an axis changes its sign, not its length.
+        const h = this.halfExtents;
+        Vec3.set(out.halfExtents, h.x * mathAbs(scale.x), h.y * mathAbs(scale.y), h.z * mathAbs(scale.z));
     }
 }
