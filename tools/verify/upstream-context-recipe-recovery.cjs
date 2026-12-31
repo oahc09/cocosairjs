@@ -101,7 +101,30 @@ async function main() {
         }
         const { pixels: bp, ...beforeSmall } = before,
             { pixels: ap, ...afterSmall } = after;
+        const images = [];
+        if (process.env.AIR_RECEIPT_PNG_DIR) {
+            const { PNG } = require('pngjs'),
+                output = path.resolve(process.env.AIR_RECEIPT_PNG_DIR);
+            fs.mkdirSync(output, { recursive: true });
+            for (const [stage, data] of [
+                ['before', bp],
+                ['after', ap],
+            ]) {
+                assert.equal(data.length, 64 * 64 * 4);
+                const png = new PNG({ width: 64, height: 64 }),
+                    raw = Buffer.from(data);
+                for (let y = 0; y < 64; y++) {
+                    const src = (backend === 'webgl2' ? 63 - y : y) * 256;
+                    raw.copy(png.data, y * 256, src, src + 256);
+                }
+                const name = backend + '-' + stage + '.png',
+                    encoded = PNG.sync.write(png);
+                fs.writeFileSync(path.join(output, name), encoded);
+                images.push({ name, width: 64, height: 64, sha256: digest(encoded) });
+            }
+        }
         const receipt = {
+            images,
             chromium: browser.version(),
             sdkSha256: digest(fs.readFileSync(path.join(sdk, 'cocosair.module.js'))),
             before: beforeSmall,

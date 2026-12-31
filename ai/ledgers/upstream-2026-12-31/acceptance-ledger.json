@@ -36,7 +36,10 @@
         "B12"
       ],
       "status": "NOT_RUN",
-      "progress": "22/22 dispositions, 53/56 upstream links fixed to commits (3 supporting mutable references); base had a pre-existing gate failure. On sync of merged #113 (ba13c1cfae157a061d31a4d97197baae71356fb4) pinned source provenance passes: 1434 rows / 355 modified. baseline.json retains the original freeze."
+      "progress": "22/22 dispositions, 53/56 upstream links fixed to commits (3 supporting mutable references); base had a pre-existing gate failure. On sync of merged #113 (ba13c1cfae157a061d31a4d97197baae71356fb4) pinned source provenance passes: 1434 rows / 355 modified. baseline.json retains the original freeze.",
+      "partialEvidence": [
+        "integrated-checkpoint-2027-01-01.json: fixed provenance1434/359 PASS, TypeScript, 26 targeted suites299/299; no full final-gate acceptance."
+      ]
     },
     {
       "id": "U01",
@@ -58,7 +61,10 @@
       "existingCheck": "test/smoke/port-gap-asset-bank-races.test.ts",
       "observations": ["A08", "B01", "B04", "B10"],
       "status": "NOT_RUN",
-      "progress": "AssetBank stale-generation/callback repair: 3 RED on base, 36/36 including adjacent Jest/jsdom tests. Real Draco WASM loader: 2 RED (cached init rejection; pending owner survives explicit dispose), fixed 21/21 geometry tests. Shader cancellation and whole-scene readiness remain open."
+      "progress": "AssetBank stale-generation/callback repair: 3 RED on base, 36/36 including adjacent Jest/jsdom tests. Real Draco WASM loader: 2 RED (cached init rejection; pending owner survives explicit dispose), fixed 21/21 geometry tests. Shader cancellation and whole-scene readiness remain open.",
+      "partialEvidence": [
+        "particle-pipeline-receipt.json: actual software GPU pipeline cancellation, share, eviction, loss and draw195 bright pixels 6/6; other caches and full-scene readiness remain."
+      ]
     },
     {
       "id": "U03",
@@ -69,7 +75,12 @@
       "existingCheck": "test/smoke/webgl2-gfx-texture-contracts.test.ts",
       "observations": ["A05", "A06", "A10", "B01", "B04"],
       "status": "NOT_RUN",
-      "progress": "Actual Chromium/SwiftShader compressed upload: base 6/8 rejected (GL_INVALID_VALUE) and 2 controls; corrected 8/8. WebGL2 GFX command+mip suites 32/32. 14/14 RED layered commands before native mutation, then five suites 92/92; same-source SDK EX02: Chromium/WebGL2 and WebGPU SwiftShader both passed 8x1024² RGBA8 whole-array, single-slice and rejected-batch native readback (32 MiB checked each time). See ex02/sdk-readback.json. Physical GPU, shared-owner retirement and full G03 are not signed."
+      "progress": "Actual Chromium/SwiftShader compressed upload: base 6/8 rejected (GL_INVALID_VALUE) and 2 controls; corrected 8/8. WebGL2 GFX command+mip suites 32/32. 14/14 RED layered commands before native mutation, then five suites 92/92; same-source SDK EX02: Chromium/WebGL2 and WebGPU SwiftShader both passed 8x1024² RGBA8 whole-array, single-slice and rejected-batch native readback (32 MiB checked each time). See ex02/sdk-readback.json. Physical GPU, shared-owner retirement and full G03 are not signed.",
+      "partialEvidence": [
+        "shared-texture-leases-receipt.json: 10/10 actual software dual-backend sampler/owner/view cases, independent nearest and linear native pixels; 100 measured release cycles on each backend without engine-accounted texture bytes drift.",
+        "volume-texture-regions-receipt.json: 6/6 actual native TEX3D checks, exact readback of same 208 bytes per case including mip and padded update, failed batch atomic.",
+        "EX02 prior eight slices 32 MiB exact. Arbitrary WebGL subresource sampling explicitly unsupported, full business case and physical hardware still pending."
+      ]
     },
     {
       "id": "U04",
@@ -80,7 +91,12 @@
       "existingCheck": "test/smoke/dynamic-mesh-renderer-sync.test.ts",
       "observations": ["B04", "B08"],
       "status": "NOT_RUN",
-      "progress": "Dynamic list indices (not the earlier static fix): on SDK e89a8b70 evidence build, 65534/65535/65536 yielded 5406/0/5406 pixels without GL errors. Four red unit witnesses and two controls; all 18 contracts including storage-budget rejection pass with immutable input type and fixed widened GPU storage. Rebuilt candidate WebGL2 drew exactly 5406/5406/5406 pixels, all three draws had zero GL errors. See dynamic-mesh-boundary.json. Context restoration, dynamic morph layout, physical GPU and G04 are unsigned."
+      "progress": "Dynamic list indices (not the earlier static fix): on SDK e89a8b70 evidence build, 65534/65535/65536 yielded 5406/0/5406 pixels without GL errors. Four red unit witnesses and two controls; all 18 contracts including storage-budget rejection pass with immutable input type and fixed widened GPU storage. Rebuilt candidate WebGL2 drew exactly 5406/5406/5406 pixels, all three draws had zero GL errors. See dynamic-mesh-boundary.json. Context restoration, dynamic morph layout, physical GPU and G04 are unsigned.",
+      "partialEvidence": [
+        "buffer-view-generation-receipt.json:6/6 actual WebGPU UBO binding generation cases.",
+        "dynamic-layout-receipt.json:8/8 real WebGL2/WebGPU draws.",
+        "ex03/context-images-receipt.json: actual device/context loss and controlled new-document recipe recovery exact four opaque colors and transparent background on both software backends, before/after PNG hashes exact. Independent morph/full recovery and hardware remain."
+      ]
     },
     {
       "id": "U05",
@@ -164,7 +180,8 @@
       "observations": ["B05", "B11"],
       "status": "NOT_RUN",
       "progress": "External R156 PR #114 55d0a4f8 on ef650d55: 4 RED -> 11/11 software-browser and 47/47 Jest over two classification/cleanup defects. Merged via dc7aef51 and integrated from main 1cd2abed. Those two fixes are not a G12 sign-off.",
-      "coordination": "R156 kept its own PR/lineage; retain scope limits and do not duplicate."
+      "coordination": "R156 kept its own PR/lineage; retain scope limits and do not duplicate.",
+      "partialEvidence": ["Externally merged #114 integrated on 1cd2abed, two transmission defects, not full G12."]
     },
     {
       "id": "U13",
@@ -175,7 +192,11 @@
       "existingCheck": "test/smoke/smoke-14-gltf-ktx2.test.ts",
       "observations": ["A06", "A07", "B06"],
       "status": "NOT_RUN",
-      "progress": "Standalone native KTX2 is separate from glTF KHR_texture_basisu. 24 original KTX2s validate with Khronos CLI 4.4.2. Fixed empty Basis capability fallback, failed native WebGPU cube admission, misaligned float/half WebGL2 data, and false BC4/BC5 capability/format mapping. In Chromium 158 SwiftShader both real backends returned original RGBA/array/cube/3D/half/float/BC5 data on aligned and odd-offset transport (28/28 rows). WebGL BC5 decoded exactly RG=128,129 at both mips, and WebGPU returned both original 16-byte blocks. See native-ktx2-receipt.json for red/green and limitations; raw ASTC, glTF normal reconstruction, and physical Adreno/Mali are not signed."
+      "progress": "Standalone native KTX2 is separate from glTF KHR_texture_basisu. 24 original KTX2s validate with Khronos CLI 4.4.2. Fixed empty Basis capability fallback, failed native WebGPU cube admission, misaligned float/half WebGL2 data, and false BC4/BC5 capability/format mapping. In Chromium 158 SwiftShader both real backends returned original RGBA/array/cube/3D/half/float/BC5 data on aligned and odd-offset transport (28/28 rows). WebGL BC5 decoded exactly RG=128,129 at both mips, and WebGPU returned both original 16-byte blocks. See native-ktx2-receipt.json for red/green and limitations; raw ASTC, glTF normal reconstruction, and physical Adreno/Mali are not signed.",
+      "partialEvidence": [
+        "raw-astc-receipt.json: actual independent raw .astc, legal fixed own fixture;5 sampled cases,1 explicit unsupported layout.",
+        "gltf-rg-normal-receipt.json: real glTF normal 40/40, four color/data exact, lit max-channel delta0; KTX2 dual backend28 combinations. Additional business assets and physical Adreno/Mali remain."
+      ]
     },
     {
       "id": "U14",
