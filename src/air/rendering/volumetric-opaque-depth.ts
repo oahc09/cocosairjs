@@ -53,7 +53,7 @@ export function registerAirOpaqueDepth (pipeline: object, camera: Camera, name: 
     });
 }
 
-export function finishAirOpaqueDepthFrame (pipeline: object, lookup: (name: string) => Texture | undefined): void {
+export function finishAirOpaqueDepthFrame (pipeline: object, lookup: (name: string) => Texture | null | undefined): void {
     const frame = frames.get(pipeline);
     if (!frame) return;
     for (const [camera, capture] of frame.captures) {
