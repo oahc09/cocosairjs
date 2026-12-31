@@ -1,0 +1,105 @@
+{
+  "id": "shared-transmission-studio",
+  "version": "1.0.0",
+  "status": "draft",
+  "specStatus": "draft",
+  "benchmarkRefs": [],
+  "recipeRefs": [],
+  "requiresDevTools": false,
+  "title": "Shared Transmission Studio",
+  "category": "materials",
+  "apiClaims": [
+    "AirTransmissionCapture",
+    "AirTransmissionCapture.mainCamera",
+    "GLTFLoader",
+    "GLTFAsset.instantiate",
+    "Renderer.getMaterialInstance",
+    "RenderTexture.readPixels",
+    "Material.setProperty"
+  ],
+  "capabilities": ["gltf", "rendering"],
+  "learning": {
+    "goal": "Compare two independent native scene-color captures through shared glTF glass",
+    "points": [
+      "Share an authored material across 10 or 100 glass panels, then use individual live material instances.",
+      "See ordinary opaque and alpha-cutout slots captured, while ordinary alpha-blended and transmitting slots are excluded.",
+      "Pause a view without destroying its cached target, rebind and retire targets, and observe external values restored."
+    ]
+  },
+  "effect": {
+    "functional": "Controls change real glTF instance count, capture ownership, volume thickness, camera identity and render-target extent; reset recreates the original recipe.",
+    "visual": "Two colored optical test patterns and four actual WebGL2 render-target previews distinguish glass from the opaque capture. WebGPU deferred transmission is explicitly unsupported."
+  },
+  "api": {
+    "primary": [
+      "AirTransmissionCapture",
+      "AirTransmissionCapture.mainCamera",
+      "GLTFLoader",
+      "GLTFAsset.instantiate",
+      "Renderer.getMaterialInstance",
+      "RenderTexture.readPixels",
+      "Material.setProperty"
+    ],
+    "supporting": [],
+    "claims": [
+      "AirTransmissionCapture",
+      "AirTransmissionCapture.mainCamera",
+      "GLTFLoader",
+      "GLTFAsset.instantiate",
+      "Renderer.getMaterialInstance",
+      "RenderTexture.readPixels",
+      "Material.setProperty"
+    ],
+    "forbiddenShortcut": [
+      "No Canvas-painted proxy glass, pre-rendered demo images, fake native draw counts or undisclosed renderer fallback.",
+      "No attribution of software GPU evidence to physical GPU timing or WebGPU support."
+    ],
+    "evidence": [
+      {
+        "api": "AirTransmissionCapture",
+        "source": "src/main.js",
+        "sourceLocation": "L119",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "AirTransmissionCapture.mainCamera",
+        "source": "src/main.js",
+        "sourceLocation": "L436",
+        "validator": "scene-ready"
+      },
+      { "api": "GLTFLoader", "source": "src/main.js", "sourceLocation": "L230", "validator": "scene-ready" },
+      { "api": "GLTFAsset.instantiate", "source": "src/main.js", "sourceLocation": "L261", "validator": "scene-ready" },
+      {
+        "api": "Renderer.getMaterialInstance",
+        "source": "src/main.js",
+        "sourceLocation": "L271",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "RenderTexture.readPixels",
+        "source": "src/main.js",
+        "sourceLocation": "L296",
+        "validator": "scene-ready"
+      },
+      { "api": "Material.setProperty", "source": "src/main.js", "sourceLocation": "L352", "validator": "scene-ready" }
+    ]
+  },
+  "validation": {
+    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
+    "visual": ["visible-frame"],
+    "interaction": [],
+    "lifecycle": [],
+    "capability": []
+  },
+  "ready": { "validators": ["scene-ready"] },
+  "assets": [],
+  "scene": {
+    "expectedGraph": { "nodes": ["Jade main camera", "Ultramarine main camera", "Jade capture", "Ultramarine capture"] }
+  },
+  "interaction": { "steps": [] },
+  "coverage": { "benchmarkRefs": [], "recipeRefs": [] },
+  "screenshot": {},
+  "license": {
+    "assets": "Original generated glTF and optical pattern geometry, no third-party artwork or pre-rendered scene."
+  }
+}

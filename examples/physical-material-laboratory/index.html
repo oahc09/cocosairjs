@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Material Atlas | Cocos AIR</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="./style.css" />
+        <script type="importmap">
+            { "imports": { "cocosair": "/build/cocosair.module.js" } }
+        </script>
+    </head>
+    <body>
+        <main>
+            <header><span>FIELD NOTES / MATERIAL SCIENCE</span><span>STUDY 09</span></header>
+            <small>PHYSICAL MATERIAL LABORATORY</small>
+            <h1>Material Atlas</h1>
+            <p>
+                Inspect native physical materials under the same authored light. Select a swatch, alter its properties,
+                and switch between direct light and the coloured environment.
+            </p>
+            <div id="stage">
+                <canvas id="GameCanvas" aria-label="Native material sphere atlas and relief tile"></canvas>
+                <div id="labels"></div>
+            </div>
+            <section>
+                <label
+                    >Swatch
+                    <select id="sample"></select></label
+                ><label>Roughness <input id="rough" type="range" min=".05" max="1" step=".01" /></label
+                ><label>Metallic <input id="metal" type="range" min="0" max="1" step=".01" /></label
+                ><label>Key angle <input id="angle" type="range" min="-75" max="75" step="5" value="-30" /></label
+                ><label><input id="direct" type="checkbox" checked />Directional</label
+                ><label><input id="point" type="checkbox" checked />Point fill</label
+                ><label><input id="env" type="checkbox" checked />Environment</label
+                ><label
+                    >Extension strength <input id="strength" type="range" min="0" max="1" step=".05" value="1" /></label
+                ><button id="reset">Reset</button>
+            </section>
+            <output id="status">Loading original glTF materials…</output>
+            <footer>
+                <a href="?renderer=webgl2">WebGL2</a> / <a href="?renderer=webgpu">WebGPU</a> · Ordinary authored cube,
+                not a calibrated white furnace or convolution benchmark. Fuzz represented by glTF sheen, not a separate
+                cloth BRDF.
+            </footer>
+        </main>
+        <script type="module">
+            import('./src/main.js').catch((e) => {
+                document.querySelector('#status').textContent = 'Unavailable: ' + e.message;
+                document.body.dataset.error = 'true';
+                console.error(e);
+            });
+        </script>
+    </body>
+</html>

@@ -1,0 +1,10 @@
+# Material Atlas · EX09 Physical Material Laboratory
+
+Run the repository example server against a matching built SDK, then open `/examples/physical-material-laboratory/index.html`. All nine swatches are generated as original glTF geometry/extension materials, loaded through `GLTFLoader`. The renderer, not this example, evaluates the BRDF and parallax. The authored relief height/base/normal textures are deliberately provided to the native parser like the project-owned texture-source fixture.
+
+- Compare the rough silver, dielectric porcelain, coated lacquer, anisotropic bronze, velvet-like glTF sheen, dielectric thin-film oxide, POM relief tile and retroreflector.
+- Choose a swatch and edit roughness, metallic and (when applicable) the actual extension strength. Directional, point and environment lighting can be switched independently. Selection returns controls to the selected swatch's baseline. Reset restores every material and light setting.
+- WebGL2 initializes the actual `AirTransmissionCapture` and the ninth swatch uses a background stripe target with `KHR_materials_transmission`, volume and dispersion. The strength changes the spectral dispersion scalar on the rendered material instance. WebGPU currently labels a high-IOR dielectric comparison instead: no silent transmission fallback. The native loader's capability report is consulted.
+- Thin-film demonstration uses a film IOR distinct from the substrate to show interference. The current renderer's dielectric film path is **not** a claim of full metallic thin-film parity. Sheen is not a standalone cloth microgeometry/fuzz model. The ordinary cube is not a baked-convolution or calibrated furnace target.
+
+Verification: `node tools/verify/upstream-ex09-example.cjs` with `AIR_SDK_DIR` and optional `CHROME_BIN`. Evidence uses two actual software-rendered backends, per-control frame differences, release, source hashes and explicit support state. No physical GPU timing, calibrated white-furnace, complete roughness × metallic × anisotropy numerical grid or spectral error certification is claimed.
