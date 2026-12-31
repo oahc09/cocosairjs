@@ -242,13 +242,16 @@
         "B02"
       ],
       "status": "NOT_RUN",
-      "progress": "Final same-source browser matrix on software GPU (1080 bound source paths): 14 analytic optical checks, max relative error 0.0554%; 8 exact trilinear slice contributions, 0 opaque edge leaks / 2210 visible pixels, real Cocos camera foreground 2431/2431 unchanged and 15974 visible pixels absorbed. Actual 1k/10k/50k, 1/2/4 independent fields, lighting/emission/shadow, zero steady CPU map read, pause/seed exact, moving field reuses atlas, out-of-bounds/clear exact zero, native validation confirms retired old texture, 192000→109056→0 accounted bytes. WebGL2 explicit capability downgrade 109 native particles, GL error0, actual visual RED→GREEN: 0→4009 changed pixels above y150. Native receipt and 11 compositor frames in ex08/final-native.json. Public fire/smoke/fog examples added, formal example promotion and physical GPU NOT_RUN; overlapping independent fields need explicit order (not joint integration).",
+      "progress": "Final same-source browser matrix on software GPU (1080 bound source paths): 14 analytic optical checks, max relative error 0.0554%; 8 exact trilinear slice contributions, 0 opaque edge leaks / 2210 visible pixels, real Cocos camera foreground 2431/2431 unchanged and 15974 visible pixels absorbed. Actual 1k/10k/50k, 1/2/4 independent fields, lighting/emission/shadow, zero steady CPU map read, pause/seed exact, moving field reuses atlas, out-of-bounds/clear exact zero, native validation confirms retired old texture, 192000→109056→0 accounted bytes. WebGL2 explicit capability downgrade 109 native particles, GL error0, actual visual RED→GREEN: 0→4009 changed pixels above y150. Native receipt and 11 compositor frames in ex08/final-native.json. Public fire/smoke/fog examples added, formal example promotion and physical GPU NOT_RUN; overlapping independent fields need explicit order (not joint integration). All three public Code First pages plus explicit WebGL2 path browser-tested 4/4 with real controls: first layout RED canvas intercepts click (default window screen mode), corrected dedicated AIR container; actual clicks lighting, ray-step64, pause/reset, slice and move passed, 13 compositor PNGs. Formal gallery draft validation still awaits regenerated API inventory and existing source-line drift; no canonical report overwritten.",
       "partialEvidence": [
         "ex08/first-native-webgpu.json",
         "ex08/first-native-webgl2.json",
         "ex08/fallback-direction-red.png",
         "ex08/final-native.json",
-        "volume-shader-preflight.json"
+        "volume-shader-preflight.json",
+        "ex08/examples/layout-red.json",
+        "ex08/examples/final.json",
+        "docs/guides/local-volumetric-particles.md"
       ]
     },
     {

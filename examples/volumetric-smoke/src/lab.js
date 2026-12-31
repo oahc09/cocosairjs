@@ -14,7 +14,13 @@ export async function runVolumeLab(profile, createField) {
         move = document.getElementById('move');
     const renderer =
         new URLSearchParams(location.search).get('renderer') === 'webgl2' || !navigator.gpu ? 'webgl2' : 'webgpu';
-    const app = await cc.createAirApp({ canvas, renderer, pixelRatioCap: 1.5 });
+    const app = await cc.createAirApp({
+        canvas,
+        renderer,
+        pixelRatioCap: 1.5,
+        screenMode: 'container',
+        container: '#stage',
+    });
     const scene = new cc.Scene('Local volume laboratory: ' + profile),
         cn = new cc.Node('Opaque camera');
     scene.addChild(cn);
