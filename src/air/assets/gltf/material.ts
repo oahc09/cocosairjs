@@ -316,6 +316,7 @@ export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: re
     if (!unlit && anisotropy) {
         definesForPhysical.USE_AIR_ANISOTROPY = anisotropy.strength > 0 || defines.USE_AIR_ANISOTROPY_MAP === true;
     }
+    definesForPhysical.AIR_PHYSICAL_TANGENT_SPACE = !!source.normalTexture || definesForPhysical.USE_AIR_ANISOTROPY === true;
     if (!unlit && iridescence) {
         definesForPhysical.USE_AIR_IRIDESCENCE = iridescence.factor > 0
             || defines.USE_AIR_IRIDESCENCE_MAP === true;

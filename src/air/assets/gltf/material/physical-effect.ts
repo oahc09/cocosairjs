@@ -139,6 +139,7 @@ export function gltfPhysicalEffect(): EffectAsset {
             { name: 'CLEARCOATROUGHNESS_UV', type: 'string', options: ['v_uv', 'v_uv1'] },
             { name: 'CLEARCOATNORMAL_UV', type: 'string', options: ['v_uv', 'v_uv1'] },
             { name: 'USE_AIR_ANISOTROPY', type: 'boolean' },
+            { name: 'AIR_PHYSICAL_TANGENT_SPACE', type: 'boolean' },
             { name: 'USE_AIR_ANISOTROPY_MAP', type: 'boolean' },
             { name: 'ANISOTROPY_UV', type: 'string', options: ['v_uv', 'v_uv1'] },
             { name: 'USE_AIR_IRIDESCENCE', type: 'boolean' },
@@ -212,12 +213,23 @@ export function gltfPhysicalEffect(): EffectAsset {
             }
         }
 
+        // Anisotropy requires the provided mesh tangent without enabling the
+        // normal-map sampler. Use the same combined gate in vertex and binding.
+        for (const attr of shader.attributes ?? []) {
+            if (attr.name === 'a_tangent') {
+                attr.defines = attr.defines.map((d) => (d === 'USE_NORMAL_MAP' ? 'AIR_PHYSICAL_TANGENT_SPACE' : d));
+            }
+        }
         for (const language of ['glsl1', 'glsl3', 'glsl4'] as const) {
             const stage = shader[language];
             if (!stage) {
                 continue;
             }
-            let frag = stage.frag as string;
+            stage.vert = (stage.vert as string).replace(/\bUSE_NORMAL_MAP\b/g, 'AIR_PHYSICAL_TANGENT_SPACE');
+            let frag = (stage.frag as string).replace(
+                /(#if\s+)USE_NORMAL_MAP(?=\s*\n[^\n]*\bv_tangent\s*;)/g,
+                '$1AIR_PHYSICAL_TANGENT_SPACE',
+            );
             const nl = String.fromCharCode(10);
             // 0. uniform declarations. The block grows in place in BOTH stages (drivers link
             // the shared Constants field count); glsl1 flattens UBOs at load, so the members
@@ -448,40 +460,52 @@ export function gltfPhysicalEffect(): EffectAsset {
                 '}',
                 '#endif',
             ].join(nl);
-            // Anisotropic specular: replace the isotropic visibility term with the
-            // Kulla-Conty anisotropic GGX when strength > 0 (tangents are world-space,
-            // rotated by airAnisoT/airAnisoB built in main).
+            // KHR anisotropy increases alpha roughness along the tangent only.
+            // D and height-correlated Smith V must use the identical axes.
             const anisoFn = [
                 '#if USE_AIR_ANISOTROPY',
                 'float airAnisoVisibility (float roughness, vec3 N, vec3 H, vec3 V, vec3 L) {',
                 'float anS = clamp(airAnisoStrength, 0.0, 1.0);',
                 'float alpha = max(roughness * roughness, 0.002);',
-                'float at = max(alpha * (1.0 + anS), 0.002);',
-                'float ab = max(alpha / (1.0 + anS), 0.002);',
-                'vec3 aT = normalize(airAnisoT); vec3 aB = normalize(airAnisoB);',
-                'float tNH = dot(aT, H); float bNH = dot(aB, H); float nNH = max(dot(N, H), 0.0);',
-                'float tNV = dot(aT, V); float bNV = dot(aB, V); float nNV = max(dot(N, V), 1e-4);',
-                'float tNL = dot(aT, L); float bNL = dot(aB, L); float nNL = max(dot(N, L), 0.0);',
-                'float d2 = (bNH * bNH) / (at * at) + (tNH * tNH) / (ab * ab) + nNH * nNH;',
-                'float D = 1.0 / (PI * at * ab * d2 * d2);',
-                'float v2 = nNV * nNV * ((tNV * tNV) / (at * at) + (bNV * bNV) / (ab * ab) + 1.0);',
-                'float vl = nNL * nNL * ((tNL * tNL) / (at * at) + (bNL * bNL) / (ab * ab) + 1.0);',
-                'float G = 0.5 / (nNV * sqrt(vl) + nNL * sqrt(v2) + 1e-6);',
-                'return D * G * PI * 0.25;',
+                'float at = mix(alpha, 1.0, anS * anS);',
+                'float ab = alpha;',
+                'vec3 aT = airAnisoT; vec3 aB = airAnisoB;',
+                'float nNH = max(dot(N, H), 0.0);',
+                'float nNV = max(dot(N, V), 0.0); float nNL = max(dot(N, L), 0.0);',
+                'if (nNV <= 0.0 || nNL <= 0.0) { return 0.0; }',
+                'float hT = dot(aT, H) / at; float hB = dot(aB, H) / ab;',
+                'float d2 = hT*hT + hB*hB + nNH*nNH;',
+                'float D = 1.0 / max(PI * at * ab * d2 * d2, 1e-10);',
+                'float vv = nNL * length(vec3(at * dot(aT,V), ab * dot(aB,V), nNV));',
+                'float vl = nNV * length(vec3(at * dot(aT,L), ab * dot(aB,L), nNL));',
+                'return D * (0.5 / max(vv + vl, 1e-6));',
                 '}',
                 '#endif',
             ].join(nl);
             const specLine = 'vec3 specularContrib = specular * CalcSpecular(s.roughness, NH, H, N);';
             if (!frag.includes(specLine)) {
-                throw new Error(`physical effect: specularContrib missing in ${shader.name} [${language}]`);
+                throw new Error('physical effect: specularContrib missing in ' + shader.name + ' [' + language + ']');
             }
+            // Original F0 before inherited mobile BRDFApprox. Opt-in positive
+            // anisotropy uses physical F*D*V; zero keeps legacy defaults.
+            frag = frag.replace(
+                'specular = BRDFApprox(specular, s.roughness, NV);',
+                '#if USE_AIR_ANISOTROPY\nvec3 airAnisoF0 = specular;\n#endif\n' +
+                    'specular = BRDFApprox(specular, s.roughness, NV);',
+            );
             frag = frag.replace(
                 specLine,
-                '#if USE_AIR_ANISOTROPY\n' +
-                    `vec3 specularContrib = specular * mix(CalcSpecular(s.roughness, NH, H, N), airAnisoVisibility(s.roughness, N, H, V, L), clamp(airAnisoStrength, 0.0, 1.0));\n` +
-                    '#else\n' +
-                    specLine +
-                    '\n#endif',
+                [
+                    specLine,
+                    '#if USE_AIR_ANISOTROPY',
+                    'if (airAnisoStrength > 0.0) {',
+                    'vec3 airF90 = mix(vec3(airSpecularWeight), vec3(1.0), s.metallic);',
+                    'float airVH = clamp(dot(V, H), 0.0, 1.0);',
+                    'vec3 airF = airAnisoF0 + (airF90 - airAnisoF0) * pow(1.0 - airVH, 5.0);',
+                    'specularContrib = airF * airAnisoVisibility(s.roughness, N, H, V, L);',
+                    '}',
+                    '#endif',
+                ].join(nl),
             );
             // Define the helper above the shading function that uses it.
             const shadingDecl = 'vec4 CCStandardShadingBase (StandardSurface s, vec4 shadowPos) {';
@@ -655,22 +679,19 @@ export function gltfPhysicalEffect(): EffectAsset {
                 '#if USE_AIR_ANISOTROPY',
                 '{',
                 `airAnisoStrength = ${ANISO_CONSTANT}.x;`,
-                'vec3 aN0 = normalize(v_normal);',
-                '#if USE_NORMAL_MAP',
-                'vec3 aT = normalize(v_tangent.xyz);',
-                'vec3 aB = normalize(cross(aT, aN0)) * v_tangent.w;',
-                '#else',
-                'vec3 aUp = abs(aN0.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);',
-                'vec3 aT = normalize(cross(aUp, aN0));',
-                'vec3 aB = cross(aN0, aT);',
-                '#endif',
+                'vec3 aN0 = normalize(s.normal);',
+                'vec3 aT = v_tangent.xyz - aN0 * dot(v_tangent.xyz, aN0);',
+                'if (dot(aT,aT) < 1e-8) { vec3 aUp = abs(aN0.z) < 0.9 ? vec3(0.0,0.0,1.0) : vec3(0.0,1.0,0.0); aT = cross(aUp,aN0); }',
+                'aT = normalize(aT);',
+                'float aHand = v_tangent.w < 0.0 ? -1.0 : 1.0;',
+                'vec3 aB = normalize(cross(aN0,aT)) * aHand;',
                 `#if USE_AIR_ANISOTROPY_MAP`,
                 // Spec: R,G in [-1,1] tangent/bitangent encode the anisotropic direction;
                 // B is unremapped [0,1] strength multiplied into anisotropyStrength.
                 `vec3 aTex = ${tex('anisotropyMap', 'ANISOTROPY_UV', 'airAnisotropy')}.xyz;`,
                 'vec2 aDir = vec2(aTex.x, aTex.y) * 2.0 - 1.0;',
                 'vec3 aNewT = aDir.x * aT + aDir.y * aB;',
-                'if (dot(aNewT, aNewT) > 1e-8) { aT = normalize(aNewT); aB = cross(aN0, aT); }',
+                'if (dot(aNewT, aNewT) > 1e-8) { aT = normalize(aNewT); aB = cross(aN0, aT) * aHand; }',
                 'airAnisoStrength *= aTex.z;',
                 '#endif',
                 `float aRotC = ${ANISO_CONSTANT}.y; float aRotS = ${ANISO_CONSTANT}.z;`,
