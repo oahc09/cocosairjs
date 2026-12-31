@@ -120,3 +120,6 @@ export * from './animation/flat-track';
 export * from './i18n';
 
 export * from './assets/game-manifest';
+
+export { createAirNativeKTX2Texture, readAirNativeKTX2 } from './assets/native-ktx2';
+export type { AirNativeKTX2, AirNativeKTX2Level } from './assets/native-ktx2';
