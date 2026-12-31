@@ -170,15 +170,23 @@ const rayAABB = (function (): (ray: Ray, aabb: AABB) => number {
     };
 }());
 
-function rayAABB2 (ray: Ray, min: IVec3Like, max: IVec3Like): number {
+/** @internal Shared by primitive and mesh picking; not re-exported from the geometry API. */
+export function rayAABB2 (ray: Ray, min: IVec3Like, max: IVec3Like): number {
     const o = ray.o; const d = ray.d;
-    const ix = 1 / d.x; const iy = 1 / d.y; const iz = 1 / d.z;
-    const t1 = (min.x - o.x) * ix;
-    const t2 = (max.x - o.x) * ix;
-    const t3 = (min.y - o.y) * iy;
-    const t4 = (max.y - o.y) * iy;
-    const t5 = (min.z - o.z) * iz;
-    const t6 = (max.z - o.z) * iz;
+    const px = d.x === 0; const py = d.y === 0; const pz = d.z === 0;
+
+    // A parallel ray must already lie in the closed slab. If it does, the slab
+    // does not constrain the interval (including either face and negative zero).
+    if ((px && (o.x < min.x || o.x > max.x))
+        || (py && (o.y < min.y || o.y > max.y))
+        || (pz && (o.z < min.z || o.z > max.z))
+        || (px && py && pz)) { return 0; }
+    const t1 = px ? -Infinity : (min.x - o.x) / d.x;
+    const t2 = px ? Infinity : (max.x - o.x) / d.x;
+    const t3 = py ? -Infinity : (min.y - o.y) / d.y;
+    const t4 = py ? Infinity : (max.y - o.y) / d.y;
+    const t5 = pz ? -Infinity : (min.z - o.z) / d.z;
+    const t6 = pz ? Infinity : (max.z - o.z) / d.z;
     const tmin = mathMax(mathMax(mathMin(t1, t2), mathMin(t3, t4)), mathMin(t5, t6));
     const tmax = mathMin(mathMin(mathMax(t1, t2), mathMax(t3, t4)), mathMax(t5, t6));
     if (tmax < 0 || tmin > tmax) { return 0; }
@@ -205,7 +213,6 @@ const rayOBB = (function (): (ray: Ray, obb: OBB) => number {
     const size = new Array<number>(3);
     const f = new Array<number>(3);
     const e = new Array<number>(3);
-    const t = new Array<number>(6);
 
     return function (ray: Ray, obb: OBB): number {
         const halfExtents = obb.halfExtents;
@@ -233,38 +240,26 @@ const rayOBB = (function (): (ray: Ray, obb: OBB) => number {
         e[1] = vec3Dot(Y, p);
         e[2] = vec3Dot(Z, p);
 
+        let tmin = -Infinity;
+        let tmax = Infinity;
         for (let i = 0; i < 3; ++i) {
             if (f[i] === 0) {
-                if (-e[i] - size[i] > 0 || -e[i] + size[i] < 0) {
+                if (e[i] < -size[i] || e[i] > size[i]) {
                     return 0;
                 }
-                // Avoid div by 0!
-                f[i] = 0.0000001;
+                // Inside or on a parallel slab: it imposes no limit on the interval.
+                continue;
             }
-            // min
-            t[i * 2 + 0] = (e[i] + size[i]) / f[i];
-            // max
-            t[i * 2 + 1] = (e[i] - size[i]) / f[i];
+            const t0 = (e[i] - size[i]) / f[i];
+            const t1 = (e[i] + size[i]) / f[i];
+            tmin = mathMax(tmin, mathMin(t0, t1));
+            tmax = mathMin(tmax, mathMax(t0, t1));
+            if (tmax < 0 || tmin > tmax) {
+                return 0;
+            }
         }
-        const tmin = mathMax(
-            mathMax(
-                mathMin(t[0], t[1]),
-                mathMin(t[2], t[3]),
-            ),
-            mathMin(t[4], t[5]),
-        );
-        const tmax = mathMin(
-            mathMin(
-                mathMax(t[0], t[1]),
-                mathMax(t[2], t[3]),
-            ),
-            mathMax(t[4], t[5]),
-        );
-        if (tmax < 0 || tmin > tmax) {
-            return 0;
-        }
-
-        return tmin > 0 ? tmin : tmax; // ray origin inside aabb
+        // No finite exit for a stationary ray.
+        return tmin > 0 ? tmin : (tmax < Infinity ? tmax : 0);
     };
 }());
 
