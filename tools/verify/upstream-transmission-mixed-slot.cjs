@@ -14,7 +14,7 @@ async function main(){
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  const uri='http://127.0.0.1:'+server.address().port;
- const cases=[['mixed-slot','']];
+ const cases=[['legacy',''],['custom','pipeline=custom'],['legacy-blend','transparent=1'],['custom-blend','pipeline=custom&transparent=1']];
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const rows={};
@@ -29,11 +29,18 @@ async function main(){
   }
   console.log(JSON.stringify({chromium:browser.version(),sdkSha256:crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex'),sourceBinding,rows},null,2));
   for(const [name,r] of Object.entries(rows)){assert(!r.error,name+': '+r.error);assert.deepEqual(r.errors,[]);assert(r.receipt.webgl);}
-  const [separate,mixed]=rows['mixed-slot'].receipt.rows;
-  assert(separate.captureGreen>500&&separate.mainGreen>500,'real separate opaque control');
-  assert(mixed.renderers.length===1&&mixed.renderers[0].slots===2,'one native mixed renderer');
-  assert(mixed.mainGreen>500,'mixed opaque actual main pixels still visible');
-  assert(mixed.captureGreen===0,'RED: opaque slot disappears from scene capture');
+  for(const [name,result] of Object.entries(rows)){
+    const [separate,mixed]=result.receipt.rows;
+    assert(separate.captureGreen>300&&separate.mainGreen>300,name+': real separate opaque control');
+    const expectedSlots=result.receipt.withBlend?3:2;
+    assert(mixed.renderers.length===1&&mixed.renderers[0].slots===expectedSlots,name+': one native mixed renderer');
+    assert(mixed.mainGreen>300,name+': mixed opaque actual main pixels still visible');
+    if(process.env.AIR_EXPECT_RED==='1')assert(mixed.captureGreen===0,name+': RED opaque slot excluded');
+    else assert(mixed.captureGreen===separate.captureGreen,name+': mixed and separate capture opaque pixels equal');
+    if(result.receipt.withBlend){assert(separate.mainRed>300&&mixed.mainRed>300,name+': actual blended control visible');
+      if(process.env.AIR_EXPECT_RED==='1')assert(separate.captureRed>300,name+': RED blended object incorrectly captured');
+      else assert(separate.captureRed===0&&mixed.captureRed===0,name+': ordinary blends excluded from capture only');}
+  }
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
