@@ -744,6 +744,10 @@ No extracted `src/cocos/` files are edited.
 
 The AIR PAL transformation adds a canvas-bound render-scale multiplier to the already capped DPR. The native PAL resize notification keeps View, input and the presentation swapchain in the same coordinate space; the vendored PAL baseline is unchanged. This is independent of upstream pipeline shading scale.
 
+### Mesh picking on AABB faces
+
+The core intersection and the mesh/submesh broad phase share a closed-slab test. A parallel ray on either face no longer produces NaN or suppresses a valid triangle edge hit. A stationary ray has no positive hit; moving rays from inside still return the exit distance. Regression: `test/smoke/parallel-ray-picking.test.ts`. The OBB algorithm is unchanged.
+
 ### Closest point on a transformed plane
 
 AIR projects using the squared normal length, since transforming a plane can change the length of its normal without changing its geometric meaning. `geometry.distance.pt_point_plane` supports snapping a point in place; its zero-normal fallback leaves the point unchanged. The plane-equation numerator used by ray/line intersection is unchanged. Regression: `test/smoke/closest-point-on-plane.test.ts`.
@@ -751,6 +755,14 @@ AIR projects using the squared normal length, since transforming a plane can cha
 ### Mirrored sphere bounds
 
 AIR uses the largest absolute scale component for a transformed geometry sphere. Negative scale reflects an axis but does not shrink its length. Builtin sphere collider radius updates use the same rule as node transform synchronization; no external physics backend is changed.
+
+### Initial builtin capsule collider dimensions
+
+The builtin physics backend applies the configured cylinder height when a capsule collider first loads, including a height set while its node was inactive. Initialization and subsequent height changes use the same setter. Regression: `test/smoke/builtin-capsule-initial-height.test.ts`.
+
+### Capsule transform axis
+
+AIR scales the capsule’s total height along its declared local X, Y or Z axis, including reflected scales, and reads source dimensions before updating an aliased output. The existing maximum-component radius and zero-length clamp are unchanged. Regression: `test/smoke/capsule-axis-transform.test.ts` (geometry queries and builtin collider AABBs).
 
 ### Mirrored box bounds
 
@@ -761,6 +773,10 @@ AIR uses absolute scale components for OBB half extents in both transforms and b
 2026-12-27 animation key insertion: `KeyframeCurve.addKeyFrame()` and `updateTime()` use the binary-search insertion position for intermediate keys. This keeps times sorted and preserves sampling for real, quaternion and legacy animation curves; duplicate-time policy is unchanged.
 
 2026-12-29 primitives: `wireframed()` and its legacy index-array helper now deduplicate triangle edges without truncating 32-bit vertex indices. First-visit orientation and order are unchanged. Regression: `test/smoke/wide-wireframe-indices.test.ts`.
+
+### Ray intersections on oriented box faces
+
+For a ray parallel to an OBB slab, the origin must lie between its two faces, inclusive. A parallel slab does not shorten the hit interval; a stationary ray has no forward hit. Regression: `test/smoke/ray-obb-parallel.test.ts`.
 
 ### Static mesh index at the 16-bit restart boundary
 
