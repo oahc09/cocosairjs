@@ -1,0 +1,1106 @@
+{
+  "scope": "U13 native texture slice only; G13 and release remain NOT signed.",
+  "source": "src/air/assets/native-ktx2.ts",
+  "fixtureSource": "test/fixtures/native-ktx2/generate.mjs",
+  "fixtureFiles": 24,
+  "fixtureValidation": {
+    "tool": "Khronos KTX-Software 4.4.2, ktx create --raw then ktx validate separately for each generated file",
+    "distributionSHA256": "ca635ed489d8bf54fac8d7687056c651193de0740830a7738cc034adc63e3027",
+    "upstream": "https://github.com/KhronosGroup/KTX-Software/releases/tag/v4.4.2"
+  },
+  "platform": "Chromium software rendering, ANGLE SwiftShader and software WebGPU. Not physical mobile GPU.",
+  "command": "Set CHROME_BIN to Chromium, AIR_SDK_DIR to a same-source unminified ESM and run node tools/verify/upstream-native-ktx2-browser.cjs (twice: AIR_UNALIGNED=0 and 1). The probe verifies texels, not a visual impression.",
+  "negativeControls": {
+    "initialAligned": {
+      "chromium": "158.0.8127.0",
+      "sdkSha256": "79be71ad16885bed1c4607c0b708344ae55ae8d710b9794a50730a55b5cc6ce5",
+      "backends": [
+        {
+          "backend": "webgl2",
+          "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "gfxAPI": 7,
+          "nativeBC5": null,
+          "requestsOutsideHost": 0,
+          "pageErrors": [],
+          "checks": [
+            {
+              "name": "rgba",
+              "status": "PASS",
+              "checkCount": 2
+            },
+            {
+              "name": "array",
+              "status": "PASS",
+              "checkCount": 4
+            },
+            {
+              "name": "cube",
+              "status": "PASS",
+              "checkCount": 12
+            },
+            {
+              "name": "volume",
+              "status": "PASS",
+              "checkCount": 3
+            },
+            {
+              "name": "half",
+              "status": "PASS",
+              "checkCount": 2
+            },
+            {
+              "name": "float",
+              "status": "PASS",
+              "checkCount": 2
+            },
+            {
+              "name": "bc5_unorm",
+              "status": "NOT_SUPPORTED",
+              "checkCount": 0,
+              "detail": "[AIR_E_KTX2_DEVICE_FORMAT] device cannot sample BC5"
+            }
+          ]
+        },
+        {
+          "backend": "webgpu",
+          "adapter": "WebGPU adapter",
+          "gfxAPI": 8,
+          "nativeBC5": null,
+          "requestsOutsideHost": 0,
+          "pageErrors": [],
+          "checks": [
+            {
+              "name": "rgba",
+              "status": "PASS",
+              "checkCount": 2
+            },
+            {
+              "name": "array",
+              "status": "PASS",
+              "checkCount": 4
+            },
+            {
+              "name": "cube",
+              "status": "FAIL",
+              "checkCount": 0,
+              "detail": "[AIR_E_KTX2_DEVICE_LIMIT] texture exceeds the device dimension or layer limit"
+            },
+            {
+              "name": "volume",
+              "status": "PASS",
+              "checkCount": 3
+            },
+            {
+              "name": "half",
+              "status": "PASS",
+              "checkCount": 2
+            },
+            {
+              "name": "float",
+              "status": "PASS",
+              "checkCount": 2
+            },
+            {
+              "name": "bc5_unorm",
+              "status": "NOT_SUPPORTED",
+              "checkCount": 0,
+              "detail": "[AIR_E_KTX2_DEVICE_FORMAT] device cannot sample BC5"
+            }
+          ]
+        }
+      ]
+    },
+    "initialEmbeddedOffset1": {
+      "chromium": "158.0.8127.0",
+      "sdkSha256": "79be71ad16885bed1c4607c0b708344ae55ae8d710b9794a50730a55b5cc6ce5",
+      "backends": [
+        {
+          "backend": "webgl2",
+          "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "gfxAPI": 7,
+          "nativeBC5": null,
+          "requestsOutsideHost": 0,
+          "pageErrors": [],
+          "checks": [
+            {
+              "name": "rgba",
+              "status": "PASS",
+              "checkCount": 2
+            },
+            {
+              "name": "array",
+              "status": "PASS",
+              "checkCount": 4
+            },
+            {
+              "name": "cube",
+              "status": "PASS",
+              "checkCount": 12
+            },
+            {
+              "name": "volume",
+              "status": "PASS",
+              "checkCount": 3
+            },
+            {
+              "name": "half",
+              "status": "FAIL",
+              "checkCount": 0,
+              "detail": "start offset of Uint16Array should be a multiple of 2"
+            },
+            {
+              "name": "float",
+              "status": "FAIL",
+              "checkCount": 0,
+              "detail": "start offset of Float32Array should be a multiple of 4"
+            },
+            {
+              "name": "bc5_unorm",
+              "status": "NOT_SUPPORTED",
+              "checkCount": 0,
+              "detail": "[AIR_E_KTX2_DEVICE_FORMAT] device cannot sample BC5"
+            }
+          ]
+        },
+        {
+          "backend": "webgpu",
+          "adapter": "WebGPU adapter",
+          "gfxAPI": 8,
+          "nativeBC5": null,
+          "requestsOutsideHost": 0,
+          "pageErrors": [],
+          "checks": [
+            {
+              "name": "rgba",
+              "status": "PASS",
+              "checkCount": 2
+            },
+            {
+              "name": "array",
+              "status": "PASS",
+              "checkCount": 4
+            },
+            {
+              "name": "cube",
+              "status": "FAIL",
+              "checkCount": 0,
+              "detail": "[AIR_E_KTX2_DEVICE_LIMIT] texture exceeds the device dimension or layer limit"
+            },
+            {
+              "name": "volume",
+              "status": "PASS",
+              "checkCount": 3
+            },
+            {
+              "name": "half",
+              "status": "PASS",
+              "checkCount": 2
+            },
+            {
+              "name": "float",
+              "status": "PASS",
+              "checkCount": 2
+            },
+            {
+              "name": "bc5_unorm",
+              "status": "NOT_SUPPORTED",
+              "checkCount": 0,
+              "detail": "[AIR_E_KTX2_DEVICE_FORMAT] device cannot sample BC5"
+            }
+          ]
+        }
+      ]
+    },
+    "afterCubeAndAlignmentBeforeRGTC": {
+      "chromium": "158.0.8127.0",
+      "sdkSha256": "1e3782237cd75323513b4b9d9a8b5dfa4e218245eb598041439738d48fff8b8d",
+      "backends": [
+        {
+          "backend": "webgl2",
+          "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "gfxAPI": 7,
+          "nativeBC5": true,
+          "requestsOutsideHost": 0,
+          "pageErrors": [],
+          "checks": [
+            {
+              "name": "rgba",
+              "status": "PASS",
+              "checkCount": 2
+            },
+            {
+              "name": "array",
+              "status": "PASS",
+              "checkCount": 4
+            },
+            {
+              "name": "cube",
+              "status": "PASS",
+              "checkCount": 12
+            },
+            {
+              "name": "volume",
+              "status": "PASS",
+              "checkCount": 3
+            },
+            {
+              "name": "half",
+              "status": "PASS",
+              "checkCount": 2
+            },
+            {
+              "name": "float",
+              "status": "PASS",
+              "checkCount": 2
+            },
+            {
+              "name": "bc5_unorm",
+              "status": "NOT_SUPPORTED",
+              "checkCount": 0,
+              "detail": "[AIR_E_KTX2_DEVICE_FORMAT] device cannot sample BC5"
+            }
+          ]
+        },
+        {
+          "backend": "webgpu",
+          "adapter": "WebGPU adapter",
+          "gfxAPI": 8,
+          "nativeBC5": true,
+          "requestsOutsideHost": 0,
+          "pageErrors": [],
+          "checks": [
+            {
+              "name": "rgba",
+              "status": "PASS",
+              "checkCount": 2
+            },
+            {
+              "name": "array",
+              "status": "PASS",
+              "checkCount": 4
+            },
+            {
+              "name": "cube",
+              "status": "PASS",
+              "checkCount": 12
+            },
+            {
+              "name": "volume",
+              "status": "PASS",
+              "checkCount": 3
+            },
+            {
+              "name": "half",
+              "status": "PASS",
+              "checkCount": 2
+            },
+            {
+              "name": "float",
+              "status": "PASS",
+              "checkCount": 2
+            },
+            {
+              "name": "bc5_unorm",
+              "status": "NOT_SUPPORTED",
+              "checkCount": 0,
+              "detail": "[AIR_E_KTX2_DEVICE_FORMAT] device cannot sample BC5"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "finalAligned": {
+    "chromium": "158.0.8127.0",
+    "sdkSha256": "025a732be32a75cc20fcd6e6f010b42e3c9b8f3938b56a25ad83050880415db3",
+    "backends": [
+      {
+        "backend": "webgl2",
+        "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "gfxAPI": 7,
+        "nativeBC5": true,
+        "requestsOutsideHost": 0,
+        "pageErrors": [],
+        "checks": [
+          {
+            "name": "rgba",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "pixels": 16
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "pixels": 4
+              }
+            ]
+          },
+          {
+            "name": "array",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "pixels": 16
+              },
+              {
+                "mip": 0,
+                "l": 1,
+                "pixels": 16
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "pixels": 4
+              },
+              {
+                "mip": 1,
+                "l": 1,
+                "pixels": 4
+              }
+            ]
+          },
+          {
+            "name": "cube",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "pixels": 16
+              },
+              {
+                "mip": 0,
+                "l": 1,
+                "pixels": 16
+              },
+              {
+                "mip": 0,
+                "l": 2,
+                "pixels": 16
+              },
+              {
+                "mip": 0,
+                "l": 3,
+                "pixels": 16
+              },
+              {
+                "mip": 0,
+                "l": 4,
+                "pixels": 16
+              },
+              {
+                "mip": 0,
+                "l": 5,
+                "pixels": 16
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "pixels": 4
+              },
+              {
+                "mip": 1,
+                "l": 1,
+                "pixels": 4
+              },
+              {
+                "mip": 1,
+                "l": 2,
+                "pixels": 4
+              },
+              {
+                "mip": 1,
+                "l": 3,
+                "pixels": 4
+              },
+              {
+                "mip": 1,
+                "l": 4,
+                "pixels": 4
+              },
+              {
+                "mip": 1,
+                "l": 5,
+                "pixels": 4
+              }
+            ]
+          },
+          {
+            "name": "volume",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "pixels": 16
+              },
+              {
+                "mip": 0,
+                "l": 1,
+                "pixels": 16
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "pixels": 4
+              }
+            ]
+          },
+          {
+            "name": "half",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "pixels": 16
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "pixels": 4
+              }
+            ]
+          },
+          {
+            "name": "float",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "pixels": 16
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "pixels": 4
+              }
+            ]
+          },
+          {
+            "name": "bc5_unorm",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "sample": [
+                  128,
+                  129,
+                  0,
+                  255
+                ]
+              },
+              {
+                "mip": 1,
+                "sample": [
+                  128,
+                  129,
+                  0,
+                  255
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "backend": "webgpu",
+        "adapter": "WebGPU adapter",
+        "gfxAPI": 8,
+        "nativeBC5": true,
+        "requestsOutsideHost": 0,
+        "pageErrors": [],
+        "checks": [
+          {
+            "name": "rgba",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "bytes": 64
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "bytes": 16
+              }
+            ]
+          },
+          {
+            "name": "array",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "bytes": 64
+              },
+              {
+                "mip": 0,
+                "l": 1,
+                "bytes": 64
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "bytes": 16
+              },
+              {
+                "mip": 1,
+                "l": 1,
+                "bytes": 16
+              }
+            ]
+          },
+          {
+            "name": "cube",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "bytes": 64
+              },
+              {
+                "mip": 0,
+                "l": 1,
+                "bytes": 64
+              },
+              {
+                "mip": 0,
+                "l": 2,
+                "bytes": 64
+              },
+              {
+                "mip": 0,
+                "l": 3,
+                "bytes": 64
+              },
+              {
+                "mip": 0,
+                "l": 4,
+                "bytes": 64
+              },
+              {
+                "mip": 0,
+                "l": 5,
+                "bytes": 64
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "bytes": 16
+              },
+              {
+                "mip": 1,
+                "l": 1,
+                "bytes": 16
+              },
+              {
+                "mip": 1,
+                "l": 2,
+                "bytes": 16
+              },
+              {
+                "mip": 1,
+                "l": 3,
+                "bytes": 16
+              },
+              {
+                "mip": 1,
+                "l": 4,
+                "bytes": 16
+              },
+              {
+                "mip": 1,
+                "l": 5,
+                "bytes": 16
+              }
+            ]
+          },
+          {
+            "name": "volume",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "bytes": 64
+              },
+              {
+                "mip": 0,
+                "l": 1,
+                "bytes": 64
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "bytes": 16
+              }
+            ]
+          },
+          {
+            "name": "half",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "bytes": 128
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "bytes": 32
+              }
+            ]
+          },
+          {
+            "name": "float",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "bytes": 256
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "bytes": 64
+              }
+            ]
+          },
+          {
+            "name": "bc5_unorm",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "bytes": 16
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "bytes": 16
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "finalEmbeddedOffset1": {
+    "chromium": "158.0.8127.0",
+    "sdkSha256": "025a732be32a75cc20fcd6e6f010b42e3c9b8f3938b56a25ad83050880415db3",
+    "backends": [
+      {
+        "backend": "webgl2",
+        "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "gfxAPI": 7,
+        "nativeBC5": true,
+        "requestsOutsideHost": 0,
+        "pageErrors": [],
+        "checks": [
+          {
+            "name": "rgba",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "pixels": 16
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "pixels": 4
+              }
+            ]
+          },
+          {
+            "name": "array",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "pixels": 16
+              },
+              {
+                "mip": 0,
+                "l": 1,
+                "pixels": 16
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "pixels": 4
+              },
+              {
+                "mip": 1,
+                "l": 1,
+                "pixels": 4
+              }
+            ]
+          },
+          {
+            "name": "cube",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "pixels": 16
+              },
+              {
+                "mip": 0,
+                "l": 1,
+                "pixels": 16
+              },
+              {
+                "mip": 0,
+                "l": 2,
+                "pixels": 16
+              },
+              {
+                "mip": 0,
+                "l": 3,
+                "pixels": 16
+              },
+              {
+                "mip": 0,
+                "l": 4,
+                "pixels": 16
+              },
+              {
+                "mip": 0,
+                "l": 5,
+                "pixels": 16
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "pixels": 4
+              },
+              {
+                "mip": 1,
+                "l": 1,
+                "pixels": 4
+              },
+              {
+                "mip": 1,
+                "l": 2,
+                "pixels": 4
+              },
+              {
+                "mip": 1,
+                "l": 3,
+                "pixels": 4
+              },
+              {
+                "mip": 1,
+                "l": 4,
+                "pixels": 4
+              },
+              {
+                "mip": 1,
+                "l": 5,
+                "pixels": 4
+              }
+            ]
+          },
+          {
+            "name": "volume",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "pixels": 16
+              },
+              {
+                "mip": 0,
+                "l": 1,
+                "pixels": 16
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "pixels": 4
+              }
+            ]
+          },
+          {
+            "name": "half",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "pixels": 16
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "pixels": 4
+              }
+            ]
+          },
+          {
+            "name": "float",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "pixels": 16
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "pixels": 4
+              }
+            ]
+          },
+          {
+            "name": "bc5_unorm",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "sample": [
+                  128,
+                  129,
+                  0,
+                  255
+                ]
+              },
+              {
+                "mip": 1,
+                "sample": [
+                  128,
+                  129,
+                  0,
+                  255
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "backend": "webgpu",
+        "adapter": "WebGPU adapter",
+        "gfxAPI": 8,
+        "nativeBC5": true,
+        "requestsOutsideHost": 0,
+        "pageErrors": [],
+        "checks": [
+          {
+            "name": "rgba",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "bytes": 64
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "bytes": 16
+              }
+            ]
+          },
+          {
+            "name": "array",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "bytes": 64
+              },
+              {
+                "mip": 0,
+                "l": 1,
+                "bytes": 64
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "bytes": 16
+              },
+              {
+                "mip": 1,
+                "l": 1,
+                "bytes": 16
+              }
+            ]
+          },
+          {
+            "name": "cube",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "bytes": 64
+              },
+              {
+                "mip": 0,
+                "l": 1,
+                "bytes": 64
+              },
+              {
+                "mip": 0,
+                "l": 2,
+                "bytes": 64
+              },
+              {
+                "mip": 0,
+                "l": 3,
+                "bytes": 64
+              },
+              {
+                "mip": 0,
+                "l": 4,
+                "bytes": 64
+              },
+              {
+                "mip": 0,
+                "l": 5,
+                "bytes": 64
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "bytes": 16
+              },
+              {
+                "mip": 1,
+                "l": 1,
+                "bytes": 16
+              },
+              {
+                "mip": 1,
+                "l": 2,
+                "bytes": 16
+              },
+              {
+                "mip": 1,
+                "l": 3,
+                "bytes": 16
+              },
+              {
+                "mip": 1,
+                "l": 4,
+                "bytes": 16
+              },
+              {
+                "mip": 1,
+                "l": 5,
+                "bytes": 16
+              }
+            ]
+          },
+          {
+            "name": "volume",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "bytes": 64
+              },
+              {
+                "mip": 0,
+                "l": 1,
+                "bytes": 64
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "bytes": 16
+              }
+            ]
+          },
+          {
+            "name": "half",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "bytes": 128
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "bytes": 32
+              }
+            ]
+          },
+          {
+            "name": "float",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "bytes": 256
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "bytes": 64
+              }
+            ]
+          },
+          {
+            "name": "bc5_unorm",
+            "status": "PASS",
+            "measurement": [
+              {
+                "mip": 0,
+                "l": 0,
+                "bytes": 16
+              },
+              {
+                "mip": 1,
+                "l": 0,
+                "bytes": 16
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "host": {
+    "combinedJestSuites": "9 passed, 9 total",
+    "combinedJestAssertions": "138 passed, 138 total",
+    "provenance": "[file-map] rows=1434 modified=357 scanned(src/cocos|exports|pal)=1368 manifest=1283",
+    "provenancePassed": true
+  },
+  "remaining": [
+    "raw .astc containers and fallback matrix",
+    "BC5/normal reconstruction angular error vs RGBA in glTF material path; this test only verifies BC5 RG channels",
+    "controlled glTF linear/sRGB rendered pixel oracle across actual material combinations",
+    "Adreno or Mali native compressed upload and physical qualification",
+    "release packaging and complete M1–M4 acceptance"
+  ],
+  "testedFeatureCommit": "6efd8da980a50614b3cfbf053d811323b2d4cb97",
+  "negativeFeatureCommit": "d128da91a0a5083889002c7ad3979599b506f6c9",
+  "cubeAlignmentCommit": "1d982af9de608a295c2c9beca14062523f697056",
+  "cpuRegressionsBeforeRouting": "4 failed, 134 passed (9 suites; 138 tests); all four native BC4/BC5 variants failed"
+}

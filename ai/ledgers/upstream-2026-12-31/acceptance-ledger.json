@@ -163,8 +163,8 @@
       "existingCheck": "test/smoke/smoke-20-gltf-transmission.test.ts",
       "observations": ["B05", "B11"],
       "status": "NOT_RUN",
-      "progress": "External R156 PR #114 55d0a4f8 on ef650d55: 4 RED -> 11/11 software-browser and 47/47 Jest over two classification/cleanup defects. Pending review, not integrated here or a G12 sign-off.",
-      "coordination": "Separate evolving implementation; do not duplicate or treat as accepted."
+      "progress": "External R156 PR #114 55d0a4f8 on ef650d55: 4 RED -> 11/11 software-browser and 47/47 Jest over two classification/cleanup defects. Merged via dc7aef51 and integrated from main 1cd2abed. Those two fixes are not a G12 sign-off.",
+      "coordination": "R156 kept its own PR/lineage; retain scope limits and do not duplicate."
     },
     {
       "id": "U13",
@@ -175,7 +175,7 @@
       "existingCheck": "test/smoke/smoke-14-gltf-ktx2.test.ts",
       "observations": ["A06", "A07", "B06"],
       "status": "NOT_RUN",
-      "progress": "Pinned Basis WASM: no-device-formats path formerly chose ASTC on legal UASTC source; now RGBA8 only. Explicit compressed and omitted-list ranking preserved. Added standalone native vkFormat route separate from glTF Basis: 24 original CLI-generated KTX2 fixtures passed Khronos 4.4.2 validate; native/previous Basis suites 41/41. See test/fixtures/native-ktx2. Same-source browser runs rejected cube size 0 on WebGPU and misaligned 16/32-bit data on WebGL2. Fixes under verification; no physical signoff."
+      "progress": "Standalone native KTX2 is separate from glTF KHR_texture_basisu. 24 original KTX2s validate with Khronos CLI 4.4.2. Fixed empty Basis capability fallback, failed native WebGPU cube admission, misaligned float/half WebGL2 data, and false BC4/BC5 capability/format mapping. In Chromium 158 SwiftShader both real backends returned original RGBA/array/cube/3D/half/float/BC5 data on aligned and odd-offset transport (28/28 rows). WebGL BC5 decoded exactly RG=128,129 at both mips, and WebGPU returned both original 16-byte blocks. See native-ktx2-receipt.json for red/green and limitations; raw ASTC, glTF normal reconstruction, and physical Adreno/Mali are not signed."
     },
     {
       "id": "U14",
