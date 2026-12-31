@@ -11,8 +11,8 @@ export const ABOVE = 1 << 3,
     CAUSTIC = 1 << 6,
     HUD = 1 << 25;
 export const palette = [
-    { name: 'warm limestone', color: [0.76, 0.65, 0.46], roughness: 0.81, metallic: 0 },
-    { name: 'pale plaster', color: [0.82, 0.79, 0.69], roughness: 0.92, metallic: 0 },
+    { name: 'warm limestone', color: [0.53, 0.41, 0.24], roughness: 0.81, metallic: 0 },
+    { name: 'pale plaster', color: [0.68, 0.64, 0.52], roughness: 0.92, metallic: 0 },
     { name: 'dark basalt', color: [0.13, 0.19, 0.2], roughness: 0.64, metallic: 0 },
     { name: 'brushed brass', color: [0.57, 0.32, 0.11], roughness: 0.29, metallic: 0.73 },
     { name: 'aquamarine tile', color: [0.04, 0.27, 0.27], roughness: 0.35, metallic: 0.05 },

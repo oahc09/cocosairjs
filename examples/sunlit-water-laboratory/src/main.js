@@ -148,7 +148,7 @@ const ui = camera(
 );
 ui.c.projection = cc.Camera.ProjectionType.ORTHO;
 ui.c.orthoHeight = H / 2;
-ui.n.setPosition(0, 0, 100);
+ui.n.setPosition(0, 0, 10);
 ui.n.lookAt(cc.Vec3.ZERO);
 if (!native) ui.c.clearFlags = cc.Camera.ClearFlag.DONT_CLEAR;
 main.c.usePostProcess = true;
@@ -165,15 +165,25 @@ const bloom = main.n.addComponent(cc.postProcess.Bloom);
 bloom.threshold = 0.65;
 bloom.intensity = 0.65;
 bloom.iterations = 3;
-scene.globals.ambient.skyIllum = 9000;
+scene.globals.ambient.skyIllum = 5000;
 scene.globals.ambient.skyColor = new cc.Vec4(0.6, 0.74, 0.83, 1);
 scene.globals.ambient.groundColor = new cc.Vec4(0.32, 0.27, 0.18, 1);
 scene.globals.skybox.enabled = false;
 const lamp = new cc.Node('Sun through open roof');
 scene.addChild(lamp);
-lamp.setRotationFromEuler(-50, -28, 0);
+lamp.setPosition(-5, 10, 5);
+lamp.lookAt(new cc.Vec3(0, 0, 0));
 const sun = lamp.addComponent(cc.DirectionalLight);
-sun.illuminance = 22000;
+sun.illuminance = 14000;
+sun.shadowEnabled = true;
+sun.shadowFixedArea = true;
+sun.shadowOrthoSize = 9;
+sun.shadowNear = 0.1;
+sun.shadowFar = 40;
+sun.shadowPcf = 1;
+scene.globals.shadows.type = 1;
+scene.globals.shadows.shadowMapSize = 1024;
+scene.globals.shadows.enabled = true;
 sun.color = new cc.Color(255, 231, 184);
 const authored = layout();
 asset = await new cc.GLTFLoader({ directGGXMultiscatter: true }).parseAsync(makeHallGLB(cc.primitives.box(), authored));
@@ -186,7 +196,11 @@ function walk(node) {
     if (data) {
         node.layer = data.layer;
         const r = node.getComponent(cc.MeshRenderer);
-        if (r) pbrRenderers.push({ r, data, node });
+        if (r) {
+            r.shadowCastingMode = cc.MeshRenderer.ShadowCastingMode.ON;
+            r.receiveShadow = true;
+            pbrRenderers.push({ r, data, node });
+        }
     }
     for (const child of node.children) walk(child);
 }
@@ -243,6 +257,19 @@ surface('Shared wave refracted-ray landing', grid(POOL_W, POOL_D, 100, 86), mats
     POOL_Z,
 ]);
 surface('Submerged tiled caustic receiver', grid(POOL_W, POOL_D, 10, 10), mats.floor, BELOW, [0, -0.78, POOL_Z]);
+// True surrounding architecture/sky geometry instead of a black clear or a CSS backdrop.
+function environmentBox(name, p, size, color) {
+    const material = new cc.Material();
+    material.initialize({ effectName: 'builtin-unlit' });
+    material.setProperty('mainColor', new cc.Color(...color, 255));
+    resources.materials.push(material);
+    const node = surface(name, cc.primitives.box(), material, ABOVE, p);
+    node.setScale(...size);
+    return node;
+}
+environmentBox('Surrounding charcoal court', [0, -1.5, 0], [45, 0.2, 45], [34, 56, 56]);
+environmentBox('Exterior daylight beyond west apertures', [-12, 7, 0], [0.18, 18, 46], [108, 153, 167]);
+environmentBox('Exterior daylight beyond rear apertures', [0, 7, -13], [46, 18, 0.18], [139, 178, 185]);
 mats.water.setProperty('reflectionMap', reflection.rt);
 mats.water.setProperty('refractionMap', refraction.rt);
 mats.floor.setProperty('causticMap', caustic.rt);
@@ -250,7 +277,7 @@ const impact = new cc.Vec4(0, 0, 0, 0),
     wave = new cc.Vec4(),
     v = (a) => new cc.Vec3(...a);
 const posePath = [
-    { eye: [9.8, 6.65, 10.8], look: [-0.25, 1.15, -0.45] },
+    { eye: [8.8, 5.8, 10.2], look: [-0.25, 1.35, -0.45] },
     { eye: [7.45, 4.85, 11.3], look: [0.1, 1.0, -0.75] },
     { eye: [10.2, 5.65, 8.4], look: [-0.65, 1.25, -0.5] },
 ];
