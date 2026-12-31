@@ -7,7 +7,17 @@ const atlas = makeAirVolumeAtlasLayout(16, 8);
 const attenuation: number = airVolumeTransmittance(Math.log(2), 2);
 const taa = new postProcess.TAA(); taa.temporalUpscale = true; taa.reconstructionFilter = 'lanczos2'; taa.resetHistory();
 const capture = new AirTransmissionCapture(); capture.mainCamera = null;
-function native(app: AirApp) { return [createAirVoxelProbeBaker(app), createAirVolumetricParticleField(app, { count: 1000, width: 64, height: 64 })]; }
+async function native(app: AirApp) {
+    const baker = await createAirVoxelProbeBaker(app);
+    const field = await createAirVolumetricParticleField(app, { count: 1000, width: 64, height: 64 });
+    const ready: boolean = baker.progress.ready;
+    const atlasWidth: number = field.atlasTexture.width;
+    // @ts-expect-error readiness cannot masquerade as string/any
+    const badReady: string = baker.progress.ready;
+    // @ts-expect-error atlas dimension cannot masquerade as string/any
+    const badWidth: string = field.atlasTexture.width;
+    return [baker, field, ready, atlasWidth, badReady, badWidth];
+}
 // @ts-expect-error only the public package exports are importable
 import { absent } from 'cocosair.js/src/air/rendering/voxel-probe-baker';
 // @ts-expect-error invalid reconstruction filter
