@@ -1,0 +1,406 @@
+{
+  "runner": "tools/verify/tarball-browser-consumer.cjs",
+  "measuredAt": "2026-12-31T19:55:41.765Z",
+  "tarball": "cocosair.js-1.0.0.tgz",
+  "installed": {
+    "files": 9,
+    "entry": "build/npm/cocosair.module.js",
+    "bundleSha256_16": "6d9e413f5b4e754c"
+  },
+  "sourceMap": {
+    "present": false,
+    "linked": false
+  },
+  "developmentSourceMap": {
+    "present": true,
+    "linked": true
+  },
+  "browserMatrix": {
+    "fixtureSha256": "b88e8d6547a861a22f47622ac0357711e61e6b2e2842c275fec0e66162757d65",
+    "installedBundles": {
+      "cocosair.module.js": "6d9e413f5b4e754ced4af09e2967f9a727fcb851968ad8471b0c60487514ca53",
+      "cocosair.module.min.js": "d26cf70ae422740f4292414db8425bb9ab4c4b3e879bc109fc2f0d4533518140"
+    },
+    "shutdownScope": "Owned Playwright browser child close event plus transport/server acknowledgments; bounded failure remains FAIL",
+    "results": [
+      {
+        "id": "importmap-unminified",
+        "url": "http://127.0.0.1:38073/",
+        "status": "PASS",
+        "pageErrors": [],
+        "cspErrors": [],
+        "requests": [
+          "/",
+          "/browser-main.js",
+          "/installed/build/npm/cocosair.module.js"
+        ],
+        "failedRequests": [],
+        "booted": true,
+        "probe": {
+          "apiRoundtrip": "function,Scene,Node,Camera,MeshRenderer,Material,Color",
+          "apiTypes": {
+            "createAirApp": "function",
+            "Scene": "function",
+            "Node": "function",
+            "Camera": "function",
+            "MeshRenderer": "function",
+            "Material": "function",
+            "Color": "function"
+          },
+          "nonZeroAlphaPixels": 100,
+          "canvasSize": "480x320",
+          "firstFrame": {
+            "step": 1,
+            "dt": 0,
+            "afterDraw": true
+          },
+          "nativeInstances": {
+            "separateNode": true,
+            "separateRenderer": true,
+            "parentMatches": true,
+            "nativeScene": true,
+            "nativeNode": true,
+            "nativeRenderer": true,
+            "nativeMaterial": true
+          },
+          "backend": "webgl2",
+          "buildDate": "202701010347",
+          "buildNumber": 312
+        },
+        "presentation": {
+          "screenshot": "importmap-unminified.png",
+          "sha256": "88406b4eb0464f0599b817a5f943256048f78774ee2e68370e5ac0d11caa5375",
+          "redPixels": 16803,
+          "width": 480,
+          "height": 320
+        },
+        "lifecycle": {
+          "released": {
+            "status": "released",
+            "scene": "Node.923",
+            "completed": [
+              "upstream-sdk-fixture-assets#1"
+            ],
+            "pending": [],
+            "failures": [],
+            "retained": [
+              "runtime",
+              "scheduler",
+              "builtin-resources",
+              "shared-asset-caches"
+            ],
+            "measurements": {
+              "gpuMemory": "unavailable",
+              "reason": "WebGL provides no portable complete GPU allocation measurement; scene destruction is not proof of zero leaks."
+            }
+          },
+          "closed": {
+            "status": "released",
+            "scene": null,
+            "completed": [
+              "upstream-sdk-fixture-assets#1"
+            ],
+            "pending": [],
+            "failures": [],
+            "retained": [
+              "runtime",
+              "scheduler",
+              "builtin-resources",
+              "shared-asset-caches"
+            ],
+            "measurements": {
+              "gpuMemory": "unavailable",
+              "reason": "WebGL provides no portable complete GPU allocation measurement; scene destruction is not proof of zero leaks."
+            },
+            "physicsPreparation": {
+              "attemptGeneration": 1,
+              "status": "closed",
+              "acquired": [],
+              "originalError": null,
+              "cleanupErrors": []
+            }
+          },
+          "scene": null,
+          "sceneValid": false,
+          "meshValid": false,
+          "materialValid": false,
+          "terminalCode": "AIR_E_APP_CLOSED"
+        },
+        "optionalRequests": [],
+        "contextClosed": true
+      },
+      {
+        "id": "importmap-nested-csp",
+        "url": "http://127.0.0.1:38073/nested/",
+        "status": "PASS",
+        "pageErrors": [],
+        "cspErrors": [],
+        "requests": [
+          "/nested/",
+          "/browser-main.js",
+          "/installed/build/npm/cocosair.module.js"
+        ],
+        "failedRequests": [],
+        "booted": true,
+        "probe": {
+          "apiRoundtrip": "function,Scene,Node,Camera,MeshRenderer,Material,Color",
+          "apiTypes": {
+            "createAirApp": "function",
+            "Scene": "function",
+            "Node": "function",
+            "Camera": "function",
+            "MeshRenderer": "function",
+            "Material": "function",
+            "Color": "function"
+          },
+          "nonZeroAlphaPixels": 100,
+          "canvasSize": "480x320",
+          "firstFrame": {
+            "step": 1,
+            "dt": 0,
+            "afterDraw": true
+          },
+          "nativeInstances": {
+            "separateNode": true,
+            "separateRenderer": true,
+            "parentMatches": true,
+            "nativeScene": true,
+            "nativeNode": true,
+            "nativeRenderer": true,
+            "nativeMaterial": true
+          },
+          "backend": "webgl2",
+          "buildDate": "202701010347",
+          "buildNumber": 312
+        },
+        "presentation": {
+          "screenshot": "importmap-nested-csp.png",
+          "sha256": "88406b4eb0464f0599b817a5f943256048f78774ee2e68370e5ac0d11caa5375",
+          "redPixels": 16803,
+          "width": 480,
+          "height": 320
+        },
+        "lifecycle": {
+          "released": {
+            "status": "released",
+            "scene": "Node.300",
+            "completed": [
+              "upstream-sdk-fixture-assets#1"
+            ],
+            "pending": [],
+            "failures": [],
+            "retained": [
+              "runtime",
+              "scheduler",
+              "builtin-resources",
+              "shared-asset-caches"
+            ],
+            "measurements": {
+              "gpuMemory": "unavailable",
+              "reason": "WebGL provides no portable complete GPU allocation measurement; scene destruction is not proof of zero leaks."
+            }
+          },
+          "closed": {
+            "status": "released",
+            "scene": null,
+            "completed": [
+              "upstream-sdk-fixture-assets#1"
+            ],
+            "pending": [],
+            "failures": [],
+            "retained": [
+              "runtime",
+              "scheduler",
+              "builtin-resources",
+              "shared-asset-caches"
+            ],
+            "measurements": {
+              "gpuMemory": "unavailable",
+              "reason": "WebGL provides no portable complete GPU allocation measurement; scene destruction is not proof of zero leaks."
+            },
+            "physicsPreparation": {
+              "attemptGeneration": 1,
+              "status": "closed",
+              "acquired": [],
+              "originalError": null,
+              "cleanupErrors": []
+            }
+          },
+          "scene": null,
+          "sceneValid": false,
+          "meshValid": false,
+          "materialValid": false,
+          "terminalCode": "AIR_E_APP_CLOSED"
+        },
+        "optionalRequests": [],
+        "contextClosed": true
+      },
+      {
+        "id": "importmap-minified",
+        "url": "http://127.0.0.1:38073/min/",
+        "status": "PASS",
+        "pageErrors": [],
+        "cspErrors": [],
+        "requests": [
+          "/min/",
+          "/browser-main.js",
+          "/installed/build/npm/cocosair.module.min.js"
+        ],
+        "failedRequests": [],
+        "booted": true,
+        "probe": {
+          "apiRoundtrip": "function,eO,e,HM,MG,e,Ar",
+          "apiTypes": {
+            "createAirApp": "function",
+            "Scene": "function",
+            "Node": "function",
+            "Camera": "function",
+            "MeshRenderer": "function",
+            "Material": "function",
+            "Color": "function"
+          },
+          "nonZeroAlphaPixels": 100,
+          "canvasSize": "480x320",
+          "firstFrame": {
+            "step": 1,
+            "dt": 0,
+            "afterDraw": true
+          },
+          "nativeInstances": {
+            "separateNode": true,
+            "separateRenderer": true,
+            "parentMatches": true,
+            "nativeScene": true,
+            "nativeNode": true,
+            "nativeRenderer": true,
+            "nativeMaterial": true
+          },
+          "backend": "webgl2",
+          "buildDate": "202701010349",
+          "buildNumber": 313
+        },
+        "presentation": {
+          "screenshot": "importmap-minified.png",
+          "sha256": "88406b4eb0464f0599b817a5f943256048f78774ee2e68370e5ac0d11caa5375",
+          "redPixels": 16803,
+          "width": 480,
+          "height": 320
+        },
+        "lifecycle": {
+          "released": {
+            "status": "released",
+            "scene": "Node.90",
+            "completed": [
+              "upstream-sdk-fixture-assets#1"
+            ],
+            "pending": [],
+            "failures": [],
+            "retained": [
+              "runtime",
+              "scheduler",
+              "builtin-resources",
+              "shared-asset-caches"
+            ],
+            "measurements": {
+              "gpuMemory": "unavailable",
+              "reason": "WebGL provides no portable complete GPU allocation measurement; scene destruction is not proof of zero leaks."
+            }
+          },
+          "closed": {
+            "status": "released",
+            "scene": null,
+            "completed": [
+              "upstream-sdk-fixture-assets#1"
+            ],
+            "pending": [],
+            "failures": [],
+            "retained": [
+              "runtime",
+              "scheduler",
+              "builtin-resources",
+              "shared-asset-caches"
+            ],
+            "measurements": {
+              "gpuMemory": "unavailable",
+              "reason": "WebGL provides no portable complete GPU allocation measurement; scene destruction is not proof of zero leaks."
+            },
+            "physicsPreparation": {
+              "attemptGeneration": 1,
+              "status": "closed",
+              "acquired": [],
+              "originalError": null,
+              "cleanupErrors": []
+            }
+          },
+          "scene": null,
+          "sceneValid": false,
+          "meshValid": false,
+          "materialValid": false,
+          "terminalCode": "AIR_E_APP_CLOSED"
+        },
+        "optionalRequests": [],
+        "contextClosed": true
+      }
+    ],
+    "vite": "NOT_RUN (supply --vite=<Vite 7.1.12 package directory>)",
+    "browserProcess": {
+      "pid": 62,
+      "closeObserved": true,
+      "code": 0,
+      "signal": null,
+      "closeErrors": []
+    },
+    "browser": {
+      "name": "chromium",
+      "version": "158.0.8127.0",
+      "executable": "/tmp/chromium",
+      "args": [
+        "--use-gl=angle",
+        "--enable-unsafe-swiftshader",
+        "--disable-gpu-sandbox"
+      ]
+    },
+    "browserClosed": true,
+    "passed": true
+  },
+  "booted": true,
+  "probe": {
+    "apiRoundtrip": "function,Scene,Node,Camera,MeshRenderer,Material,Color",
+    "apiTypes": {
+      "createAirApp": "function",
+      "Scene": "function",
+      "Node": "function",
+      "Camera": "function",
+      "MeshRenderer": "function",
+      "Material": "function",
+      "Color": "function"
+    },
+    "nonZeroAlphaPixels": 100,
+    "canvasSize": "480x320",
+    "firstFrame": {
+      "step": 1,
+      "dt": 0,
+      "afterDraw": true
+    },
+    "nativeInstances": {
+      "separateNode": true,
+      "separateRenderer": true,
+      "parentMatches": true,
+      "nativeScene": true,
+      "nativeNode": true,
+      "nativeRenderer": true,
+      "nativeMaterial": true
+    },
+    "backend": "webgl2",
+    "buildDate": "202701010347",
+    "buildNumber": 312
+  },
+  "pageErrors": [],
+  "nested": {
+    "booted": true,
+    "cspErrors": [],
+    "status": "PASS"
+  },
+  "browserClosed": true,
+  "ok": true
+}
