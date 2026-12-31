@@ -74,7 +74,7 @@ const edges = [
 ] as const;
 // Identical global face ordering on both neighbouring cells. Four-crossing saddle tie takes
 // the same diagonal on either side. Interior ambiguous cells retain separate boundary loops.
-const faces = [
+const faces: ReadonlyArray<readonly [readonly number[], readonly number[]]> = [
     [
         [0, 1, 2, 3],
         [0, 1, 2, 3],
@@ -386,89 +386,92 @@ export class AirMarchingCubes {
         this.field = field;
         this.iso = iso;
         this.vertexCount = this.indexCount = this.evaluatedNormals = 0;
-        let activeCells = 0,
-            visitedCells = 0;
-        if (this.mode === 'reference') {
-            for (const value of field) if (!Number.isFinite(value)) failure('scalar samples must be finite');
-            for (let z = 0; z < n - 1; z++)
-                for (let y = 0; y < n - 1; y++)
-                    for (let x = 0; x < n - 1; x++) {
-                        visitedCells++;
-                        const q = (z * n + y) * n + x;
-                        let mask = 0;
-                        for (let i = 0; i < 8; i++) if (field[q + this.offsets[i]] > iso) mask |= 1 << i;
-                        if (mask === 0 || mask === 255) continue;
-                        activeCells++;
-                        this.cell(x, y, z, mask, null, null);
-                    }
-        } else {
-            let bottom = this.planes[0],
-                top = this.planes[1],
-                words = Math.ceil((n - 1) / 32);
-            const stride = this.stride,
-                lastMask = (n - 1) % 32 ? 0xffffffff >>> (32 - ((n - 1) % 32)) : -1;
-            this.pack(0, bottom);
-            for (let z = 0; z < n - 1; z++) {
-                this.pack(z + 1, top);
-                for (let y = 0; y < n - 1; y++)
-                    for (let w = 0; w < words; w++) {
-                        const i = y * stride + w,
-                            j = i + stride;
-                        const A = bottom.bits[i],
-                            B = bottom.bits[j],
-                            C = top.bits[i],
-                            D = top.bits[j],
-                            a = (A >>> 1) | (bottom.bits[i + 1] << 31),
-                            b = (B >>> 1) | (bottom.bits[j + 1] << 31),
-                            c = (C >>> 1) | (top.bits[i + 1] << 31),
-                            d = (D >>> 1) | (top.bits[j + 1] << 31);
-                        let bits = (A | B | C | D | a | b | c | d) & ~(A & B & C & D & a & b & c & d);
-                        if (w === words - 1) bits &= lastMask;
-                        while (bits) {
-                            const bit = bits & -bits,
-                                k = 31 - Math.clz32(bit);
-                            bits ^= bit;
-                            const mask =
-                                ((A >>> k) & 1) |
-                                (((a >>> k) & 1) << 1) |
-                                (((b >>> k) & 1) << 2) |
-                                (((B >>> k) & 1) << 3) |
-                                (((C >>> k) & 1) << 4) |
-                                (((c >>> k) & 1) << 5) |
-                                (((d >>> k) & 1) << 6) |
-                                (((D >>> k) & 1) << 7);
-                            activeCells++;
+        try {
+            let activeCells = 0,
+                visitedCells = 0;
+            if (this.mode === 'reference') {
+                for (const value of field) if (!Number.isFinite(value)) failure('scalar samples must be finite');
+                for (let z = 0; z < n - 1; z++)
+                    for (let y = 0; y < n - 1; y++)
+                        for (let x = 0; x < n - 1; x++) {
                             visitedCells++;
-                            this.cell((w << 5) + k, y, z, mask, bottom, top);
+                            const q = (z * n + y) * n + x;
+                            let mask = 0;
+                            for (let i = 0; i < 8; i++) if (field[q + this.offsets[i]] > iso) mask |= 1 << i;
+                            if (mask === 0 || mask === 255) continue;
+                            activeCells++;
+                            this.cell(x, y, z, mask, null, null);
                         }
-                    }
-                const swap = bottom;
-                bottom = top;
-                top = swap;
+            } else {
+                let bottom = this.planes[0],
+                    top = this.planes[1],
+                    words = Math.ceil((n - 1) / 32);
+                const stride = this.stride,
+                    lastMask = (n - 1) % 32 ? 0xffffffff >>> (32 - ((n - 1) % 32)) : -1;
+                this.pack(0, bottom);
+                for (let z = 0; z < n - 1; z++) {
+                    this.pack(z + 1, top);
+                    for (let y = 0; y < n - 1; y++)
+                        for (let w = 0; w < words; w++) {
+                            const i = y * stride + w,
+                                j = i + stride;
+                            const A = bottom.bits[i],
+                                B = bottom.bits[j],
+                                C = top.bits[i],
+                                D = top.bits[j],
+                                a = (A >>> 1) | (bottom.bits[i + 1] << 31),
+                                b = (B >>> 1) | (bottom.bits[j + 1] << 31),
+                                c = (C >>> 1) | (top.bits[i + 1] << 31),
+                                d = (D >>> 1) | (top.bits[j + 1] << 31);
+                            let bits = (A | B | C | D | a | b | c | d) & ~(A & B & C & D & a & b & c & d);
+                            if (w === words - 1) bits &= lastMask;
+                            while (bits) {
+                                const bit = bits & -bits,
+                                    k = 31 - Math.clz32(bit);
+                                bits ^= bit;
+                                const mask =
+                                    ((A >>> k) & 1) |
+                                    (((a >>> k) & 1) << 1) |
+                                    (((b >>> k) & 1) << 2) |
+                                    (((B >>> k) & 1) << 3) |
+                                    (((C >>> k) & 1) << 4) |
+                                    (((c >>> k) & 1) << 5) |
+                                    (((d >>> k) & 1) << 6) |
+                                    (((D >>> k) & 1) << 7);
+                                activeCells++;
+                                visitedCells++;
+                                this.cell((w << 5) + k, y, z, mask, bottom, top);
+                            }
+                        }
+                    const swap = bottom;
+                    bottom = top;
+                    top = swap;
+                }
             }
+            const scratchBytes = this.planes.reduce(
+                (sum, p) =>
+                    sum +
+                    p.edges.reduce((v, e) => v + e.byteLength, 0) +
+                    p.corners.byteLength +
+                    p.normals.byteLength +
+                    p.ready.byteLength +
+                    p.bits.byteLength,
+                0,
+            );
+            // Drop the caller array reference after synchronous extraction.
+            return {
+                positions: this.positions.subarray(0, this.vertexCount * 3),
+                normals: this.normals.subarray(0, this.vertexCount * 3),
+                indices: this.indices.subarray(0, this.indexCount),
+                activeCells,
+                visitedCells,
+                vertices: this.vertexCount,
+                triangles: this.indexCount / 3,
+                scratchBytes,
+                normalEvaluations: this.evaluatedNormals,
+            };
+        } finally {
+            this.field = new Float32Array(0);
         }
-        const scratchBytes = this.planes.reduce(
-            (sum, p) =>
-                sum +
-                p.edges.reduce((v, e) => v + e.byteLength, 0) +
-                p.corners.byteLength +
-                p.normals.byteLength +
-                p.ready.byteLength +
-                p.bits.byteLength,
-            0,
-        );
-        // Drop the caller array reference after synchronous extraction.
-        this.field = new Float32Array(0);
-        return {
-            positions: this.positions.subarray(0, this.vertexCount * 3),
-            normals: this.normals.subarray(0, this.vertexCount * 3),
-            indices: this.indices.subarray(0, this.indexCount),
-            activeCells,
-            visitedCells,
-            vertices: this.vertexCount,
-            triangles: this.indexCount / 3,
-            scratchBytes,
-            normalEvaluations: this.evaluatedNormals,
-        };
     }
 }

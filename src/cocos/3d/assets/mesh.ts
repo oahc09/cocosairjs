@@ -29,7 +29,8 @@ import { IDynamicGeometry } from '../../primitive/define';
 import { BufferBlob } from '../misc/buffer-blob';
 import { Skeleton } from './skeleton';
 import { geometry, cclegacy, sys, warnID, Mat4, Quat, Vec3, assertIsTrue, murmurhash2_32_gc, errorID, error, halfToFloat, v3 } from '../../core';
-import { meshFailure, planDynamicUpdate } from '../misc/mesh-validation';
+import { meshFailure, planDynamicUpdate, uploadOwnedDynamicStream } from '../misc/mesh-validation';
+import type { OwnedDynamicUploadReceipt } from '../misc/mesh-validation';
 import { RenderingSubMesh } from '../../asset/assets';
 import {
     API, Attribute, Device, Buffer, BufferInfo, AttributeName, BufferUsageBit, Feature, Format,
@@ -589,17 +590,26 @@ export class Mesh extends Asset {
      * @param primitiveIndex @en sub mesh index @zh 子网格索引
      * @param dynamicGeometry @en sub mesh geometry data @zh 子网格几何数据
      */
-    public updateSubMesh (primitiveIndex: number, dynamicGeometry: Partial<IDynamicGeometry>): void {
+    public updateSubMesh (primitiveIndex: number, dynamicGeometry: Partial<IDynamicGeometry>): void;
+    /** AIR exclusive-owned storage: no external native buffer writes or untracked device re-creation.
+     * Returns actual logical Buffer.update submissions; ordinary callers retain full writes. */
+    public updateSubMesh (primitiveIndex: number, dynamicGeometry: Partial<IDynamicGeometry>, options: { ownedRanges: true }): OwnedDynamicUploadReceipt;
+    public updateSubMesh (primitiveIndex: number, dynamicGeometry: Partial<IDynamicGeometry>, options?: { ownedRanges: true }): void | OwnedDynamicUploadReceipt {
         const plan = planDynamicUpdate(this._struct, this._data, primitiveIndex, dynamicGeometry);
         if (!this._initialized || !this._renderingSubMeshes) meshFailure('AIR_E_MESH_NOT_READY', 'initialize the dynamic mesh before updateSubMesh', { primitiveIndex });
         const dynamic = this._struct.dynamic!, subMesh = this._renderingSubMeshes[primitiveIndex];
         const drawInfo = subMesh.drawInfo!;
+        const receipt = { calls: 0, bytes: 0, paddedBytes: 0 };
+        const add = (written: OwnedDynamicUploadReceipt): void => {
+            receipt.calls += written.calls; receipt.bytes += written.bytes; receipt.paddedBytes += written.paddedBytes;
+        };
         // All input/layout/capacity/range checks completed before any CPU or GPU write.
         for (const { stream, bundle, values, count } of plan.streams) {
             if (values.byteLength) {
                 const source = new Uint8Array(values.buffer, values.byteOffset, values.byteLength);
-                new Uint8Array(this._data.buffer, this._data.byteOffset + bundle.view.offset, values.byteLength).set(source);
-                subMesh.vertexBuffers[stream].update(source, source.byteLength);
+                const shadow = new Uint8Array(this._data.buffer, this._data.byteOffset + bundle.view.offset, values.byteLength);
+                if (options?.ownedRanges) add(uploadOwnedDynamicStream(subMesh.vertexBuffers[stream], shadow, source, bundle.view.count * bundle.view.stride));
+                else { shadow.set(source); subMesh.vertexBuffers[stream].update(source, source.byteLength); }
             }
             bundle.view.count = count;
         }
@@ -607,11 +617,15 @@ export class Mesh extends Asset {
         if (plan.indices) {
             const view = plan.primitive.indexView!, source = new Uint8Array(plan.indices.buffer, plan.indices.byteOffset, plan.indices.byteLength);
             if (source.byteLength) {
-                new Uint8Array(this._data.buffer, this._data.byteOffset + view.offset, source.byteLength).set(source);
-                // A valid uint16 list can contain an odd number of indices.
-                // The implicit full-source upload lets WebGPU pad the native
-                // four-byte allocation tail while the logical draw count stays 3.
-                subMesh.indexBuffer!.update(source);
+                const shadow = new Uint8Array(this._data.buffer, this._data.byteOffset + view.offset, source.byteLength);
+                if (options?.ownedRanges) add(uploadOwnedDynamicStream(subMesh.indexBuffer!, shadow, source, view.count * view.stride));
+                else {
+                    shadow.set(source);
+                    // A valid uint16 list can contain an odd number of indices.
+                    // The implicit full-source upload lets WebGPU pad the native
+                    // four-byte allocation tail while the logical draw count stays 3.
+                    subMesh.indexBuffer!.update(source);
+                }
             }
             view.count = plan.indices.length; drawInfo.indexCount = plan.indices.length;
         }
@@ -635,6 +649,7 @@ export class Mesh extends Asset {
         this._boneSpaceBounds = new WeakMap(); this._hash = 0;
         subMesh.invalidateGeometricInfo();
         this.emit(Mesh.EVENT_GEOMETRY_CHANGED, this, primitiveIndex);
+        if (options?.ownedRanges) return receipt;
     }
 
     /**

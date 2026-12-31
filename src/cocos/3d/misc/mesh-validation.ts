@@ -129,3 +129,43 @@ export function validateDynamicCreation (geometry: IDynamicGeometry, options: IC
         + options.maxSubMeshIndices * dynamicIndexStride(geometry, options) + 4);
     if (!Number.isSafeInteger(bytes) || bytes > 512 * 1024 * 1024) meshFailure('AIR_E_MESH_CAPACITY', 'dynamic reservation exceeds the 512 MiB safety limit', { bytes });
 }
+
+export interface OwnedDynamicUploadReceipt {
+    calls: number;
+    bytes: number;
+    /** Four byte native write budget, including padding at a logical uint16 index tail. */
+    paddedBytes: number;
+}
+
+/** Exclusive dynamic-mesh owner only: CPU shadow is authoritative, never use after a raw
+ * Buffer.update/copyFrom outside Mesh. Same aligned spans on both backends, no invented gaps. */
+export function uploadOwnedDynamicStream (
+    buffer: { update(data: Uint8Array, size?: number, offset?: number): void },
+    shadow: Uint8Array,
+    next: Uint8Array,
+    previousLength: number,
+): OwnedDynamicUploadReceipt {
+    const result = { calls: 0, bytes: 0, paddedBytes: 0 };
+    let start = -1;
+    const flush = (end: number) => {
+        if (start < 0) return;
+        const data = next.subarray(start, end);
+        // Partial native offsets are 4-aligned. An odd uint16 tail uses the same implicit
+        // padding path as the full Mesh upload; bytes outside the logical count are not drawn.
+        buffer.update(data, data.byteLength % 4 ? undefined : data.byteLength, start);
+        result.calls++;
+        result.bytes += data.byteLength;
+        result.paddedBytes += Math.ceil(data.byteLength / 4) * 4;
+        start = -1;
+    };
+    for (let i = 0; i < next.byteLength; i += 4) {
+        const end = Math.min(i + 4, next.byteLength);
+        let changed = end > previousLength;
+        for (let j = i; !changed && j < end; ++j) changed = next[j] !== shadow[j];
+        if (changed) { if (start < 0) start = i; }
+        else flush(i);
+    }
+    flush(next.byteLength);
+    shadow.set(next);
+    return result;
+}

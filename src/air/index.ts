@@ -80,6 +80,8 @@ export * from './rendering/glass-layer';
 export * from './rendering/glass-dom';
 export * from './rendering/post-process';
 export * from './rendering/gaussian-glow';
+export * from './rendering/marching-cubes';
+export * from './rendering/marching-mesh';
 export * from './rendering/instance-batch';
 export * from './rendering/buffer-update-ranges';
 export { createAirInstanceMaterial, AIR_INSTANCE_ATTRIBUTES } from './rendering/instance-material';

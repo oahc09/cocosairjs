@@ -787,3 +787,12 @@ index 65535 in a 32-bit element buffer: in a 16-bit WebGL2 indexed draw it is th
 primitive-restart token, so a triangle referencing that vertex disappears without a GL error.
 The width is chosen by the indices used, not by the total vertex count. Indices up to 65534
 remain 16-bit; dynamic geometry with explicit index widths is unchanged.
+
+### 2027-01-01 exclusive-owned isosurface dynamic uploads (U09)
+
+The existing Mesh.updateSubMesh preflight and geometry-commit path now optionally diffs the
+CPU-owned stream against its authoritative shadow, issuing contiguous four-byte-aligned dirty
+writes. External native writes are expressly excluded from that opt-in ownership contract.
+Newly visible tails always upload; odd uint16 index tails use the existing implicit native
+padding path. The ordinary caller's full-stream behavior, buffer/layout generation and static
+merge are unchanged. This enables indexed Marching Cubes on the native dynamic Mesh.
