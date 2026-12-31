@@ -185,14 +185,19 @@
         "A02"
       ],
       "status": "NOT_RUN",
-      "progress": "Existing #71 AIR-owned GPU synthetic DDA/SH witness rerun on actual current source-bound1085 SDK1a73d3c3, Chromium158 native WebGPU software fallback, 4/4 scenes, 526 rays exact first-hit indices; max SH abs5.5901201e-6 < required1e-4. No actual runtime baker/texture/PBR or TAAU evidence yet. Implemented experimental progressive runtime GPU baker: bounded static authored voxel grid, native 1..64 probes/batch, generation-hidden until final GPU completion, FP32 SH rows copied directly to actual RGBA32F Texture2D, no runtime CPU readback, true trilinear cosine/π PBR indirect diffuse substitution. First native run exposed Cocos Material asset recompile no-op (macro absent); retained failure. Same-source SDK492a1f69 source1088/1088 runtime MaterialInstance consumer then natural exit0, 5/5 groups: open, canceled, black enclosure, colored wall, dispose. Packed actual GPU texture max abs2.4748052e-6 (three authored cases), open shading [.199951,.399902,.600098], wall [.799805,.150024,.049988], black0; genuine lit open [.354736,.547363,.662109], wall [.735352,.287598,.121826]. Partial one of two probes never visible, old generation detached immediately, canceled pending generation never publishes, fresh generations and detach/dispose restore actual black pixels, no validation errors. Final API guard rejects asset and non-opaque, rebuild/explicit guard verification in progress. Scope static first-hit authored radiance, no geometry voxelization/dynamic direct lights/secondary bounces, no full EX11/TAAU/scene-scale-native UI/physical hardware performance signoff.",
+      "progress": "Existing #71 AIR-owned GPU synthetic DDA/SH witness rerun on actual current source-bound1085 SDK1a73d3c3, Chromium158 native WebGPU software fallback, 4/4 scenes, 526 rays exact first-hit indices; max SH abs5.5901201e-6 < required1e-4. No actual runtime baker/texture/PBR or TAAU evidence yet. Implemented experimental progressive runtime GPU baker: bounded static authored voxel grid, native 1..64 probes/batch, generation-hidden until final GPU completion, FP32 SH rows copied directly to actual RGBA32F Texture2D, no runtime CPU readback, true trilinear cosine/π PBR indirect diffuse substitution. First native run exposed Cocos Material asset recompile no-op (macro absent); retained failure. Same-source SDK492a1f69 source1088/1088 runtime MaterialInstance consumer then natural exit0, 5/5 groups: open, canceled, black enclosure, colored wall, dispose. Packed actual GPU texture max abs2.4748052e-6 (three authored cases), open shading [.199951,.399902,.600098], wall [.799805,.150024,.049988], black0; genuine lit open [.354736,.547363,.662109], wall [.735352,.287598,.121826]. Partial one of two probes never visible, old generation detached immediately, canceled pending generation never publishes, fresh generations and detach/dispose restore actual black pixels, no validation errors. Final API guard rejects asset and non-opaque, rebuild/explicit guard verification in progress. Scope static first-hit authored radiance, no geometry voxelization/dynamic direct lights/secondary bounces, no full EX11/TAAU/scene-scale-native UI/physical hardware performance signoff. Final guard SDK418a61c1/source1088 exact build144.8s, browser natural exit0. Explicit ordinary asset rejects AIR_E_VOXEL_MATERIAL, correct live instance still passes all original 5 groups exactly identical true lit pixels and raw SH oracle errors. Native actual 3 full-target PNGs reviewed: open sky blue receiver, red enclosure warm red receiver, black dark; simple technical target, not flagship. Raw final receipt and images preserved.",
       "partialEvidence": [
         "ex11/voxel-sh-original-witness-current.json",
         "ex11/voxel-material-asset-noop-red.json",
         "ex11/voxel-material-asset-noop-red.txt",
         "ex11/voxel-runtime-instance-green.json",
         "ex11/voxel-runtime-instance-oracles.txt",
-        "docs/guides/experimental-voxel-probes.md"
+        "docs/guides/experimental-voxel-probes.md",
+        "ex11/voxel-runtime-final-green.json",
+        "ex11/voxel-runtime-final-oracles.txt",
+        "ex11/native-shots/webgpu-open.png",
+        "ex11/native-shots/webgpu-red-wall.png",
+        "ex11/native-shots/webgpu-black.png"
       ]
     },
     {
