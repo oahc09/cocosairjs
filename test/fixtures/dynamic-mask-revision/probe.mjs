@@ -94,17 +94,45 @@ function contains(p, x, y) {
     }
     return hit;
 }
-function dist(p, x, y) {
-    let best = Infinity;
-    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-        const [ax, ay] = p[j],
-            [bx, by] = p[i],
+// Independent scanline polygon oracle and segment-distance edge mask. Native
+// viewport aspect uses the actual rounded RT size, not a CSS approximation.
+const pixelStep = H / rh;
+const worldX = (x) => (x + 0.5 - rw / 2) * pixelStep;
+const worldY = (y) => (rh / 2 - y - 0.5) * pixelStep;
+const edgeBand = 2.5 / dpr;
+function markPolygonEdges(poly) {
+    const result = new Uint8Array(rw * rh);
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [ax, ay] = poly[j],
+            [bx, by] = poly[i],
             dx = bx - ax,
             dy = by - ay,
-            t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
-        best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+            length = dx * dx + dy * dy;
+        if (!length) continue;
+        const x0 = Math.max(0, Math.floor((Math.min(ax, bx) - edgeBand) / pixelStep + rw / 2 - 0.5));
+        const x1 = Math.min(rw - 1, Math.ceil((Math.max(ax, bx) + edgeBand) / pixelStep + rw / 2 - 0.5));
+        const y0 = Math.max(0, Math.floor(rh / 2 - 0.5 - (Math.max(ay, by) + edgeBand) / pixelStep));
+        const y1 = Math.min(rh - 1, Math.ceil(rh / 2 - 0.5 - (Math.min(ay, by) - edgeBand) / pixelStep));
+        for (let y = y0; y <= y1; y++)
+            for (let x = x0; x <= x1; x++) {
+                const wx = worldX(x),
+                    wy = worldY(y);
+                const t = Math.min(1, Math.max(0, ((wx - ax) * dx + (wy - ay) * dy) / length));
+                const ex = wx - ax - t * dx,
+                    ey = wy - ay - t * dy;
+                if (ex * ex + ey * ey < edgeBand * edgeBand) result[y * rw + x] = 1;
+            }
     }
-    return best;
+    return result;
+}
+function scanline(poly, y) {
+    const out = [];
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [ax, ay] = poly[i],
+            [bx, by] = poly[j];
+        if (ay > y !== by > y) out.push(((bx - ax) * (y - ay)) / (by - ay) + ax);
+    }
+    return out.sort((a, b) => a - b);
 }
 const intended = (x, y) =>
     Math.abs(x) < 140 && Math.abs(y) < 140 && (!enabled || contains(expected, x, y) !== inverted);
@@ -161,21 +189,25 @@ async function inspect(key, opts) {
         red = 0,
         want = 0,
         firstMismatch = null;
-    for (let y = 0; y < rh; y++)
+    const edgeMask = enabled ? markPolygonEdges(expected) : null;
+    for (let y = 0; y < rh; y++) {
+        const wy = worldY(y),
+            crossings = enabled ? scanline(expected, wy) : [];
+        let crossed = 0;
         for (let x = 0; x < rw; x++) {
-            const wx = ((x + 0.5) * W) / rw - W / 2,
-                wy = H / 2 - ((y + 0.5) * H) / rh,
-                desired = intended(wx, wy),
-                i = (y * rw + x) * 4,
+            const wx = worldX(x);
+            while (crossed < crossings.length && crossings[crossed] <= wx) crossed++;
+            const inside = (crossings.length - crossed) % 2 !== 0;
+            const desired = Math.abs(wx) < 140 && Math.abs(wy) < 140 && (!enabled || inside !== inverted);
+            const i = (y * rw + x) * 4,
                 actual = px[i] > 150 && px[i] > px[i + 1] * 2;
             red += actual;
             want += desired;
-            const boundary = Math.min(
-                Math.abs(Math.abs(wx) - 140),
-                Math.abs(Math.abs(wy) - 140),
-                enabled ? dist(expected, wx, wy) : Infinity,
-            );
-            if (boundary < 2.5 / dpr) {
+            const boundary =
+                Math.abs(Math.abs(wx) - 140) < edgeBand ||
+                Math.abs(Math.abs(wy) - 140) < edgeBand ||
+                !!edgeMask?.[y * rw + x];
+            if (boundary) {
                 edge++;
                 edgeWrong += desired !== actual;
             } else {
@@ -186,6 +218,7 @@ async function inspect(key, opts) {
                 }
             }
         }
+    }
     const hits = points.map(([x, y]) => {
         const p = main.worldToScreen(new cc.Vec3(x, y, 0));
         return {
@@ -199,14 +232,16 @@ async function inspect(key, opts) {
     const glError = dev.gl?.getError() || 0,
         validation = (await dev.nativeDevice?.popErrorScope())?.message || null,
         hitPass = hits.every((p) => p.want === p.world && p.want === p.screen);
-    const c = document.createElement('canvas');
-    c.width = rw;
-    c.height = rh;
-    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px), rw, rh), 0, 0);
-    window.maskFrames ||= {};
-    window.maskFrames[key + (opts?.inverted ? '-inverted' : opts?.enabled === false ? '-disabled' : '')] = c
-        .toDataURL('image/png')
-        .split(',')[1];
+    if (q.get('frames') === '1') {
+        const c = document.createElement('canvas');
+        c.width = rw;
+        c.height = rh;
+        c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px), rw, rh), 0, 0);
+        window.maskFrames ||= {};
+        window.maskFrames[key + (opts?.inverted ? '-inverted' : opts?.enabled === false ? '-disabled' : '')] = c
+            .toDataURL('image/png')
+            .split(',')[1];
+    }
     return {
         key,
         opts: opts || {},
@@ -223,7 +258,15 @@ async function inspect(key, opts) {
         validation,
         canvas: [canvas.width, canvas.height],
         rt: [rw, rh],
-        status: wrong === 0 && hitPass && !glError && !validation ? 'PASS' : 'FAIL',
+        status:
+            wrong === 0 &&
+            hitPass &&
+            !glError &&
+            !validation &&
+            Math.abs(canvas.width - rw) <= 1 &&
+            Math.abs(canvas.height - rh) <= 1
+                ? 'PASS'
+                : 'FAIL',
     };
 }
 window.maskProbe = {

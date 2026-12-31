@@ -144,7 +144,8 @@
       "partialEvidence": [
         "dynamic-mask-unit-red.json: 3 strict RED/1 control ->4/4 actual API tests.",
         "dynamic-mask-fresh-red.json / dynamic-mask-webgl2-receipt.json: WebGL2 actual 364x384 DPR1 7 RED/2 controls ->9/9; empty coverage now0, no strict interior pixel errors, invisible trusted mouse blocked.",
-        "graphics-derivative-ablation.json: actual software WebGPU pure Graphics native draw red0->2304 by one GLSL4 derivative clamp, Sprite remains2304. Formal built-in patch pending actual rebuild; full DPR/layout, nested & transition/hybrid cases remain."
+        "graphics-derivative-ablation.json: actual software WebGPU pure Graphics native draw red0->2304 by one GLSL4 derivative clamp, Sprite remains2304. Formal built-in patch pending actual rebuild; full DPR/layout, nested & transition/hybrid cases remain.",
+        "dynamic-mask-full-matrix-receipt.json: actual same-source dual backend 364x384/390x844 DPR.75/1/2, 12 profiles,108/108 (84 actual visual/hit scenarios zero stable interior pixel mismatches;24 trusted mouse input correct). graphics-derivative-formal-receipt.json: pure fill/Sprite/stroke exact and isolated edge ablation0 differences. Full transition, integrated cache and independent/hardware signoff still not complete."
       ]
     },
     {
@@ -164,7 +165,8 @@
       "status": "NOT_RUN",
       "progress": "HBAOPass used one cached scene scale across visible layers and divided only X by model count. Two actual Scene camera-order tests RED; camera/near-clip isolation, all-axis average and real next-frame transformed bounds now pass, three suites 13/13. File-map 1434/356 PASS. This is pass-input verification, not visual AO/depth-prepass acceptance.",
       "partialEvidence": [
-        "camera-depth-ao-red.json / camera-depth-ao-receipt.json: actual native Custom graph & RT readback 2 RED/2 controls ->4/4. Independent windows no depth crossover, reversed camera order, explicit forward AO4, B/UI always0. Existing same-window DONT_CLEAR case verified API control; explicit general depth request/effects sharing and shape/cutout/color-depth-shadow remain."
+        "camera-depth-ao-red.json / camera-depth-ao-receipt.json: actual native Custom graph & RT readback 2 RED/2 controls ->4/4. Independent windows no depth crossover, reversed camera order, explicit forward AO4, B/UI always0. Existing same-window DONT_CLEAR case verified API control; explicit general depth request/effects sharing and shape/cutout/color-depth-shadow remain.",
+        "camera-depth-ao-final-checkpoint.json: same latest SDK final four actual WebGL2 Custom pipeline cases all PASS; no full material cutout/shadow/depth equivalence, WebGPU custom pipeline or hardware signoff."
       ]
     },
     {

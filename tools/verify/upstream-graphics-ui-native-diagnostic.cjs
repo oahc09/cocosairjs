@@ -80,7 +80,13 @@ async function main() {
                 external.push(r.request().url());
                 return r.abort();
             });
-            await page.goto(uri + '/?backend=' + backend + (process.env.AIR_UNALIGNED === '1' ? '&unaligned=1' : ''));
+            await page.goto(
+                uri +
+                    '/?backend=' +
+                    backend +
+                    (process.env.AIR_GRAPHICS_FORMAL === '1' ? '&formal=1' : '') +
+                    (process.env.AIR_UNALIGNED === '1' ? '&unaligned=1' : ''),
+            );
             await page.waitForFunction(() => !!window.ktxReceipt || !!window.ktxError, undefined, { timeout: 180000 });
             const row = await page.evaluate(() => ({ receipt: window.ktxReceipt, error: window.ktxError }));
             rows.push({ ...row, errors, external, consoleLog });
@@ -105,7 +111,15 @@ async function main() {
             assert.deepEqual(r.errors, []);
             assert.deepEqual(r.external, []);
             assert.equal(r.receipt.rows.length, 1);
-            for (const row of r.receipt.rows) assert.equal(row.status, 'PASS', JSON.stringify(row));
+            for (const row of r.receipt.rows) {
+                assert.equal(row.status, 'PASS', JSON.stringify(row));
+                if (process.env.AIR_GRAPHICS_FORMAL === '1') {
+                    assert.equal(row.red, 2304);
+                    assert.equal(row.green, 2304);
+                    assert.equal(row.blue, 288);
+                    assert.equal(row.validation, null);
+                }
+            }
         }
     } finally {
         await browser?.close();

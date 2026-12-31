@@ -63,6 +63,9 @@ async function main() {
         for (const backend of backends)
             for (const profile of profiles) {
                 const { width, height, dpr } = profile,
+                    captureFrames =
+                        !!process.env.AIR_RECEIPT_PNG_DIR &&
+                        (process.env.AIR_MASK_FULL !== '1' || (width === 364 && dpr === 1)),
                     page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: Math.max(1, dpr) }),
                     errors = [],
                     external = [];
@@ -81,7 +84,18 @@ async function main() {
                     external.push(r.request().url());
                     return r.abort();
                 });
-                await page.goto(uri + '/?backend=' + backend + '&dpr=' + dpr + '&width=' + width + '&height=' + height);
+                await page.goto(
+                    uri +
+                        '/?backend=' +
+                        backend +
+                        '&dpr=' +
+                        dpr +
+                        '&width=' +
+                        width +
+                        '&height=' +
+                        height +
+                        (captureFrames ? '&frames=1' : ''),
+                );
                 await page.waitForFunction(() => window.maskReady || window.maskError, undefined, { timeout: 30000 });
                 const row = { backend, ...profile, checks: [], errors, external };
                 if (await page.evaluate(() => window.maskReady)) {
@@ -121,7 +135,7 @@ async function main() {
                                 });
                             }
                     }
-                    if (process.env.AIR_RECEIPT_PNG_DIR) {
+                    if (captureFrames) {
                         const dst = path.resolve(process.env.AIR_RECEIPT_PNG_DIR);
                         fs.mkdirSync(dst, { recursive: true });
                         const frames = await page.evaluate(() => window.maskFrames);

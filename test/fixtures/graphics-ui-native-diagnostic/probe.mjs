@@ -131,7 +131,7 @@ try {
         backend,
         rows: [{ status: 'PASS', red, green, blue, validation, draws, batches, clear: Array.from(px.slice(0, 4)) }],
     };
-    if (backend === 'webgpu') {
+    if (backend === 'webgpu' && !new URL(location.href).searchParams.has('formal')) {
         const source = cc.EffectAsset.get('builtin-graphics'),
             effect = new cc.EffectAsset();
         effect.name = 'air-diagnostic-graphics-nondegenerate-derivative-only';
