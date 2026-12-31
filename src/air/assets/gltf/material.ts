@@ -23,7 +23,7 @@ import { Material } from '../../../cocos/asset/assets/material';
 import { EffectAsset } from '../../../cocos/asset/assets/effect-asset';
 import { ImageAsset } from '../../../cocos/asset/assets/image-asset';
 import { Texture2D } from '../../../cocos/asset/assets/texture-2d';
-import { API, BlendFactor, CullMode, deviceManager } from '../../../cocos/gfx';
+import { API, BlendFactor, CullMode, Format, deviceManager } from '../../../cocos/gfx';
 import { Vec4 } from '../../../cocos/core/math';
 import { MacroRecord } from '../../../cocos/render-scene/core/pass-utils';
 import { GLTFParserContext } from './parser-context';
@@ -40,6 +40,7 @@ import { abortError } from './request-policy';
 import { SUPPORTED_IMAGE_MIMES, detectImageMime } from './extensions/texture/image-formats';
 
 import { gltfEffect, UV_SLOTS } from './material/standard-effect';
+import { gltfNormalEncoding, gltfStorageFormat } from './material/normal-format';
 export { gltfEffect } from './material/standard-effect';
 
 // Color conversion is currently performed per material slot in the shader. Keep
@@ -122,7 +123,7 @@ export async function loadGLTFTextures (context: GLTFParserContext, textures: Te
                     _compressed: decoded.compressed ?? false,
                     width: decoded.width!,
                     height: decoded.height!,
-                    format: decoded.format!,
+                    format: gltfStorageFormat(decoded.format! as Format),
                     mipmapLevelDataSize: decoded.mipmapLevelDataSize ?? [],
                 });
                 imageAsset._uuid = `air-gltf-ktx2-${index}`;
@@ -262,6 +263,14 @@ export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: re
             const { texCoord } = features.uv[slots[index]]!;
             defines[uv] = texCoord === 1 ? 'v_uv1' : 'v_uv';
             if (texCoord === 1) { defines.HAS_SECOND_UV = true; }
+        }
+    }
+    if (source.normalTexture) {
+        const tex = item(textures, source.normalTexture.index, 'normal texture');
+        const encoding = gltfNormalEncoding(tex.getGFXTexture()?.format ?? tex.getPixelFormat() as number as Format);
+        if (encoding.rg) {
+            defines.AIR_GLTF_NORMAL_RG = true;
+            defines.AIR_GLTF_NORMAL_SNORM = encoding.snorm;
         }
     }
     // Physical material surface (KHR_materials_* scalars); unlit ignores BRDF modifiers.

@@ -25,7 +25,7 @@
 // @ts-check
 import { ccclass, override } from 'cc.decorator';
 import { EDITOR, NODEJS, ALIPAY, XIAOMI, JSB, TEST, TAOBAO, TAOBAO_MINIGAME, WECHAT_MINI_PROGRAM, BYTEDANCE } from 'internal:constants';
-import { Device, Format, FormatFeatureBit, deviceManager } from '../../gfx';
+import { Device, Format, FormatInfos, FormatFeatureBit, deviceManager } from '../../gfx';
 import { Asset } from './asset';
 import { PixelFormat } from './asset-enum';
 import { warnID, macro, sys, cclegacy, warn } from '../../core';
@@ -589,7 +589,7 @@ export class ImageAsset extends Asset {
      * @zh 此图像资源是否为压缩像素格式。
      */
     get isCompressed (): boolean {
-        return (this._format >= PixelFormat.RGB_ETC1 && this._format <= PixelFormat.RGBA_ASTC_12x12)
+        return !!FormatInfos[this._format]?.isCompressed || (this._format >= PixelFormat.RGB_ETC1 && this._format <= PixelFormat.RGBA_ASTC_12x12)
         || (this._format >= PixelFormat.RGB_A_PVRTC_2BPPV1 && this._format <= PixelFormat.RGBA_ETC1);
     }
 

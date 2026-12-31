@@ -27,7 +27,7 @@ import { EDITOR, NODEJS, TEST } from 'internal:constants';
 import { ccclass, serializable } from 'cc.decorator';
 import { Asset } from './asset';
 import { TextureFilter, PixelFormat, WrapMode } from './asset-enum';
-import { Sampler, Texture, Device, Format, SamplerInfo, Address, Filter as GFXFilter, deviceManager } from '../../gfx';
+import { Sampler, Texture, Device, Format, FormatInfos, SamplerInfo, Address, Filter as GFXFilter, deviceManager } from '../../gfx';
 import { errorID, murmurhash2_32_gc, ccenum, cclegacy, js } from '../../core';
 import type { Batcher2D } from '../../2d/renderer/batcher-2d';
 
@@ -45,7 +45,7 @@ export class TextureBase extends Asset {
      * @zh 此贴图是否为压缩的像素格式。
      */
     public get isCompressed (): boolean {
-        return (this._format >= PixelFormat.RGB_ETC1 && this._format <= PixelFormat.RGBA_ASTC_12x12)
+        return !!FormatInfos[this._format]?.isCompressed || (this._format >= PixelFormat.RGB_ETC1 && this._format <= PixelFormat.RGBA_ASTC_12x12)
         || (this._format >= PixelFormat.RGB_A_PVRTC_2BPPV1 && this._format <= PixelFormat.RGBA_ETC1);
     }
 
