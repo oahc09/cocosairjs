@@ -1,0 +1,909 @@
+{
+  "id": "suite-14",
+  "paths": [
+    "test/smoke/upstream-color-contract.test.ts",
+    "test/smoke/upstream-color-evidence.test.ts",
+    "test/smoke/upstream-depth-precision.test.ts",
+    "test/smoke/upstream-emission-input.test.ts",
+    "test/smoke/upstream-experiments-contract.test.ts",
+    "test/smoke/upstream-lifecycle-settlement-protocol.test.ts",
+    "test/smoke/upstream-particle-alignment.test.ts",
+    "test/smoke/upstream-probe-sh-storage.test.ts",
+    "test/smoke/upstream-readiness-observer.test.ts",
+    "test/smoke/upstream-render-texture-limits.test.ts",
+    "test/smoke/upstream-request-policy.test.ts",
+    "test/smoke/upstream-showroom-contract.test.ts",
+    "test/smoke/upstream-skinning-instance-lifecycle.test.ts",
+    "test/smoke/upstream-skinning-oracle.test.ts",
+    "test/smoke/upstream-skinning-rebind.test.ts",
+    "test/smoke/upstream-startup-dpr.test.ts",
+    "test/smoke/upstream-state-isolation.test.ts",
+    "test/smoke/upstream-ui-font.test.ts",
+    "test/smoke/video-fullscreen-cleanup.test.ts",
+    "test/smoke/volumetric-particle-contract.test.ts"
+  ],
+  "status": 1,
+  "signal": null,
+  "elapsedMs": 10193,
+  "frozen": "b6f0d3d1217de49b8d8d06e8060e87624bcd5db2",
+  "argv": [
+    "--rootDir",
+    "/workspace/scratch/62d43a81bbde/upstream-u15-frozen",
+    "--json",
+    "--outputFile=/tmp/u15-frozen-batches/suite-14/report.json",
+    "--runInBand",
+    "--logHeapUsage",
+    "--reporters=default",
+    "--reporters=/workspace/scratch/62d43a81bbde/upstream-u15-active/ai/ledgers/upstream-2026-12-31/ex12/current-frozen/inventory-suite-observer.cjs",
+    "--runTestsByPath",
+    "test/smoke/upstream-color-contract.test.ts",
+    "test/smoke/upstream-color-evidence.test.ts",
+    "test/smoke/upstream-depth-precision.test.ts",
+    "test/smoke/upstream-emission-input.test.ts",
+    "test/smoke/upstream-experiments-contract.test.ts",
+    "test/smoke/upstream-lifecycle-settlement-protocol.test.ts",
+    "test/smoke/upstream-particle-alignment.test.ts",
+    "test/smoke/upstream-probe-sh-storage.test.ts",
+    "test/smoke/upstream-readiness-observer.test.ts",
+    "test/smoke/upstream-render-texture-limits.test.ts",
+    "test/smoke/upstream-request-policy.test.ts",
+    "test/smoke/upstream-showroom-contract.test.ts",
+    "test/smoke/upstream-skinning-instance-lifecycle.test.ts",
+    "test/smoke/upstream-skinning-oracle.test.ts",
+    "test/smoke/upstream-skinning-rebind.test.ts",
+    "test/smoke/upstream-startup-dpr.test.ts",
+    "test/smoke/upstream-state-isolation.test.ts",
+    "test/smoke/upstream-ui-font.test.ts",
+    "test/smoke/video-fullscreen-cleanup.test.ts",
+    "test/smoke/volumetric-particle-contract.test.ts"
+  ],
+  "reportSha256": "666f9f27c3600d442879a85eb8b532a67514fb2f8ef405c5a04bb2eca0308a47",
+  "numTotalTests": 205,
+  "numPassedTests": 204,
+  "numFailedTests": 1,
+  "ran": [
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T01 option-free loads still share the native cache and preserve credentials",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T02 policies reach the main file and dependencies, but headers stop at its origin",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T02 same-origin redirects with configured headers fail closed; opaque origins never share headers",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T02 only-if-cached supplies the Fetch-required same-origin mode",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T03 defined defaults win; undefined fields inherit and mutable headers are snapshotted",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T03 global defaults isolate even a loader without instance options; native assets remain untouched",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T03 explicit legacy decoder disable and signal reset survive the native-route decision",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T03 custom registrations are honored by loadAsync and isolated from native factory instances",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T04 pre-cancel rejects before any native cache lookup, fetch, decoder or progress callback",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T04 an uncooperative main fetch rejects promptly and cancels its late response body",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T04 response-body reading is abortable without entering parse",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T05 failed request and dependency promises evict, preserving successful deduplication",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T05 cancellation during a dependency discards late bytes and retry with a new signal succeeds",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T05 an uncancellable Draco decoder is not disposed or reconfigured and late geometry is ignored",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T05 uncancellable meshopt waits are isolated and the same provider can serve a successful retry",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T05 custom async material work cannot restart parser work after cancellation",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T05 failed configured parsing never poisons a same-URL retry",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T05 uncancellable KTX2 output is discarded before ImageAsset or Texture2D allocation",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T05 pending browser image decode revokes its blob and cannot allocate on a late onload",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T05 cancellation at final objects progress destroys created native resources and never caches them",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T05 late owned results are cleaned and handler cleanup registered after disposal runs immediately",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T06 same URL with different identity/cache policies cannot reuse in-flight, parse or asset results",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T06 canceling one same-URL consumer does not kill its surviving consumer or poison a later native load",
+      "status": "passed"
+    },
+    {
+      "name": "upstream U01 request policy and cancellation (T01-T06 CPU contracts) T01 progress reports phases but never embeds the parsed JSON body as a URL",
+      "status": "passed"
+    },
+    {
+      "name": "U05: independent native and glTF instance / ownership CPU contracts three glTF instances share mesh / texture / clip but isolate transforms, state times and morph weights",
+      "status": "passed"
+    },
+    {
+      "name": "U05: independent native and glTF instance / ownership CPU contracts native instantiate remaps the programmatic skeleton root while retaining shared assets",
+      "status": "passed"
+    },
+    {
+      "name": "U05: independent native and glTF instance / ownership CPU contracts glTF CPU skinning bounds contain independent vertices, position morph weight=0",
+      "status": "passed"
+    },
+    {
+      "name": "U05: independent native and glTF instance / ownership CPU contracts glTF CPU skinning bounds contain independent vertices, position morph weight=1",
+      "status": "passed"
+    },
+    {
+      "name": "U05: independent native and glTF instance / ownership CPU contracts glTF CPU skinning bounds contain independent vertices, position morph weight=-1",
+      "status": "passed"
+    },
+    {
+      "name": "U05: independent native and glTF instance / ownership CPU contracts glTF CPU skinning bounds contain independent vertices, position morph weight=2",
+      "status": "passed"
+    },
+    {
+      "name": "U05: independent native and glTF instance / ownership CPU contracts glTF CPU skinning bounds contain independent vertices, position morph weight=-3",
+      "status": "passed"
+    },
+    {
+      "name": "U05: independent native and glTF instance / ownership CPU contracts multiple targets / submesh weights and updates never contaminate the shared base bounds cache",
+      "status": "passed"
+    },
+    {
+      "name": "U05: independent native and glTF instance / ownership CPU contracts destroying a MeshRenderer releases its owned variant but not an externally owned instance",
+      "status": "passed"
+    },
+    {
+      "name": "U05: independent native and glTF instance / ownership CPU contracts destroying a detached MeshRenderer releases duplicated owned passes once and preserves another owner",
+      "status": "passed"
+    },
+    {
+      "name": "U05: independent native and glTF instance / ownership CPU contracts destroying a inactive MeshRenderer releases duplicated owned passes once and preserves another owner",
+      "status": "passed"
+    },
+    {
+      "name": "U05: independent native and glTF instance / ownership CPU contracts destroying a loaded MeshRenderer releases duplicated owned passes once and preserves another owner",
+      "status": "passed"
+    },
+    {
+      "name": "U05: independent native and glTF instance / ownership CPU contracts unaligned Uint8Array storage fails with the morph-layout diagnostic before constructing Float32Array",
+      "status": "passed"
+    },
+    {
+      "name": "U05: independent native and glTF instance / ownership CPU contracts records five bounded CPU updateTransform samples without asserting a performance gate",
+      "status": "passed"
+    },
+    {
+      "name": "U05: independent native and glTF instance / ownership CPU contracts RGB/RGBA packing and position morph are separate from explicitly unsupported COLOR_0 morph",
+      "status": "passed"
+    },
+    {
+      "name": "U05: independent native and glTF instance / ownership CPU contracts 30 complete create/dispose cycles retain two sentinels and return reference/model counts to baseline",
+      "status": "passed"
+    },
+    {
+      "name": "upstream UI code-first lifecycle public UIMesh copies vertices, transforms all axes, fades and resubmits unchanged indices",
+      "status": "passed"
+    },
+    {
+      "name": "upstream UI code-first lifecycle disable/re-enable, tint replacement and destroy release chunks but not shared material or buffers",
+      "status": "passed"
+    },
+    {
+      "name": "upstream UI code-first lifecycle two-color PMA opacity fades copied light RGBA and dark RGB, retaining the dark sentinel",
+      "status": "passed"
+    },
+    {
+      "name": "upstream UI code-first lifecycle segments submit fallback and borrowed materials without taking asset ownership",
+      "status": "passed"
+    },
+    {
+      "name": "upstream UI code-first lifecycle invalid replacement preserves accepted geometry",
+      "status": "passed"
+    },
+    {
+      "name": "upstream UI code-first lifecycle Button component and node share listener registry and original touch event",
+      "status": "passed"
+    },
+    {
+      "name": "upstream UI code-first lifecycle MeshRenderData.clear destroys both owned buffers and can allocate again",
+      "status": "passed"
+    },
+    {
+      "name": "upstream UI code-first lifecycle MeshBuffer refuses uploads after failed capacity growth and retries dirty data",
+      "status": "passed"
+    },
+    {
+      "name": "upstream UI code-first lifecycle Graphics allocates small buffers then grows and retains capacity after clear",
+      "status": "passed"
+    },
+    {
+      "name": "font family serialization fallback font polling remeasures rather than reusing cached widths",
+      "status": "passed"
+    },
+    {
+      "name": "font family serialization raw asset names quote once, while CSS system fallback lists remain expressions",
+      "status": "passed"
+    },
+    {
+      "name": "upstream cache categories and state isolation (CPU) uniform mutation preserves the shader/PSO key and does not pollute template or sibling",
+      "status": "passed"
+    },
+    {
+      "name": "upstream cache categories and state isolation (CPU) blend/depth/cull keys differ independently of first construction order (false)",
+      "status": "passed"
+    },
+    {
+      "name": "upstream cache categories and state isolation (CPU) blend/depth/cull keys differ independently of first construction order (true)",
+      "status": "passed"
+    },
+    {
+      "name": "upstream cache categories and state isolation (CPU) macro selection changes the variant key while texture binding alone does not",
+      "status": "passed"
+    },
+    {
+      "name": "upstream cache categories and state isolation (CPU) equal-size/equal-format A → B → A binds distinct FBOs and clears, restores write masks",
+      "status": "passed"
+    },
+    {
+      "name": "upstream cache categories and state isolation (CPU) single-capture guard survives rejection, disable/re-enable and disposal for 30 cycles",
+      "status": "passed"
+    },
+    {
+      "name": "upstream cache categories and state isolation (CPU) transmission commits render target size before deriving this frame’s sampling step",
+      "status": "failed"
+    },
+    {
+      "name": "AlignToDirection mesh renderer [Function ParticleSystemRendererCPU] combines shader rotations in simulation space 1 with alignment space 1",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection mesh renderer [Function ParticleSystemRendererCPU] combines shader rotations in simulation space 1 with alignment space 0",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection mesh renderer [Function ParticleSystemRendererCPU] combines shader rotations in simulation space 1 with alignment space 2",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection mesh renderer [Function ParticleSystemRendererCPU] combines shader rotations in simulation space 0 with alignment space 1",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection mesh renderer [Function ParticleSystemRendererCPU] combines shader rotations in simulation space 0 with alignment space 0",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection mesh renderer [Function ParticleSystemRendererCPU] combines shader rotations in simulation space 0 with alignment space 2",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection mesh renderer [Function ParticleSystemRendererGPU] combines shader rotations in simulation space 1 with alignment space 1",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection mesh renderer [Function ParticleSystemRendererGPU] combines shader rotations in simulation space 1 with alignment space 0",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection mesh renderer [Function ParticleSystemRendererGPU] combines shader rotations in simulation space 1 with alignment space 2",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection mesh renderer [Function ParticleSystemRendererGPU] combines shader rotations in simulation space 0 with alignment space 1",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection mesh renderer [Function ParticleSystemRendererGPU] combines shader rotations in simulation space 0 with alignment space 0",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection mesh renderer [Function ParticleSystemRendererGPU] combines shader rotations in simulation space 0 with alignment space 2",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection aligns with rotated shape (0, 0, 0)",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection aligns with rotated shape (0, 180, 0)",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection aligns with rotated shape (90, 0, 0)",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection aligns with rotated shape (31, 47, 19)",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection composes start rotation in simulation space 1, even at zero speed",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection composes start rotation in simulation space 0, even at zero speed",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection resets reused particles when alignment is disabled",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection resets reused particles when shape is disabled",
+      "status": "passed"
+    },
+    {
+      "name": "AlignToDirection uses the final spherical direction and handles a degenerate direction",
+      "status": "passed"
+    },
+    {
+      "name": "VideoPlayer fullscreen cleanup disabling an already windowed player does not request a native exit",
+      "status": "passed"
+    },
+    {
+      "name": "VideoPlayer fullscreen cleanup a rejected native exit is observed and retains the actual fullscreen state",
+      "status": "passed"
+    },
+    {
+      "name": "VideoPlayer seek/play calibration a confirmed seek is not repeated after playback has advanced",
+      "status": "passed"
+    },
+    {
+      "name": "VideoPlayer seek/play calibration an old play promise cannot seek a replacement video",
+      "status": "passed"
+    },
+    {
+      "name": "VideoPlayer seek/play calibration a rejected play does not calibrate the native loop position",
+      "status": "passed"
+    },
+    {
+      "name": "Windows WebKit native loop seek resumes the native rewind once, without changing media time",
+      "status": "passed"
+    },
+    {
+      "name": "Windows WebKit native loop seek a zero start-position assignment before metadata does not block native looping",
+      "status": "passed"
+    },
+    {
+      "name": "Windows WebKit native loop seek pause cancels a pending loop resume",
+      "status": "passed"
+    },
+    {
+      "name": "Windows WebKit native loop seek stop cancels a pending loop resume",
+      "status": "passed"
+    },
+    {
+      "name": "Windows WebKit native loop seek seek cancels a pending loop resume",
+      "status": "passed"
+    },
+    {
+      "name": "Windows WebKit native loop seek disable cancels a pending loop resume",
+      "status": "passed"
+    },
+    {
+      "name": "Windows WebKit native loop seek loop-off cancels a pending loop resume",
+      "status": "passed"
+    },
+    {
+      "name": "Windows WebKit native loop seek interrupt cancels a pending loop resume",
+      "status": "passed"
+    },
+    {
+      "name": "Windows WebKit native loop seek a detached element cannot resume its replacement",
+      "status": "passed"
+    },
+    {
+      "name": "Windows WebKit native loop seek a queued ended event cannot complete a newer seek/play on the same element",
+      "status": "passed"
+    },
+    {
+      "name": "Windows WebKit native loop seek ordinary pauses and other browser platforms do not auto-resume",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) frozen thresholds and vector identities remain independent of production",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) black: decimal golden, double oracle and controlled float obey frozen bounds",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) gray18: decimal golden, double oracle and controlled float obey frozen bounds",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) white: decimal golden, double oracle and controlled float obey frozen bounds",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) hdr2: decimal golden, double oracle and controlled float obey frozen bounds",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) hdr4: decimal golden, double oracle and controlled float obey frozen bounds",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) cap8: decimal golden, double oracle and controlled float obey frozen bounds",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) above-cap: decimal golden, double oracle and controlled float obey frozen bounds",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) red: decimal golden, double oracle and controlled float obey frozen bounds",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) green: decimal golden, double oracle and controlled float obey frozen bounds",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) blue: decimal golden, double oracle and controlled float obey frozen bounds",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) mixed: decimal golden, double oracle and controlled float obey frozen bounds",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) tiny: decimal golden, double oracle and controlled float obey frozen bounds",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) Cocos defaults, cap, complete scalar operator and encoding survive final WebGL source generation",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) exposure is an upstream lighting input, not another multiplier in CCFragOutput",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) normal bytes remain linear data",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) roughness bytes remain linear data",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) metallic bytes remain linear data",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) occlusion bytes remain linear data",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) hardware IEC sRGB and existing gamma-square shader decode differ; neither decodes alpha",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T10/T11 independent color reference and submitted-source contract (not GPU evidence) linear straight and premultiplied source-over agree only when RGB is premultiplied after decode",
+      "status": "passed"
+    },
+    {
+      "name": "verification-side first-frame observation protocol (not browser evidence) keeps engine, resources, passes, submission and presentation as five distinct observations",
+      "status": "passed"
+    },
+    {
+      "name": "verification-side first-frame observation protocol (not browser evidence) delayed resources are awaited without advancing or ticking business state",
+      "status": "passed"
+    },
+    {
+      "name": "verification-side first-frame observation protocol (not browser evidence) unobservable GPU/compiler availability is BLOCKED, never a fabricated ready()",
+      "status": "passed"
+    },
+    {
+      "name": "verification-side first-frame observation protocol (not browser evidence) deadline at resources retains the last stage and cleans up",
+      "status": "passed"
+    },
+    {
+      "name": "verification-side first-frame observation protocol (not browser evidence) deadline at submission retains the last stage and cleans up",
+      "status": "passed"
+    },
+    {
+      "name": "verification-side first-frame observation protocol (not browser evidence) deadline at presentation retains the last stage and cleans up",
+      "status": "passed"
+    },
+    {
+      "name": "verification-side first-frame observation protocol (not browser evidence) declared resource rejection and shader/device loss become terminal failures",
+      "status": "passed"
+    },
+    {
+      "name": "verification-side first-frame observation protocol (not browser evidence) pre-abort and in-flight abort do not abort caller-owned resources",
+      "status": "passed"
+    },
+    {
+      "name": "verification-side first-frame observation protocol (not browser evidence) GPU readback, blank screenshots and mismatched submission cannot replace compositor proof",
+      "status": "passed"
+    },
+    {
+      "name": "verification-side first-frame observation protocol (not browser evidence) tick(0)-style callback mutation is detected even if pixels would be ready",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #354 / #359 skinning accessors and descriptor rebinds batch renderer delegates mesh and skeleton getters/setters without recursion",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #354 / #359 skinning accessors and descriptor rebinds uniform rebind refreshes resources and preserves user instance data",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #354 / #359 skinning accessors and descriptor rebinds texture rebind refreshes resources and preserves user instance data",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #354 / #359 skinning accessors and descriptor rebinds baked rebind refreshes resources and preserves user instance data",
+      "status": "passed"
+    },
+    {
+      "name": "U03 evidence validator fail-closed negative controls (synthetic CPU reports only) accepts complete synthetic data only as a validator unit test",
+      "status": "passed"
+    },
+    {
+      "name": "U03 evidence validator fail-closed negative controls (synthetic CPU reports only) missing-row cannot produce focused GPU PASS",
+      "status": "passed"
+    },
+    {
+      "name": "U03 evidence validator fail-closed negative controls (synthetic CPU reports only) duplicate-row cannot produce focused GPU PASS",
+      "status": "passed"
+    },
+    {
+      "name": "U03 evidence validator fail-closed negative controls (synthetic CPU reports only) wrong-pixel cannot produce focused GPU PASS",
+      "status": "passed"
+    },
+    {
+      "name": "U03 evidence validator fail-closed negative controls (synthetic CPU reports only) changed-input cannot produce focused GPU PASS",
+      "status": "passed"
+    },
+    {
+      "name": "U03 evidence validator fail-closed negative controls (synthetic CPU reports only) missing-renderer cannot produce focused GPU PASS",
+      "status": "passed"
+    },
+    {
+      "name": "U03 evidence validator fail-closed negative controls (synthetic CPU reports only) wrong-macro cannot produce focused GPU PASS",
+      "status": "passed"
+    },
+    {
+      "name": "U03 evidence validator fail-closed negative controls (synthetic CPU reports only) gl-error cannot produce focused GPU PASS",
+      "status": "passed"
+    },
+    {
+      "name": "U03 evidence validator fail-closed negative controls (synthetic CPU reports only) missing-source cannot produce focused GPU PASS",
+      "status": "passed"
+    },
+    {
+      "name": "U03 evidence validator fail-closed negative controls (synthetic CPU reports only) low-sampler cannot produce focused GPU PASS",
+      "status": "passed"
+    },
+    {
+      "name": "U03 evidence validator fail-closed negative controls (synthetic CPU reports only) compositor-claim cannot produce focused GPU PASS",
+      "status": "passed"
+    },
+    {
+      "name": "U03 evidence validator fail-closed negative controls (synthetic CPU reports only) nan-pixel cannot produce focused GPU PASS",
+      "status": "passed"
+    },
+    {
+      "name": "U03 evidence validator fail-closed negative controls (synthetic CPU reports only) missing entire sections fail without being misclassified as a successful empty subset",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T12 final WebGL submission boundary and independent depth model (no GPU) native standard shadow and spotlight declarations and function parameters remain highp after lowering",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T12 final WebGL submission boundary and independent depth model (no GPU) manual depth template travels through real ProgramLib and WebGL2 shaderSource with highp intact",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T12 final WebGL submission boundary and independent depth model (no GPU) highp float alone cannot mask a removed/degraded depth sampler qualifier",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T12 final WebGL submission boundary and independent depth model (no GPU) raw depth format and decode semantics are explicit",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T12 final WebGL submission boundary and independent depth model (no GPU) controlled depth24 at 0.125 distinguishes comparisons finer than mediump spacing",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T12 final WebGL submission boundary and independent depth model (no GPU) controlled depth24 at 0.5 distinguishes comparisons finer than mediump spacing",
+      "status": "passed"
+    },
+    {
+      "name": "U03 T12 final WebGL submission boundary and independent depth model (no GPU) controlled depth24 at 0.875 distinguishes comparisons finer than mediump spacing",
+      "status": "passed"
+    },
+    {
+      "name": "U08 actual engine contracts versus independent research math (no GPU) current perspective and orthographic projection map near/far convention without Reverse-Z",
+      "status": "passed"
+    },
+    {
+      "name": "U08 actual engine contracts versus independent research math (no GPU) current clear and default pipeline comparison remain 1 / LESS",
+      "status": "passed"
+    },
+    {
+      "name": "U08 actual engine contracts versus independent research math (no GPU) current transparent comparator honors model/pass priority before back-to-front depth",
+      "status": "passed"
+    },
+    {
+      "name": "U08 actual engine contracts versus independent research math (no GPU) native attachment experiment retains highp sampler through real final-source lowering",
+      "status": "passed"
+    },
+    {
+      "name": "U09 CPU input/source contracts, not browser acceptance film IOR accepts all specification boundary values without an invented ceiling",
+      "status": "passed"
+    },
+    {
+      "name": "U09 CPU input/source contracts, not browser acceptance rejects nonfinite uvScale",
+      "status": "passed"
+    },
+    {
+      "name": "U09 CPU input/source contracts, not browser acceptance rejects nonfinite uvRotation",
+      "status": "passed"
+    },
+    {
+      "name": "U09 CPU input/source contracts, not browser acceptance rejects nonfinite iridescence",
+      "status": "passed"
+    },
+    {
+      "name": "U09 CPU input/source contracts, not browser acceptance rejects nonfinite ior",
+      "status": "passed"
+    },
+    {
+      "name": "U09 CPU input/source contracts, not browser acceptance rejects nonfinite thicknessMin",
+      "status": "passed"
+    },
+    {
+      "name": "U09 CPU input/source contracts, not browser acceptance rejects nonfinite thicknessMax",
+      "status": "passed"
+    },
+    {
+      "name": "U09 CPU input/source contracts, not browser acceptance rejects wrong ranges without mutating the preceding good state",
+      "status": "passed"
+    },
+    {
+      "name": "U09 CPU input/source contracts, not browser acceptance UV rows agree with independent trigonometric transform at quarter turn",
+      "status": "passed"
+    },
+    {
+      "name": "U09 CPU input/source contracts, not browser acceptance pointer coordinates round-trip actual CSS/drawing-buffer ratio at DPR 1",
+      "status": "passed"
+    },
+    {
+      "name": "U09 CPU input/source contracts, not browser acceptance pointer coordinates round-trip actual CSS/drawing-buffer ratio at DPR 2",
+      "status": "passed"
+    },
+    {
+      "name": "U09 CPU input/source contracts, not browser acceptance all fixed local assets match their byte manifest and retain twelve material definitions",
+      "status": "passed"
+    },
+    {
+      "name": "U09 CPU input/source contracts, not browser acceptance every selectable swatch is a referenced named material, not an unused rig declaration",
+      "status": "passed"
+    },
+    {
+      "name": "U05 lifecycle protocol negative controls (unit event fixture, not GPU proof) draw-only, repeated frames and same-task cycles cannot stand in for two complete updates",
+      "status": "passed"
+    },
+    {
+      "name": "U05 lifecycle protocol negative controls (unit event fixture, not GPU proof) update without matching draw cannot settle, and completed listeners/timers stay removed",
+      "status": "passed"
+    },
+    {
+      "name": "U05 lifecycle protocol negative controls (unit event fixture, not GPU proof) timer expiry remains a visible incomplete settlement, never a successful engine cycle",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #367 Web screen startup DPR contract Screen.init applies setting 1 through the generated Web PAL",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #367 Web screen startup DPR contract Screen.init applies setting 2 through the generated Web PAL",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #367 Web screen startup DPR contract Screen.init applies setting 4 through the generated Web PAL",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #367 Web screen startup DPR contract Screen.init applies setting 1.5 through the generated Web PAL",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #367 Web screen startup DPR contract Screen.init applies setting undefined through the generated Web PAL",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #367 Web screen startup DPR contract invalid setting 0 is rejected before startup admission and by PAL initialization",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #367 Web screen startup DPR contract invalid setting -1 is rejected before startup admission and by PAL initialization",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #367 Web screen startup DPR contract invalid setting 0.5 is rejected before startup admission and by PAL initialization",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #367 Web screen startup DPR contract invalid setting NaN is rejected before startup admission and by PAL initialization",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #367 Web screen startup DPR contract invalid setting Infinity is rejected before startup admission and by PAL initialization",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #367 Web screen startup DPR contract invalid setting 2 is rejected before startup admission and by PAL initialization",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #367 Web screen startup DPR contract AIR admission resolves setting 4 and explicit cap undefined to 4 before initialization",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #367 Web screen startup DPR contract AIR admission resolves setting 4 and explicit cap 3 to 3 before initialization",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #367 Web screen startup DPR contract AIR admission resolves setting 4 and explicit cap 0.75 to 0.75 before initialization",
+      "status": "passed"
+    },
+    {
+      "name": "upstream #367 Web screen startup DPR contract AIR admission resolves setting undefined and explicit cap undefined to 2 before initialization",
+      "status": "passed"
+    },
+    {
+      "name": "U08-C independent canonical SH to actual Cocos storage (CPU, not browser evidence) all nine terms agree with engine UBO packing and evaluation before HDR exposure/ringing",
+      "status": "passed"
+    },
+    {
+      "name": "U08-C independent canonical SH to actual Cocos storage (CPU, not browser evidence) native cosine convolution band multipliers match π, 2π/3, π/4 within frozen CPU tolerance",
+      "status": "passed"
+    },
+    {
+      "name": "U08-C independent canonical SH to actual Cocos storage (CPU, not browser evidence) native basis order matches canonical y,z,x and quadratic order, allowing rounded constants",
+      "status": "passed"
+    },
+    {
+      "name": "U08-C independent canonical SH to actual Cocos storage (CPU, not browser evidence) Cocos camera Euler table maps local -Z rays differently from GL cube face upload +Z",
+      "status": "passed"
+    },
+    {
+      "name": "emission mode 3 samples both random factors instead of always upper bound",
+      "status": "passed"
+    },
+    {
+      "name": "emission mode 2 samples both random factors instead of always upper bound",
+      "status": "passed"
+    },
+    {
+      "name": "constant emission retains deterministic factor and fractional accumulation",
+      "status": "passed"
+    },
+    {
+      "name": "Web mouse synthesizes UI touch with touchscreen capability true",
+      "status": "passed"
+    },
+    {
+      "name": "Web mouse synthesizes UI touch with touchscreen capability false",
+      "status": "passed"
+    },
+    {
+      "name": "Local volumetric particle contracts bounded local 2D slices include atlas padding and distinguish accumulator/texture storage",
+      "status": "passed"
+    },
+    {
+      "name": "Local volumetric particle contracts independent Beer-Lambert reference and path-clipped layered uniform media",
+      "status": "passed"
+    },
+    {
+      "name": "Local volumetric particle contracts outside, camera inside, parallel and opaque depth truncation use world units",
+      "status": "passed"
+    },
+    {
+      "name": "U05 independent reference self-checks (no engine imports) scalar TRS composes negative/nonuniform scale and rotation in hierarchy order",
+      "status": "passed"
+    },
+    {
+      "name": "U05 independent reference self-checks (no engine imports) blended joint weights and morph-before-skinning match hand-calculated vertices",
+      "status": "passed"
+    },
+    {
+      "name": "U05 independent reference self-checks (no engine imports) containment accepts conservative extents but reports a real displaced-vertex escape",
+      "status": "passed"
+    },
+    {
+      "name": "RenderTexture GPU size limits uses GPU limit 4096 instead of 2048",
+      "status": "passed"
+    },
+    {
+      "name": "RenderTexture GPU size limits uses GPU limit 8192 instead of 2048",
+      "status": "passed"
+    },
+    {
+      "name": "RenderTexture GPU size limits uses GPU limit 16384 instead of 2048",
+      "status": "passed"
+    },
+    {
+      "name": "RenderTexture GPU size limits unknown GPU limit undefined retains fallback and deserialization",
+      "status": "passed"
+    },
+    {
+      "name": "RenderTexture GPU size limits unknown GPU limit 0 retains fallback and deserialization",
+      "status": "passed"
+    }
+  ],
+  "actualPaths": [
+    "test/smoke/upstream-color-contract.test.ts",
+    "test/smoke/upstream-color-evidence.test.ts",
+    "test/smoke/upstream-depth-precision.test.ts",
+    "test/smoke/upstream-emission-input.test.ts",
+    "test/smoke/upstream-experiments-contract.test.ts",
+    "test/smoke/upstream-lifecycle-settlement-protocol.test.ts",
+    "test/smoke/upstream-particle-alignment.test.ts",
+    "test/smoke/upstream-probe-sh-storage.test.ts",
+    "test/smoke/upstream-readiness-observer.test.ts",
+    "test/smoke/upstream-render-texture-limits.test.ts",
+    "test/smoke/upstream-request-policy.test.ts",
+    "test/smoke/upstream-showroom-contract.test.ts",
+    "test/smoke/upstream-skinning-instance-lifecycle.test.ts",
+    "test/smoke/upstream-skinning-oracle.test.ts",
+    "test/smoke/upstream-skinning-rebind.test.ts",
+    "test/smoke/upstream-startup-dpr.test.ts",
+    "test/smoke/upstream-state-isolation.test.ts",
+    "test/smoke/upstream-ui-font.test.ts",
+    "test/smoke/video-fullscreen-cleanup.test.ts",
+    "test/smoke/volumetric-particle-contract.test.ts"
+  ],
+  "coverageMatches": true
+}
