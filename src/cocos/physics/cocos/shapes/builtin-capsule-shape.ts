@@ -91,6 +91,7 @@ export class BuiltinCapsuleShape extends BuiltinShape implements ICapsuleShape {
         super.onLoad();
         this.setRadius(this.collider.radius);
         this.setDirection(this.collider.direction);
+        this.setCylinderHeight(this.collider.cylinderHeight);
     }
 
     getAABB (v: geometry.AABB): void {
