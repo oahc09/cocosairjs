@@ -82,7 +82,7 @@ async function main() {
                 external.push(r.request().url());
                 return r.abort();
             });
-            await page.goto(uri + '/?backend=' + backend + (process.env.AIR_ARTIFACT_DIR ? '&capture=1' : '') + (process.env.AIR_TEST_LIGHTS==='1'?'&lighting=1':''));
+            await page.goto(uri + '/?backend=' + backend + (process.env.AIR_ARTIFACT_DIR ? '&capture=1' : '') + (process.env.AIR_TEST_LIGHTS==='1'?'&lighting=1':process.env.AIR_TEST_LIGHTS==='ior'?'&ior=1':''));
             await page.waitForFunction(() => !!window.pomRetroReceipt || !!window.pomRetroError, undefined, {
                 timeout: 180000,
             });
@@ -115,6 +115,18 @@ async function main() {
             assert.deepEqual(r.errors, []);
             assert.deepEqual(r.external, []);
             const rows=r.receipt.rows,find=n=>rows.find(v=>v.name===n);
+            if(process.env.AIR_TEST_LIGHTS==='ior'){
+                assert.equal(rows.length,6);
+                for(const row of rows)assert(row.raw.every(Number.isFinite)&&row.lit.every(Number.isFinite),JSON.stringify(row));
+                assert.deepEqual(find('point-default-ior').raw,find('point-ior15').raw);
+                if(process.env.AIR_EXPECT_RED==='1'){
+                    assert.deepEqual(find('point-ior15').raw,find('point-ior20').raw,'IOR is incorrectly ignored in additive light');
+                    assert(find('direct-ior20').raw[0]>find('direct-ior15').raw[0]*1.5,'directional control actually responds to IOR');
+                }else{
+                    assert(find('point-ior20').raw[0]>find('point-ior15').raw[0]*1.5,'additive light must respond to IOR');
+                }
+                continue;
+            }
             if(process.env.AIR_TEST_LIGHTS==='1'){
                 assert.equal(rows.length,6);
                 for(const row of rows){

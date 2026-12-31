@@ -114,8 +114,8 @@ function debugMaterial(original, kind) {
     effect.name = 'air-aniso-oracle-' + ++seq;
     effect.shaders = JSON.parse(JSON.stringify(oldEffect.shaders));
     const tech = JSON.parse(JSON.stringify(oldEffect.techniques[0]));
-    if(kind!=='additive') tech.passes = tech.passes.slice(0, 1);
-    const expr=kind==='pom'?'vec4(airPomTrace,gl_FragCoord.z)':kind==='color'?'vec4(s.albedo.rgb,gl_FragCoord.z)':'vec4(specularContrib.r,airRetroWeight,NV,NL)';
+    if(kind!=='additive'&&kind!=='ior-additive') tech.passes = tech.passes.slice(0, 1);
+    const expr=kind==='ior-direct'?'vec4(specularContrib.r,0.0,NV,NL)':kind==='pom'?'vec4(airPomTrace,gl_FragCoord.z)':kind==='color'?'vec4(s.albedo.rgb,gl_FragCoord.z)':'vec4(specularContrib.r,airRetroWeight,NV,NL)';
     for (const sh of effect.shaders) {
         const old = sh.name;
         sh.name = effect.name + '|' + old;
@@ -125,12 +125,14 @@ function debugMaterial(original, kind) {
                 let frag = sh[lang].frag;
                 if (!frag.includes('vec4 CCStandardShadingBase (StandardSurface s, vec4 shadowPos) {')) continue;
                 // Diagnostic-only: retain the production normal/tangent, loader uniforms, material, native vertex path and function. Capture inside actual direct shading.
-                if(kind==='additive'){
+                if(kind==='additive'||kind==='ior-additive'){
                     const at='vec4 CCStandardShadingAdditive (StandardSurface s, vec4 shadowPos) {';
                     if(!frag.includes(at)) throw Error('additive marker missing');
                     const head=frag.indexOf(at),tail=frag.slice(head),marker='float illum = 1.0;';
                     if(!tail.includes(marker))throw Error('point light loop anchor missing');
-                    frag=(frag.slice(0,head)+tail.replace(marker,'airAddOracle += vec3(lspec.r,airRetroWeight,1.0);\n'+marker)).replace('float airRetroWeight=0.0;','float airRetroWeight=0.0;\nvec3 airAddOracle=vec3(0.0);');
+                    frag=(frag.slice(0,head)+tail.replace(marker,'airAddOracle += vec3(lspec.r,'+(kind==='additive'?'airRetroWeight':'0.0')+',1.0);\n'+marker));
+                    if(kind==='additive')frag=frag.replace('float airRetroWeight=0.0;','float airRetroWeight=0.0;\nvec3 airAddOracle=vec3(0.0);');
+                    else frag=frag.replace(/precision\s+\w+\s+float\s*;/,m=>m+'\nvec3 airAddOracle=vec3(0.0);');
                     sh[lang].frag=frag.replace(/CCFragOutput\(color\)/g,'vec4(airAddOracle,0.0)');continue;
                 }
                 if(kind==='pom'){sh[lang].frag=frag.replace(/CCFragOutput\(color\)/g,expr);continue;}
@@ -188,6 +190,9 @@ function build(opt) {
       mat.extensions={[POM]:{heightTexture:htex,heightScale:opt.scale,minLayers:8,maxLayers:32}};
       doc.extensionsUsed.push(POM);doc.extensionsRequired.push(POM);
     }
+  } else if(opt.kind==='ior'){
+    mat.pbrMetallicRoughness={baseColorFactor:[.22,.16,.10,1],metallicFactor:0,roughnessFactor:.35};
+    if(opt.ior!==null){mat.extensions={KHR_materials_ior:{ior:opt.ior}};doc.extensionsUsed.push('KHR_materials_ior');doc.extensionsRequired.push('KHR_materials_ior');}
   } else if(opt.factor!==null){
     mat.extensions={[RETRO]:{retroreflectionFactor:opt.factor}};
     if(opt.map)mat.extensions[RETRO].retroreflectionTexture={index:texture(mask)};
@@ -236,6 +241,9 @@ async function render(opt) {
   if(opt.kind==='pom'){
     if(opt.scale>0){renderer.setMaterial(debugMaterial(material,'pom'),0);row.trace=await frame();row.oracle=pomOracle(opt);}
     renderer.setMaterial(debugMaterial(material,'color'),0);row.color=await frame();
+  } else if(opt.kind==='ior'){
+     renderer.setMaterial(debugMaterial(material,opt.points?'ior-additive':'ior-direct'),0);row.raw=await frame();
+     row.F0=((1-(opt.ior??1.5))/(1+(opt.ior??1.5)))**2;
   } else if(opt.factor>0){
     const kind=opt.points?'additive':opt.ibl?'ibl':'retro';renderer.setMaterial(debugMaterial(material,kind),0);row.raw=await frame();
     row.oracle=opt.points?{brdf:opt.points.reduce((a,l)=>a+retroOracle({...opt,light:l}).brdf,0),count:opt.points.length}:opt.ibl?{env:[opt.factor,0,1-opt.factor],w:opt.factor}:retroOracle(opt);
@@ -243,7 +251,7 @@ async function render(opt) {
   return row;
  }finally{inst.dispose();for(const n of pointNodes)n.destroy();}
 }
-const lightingOnly=new URL(location.href).searchParams.has('lighting');
+const lightingOnly=new URL(location.href).searchParams.has('lighting'),iorOnly=new URL(location.href).searchParams.has('ior');
 let cube;
 if(lightingOnly){
  cube=new cc.TextureCube('Owned red/right blue/left cube');cube.isRGBE=false;cube.setMipFilter(cc.TextureCube.Filter.NONE);
@@ -255,7 +263,12 @@ if(lightingOnly){
 }
 const rows=[],px={kind:'pom',view:[.6,.25,.76],light:[.2,.1,.98],height:'flat',scale:.12},rx={kind:'retro',view:[.6,0,.8],light:[.6,0,.8],factor:1};
 try{
- for(const opt of lightingOnly ? [
+ const ix={kind:'ior',view:[0,0,1],light:[0,0,1]};
+ for(const opt of iorOnly ? [
+ {...ix,name:'point-default-ior',ior:null,points:[[0,0,1]]},{...ix,name:'point-ior15',ior:1.5,points:[[0,0,1]]},{...ix,name:'point-ior20',ior:2,points:[[0,0,1]]},
+ {...ix,name:'direct-ior15',ior:1.5},{...ix,name:'direct-ior20',ior:2},
+ {...ix,name:'point-ior20-two',ior:2,points:[[0,0,1],[.6,0,.8]]}
+ ] : lightingOnly ? [
  {...rx,name:'point-aligned',points:[[.6,0,.8]]}, {...rx,name:'point-mirror',points:[[-.6,0,.8]]},
  {...rx,name:'point-two',points:[[.6,0,.8],[-.6,0,.8]]}, {...rx,name:'point-reversed',points:[[-.6,0,.8],[.6,0,.8]]},
  {...rx,name:'ibl-full',view:[.9,0,.43589],ibl:true}, {...rx,name:'ibl-half',view:[.9,0,.43589],factor:.5,ibl:true},
