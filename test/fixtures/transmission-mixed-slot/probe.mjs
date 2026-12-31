@@ -10,15 +10,15 @@ const buffer=[],views=[],accessors=[];
 function add(values,kind,type,count,min,max){const bin=new Uint8Array(kind==='f'?new Float32Array(values).buffer:new Uint16Array(values).buffer);while(buffer.length%4)buffer.push(0);const offset=buffer.length;buffer.push(...bin);const view=views.push({buffer:0,byteOffset:offset,byteLength:bin.length})-1;const row={bufferView:view,componentType:kind==='f'?5126:5123,count,type};if(min)row.min=min;if(max)row.max=max;return accessors.push(row)-1;}
 function quad(x,material){const z=0,l=x-.8,r=x+.8,b=-.8,t=.8;const pos=add([l,b,z,r,b,z,l,t,z,r,t,z],'f','VEC3',4,[l,b,z],[r,t,z]);const nor=add([0,0,1,0,0,1,0,0,1,0,0,1],'f','VEC3',4);const uv=add([0,0,1,0,0,1,1,1],'f','VEC2',4);const idx=add([0,1,2,2,1,3],'u','SCALAR',6,[0],[3]);return {attributes:{POSITION:pos,NORMAL:nor,TEXCOORD_0:uv},indices:idx,material};}
 const pair=[quad(-1.1,0),quad(1.1,1)];
-function document(mixed){return {asset:{version:'2.0'},extensionsUsed:['KHR_materials_unlit','KHR_materials_transmission'],extensionsRequired:['KHR_materials_transmission'],buffers:[{byteLength:buffer.length,uri:'data:application/octet-stream;base64,'+btoa(String.fromCharCode(...buffer))}],bufferViews:views,accessors,materials:[{name:'green opaque',pbrMetallicRoughness:{baseColorFactor:[.01,.82,.025,1],metallicFactor:0,roughnessFactor:1},extensions:{KHR_materials_unlit:{}}},{name:'glass',pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:0},extensions:{KHR_materials_transmission:{transmissionFactor:1}}}],meshes:mixed?[{primitives:pair}]:pair.map(p=>({primitives:[p]})),nodes:mixed?[{mesh:0}]:[{mesh:0},{mesh:1}],scenes:[{nodes:mixed?[0]:[0,1]}],scene:0};}
+function authoredDocument(mixed){return {asset:{version:'2.0'},extensionsUsed:['KHR_materials_unlit','KHR_materials_transmission'],extensionsRequired:['KHR_materials_transmission'],buffers:[{byteLength:buffer.length,uri:'data:application/octet-stream;base64,'+btoa(String.fromCharCode(...buffer))}],bufferViews:views,accessors,materials:[{name:'green opaque',pbrMetallicRoughness:{baseColorFactor:[.01,.82,.025,1],metallicFactor:0,roughnessFactor:1},extensions:{KHR_materials_unlit:{}}},{name:'glass',pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:0},extensions:{KHR_materials_transmission:{transmissionFactor:1}}}],meshes:mixed?[{primitives:pair}]:pair.map(p=>({primitives:[p]})),nodes:mixed?[{mesh:0}]:[{mesh:0},{mesh:1}],scenes:[{nodes:mixed?[0]:[0,1]}],scene:0};}
 app.run(scene);const clock=cc.createStepClock({stepTimeoutMs:10000});clock.begin();
 const rows=[],assets=[];const step=async()=>{await clock.step();await clock.step();await clock.step();};
 function png(raw){const w=96,h=96,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d'),img=ctx.createImageData(w,h);for(let y=0;y<h;y++)img.data.set(raw.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);ctx.putImageData(img,0,0);return c.toDataURL('image/png');}
 let old;
 try{
  for(const mixed of [false,true]){
-  old?.destroy();await step();
-  const asset=await new cc.GLTFLoader().parseAsync(JSON.stringify(document(mixed)),location.href);assets.push(asset);
+  old?.dispose();await step();
+  const asset=await new cc.GLTFLoader().parseAsync(JSON.stringify(authoredDocument(mixed)),location.href);assets.push(asset);
   const instance=asset.instantiate();old=instance;scene.addChild(instance.root);await step();
   const renderers=instance.root.getComponentsInChildren(cc.MeshRenderer);
   const raw=cap.sceneColor.readPixels(),main=rt.readPixels();
@@ -29,4 +29,4 @@ try{
   (window.shots??={})[mixed?'mixed-capture':'separate-capture']=png(raw);window.shots[mixed?'mixed-main':'separate-main']=png(main);
  }
  window.taauReceipt={rows,webgl:!!app.canvas.getContext('webgl2')};
-}catch(e){window.taauError=e.stack||String(e);}finally{clock.end();await app.close();old?.destroy();for(const a of assets)a.destroy();}
+}catch(e){window.taauError=e.stack||String(e);}finally{clock.end();old?.dispose();for(const a of assets)a.destroy();await app.close();}

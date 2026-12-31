@@ -332,10 +332,13 @@
         "B11"
       ],
       "status": "NOT_RUN",
-      "progress": "External R156 PR #114 55d0a4f8 on ef650d55: 4 RED -> 11/11 software-browser and 47/47 Jest over two classification/cleanup defects. Merged via dc7aef51 and integrated from main 1cd2abed. Those two fixes are not a G12 sign-off.",
+      "progress": "External R156 PR #114 55d0a4f8 on ef650d55: 4 RED -> 11/11 software-browser and 47/47 Jest over two classification/cleanup defects. Merged via dc7aef51 and integrated from main 1cd2abed. Those two fixes are not a G12 sign-off. Additional actual RED: authored ordinary glTF two legal quads split separate renderer vs two material slots in one native MeshRenderer. Same source-bound ESM b675a7ac... (1089/1089), Chromium158 WebGL2 SwiftShader. Separate green opaque captured870 pixels, sample[16,222,31,255], main same; mixed 2-slot one renderer shows green870 in main while capture0/sample gray[51,51,51,255]. Node layer original1073741824 becomes1140850688 for all mixed slots: existing whole-node exclusion is real gap. No fix yet. Two prior harness failures retained, not counted as engine defects.",
       "coordination": "R156 kept its own PR/lineage; retain scope limits and do not duplicate.",
       "partialEvidence": [
-        "Externally merged #114 integrated on 1cd2abed, two transmission defects, not full G12."
+        "Externally merged #114 integrated on 1cd2abed, two transmission defects, not full G12.",
+        "ex10/mixed-slot-red.json",
+        "ex10/u12-mixed-harness-failure.json",
+        "ex10/u12-mixed-harness-failure2.json"
       ]
     },
     {
