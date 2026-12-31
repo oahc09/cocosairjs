@@ -14,7 +14,7 @@ async function main(){
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  const uri='http://127.0.0.1:'+server.address().port;
- const cases=[['legacy',''],['custom','pipeline=custom']];
+ const cases=process.env.AIR_MULTIVIEW_SCALE==='1'?[['legacy-10','count=10'],['custom-10','pipeline=custom&count=10'],['legacy-100','count=100'],['custom-100','pipeline=custom&count=100']]:[['legacy',''],['custom','pipeline=custom']];
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const rows={};
@@ -44,7 +44,11 @@ async function main(){
       assert.deepEqual(r['resized-dual-B'].captureSize,[144,88]);assert(r['resized-dual-B'].main[2]>r['resized-dual-B'].main[1]+40);
       assert.equal(r['dual-A'].glassLayer,1<<30);assert.equal(r['dual-B'].glassLayer,1<<30);
       assert.equal(r['dual-A'].visibility,x.visibilityA);assert.equal(r['dual-B'].visibility,x.visibilityB);
-      assert(r['all-disabled'].external);assert.deepEqual(r['all-disabled'].info,[1,1,1,1]);assert.equal(r['all-disabled'].visibilityA,x.visibilityA);assert.equal(r['all-disabled'].visibilityB,x.visibilityB);
+      assert(r['all-disabled'].external);assert.deepEqual(r['all-disabled'].optics,x.opticalOriginal);assert(r['all-disabled'].extraRestored,'all extra owner-bound materials restored');
+      assert.equal(r['dual-A'].glassPixelsDifferentFromCapture,r['single-A'].glassPixelsDifferentFromCapture);
+      assert.equal(r['dual-B'].glassPixelsDifferentFromCapture,r['single-B'].glassPixelsDifferentFromCapture);
+      if(x.count>1){assert.equal(x.rendererCount,x.count);assert.equal(x.measurements.length,2);for(const m of x.measurements){assert.equal(m.samples.length,8);assert(m.samples.every(t=>Number.isFinite(t)&&t>0));assert(m.drawCalls.every(n=>n>x.count));}}
+      assert.deepEqual(r['all-disabled'].info,[1,1,1,1]);assert.equal(r['all-disabled'].visibilityA,x.visibilityA);assert.equal(r['all-disabled'].visibilityB,x.visibilityB);
     }
   }
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
