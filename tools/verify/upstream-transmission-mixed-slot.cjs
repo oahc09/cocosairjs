@@ -14,7 +14,7 @@ async function main(){
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  const uri='http://127.0.0.1:'+server.address().port;
- const cases=[['legacy',''],['custom','pipeline=custom'],['legacy-blend','transparent=1'],['custom-blend','pipeline=custom&transparent=1']];
+ const cases=process.env.AIR_U12_EXTRA==='1'?[['legacy-light','light=1'],['custom-light','pipeline=custom&light=1'],['legacy-lifecycle','lifecycle=1'],['custom-lifecycle','pipeline=custom&lifecycle=1']]:[['legacy',''],['custom','pipeline=custom'],['legacy-blend','transparent=1'],['custom-blend','pipeline=custom&transparent=1']];
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const rows={};
@@ -31,13 +31,15 @@ async function main(){
   for(const [name,r] of Object.entries(rows)){assert(!r.error,name+': '+r.error);assert.deepEqual(r.errors,[]);assert(r.receipt.webgl);}
   for(const [name,result] of Object.entries(rows)){
     const [separate,mixed]=result.receipt.rows;
-    assert(separate.captureGreen>300&&separate.mainGreen>300,name+': real separate opaque control');
+    if(result.receipt.withLight){
+      for(const f of [separate,mixed]){assert(f.captureSample[1]>f.lightOffSample[1]+20,name+': real punctual-light contribution not skipped');assert(f.captureSample[1]>f.captureSample[0]+15,name+': physical green lit surface');}
+    }else assert(separate.captureGreen>300&&separate.mainGreen>300,name+': real separate opaque control');
     const expectedSlots=result.receipt.withBlend?3:2;
     assert(mixed.renderers.length===1&&mixed.renderers[0].slots===expectedSlots,name+': one native mixed renderer');
-    assert(mixed.mainGreen>300,name+': mixed opaque actual main pixels still visible');
+    if(!result.receipt.withLight)assert(mixed.mainGreen>300,name+': mixed opaque actual main pixels still visible');
     assert(separate.renderers.every(r=>r.modelFlags===0)&&mixed.renderers.every(r=>r.modelFlags===0),name+': no model visibility override');
     assert.equal(separate.peerOnOpaqueROI,separate.peerOffOpaqueROI,name+': same opaque peer ROI split');
-    assert(mixed.peerOffGreen>300,name+': peer visible with capture disabled');
+    if(!result.receipt.withLight)assert(mixed.peerOffGreen>300,name+': peer visible with capture disabled');
     assert.deepEqual(separate.captureGlassSample,separate.emptySample,name+': split glass excluded even when alpha opaque');
     if(process.env.AIR_EXPECT_RED==='1'){
       assert(mixed.captureGreen===0,name+': RED opaque slot excluded');
@@ -47,6 +49,19 @@ async function main(){
       assert.equal(mixed.captureHash,separate.captureHash,name+': split/mixed capture exact pixels');
       assert.deepEqual(mixed.captureGlassSample,mixed.emptySample,name+': mixed glass not self-captured');
       assert.equal(mixed.peerOnOpaqueROI,mixed.peerOffOpaqueROI,name+': original-layer ordinary peer opaque ROI unaffected');
+    }
+    if(result.receipt.withLifecycle){
+      const cases=Object.fromEntries(result.receipt.lifecycle.map(x=>[x.name,x])),bit=1<<26;
+      assert(cases['mixed-initial'].bound&&cases['mixed-initial'].captureGreen===870,name+': bound initial actual capture');
+      assert(!cases['live-opaque'].trans&&cases['live-opaque'].restored&&!cases['live-opaque'].bound,name+': actual MaterialInstance macro off restored external texture');
+      assert(cases['live-glass'].bound&&cases['live-glass'].trans,name+': actual instance macro on binds');
+      assert(cases['all-glass'].layer&bit);assert.equal(cases['all-glass'].captureGreen,0);
+      assert(!(cases['mixed-again'].layer&bit));assert.equal(cases['mixed-again'].captureGreen,870);assert.equal(cases['mixed-again'].peerGreen,870);
+      assert(cases['reparent-out'].restored&&!cases['reparent-out'].bound,name+': detached owner release');assert(cases['reparent-back'].bound,name+': reparent back re-adopts');
+      if(process.env.AIR_EXPECT_CAMERA_RED==='1'){assert(cases['camera-null'].captureSize&&cases['camera-null'].bound,name+': RED null main leaves active capture/texture');assert(cases['peer-camera'].offProjection!==result.receipt.peerOrthographic,name+': RED projection stale');}
+      else {assert.equal(cases['camera-null'].captureSize,null);assert(cases['camera-null'].restored&&!cases['camera-null'].oldTargetValid);assert.equal(cases['camera-null'].mainVisibility,result.receipt.origMainVisibility);
+      assert.deepEqual(cases['peer-camera'].captureSize,[128,80]);assert.equal(cases['peer-camera'].offProjection,result.receipt.peerOrthographic);assert.equal(cases['peer-camera'].offPriority,4);assert(cases['peer-camera'].bound);
+      assert.deepEqual(cases['main-camera-return'].captureSize,[96,96]);assert(cases['main-camera-return'].bound);}
     }
     if(result.receipt.withBlend){assert(separate.mainRed>300&&mixed.mainRed>300,name+': actual blended control visible');
       if(process.env.AIR_EXPECT_RED==='1')assert(separate.captureRed>300,name+': RED blended object incorrectly captured');
