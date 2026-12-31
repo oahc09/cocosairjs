@@ -1,0 +1,2245 @@
+{
+  "id": "suite-09",
+  "paths": [
+    "test/smoke/shaders-film-neon-acceptance.test.ts",
+    "test/smoke/shaders-film-neon-review.test.ts",
+    "test/smoke/shaders-film-neon.test.ts",
+    "test/smoke/shaders-gallery-lifecycle-review.test.ts",
+    "test/smoke/shaders-gallery-lifecycle-validator.test.ts",
+    "test/smoke/shaders-gallery-lifecycle.test.ts",
+    "test/smoke/shaders-glass-acceptance.test.ts",
+    "test/smoke/shaders-glass-performance.test.ts",
+    "test/smoke/shaders-glass-trail-acceptance.test.ts",
+    "test/smoke/shaders-glass-trail-contract-review.test.ts",
+    "test/smoke/shaders-glass-trail-review.test.ts",
+    "test/smoke/shaders-glass-trail.test.ts",
+    "test/smoke/shaders-glass.test.ts",
+    "test/smoke/shaders-holographic-acceptance.test.ts",
+    "test/smoke/shaders-holographic-review.test.ts",
+    "test/smoke/shaders-holographic.test.ts",
+    "test/smoke/shaders-input-dissolve-full-report.test.ts",
+    "test/smoke/shaders-input-dissolve-image-source.test.ts",
+    "test/smoke/shaders-input-dissolve-review.test.ts",
+    "test/smoke/shaders-input-dissolve.test.ts"
+  ],
+  "status": 0,
+  "signal": null,
+  "elapsedMs": 172171,
+  "frozen": "b6f0d3d1217de49b8d8d06e8060e87624bcd5db2",
+  "argv": [
+    "--rootDir",
+    "/workspace/scratch/62d43a81bbde/upstream-u15-frozen",
+    "--json",
+    "--outputFile=/tmp/u15-frozen-batches/suite-09/report.json",
+    "--runInBand",
+    "--logHeapUsage",
+    "--reporters=default",
+    "--reporters=/workspace/scratch/62d43a81bbde/upstream-u15-active/ai/ledgers/upstream-2026-12-31/ex12/current-frozen/inventory-suite-observer.cjs",
+    "--runTestsByPath",
+    "test/smoke/shaders-film-neon-acceptance.test.ts",
+    "test/smoke/shaders-film-neon-review.test.ts",
+    "test/smoke/shaders-film-neon.test.ts",
+    "test/smoke/shaders-gallery-lifecycle-review.test.ts",
+    "test/smoke/shaders-gallery-lifecycle-validator.test.ts",
+    "test/smoke/shaders-gallery-lifecycle.test.ts",
+    "test/smoke/shaders-glass-acceptance.test.ts",
+    "test/smoke/shaders-glass-performance.test.ts",
+    "test/smoke/shaders-glass-trail-acceptance.test.ts",
+    "test/smoke/shaders-glass-trail-contract-review.test.ts",
+    "test/smoke/shaders-glass-trail-review.test.ts",
+    "test/smoke/shaders-glass-trail.test.ts",
+    "test/smoke/shaders-glass.test.ts",
+    "test/smoke/shaders-holographic-acceptance.test.ts",
+    "test/smoke/shaders-holographic-review.test.ts",
+    "test/smoke/shaders-holographic.test.ts",
+    "test/smoke/shaders-input-dissolve-full-report.test.ts",
+    "test/smoke/shaders-input-dissolve-image-source.test.ts",
+    "test/smoke/shaders-input-dissolve-review.test.ts",
+    "test/smoke/shaders-input-dissolve.test.ts"
+  ],
+  "reportSha256": "a7be6a4f6fbc7a30c84726a2a029c5ae158fac6fc25976001182e85f8e040e9a",
+  "numTotalTests": 539,
+  "numPassedTests": 539,
+  "numFailedTests": 0,
+  "ran": [
+    {
+      "name": "C04 FULL functional report acceptance complete 3-engine functional report passes the production validator",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL performance report acceptance (27 tuples) 3 engines × 3 profiles × 3 routes passes the production validator",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'route swapped in place (params vs snapshot route)',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'image route without PNG bytes evidence',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'RT route without source RT evidence',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'drawCalls below route pass contract',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'image route claims 2 passes',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'progress1 endpoint not transparent',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'disabled case relabeled as enabled',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'pixel whitewash on a capture',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'probe temp refs leaked',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'probe renderer not restored',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'route switch without rebuild receipt',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'uniform update rebuilt instance',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'boundary invalid case accepted',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'NaN param in a capture snapshot',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'listener ledger mismatch on release',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'post-release dispatch not silent',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'terminal guard code wrong',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'resize PNG wrong size',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'resources zero allocation',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'closure drift',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'agent gate falsified',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'completed falsified',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'engine set reduced',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'perf route mismatch inside window',\n  phase: 'performance',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'perf route below pass contract (1 pass rendered)',\n  phase: 'performance',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'perf one beginRenderPass on rendered route',\n  phase: 'performance',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'perf unknown command name',\n  phase: 'performance',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'perf false GPU samples while unavailable',\n  phase: 'performance',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'perf readPixels nonzero',\n  phase: 'performance',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'perf NaN frame timing',\n  phase: 'performance',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'perf malformed raw (array) never throws',\n  phase: 'performance',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) rejects: {\n  name: 'perf instrumentation label removed',\n  phase: 'performance',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C04 FULL report mutation rejection (≥25) mutation count ≥ 25",
+      "status": "passed"
+    },
+    {
+      "name": "C04 independent goldens (storage/endpoints/source routes) premultiplied storage inverse is safe at alpha 0 and 1/255",
+      "status": "passed"
+    },
+    {
+      "name": "C04 independent goldens (storage/endpoints/source routes) one OETF: display chain encodes exactly once",
+      "status": "passed"
+    },
+    {
+      "name": "C04 independent goldens (storage/endpoints/source routes) actual source-route selection: three routes, three distinct sources",
+      "status": "passed"
+    },
+    {
+      "name": "C04 independent goldens (storage/endpoints/source routes) generator members/properties match the real GLSL Constants",
+      "status": "passed"
+    },
+    {
+      "name": "C04 independently bound evidence invalid partial apply rejected from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "C04 independently bound evidence empty image receipt rejected from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "C04 independently bound evidence missing probe time rejected from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "C04 independently bound evidence spoof probe time rejected from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "C04 independently bound evidence probe state changed rejected from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "C04 independently bound evidence missing fresh instance rejected from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "C04 independently bound evidence resize missing route rejected from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "C04 independently bound evidence resize stale RT rejected from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "C04 independently bound evidence missing env performance rejected",
+      "status": "passed"
+    },
+    {
+      "name": "C04 independently bound evidence missing clock raw performance rejected",
+      "status": "passed"
+    },
+    {
+      "name": "C04 independently bound evidence duplicate tuple performance rejected",
+      "status": "passed"
+    },
+    {
+      "name": "C04 independently bound evidence missing authorization performance rejected",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance complete synthetic functional report passes the production validator",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: null engine",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: missing pageErrors",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: dpr tamper",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: params pollution",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: time NaN",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: time null",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: build exit 1",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: cleanup server open",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: agentGate PASS",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: untrusted release",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: resource refs9",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: cycles omitted",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: temporal pause after time missing",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: temporal resume dt doubled",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: temporal pause instance changed",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: fake scope with error",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects mutation: identity drift",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL functional acceptance rejects PNG size tamper with refreshed identity",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance complete synthetic performance report passes the production validator",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: profile dropped",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: profile duplicate",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: fixed missing",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: fixed params",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: fixed backing",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: fixed css",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: fixed frame missing",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: fixed time NaN",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: refs duplicate kind",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: clock missing",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: environment missing",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: environment coi",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: proxy open",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: release ref9",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: missing pass frame",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: wrong pass name",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: readPixels in window",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: missing consoleErrors",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance rejects perf mutation: exit code mask",
+      "status": "passed"
+    },
+    {
+      "name": "C02 FULL performance acceptance validateFiles is total on structural garbage",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) complete synthetic functional report passes the production validator",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: null engine",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: missing pageErrors array",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: missing consoleErrors array",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: shader compile dropped",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: dpr tamper",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: params chain break",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: params tamper",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: time NaN",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: probe frame negative",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: probe time unbound",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: build exit 1",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: missing build log",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: identity drift",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: closure drift",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: cleanup server open",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: agent gate pass",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: untrusted release",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: release refs9",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: resource refs9",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: cycles omitted",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: boundary partial application",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: resize background pollution",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: resize receipt mismatch",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: temporal missing",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: speedZero matching fabricated white frames",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: speedZero stale submitted frame",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: speedZero changed unrelated parameter",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: temporal seed not bound",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: temporal invalid shared frame number",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: Lead tamper 1: determinism pixels whitewashed, flag kept true",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: Lead tamper 2: speedZero b pixels altered, flag kept true",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: Lead tamper 3: NaN byte in temporal a pixels",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: temporal determinism same instance",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: temporal determinism false",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: temporal speed-zero broken",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: temporal drift tampered",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: temporal times not frozen",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: fake scope",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: exit code mask",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects PNG size tamper with refreshed identity",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) performance phase engages profile validation and rejects a missing profile",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector acceptance (NODE_CONTRACT, production validator, synthetic report) validateFiles is total on structural garbage",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) complete synthetic functional report passes the production validator",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: dpr tamper",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: duplicate capture",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: missing capture",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: params tamper",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: snapshot backing",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: child target detached",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: build exit 1",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: cleanup server open",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: agent gate pass",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: page error",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: dpr2 page open",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: shape no rebuild",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: shape receipt missing",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: set observation chain",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: boundary partial application",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: boundary uniform rebuild",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: invalid dropped",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: invalid wrong code",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: untrusted release",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: event order",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: release child leak",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: recreate same instance",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: resize dims",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: resize background-light pollution",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: resize receipt background mismatch",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: resize linear diagnostic",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: resize params polluted",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: lifecycle child detach missing",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: release child detach false",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: resource refs missing",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: resource dup kind",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: resource texture leak",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: resource count",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: fake scope with error",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: exit code mask",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: engine null",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: probe frame missing",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: probe negative frame",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects tamper: probe child detached",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects PNG size tamper with refreshed identity",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) rejects PNG removal and probe pixel tamper",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) performance phase engages two-pass profile validation",
+      "status": "passed"
+    },
+    {
+      "name": "E09 collector acceptance (NODE_CONTRACT, production validator, synthetic report) validateFiles is total on structural garbage",
+      "status": "passed"
+    },
+    {
+      "name": "E03 parameter contract (synthetic) definition and defaults have a single valid source",
+      "status": "passed"
+    },
+    {
+      "name": "E03 parameter contract (synthetic) reject invalid parameter input 0",
+      "status": "passed"
+    },
+    {
+      "name": "E03 parameter contract (synthetic) reject invalid parameter input 1",
+      "status": "passed"
+    },
+    {
+      "name": "E03 parameter contract (synthetic) reject invalid parameter input 2",
+      "status": "passed"
+    },
+    {
+      "name": "E03 parameter contract (synthetic) reject invalid parameter input 3",
+      "status": "passed"
+    },
+    {
+      "name": "E03 parameter contract (synthetic) reject invalid parameter input 4",
+      "status": "passed"
+    },
+    {
+      "name": "E03 parameter contract (synthetic) reject invalid parameter input 5",
+      "status": "passed"
+    },
+    {
+      "name": "E03 parameter contract (synthetic) reject invalid parameter input 6",
+      "status": "passed"
+    },
+    {
+      "name": "E03 parameter contract (synthetic) reject invalid parameter input 7",
+      "status": "passed"
+    },
+    {
+      "name": "E03 parameter contract (synthetic) reject invalid parameter input 8",
+      "status": "passed"
+    },
+    {
+      "name": "E03 parameter contract (synthetic) reject invalid parameter input 9",
+      "status": "passed"
+    },
+    {
+      "name": "E03 parameter contract (synthetic) reject invalid parameter input 10",
+      "status": "passed"
+    },
+    {
+      "name": "E03 parameter contract (synthetic) rejects malformed input without partial application",
+      "status": "passed"
+    },
+    {
+      "name": "E03 parameter contract (synthetic) boundary plan contains unique complete descriptor cases",
+      "status": "passed"
+    },
+    {
+      "name": "E03 MaterialX perlin port (synthetic goldens) lookup3 primitives match u32 semantics",
+      "status": "passed"
+    },
+    {
+      "name": "E03 MaterialX perlin port (synthetic goldens) locked lattice values are exact (regression pins, not screenshots)",
+      "status": "passed"
+    },
+    {
+      "name": "E03 MaterialX perlin port (synthetic goldens) noise stays within the documented amplitude and is seed-offset reproducible",
+      "status": "passed"
+    },
+    {
+      "name": "E03 MaterialX perlin port (synthetic goldens) gradient table covers the 8 hashed directions with signs",
+      "status": "passed"
+    },
+    {
+      "name": "E03 upstream silhouetteAlpha chain (materialParts.ts @ dbfd42ab) insideMask 0.25 eases to exactly 0.15625 (smoothstep), boundaries are 0 and 1",
+      "status": "passed"
+    },
+    {
+      "name": "E03 upstream silhouetteAlpha chain (materialParts.ts @ dbfd42ab) edgeSoftness 0 keeps the 0.001 floor and the 1.5px minimum width",
+      "status": "passed"
+    },
+    {
+      "name": "E03 upstream silhouetteAlpha chain (materialParts.ts @ dbfd42ab) higher edgeSoftness widens the transition (same sdf yields a softer alpha)",
+      "status": "passed"
+    },
+    {
+      "name": "E03 upstream silhouetteAlpha chain (materialParts.ts @ dbfd42ab) the model uses the exact upstream chain (matches silhouetteAlpha at its own inputs)",
+      "status": "passed"
+    },
+    {
+      "name": "E03 holographic math (synthetic goldens) crinkle 0 leaves the flat dome normal (0, 0, -1) at the plateau",
+      "status": "passed"
+    },
+    {
+      "name": "E03 holographic math (synthetic goldens) sparkle 0 removes the flake layer entirely",
+      "status": "passed"
+    },
+    {
+      "name": "E03 holographic math (synthetic goldens) saturation 0 is exactly the silver tint",
+      "status": "passed"
+    },
+    {
+      "name": "E03 holographic math (synthetic goldens) speed 0 freezes the animated time invariants",
+      "status": "passed"
+    },
+    {
+      "name": "E03 holographic math (synthetic goldens) fixed seed/time resample is bit-identical; different seed diverges",
+      "status": "passed"
+    },
+    {
+      "name": "E03 holographic math (synthetic goldens) time continuity: display changes are small and bounded (frozen threshold)",
+      "status": "passed"
+    },
+    {
+      "name": "E03 holographic math (synthetic goldens) noise-domain continuity near a point (frozen threshold, not screenshot similarity)",
+      "status": "passed"
+    },
+    {
+      "name": "E03 holographic math (synthetic goldens) rotation 360 is the identity",
+      "status": "passed"
+    },
+    {
+      "name": "E03 holographic math (synthetic goldens) hueShift is 360-periodic (per channel, up to float rounding)",
+      "status": "passed"
+    },
+    {
+      "name": "E03 holographic math (synthetic goldens) roughness boundaries stay finite and soften the specular exponent",
+      "status": "passed"
+    },
+    {
+      "name": "E03 holographic math (synthetic goldens) outside the two-pixel guard is exactly zero; interior transition is in [0,1]",
+      "status": "passed"
+    },
+    {
+      "name": "E03 holographic math (synthetic goldens) folded light constants match the 300-degree reference",
+      "status": "passed"
+    },
+    {
+      "name": "E03 PNG and probe oracles (synthetic fixtures) accepts its own synthetic arithmetic and rejects parameter pollution",
+      "status": "passed"
+    },
+    {
+      "name": "E03 PNG and probe oracles (synthetic fixtures) rejects an all-black PNG",
+      "status": "passed"
+    },
+    {
+      "name": "E03 PNG and probe oracles (synthetic fixtures) probe audit accepts a faithful fixture and rejects tamper",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) resource fixture has three distinct owned kinds and real allocation",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) reject resource tamper refs9",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) reject resource tamper dupkind",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) reject resource tamper leak",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) reject resource tamper duplicate",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) reject resource tamper unbind",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) reject resource tamper short",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) resource validator is total 0",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) resource validator is total 1",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) resource validator is total 2",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) performance reducer accepts the single-pass frame",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) reject performance tamper nan",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) reject performance tamper duplicate",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) reject performance tamper missing-update",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) reject performance tamper dpr",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) reject performance tamper warmup",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) reject performance tamper gpu-timeout",
+      "status": "passed"
+    },
+    {
+      "name": "E03 resource and performance fixtures (synthetic) performance validator is total on null frames and NaN clocks",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector contract (synthetic totality) strict collector validation is total 0",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector contract (synthetic totality) strict collector validation is total 1",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector contract (synthetic totality) strict collector validation is total 2",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector contract (synthetic totality) strict collector validation is total 3",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector contract (synthetic totality) strict collector validation is total 4",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector contract (synthetic totality) strict collector validation is total 5",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector contract (synthetic totality) identity drift is detected against the current closure",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector contract (synthetic totality) collector rejects a null engine without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector contract (synthetic totality) frozen capture set separates crinkle/sparkle/saturation/speed/seed families",
+      "status": "passed"
+    },
+    {
+      "name": "E03 collector contract (synthetic totality) missing/absent error arrays are rejected (not just non-empty ones)",
+      "status": "passed"
+    },
+    {
+      "name": "C02 parameter contract (synthetic) definition and defaults have a single valid source",
+      "status": "passed"
+    },
+    {
+      "name": "C02 parameter contract (synthetic) reject invalid parameter input 0",
+      "status": "passed"
+    },
+    {
+      "name": "C02 parameter contract (synthetic) reject invalid parameter input 1",
+      "status": "passed"
+    },
+    {
+      "name": "C02 parameter contract (synthetic) reject invalid parameter input 2",
+      "status": "passed"
+    },
+    {
+      "name": "C02 parameter contract (synthetic) reject invalid parameter input 3",
+      "status": "passed"
+    },
+    {
+      "name": "C02 parameter contract (synthetic) reject invalid parameter input 4",
+      "status": "passed"
+    },
+    {
+      "name": "C02 parameter contract (synthetic) reject invalid parameter input 5",
+      "status": "passed"
+    },
+    {
+      "name": "C02 parameter contract (synthetic) reject invalid parameter input 6",
+      "status": "passed"
+    },
+    {
+      "name": "C02 parameter contract (synthetic) reject invalid parameter input 7",
+      "status": "passed"
+    },
+    {
+      "name": "C02 parameter contract (synthetic) reject invalid parameter input 8",
+      "status": "passed"
+    },
+    {
+      "name": "C02 parameter contract (synthetic) reject invalid parameter input 9",
+      "status": "passed"
+    },
+    {
+      "name": "C02 parameter contract (synthetic) reject invalid parameter input 10",
+      "status": "passed"
+    },
+    {
+      "name": "C02 parameter contract (synthetic) rejects malformed input without partial application",
+      "status": "passed"
+    },
+    {
+      "name": "C02 parameter contract (synthetic) boundary plan contains unique complete descriptor cases",
+      "status": "passed"
+    },
+    {
+      "name": "C02 generated effect metadata (production-data semantics) Constants block members bind the nine actual vec4 uniforms",
+      "status": "passed"
+    },
+    {
+      "name": "C02 composition math (synthetic goldens) both layers coexist at the rim edge",
+      "status": "passed"
+    },
+    {
+      "name": "C02 composition math (synthetic goldens) film-off is a real identity: composite equals neon alone",
+      "status": "passed"
+    },
+    {
+      "name": "C02 composition math (synthetic goldens) neon-off is a real identity: composite alpha equals film alpha",
+      "status": "passed"
+    },
+    {
+      "name": "C02 composition math (synthetic goldens) RGB zero but alpha nonzero is NOT an identity (neon glow case)",
+      "status": "passed"
+    },
+    {
+      "name": "C02 composition math (synthetic goldens) both-off is exactly zero",
+      "status": "passed"
+    },
+    {
+      "name": "C02 composition math (synthetic goldens) source-over is non-commutative in RGB where both alphas are partial",
+      "status": "passed"
+    },
+    {
+      "name": "C02 composition math (synthetic goldens) zero-alpha is safe (no NaN from un-premultiply)",
+      "status": "passed"
+    },
+    {
+      "name": "C02 composition math (synthetic goldens) single OETF: display is not double-encoded",
+      "status": "passed"
+    },
+    {
+      "name": "C02 composition math (synthetic goldens) HDR preserved: intensity 3 neon straight exceeds 1 before format clamp",
+      "status": "passed"
+    },
+    {
+      "name": "C02 composition math (synthetic goldens) positive small-alpha film: straight RGB preserved (no premature 0.001 threshold)",
+      "status": "passed"
+    },
+    {
+      "name": "C02 composition math (synthetic goldens) true RGB-zero alpha-nonzero case: intensity 0 makes neon RGB exactly zero",
+      "status": "passed"
+    },
+    {
+      "name": "C02 composition math (synthetic goldens) layer independence: changing film params does not alter the neon layer output",
+      "status": "passed"
+    },
+    {
+      "name": "C02 PNG and probe oracles (synthetic fixtures) accepts its own synthetic arithmetic and rejects parameter pollution",
+      "status": "passed"
+    },
+    {
+      "name": "C02 PNG and probe oracles (synthetic fixtures) probe audit accepts a faithful fixture and rejects tamper",
+      "status": "passed"
+    },
+    {
+      "name": "C02 resource and performance fixtures (synthetic) resource fixture has three distinct owned kinds",
+      "status": "passed"
+    },
+    {
+      "name": "C02 resource and performance fixtures (synthetic) reject resource tamper refs9",
+      "status": "passed"
+    },
+    {
+      "name": "C02 resource and performance fixtures (synthetic) reject resource tamper dupkind",
+      "status": "passed"
+    },
+    {
+      "name": "C02 resource and performance fixtures (synthetic) reject resource tamper short",
+      "status": "passed"
+    },
+    {
+      "name": "C02 resource and performance fixtures (synthetic) resource validator is total 0",
+      "status": "passed"
+    },
+    {
+      "name": "C02 resource and performance fixtures (synthetic) resource validator is total 1",
+      "status": "passed"
+    },
+    {
+      "name": "C02 resource and performance fixtures (synthetic) resource validator is total 2",
+      "status": "passed"
+    },
+    {
+      "name": "C02 resource and performance fixtures (synthetic) performance reducer accepts the single-pass composition frame",
+      "status": "passed"
+    },
+    {
+      "name": "C02 resource and performance fixtures (synthetic) reject performance tamper nan",
+      "status": "passed"
+    },
+    {
+      "name": "C02 resource and performance fixtures (synthetic) reject performance tamper duplicate",
+      "status": "passed"
+    },
+    {
+      "name": "C02 resource and performance fixtures (synthetic) reject performance tamper warmup",
+      "status": "passed"
+    },
+    {
+      "name": "C02 collector contract (synthetic totality) collector is total 0",
+      "status": "passed"
+    },
+    {
+      "name": "C02 collector contract (synthetic totality) collector is total 1",
+      "status": "passed"
+    },
+    {
+      "name": "C02 collector contract (synthetic totality) collector is total 2",
+      "status": "passed"
+    },
+    {
+      "name": "C02 collector contract (synthetic totality) collector is total 3",
+      "status": "passed"
+    },
+    {
+      "name": "C02 collector contract (synthetic totality) collector is total 4",
+      "status": "passed"
+    },
+    {
+      "name": "C02 collector contract (synthetic totality) collector rejects a null engine and missing error arrays",
+      "status": "passed"
+    },
+    {
+      "name": "C02 collector contract (synthetic totality) frozen capture set separates film/neon/both-off/identity families",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions disabling film preserves parent neon HDR before target quantization",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions positive small-alpha film retains its straight RGB when neon is disabled",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions GLSL consumes phase from the field actually packed by sync",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions film animation has a real time uniform distinct from phase",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions composition explicitly computes the centre SDF once, outside both layer functions",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions reference and effect documentation preserve positive-small-alpha composition",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions C02 has three profiles without nonexistent quality tiers",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions identity closure covers imported mother oracle code and both parameter definitions",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions display target alpha includes its opaque cleared background, even with both layers off",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions collector does not submit an absent speed parameter copied from another effect",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions performance baseline genuinely accepted before mutation",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions performance rejects pass-missing from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions performance rejects wrong-pass from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions performance rejects non-draw from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions performance rejects readback from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions performance rejects readback-missing from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions performance accepts additional real command methods alongside a beginRenderPass per frame",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions performance rejects malformed commands without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions performance rejects malformed draws without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions performance rejects malformed gpuSamples without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions performance rejects malformed queryEvents without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions malformed profile is rejected without throwing 0",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions malformed profile is rejected without throwing 1",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 independent composition and collection regressions malformed profile is rejected without throwing 2",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) complete temporal synthetic fixture is genuinely accepted",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects pause-time-missing from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects pause-params from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects pause-state from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects pause-receipt from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects resume-time-missing from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects resume-time-nan from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects resume-dt from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects resume-params from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects resume-receipt from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects pause-instance from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects pause-frame from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects pause-before-state from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects resume-instance from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects resume-frame from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects resume-before-state from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects resume-backing from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) temporal rejects resume-dt-consistent from accepted fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) both-off identity PNG is accepted while still verifying every frozen background point",
+      "status": "passed"
+    },
+    {
+      "name": "Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels) pause observation generation uses the in-scope temporal snapshot",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: validators accept real baselines probeAudit accepts the real model output",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: validators accept real baselines resourceAudit accepts exact 100-row trace",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: validators accept real baselines boundaryPlan is a complete plan",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'null probe',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'missing gpuReceipt',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'pixels removed',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'pixel rgba whitewash (packed 255)',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'rgba alpha channel zeroed',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'glError nonzero',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'targetRGBA8 flag false',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'frame binding broken',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'time binding broken',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'canvas width wrong',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'one pixel coordinate shifted',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'rgba malformed (float)',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: '99 rows (missing one)',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'refs before≠1',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'refs after≠0 (leak)',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'renderers not unbound',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'nodes not removed',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'RT not detached',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'RT not disposed',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'duplicate id (100 rows, 99 unique)',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'memory drift (textureSize grows)',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'node still valid after destroy',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'effect registry still present',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'idempotent retirement false',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) rejects mutation: {\n  name: 'kind renamed (fake kind substitution)',\n  apply: [Function: apply],\n  audit: [Function: audit]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: mutation rejection (structuredClone) mutation count ≥ 20",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: identity & contract guards trail-off + glass-on with zero lighting → [0,0,0,0] everywhere",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: identity & contract guards both-off → glass-off display copy of transparent RT → zero alpha",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: identity & contract guards sampler bypass guard: trailTexel NEAREST quantized bytes",
+      "status": "passed"
+    },
+    {
+      "name": "C03 acceptance: identity & contract guards RT quantization: premultiplied bytes round-trip",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review launch consumes the full shader launch options object",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review all-browser enumeration comes from an actual export",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review native source render target has a backing resize path",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review probe disposal receipt is not the pre-finally captured false value",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review image native texture has explicit nearest filtering",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review performance uses the production isolation and DPR environment repair",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review release is terminal: collector never calls recreate or cycles after releasing the same page",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review live uniform uploads use actual generated names, including probe and content",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review image decoding introduces no second canvas",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review positive alpha 1/255 survives the actual GLSL f32 inverse",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review diagnostic disabled path also remains linear",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review collector main actually launches the real browser, not a placeholder",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review resource fixture is accepted before mutations",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review resource asset kinds cannot all be relabeled mesh",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review resource RT camera detach is required",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review resource RT disposal is required",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review probe malformed rgba is rejected without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review performance valid fixture is accepted before mutations",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review performance rejects missing fixed canvas",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review performance rejects missing fixed shaderPasses",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review performance rejects missing fixed instance",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review performance rejects missing fixed time",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review performance GPU samples require paired query events",
+      "status": "passed"
+    },
+    {
+      "name": "C04 Lead independent production review normal requires every trusted control type, not only final release",
+      "status": "passed"
+    },
+    {
+      "name": "Lead Gallery lifecycle review (production NODE_CONTRACT) actual helper and dependency imports bundle successfully",
+      "status": "passed"
+    },
+    {
+      "name": "Lead Gallery lifecycle review (production NODE_CONTRACT) non-consuming hold reports assets without retiring or creating",
+      "status": "passed"
+    },
+    {
+      "name": "Lead Gallery lifecycle review (production NODE_CONTRACT) concurrent and subsequent calls return the exact same promise",
+      "status": "passed"
+    },
+    {
+      "name": "Lead Gallery lifecycle review (production NODE_CONTRACT) real retire followed by distinct live replacement is observed",
+      "status": "passed"
+    },
+    {
+      "name": "Lead Gallery lifecycle review (production NODE_CONTRACT) zero hold never claims released or performs a reconstruction",
+      "status": "passed"
+    },
+    {
+      "name": "Lead Gallery lifecycle review (production NODE_CONTRACT) refCount 9 cannot claim released even if isValid is already false",
+      "status": "passed"
+    },
+    {
+      "name": "Lead Gallery lifecycle review (production NODE_CONTRACT) invalid replacement cannot be hidden by filtering its asset list",
+      "status": "passed"
+    },
+    {
+      "name": "Lead Gallery lifecycle review (production NODE_CONTRACT) terminal app release rejects lifecycle and never recreates",
+      "status": "passed"
+    },
+    {
+      "name": "Lead Gallery lifecycle review (production NODE_CONTRACT) terminal during pending settle prevents late reconstruction",
+      "status": "passed"
+    },
+    {
+      "name": "Lead Gallery lifecycle review (production NODE_CONTRACT) retired object cannot be revived and accepted as a fresh instance",
+      "status": "passed"
+    },
+    {
+      "name": "Lead Gallery lifecycle review (production NODE_CONTRACT) retire callback must clear the current instance pointer before recreation",
+      "status": "passed"
+    },
+    {
+      "name": "Lead Gallery lifecycle review (production NODE_CONTRACT) zero refs alone do not prove release while the asset is still valid",
+      "status": "passed"
+    },
+    {
+      "name": "Lead Gallery lifecycle review (production NODE_CONTRACT) reacquire must restore every previously owned asset kind",
+      "status": "passed"
+    },
+    {
+      "name": "Lead Gallery lifecycle review (production NODE_CONTRACT) retirement trace inconsistent with actual references cannot produce an error-free report",
+      "status": "passed"
+    },
+    {
+      "name": "Lead Gallery lifecycle review (production NODE_CONTRACT) native kind and Gallery label differences cannot hide a false retirement trace",
+      "status": "passed"
+    },
+    {
+      "name": "Lead Gallery lifecycle review (production NODE_CONTRACT) new instance wrapping the old asset cannot claim complete reacquisition",
+      "status": "passed"
+    },
+    {
+      "name": "C04 input-dissolve golden parameters validate the full contract",
+      "status": "passed"
+    },
+    {
+      "name": "C04 input-dissolve golden endpoints are EXACT: progress 0 = identity, progress 1 = transparent",
+      "status": "passed"
+    },
+    {
+      "name": "C04 input-dissolve golden disabled filter is a true input copy on every route",
+      "status": "passed"
+    },
+    {
+      "name": "C04 input-dissolve golden mask scales ONLY alpha; RGB never changes",
+      "status": "passed"
+    },
+    {
+      "name": "C04 input-dissolve golden invert complements the coverage",
+      "status": "passed"
+    },
+    {
+      "name": "C04 input-dissolve golden seed/scale change the pattern (no constant fallback)",
+      "status": "passed"
+    },
+    {
+      "name": "C04 input-dissolve golden image route samples the REAL PNG bytes (zones: opaque/half/alpha1/transparent)",
+      "status": "passed"
+    },
+    {
+      "name": "C04 input-dissolve golden three routes produce three DISTINCT sources (no single-pattern shortcut)",
+      "status": "passed"
+    },
+    {
+      "name": "C04 input-dissolve golden coverage: aspect-aware, stable under seed, full [0,1] clamp",
+      "status": "passed"
+    },
+    {
+      "name": "C04 input-dissolve golden boundary plan covers every non-time parameter",
+      "status": "passed"
+    },
+    {
+      "name": "C04 input-dissolve golden resource audit: exact 100 rows with real allocation and paired refs",
+      "status": "passed"
+    },
+    {
+      "name": "C04 input-dissolve golden oracle noise matches the shader lineage (uint32 lattice hash spot check)",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle checkRow: total structured rejection null/undefined/string/number/array/empty-object rows are rejected without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle checkRow: total structured rejection missing pageErrors/consoleErrors arrays are rejected",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle checkRow: total structured rejection valid row is accepted",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle checkRow: total structured rejection refs after=9 is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle checkRow: total structured rejection same instance before/after is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateReport: exact 18 tuples + metadata null/undefined/malformed reports are total rejections",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateReport: exact 18 tuples + metadata missing row (rows < 18) is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateReport: exact 18 tuples + metadata duplicate tuple is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateReport: exact 18 tuples + metadata empty browserVersion is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateReport: exact 18 tuples + metadata scopePassed=true with errors is contradiction rejected",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateReport: exact 18 tuples + metadata waveGate must be NOT_RUN, subset must be true",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateFiles: PNG + input identity production validator accepts complete NODE_CONTRACT fixture",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateFiles: PNG + input identity missing-input is independently rejected",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateFiles: PNG + input identity input-drift is independently rejected",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateFiles: PNG + input identity missing-screenshot is independently rejected",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateFiles: PNG + input identity wrong-size is independently rejected",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateFiles: PNG + input identity changed-pixels is independently rejected",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateFiles: PNG + input identity server-open is independently rejected",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateFiles: PNG + input identity fake-pixel-count is independently rejected",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateFiles: PNG + input identity synthetic valid PNG is decodable and correct size",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateFiles: PNG + input identity wrong-size PNG is caught",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateFiles: PNG + input identity validateFiles rejects null without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "gallery lifecycle validateFiles: PNG + input identity validateFiles propagates data failures into ok=false",
+      "status": "passed"
+    },
+    {
+      "name": "shader-lifecycle helper execution contracts installShaderLifecycle is a real exported function from the bundle",
+      "status": "passed"
+    },
+    {
+      "name": "shader-lifecycle helper execution contracts non-consuming __lifecycleHold returns count without retiring",
+      "status": "passed"
+    },
+    {
+      "name": "shader-lifecycle helper execution contracts concurrent __lifecycle calls return the exact same promise",
+      "status": "passed"
+    },
+    {
+      "name": "shader-lifecycle helper execution contracts leaked refCount prevents released claim",
+      "status": "passed"
+    },
+    {
+      "name": "shader-lifecycle helper execution contracts empty hold never claims released",
+      "status": "passed"
+    },
+    {
+      "name": "shader-lifecycle helper execution contracts terminal rejects with SHADER_LIFECYCLE_DISPOSED and never recreates",
+      "status": "passed"
+    },
+    {
+      "name": "shader-lifecycle helper execution contracts terminal during pending settle prevents late reconstruction",
+      "status": "passed"
+    },
+    {
+      "name": "shader-lifecycle helper execution contracts real retire nulls the instance variable before recreation",
+      "status": "passed"
+    },
+    {
+      "name": "shader-noise-dissolve lifecycle wiring imports installShaderLifecycle from the shared helper",
+      "status": "passed"
+    },
+    {
+      "name": "shader-noise-dissolve lifecycle wiring provides isDisposed connected to the terminal release variable",
+      "status": "passed"
+    },
+    {
+      "name": "shader-noise-dissolve lifecycle wiring example.json declares validation.lifecycle resource-released",
+      "status": "passed"
+    },
+    {
+      "name": "shader-thin-film lifecycle wiring imports installShaderLifecycle from the shared helper",
+      "status": "passed"
+    },
+    {
+      "name": "shader-thin-film lifecycle wiring provides isDisposed connected to the terminal release variable",
+      "status": "passed"
+    },
+    {
+      "name": "shader-thin-film lifecycle wiring example.json declares validation.lifecycle resource-released",
+      "status": "passed"
+    },
+    {
+      "name": "shader-sparkle lifecycle wiring imports installShaderLifecycle from the shared helper",
+      "status": "passed"
+    },
+    {
+      "name": "shader-sparkle lifecycle wiring provides isDisposed connected to the terminal release variable",
+      "status": "passed"
+    },
+    {
+      "name": "shader-sparkle lifecycle wiring example.json declares validation.lifecycle resource-released",
+      "status": "passed"
+    },
+    {
+      "name": "generator Prettier compliance shader-noise-dissolve generated effect passes actual Prettier format check",
+      "status": "passed"
+    },
+    {
+      "name": "generator Prettier compliance shader-thin-film generated effect passes actual Prettier format check",
+      "status": "passed"
+    },
+    {
+      "name": "generator Prettier compliance shader-sparkle generated effect passes actual Prettier format check",
+      "status": "passed"
+    },
+    {
+      "name": "generator Prettier compliance shader-noise-dissolve generator source imports prettier",
+      "status": "passed"
+    },
+    {
+      "name": "generator Prettier compliance shader-thin-film generator source imports prettier",
+      "status": "passed"
+    },
+    {
+      "name": "generator Prettier compliance shader-sparkle generator source imports prettier",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Glass Trail golden parameters validate full contract",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Glass Trail golden oracle model finite at 15 audit points × 4 layer states",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Glass Trail golden trail-off → all-zero straight linear (even with lighting)",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Glass Trail golden glass-off uses stored alpha byte, not pre-quantization alpha",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Glass Trail golden glassBlur=8 uses 9 fixed Vogel taps averaged in premultiplied domain",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Glass Trail golden resource audit catches malformed rows and accepts exact 100",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Glass Trail golden boundary plan covers every non-time parameter",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Glass Trail golden audit points unique and in bounds",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Glass Trail golden OWNED_KINDS is the exact 6-kind set",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Glass Trail golden glassParamsOf maps all glass-prefixed params",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation six vec4s and one child sampler are actual generated members",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation reject malformed complete parameters 0",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation reject malformed complete parameters 1",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation reject malformed complete parameters 2",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation reject malformed complete parameters 3",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation reject malformed complete parameters 4",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation reject malformed complete parameters 5",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation accept actual complete defaults",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation reject numeric/color/enum/unknown 0",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation reject numeric/color/enum/unknown 1",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation reject numeric/color/enum/unknown 2",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation reject numeric/color/enum/unknown 3",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation reject numeric/color/enum/unknown 4",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation reject numeric/color/enum/unknown 5",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation reject numeric/color/enum/unknown 6",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation reject numeric/color/enum/unknown 7",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation flat depth strength at rim is 1 and deep interior is 0",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation zero thickness remains finite via 0.005 depth floor",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation refraction zero and zoom one are identity UV",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation zoom two halves centre-relative displacement",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation slope cap binds gradient 120 to 12 before aspect correction",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation aberration zero produces the same red/green/blue UV",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation Vogel disk has nine deterministic unit-disk samples, first zero",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation blank premultiplied texture cannot reveal hidden RGB",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation half-alpha raw storage unpremultiplies once",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation tint preserves input luminance when enabled",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation composite outside a shape is exact child passthrough",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation quarter inside mask has cubic-eased cutout alpha 0.15625",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation blank source with all lighting off is transparent without NaN",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation sample UVs clamp to edge rather than wrap",
+      "status": "passed"
+    },
+    {
+      "name": "E09 Glass mathematical foundation boundary case IDs are unique and cover all parameters",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Lead production contract review resource baseline is accepted before mutation checks",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Lead production contract review non-finite texture allocation cannot pass",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Lead production contract review 100 cycles with no actual buffer or texture allocation cannot pass",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Lead production contract review PNG audit rejects presentation accidentally passed as trajectory without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Lead production contract review native fixed Fresnel softness equals the CPU mother default",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Lead production contract review generated metadata matches all GLSL Constants members in order",
+      "status": "passed"
+    },
+    {
+      "name": "C03 Lead production contract review collector closure binds actual Glass and Trail mothers",
+      "status": "passed"
+    },
+    {
+      "name": "C03 independent mother algorithm review full Glass chain at (320,200), blur=0",
+      "status": "passed"
+    },
+    {
+      "name": "C03 independent mother algorithm review full Glass chain at (410,190), blur=0",
+      "status": "passed"
+    },
+    {
+      "name": "C03 independent mother algorithm review full Glass chain at (280,210), blur=8",
+      "status": "passed"
+    },
+    {
+      "name": "C03 independent mother algorithm review full Glass chain at (390,205), blur=8",
+      "status": "passed"
+    },
+    {
+      "name": "C03 independent mother algorithm review Glass-off identity divides by stored alpha byte, not pre-quantization alpha",
+      "status": "passed"
+    },
+    {
+      "name": "C03 independent mother algorithm review disabled trail retains source alpha zero when Glass lighting is zero",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) accept complete synthetic two-pass frosted window",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) reject missing second pass from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) reject missing second draw from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) reject readback from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) reject wrong frosted state from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) reject wrong DPR from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) reject detached child from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) reject extra canvas from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) reject NaN timing from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) reject missing metrics from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) reject duplicate frame from accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) total malformed input 0",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) total malformed input 1",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) total malformed input 2",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) total malformed input 3",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) total malformed input 4",
+      "status": "passed"
+    },
+    {
+      "name": "E09 independent timed workload contract (NODE_CONTRACT) total malformed input 5",
+      "status": "passed"
+    },
+    {
+      "name": "production PNG decoder and upload conversion match independent bytes including alpha 1/255",
+      "status": "passed"
+    },
+    {
+      "name": "Lead E03 independent native contract review generated Constants metadata binds the four actual GLSL holo vec4 uniforms",
+      "status": "passed"
+    },
+    {
+      "name": "Lead E03 independent native contract review GLSL 300-degree drift direction uses the same analytic cosine/sine as the reference",
+      "status": "passed"
+    }
+  ],
+  "actualPaths": [
+    "test/smoke/shaders-film-neon-acceptance.test.ts",
+    "test/smoke/shaders-film-neon-review.test.ts",
+    "test/smoke/shaders-film-neon.test.ts",
+    "test/smoke/shaders-gallery-lifecycle-review.test.ts",
+    "test/smoke/shaders-gallery-lifecycle-validator.test.ts",
+    "test/smoke/shaders-gallery-lifecycle.test.ts",
+    "test/smoke/shaders-glass-acceptance.test.ts",
+    "test/smoke/shaders-glass-performance.test.ts",
+    "test/smoke/shaders-glass-trail-acceptance.test.ts",
+    "test/smoke/shaders-glass-trail-contract-review.test.ts",
+    "test/smoke/shaders-glass-trail-review.test.ts",
+    "test/smoke/shaders-glass-trail.test.ts",
+    "test/smoke/shaders-glass.test.ts",
+    "test/smoke/shaders-holographic-acceptance.test.ts",
+    "test/smoke/shaders-holographic-review.test.ts",
+    "test/smoke/shaders-holographic.test.ts",
+    "test/smoke/shaders-input-dissolve-full-report.test.ts",
+    "test/smoke/shaders-input-dissolve-image-source.test.ts",
+    "test/smoke/shaders-input-dissolve-review.test.ts",
+    "test/smoke/shaders-input-dissolve.test.ts"
+  ],
+  "coverageMatches": true
+}
