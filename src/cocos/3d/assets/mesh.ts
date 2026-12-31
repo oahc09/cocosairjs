@@ -608,7 +608,10 @@ export class Mesh extends Asset {
             const view = plan.primitive.indexView!, source = new Uint8Array(plan.indices.buffer, plan.indices.byteOffset, plan.indices.byteLength);
             if (source.byteLength) {
                 new Uint8Array(this._data.buffer, this._data.byteOffset + view.offset, source.byteLength).set(source);
-                subMesh.indexBuffer!.update(source, source.byteLength);
+                // A valid uint16 list can contain an odd number of indices.
+                // The implicit full-source upload lets WebGPU pad the native
+                // four-byte allocation tail while the logical draw count stays 3.
+                subMesh.indexBuffer!.update(source);
             }
             view.count = plan.indices.length; drawInfo.indexCount = plan.indices.length;
         }
