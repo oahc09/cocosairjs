@@ -1,0 +1,526 @@
+{
+  "taskbook": "CocosAirJS-Upstream-Update-Plan-2026-12-31.md",
+  "candidate": "ab555750e27d9c04230d321d4cc2d37622056a9c",
+  "mainVerified": "1cd2abedf9d83588572d31f58e3d1649b09c57e9",
+  "sdkSha256": "4374e6ef221cdea37d4e2346e1ca1d3d8ece1653bdd80d245c78d77a97717654",
+  "candidateTree": "eae5c291b5825e142350865646d56f65eea4e859",
+  "actualHardwareGPU": false,
+  "evidenceType": [
+    "CPU",
+    "BUILD",
+    "SOFTWARE_GPU"
+  ],
+  "collectionUtc": "2026-12-31T17:25:48.178707+00:00",
+  "lockSha256": "8cb109f4e8b84d5b6b3b8ae478750fbc3fb814aa4d677d7cb30f7c207c3272e3",
+  "sourceHashes": {
+    "src/air/rendering/gaussian-glow.ts": "942e613ece1be024657613411bd1b5d893d3fecde3a3f8261c15c509d30f8c2a",
+    "src/air/rendering/post-process.ts": "b3710e45dc7b44046fbe6d4b43be71352f3f9bf35616fcaea003761318ace991",
+    "src/air/rendering/post-process-shaders.ts": "f1112b2fbedaa3b10ec53bdac53e8a2181d15007924c5303eb0179ec1880362e",
+    "src/air/rendering/marching-cubes.ts": "138c8b890c29553156ae1313079bf28435db607f3f1f82b3129b07f772eb677d",
+    "src/air/rendering/marching-mesh.ts": "45976ce95270947172b09e6c1b7e06a516d74842c5ab3604321f6c71265c7664",
+    "src/cocos/3d/assets/mesh.ts": "3bdff10d19d8b44d49267e6712dc2fbdd9c4655db7f7cc5e5293a3e52e4d40b5",
+    "src/cocos/3d/misc/mesh-validation.ts": "99c6bd4e03bfb18138660f25e1ed1040a74b8c5031e73d867ead20e3961b85b8",
+    "test/fixtures/marching-cubes-native/metaballs.mjs": "6c43ac88c710b603591683cf9d65a7fd64bec26924f6632fd1fa77d10b1af586"
+  },
+  "gaussian": {
+    "workPackage": "U08",
+    "sourceIds": [
+      "A03",
+      "A09"
+    ],
+    "testId": "EX06 focused native pilot",
+    "status": "PASS",
+    "rows": 31,
+    "backend": "webgl2",
+    "browser": "158.0.8127.0",
+    "device": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "dimensions": [
+        128,
+        128
+      ]
+    },
+    "physicalStatus": "BLOCKED",
+    "timerDiagnostic": {
+      "scope": "8 non-disjoint native software GPU queries each, not full 60-warmup/300\u00d73 hardware protocol",
+      "p95Ns": {
+        "timingReference": 16978870,
+        "timingPaired": 11709692,
+        "timingLocal": 4315172
+      }
+    },
+    "report": "gaussian-glow-final-receipt.json",
+    "reportSha256": "145a31119afe5cb3038713675316f6ca97d6ccbe897d367eeaa866f67d418c92",
+    "defaultRegression": "gaussian-default-hdr-control-receipt.json"
+  },
+  "marching": {
+    "workPackage": "U09",
+    "sourceId": "A04",
+    "testId": "EX07 focused native pilot",
+    "status": "PASS",
+    "rows": 38,
+    "cpuReference": "new dense triangle-soup; no historical engine comparison; 16 interleaved samples after 6 warmups",
+    "cpuP95": [
+      {
+        "resolution": 28,
+        "referenceMs": 6.1749459999998635,
+        "indexedMs": 4.680002999999942,
+        "reduction": 0.24209814952227182
+      },
+      {
+        "resolution": 64,
+        "referenceMs": 20.079408000000058,
+        "indexedMs": 6.12101500000017,
+        "reduction": 0.6951595883703268
+      },
+      {
+        "resolution": 100,
+        "referenceMs": 63.63170600000012,
+        "indexedMs": 22.851520000000164,
+        "reduction": 0.6408784010914288
+      }
+    ],
+    "callsAndBytes": [
+      {
+        "backend": "webgl2",
+        "n": 28,
+        "wordRange": {
+          "calls": 421,
+          "bytes": 18348,
+          "paddedBytes": 18348
+        },
+        "elementGroup": {
+          "calls": 8,
+          "bytes": 20508,
+          "paddedBytes": 20508
+        },
+        "denseElementGroup": {
+          "calls": 109,
+          "bytes": 87036,
+          "paddedBytes": 87036
+        },
+        "callReduction": 0.9809976247030879,
+        "bytesReductionVsDense": 0.7643733627464497,
+        "presentation": {
+          "name": "28-reference-moved",
+          "max": 0,
+          "mean": 0,
+          "changed": 0
+        }
+      },
+      {
+        "backend": "webgl2",
+        "n": 64,
+        "wordRange": {
+          "calls": 2038,
+          "bytes": 106056,
+          "paddedBytes": 106056
+        },
+        "elementGroup": {
+          "calls": 12,
+          "bytes": 115332,
+          "paddedBytes": 115332
+        },
+        "denseElementGroup": {
+          "calls": 662,
+          "bytes": 483396,
+          "paddedBytes": 483396
+        },
+        "callReduction": 0.9941118743866536,
+        "bytesReductionVsDense": 0.7614130030037485,
+        "presentation": {
+          "name": "64-reference-moved",
+          "max": 0,
+          "mean": 0,
+          "changed": 0
+        }
+      },
+      {
+        "backend": "webgl2",
+        "n": 100,
+        "wordRange": {
+          "calls": 4199,
+          "bytes": 267384,
+          "paddedBytes": 267384
+        },
+        "elementGroup": {
+          "calls": 10,
+          "bytes": 284988,
+          "paddedBytes": 284988
+        },
+        "denseElementGroup": {
+          "calls": 1641,
+          "bytes": 1195548,
+          "paddedBytes": 1195548
+        },
+        "callReduction": 0.9976184805906169,
+        "bytesReductionVsDense": 0.761625631091349,
+        "presentation": {
+          "name": "100-reference-moved",
+          "max": 0,
+          "mean": 0,
+          "changed": 0
+        }
+      },
+      {
+        "backend": "webgpu",
+        "n": 28,
+        "wordRange": {
+          "calls": 421,
+          "bytes": 18348,
+          "paddedBytes": 18348
+        },
+        "elementGroup": {
+          "calls": 8,
+          "bytes": 20508,
+          "paddedBytes": 20508
+        },
+        "denseElementGroup": {
+          "calls": 109,
+          "bytes": 87036,
+          "paddedBytes": 87036
+        },
+        "callReduction": 0.9809976247030879,
+        "bytesReductionVsDense": 0.7643733627464497,
+        "presentation": {
+          "name": "28-reference-moved",
+          "max": 0,
+          "mean": 0,
+          "changed": 0
+        }
+      },
+      {
+        "backend": "webgpu",
+        "n": 64,
+        "wordRange": {
+          "calls": 2038,
+          "bytes": 106056,
+          "paddedBytes": 106056
+        },
+        "elementGroup": {
+          "calls": 12,
+          "bytes": 115332,
+          "paddedBytes": 115332
+        },
+        "denseElementGroup": {
+          "calls": 662,
+          "bytes": 483396,
+          "paddedBytes": 483396
+        },
+        "callReduction": 0.9941118743866536,
+        "bytesReductionVsDense": 0.7614130030037485,
+        "presentation": {
+          "name": "64-reference-moved",
+          "max": 0,
+          "mean": 0,
+          "changed": 0
+        }
+      },
+      {
+        "backend": "webgpu",
+        "n": 100,
+        "wordRange": {
+          "calls": 4199,
+          "bytes": 267384,
+          "paddedBytes": 267384
+        },
+        "elementGroup": {
+          "calls": 10,
+          "bytes": 284988,
+          "paddedBytes": 284988
+        },
+        "denseElementGroup": {
+          "calls": 1641,
+          "bytes": 1195548,
+          "paddedBytes": 1195548
+        },
+        "callReduction": 0.9976184805906169,
+        "bytesReductionVsDense": 0.761625631091349,
+        "presentation": {
+          "name": "100-reference-moved",
+          "max": 0,
+          "mean": 0,
+          "changed": 0
+        }
+      }
+    ],
+    "warmSoftwareFrameBench": [
+      {
+        "backend": "webgl2",
+        "rows": [
+          {
+            "n": 64,
+            "p95": {
+              "reference": {
+                "updateMs": 44,
+                "frameMs": 48.89999999990687
+              },
+              "indexed": {
+                "updateMs": 16.90000000037253,
+                "frameMs": 20
+              }
+            }
+          },
+          {
+            "n": 100,
+            "p95": {
+              "reference": {
+                "updateMs": 72.1999999997206,
+                "frameMs": 72.6999999997206
+              },
+              "indexed": {
+                "updateMs": 54.700000000186265,
+                "frameMs": 55.200000000186265
+              }
+            }
+          }
+        ]
+      },
+      {
+        "backend": "webgpu",
+        "rows": [
+          {
+            "n": 64,
+            "p95": {
+              "reference": {
+                "updateMs": 69.60000000009313,
+                "frameMs": 93.79999999981374
+              },
+              "indexed": {
+                "updateMs": 21.399999999906868,
+                "frameMs": 59.39999999990687
+              }
+            }
+          },
+          {
+            "n": 100,
+            "p95": {
+              "reference": {
+                "updateMs": 353.89999999990687,
+                "frameMs": 502.10000000009313
+              },
+              "indexed": {
+                "updateMs": 27,
+                "frameMs": 79.09999999962747
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "frameBenchScope": "8 interleaved warmed samples, CPU wall time incl native software frame completion, not full required hardware protocol; cold individual frame observations retained, not cherry-picked as P95",
+    "report": "marching-cubes-native-grouped-receipt.json",
+    "rawReportSha256": "ef912f6d99958f0262cd40e7a5d3d734df9d95159c3cc102908ad97639a0b4d6",
+    "physicalStatus": "BLOCKED"
+  },
+  "screenshots": {
+    "marching": {
+      "exactPngBytes": 30,
+      "all": 30,
+      "archive": "ex07/software-compositor-original-captures.zip",
+      "captures": [
+        {
+          "name": "webgl2-100-indexed.png",
+          "sha256": "1ec213f4d99b7cebf2a13be400d55690b83f5b8e190c1d2fd78dfa71b30c79df"
+        },
+        {
+          "name": "webgl2-100-moved.png",
+          "sha256": "7de932d944f6ff01dcc37928565863e023b6d7de4e99a29d9f05bdae5cdcd060"
+        },
+        {
+          "name": "webgl2-100-reference-moved.png",
+          "sha256": "7de932d944f6ff01dcc37928565863e023b6d7de4e99a29d9f05bdae5cdcd060"
+        },
+        {
+          "name": "webgl2-100-reference.png",
+          "sha256": "1ec213f4d99b7cebf2a13be400d55690b83f5b8e190c1d2fd78dfa71b30c79df"
+        },
+        {
+          "name": "webgl2-28-indexed.png",
+          "sha256": "5790a0d0c4d5ff53e300fa664b90c081f9942a6792365fa60a15f5188753b3a7"
+        },
+        {
+          "name": "webgl2-28-moved.png",
+          "sha256": "c05f28f1fb12f124ae3bd58d6304a189c0a5d7bdb2e903bbb1e6e19aa85a1a5d"
+        },
+        {
+          "name": "webgl2-28-reference-moved.png",
+          "sha256": "c05f28f1fb12f124ae3bd58d6304a189c0a5d7bdb2e903bbb1e6e19aa85a1a5d"
+        },
+        {
+          "name": "webgl2-28-reference.png",
+          "sha256": "5790a0d0c4d5ff53e300fa664b90c081f9942a6792365fa60a15f5188753b3a7"
+        },
+        {
+          "name": "webgl2-64-indexed.png",
+          "sha256": "a50991eb9fa08d5f0989e87c40ec39d7aa4550444f2086a9abd07ddbb2f37d4e"
+        },
+        {
+          "name": "webgl2-64-moved.png",
+          "sha256": "28c9d29d660c19475a3b0e9cd0b97a8e15431240a5df3b2c0ba2f8428ddd07c9"
+        },
+        {
+          "name": "webgl2-64-reference-moved.png",
+          "sha256": "28c9d29d660c19475a3b0e9cd0b97a8e15431240a5df3b2c0ba2f8428ddd07c9"
+        },
+        {
+          "name": "webgl2-64-reference.png",
+          "sha256": "a50991eb9fa08d5f0989e87c40ec39d7aa4550444f2086a9abd07ddbb2f37d4e"
+        },
+        {
+          "name": "webgl2-empty.png",
+          "sha256": "da4e14642dff00cb672cd70386775f711f3d62f6a15e1aeb68e8928b8544be84"
+        },
+        {
+          "name": "webgl2-recover.png",
+          "sha256": "a7037365cc9224dd41095fa847e0d0cf0b6f226b28e36635c450bf28504973bd"
+        },
+        {
+          "name": "webgl2-shrink.png",
+          "sha256": "a7037365cc9224dd41095fa847e0d0cf0b6f226b28e36635c450bf28504973bd"
+        },
+        {
+          "name": "webgpu-100-indexed.png",
+          "sha256": "a38c97e0cc677dbe40ce2f36b6bdbb6ec659bb390818b5da39b9ea45653bb52d"
+        },
+        {
+          "name": "webgpu-100-moved.png",
+          "sha256": "8301321d8a44ffd7e0148b303f83f84b49fe043f99f02245416c696ce9586186"
+        },
+        {
+          "name": "webgpu-100-reference-moved.png",
+          "sha256": "8301321d8a44ffd7e0148b303f83f84b49fe043f99f02245416c696ce9586186"
+        },
+        {
+          "name": "webgpu-100-reference.png",
+          "sha256": "a38c97e0cc677dbe40ce2f36b6bdbb6ec659bb390818b5da39b9ea45653bb52d"
+        },
+        {
+          "name": "webgpu-28-indexed.png",
+          "sha256": "7ef07bb464135be26c3f5a7614348de4bb4a4bbd23b6bcba20cc573106bbba0d"
+        },
+        {
+          "name": "webgpu-28-moved.png",
+          "sha256": "e28f93cc1b6fe4b951bb4a8acbfa108adbe093d3ec0fb73fb5f94ac2cd81ad17"
+        },
+        {
+          "name": "webgpu-28-reference-moved.png",
+          "sha256": "e28f93cc1b6fe4b951bb4a8acbfa108adbe093d3ec0fb73fb5f94ac2cd81ad17"
+        },
+        {
+          "name": "webgpu-28-reference.png",
+          "sha256": "7ef07bb464135be26c3f5a7614348de4bb4a4bbd23b6bcba20cc573106bbba0d"
+        },
+        {
+          "name": "webgpu-64-indexed.png",
+          "sha256": "1754059cc7c60a7e7b37c74317bdc4e6aa512c9000170f56c6f57cac603444d7"
+        },
+        {
+          "name": "webgpu-64-moved.png",
+          "sha256": "29cd2862f39149d830717b925c8d651cdeb663e654ef6f66b64011211fbf1fb2"
+        },
+        {
+          "name": "webgpu-64-reference-moved.png",
+          "sha256": "29cd2862f39149d830717b925c8d651cdeb663e654ef6f66b64011211fbf1fb2"
+        },
+        {
+          "name": "webgpu-64-reference.png",
+          "sha256": "1754059cc7c60a7e7b37c74317bdc4e6aa512c9000170f56c6f57cac603444d7"
+        },
+        {
+          "name": "webgpu-empty.png",
+          "sha256": "da4e14642dff00cb672cd70386775f711f3d62f6a15e1aeb68e8928b8544be84"
+        },
+        {
+          "name": "webgpu-recover.png",
+          "sha256": "234c87af51141783ac86f47dddc8f7c3c7d12b64ef5fe799e92c88030d743101"
+        },
+        {
+          "name": "webgpu-shrink.png",
+          "sha256": "234c87af51141783ac86f47dddc8f7c3c7d12b64ef5fe799e92c88030d743101"
+        }
+      ]
+    },
+    "gaussian": {
+      "exactPngBytes": 16,
+      "all": 16,
+      "archive": "ex06/software-compositor-original-captures.zip",
+      "captures": [
+        {
+          "name": "10-exact-3.png",
+          "sha256": "e850f212d7a1efb0ddee3676edd28baa4fe28986e8009bc69ea6157a362eaaef"
+        },
+        {
+          "name": "10-exact-4.png",
+          "sha256": "6f19ba01e48e14d589e3721b5af482e55b8c3d4d1003e13f11241819f4149fb4"
+        },
+        {
+          "name": "10-paired-3.png",
+          "sha256": "e850f212d7a1efb0ddee3676edd28baa4fe28986e8009bc69ea6157a362eaaef"
+        },
+        {
+          "name": "10-paired-4.png",
+          "sha256": "6f19ba01e48e14d589e3721b5af482e55b8c3d4d1003e13f11241819f4149fb4"
+        },
+        {
+          "name": "4-exact-3.png",
+          "sha256": "cfd829751597fa4b00d48172f6fafad373426971cb3ac01cbec2e1ef6bb839d5"
+        },
+        {
+          "name": "4-exact-4.png",
+          "sha256": "c243d437f2e390b287ade67009e707008ac9cf9ce8fb19c5b8b6cdca81ac008b"
+        },
+        {
+          "name": "4-paired-3.png",
+          "sha256": "cfd829751597fa4b00d48172f6fafad373426971cb3ac01cbec2e1ef6bb839d5"
+        },
+        {
+          "name": "4-paired-4.png",
+          "sha256": "c243d437f2e390b287ade67009e707008ac9cf9ce8fb19c5b8b6cdca81ac008b"
+        },
+        {
+          "name": "edge-local.png",
+          "sha256": "cfd829751597fa4b00d48172f6fafad373426971cb3ac01cbec2e1ef6bb839d5"
+        },
+        {
+          "name": "empty-full.png",
+          "sha256": "0f98f67ff2833e32d111e9f4fefde8129bdf4458ad3921ac0a837d9c057e7f82"
+        },
+        {
+          "name": "empty-local.png",
+          "sha256": "0f98f67ff2833e32d111e9f4fefde8129bdf4458ad3921ac0a837d9c057e7f82"
+        },
+        {
+          "name": "sparse-local.png",
+          "sha256": "c243d437f2e390b287ade67009e707008ac9cf9ce8fb19c5b8b6cdca81ac008b"
+        },
+        {
+          "name": "sparse-moved-full.png",
+          "sha256": "6f19de038ff6b258187d209b9b0802f4584f6ea4b6606e2e5d2a7b21462eeb15"
+        },
+        {
+          "name": "sparse-moved-local.png",
+          "sha256": "6f19de038ff6b258187d209b9b0802f4584f6ea4b6606e2e5d2a7b21462eeb15"
+        },
+        {
+          "name": "threshold-background-full.png",
+          "sha256": "b2eaa412a8e23fb07a579b93c5ba3a721f76de5279e4cf22acdb1d51251b7f92"
+        },
+        {
+          "name": "threshold-background-local.png",
+          "sha256": "b2eaa412a8e23fb07a579b93c5ba3a721f76de5279e4cf22acdb1d51251b7f92"
+        }
+      ]
+    }
+  },
+  "groupedSourceVerification": {
+    "typescript": "PASS",
+    "pinnedFileMap": "1434 unique rows / 362 modified PASS",
+    "groupedJest": "4 suites22/22 PASS",
+    "precedingSameFeatureJest": "9 suites58/58 PASS, before grouping (not added to final counts)"
+  },
+  "firstCollectionFailure": "Original Gaussian 29 pixel assertions passed but fixture used non-existent app.dispose; corrected to awaited app.close and before/after native query hook, then fresh 31/31 on two separately built candidates. No production defect inferred from fixture failure.",
+  "remaining": "G08/G09/EX06/EX07 formal acceptance NOT_RUN; physical hardware blocked; full taskbook not complete or signed."
+}
