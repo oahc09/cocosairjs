@@ -69,7 +69,7 @@
       "existingCheck": "test/smoke/webgl2-gfx-texture-contracts.test.ts",
       "observations": ["A05", "A06", "A10", "B01", "B04"],
       "status": "NOT_RUN",
-      "progress": "Actual Chromium/SwiftShader compressed upload: base 6/8 rejected (GL_INVALID_VALUE) and 2 controls; corrected 8/8. WebGL2 GFX command+mip suites 32/32. No texel sampling, physical GPU, view ownership, or full G03 sign-off."
+      "progress": "Actual Chromium/SwiftShader compressed upload: base 6/8 rejected (GL_INVALID_VALUE) and 2 controls; corrected 8/8. WebGL2 GFX command+mip suites 32/32. 14/14 RED layered commands before native mutation, then five suites 92/92; separate same-source SDK EX02 byte readback is tracked independently. No physical GPU, view ownership, or full G03 sign-off."
     },
     {
       "id": "U04",
@@ -160,6 +160,7 @@
       "existingCheck": "test/smoke/smoke-20-gltf-transmission.test.ts",
       "observations": ["B05", "B11"],
       "status": "NOT_RUN",
+      "progress": "External R156 PR #114 55d0a4f8 on ef650d55: 4 RED -> 11/11 software-browser and 47/47 Jest over two classification/cleanup defects. Pending review, not integrated here or a G12 sign-off.",
       "coordination": "Separate evolving implementation; do not duplicate or treat as accepted."
     },
     {

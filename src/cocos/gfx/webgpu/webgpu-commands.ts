@@ -22,6 +22,7 @@
  THE SOFTWARE.
 */
 
+import { validateLayeredTextureUploads } from '../../../air/rendering/layered-texture-upload';
 import { CachedArray } from '../../core/memop/cached-array';
 import { BufferSource, DrawInfo, IndirectBuffer, Texture } from '..';
 import type { WebGPUTexture } from './webgpu-texture';
@@ -1963,6 +1964,7 @@ export function WebGPUCmdFuncCopyBuffersToTexture (
     gpuTexture: IWebGPUTexture,
     regions: BufferTextureCopy[],
 ): void {
+    validateLayeredTextureUploads(buffers, gpuTexture, regions);
     const nativeDevice = device.nativeDevice!;
     let bufferIndex = 0;
     for (const region of regions) {
@@ -1972,6 +1974,10 @@ export function WebGPUCmdFuncCopyBuffersToTexture (
         const stride = region.buffStride || region.texExtent.width;
         const imageHeight = region.buffTexHeight || region.texExtent.height;
         const alignment = formatAlignment(gpuTexture.format);
+        // WebGPU requires physical block-aligned copy extents, including at
+        // a logical mip edge. A 1-texel BC tail still consumes one 4x4 block.
+        const width = Math.ceil(region.texExtent.width / alignment.width) * alignment.width;
+        const height = Math.ceil(region.texExtent.height / alignment.height) * alignment.height;
         const bytesPerRow = FormatSize(gpuTexture.format, stride, 1, 1);
         const rowsPerImage = Math.ceil(imageHeight / alignment.height);
         for (let layer = 0; layer < layers; layer++) {
@@ -1981,7 +1987,7 @@ export function WebGPUCmdFuncCopyBuffersToTexture (
             nativeDevice.queue.writeTexture({ texture: gpuTexture.gpuTexture!, mipLevel: region.texSubres.mipLevel,
                 origin: { x: region.texOffset.x, y: region.texOffset.y, z: is3D ? region.texOffset.z : region.texSubres.baseArrayLayer + layer } },
             data, { offset: region.buffOffset, bytesPerRow, rowsPerImage },
-            { width: region.texExtent.width, height: region.texExtent.height, depthOrArrayLayers: depth });
+            { width, height, depthOrArrayLayers: depth });
             if (gpuTexture.flags & TextureFlagBit.GEN_MIPMAP) {
                 genMipMap(device, gpuTexture, 1, gpuTexture.mipLevel - 1, region.texSubres.baseArrayLayer + layer);
             }

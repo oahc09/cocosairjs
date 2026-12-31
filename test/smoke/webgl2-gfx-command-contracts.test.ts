@@ -146,6 +146,9 @@ describe('WebGL2 command contracts', () => {
             glFormat: 0x1234,
             width: 8,
             height: 8,
+            depth: 1,
+            arrayLayer: 8,
+            mipLevel: 1,
             flags: 0,
             samples: SampleCount.X1,
         } as any;

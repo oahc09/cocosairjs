@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Layer archive · CocosAirJS</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font:
+                16px/1.55 system-ui,
+                sans-serif;
+            background: #122025;
+            color: #e9f6ed;
+        }
+        body {
+            margin: 5vh auto;
+            padding: 0 1rem;
+            max-width: 55rem;
+        }
+        h1 {
+            font:
+                600 clamp(2.2rem, 8vw, 4.5rem)/1.05 Georgia,
+                serif;
+            margin: 0.3em 0;
+        }
+        header small {
+            color: #94c8af;
+            letter-spacing: 0.16em;
+        }
+        #plates {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        figure {
+            margin: 0;
+            position: relative;
+        }
+        figure canvas {
+            width: 100%;
+            display: block;
+        }
+        figcaption {
+            position: absolute;
+            left: 0.5em;
+            bottom: 0.4em;
+            font: 600 0.7rem monospace;
+            padding: 0.15em 0.4em;
+            background: #122025;
+        }
+        button,
+        select,
+        a {
+            font: inherit;
+            color: inherit;
+            margin: 0.2em 0.4em 0.2em 0;
+        }
+        button,
+        select {
+            background: #213e41;
+            border: 1px solid #51746d;
+            border-radius: 5px;
+            padding: 0.3em 0.6em;
+        }
+        output {
+            display: block;
+            min-height: 2em;
+            color: #b3dfc3;
+        }
+        #GameCanvas {
+            width: 32px;
+            height: 32px;
+            position: absolute;
+            left: -200px;
+        }
+    </style>
+    <header>
+        <small>GPU FIELD NOTES / EX02</small>
+        <h1>Layer archive</h1>
+        <p>
+            Eight slices share one GPU texture. Change one slice; compare every returned byte before updating the
+            previews.
+        </p>
+    </header>
+    <div id="plates"></div>
+    <p>
+        <label
+            >Slice
+            <select id="layer"></select></label
+        ><button id="advance" disabled>Update selected slice</button> <a href="?renderer=webgl2">WebGL2</a> /
+        <a href="?renderer=webgpu">WebGPU</a>
+    </p>
+    <output id="status" aria-live="polite">Opening engine…</output
+    ><canvas id="GameCanvas" width="32" height="32"></canvas>
+    <script type="module" src="./consumer.mjs"></script>
+</html>

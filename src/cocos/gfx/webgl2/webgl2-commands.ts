@@ -22,6 +22,7 @@
  THE SOFTWARE.
 */
 
+import { validateLayeredTextureUploads } from '../../../air/rendering/layered-texture-upload';
 import { systemInfo } from 'pal/system-info';
 import { shaderDiagnostic } from '../../../air/rendering/shader-diagnostics';
 import { assertWebGL2ContextActive } from '../../../air/rendering/webgl2-context-health';
@@ -2981,6 +2982,7 @@ export function WebGL2CmdFuncCopyBuffersToTexture (
     gpuTexture: IWebGL2GPUTexture,
     regions: Readonly<BufferTextureCopy[]>,
 ): void {
+    validateLayeredTextureUploads(buffers, gpuTexture, regions);
     const { gl } = device;
     const cache = device.getStateCache();
     const glTexUnit = cache.glTexUnits[cache.texUnit];
@@ -3104,7 +3106,8 @@ export function WebGL2CmdFuncCopyBuffersToTexture (
 
                 let pixels: ArrayBufferView;
                 const buffer = buffers[n++];
-                if (stride.width === extent.width && stride.height === extent.height) {
+                if (stride.width === extent.width && stride.height === extent.height
+                    && (buffer.byteOffset + region.buffOffset) % ArrayBufferCtor.BYTES_PER_ELEMENT === 0) {
                     const length = FormatSize(gpuTexture.format, destWidth, destHeight, 1) / ArrayBufferCtor.BYTES_PER_ELEMENT;
                     assertID(Number.isInteger(length), 9101);
                     pixels = new ArrayBufferCtor(buffer.buffer, buffer.byteOffset + region.buffOffset, length);
@@ -3182,7 +3185,8 @@ export function WebGL2CmdFuncCopyBuffersToTexture (
 
             let pixels: ArrayBufferView;
             const buffer = buffers[n++];
-            if (stride.width === extent.width && stride.height === extent.height) {
+            if (stride.width === extent.width && stride.height === extent.height
+                    && (buffer.byteOffset + region.buffOffset) % ArrayBufferCtor.BYTES_PER_ELEMENT === 0) {
                 const length = FormatSize(gpuTexture.format, destWidth, destHeight, extent.depth) / ArrayBufferCtor.BYTES_PER_ELEMENT;
                 assertID(Number.isInteger(length), 9101);
                 pixels = new ArrayBufferCtor(buffer.buffer, buffer.byteOffset + region.buffOffset, length);
