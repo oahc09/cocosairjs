@@ -8121,7 +8121,7 @@
       "upstreamPath": "cocos/rendering/post-process/utils/pass-context.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a)",
       "modified": true,
-      "reason": "AIR U07: keep default-camera UI at native resolution, independent of global post-process scene scale; match explicit pipeline selection precedence."
+      "reason": "AIR U07: keep default-camera UI at native resolution, independent of global post-process scene scale; match explicit pipeline selection precedence. AIR U07 EX11: integer floor and minimum one texel for derived post-process raster extents on odd-sized targets, preventing fractional native WebGPU resize."
     },
     {
       "airPath": "src/exports/physics-2d-box2d.ts",
