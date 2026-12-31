@@ -1,0 +1,1577 @@
+{
+  "id": "suite-04",
+  "paths": [
+    "test/smoke/interactive-geometry.test.ts",
+    "test/smoke/interactive-improvement-baseline.test.ts",
+    "test/smoke/interactive-improvement-browser.test.ts",
+    "test/smoke/interactive-improvement-review.test.ts",
+    "test/smoke/interactive-input.test.ts",
+    "test/smoke/interactive-kit.test.ts",
+    "test/smoke/interactive-multipass-review.test.ts",
+    "test/smoke/interactive-multipass.test.ts",
+    "test/smoke/interactive-performance.test.ts",
+    "test/smoke/interactive-timeline-evidence.test.ts",
+    "test/smoke/interactive-timeline.test.ts",
+    "test/smoke/k0-r2-examples.test.ts",
+    "test/smoke/k0-r2-native-contracts.test.ts",
+    "test/smoke/keyframe-insertion.test.ts",
+    "test/smoke/layered-texture-atomic-upload.test.ts",
+    "test/smoke/marching-cubes.test.ts",
+    "test/smoke/mcp-bridge.test.ts",
+    "test/smoke/menu-focus-replacement.test.ts",
+    "test/smoke/mesh-owned-dirty-ranges.test.ts",
+    "test/smoke/mirrored-obb-bounds.test.ts"
+  ],
+  "status": 0,
+  "signal": null,
+  "elapsedMs": 177381,
+  "frozen": "b6f0d3d1217de49b8d8d06e8060e87624bcd5db2",
+  "argv": [
+    "--rootDir",
+    "/workspace/scratch/62d43a81bbde/upstream-u15-frozen",
+    "--json",
+    "--outputFile=/tmp/u15-frozen-batches/suite-04/report.json",
+    "--runInBand",
+    "--logHeapUsage",
+    "--reporters=default",
+    "--reporters=/workspace/scratch/62d43a81bbde/upstream-u15-active/ai/ledgers/upstream-2026-12-31/ex12/current-frozen/inventory-suite-observer.cjs",
+    "--runTestsByPath",
+    "test/smoke/interactive-geometry.test.ts",
+    "test/smoke/interactive-improvement-baseline.test.ts",
+    "test/smoke/interactive-improvement-browser.test.ts",
+    "test/smoke/interactive-improvement-review.test.ts",
+    "test/smoke/interactive-input.test.ts",
+    "test/smoke/interactive-kit.test.ts",
+    "test/smoke/interactive-multipass-review.test.ts",
+    "test/smoke/interactive-multipass.test.ts",
+    "test/smoke/interactive-performance.test.ts",
+    "test/smoke/interactive-timeline-evidence.test.ts",
+    "test/smoke/interactive-timeline.test.ts",
+    "test/smoke/k0-r2-examples.test.ts",
+    "test/smoke/k0-r2-native-contracts.test.ts",
+    "test/smoke/keyframe-insertion.test.ts",
+    "test/smoke/layered-texture-atomic-upload.test.ts",
+    "test/smoke/marching-cubes.test.ts",
+    "test/smoke/mcp-bridge.test.ts",
+    "test/smoke/menu-focus-replacement.test.ts",
+    "test/smoke/mesh-owned-dirty-ranges.test.ts",
+    "test/smoke/mirrored-obb-bounds.test.ts"
+  ],
+  "reportSha256": "603364d344705aeeac1c66f8aaa29fd7deaad8a4f874049360ee53133f0084ce",
+  "numTotalTests": 372,
+  "numPassedTests": 372,
+  "numFailedTests": 0,
+  "ran": [
+    {
+      "name": "IER-02 synthetic-fixture acceptance (contract only, not browser evidence) the full 15x3 fixture with real-oracle-matching PNGs validates clean",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 synthetic-fixture acceptance (contract only, not browser evidence) every fixture PNG satisfies the frozen oracle (pixels recomputed)",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 synthetic-fixture acceptance (contract only, not browser evidence) fixture uses real disk fingerprints (input closure)",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 synthetic-fixture acceptance (contract only, not browser evidence) normal-mode control section validates",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 tamper rejections (memory clones) 1) PNG deleted from disk -> case rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 tamper rejections (memory clones) 2) black PNG cannot pass the pixel oracle",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 tamper rejections (memory clones) 3) stale generation (resize claims no advance)",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 tamper rejections (memory clones) 4) wrong glSamples for requested 4x rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 tamper rejections (memory clones) 5) unreleased refs rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 tamper rejections (memory clones) 6) source SHA drift rejected at both report and case level",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 tamper rejections (memory clones) 7) missing row breaks plan coverage",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 tamper rejections (memory clones) 8) NaN / Infinity injection rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 tamper rejections (memory clones) 9) FAIL result cannot pass the gate",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 tamper rejections (memory clones) 10) page/console error injection rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 tamper rejections (memory clones) 11) caseId set mismatch rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 tamper rejections (memory clones) 12) input/frame sequence regression rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 tamper rejections (memory clones) 13) declared identity (engine/dpr/format/samples) mismatch rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 tamper rejections (memory clones) 14) matrix NOT_RUN combo cannot pass the measured matrix",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 tamper rejections (memory clones) 15) normal-mode control failures rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 pixel helper contracts classify matches the frozen mip palette",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 pixel helper contracts regions derive from frozen geometry, scaled by DPR",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 pixel helper contracts oracleFor uses frozen css, not self-reported sizes",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance external maps verify exact bundle, map, receipt and all source bytes",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance external maps reject changed sampled source",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance external maps reject changed unsampled source",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance missing bundle cannot verify external provenance",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance missing map cannot verify external provenance",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance missing receipt cannot verify external provenance",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance missing source cannot verify external provenance",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance changed bundle cannot inherit external provenance",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance changed map cannot inherit external provenance",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance changed receipt cannot inherit external provenance",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance a valid binding must still contain the required sampled sources",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance legacy embedded maps still compare normalized source text without a receipt",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance legacy maps fail closed for null entry",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance legacy maps fail closed for short content",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance legacy maps fail closed for null content",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance legacy maps fail closed for invalid sources",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance legacy maps fail closed for invalid json",
+      "status": "passed"
+    },
+    {
+      "name": "builtFrom source-map provenance legacy maps fail closed for missing source",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence default buildBaseline never emits tested-passed",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence exact 64-digit historical task-doc SHA recorded honestly",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence section 1.2 additions inventoried: prefilter, releaseScene, sessionScope",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence createSessionGate maps to action-input suites (not scene-release)",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence export detection is export-statement based, not arbitrary bundle text",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence identity reuses candidate snapshot: HEAD/branch/dirty/group digests",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence min/map/npm artifact identities provided",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence builtFrom uses source-map provenance, not HEAD speculation",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence dedup table: 12 IER rows mapped to the 10 recommendations with concrete reuse",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence missing evidence stays explicit, never fabricated",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence verifyBaseline: current-matching report passes; any drift rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence applyExecutionReport: only identity-bound passing suites upgrade to tested-passed",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence same dev JS cannot attest wrong types, maps, runner, harness or application content",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence non-Git content manifests can bind reports; changed content cannot inherit them",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence duplicate, invalid, failed and empty suite results cannot preserve or create PASS",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence verifyBaseline rejects forged execution labels even when capability status is unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "IER-00 baseline: file presence is not executed evidence currentIdentity reads disk for CLI verification",
+      "status": "passed"
+    },
+    {
+      "name": "IER-01 evidence: honest NOT_RUN and strict PASS gate fully UNKNOWN SYNTHETIC record with NOT_RUN is valid",
+      "status": "passed"
+    },
+    {
+      "name": "IER-01 evidence: honest NOT_RUN and strict PASS gate invalid structures fail without crashing (no TypeError)",
+      "status": "passed"
+    },
+    {
+      "name": "IER-01 evidence: honest NOT_RUN and strict PASS gate typed field table enforced: NaN/Infinity/negative dpr always rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-01 evidence: honest NOT_RUN and strict PASS gate null observations rejected; explicit UNKNOWN accepted for NOT_RUN",
+      "status": "passed"
+    },
+    {
+      "name": "IER-01 evidence: honest NOT_RUN and strict PASS gate acceptance positive: real decodable PNG + oracle recomputation (SYNTHETIC contract, LIMITED)",
+      "status": "passed"
+    },
+    {
+      "name": "IER-01 evidence: honest NOT_RUN and strict PASS gate PASS gate requires browser/viewport/dpr/events/execution/fingerprints/PNG/oracle",
+      "status": "passed"
+    },
+    {
+      "name": "IER-01 evidence: honest NOT_RUN and strict PASS gate PNG integrity: missing path, SHA tamper, bytes tamper, truncated all rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-01 evidence: honest NOT_RUN and strict PASS gate identity drift: sdk/app/harness known mismatch rejected regardless of result",
+      "status": "passed"
+    },
+    {
+      "name": "IER-01 evidence: honest NOT_RUN and strict PASS gate stale reports rejected by selectedRun/selectedCase",
+      "status": "passed"
+    },
+    {
+      "name": "IER-01 evidence: honest NOT_RUN and strict PASS gate enums: result/method/sourceStatus all enforced",
+      "status": "passed"
+    },
+    {
+      "name": "IER-01 evidence: honest NOT_RUN and strict PASS gate SYNTHETIC cannot masquerade as REAL_BROWSER",
+      "status": "passed"
+    },
+    {
+      "name": "IER-01 evidence: honest NOT_RUN and strict PASS gate fidelity separated from function: unobserved/recreated reference rules",
+      "status": "passed"
+    },
+    {
+      "name": "IER-01 evidence: honest NOT_RUN and strict PASS gate evaluateVisibility recomputes from real pixels; fake counters cannot pass",
+      "status": "passed"
+    },
+    {
+      "name": "IER-01 evidence: honest NOT_RUN and strict PASS gate field contract documented honestly: 22 original + method + execution = 24 required",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 acceptance: synthetic full-plan fixture validates clean full matrix validates (37 rows per browser, synthetic fixture)",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 acceptance: synthetic full-plan fixture validates clean every case PNG matches the frozen cut oracle",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 acceptance: synthetic full-plan fixture validates clean fixture fingerprints are real disk identities",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 tamper rejections (memory clones) 1) cut upload displaced beyond the frozen 0.15 px budget rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 tamper rejections (memory clones) 2) blade upload offset beyond its own budget rejected (raw recomputation)",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 tamper rejections (memory clones) 3) untrusted input cannot pass as real pointer",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 tamper rejections (memory clones) 4) target miss rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 tamper rejections (memory clones) 5) projection identity mismatch with the row plan rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 tamper rejections (memory clones) 6) missing plan row rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 tamper rejections (memory clones) 7) duplicate plan row rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 tamper rejections (memory clones) 8) NOT_RUN case cannot count as tested",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 tamper rejections (memory clones) 9) future input sequence rejected (exact equality)",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 tamper rejections (memory clones) 10) stale measurement (after first step) rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 tamper rejections (memory clones) 11) input SHA drift rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 tamper rejections (memory clones) 12) black PNG rejected by pixel recomputation",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 tamper rejections (memory clones) 13) ribbon identical before/after with zero centroid rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 tamper rejections (memory clones) 14) lifecycle stale-release contract failure rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 tamper rejections (memory clones) 15) page error injection rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 plan and oracle contracts every engine covers the full T1 matrix (baseline + live resize + offset)",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 plan and oracle contracts the frozen budget is 0.15 CSS px (design target, not a historical claim)",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 plan and oracle contracts cut oracle region follows the gesture, not a fixed screen band",
+      "status": "passed"
+    },
+    {
+      "name": "Lead closure gates: raw correlation and native controls rejects missing raw events independently of self-reported error scalars",
+      "status": "passed"
+    },
+    {
+      "name": "Lead closure gates: raw correlation and native controls rejects wrong client coordinates independently of self-reported error scalars",
+      "status": "passed"
+    },
+    {
+      "name": "Lead closure gates: raw correlation and native controls rejects late session independently of self-reported error scalars",
+      "status": "passed"
+    },
+    {
+      "name": "Lead closure gates: raw correlation and native controls rejects future measurement independently of self-reported error scalars",
+      "status": "passed"
+    },
+    {
+      "name": "Lead closure gates: raw correlation and native controls rejects missing world intersections independently of self-reported error scalars",
+      "status": "passed"
+    },
+    {
+      "name": "Lead closure gates: raw correlation and native controls native normal-mode baseline accepts visible synthetic fixture",
+      "status": "passed"
+    },
+    {
+      "name": "Lead closure gates: raw correlation and native controls rejects normal untrusted controls",
+      "status": "passed"
+    },
+    {
+      "name": "Lead closure gates: raw correlation and native controls rejects normal reset resource accumulation",
+      "status": "passed"
+    },
+    {
+      "name": "Lead closure gates: raw correlation and native controls rejects normal pacer did not advance",
+      "status": "passed"
+    },
+    {
+      "name": "Lead closure gates: raw correlation and native controls rejects normal unreleased refs",
+      "status": "passed"
+    },
+    {
+      "name": "Lead closure gates: raw correlation and native controls rejects normal listener not detached",
+      "status": "passed"
+    },
+    {
+      "name": "Lead closure gates: raw correlation and native controls rejects normal missing mode",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 explicit browser scope and complete runtime identity complete selected WebKit matrix passes without claiming the full matrix",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 explicit browser scope and complete runtime identity rejects ambiguous selected scope []",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 explicit browser scope and complete runtime identity rejects ambiguous selected scope [\"webkit\", \"webkit\"]",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 explicit browser scope and complete runtime identity rejects ambiguous selected scope [\"unknown\"]",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 explicit browser scope and complete runtime identity rejects ambiguous selected scope undefined",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 explicit browser scope and complete runtime identity selected scope rejects wrong browser, missing matrix row and missing normal route",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 explicit browser scope and complete runtime identity binds actual runtime/auditor dependency examples/shared/asset-lifecycle.js",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 explicit browser scope and complete runtime identity binds actual runtime/auditor dependency examples/shared/asset-lifecycle.d.ts",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 explicit browser scope and complete runtime identity binds actual runtime/auditor dependency tools/verify/interactive-geometry-audit.cjs",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 independent evidence validation actual 18 poses, camera and visible pixels are accepted",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 independent evidence validation rejects label without convergence",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 independent evidence validation rejects missing part",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 independent evidence validation rejects nonfinite pose",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 independent evidence validation rejects camera not at target",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 independent evidence validation rejects no draw",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 independent evidence validation rejects no timestamp",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 independent evidence validation rejects NaN frame",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 independent evidence validation rejects future sequence",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 independent evidence validation rejects clock swap",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 independent evidence validation rejects PNG drift",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 independent evidence validation rejects wrong viewport",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 independent evidence validation hash-correct black screenshot cannot compensate native pose",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 independent evidence validation intermediate state must still differ from target even when label already changed",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 independent evidence validation pose error includes native scale and camera",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 independent evidence validation malformed report is rejected without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "timeline selection and independent completion contract selects exactly one engine or the full matrix",
+      "status": "passed"
+    },
+    {
+      "name": "timeline selection and independent completion contract malformed declared selection cannot validate as a focused pass",
+      "status": "passed"
+    },
+    {
+      "name": "timeline selection and independent completion contract distinct natural completion and explicit stop are accepted",
+      "status": "passed"
+    },
+    {
+      "name": "timeline selection and independent completion contract rejects missing contract",
+      "status": "passed"
+    },
+    {
+      "name": "timeline selection and independent completion contract rejects no natural EOS",
+      "status": "passed"
+    },
+    {
+      "name": "timeline selection and independent completion contract rejects stop reported as EOS",
+      "status": "passed"
+    },
+    {
+      "name": "timeline selection and independent completion contract rejects no natural source ended",
+      "status": "passed"
+    },
+    {
+      "name": "timeline selection and independent completion contract rejects EOS reported as stop",
+      "status": "passed"
+    },
+    {
+      "name": "timeline selection and independent completion contract rejects stopped source is marked ended",
+      "status": "passed"
+    },
+    {
+      "name": "timeline selection and independent completion contract rejects no explicit source stop",
+      "status": "passed"
+    },
+    {
+      "name": "timeline selection and independent completion contract rejects swapped natural source",
+      "status": "passed"
+    },
+    {
+      "name": "timeline selection and independent completion contract rejects swapped stopped source",
+      "status": "passed"
+    },
+    {
+      "name": "timeline selection and independent completion contract rejects non-finite counters",
+      "status": "passed"
+    },
+    {
+      "name": "native submission synchronization real f963 initial snapshot stays unready despite three existing frames",
+      "status": "passed"
+    },
+    {
+      "name": "native submission synchronization never accepts zero frames",
+      "status": "passed"
+    },
+    {
+      "name": "native submission synchronization never accepts disposed",
+      "status": "passed"
+    },
+    {
+      "name": "native submission synchronization never accepts invalid timestamp",
+      "status": "passed"
+    },
+    {
+      "name": "native submission synchronization never accepts non-finite sequence",
+      "status": "passed"
+    },
+    {
+      "name": "native submission synchronization returns predicate snapshot handle and disposes it without a later evaluate",
+      "status": "passed"
+    },
+    {
+      "name": "native submission synchronization missing submission rejects rather than fabricating a snapshot or retrying",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes same-event zero-time result passes independently from later native advancement",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes rejects e330 asynchronous observation is not the reset boundary",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes rejects missing boundary",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes rejects wrong target",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes rejects wrong selector",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes rejects untrusted observation",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes rejects untrusted application event",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes rejects stale generation",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes rejects stale sequence",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes rejects wrong event sequence",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes rejects wrong event generation",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes rejects missing received event",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes rejects duplicate received event",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes rejects missing reset session",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes rejects capture before event",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes rejects nonzero range",
+      "status": "passed"
+    },
+    {
+      "name": "reset zero-time observation is bound to the real event, before native time resumes rejects nonzero pose",
+      "status": "passed"
+    },
+    {
+      "name": "audio cue records use the same raw context clock sample as their activation actual advanceScene cue block reads once and preserves exact activation/origin relation",
+      "status": "passed"
+    },
+    {
+      "name": "audio cue records use the same raw context clock sample as their activation old independent getter receipt reproduces the retained two-quantum failure without changing tolerance",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract accepts a visible legal false control fixture",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract accepts a visible legal true control fixture",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects double activation",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects no model activation",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects no visible model update",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects untrusted event",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects mouse relabelled as touch",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects duplicate click",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects late submission",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects future submission",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects missing draw timestamp",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects frozen frame",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects wrong native pose",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects detached mesh",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects PNG SHA drift",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects nonfinite DPR",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects remaining contact",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects changed generation",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects honest NOT_RUN is not PASS",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects a hash-correct black PNG",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract rejects viewport/PNG size mismatch",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract mobile mouse cannot count as touch",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract unknown supplementary cases are rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract missing retirement/fresh stages cannot pass",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract self-reported completion cannot replace missing rows",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 independent model/frame/PNG contract bad/null reports return rejection",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 recorded focus evidence is validated, not merely counted rejects empty blur observations at report level",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 recorded focus evidence is validated, not merely counted rejects empty hidden observations at report level",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 recorded focus evidence is validated, not merely counted rejects forged blur retirement and fresh gesture",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 recorded focus evidence is validated, not merely counted rejects forged hidden retirement and fresh gesture",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 recorded focus evidence is validated, not merely counted accepts structurally valid blur evidence without promoting other missing scope",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 recorded focus evidence is validated, not merely counted accepts structurally valid hidden evidence without promoting other missing scope",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 recorded focus evidence is validated, not merely counted fingerprints dynamically imported lifecycle helper and the report auditor",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 explicit diagnostic engine selection rejects invalid explicit engine selection []",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 explicit diagnostic engine selection rejects invalid explicit engine selection [ 'webkit', 'webkit' ]",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 explicit diagnostic engine selection rejects invalid explicit engine selection [ 'unknown' ]",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 explicit diagnostic engine selection rejects invalid explicit engine selection undefined",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 explicit diagnostic engine selection selected matrix does not silently require or claim the other engines",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 explicit diagnostic engine selection rejects missing selected control rows",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 explicit diagnostic engine selection rejects duplicate selected control rows",
+      "status": "passed"
+    },
+    {
+      "name": "IER-05 explicit diagnostic engine selection rejects mislabeled selected control rows",
+      "status": "passed"
+    },
+    {
+      "name": "official installed npm CLI resolution setup-node POSIX bin/node uses sibling lib npm without npm_execpath",
+      "status": "passed"
+    },
+    {
+      "name": "official installed npm CLI resolution adjacent Windows-style Node distribution npm remains supported",
+      "status": "passed"
+    },
+    {
+      "name": "official installed npm CLI resolution explicit npm lifecycle CLI is honored",
+      "status": "passed"
+    },
+    {
+      "name": "official installed npm CLI resolution invalid explicit path cannot silently fall back",
+      "status": "passed"
+    },
+    {
+      "name": "official installed npm CLI resolution wrong package and arbitrary PATH do not identify npm",
+      "status": "passed"
+    },
+    {
+      "name": "installed recipe focused acceptance (synthetic PNG contract only) accepts real decode and corresponding model/reset/ownership receipts",
+      "status": "passed"
+    },
+    {
+      "name": "installed recipe focused acceptance (synthetic PNG contract only) rejects model mutation without trusting self-reported PASS",
+      "status": "passed"
+    },
+    {
+      "name": "installed recipe focused acceptance (synthetic PNG contract only) rejects refs mutation without trusting self-reported PASS",
+      "status": "passed"
+    },
+    {
+      "name": "installed recipe focused acceptance (synthetic PNG contract only) rejects trust-path mutation without trusting self-reported PASS",
+      "status": "passed"
+    },
+    {
+      "name": "installed recipe focused acceptance (synthetic PNG contract only) rejects png mutation without trusting self-reported PASS",
+      "status": "passed"
+    },
+    {
+      "name": "installed recipe focused acceptance (synthetic PNG contract only) rejects missing-state mutation without trusting self-reported PASS",
+      "status": "passed"
+    },
+    {
+      "name": "installed recipe focused acceptance (synthetic PNG contract only) cannot use page label pixels outside the canvas as visible geometry",
+      "status": "passed"
+    },
+    {
+      "name": "source-copy versus installed-runtime identities copies both shared lifecycle dependencies byte for byte",
+      "status": "passed"
+    },
+    {
+      "name": "source-copy versus installed-runtime identities runtime byte changes do not become source-copy drift",
+      "status": "passed"
+    },
+    {
+      "name": "source-copy versus installed-runtime identities shared source drift changes the copied manifest",
+      "status": "passed"
+    },
+    {
+      "name": "source-copy versus installed-runtime identities runtime identity must independently match actual current bytes",
+      "status": "passed"
+    },
+    {
+      "name": "source-copy versus installed-runtime identities rejects forged runtime identity",
+      "status": "passed"
+    },
+    {
+      "name": "source-copy versus installed-runtime identities rejects forged types identity",
+      "status": "passed"
+    },
+    {
+      "name": "source-copy versus installed-runtime identities rejects forged legacy routing identity",
+      "status": "passed"
+    },
+    {
+      "name": "source-copy versus installed-runtime identities rejects forged package identity",
+      "status": "passed"
+    },
+    {
+      "name": "source-copy versus installed-runtime identities rejects forged exports identity",
+      "status": "passed"
+    },
+    {
+      "name": "source-copy versus installed-runtime identities rejects forged runtime map identity",
+      "status": "passed"
+    },
+    {
+      "name": "source-copy versus installed-runtime identities selection is explicit and invalid matrices fail",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 native mesh contracts: large capacity, repeated partial updates, empty indices N3 mesh writes automatically synchronize an existing renderer draw count",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 native mesh contracts: large capacity, repeated partial updates, empty indices N1 large capacity 4096 vertices allocates and reads back actual data",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 native mesh contracts: large capacity, repeated partial updates, empty indices N3 100 repeated partial position updates preserve indices and other streams",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 native mesh contracts: large capacity, repeated partial updates, empty indices N3 empty indices after populated update clears drawInfo indexCount",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 native mesh contracts: large capacity, repeated partial updates, empty indices N14d setScale(Vec3) and setScale(x,y,z) are equivalent for a plain Mesh node",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 native mesh contracts: large capacity, repeated partial updates, empty indices N14d parent scale compounds to child world position",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 native mesh contracts: large capacity, repeated partial updates, empty indices N14b Euler 90° Z rotation maps +X to +Y",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 native mesh contracts: large capacity, repeated partial updates, empty indices N14c multiple ordinary DirectionalLights register but only one is mainLight",
+      "status": "passed"
+    },
+    {
+      "name": "Face-consistent indexed Marching Cubes analytic sphere n=28: grid-relative accuracy, closed topology, unit normals, outward winding",
+      "status": "passed"
+    },
+    {
+      "name": "Face-consistent indexed Marching Cubes analytic sphere n=64: grid-relative accuracy, closed topology, unit normals, outward winding",
+      "status": "passed"
+    },
+    {
+      "name": "Face-consistent indexed Marching Cubes analytic sphere n=100: grid-relative accuracy, closed topology, unit normals, outward winding",
+      "status": "passed"
+    },
+    {
+      "name": "Face-consistent indexed Marching Cubes dense reference and packed traversal reproduce identical expanded geometry, not just triangle counts",
+      "status": "passed"
+    },
+    {
+      "name": "Face-consistent indexed Marching Cubes asymptotic decider yields the same two shared-face contour segments in both neighbouring cubes",
+      "status": "passed"
+    },
+    {
+      "name": "Face-consistent indexed Marching Cubes fixed saddle face connectivity survives neighbour traversal and empty/invalid/capacity states",
+      "status": "passed"
+    },
+    {
+      "name": "capture rejection waits for pending step before releasing clock",
+      "status": "passed"
+    },
+    {
+      "name": "post-write destroyed target retains committed success and frame error",
+      "status": "passed"
+    },
+    {
+      "name": "read-only, closed and replaced scenes reject without a write or clock lease",
+      "status": "passed"
+    },
+    {
+      "name": "review captures bounded independent camera poses and restores original before releasing clock",
+      "status": "passed"
+    },
+    {
+      "name": "review validates every shot and rejects unsupported cameras before mutation",
+      "status": "passed"
+    },
+    {
+      "name": "review capture failure restores camera and returns no partial frames",
+      "status": "passed"
+    },
+    {
+      "name": "review restore failure requests fail-closed browser shutdown",
+      "status": "passed"
+    },
+    {
+      "name": "failed review clock acquisition never releases another owner",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 Lead review: refuse false coverage and self-reported flags four skipped matrix allocations cannot pass the measured matrix",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 Lead review: refuse false coverage and self-reported flags four duplicates do not cover the four format/sample combinations",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 Lead review: refuse false coverage and self-reported flags reported effective 4x must agree with the observed GL allocation",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 Lead review: refuse false coverage and self-reported flags resized flag cannot override a non-advancing generation",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 Lead review: refuse false coverage and self-reported flags native lifecycle must inspect the per-round destruction observations",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 Lead review: refuse false coverage and self-reported flags NO_ERROR is not a failing duplicate-binding observation",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 Lead review: refuse false coverage and self-reported flags GL zero cannot prove a std140 failure even when correctedOk is true",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 explicit selected browser scope single chromium never passes the full-matrix header",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 explicit selected browser scope single webkit never passes the full-matrix header",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 explicit selected browser scope invalid selection is rejected: %j",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 explicit selected browser scope invalid selection is rejected: \"webkit\"",
+      "status": "passed"
+    },
+    {
+      "name": "IER-02 explicit selected browser scope invalid selection is rejected: \"unknown\"",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored oriented box signed translation of the off-origin center, unsigned face distances",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored oriented box mirror produces correctly ordered minimum and maximum",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored oriented box closest point lies on the near face of the reflected solid",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored oriented box a sphere at the box center intersects, while a sphere clear of it does not",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored oriented box rotated and translated bounds enclose exactly the eight corners for scale (-2,3,-4)",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored oriented box rotated and translated bounds enclose exactly the eight corners for scale (2,3,4)",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored oriented box rotated and translated bounds enclose exactly the eight corners for scale (-2,-3,-4)",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored oriented box rotated and translated bounds enclose exactly the eight corners for scale (0,-3,4)",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored oriented box rotated and translated bounds enclose exactly the eight corners for scale (0,0,0)",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored oriented box scale-only update preserves output pose and supports aliasing",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored oriented box builtin collider resize and transform sync produce the same valid world bounds",
+      "status": "passed"
+    },
+    {
+      "name": "IER baseline must distinguish file presence from executed evidence existing suite names cannot establish a tested-passed capability without execution evidence",
+      "status": "passed"
+    },
+    {
+      "name": "IER baseline must distinguish file presence from executed evidence historical module identity is the exact user-provided 64 digit SHA",
+      "status": "passed"
+    },
+    {
+      "name": "IER baseline must distinguish file presence from executed evidence prefilter and session release capabilities from section 1.2 are inventoried",
+      "status": "passed"
+    },
+    {
+      "name": "IER baseline must distinguish file presence from executed evidence flat SDK identity cannot contradict the correctly hashed artifact table",
+      "status": "passed"
+    },
+    {
+      "name": "IER baseline must distinguish file presence from executed evidence changing an existing capability label cannot invent a passing execution",
+      "status": "passed"
+    },
+    {
+      "name": "IER evidence rejects the reviewed false PASS cases observed does not turn unknown fingerprints and missing PNG into PASS",
+      "status": "passed"
+    },
+    {
+      "name": "IER evidence rejects the reviewed false PASS cases known app commit drift is rejected independently of SDK drift",
+      "status": "passed"
+    },
+    {
+      "name": "IER evidence rejects the reviewed false PASS cases known harness SHA drift is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER evidence rejects the reviewed false PASS cases arbitrary result cannot pass a contract validator",
+      "status": "passed"
+    },
+    {
+      "name": "IER evidence rejects the reviewed false PASS cases invalid DPR NaN is rejected rather than treated as an observation",
+      "status": "passed"
+    },
+    {
+      "name": "IER evidence rejects the reviewed false PASS cases invalid DPR Infinity is rejected rather than treated as an observation",
+      "status": "passed"
+    },
+    {
+      "name": "IER evidence rejects the reviewed false PASS cases invalid DPR -1 is rejected rather than treated as an observation",
+      "status": "passed"
+    },
+    {
+      "name": "IER evidence rejects the reviewed false PASS cases known NULL observation is rejected; UNKNOWN must be explicit",
+      "status": "passed"
+    },
+    {
+      "name": "IER evidence rejects the reviewed false PASS cases hashing a PNG prefix does not prove it is a decodable screenshot",
+      "status": "passed"
+    },
+    {
+      "name": "IER evidence rejects the reviewed false PASS cases unknown viewport/clock/events cannot establish visible PASS even if a screenshot path exists",
+      "status": "passed"
+    },
+    {
+      "name": "gl layered command before first native call rejects short view in the second write atomically",
+      "status": "passed"
+    },
+    {
+      "name": "gl layered command before first native call rejects mip bounds in the second write atomically",
+      "status": "passed"
+    },
+    {
+      "name": "gl layered command before first native call rejects slice bounds in the second write atomically",
+      "status": "passed"
+    },
+    {
+      "name": "gl layered command before first native call rejects stride in the second write atomically",
+      "status": "passed"
+    },
+    {
+      "name": "gl layered command before first native call rejects missing source in the second write atomically",
+      "status": "passed"
+    },
+    {
+      "name": "gl layered command before first native call 3D layout includes padded slices, but not unused trailing padding",
+      "status": "passed"
+    },
+    {
+      "name": "gl layered command before first native call compressed subrect must start on a block; odd extent is accepted at mip edge",
+      "status": "passed"
+    },
+    {
+      "name": "gpu layered command before first native call rejects short view in the second write atomically",
+      "status": "passed"
+    },
+    {
+      "name": "gpu layered command before first native call rejects mip bounds in the second write atomically",
+      "status": "passed"
+    },
+    {
+      "name": "gpu layered command before first native call rejects slice bounds in the second write atomically",
+      "status": "passed"
+    },
+    {
+      "name": "gpu layered command before first native call rejects stride in the second write atomically",
+      "status": "passed"
+    },
+    {
+      "name": "gpu layered command before first native call rejects missing source in the second write atomically",
+      "status": "passed"
+    },
+    {
+      "name": "gpu layered command before first native call 3D layout includes padded slices, but not unused trailing padding",
+      "status": "passed"
+    },
+    {
+      "name": "gpu layered command before first native call compressed subrect must start on a block; odd extent is accepted at mip edge",
+      "status": "passed"
+    },
+    {
+      "name": "local performance raw-statistics contract percentiles use documented sorted lower-order statistic without mutating samples",
+      "status": "passed"
+    },
+    {
+      "name": "local performance raw-statistics contract one sample has one exact value at each percentile",
+      "status": "passed"
+    },
+    {
+      "name": "local performance raw-statistics contract invalid sample set is rejected: []",
+      "status": "passed"
+    },
+    {
+      "name": "local performance raw-statistics contract invalid sample set is rejected: [-1]",
+      "status": "passed"
+    },
+    {
+      "name": "local performance raw-statistics contract invalid sample set is rejected: [NaN]",
+      "status": "passed"
+    },
+    {
+      "name": "local performance raw-statistics contract invalid sample set is rejected: [Infinity]",
+      "status": "passed"
+    },
+    {
+      "name": "local performance raw-statistics contract large outlier remains in worst and mean rather than being silently removed",
+      "status": "passed"
+    },
+    {
+      "name": "pilot identity and attribution gates (synthetic CPU only) complete frozen contract remains LIMITED, with device acceptance NOT_RUN",
+      "status": "passed"
+    },
+    {
+      "name": "pilot identity and attribution gates (synthetic CPU only) includes actual dynamic lifecycle and independent auditor inputs",
+      "status": "passed"
+    },
+    {
+      "name": "pilot identity and attribution gates (synthetic CPU only) rejects duplicate corruption without treating it as a performance result",
+      "status": "passed"
+    },
+    {
+      "name": "pilot identity and attribution gates (synthetic CPU only) rejects missing corruption without treating it as a performance result",
+      "status": "passed"
+    },
+    {
+      "name": "pilot identity and attribution gates (synthetic CPU only) rejects unknown corruption without treating it as a performance result",
+      "status": "passed"
+    },
+    {
+      "name": "pilot identity and attribution gates (synthetic CPU only) rejects drift corruption without treating it as a performance result",
+      "status": "passed"
+    },
+    {
+      "name": "pilot identity and attribution gates (synthetic CPU only) rejects budget corruption without treating it as a performance result",
+      "status": "passed"
+    },
+    {
+      "name": "pilot identity and attribution gates (synthetic CPU only) rejects device corruption without treating it as a performance result",
+      "status": "passed"
+    },
+    {
+      "name": "pilot identity and attribution gates (synthetic CPU only) rejects first-interval corruption without treating it as a performance result",
+      "status": "passed"
+    },
+    {
+      "name": "pilot identity and attribution gates (synthetic CPU only) rejects tool corruption without treating it as a performance result",
+      "status": "passed"
+    },
+    {
+      "name": "pilot identity and attribution gates (synthetic CPU only) rejects frame corruption without treating it as a performance result",
+      "status": "passed"
+    },
+    {
+      "name": "pilot identity and attribution gates (synthetic CPU only) pilot supplies no frame deadline or quality budget",
+      "status": "passed"
+    },
+    {
+      "name": "inserting animation keys between authored keys returns the index of the inserted time and value",
+      "status": "passed"
+    },
+    {
+      "name": "inserting animation keys between authored keys sampling on both sides agrees with the same presorted asset",
+      "status": "passed"
+    },
+    {
+      "name": "inserting animation keys between authored keys retiming a key preserves its value when it crosses another key",
+      "status": "passed"
+    },
+    {
+      "name": "inserting animation keys between authored keys rotation samples preserve the original first orientation",
+      "status": "passed"
+    },
+    {
+      "name": "inserting animation keys between authored keys legacy AnimationCurve.addKey matches a sorted curve during playback",
+      "status": "passed"
+    },
+    {
+      "name": "inserting animation keys between authored keys prepending, appending and an epsilon duplicate retain existing behavior",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract the teaching assembly has 18 groups and the local range ends at 499",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract zero logical step preserves every native pose component",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract motion converges by actual position/scale error, not stage name",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract morph convergence includes scale rather than only center position",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract rejects invalid time delta NaN",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract rejects invalid time delta Infinity",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract rejects invalid time delta -1",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract huge frame gaps are clamped rather than overshooting",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract nonfinite native pose is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract missing part cannot claim full convergence",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract short and long screens use actual document end",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract reverse scroll reaches the initial section again",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract a label changing before the next frame does not establish convergence",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract each audio cue has a unique increasing target within a new 16.2s track",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract one delayed frame can activate multiple elapsed cues in order",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract cue boundary neither duplicates nor omits activation",
+      "status": "passed"
+    },
+    {
+      "name": "IER-07/08 local timeline contract seek backwards is a new session operation, not forward cue dispatch",
+      "status": "passed"
+    },
+    {
+      "name": "exclusive-owned native dirty stream contract changed aligned words only; adjacent data coalesced and odd uint16 tail uses implicit native size",
+      "status": "passed"
+    },
+    {
+      "name": "exclusive-owned native dirty stream contract coherent changed XYZ elements avoid fragmented component writes without overwriting untouched vertices",
+      "status": "passed"
+    },
+    {
+      "name": "exclusive-owned native dirty stream contract growth always uploads newly-live zero bytes; shrink does not alter retained tail",
+      "status": "passed"
+    },
+    {
+      "name": "menu activation when a focus observer rebuilds the active layer button never dispatches a command from a replaced layer definition",
+      "status": "passed"
+    },
+    {
+      "name": "menu activation when a focus observer rebuilds the active layer confirm never dispatches a command from a replaced layer definition",
+      "status": "passed"
+    },
+    {
+      "name": "IER independent analytic projection and pixel rejection orthographic target projection scales with screenshot DPR",
+      "status": "passed"
+    },
+    {
+      "name": "IER independent analytic projection and pixel rejection actual pixel loop computes hit count and centroid",
+      "status": "passed"
+    },
+    {
+      "name": "IER independent analytic projection and pixel rejection an occluded image cannot pass because the model changed",
+      "status": "passed"
+    },
+    {
+      "name": "IER independent analytic projection and pixel rejection centroid rejects a visible object in the wrong position",
+      "status": "passed"
+    },
+    {
+      "name": "IER independent analytic projection and pixel rejection non-finite expected centroid NaN is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER independent analytic projection and pixel rejection non-finite expected centroid Infinity is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER independent analytic projection and pixel rejection invalid tolerance -1 cannot bypass the oracle",
+      "status": "passed"
+    },
+    {
+      "name": "IER independent analytic projection and pixel rejection invalid tolerance NaN cannot bypass the oracle",
+      "status": "passed"
+    },
+    {
+      "name": "IER independent analytic projection and pixel rejection fractional pixel region is rejected rather than bitwise rounded",
+      "status": "passed"
+    },
+    {
+      "name": "IER independent analytic projection and pixel rejection malformed reports/cases give a failure receipt",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 runnable examples acceptance chromium has measured controls, pixels, loop and cleanup",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 runnable examples acceptance firefox has measured controls, pixels, loop and cleanup",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 runnable examples acceptance webkit has measured controls, pixels, loop and cleanup",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 runnable examples acceptance incomplete observation is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 runnable examples acceptance unchanged dynamic geometry cannot pass",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 runnable examples acceptance a retained mesh reference cannot pass cleanup",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 runnable examples acceptance looping by modifying a shared clip cannot pass",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 runnable examples acceptance a white frame cannot pass vertex colors",
+      "status": "passed"
+    },
+    {
+      "name": "K0 R2 runnable examples acceptance a browser exception cannot pass",
+      "status": "passed"
+    }
+  ],
+  "actualPaths": [
+    "test/smoke/interactive-geometry.test.ts",
+    "test/smoke/interactive-improvement-baseline.test.ts",
+    "test/smoke/interactive-improvement-browser.test.ts",
+    "test/smoke/interactive-improvement-review.test.ts",
+    "test/smoke/interactive-input.test.ts",
+    "test/smoke/interactive-kit.test.ts",
+    "test/smoke/interactive-multipass-review.test.ts",
+    "test/smoke/interactive-multipass.test.ts",
+    "test/smoke/interactive-performance.test.ts",
+    "test/smoke/interactive-timeline-evidence.test.ts",
+    "test/smoke/interactive-timeline.test.ts",
+    "test/smoke/k0-r2-examples.test.ts",
+    "test/smoke/k0-r2-native-contracts.test.ts",
+    "test/smoke/keyframe-insertion.test.ts",
+    "test/smoke/layered-texture-atomic-upload.test.ts",
+    "test/smoke/marching-cubes.test.ts",
+    "test/smoke/mcp-bridge.test.ts",
+    "test/smoke/menu-focus-replacement.test.ts",
+    "test/smoke/mesh-owned-dirty-ranges.test.ts",
+    "test/smoke/mirrored-obb-bounds.test.ts"
+  ],
+  "coverageMatches": true
+}

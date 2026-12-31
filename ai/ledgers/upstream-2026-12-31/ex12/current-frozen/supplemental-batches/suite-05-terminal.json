@@ -1,0 +1,1549 @@
+{
+  "id": "suite-05",
+  "paths": [
+    "test/smoke/mirrored-sphere-bounds.test.ts",
+    "test/smoke/mouse-dom-propagation.test.ts",
+    "test/smoke/mrt-options.test.ts",
+    "test/smoke/native-ktx2.test.ts",
+    "test/smoke/node-event-stop-contract.test.ts",
+    "test/smoke/parallel-ray-picking.test.ts",
+    "test/smoke/physics-line-strip.test.ts",
+    "test/smoke/picking-coordinates.test.ts",
+    "test/smoke/pixel-snap-small-screen.test.ts",
+    "test/smoke/point-shapes.test.ts",
+    "test/smoke/port-gap-action-input-dom.test.ts",
+    "test/smoke/port-gap-action-input-native.test.ts",
+    "test/smoke/port-gap-action-inspector.test.ts",
+    "test/smoke/port-gap-action-multi-touch.test.ts",
+    "test/smoke/port-gap-action-scope-integration.test.ts",
+    "test/smoke/port-gap-action-source-ownership.test.ts",
+    "test/smoke/port-gap-action-state.test.ts",
+    "test/smoke/port-gap-asset-bank-races.test.ts",
+    "test/smoke/port-gap-asset-bank.test.ts",
+    "test/smoke/port-gap-atlas-review.test.ts"
+  ],
+  "status": 0,
+  "signal": null,
+  "elapsedMs": 7582,
+  "frozen": "b6f0d3d1217de49b8d8d06e8060e87624bcd5db2",
+  "argv": [
+    "--rootDir",
+    "/workspace/scratch/62d43a81bbde/upstream-u15-frozen",
+    "--json",
+    "--outputFile=/tmp/u15-frozen-batches/suite-05/report.json",
+    "--runInBand",
+    "--logHeapUsage",
+    "--reporters=default",
+    "--reporters=/workspace/scratch/62d43a81bbde/upstream-u15-active/ai/ledgers/upstream-2026-12-31/ex12/current-frozen/inventory-suite-observer.cjs",
+    "--runTestsByPath",
+    "test/smoke/mirrored-sphere-bounds.test.ts",
+    "test/smoke/mouse-dom-propagation.test.ts",
+    "test/smoke/mrt-options.test.ts",
+    "test/smoke/native-ktx2.test.ts",
+    "test/smoke/node-event-stop-contract.test.ts",
+    "test/smoke/parallel-ray-picking.test.ts",
+    "test/smoke/physics-line-strip.test.ts",
+    "test/smoke/picking-coordinates.test.ts",
+    "test/smoke/pixel-snap-small-screen.test.ts",
+    "test/smoke/point-shapes.test.ts",
+    "test/smoke/port-gap-action-input-dom.test.ts",
+    "test/smoke/port-gap-action-input-native.test.ts",
+    "test/smoke/port-gap-action-inspector.test.ts",
+    "test/smoke/port-gap-action-multi-touch.test.ts",
+    "test/smoke/port-gap-action-scope-integration.test.ts",
+    "test/smoke/port-gap-action-source-ownership.test.ts",
+    "test/smoke/port-gap-action-state.test.ts",
+    "test/smoke/port-gap-asset-bank-races.test.ts",
+    "test/smoke/port-gap-asset-bank.test.ts",
+    "test/smoke/port-gap-atlas-review.test.ts"
+  ],
+  "reportSha256": "1f6a56d59216cedba6fd00441a298fd11c1e5eb5ef252c5e0a87e5d6e96c096b",
+  "numTotalTests": 365,
+  "numPassedTests": 365,
+  "numFailedTests": 0,
+  "ran": [
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) compat signature preserved: suffix URL uses native inference, two-phase progress, dedup + release semantics",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) suffix-less URL without ext is rejected with AIR_E_EXT_REQUIRED and starts no request",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) ext shape validation rejects malformed values with AIR_E_INVALID_EXT",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) explicit ext: reloadAsset option bypasses the URL strong-cache; key and engine param both normalized lowercase",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) explicit ext participates in the key: different ext loads independently, same ext merges",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) cache hit with an already-aborted signal rejects AIR_E_ABORTED (cancelled subscriber, not served)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) same-tick abort on a cache hit rolls back exactly this subscription (deferred delivery aligns with native asyncify)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) one subscriber aborts mid-flight: its subscription cancels, the shared load and peer are unaffected",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) all subscribers cancel: late completion is adopted by nobody (paired addRef/decRef keeps refCount at zero)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) late unadopted completion preserves an unrelated external owner (no phantom decRef)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) releaseAll during in-flight revokes waiters (AIR_E_REVOKED); late result not adopted; next load is a fresh request",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) a revoked old callback cannot remove a fresh same-key in-flight record (identity-guarded delete)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) releaseAll inside completion progress revokes that subscription; no ghost entry is stored",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) aborting inside completion progress cancels that subscriber instead of resolving it",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) releaseAll releases all cached entries and returns the count (idempotent)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) load failure rejects all waiters with AIR_E_LOAD_FAILED; retry after failure starts a fresh request",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) subscriber progress callback throwing rejects only that subscription; peer and bank stay consistent",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) cache-hit deferred delivery: release inside progress keeps the subscription; releaseAll inside revokes it",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) synchronous loadRemote callback settles normally (no forever-pending promise)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) synchronous loadRemote throw rejects with AIR_E_LOAD_FAILED instead of pending",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) bank holds exactly one engine addRef regardless of subscriber count; decRef only when the last subscription leaves",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) adopting an asset with an existing external owner: bank adds its own reference and release keeps the owner",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) cross-bank shared asset: each bank holds its own reference; releasing one never touches the other",
+      "status": "passed"
+    },
+    {
+      "name": "PG-06/PG-32 AssetBank loading and ownership (controlled loadRemote, real Asset) honest capability flag: underlying loadRemote is not network-cancellable",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 dom backend adapter (real DOM listeners) attach is idempotent: double attach does not double-count one physical keydown",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 dom backend adapter (real DOM listeners) window capture precedes canvas-level masking: stopPropagation on canvas cannot hide keys",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 dom backend adapter (real DOM listeners) repeat keydown does not re-arm the press edge",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 dom backend adapter (real DOM listeners) editable keydown is not admitted, but keyup of a held source still releases",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 dom backend adapter (real DOM listeners) window blur resets held state with reason blur; hidden resets with reason hidden",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 dom backend adapter (real DOM listeners) session gate: no events while inactive, admission returns after activate",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 dom backend adapter (real DOM listeners) nested restart delivers each gate generation once and returns its own generation",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 dom backend adapter (real DOM listeners) nested pause preserves the start transition, and leaves the DOM adapter inactive",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 dom backend adapter (real DOM listeners) explicit canvas pointer and multi-touch independence on the legacy channel",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 dom backend adapter (real DOM listeners) attach never steals focus; requestFocus is explicit for Start/Resume",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 dom backend adapter (real DOM listeners) 100 resets/restarts keep listeners at baseline and the adapter functional",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 dom backend adapter (real DOM listeners) dispose is reentrantly idempotent; detached listeners leave no residue",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 dom backend adapter (real DOM listeners) detach alone keeps reducer state; dom backend requires explicit canvas",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 adapter lifecycle remediations (Lead review fixes 2-4) gate onChange triggers immediate reset on deactivate and restart on new generation",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 adapter lifecycle remediations (Lead review fixes 2-4) externally owned gate without onChange stays structurally compatible (admission only)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 adapter lifecycle remediations (Lead review fixes 2-4) dispose unbinds the gate listener: transitions after dispose do not touch state",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 adapter lifecycle remediations (Lead review fixes 2-4) dispose is terminal: attach after dispose throws AIR_E_DISPOSED without leaking listeners",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 adapter lifecycle remediations (Lead review fixes 2-4) blur/hidden lifecycle listeners are removed on detach/dispose (precise cleanup)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 source identity alias keys on different channels are distinct sources, never conflated",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 source identity actionsFor routes adapter events through the declared source set",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 source identity pointer patterns bind dynamic pointer ids without enumerating them",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 source identity duplicate source inside one action is rejected up front",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 source-set OR semantics releasing A keeps ArrowLeft held (keyboard independence)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 source-set OR semantics multi-pointer and keyboard coexist; releasing one touch clears neither keyboard nor other touch",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 source-set OR semantics manual HUD press/release works without pre-declared bindings; unknown action throws",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 press edges and repeat discipline 100 repeats produce exactly one press; repeat does not re-arm",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 press edges and repeat discipline zero-tick quick press+release survives to the next business tick without loss",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 press edges and repeat discipline edges within one tick keep queue order (quick press/release sequences)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 press edges and repeat discipline multiple business ticks consume once each; pending presses do not leak across reset",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 axis actions sum of active contributions, clamped to [-1, 1]; axis actions produce no press edges",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 axis actions analog setAxis writes clamp and treats 0 as release",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 reset reasons each lifecycle reason is recorded distinctly and monotonically",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 ordered transitions contract (Lead review fix 1) same-tick press→release→press survives as three ordered transitions",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 ordered transitions contract (Lead review fix 1) multi-action interleaved edges keep queue order in transitions",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 ordered transitions contract (Lead review fix 1) no new events -> repeated consumeTick returns empty transitions (no replay)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 ordered transitions contract (Lead review fix 1) multi-source OR: each release produces exactly one transition; held only falls when the last source leaves",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 ordered transitions contract (Lead review fix 1) transitions carry the concrete source identity",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 runtime validation and stable errors (Lead review fix 5) non-finite axis values are rejected with AIR_E_INVALID_VALUE and never pollute queries",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 runtime validation and stable errors (Lead review fix 5) invalid sources are rejected with AIR_E_INVALID_SOURCE at declaration and runtime",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 runtime validation and stable errors (Lead review fix 5) unknown action names throw AIR_E_UNKNOWN_ACTION consistently across queries and mutations",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 runtime validation and stable errors (Lead review fix 5) public readonly data is frozen and copied: snapshots cannot mutate internal identity",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 runtime validation and stable errors (Lead review fix 5) reducer keeps engine dependency type-only (no runtime cocos import in action-state)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 native backend adapter (real engine dispatch chain) keyboard flows through the real PAL→input chain; adapter sees engine KeyCode identity",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 native backend adapter (real engine dispatch chain) a held key released into an editable uses PAL identity cleanup exactly once",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 native backend adapter (real engine dispatch chain) repeat keydown arrives as KEY_PRESSING in the chain and never re-arms the press",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 native backend adapter (real engine dispatch chain) HTML-in-Canvas keeps DOM keyboard defaults while keyup retires a previously held engine key",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 native backend adapter (real engine dispatch chain) duplicate KEY_DOWN without repeat is deduped by the (action, source) contract",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 native backend adapter (real engine dispatch chain) touch flows through the real chain (isolated engine graph with INPUT_TOUCH enabled)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 native backend adapter (real engine dispatch chain) session gate admission and explicit reset work on the native backend",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 native backend adapter (real engine dispatch chain) native backend also resets on window blur / document hidden with distinct reasons",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 native backend adapter (real engine dispatch chain) editable guard: no keydown admission while an editable element owns focus; keyup unaffected",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 native backend adapter (real engine dispatch chain) gate onChange on the native backend: deactivate clears held immediately, new generation restarts",
+      "status": "passed"
+    },
+    {
+      "name": "D10-08 364x384 grid math framebuffer scale 1x resolves and snaps fractional coords",
+      "status": "passed"
+    },
+    {
+      "name": "D10-08 364x384 grid math framebuffer scale 2x resolves and snaps fractional coords",
+      "status": "passed"
+    },
+    {
+      "name": "D10-08 364x384 grid math framebuffer scale 3x resolves and snaps fractional coords",
+      "status": "passed"
+    },
+    {
+      "name": "D10-08 364x384 grid math asymmetric vertical letterbox: bottom margin 86, top margin 30 of 500",
+      "status": "passed"
+    },
+    {
+      "name": "D10-08 364x384 grid math asymmetric horizontal letterbox: left margin 100, right margin 36 of 500",
+      "status": "passed"
+    },
+    {
+      "name": "D10-08 364x384 grid math snapRect edges land on whole pixels at 1:1 small-screen scale",
+      "status": "passed"
+    },
+    {
+      "name": "D10-08 AirPixelPerfect on a 364x384 framebuffer fractional positions snap at 364x384 and repeated snaps do not drift",
+      "status": "passed"
+    },
+    {
+      "name": "D10-08 AirPixelPerfect on a 364x384 framebuffer letterboxed camera viewport snaps inside the letterbox, not the full window",
+      "status": "passed"
+    },
+    {
+      "name": "D10-08 AirPixelPerfect on a 364x384 framebuffer three nested layers align when snapped outer-to-inner",
+      "status": "passed"
+    },
+    {
+      "name": "D10-08 AirPixelPerfect on a 364x384 framebuffer a disabled nested component does not claim its subtree; the outer layer snaps it",
+      "status": "passed"
+    },
+    {
+      "name": "D10-08 AirPixelPerfect on a 364x384 framebuffer all snap modes off leaves camera and layout exactly as authored",
+      "status": "passed"
+    },
+    {
+      "name": "D10-08 AirPixelPerfect on a 364x384 framebuffer autoSnap off ignores BEFORE_DRAW; turning it on snaps on the next frame event",
+      "status": "passed"
+    },
+    {
+      "name": "D10-08 AirPixelPerfect on a 364x384 framebuffer snapped node is hit at its integer screen position, not the mirrored one",
+      "status": "passed"
+    },
+    {
+      "name": "D10-08 AirPixelPerfect on a 364x384 framebuffer absolute-position motion over 60 frames never accumulates snap drift",
+      "status": "passed"
+    },
+    {
+      "name": "D10-07 PAL input: CSS client -> framebuffer (Y flips exactly once) mouse at DPR 1 scales CSS offsets and flips Y once",
+      "status": "passed"
+    },
+    {
+      "name": "D10-07 PAL input: CSS client -> framebuffer (Y flips exactly once) mouse at DPR 2 scales CSS offsets and flips Y once",
+      "status": "passed"
+    },
+    {
+      "name": "D10-07 PAL input: CSS client -> framebuffer (Y flips exactly once) mouse at DPR 3 scales CSS offsets and flips Y once",
+      "status": "passed"
+    },
+    {
+      "name": "D10-07 PAL input: CSS client -> framebuffer (Y flips exactly once) touch at DPR 1 agrees with mouse on the same CSS point",
+      "status": "passed"
+    },
+    {
+      "name": "D10-07 PAL input: CSS client -> framebuffer (Y flips exactly once) touch at DPR 2 agrees with mouse on the same CSS point",
+      "status": "passed"
+    },
+    {
+      "name": "D10-07 PAL input: CSS client -> framebuffer (Y flips exactly once) touch at DPR 3 agrees with mouse on the same CSS point",
+      "status": "passed"
+    },
+    {
+      "name": "D10-07 PAL input: CSS client -> framebuffer (Y flips exactly once) non-uniform framebuffer scale applies per axis (stretched/letterboxed backing store)",
+      "status": "passed"
+    },
+    {
+      "name": "D10-07 PAL input: CSS client -> framebuffer (Y flips exactly once) points outside the CSS box are not clamped; callers must bounds-check picking",
+      "status": "passed"
+    },
+    {
+      "name": "D10-07 PAL input: CSS client -> framebuffer (Y flips exactly once) pointer-lock movement keeps the same Y convention (CSS down = framebuffer down)",
+      "status": "passed"
+    },
+    {
+      "name": "D10-07 PAL input: CSS client -> framebuffer (Y flips exactly once) effective DPR is min(devicePixelRatio, cap), which sizes the framebuffer",
+      "status": "passed"
+    },
+    {
+      "name": "D10-07 Camera: framebuffer -> world/ray through a non-fullscreen viewport viewport corners map to ortho corners; larger framebuffer y is larger world y",
+      "status": "passed"
+    },
+    {
+      "name": "D10-07 Camera: framebuffer -> world/ray through a non-fullscreen viewport worldToScreen inverts screenToWorld inside the offset viewport",
+      "status": "passed"
+    },
+    {
+      "name": "D10-07 Camera: framebuffer -> world/ray through a non-fullscreen viewport ortho ray origin is the unprojected point and direction is camera forward",
+      "status": "passed"
+    },
+    {
+      "name": "D10-07 Camera: framebuffer -> world/ray through a non-fullscreen viewport perspective ray leans toward the picked side; viewport centre is straight ahead",
+      "status": "passed"
+    },
+    {
+      "name": "D10-07 Camera: framebuffer -> world/ray through a non-fullscreen viewport hitTest hits at the rendered position, not at its Y- or X-mirrored twin",
+      "status": "passed"
+    },
+    {
+      "name": "D10-07 Camera: framebuffer -> world/ray through a non-fullscreen viewport convertToNodeSpaceAR/convertToWorldSpaceAR are inverse under offset and scale",
+      "status": "passed"
+    },
+    {
+      "name": "PG-32 AssetBank race boundaries (Lead review) native loadRemote cache hit does not transfer an external owner reference to the bank",
+      "status": "passed"
+    },
+    {
+      "name": "PG-32 AssetBank race boundaries (Lead review) cancelled native cache hit preserves the unrelated external owner",
+      "status": "passed"
+    },
+    {
+      "name": "PG-32 AssetBank race boundaries (Lead review) cache-hit completion progress abort rejects and does not add a ghost subscription",
+      "status": "passed"
+    },
+    {
+      "name": "PG-32 AssetBank race boundaries (Lead review) cache-hit releaseAll from progress rejects rather than returning a revoked asset",
+      "status": "passed"
+    },
+    {
+      "name": "PG-32 AssetBank race boundaries (Lead review) a revoked old request cannot remove a fresh in-flight request with the same key",
+      "status": "passed"
+    },
+    {
+      "name": "PG-32 AssetBank race boundaries (Lead review) releaseAll from completion progress cannot leave a revoked ghost owner",
+      "status": "passed"
+    },
+    {
+      "name": "PG-32 AssetBank race boundaries (Lead review) release from completion progress cannot deliver a retired entry after a same-key reload",
+      "status": "passed"
+    },
+    {
+      "name": "PG-32 AssetBank race boundaries (Lead review) cancelling inside completion progress does not adopt that subscriber",
+      "status": "passed"
+    },
+    {
+      "name": "PG-32 AssetBank race boundaries (Lead review) explicit ext honors the native parser even when the URL already caches a different asset type",
+      "status": "passed"
+    },
+    {
+      "name": "24 original fixtures validated by the Khronos CLI are present",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for array.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for astc_4x4_unorm.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for bc1_rgb_srgb.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for bc1_rgb_unorm.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for bc1_rgba_srgb.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for bc1_rgba_unorm.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for bc2_srgb.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for bc2_unorm.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for bc3_srgb.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for bc3_unorm.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for bc4_snorm.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for bc4_unorm.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for bc5_snorm.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for bc5_unorm.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for bc6h_sfloat.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for bc6h_ufloat.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for bc7_srgb.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for bc7_unorm.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for cube.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for float.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for half.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for rgba.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for srgb.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "explicit native format, dimensions and original mip bytes for volume.ktx2",
+      "status": "passed"
+    },
+    {
+      "name": "preserve every layer, face or z-slice: array",
+      "status": "passed"
+    },
+    {
+      "name": "preserve every layer, face or z-slice: cube",
+      "status": "passed"
+    },
+    {
+      "name": "preserve every layer, face or z-slice: volume",
+      "status": "passed"
+    },
+    {
+      "name": "only native bytes are submitted once; the caller owns the resulting texture",
+      "status": "passed"
+    },
+    {
+      "name": "unsupported format/data colorspace/dimension never create a texture; failed upload releases it",
+      "status": "passed"
+    },
+    {
+      "name": "typed GPU upload of half preserves bytes in an unaligned container and borrows an aligned source",
+      "status": "passed"
+    },
+    {
+      "name": "typed GPU upload of float preserves bytes in an unaligned container and borrows an aligned source",
+      "status": "passed"
+    },
+    {
+      "name": "native RGTC capability uses consistent allocation/upload and reverse mapping for 64",
+      "status": "passed"
+    },
+    {
+      "name": "native RGTC capability uses consistent allocation/upload and reverse mapping for 65",
+      "status": "passed"
+    },
+    {
+      "name": "native RGTC capability uses consistent allocation/upload and reverse mapping for 66",
+      "status": "passed"
+    },
+    {
+      "name": "native RGTC capability uses consistent allocation/upload and reverse mapping for 67",
+      "status": "passed"
+    },
+    {
+      "name": "box3d all-hit line strip skips duplicate first vertex",
+      "status": "passed"
+    },
+    {
+      "name": "box3d all-hit line strip skips duplicate middle vertex",
+      "status": "passed"
+    },
+    {
+      "name": "box3d all-hit line strip skips duplicate last vertex",
+      "status": "passed"
+    },
+    {
+      "name": "box3d all-hit line strip degenerate input %j never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "box3d all-hit line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "box3d all-hit line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "box3d all-hit line strip clips total budget -1",
+      "status": "passed"
+    },
+    {
+      "name": "box3d all-hit line strip clips total budget 0",
+      "status": "passed"
+    },
+    {
+      "name": "box3d all-hit line strip clips total budget 1",
+      "status": "passed"
+    },
+    {
+      "name": "box3d all-hit line strip clips total budget 2",
+      "status": "passed"
+    },
+    {
+      "name": "box3d all-hit line strip clips total budget 3",
+      "status": "passed"
+    },
+    {
+      "name": "box3d all-hit line strip clips total budget 4",
+      "status": "passed"
+    },
+    {
+      "name": "box3d all-hit line strip clips total budget 10",
+      "status": "passed"
+    },
+    {
+      "name": "box3d all-hit line strip does not report a hit outside the clipped segment",
+      "status": "passed"
+    },
+    {
+      "name": "box3d all-hit line strip reports the exact budget endpoint and retains original segment index",
+      "status": "passed"
+    },
+    {
+      "name": "box3d closest line strip skips duplicate first vertex",
+      "status": "passed"
+    },
+    {
+      "name": "box3d closest line strip skips duplicate middle vertex",
+      "status": "passed"
+    },
+    {
+      "name": "box3d closest line strip skips duplicate last vertex",
+      "status": "passed"
+    },
+    {
+      "name": "box3d closest line strip degenerate input %j never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "box3d closest line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "box3d closest line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "box3d closest line strip clips total budget -1",
+      "status": "passed"
+    },
+    {
+      "name": "box3d closest line strip clips total budget 0",
+      "status": "passed"
+    },
+    {
+      "name": "box3d closest line strip clips total budget 1",
+      "status": "passed"
+    },
+    {
+      "name": "box3d closest line strip clips total budget 2",
+      "status": "passed"
+    },
+    {
+      "name": "box3d closest line strip clips total budget 3",
+      "status": "passed"
+    },
+    {
+      "name": "box3d closest line strip clips total budget 4",
+      "status": "passed"
+    },
+    {
+      "name": "box3d closest line strip clips total budget 10",
+      "status": "passed"
+    },
+    {
+      "name": "box3d closest line strip does not report a hit outside the clipped segment",
+      "status": "passed"
+    },
+    {
+      "name": "box3d closest line strip reports the exact budget endpoint and retains original segment index",
+      "status": "passed"
+    },
+    {
+      "name": "builtin all-hit line strip skips duplicate first vertex",
+      "status": "passed"
+    },
+    {
+      "name": "builtin all-hit line strip skips duplicate middle vertex",
+      "status": "passed"
+    },
+    {
+      "name": "builtin all-hit line strip skips duplicate last vertex",
+      "status": "passed"
+    },
+    {
+      "name": "builtin all-hit line strip degenerate input %j never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "builtin all-hit line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "builtin all-hit line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "builtin all-hit line strip clips total budget -1",
+      "status": "passed"
+    },
+    {
+      "name": "builtin all-hit line strip clips total budget 0",
+      "status": "passed"
+    },
+    {
+      "name": "builtin all-hit line strip clips total budget 1",
+      "status": "passed"
+    },
+    {
+      "name": "builtin all-hit line strip clips total budget 2",
+      "status": "passed"
+    },
+    {
+      "name": "builtin all-hit line strip clips total budget 3",
+      "status": "passed"
+    },
+    {
+      "name": "builtin all-hit line strip clips total budget 4",
+      "status": "passed"
+    },
+    {
+      "name": "builtin all-hit line strip clips total budget 10",
+      "status": "passed"
+    },
+    {
+      "name": "builtin all-hit line strip does not report a hit outside the clipped segment",
+      "status": "passed"
+    },
+    {
+      "name": "builtin all-hit line strip reports the exact budget endpoint and retains original segment index",
+      "status": "passed"
+    },
+    {
+      "name": "builtin closest line strip skips duplicate first vertex",
+      "status": "passed"
+    },
+    {
+      "name": "builtin closest line strip skips duplicate middle vertex",
+      "status": "passed"
+    },
+    {
+      "name": "builtin closest line strip skips duplicate last vertex",
+      "status": "passed"
+    },
+    {
+      "name": "builtin closest line strip degenerate input %j never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "builtin closest line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "builtin closest line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "builtin closest line strip clips total budget -1",
+      "status": "passed"
+    },
+    {
+      "name": "builtin closest line strip clips total budget 0",
+      "status": "passed"
+    },
+    {
+      "name": "builtin closest line strip clips total budget 1",
+      "status": "passed"
+    },
+    {
+      "name": "builtin closest line strip clips total budget 2",
+      "status": "passed"
+    },
+    {
+      "name": "builtin closest line strip clips total budget 3",
+      "status": "passed"
+    },
+    {
+      "name": "builtin closest line strip clips total budget 4",
+      "status": "passed"
+    },
+    {
+      "name": "builtin closest line strip clips total budget 10",
+      "status": "passed"
+    },
+    {
+      "name": "builtin closest line strip does not report a hit outside the clipped segment",
+      "status": "passed"
+    },
+    {
+      "name": "builtin closest line strip reports the exact budget endpoint and retains original segment index",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js all-hit line strip skips duplicate first vertex",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js all-hit line strip skips duplicate middle vertex",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js all-hit line strip skips duplicate last vertex",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js all-hit line strip degenerate input %j never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js all-hit line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js all-hit line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js all-hit line strip clips total budget -1",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js all-hit line strip clips total budget 0",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js all-hit line strip clips total budget 1",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js all-hit line strip clips total budget 2",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js all-hit line strip clips total budget 3",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js all-hit line strip clips total budget 4",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js all-hit line strip clips total budget 10",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js all-hit line strip does not report a hit outside the clipped segment",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js all-hit line strip reports the exact budget endpoint and retains original segment index",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js closest line strip skips duplicate first vertex",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js closest line strip skips duplicate middle vertex",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js closest line strip skips duplicate last vertex",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js closest line strip degenerate input %j never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js closest line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js closest line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js closest line strip clips total budget -1",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js closest line strip clips total budget 0",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js closest line strip clips total budget 1",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js closest line strip clips total budget 2",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js closest line strip clips total budget 3",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js closest line strip clips total budget 4",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js closest line strip clips total budget 10",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js closest line strip does not report a hit outside the clipped segment",
+      "status": "passed"
+    },
+    {
+      "name": "cannon.js closest line strip reports the exact budget endpoint and retains original segment index",
+      "status": "passed"
+    },
+    {
+      "name": "bullet all-hit line strip skips duplicate first vertex",
+      "status": "passed"
+    },
+    {
+      "name": "bullet all-hit line strip skips duplicate middle vertex",
+      "status": "passed"
+    },
+    {
+      "name": "bullet all-hit line strip skips duplicate last vertex",
+      "status": "passed"
+    },
+    {
+      "name": "bullet all-hit line strip degenerate input %j never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "bullet all-hit line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "bullet all-hit line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "bullet all-hit line strip clips total budget -1",
+      "status": "passed"
+    },
+    {
+      "name": "bullet all-hit line strip clips total budget 0",
+      "status": "passed"
+    },
+    {
+      "name": "bullet all-hit line strip clips total budget 1",
+      "status": "passed"
+    },
+    {
+      "name": "bullet all-hit line strip clips total budget 2",
+      "status": "passed"
+    },
+    {
+      "name": "bullet all-hit line strip clips total budget 3",
+      "status": "passed"
+    },
+    {
+      "name": "bullet all-hit line strip clips total budget 4",
+      "status": "passed"
+    },
+    {
+      "name": "bullet all-hit line strip clips total budget 10",
+      "status": "passed"
+    },
+    {
+      "name": "bullet all-hit line strip does not report a hit outside the clipped segment",
+      "status": "passed"
+    },
+    {
+      "name": "bullet all-hit line strip reports the exact budget endpoint and retains original segment index",
+      "status": "passed"
+    },
+    {
+      "name": "bullet closest line strip skips duplicate first vertex",
+      "status": "passed"
+    },
+    {
+      "name": "bullet closest line strip skips duplicate middle vertex",
+      "status": "passed"
+    },
+    {
+      "name": "bullet closest line strip skips duplicate last vertex",
+      "status": "passed"
+    },
+    {
+      "name": "bullet closest line strip degenerate input %j never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "bullet closest line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "bullet closest line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "bullet closest line strip clips total budget -1",
+      "status": "passed"
+    },
+    {
+      "name": "bullet closest line strip clips total budget 0",
+      "status": "passed"
+    },
+    {
+      "name": "bullet closest line strip clips total budget 1",
+      "status": "passed"
+    },
+    {
+      "name": "bullet closest line strip clips total budget 2",
+      "status": "passed"
+    },
+    {
+      "name": "bullet closest line strip clips total budget 3",
+      "status": "passed"
+    },
+    {
+      "name": "bullet closest line strip clips total budget 4",
+      "status": "passed"
+    },
+    {
+      "name": "bullet closest line strip clips total budget 10",
+      "status": "passed"
+    },
+    {
+      "name": "bullet closest line strip does not report a hit outside the clipped segment",
+      "status": "passed"
+    },
+    {
+      "name": "bullet closest line strip reports the exact budget endpoint and retains original segment index",
+      "status": "passed"
+    },
+    {
+      "name": "physx all-hit line strip skips duplicate first vertex",
+      "status": "passed"
+    },
+    {
+      "name": "physx all-hit line strip skips duplicate middle vertex",
+      "status": "passed"
+    },
+    {
+      "name": "physx all-hit line strip skips duplicate last vertex",
+      "status": "passed"
+    },
+    {
+      "name": "physx all-hit line strip degenerate input %j never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "physx all-hit line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "physx all-hit line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "physx all-hit line strip clips total budget -1",
+      "status": "passed"
+    },
+    {
+      "name": "physx all-hit line strip clips total budget 0",
+      "status": "passed"
+    },
+    {
+      "name": "physx all-hit line strip clips total budget 1",
+      "status": "passed"
+    },
+    {
+      "name": "physx all-hit line strip clips total budget 2",
+      "status": "passed"
+    },
+    {
+      "name": "physx all-hit line strip clips total budget 3",
+      "status": "passed"
+    },
+    {
+      "name": "physx all-hit line strip clips total budget 4",
+      "status": "passed"
+    },
+    {
+      "name": "physx all-hit line strip clips total budget 10",
+      "status": "passed"
+    },
+    {
+      "name": "physx all-hit line strip does not report a hit outside the clipped segment",
+      "status": "passed"
+    },
+    {
+      "name": "physx all-hit line strip reports the exact budget endpoint and retains original segment index",
+      "status": "passed"
+    },
+    {
+      "name": "physx closest line strip skips duplicate first vertex",
+      "status": "passed"
+    },
+    {
+      "name": "physx closest line strip skips duplicate middle vertex",
+      "status": "passed"
+    },
+    {
+      "name": "physx closest line strip skips duplicate last vertex",
+      "status": "passed"
+    },
+    {
+      "name": "physx closest line strip degenerate input %j never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "physx closest line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "physx closest line strip degenerate input 0 never reaches backend",
+      "status": "passed"
+    },
+    {
+      "name": "physx closest line strip clips total budget -1",
+      "status": "passed"
+    },
+    {
+      "name": "physx closest line strip clips total budget 0",
+      "status": "passed"
+    },
+    {
+      "name": "physx closest line strip clips total budget 1",
+      "status": "passed"
+    },
+    {
+      "name": "physx closest line strip clips total budget 2",
+      "status": "passed"
+    },
+    {
+      "name": "physx closest line strip clips total budget 3",
+      "status": "passed"
+    },
+    {
+      "name": "physx closest line strip clips total budget 4",
+      "status": "passed"
+    },
+    {
+      "name": "physx closest line strip clips total budget 10",
+      "status": "passed"
+    },
+    {
+      "name": "physx closest line strip does not report a hit outside the clipped segment",
+      "status": "passed"
+    },
+    {
+      "name": "physx closest line strip reports the exact budget endpoint and retains original segment index",
+      "status": "passed"
+    },
+    {
+      "name": "GPU atlas retains ordered HDR colors and an envelope covering every shape and billboard offset",
+      "status": "passed"
+    },
+    {
+      "name": "shape mismatches, float overflow, texture limits and allocation budget fail before GPU creation",
+      "status": "passed"
+    },
+    {
+      "name": "surface normals use the spare atlas lanes without adding a texture or accepting zero normals",
+      "status": "passed"
+    },
+    {
+      "name": "image sampling respects alpha, aspect, Y direction, linear color and seed without mutating pixels",
+      "status": "passed"
+    },
+    {
+      "name": "mesh sampling uses surface area and barycentric colors, not equal face counts",
+      "status": "passed"
+    },
+    {
+      "name": "empty images, bad indices and wholly degenerate meshes fail explicitly",
+      "status": "passed"
+    },
+    {
+      "name": "libGDX compatibility and out-of-order atlas page completion official compact output permits page and region fields without indentation",
+      "status": "passed"
+    },
+    {
+      "name": "libGDX compatibility and out-of-order atlas page completion legacy writer uses unindented page fields with indented region fields",
+      "status": "passed"
+    },
+    {
+      "name": "libGDX compatibility and out-of-order atlas page completion official offsets fields are left, bottom, originalWidth, originalHeight",
+      "status": "passed"
+    },
+    {
+      "name": "libGDX compatibility and out-of-order atlas page completion official rotated bounds use logical width/height, the packed footprint swaps them",
+      "status": "passed"
+    },
+    {
+      "name": "libGDX compatibility and out-of-order atlas page completion duplicate page URL returns every bank subscription on dispose",
+      "status": "passed"
+    },
+    {
+      "name": "libGDX compatibility and out-of-order atlas page completion page 1 completing first preserves the document page order",
+      "status": "passed"
+    },
+    {
+      "name": "native per-contact dispatch with a partly swallowed touch batch the globally dispatched contact cannot import a UI-owned sibling into action state",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 optional input inspector default disabled: no snapshots, no entries, reducer untouched",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 optional input inspector enabled snapshots are read-only and always throttled at 2Hz",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 optional input inspector ring is capped at 80 with dropped counter; clear resets",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 optional input inspector diagnostic switch does not change action counts or reset records (pure read)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 optional input inspector source contract: no DOM listeners, no network, no persistence primitives",
+      "status": "passed"
+    },
+    {
+      "name": "host DOM mouse propagation mouseup registers once on window so canvas bubbling cannot duplicate dispatch",
+      "status": "passed"
+    },
+    {
+      "name": "host DOM mouse propagation canvas input bubbles, cancels defaults locally and still emits engine input",
+      "status": "passed"
+    },
+    {
+      "name": "parallel ray / closed AABB slabs both inclusive faces with direction 0",
+      "status": "passed"
+    },
+    {
+      "name": "parallel ray / closed AABB slabs both inclusive faces with direction -0",
+      "status": "passed"
+    },
+    {
+      "name": "parallel ray / closed AABB slabs all three axes, reversed travel and a corner edge",
+      "status": "passed"
+    },
+    {
+      "name": "parallel ray / closed AABB slabs exit distance from inside, behind the ray, and zero-length ray",
+      "status": "passed"
+    },
+    {
+      "name": "parallel ray / closed AABB slabs nonzero near-parallel direction can enter a slab",
+      "status": "passed"
+    },
+    {
+      "name": "parallel ray / closed AABB slabs finite segment reaches a face, but a shorter segment does not",
+      "status": "passed"
+    },
+    {
+      "name": "real mesh edge picking agrees with the triangle narrow phase edge +0: triangle, rendering submesh, mesh, model",
+      "status": "passed"
+    },
+    {
+      "name": "real mesh edge picking agrees with the triangle narrow phase edge -0: triangle, rendering submesh, mesh, model",
+      "status": "passed"
+    },
+    {
+      "name": "real mesh edge picking agrees with the triangle narrow phase interior: triangle, rendering submesh, mesh, model",
+      "status": "passed"
+    },
+    {
+      "name": "real mesh edge picking agrees with the triangle narrow phase outside: triangle, rendering submesh, mesh, model",
+      "status": "passed"
+    },
+    {
+      "name": "uninterrupted propagation preserves both listeners in all six phases",
+      "status": "passed"
+    },
+    {
+      "name": "immediate stop ends remaining listeners at root:capture",
+      "status": "passed"
+    },
+    {
+      "name": "immediate stop ends remaining listeners at parent:capture",
+      "status": "passed"
+    },
+    {
+      "name": "immediate stop ends remaining listeners at leaf:capture",
+      "status": "passed"
+    },
+    {
+      "name": "immediate stop ends remaining listeners at leaf:bubble",
+      "status": "passed"
+    },
+    {
+      "name": "immediate stop ends remaining listeners at parent:bubble",
+      "status": "passed"
+    },
+    {
+      "name": "immediate stop ends remaining listeners at root:bubble",
+      "status": "passed"
+    },
+    {
+      "name": "documented stopPropagationImmediate alias stops the current listener list",
+      "status": "passed"
+    },
+    {
+      "name": "the existing immediate flag also stops ancestor and sibling listeners at root:capture",
+      "status": "passed"
+    },
+    {
+      "name": "the existing immediate flag also stops ancestor and sibling listeners at parent:capture",
+      "status": "passed"
+    },
+    {
+      "name": "the existing immediate flag also stops ancestor and sibling listeners at leaf:capture",
+      "status": "passed"
+    },
+    {
+      "name": "the existing immediate flag also stops ancestor and sibling listeners at leaf:bubble",
+      "status": "passed"
+    },
+    {
+      "name": "the existing immediate flag also stops ancestor and sibling listeners at parent:bubble",
+      "status": "passed"
+    },
+    {
+      "name": "the existing immediate flag also stops ancestor and sibling listeners at root:bubble",
+      "status": "passed"
+    },
+    {
+      "name": "ordinary stop retains listeners on the current Node at root:capture",
+      "status": "passed"
+    },
+    {
+      "name": "ordinary stop retains listeners on the current Node at parent:capture",
+      "status": "passed"
+    },
+    {
+      "name": "ordinary stop retains listeners on the current Node at leaf:capture",
+      "status": "passed"
+    },
+    {
+      "name": "ordinary stop retains listeners on the current Node at leaf:bubble",
+      "status": "passed"
+    },
+    {
+      "name": "ordinary stop retains listeners on the current Node at parent:bubble",
+      "status": "passed"
+    },
+    {
+      "name": "ordinary stop retains listeners on the current Node at root:bubble",
+      "status": "passed"
+    },
+    {
+      "name": "generic Node.emit remains synchronous and does not interpret an arbitrary payload as a DOM Event",
+      "status": "passed"
+    },
+    {
+      "name": "Code First MRT input contract snapshots per-attachment state and values instead of retaining mutable caller arrays",
+      "status": "passed"
+    },
+    {
+      "name": "Code First MRT input contract undefined/nonexistent formats and wrong option names never fall back to rgba8",
+      "status": "passed"
+    },
+    {
+      "name": "Code First MRT input contract preserves exact 32-bit IDs, validates signed/unsigned ranges and rejects fractions",
+      "status": "passed"
+    },
+    {
+      "name": "Code First MRT input contract invalid dimensions, fallback, load/store state and nonfinite clear values reject",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored sphere bounds scale (-5,2,1) gives world radius 10",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored sphere bounds scale (1,-5,2) gives world radius 10",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored sphere bounds scale (-1,-2,-5) gives world radius 10",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored sphere bounds scale (1,2,5) gives world radius 10",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored sphere bounds scale (0,0,0) gives world radius 0",
+      "status": "passed"
+    },
+    {
+      "name": "mirrored sphere bounds changing the builtin collider radius stays consistent with the next node transform",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 caller-owned source identity queued edges and held sources retain the event-time identity after caller mutation",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 caller-owned source identity axis sources and pointer pattern declarations are copied on admission",
+      "status": "passed"
+    },
+    {
+      "name": "production action adapter consumes the scene scope generation and detaches its subscription",
+      "status": "passed"
+    }
+  ],
+  "actualPaths": [
+    "test/smoke/mirrored-sphere-bounds.test.ts",
+    "test/smoke/mouse-dom-propagation.test.ts",
+    "test/smoke/mrt-options.test.ts",
+    "test/smoke/native-ktx2.test.ts",
+    "test/smoke/node-event-stop-contract.test.ts",
+    "test/smoke/parallel-ray-picking.test.ts",
+    "test/smoke/physics-line-strip.test.ts",
+    "test/smoke/picking-coordinates.test.ts",
+    "test/smoke/pixel-snap-small-screen.test.ts",
+    "test/smoke/point-shapes.test.ts",
+    "test/smoke/port-gap-action-input-dom.test.ts",
+    "test/smoke/port-gap-action-input-native.test.ts",
+    "test/smoke/port-gap-action-inspector.test.ts",
+    "test/smoke/port-gap-action-multi-touch.test.ts",
+    "test/smoke/port-gap-action-scope-integration.test.ts",
+    "test/smoke/port-gap-action-source-ownership.test.ts",
+    "test/smoke/port-gap-action-state.test.ts",
+    "test/smoke/port-gap-asset-bank-races.test.ts",
+    "test/smoke/port-gap-asset-bank.test.ts",
+    "test/smoke/port-gap-atlas-review.test.ts"
+  ],
+  "coverageMatches": true
+}
