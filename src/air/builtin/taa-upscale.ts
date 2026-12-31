@@ -89,12 +89,31 @@ void main () {
     vec4 centerColor = texelFetch(inputTexture, airPixel(centerUV, colorExtent), 0);
     vec4 lo = centerColor, hi = centerColor, sum = vec4(0.0);
     float weightSum = 0.0;
+    // At a native-upscale silhouette the source pixel footprint can straddle
+    // two depths. Reconstruct positive bilinear coverage in that footprint
+    // rather than extending the center layer over the entire output pixel.
+    // Same-layer Lanczos and native-resolution sampling stay unchanged.
+    bool upscale = any(greaterThan(taaTextureSize.xy, taaTextureSize.zw));
+    bool mixedCoverage = false;
+    vec4 coverage = vec4(0.0), coverageLo = centerColor, coverageHi = centerColor;
     for (int y = -1; y <= 2; ++y) {
         for (int x = -1; x <= 2; ++x) {
             ivec2 p = clamp(base + ivec2(x,y), ivec2(0), colorExtent - 1);
             vec2 sampleUV = (vec2(p) + 0.5) / vec2(colorExtent);
             float d = airEyeDepth(texelFetch(depthTex, airPixel(sampleUV, extent), 0).r, cc_matProjInv);
-            if (!airSameDepth(d, eye)) continue;
+            bool sameLayer = airSameDepth(d, eye);
+            if (upscale && x >= 0 && x <= 1 && y >= 0 && y <= 1) {
+                vec2 delta = abs(vec2(base + ivec2(x,y)) - pixel);
+                float coverageWeight = max(0.0, 1.0 - delta.x) * max(0.0, 1.0 - delta.y);
+                if (coverageWeight > 0.0) {
+                    vec4 tap = texelFetch(inputTexture, p, 0);
+                    coverage += tap * coverageWeight;
+                    mixedCoverage = mixedCoverage || !sameLayer;
+                    coverageLo = min(coverageLo, tap);
+                    coverageHi = max(coverageHi, tap);
+                }
+            }
+            if (!sameLayer) continue;
             vec4 c = texelFetch(inputTexture, p, 0);
             float w = airWeight(float(base.x + x) - pixel.x) * airWeight(float(base.y + y) - pixel.y);
             sum += c * w;
@@ -103,6 +122,11 @@ void main () {
         }
     }
     vec4 current = abs(weightSum) > 0.00001 ? clamp(sum / weightSum, lo, hi) : centerColor;
+    if (mixedCoverage) {
+        current.rgb = coverage.rgb;
+        lo.rgb = min(lo.rgb, coverageLo.rgb);
+        hi.rgb = max(hi.rgb, coverageHi.rgb);
+    }
     fragColor = current;
     if (!(taaParams1.z > 0.0) || !airInside(raster)) return;
 
