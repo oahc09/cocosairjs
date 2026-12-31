@@ -58,6 +58,7 @@ const state = {
     caustics: true,
     waves: true,
     deckSelfShadow: false,
+    lookdev: 'base',
     bloom: true,
     scale: 1,
     taa: true,
@@ -163,6 +164,11 @@ taa.temporalUpscale = true;
 taa.sampleScale = 1;
 taa.feedback = 0.9;
 taa.reconstructionFilter = 'lanczos2';
+const ao = main.n.addComponent(cc.postProcess.HBAO);
+ao.enabled = false;
+ao.radiusScale = 6;
+ao.blurSharpness = 8;
+ao.aoSaturation = 1.1;
 const bloom = main.n.addComponent(cc.postProcess.Bloom);
 bloom.threshold = 0.78;
 bloom.intensity = 0.45;
@@ -189,6 +195,18 @@ scene.globals.shadows.type = 1;
 scene.globals.shadows.shadowMapSize = 1024;
 scene.globals.shadows.enabled = true;
 sun.color = new cc.Color(255, 231, 184);
+function lookdev(mode) {
+    if (!['base', 'ao', 'light', 'combined'].includes(mode)) throw Error('invalid authored lighting probe');
+    state.lookdev = mode;
+    ao.enabled = mode === 'ao' || mode === 'combined';
+    const directional = mode === 'light' || mode === 'combined';
+    scene.globals.ambient.skyIllum = directional ? 1850 : 5000;
+    scene.globals.ambient.groundColor = directional
+        ? new cc.Vec4(0.14, 0.19, 0.22, 1)
+        : new cc.Vec4(0.32, 0.27, 0.18, 1);
+    sun.illuminance = directional ? 23000 : 14000;
+    sun.color = directional ? new cc.Color(255, 220, 176) : new cc.Color(255, 231, 184);
+}
 const authored = layout();
 asset = await new cc.GLTFLoader({ directGGXMultiscatter: true }).parseAsync(makeHallGLB(cc.primitives.box(), authored));
 instance = asset.instantiate();
@@ -623,6 +641,8 @@ async function set(name, value) {
                 r.shadowCastingMode = value
                     ? cc.MeshRenderer.ShadowCastingMode.ON
                     : cc.MeshRenderer.ShadowCastingMode.OFF;
+    } else if (name === 'lookdev') {
+        lookdev(value);
     } else if (name === 'feedback') {
         if (!Number.isFinite(value) || value < 0 || value > 1) throw Error('invalid temporal feedback');
         taa.feedback = value;
@@ -675,6 +695,7 @@ async function reset() {
     taa.enabled = true;
     taa.feedback = 0.9;
     await set('deckSelfShadow', false);
+    lookdev('base');
     bloom.enabled = true;
     uiRoot.active = true;
     impact.set(0, 0, 0, 0);

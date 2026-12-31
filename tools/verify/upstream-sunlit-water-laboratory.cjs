@@ -251,7 +251,19 @@ async function main() {
                     });
                 const initial = await step('initial', 3);
                 assert(initial.frames > 0);
-                if (process.env.AIR_REFLECTION_CLIP_DIAG) {
+                if (process.env.AIR_LOOKDEV_DIAG) {
+                    assert(backend === 'webgpu');
+                    for (const mode of ['base', 'ao', 'light', 'combined']) {
+                        await step('look-' + mode, 16, ['lookdev', mode]);
+                        const info = row.steps.at(-1).state;
+                        assert(info.temporal?.active);
+                    }
+                    for (const mode of ['ao', 'light', 'combined'])
+                        assert.notEqual(
+                            row.shots.find((r) => r.name === 'look-base').sha256,
+                            row.shots.find((r) => r.name === 'look-' + mode).sha256,
+                        );
+                } else if (process.env.AIR_REFLECTION_CLIP_DIAG) {
                     assert(backend === 'webgpu');
                     await page.evaluate(() => window.__airSunlit.set('reflectionClip', false));
                     await step('clip-off', 16, ['debug', 'reflection']);
