@@ -1,0 +1,235 @@
+{
+  "sdkSha256": "44db1f5f8c43330c9e201d7cb5d47e8f930be40ab0d6fe698b49f67607a3694e",
+  "binding": {
+    "compared": 1092,
+    "mismatches": [],
+    "matches": true,
+    "receiptSha256": "c908547c47a5032f61ac0cbf64c46bf176858d7f36225d251e2572bbd1757887",
+    "origin": "compiler-map"
+  },
+  "rows": [
+    {
+      "backend": "webgpu",
+      "viewport": {
+        "width": 640,
+        "height": 400
+      },
+      "errors": [],
+      "warnings": [],
+      "external": [],
+      "shots": [
+        {
+          "name": "initial",
+          "sha256": "93bdd3651fd770e1acc5894f3806dc9fb96c6bcc80f03f9695b5a027db447ffc",
+          "bytes": 51522
+        }
+      ],
+      "steps": [
+        {
+          "name": "initial",
+          "millis": 982,
+          "state": {
+            "time": 2.4,
+            "playing": false,
+            "gi": true,
+            "volume": true,
+            "reflection": true,
+            "refraction": true,
+            "caustics": true,
+            "waves": true,
+            "bloom": true,
+            "scale": 1,
+            "taa": true,
+            "ui": true,
+            "debug": "final",
+            "pose": 0,
+            "frames": 3,
+            "inputCount": 0,
+            "resizeCount": 0,
+            "closed": false,
+            "error": null,
+            "capability": {
+              "native": true,
+              "backend": "webgpu",
+              "gi": true,
+              "taa": true
+            },
+            "layoutCount": 63,
+            "giProgress": {
+              "generation": 1,
+              "complete": 18,
+              "total": 18,
+              "ready": true,
+              "disposed": false
+            },
+            "volumeInfo": {
+              "count": 1000,
+              "layout": {
+                "size": 24,
+                "slices": 18,
+                "columns": 5,
+                "rows": 4,
+                "width": 120,
+                "height": 96,
+                "voxels": 10368,
+                "accumulatorBytes": 82944,
+                "atlasBytes": 92160
+              },
+              "disposed": false,
+              "generation": 1,
+              "width": 640,
+              "height": 400,
+              "lowWidth": 320,
+              "lowHeight": 200,
+              "gpuBytes": 975360,
+              "stepCount": 0,
+              "atlasBuilds": 1,
+              "drawCount": 3
+            },
+            "depthInfo": {
+              "width": 640,
+              "height": 400,
+              "offset": [
+                0.000390625,
+                0.0009722222222222222
+              ],
+              "format": "depth24plus-stencil8"
+            },
+            "historyPass": "CameraTAAUResolve7",
+            "historyName": "TAA_FirstTAAPass_25_0",
+            "historyAvailable": true,
+            "graph": [
+              {
+                "width": 640,
+                "height": 400,
+                "layout": "default",
+                "name": "ForwardPass_7",
+                "outputs": [
+                  "ForwardColorForwardPass_16_7"
+                ]
+              },
+              {
+                "width": 640,
+                "height": 400,
+                "layout": "default",
+                "name": "ForwardTransparencyPass_7",
+                "outputs": [
+                  "ForwardColorForwardPass_16_7"
+                ]
+              },
+              {
+                "width": 640,
+                "height": 400,
+                "layout": "DeferredTAA0",
+                "name": "CameraTAAUDepth7",
+                "outputs": [
+                  "AIR_TAAU_Depth_25_0_11_0"
+                ]
+              },
+              {
+                "width": 640,
+                "height": 400,
+                "layout": "DeferredTAA0",
+                "name": "CameraTAAUResolve7",
+                "outputs": [
+                  "TAA_FirstTAAPass_25_0"
+                ]
+              },
+              {
+                "width": 320,
+                "height": 200,
+                "layout": "bloom-prefilter",
+                "name": "bloom-prefilter7",
+                "outputs": [
+                  "BLOOM_PREFILTER_COLOR7"
+                ]
+              },
+              {
+                "width": 160,
+                "height": 100,
+                "layout": "bloom-upsample0",
+                "name": "bloom-upsample07",
+                "outputs": [
+                  "dsBloomPassDownSampleColorCamera70"
+                ]
+              },
+              {
+                "width": 80,
+                "height": 50,
+                "layout": "bloom-upsample1",
+                "name": "bloom-upsample17",
+                "outputs": [
+                  "dsBloomPassDownSampleColorCamera71"
+                ]
+              },
+              {
+                "width": 40,
+                "height": 25,
+                "layout": "bloom-upsample2",
+                "name": "bloom-upsample27",
+                "outputs": [
+                  "dsBloomPassDownSampleColorCamera72"
+                ]
+              },
+              {
+                "width": 80,
+                "height": 50,
+                "layout": "bloom-downsample0",
+                "name": "bloom-downsample07",
+                "outputs": [
+                  "dsBloomPassUpSampleColorCamera72"
+                ]
+              },
+              {
+                "width": 160,
+                "height": 100,
+                "layout": "bloom-downsample1",
+                "name": "bloom-downsample17",
+                "outputs": [
+                  "dsBloomPassUpSampleColorCamera71"
+                ]
+              },
+              {
+                "width": 320,
+                "height": 200,
+                "layout": "bloom-downsample2",
+                "name": "bloom-downsample27",
+                "outputs": [
+                  "dsBloomPassUpSampleColorCamera70"
+                ]
+              },
+              {
+                "width": 640,
+                "height": 400,
+                "layout": "bloom-combine",
+                "name": "bloom-combine7",
+                "outputs": [
+                  "BloomColorBloomPass_29_7"
+                ]
+              },
+              {
+                "width": 640,
+                "height": 400,
+                "layout": "post-final",
+                "name": "PostFinalPass7",
+                "outputs": [
+                  "PostFinalColorPostFinalPass_31_7"
+                ]
+              }
+            ],
+            "temporal": {
+              "active": true,
+              "reason": "active"
+            },
+            "extent": [
+              640,
+              400
+            ]
+          }
+        }
+      ],
+      "closed": true
+    }
+  ],
+  "browser": "158.0.8127.0"
+}
