@@ -25,8 +25,19 @@
 import { Shader } from '../base/shader';
 import { WebGPUCmdFuncCreateGPUShader, WebGPUCmdFuncDestroyShader } from './webgpu-commands';
 import { IWebGPUGPUShader, IWebGPUGPUShaderStage } from './webgpu-gpu-objects';
-import { ShaderInfo } from '../base/define';
+import { Attribute, ShaderInfo, ShaderStageFlagBit } from '../base/define';
 import { WebGPUDeviceManager } from './define';
+
+/** The cross-language built-in template may list its legacy emulated vertex ID
+ * attribute even when GLSL4 uses the native vertex index. Do not bind that
+ * inactive (often location 16) metadata on WebGPU. Explicit user attributes
+ * and native WGSL declarations remain untouched. */
+export function webGPUShaderAttributes (info: Readonly<ShaderInfo>): Attribute[] {
+    const vertex = info.stages.find((stage) => stage.stage === ShaderStageFlagBit.VERTEX);
+    const builtinID = vertex && vertex.wgslEntryPoint === undefined
+        && /\bgl_VertexIndex\b/.test(vertex.source) && !/\ba_vertexId\b/.test(vertex.source);
+    return builtinID ? info.attributes.filter((attribute) => attribute.name !== 'a_vertexId') : info.attributes;
+}
 
 export class WebGPUShader extends Shader {
     get gpuShader (): IWebGPUGPUShader {
@@ -38,7 +49,7 @@ export class WebGPUShader extends Shader {
     public initialize (info: Readonly<ShaderInfo>): void {
         this._name = info.name;
         this._stages = info.stages;
-        this._attributes = info.attributes;
+        this._attributes = webGPUShaderAttributes(info);
         this._blocks = info.blocks;
         this._samplers = info.samplers;
         const stageSize = info.stages.length;
