@@ -127,9 +127,10 @@ export class Capsule {
     transform (m: Mat4, pos: IVec3Like, rot: IQuatLike, scale: IVec3Like, out: Capsule): void {
         const ws = scale;
         const s = absMaxComponent(ws as Vec3);
+        const axialScale = this.axis === 0 ? ws.x : this.axis === 2 ? ws.z : ws.y;
+        // Read both local dimensions before writing to out: it may alias this.
+        const halfTotalWorldHeight = (this.halfHeight + this.radius) * Math.abs(axialScale);
         out.radius = this.radius * Math.abs(s);
-
-        const halfTotalWorldHeight = (this.halfHeight + this.radius) * Math.abs(ws.y);
         let halfWorldHeight = halfTotalWorldHeight - out.radius;
         if (halfWorldHeight < 0) halfWorldHeight = 0;
         out.halfHeight = halfWorldHeight;
