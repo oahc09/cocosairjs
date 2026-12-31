@@ -43,6 +43,8 @@ export const TEXTURE_SLOTS = [
     'volumeThickness',
     'sheenColor',
     'sheenRoughness',
+    'parallaxHeight',
+    'retroreflection',
 ] as const;
 export type TextureSlotName = (typeof TEXTURE_SLOTS)[number];
 
@@ -81,6 +83,10 @@ export interface PhysicalScalars {
     transmission?: { factor: number };
     /** KHR_materials_volume: medium thickness (texture scales [0, max] via G) + attenuation. */
     volume?: { thicknessFactor: number; attenuationDistance: number; attenuationColor: number[] };
+    /** AIR UV-only bounded parallax height field. */
+    parallax?: { scale: number; minLayers: number; maxLayers: number };
+    /** Ratified KHR_materials_retroreflection MRM blend. */
+    retroreflection?: { factor: number };
     /** KHR_materials_dispersion: Abbe-like dispersion strength (>= 0), refractive splitting. */
     dispersion?: { factor: number };
 }
@@ -138,6 +144,10 @@ export function slotTextureInfo(source: GLTFMaterial, slot: TextureSlotName): Te
                 source.extensions?.KHR_materials_iridescence as
                     { iridescenceThicknessTexture?: TextureInfo } | undefined
             )?.iridescenceThicknessTexture;
+        case 'retroreflection':
+            return (source.extensions?.KHR_materials_retroreflection as { retroreflectionTexture?: TextureInfo } | undefined)?.retroreflectionTexture;
+        case 'parallaxHeight':
+            return (source.extensions?.AIR_materials_parallax_occlusion as { heightTexture?: TextureInfo } | undefined)?.heightTexture;
         case 'bump':
             return (source.extensions?.EXT_materials_bump as { bumpTexture?: TextureInfo } | undefined)?.bumpTexture;
         case 'transmission':

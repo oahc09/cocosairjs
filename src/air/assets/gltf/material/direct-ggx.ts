@@ -6,7 +6,7 @@
  * Ess is white-Fresnel hemispherical directional albedo, not an IBL LUT.
  */
 export const airDirectGGXShader = [
-    '#if USE_AIR_DIRECT_MULTISCATTER',
+    '#if USE_AIR_DIRECT_MULTISCATTER || USE_AIR_RETROREFLECTION',
     'float airDirectEss(float x, float y) {',
     'x=clamp(x,0.1,1.0); y=clamp(y,0.002,1.0);',
     'float xx=x*x; float yy=y*y;',

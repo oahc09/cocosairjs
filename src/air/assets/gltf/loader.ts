@@ -43,6 +43,8 @@ import { sheenFactory } from './extensions/material/sheen';
 import { clearcoatFactory } from './extensions/material/clearcoat';
 import { anisotropyFactory } from './extensions/material/anisotropy';
 import { iridescenceFactory } from './extensions/material/iridescence';
+import { retroreflectionFactory } from './extensions/material/retroreflection';
+import { parallaxOcclusionFactory } from './extensions/material/parallax-occlusion';
 import { bumpFactory } from './extensions/material/bump';
 import { transmissionFactory } from './extensions/material/transmission';
 import { volumeFactory } from './extensions/material/volume';
@@ -108,6 +110,8 @@ export class GLTFLoader {
         .register(anisotropyFactory)
         .register(iridescenceFactory)
         .register(bumpFactory)
+        .register(parallaxOcclusionFactory)
+        .register(retroreflectionFactory)
         .register(transmissionFactory)
         .register(volumeFactory)
         .register(dispersionFactory)

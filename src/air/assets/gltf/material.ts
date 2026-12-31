@@ -29,7 +29,7 @@ import { MacroRecord } from '../../../cocos/render-scene/core/pass-utils';
 import { GLTFParserContext } from './parser-context';
 import { check, item } from './schema';
 import type { TextureInfo } from './schema';
-import { GLTFMaterialFeatures, TEXTURE_SLOTS, TextureSlotName } from './material/features';
+import { GLTFMaterialFeatures, TEXTURE_SLOTS, TextureSlotName, physicalScalars } from './material/features';
 import { coreTextureCoordinates } from './material/texture-slots';
 import type { PhysicalScalars } from './material/features';
 import { SHEEN_CONSTANT, gltfPhysicalEffect, needsPhysicalEffect, physicalParams, PHYSICAL_CONSTANT, PHYSICAL_COLOR_CONSTANT, CLEARCOAT_CONSTANT, ANISO_CONSTANT, IRIDESCENCE_CONSTANT, BUMP_CONSTANT, TRANSMISSION_CONSTANT, ATTENUATION_CONSTANT } from './material/physical-effect';
@@ -228,6 +228,12 @@ export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: re
         USE_ALPHA_TEST: alpha === 'MASK', ALPHA_TEST_CHANNEL: 'a', AIR_GLTF_OPAQUE: alpha === 'OPAQUE', AIR_GLTF_UNLIT: unlit,
         CC_FORCE_FORWARD_SHADING: true };
     const slots: TextureSlotName[] = [...TEXTURE_SLOTS];
+    const retro = physicalScalars(features).retroreflection;
+    const retroActive = !unlit && !!retro && retro.factor > 0;
+    const retroExt = source.extensions?.KHR_materials_retroreflection as {retroreflectionTexture?: TextureInfo}|undefined;
+    const pom = physicalScalars(features).parallax;
+    const pomActive = !unlit && alpha === 'OPAQUE' && !!pom && pom.scale > 0;
+    const pomExt = source.extensions?.AIR_materials_parallax_occlusion as {heightTexture?:TextureInfo}|undefined;
     const specExt = source.extensions?.KHR_materials_specular as { specularTexture?: TextureInfo; specularColorTexture?: TextureInfo } | undefined;
     const ccExt = source.extensions?.KHR_materials_clearcoat as { clearcoatTexture?: TextureInfo; clearcoatRoughnessTexture?: TextureInfo; clearcoatNormalTexture?: TextureInfo } | undefined;
     const anisoExt = source.extensions?.KHR_materials_anisotropy as { anisotropyTexture?: TextureInfo } | undefined;
@@ -256,6 +262,8 @@ export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: re
         [volumeExt?.thicknessTexture, 'volumeThicknessMap', 'USE_AIR_VOLUME_THICKNESS_MAP', 'VOLUMETHICKNESS_UV'],
         [sheenExt?.sheenColorTexture, 'sheenColorMap', 'USE_AIR_SHEEN_COLOR_MAP', 'SHEENCOLOR_UV'],
         [sheenExt?.sheenRoughnessTexture, 'sheenRoughnessMap', 'USE_AIR_SHEEN_ROUGHNESS_MAP', 'SHEENROUGHNESS_UV'],
+        [pomActive ? pomExt?.heightTexture : undefined, 'parallaxHeightMap', 'USE_AIR_PARALLAX', 'PARALLAX_UV'],
+        [retroActive?retroExt?.retroreflectionTexture:undefined, 'retroreflectionMap', 'USE_AIR_RETROREFLECTION_MAP', 'RETROREFLECTION_UV'],
     ] as const;
     for (const [index, [info, , macro, uv]] of maps.entries()) {
         defines[macro] = !!info;
@@ -304,8 +312,8 @@ export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: re
         || !!anisoExt?.anisotropyTexture || !!bumpExt?.bumpTexture
         || (transmissionArmed && (!!transmissionExt?.transmissionTexture || !!volumeExt?.thicknessTexture));
     const quality = !unlit && directGGXMultiscatter;
-    const usePhysical = quality || sheenActive || physicalScalar || clearcoatScalar || anisotropyScalar || iridescenceScalar || transmissionScalar || (!unlit && physicalMaps);
-    const definesForPhysical: MacroRecord = { USE_AIR_SHEEN: sheenActive, USE_AIR_DIRECT_MULTISCATTER: quality };
+    const usePhysical = retroActive || pomActive || quality || sheenActive || physicalScalar || clearcoatScalar || anisotropyScalar || iridescenceScalar || transmissionScalar || (!unlit && physicalMaps);
+    const definesForPhysical: MacroRecord = { USE_AIR_SHEEN: sheenActive, USE_AIR_DIRECT_MULTISCATTER: quality, USE_AIR_RETROREFLECTION: retroActive };
     if (physicalScalar) { definesForPhysical.USE_AIR_SPECULAR_COLOR = colorActive; }
     // Specular extension presence gates the energy-conservation diffuse attenuation (the
     // airDielectric Fresnel term), separate from USE_AIR_SPECULAR_COLOR which gates the color mix.
@@ -367,6 +375,16 @@ export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: re
             if (clearcoat) { material.setProperty(CLEARCOAT_CONSTANT, new Vec4(clearcoat.factor, clearcoat.roughness, clearcoat.normalScale, 1)); }
             if (anisotropy) { material.setProperty(ANISO_CONSTANT, new Vec4(anisotropy.strength, Math.cos(anisotropy.rotation), Math.sin(anisotropy.rotation), 1)); }
             if (iridescence) { material.setProperty(IRIDESCENCE_CONSTANT, new Vec4(iridescence.factor, iridescence.ior, iridescence.thicknessMin, iridescence.thicknessMax)); }
+            if (retroActive && retro) material.setProperty('airRetroreflectionParams', new Vec4(retro.factor,0,0,0));
+            if (pomActive && pom) {
+                const set = features.uv.parallaxHeight!.texCoord;
+                let mask = 0;
+                for (const [i, slot] of slots.entries()) {
+                    if (slot !== 'parallaxHeight' && features.uv[slot]?.texCoord === set) mask += 2 ** i;
+                }
+                material.setProperty('airParallaxParams', new Vec4(pom.scale, pom.minLayers, pom.maxLayers, 0));
+                material.setProperty('airParallaxMask', new Vec4(mask, 0, 0, 0));
+            }
             if (bump) { material.setProperty(BUMP_CONSTANT, new Vec4(bump.factor, 0, 0, 1)); }
             if (definesForPhysical.USE_AIR_TRANSMISSION && transmission) {
                 material.setProperty(TRANSMISSION_CONSTANT, new Vec4(transmission.factor, ior, volume?.thicknessFactor ?? 0, dispersion?.factor ?? 0));

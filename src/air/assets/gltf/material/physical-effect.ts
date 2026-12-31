@@ -41,7 +41,9 @@ import { Type, Uniform } from '../../../../cocos/gfx';
 import { Vec4 } from '../../../../cocos/core/math';
 import { check } from '../schema';
 import { airDirectGGXShader } from './direct-ggx';
-import { gltfEffect } from './standard-effect';
+import { gltfEffect, UV_SLOTS } from './standard-effect';
+import { airRetroShader } from './retroreflection';
+import { airParallaxShader } from './parallax-occlusion';
 import { textureTransform, textureUVExpression } from './texture-slots';
 
 export const SHEEN_CONSTANT = 'airSheen';
@@ -66,6 +68,8 @@ export const ATTENUATION_CONSTANT = 'airAttenuation';
  * capture refreshes it via material.setProperty without disturbing UBO offsets. */
 export const SCENE_INFO_CONSTANT = 'airSceneColorInfo';
 const OPTICS_CONSTANT = 'airTransmissionOptics';
+const POM_CONSTANT = 'airParallaxParams', POM_MASK = 'airParallaxMask';
+const RETRO_CONSTANT = 'airRetroreflectionParams';
 
 /** Physical samplers appended after the base standard's bindings 0..14. */
 export const PHYSICAL_SAMPLERS = [
@@ -84,6 +88,8 @@ export const PHYSICAL_SAMPLERS = [
     { name: 'cc_sceneColorTex', binding: 27, macro: 'USE_AIR_TRANSMISSION' },
     { name: 'sheenColorMap', binding: 28, macro: 'USE_AIR_SHEEN_COLOR_MAP' },
     { name: 'sheenRoughnessMap', binding: 29, macro: 'USE_AIR_SHEEN_ROUGHNESS_MAP' },
+    { name: 'parallaxHeightMap', binding: 30, macro: 'USE_AIR_PARALLAX' },
+    { name: 'retroreflectionMap', binding: 31, macro: 'USE_AIR_RETROREFLECTION_MAP' },
 ] as const;
 
 /** Normalized scalars for the physical uniform (identity when all defaults hold). */
@@ -142,6 +148,11 @@ export function gltfPhysicalEffect(): EffectAsset {
             { name: 'USE_AIR_ANISOTROPY', type: 'boolean' },
             { name: 'AIR_PHYSICAL_TANGENT_SPACE', type: 'boolean' },
             { name: 'USE_AIR_DIRECT_MULTISCATTER', type: 'boolean' },
+            { name: 'USE_AIR_PARALLAX', type: 'boolean' },
+            { name: 'USE_AIR_RETROREFLECTION', type: 'boolean' },
+            { name: 'USE_AIR_RETROREFLECTION_MAP', type: 'boolean' },
+            { name: 'RETROREFLECTION_UV', type: 'string', options: ['v_uv','v_uv1'] },
+            { name: 'PARALLAX_UV', type: 'string', options: ['v_uv', 'v_uv1'] },
             { name: 'USE_AIR_ANISOTROPY_MAP', type: 'boolean' },
             { name: 'ANISOTROPY_UV', type: 'string', options: ['v_uv', 'v_uv1'] },
             { name: 'USE_AIR_IRIDESCENCE', type: 'boolean' },
@@ -193,7 +204,7 @@ export function gltfPhysicalEffect(): EffectAsset {
             if (!block.members.some((m) => m.name === BUMP_CONSTANT)) {
                 block.members.push(new Uniform(BUMP_CONSTANT, Type.FLOAT4, 1));
             }
-            for (const member of [TRANSMISSION_CONSTANT, ATTENUATION_CONSTANT, SCENE_INFO_CONSTANT, OPTICS_CONSTANT]) {
+            for (const member of [TRANSMISSION_CONSTANT, ATTENUATION_CONSTANT, SCENE_INFO_CONSTANT, OPTICS_CONSTANT, POM_CONSTANT, POM_MASK, RETRO_CONSTANT]) {
                 if (!block.members.some((m) => m.name === member)) {
                     block.members.push(new Uniform(member, Type.FLOAT4, 1));
                 }
@@ -244,7 +255,7 @@ export function gltfPhysicalEffect(): EffectAsset {
             // Texture modulation happens where v_uv is in scope: inside main, below the
             // in-variable declarations. A file-global carries the product into the shading
             // function, which only references it (declaration before the function is legal).
-            const texVar =
+            const texVar = `#if USE_AIR_RETROREFLECTION\nfloat airRetroWeight=0.0;\n#endif\n` +
                 `#if USE_AIR_SHEEN\nvec3 airSheenColorTex = vec3(0.0);\nfloat airSheenRoughTex = 0.0;\n#endif\n` +
                 `#if USE_AIR_SPECULAR_MAP\nfloat airSpecScale = 1.0;\n#endif\n` +
                 `#if USE_AIR_SPECULAR_COLOR_MAP\nvec3 airSpecColor = vec3(1.0);\n#endif\n` +
@@ -279,7 +290,7 @@ export function gltfPhysicalEffect(): EffectAsset {
                         nl +
                         `uniform highp vec4 ${ATTENUATION_CONSTANT};` +
                         nl +
-                        `uniform highp vec4 ${SCENE_INFO_CONSTANT};` + nl + `uniform highp vec4 ${OPTICS_CONSTANT};` +
+                        `uniform highp vec4 ${SCENE_INFO_CONSTANT};` + nl + `uniform highp vec4 ${OPTICS_CONSTANT};` + nl + `uniform highp vec4 ${POM_CONSTANT};` + nl + `uniform highp vec4 ${POM_MASK};` + nl + `uniform highp vec4 ${RETRO_CONSTANT};` +
                         nl +
                         frag,
                 );
@@ -307,7 +318,7 @@ export function gltfPhysicalEffect(): EffectAsset {
                             nl +
                             `vec4 ${ATTENUATION_CONSTANT};` +
                             nl +
-                            `vec4 ${SCENE_INFO_CONSTANT};` + nl + `vec4 ${OPTICS_CONSTANT};` +
+                            `vec4 ${SCENE_INFO_CONSTANT};` + nl + `vec4 ${OPTICS_CONSTANT};` + nl + `vec4 ${POM_CONSTANT};` + nl + `vec4 ${POM_MASK};` + nl + `vec4 ${RETRO_CONSTANT};` +
                             nl +
                             tail,
                     );
@@ -402,6 +413,28 @@ export function gltfPhysicalEffect(): EffectAsset {
                     'diffuse *= 1.0 - airFresnelMax;\n' +
                     '#endif',
             );
+            // Ordinary non-probe cube IBL: MRM reflects Vretro and therefore samples V.
+            // Special probe/planar routes are intentionally not conflated with this branch.
+            const cubeEnd = /env = SRGBToLinear\(envmap\.rgb\);\s*#endif\s*#endif\s*#endif\s*#endif/;
+            frag = frag.replace(cubeEnd, (matched) => {
+                const marker = matched.lastIndexOf('#endif');
+                const before = matched.slice(0, marker);
+                // Insert before closing CC_USE_IBL but outside the non-probe branch only
+                // when no probe route is active. Preserve identical ordinary shader code.
+                return before + [
+                    '#if USE_AIR_RETROREFLECTION && !CC_USE_REFLECTION_PROBE',
+                    'if(airRetroWeight>0.0){vec3 rr=RotationVecFromAxisY(V.xyz,cc_surfaceTransform.z,cc_surfaceTransform.w);',
+                    'vec4 retroEnv=fragTextureLod(cc_environment,rr,s.roughness*(cc_ambientGround.w-1.0));',
+                    '#if CC_USE_IBL == 2',
+                    'env=mix(env,unpackRGBE(retroEnv),airRetroWeight);',
+                    '#else',
+                    'env=mix(env,SRGBToLinear(retroEnv.rgb),airRetroWeight);',
+                    '#endif',
+                    '}',
+                    '#endif',
+                    '#endif',
+                ].join(nl);
+            });
             // Clearcoat second-lobe direct term (layer F0 0.04, Schlick, GGX via engine helper).
             const sheenDirect = [
                 '#if USE_AIR_SHEEN',
@@ -501,7 +534,7 @@ export function gltfPhysicalEffect(): EffectAsset {
             // anisotropy uses physical F*D*V; zero keeps legacy defaults.
             frag = frag.replace(
                 'specular = BRDFApprox(specular, s.roughness, NV);',
-                '#if USE_AIR_ANISOTROPY || USE_AIR_DIRECT_MULTISCATTER\nvec3 airAnisoF0 = specular;\n#endif\n' +
+                '#if USE_AIR_ANISOTROPY || USE_AIR_DIRECT_MULTISCATTER || USE_AIR_RETROREFLECTION\nvec3 airAnisoF0 = specular;\n#endif\n' +
                     'specular = BRDFApprox(specular, s.roughness, NV);',
             );
             frag = frag.replace(
@@ -533,8 +566,28 @@ export function gltfPhysicalEffect(): EffectAsset {
                     'vec3 airReflected=clamp(airDirectF*airDirectC,0.0,1.0);',
                     'diffuseContrib=s.albedo.rgb*(1.0-s.metallic)/PI*(1.0-max(airReflected.r,max(airReflected.g,airReflected.b)));',
                     '#endif',
+                    '#if USE_AIR_RETROREFLECTION',
+                    'if(airRetroWeight>0.0){float rem; vec3 f90=mix(vec3(airSpecularWeight),vec3(1.0),s.metallic); airRetroEvaluate(s.roughness,N,V,L,airAnisoF0,f90,specularContrib,rem); diffuseContrib=s.albedo.rgb*(1.0-s.metallic)/PI*rem;}',
+                    '#endif',
                 ].join(nl),
             );
+            // The additive punctual-light loop starts from a fresh immutable F0 for
+            // each light. Keep its old path unless the ratified extension is active.
+            const addStart = frag.indexOf('vec4 CCStandardShadingAdditive');
+            if (addStart >= 0) {
+                let add = frag.slice(addStart);
+                const legacy = /vec3 diffuse = s\.albedo\.rgb \* \(1\.0 - s\.metallic\);\s*vec3 specular = mix\(vec3\(0\.04\), s\.albedo\.rgb, s\.metallic\);/;
+                if (legacy.test(add)) {
+                    add = add.replace(legacy, (original) => '#if USE_AIR_RETROREFLECTION\n' + airSpec + '\n#else\n' + original + '\n#endif');
+                    add = add.replace('specular = BRDFApprox(specular, s.roughness, NV);',
+                        '#if USE_AIR_RETROREFLECTION\nvec3 airAddF0=specular;\n#endif\nspecular = BRDFApprox(specular, s.roughness, NV);');
+                    add = add.replace('vec3 lspec = specular * CalcSpecular(s.roughness, SNH, SH, N);',
+                        'vec3 lspec = specular * CalcSpecular(s.roughness, SNH, SH, N);\nvec3 airAddDiff=diffuseContrib;\n' +
+                        '#if USE_AIR_RETROREFLECTION\nif(airRetroWeight>0.0){float rem;vec3 f90=mix(vec3(airSpecularWeight),vec3(1.0),s.metallic);airRetroEvaluate(s.roughness,N,V,SL,airAddF0,f90,lspec,rem);airAddDiff=s.albedo.rgb*(1.0-s.metallic)/PI*rem;}\n#endif');
+                    add = add.replace('(diffuseContrib + lspec)', '(airAddDiff + lspec)');
+                    frag = frag.slice(0, addStart) + add;
+                }
+            }
             // Define the helper above the shading function that uses it.
             const shadingDecl = 'vec4 CCStandardShadingBase (StandardSurface s, vec4 shadowPos) {';
             if (!frag.includes(shadingDecl)) {
@@ -561,7 +614,7 @@ export function gltfPhysicalEffect(): EffectAsset {
                 '}',
                 '#endif',
             ].join(nl);
-            frag = frag.replace(shadingDecl, `${anisoFn}\n${iriFn}\n${projectedOptics}\n${shadingDecl}`);
+            frag = frag.replace(shadingDecl, `${anisoFn}\n${airRetroShader}\n${iriFn}\n${projectedOptics}\n${shadingDecl}`);
             const emissiveAnchor = 'finalColor += s.emissive;';
             if (!frag.includes(emissiveAnchor)) {
                 throw new Error(`physical effect: '${emissiveAnchor}' missing in ${shader.name} [${language}]`);
@@ -704,6 +757,12 @@ export function gltfPhysicalEffect(): EffectAsset {
                 '#endif',
                 '}',
                 '#endif',
+                '#if USE_AIR_RETROREFLECTION',
+                `airRetroWeight = ${RETRO_CONSTANT}.x;`,
+                '#if USE_AIR_RETROREFLECTION_MAP',
+                `airRetroWeight *= ${tex('retroreflectionMap', 'RETROREFLECTION_UV', 'airRetroreflection')}.r;`,
+                '#endif',
+                '#endif',
                 '#if USE_AIR_ANISOTROPY',
                 '{',
                 `airAnisoStrength = ${ANISO_CONSTANT}.x;`,
@@ -772,6 +831,17 @@ export function gltfPhysicalEffect(): EffectAsset {
             // Replacing only the first anchor leaves the default forward-base path
             // with file-global defaults, despite live uniforms and successful draws.
             frag = frag.split(mainAnchor).join(`${mainAnchor}\n${modulate}`);
+            // Apply displacement only to slots with the actual height texCoord.
+            // Each slot's independent KHR texture transform still runs afterwards.
+            const surface = /void\s+surf\s*\(\s*out\s+StandardSurface\s+s\s*\)\s*\{/;
+            if (!surface.test(frag)) throw new Error('physical POM surface anchor missing in ' + shader.name);
+            frag = frag.replace(surface, (head) => airParallaxShader(language) + nl + head + nl +
+                '#if USE_AIR_PARALLAX\nvec2 pomBase=PARALLAX_UV; airPomTrace=airMarchParallax(pomBase); airPomDelta=airPomTrace.xy-pomBase;\n#endif');
+            for (const [i, [, uv]] of UV_SLOTS.entries()) {
+                if (uv === 'PARALLAX_UV') continue;
+                const token = 'vec3(' + uv + ', 1.0)';
+                frag = frag.split(token).join('vec3(AIR_POM_SLOT_UV(' + uv + ', ' + (2 ** i) + '.0), 1.0)');
+            }
             stage.frag = frag;
         }
 
@@ -810,6 +880,11 @@ export function gltfPhysicalEffect(): EffectAsset {
             pass.properties.iridescenceIorMap = { value: 'white', type: Type.SAMPLER2D };
             pass.properties.iridescenceThicknessMap = { value: 'white', type: Type.SAMPLER2D };
             pass.properties.bumpMap = { value: 'white', type: Type.SAMPLER2D };
+            pass.properties[POM_CONSTANT] = { type: Type.FLOAT4, value: [0, 8, 32, 0] };
+            pass.properties[POM_MASK] = { type: Type.FLOAT4, value: [0, 0, 0, 0] };
+            pass.properties.parallaxHeightMap = { value: 'white', type: Type.SAMPLER2D };
+            pass.properties[RETRO_CONSTANT] = { type: Type.FLOAT4, value: [0,0,0,0] };
+            pass.properties.retroreflectionMap = { type: Type.SAMPLER2D, value: 'white' };
         }
     }
     effect.onLoaded();

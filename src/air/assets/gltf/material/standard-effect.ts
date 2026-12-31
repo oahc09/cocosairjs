@@ -43,6 +43,8 @@ export const UV_SLOTS = [
     ['volumeThicknessMap', 'VOLUMETHICKNESS_UV', 'airVolumeThickness'],
     ['sheenColorMap', 'SHEENCOLOR_UV', 'airSheenColor'],
     ['sheenRoughnessMap', 'SHEENROUGHNESS_UV', 'airSheenRoughness'],
+    ['parallaxHeightMap', 'PARALLAX_UV', 'airParallax'],
+    ['retroreflectionMap', 'RETROREFLECTION_UV', 'airRetroreflection'],
 ] as const;
 const UV_UNIFORMS = UV_SLOTS.map(([, , prefix]) => `${prefix}UV0`).concat(
     UV_SLOTS.map(([, , prefix]) => `${prefix}UV1`),
