@@ -2493,7 +2493,7 @@
       "upstreamPath": "cocos/asset/assets/simple-texture.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "AIR: preserve explicit multi-level texture allocations instead of enabling automatic mip generation from sampler filtering; retain single-base-image generation."
+      "reason": "AIR: preserve explicit multi-level texture allocations instead of enabling automatic mip generation from sampler filtering; retain single-base-image generation. U13: sampled-only WebGPU textures do not request unsupported render attachment or an unfillable generated mip chain."
     },
     {
       "airPath": "src/cocos/asset/assets/text-asset.ts",

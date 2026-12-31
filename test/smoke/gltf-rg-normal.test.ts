@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { createAirApp, GLTFLoader } from '../../src';
-import { Format } from '../../src/cocos/gfx';
+import { API, Format, FormatFeatureBit, TextureUsageBit, TextureFlagBit, deviceManager } from '../../src/cocos/gfx';
 import { CCObject } from '../../src/cocos/core/data/object';
 import { toGLB } from '../fixtures/gltf/fixture';
 Object.assign(globalThis, { TextDecoder, TextEncoder });
@@ -30,6 +30,7 @@ describe('actual glTF material normal-format selection', () => {
         CCObject._deferredDestroy();
         await Promise.resolve();
         CCObject._deferredDestroy();
+        jest.restoreAllMocks();
     });
     test.each(variants)(
         'own raw asset extension selects normal representation %i',
@@ -125,4 +126,42 @@ describe('actual glTF material normal-format selection', () => {
             }
         },
     );
+    test('WebGPU sampled-only normal allocation never asks for attachment usage or unfillable mip chain', async () => {
+        const dev = deviceManager.gfxDevice;
+        jest.spyOn(dev, 'gfxAPI', 'get').mockReturnValue(API.WEBGPU);
+        jest.spyOn(dev, 'getFormatFeatures').mockImplementation(
+            (fmt) =>
+                FormatFeatureBit.SAMPLED_TEXTURE |
+                FormatFeatureBit.LINEAR_FILTER |
+                (fmt === Format.RG8 ? FormatFeatureBit.RENDER_TARGET : 0),
+        );
+        const allocations = jest.spyOn(dev, 'createTexture');
+        for (const format of [Format.RG8SN, Format.BC5, Format.RG8]) {
+            const d = json();
+            d.samplers[0].minFilter = 9987;
+            const loader = new GLTFLoader().register(() => ({
+                name: 'AIR_owned_normal_fixture',
+                resolveTextureSource: async () => ({
+                    data: new Uint8Array(format === Format.BC5 ? 16 : 32),
+                    mimeType: 'image/ktx2-decoded',
+                    width: 4,
+                    height: 4,
+                    format,
+                    compressed: format === Format.BC5,
+                }),
+            }));
+            const a = await loader.parseAsync(packed(d));
+            try {
+                const params = allocations.mock.calls
+                    .map((c) => c[0])
+                    .filter((v) => 'usage' in v && 'format' in v && v.format === format)
+                    .at(-1)!;
+                expect(!!(params.usage! & TextureUsageBit.COLOR_ATTACHMENT)).toBe(format === Format.RG8);
+                expect(!!(params.flags! & TextureFlagBit.GEN_MIPMAP)).toBe(format === Format.RG8);
+                expect(params.levelCount).toBe(format === Format.RG8 ? 3 : 1);
+            } finally {
+                a.destroy();
+            }
+        }
+    });
 });

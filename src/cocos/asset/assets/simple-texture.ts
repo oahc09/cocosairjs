@@ -24,7 +24,7 @@
 
 import { ccclass } from 'cc.decorator';
 import { DEV } from 'internal:constants';
-import { TextureFlagBit, TextureUsageBit, API, Texture, TextureInfo, TextureViewInfo, Device, BufferTextureCopy } from '../../gfx';
+import { TextureFlagBit, TextureUsageBit, API, FormatFeatureBit, Texture, TextureInfo, TextureViewInfo, Device, BufferTextureCopy } from '../../gfx';
 import { assertID, error, js, macro, cclegacy } from '../../core';
 import { TextureFilter } from './asset-enum';
 import { ImageAsset } from './image-asset';
@@ -322,17 +322,23 @@ export class SimpleTexture extends TextureBase {
     protected _createTexture (device: Device): void {
         if (this._width === 0 || this._height === 0) { return; }
         let flags = TextureFlagBit.NONE;
-        // An explicit multi-level allocation is populated by the caller, not by GPU generation.
+        const format = this._getGFXFormat();
+        // WebGPU validates every declared usage. A sampled-only BC or snorm
+        // texture must not be made a render attachment merely because ordinary
+        // RGBA textures support rendering and GPU mip generation.
+        const renderable = device.gfxAPI !== API.WEBGPU
+            || !!(device.getFormatFeatures(format) & FormatFeatureBit.RENDER_TARGET);
+        // Explicit/offline levels remain caller-owned. Do not inflate a single
+        // supplied level into an unusable chain when this path cannot create mips.
         if (this._mipmapLevel === 1 && this._mipFilter !== TextureFilter.NONE
-            && canGenerateMipmap(device, this._width, this._height)) {
+            && canGenerateMipmap(device, this._width, this._height)
+            && renderable && !this.isUsingOfflineMipmaps() && !this.isCompressed) {
             this._mipmapLevel = getMipLevel(this._width, this._height);
-            if (!this.isUsingOfflineMipmaps() && !this.isCompressed) {
-                flags = TextureFlagBit.GEN_MIPMAP;
-            }
+            flags = TextureFlagBit.GEN_MIPMAP;
         }
         const textureCreateInfo = this._getGfxTextureCreateInfo({
-            usage: TextureUsageBit.SAMPLED | TextureUsageBit.TRANSFER_DST | TextureUsageBit.COLOR_ATTACHMENT,
-            format: this._getGFXFormat(),
+            usage: TextureUsageBit.SAMPLED | TextureUsageBit.TRANSFER_DST | (renderable ? TextureUsageBit.COLOR_ATTACHMENT : 0),
+            format,
             levelCount: this._mipmapLevel,
             flags,
         });
