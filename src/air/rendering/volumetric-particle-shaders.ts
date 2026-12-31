@@ -199,8 +199,11 @@ export const airVolumeComposite =
 @group(0) @binding(3) var sceneDepth:texture_depth_2d;
 @fragment fn combine(@builtin(position) pixel:vec4f)->@location(0) vec4f {
     let size=textureDimensions(sceneColor);let i=vec2i(pixel.xy);
-    let src=textureLoad(sceneColor,i,0);let fullDepth=textureLoad(sceneDepth,i,0);
-    let small=vec2i(textureDimensions(lowVolume));let uv=pixel.xy/vec2f(size);
+    let src=textureLoad(sceneColor,i,0);let uv=pixel.xy/vec2f(size);
+    let depthSize=textureDimensions(sceneDepth);
+    let depthPixel=min(vec2u(uv*vec2f(depthSize)),depthSize-vec2u(1u));
+    let fullDepth=textureLoad(sceneDepth,vec2i(depthPixel),0);
+    let small=vec2i(textureDimensions(lowVolume));
     let low=uv*vec2f(small)-vec2f(0.5);
     let base=vec2i(floor(low));let f=fract(low);
     var volume=vec4f(0.0);var weight=0.0;

@@ -4,6 +4,7 @@ import { Camera, CameraProjection, CameraUsage } from '../../render-scene/scene'
 import { PipelineBuilder, Pipeline } from '../custom/pipeline';
 
 import { passContext } from './utils/pass-context';
+import { registerAirOpaqueDepth } from '../../../air/rendering/volumetric-opaque-depth';
 import { ForwardFinalPass } from './passes/forward-final-pass';
 import { getCameraUniqueID } from '../custom/define';
 
@@ -263,6 +264,7 @@ export class PostProcessBuilder implements PipelineBuilder  {
         const rasterOffset = canMoveDOF ? taaPass.getIsolatedRasterOffset(camera) : undefined;
         const cameraPasses = rasterOffset ? passes.filter((pass) => pass !== dof) : passes;
         if (rasterOffset) cameraPasses.splice(cameraPasses.indexOf(taaPass) + 1, 0, dof!);
+        let opaqueDepth = '';
         let lastPass: BasePass | undefined;
         for (let i = 0; i < cameraPasses.length; i++) {
             const pass = cameraPasses[i];
@@ -287,7 +289,11 @@ export class PostProcessBuilder implements PipelineBuilder  {
             if (dof && pass === dof && rasterOffset) dof.render(camera, ppl, rasterOffset);
             else pass.render(camera, ppl);
 
+            if (Object.getPrototypeOf(pass) === ForwardPass.prototype) opaqueDepth = passContext.depthSlotName;
             lastPass = pass;
         }
+        // Nonzero temporal jitter needs a separate resolved/raster coordinate contract.
+        // Reject instead of borrowing a misregistered depth as if it were stable.
+        registerAirOpaqueDepth(ppl, camera, !taaEnabled || taaPass.setting.sampleScale === 0 ? opaqueDepth : '');
     }
 }

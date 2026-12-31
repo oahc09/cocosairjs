@@ -54,6 +54,8 @@ import { ReflectionProbeManager } from '../../3d';
 import { legacyCC } from '../../core/global-exports';
 import { WebSetter, setCameraUBOValues, setShadowUBOLightView, setShadowUBOView, setTextureUBOView } from './web-pipeline-types';
 
+import { beginAirOpaqueDepthFrame, finishAirOpaqueDepthFrame } from '../../../air/rendering/volumetric-opaque-depth';
+
 const _uboVec = new Vec4();
 const _samplerPointInfo = new SamplerInfo(
     Filter.POINT,
@@ -1732,9 +1734,12 @@ export class WebPipeline extends WebSetter implements BasicPipeline {
         }
         this._applySize(cameras);
         decideProfilerCamera(cameras);
+        const stamp = (cclegacy.director as Director).getTotalFrames();
+        beginAirOpaqueDepthFrame(this, stamp);
         // build graph
         this.beginFrame();
         this.execute();
+        finishAirOpaqueDepthFrame(this, (name) => this._executor?._context.deviceTextures.get(name)?.texture);
         this.endFrame();
     }
     addBuiltinReflectionProbePass (camera: Camera): void {

@@ -24,6 +24,7 @@ import type { WebGPUDevice } from '../../cocos/gfx/webgpu/webgpu-device';
 import { director } from '../../cocos/game/director';
 import { Camera } from '../../cocos/misc/camera-component';
 import { Mat4 } from '../../cocos/core/math/mat4';
+import { borrowAirOpaqueDepth } from './volumetric-opaque-depth';
 import type { AirApp } from '../app';
 import { airBootstrapRegistry } from '../app-config';
 import {
@@ -76,7 +77,8 @@ export interface AirVolumetricParticleStep {
 }
 export interface AirVolumetricParticleDraw {
     /** Live single-sample shader-readable opaque color/depth from the same native device.
-     * Color follows linear radiance semantics (sRGB textures decode in hardware). */
+     * Color follows linear radiance semantics (sRGB textures decode in hardware). Depth may be
+     * a smaller aligned, unjittered raster of the same full viewport. */
     sceneColor: GPUTexture;
     sceneDepth: GPUTexture;
     /** Separate, same-sized render attachment. May be the final swapchain image. */
@@ -173,7 +175,9 @@ export function airVolumetricParticleCapability(): Readonly<{
 /**
  * Bridge the ordinary Cocos Camera/RenderTexture opaque pass into the same-device
  * native volume chain after its frame has submitted. No duplicate scene rendering.
- * Full viewport, single sample and readable depth are explicit requirements.
+ * Full viewport, single sample and readable depth are explicit requirements. Stock Custom
+ * cameras borrow their actually submitted graph depth (including zero-jitter scaled output).
+ * Call after the camera frame submits; reborrow each frame and never destroy borrowed textures.
  */
 export function getAirVolumetricOpaqueAttachments(
     camera: Camera,
@@ -190,11 +194,19 @@ export function getAirVolumetricOpaqueAttachments(
         camera.rect.height !== 1
     )
         volumeError('AIR_E_VOLUME_CAMERA', 'use a live full-viewport WebGPU camera');
-    assertWebGPUDeviceActive(owner as WebGPUDevice);
-    assertWebGPUResourceUsesIdle(owner!);
+    const native = assertWebGPUDeviceActive(owner as WebGPUDevice);
+    assertWebGPUResourceUsesIdle(native);
     const target = camera.targetTexture;
     const color = target?.getGFXTexture()?.getTextureHandle();
-    const depth = target?.window?.framebuffer.depthStencilTexture?.getTextureHandle();
+    const custom = director.root!.usesCustomPipeline;
+    const capture = custom
+        ? borrowAirOpaqueDepth(director.root!.pipeline, camera.camera!, director.getTotalFrames())
+        : null;
+    if (custom && !capture)
+        volumeError('AIR_E_VOLUME_CAMERA', 'no uniquely owned completed Custom depth (nonzero jitter and shared windows unsupported)');
+    const depth = custom
+        ? capture!.texture.getTextureHandle()
+        : target?.window?.framebuffer.depthStencilTexture?.getTextureHandle();
     if (!color || !depth || typeof color !== 'object' || typeof depth !== 'object')
         volumeError('AIR_E_VOLUME_CAMERA', 'camera must render into a native readable color/depth RenderTexture');
     const c = color as GPUTexture,
@@ -202,8 +214,8 @@ export function getAirVolumetricOpaqueAttachments(
     if (
         c.sampleCount !== 1 ||
         d.sampleCount !== 1 ||
-        c.width !== d.width ||
-        c.height !== d.height ||
+        (!custom && (c.width !== d.width || c.height !== d.height)) ||
+        d.width > c.width || d.height > c.height ||
         !(c.usage & GPUTextureUsage.TEXTURE_BINDING) ||
         !(d.usage & GPUTextureUsage.TEXTURE_BINDING) ||
         !formats.includes(c.format as AirVolumeColorFormat) ||
@@ -211,12 +223,12 @@ export function getAirVolumetricOpaqueAttachments(
     )
         volumeError(
             'AIR_E_VOLUME_CAMERA',
-            'the opaque capture must have matching single-sample shader-visible color/depth',
+            'the opaque capture must have single-sample aligned shader-visible color/depth',
         );
     return {
         sceneColor: c,
         sceneDepth: d,
-        inverseViewProjection: Mat4.toArray(new Float32Array(16), camera.camera.matViewProjInv),
+        inverseViewProjection: capture?.inverseViewProjection ?? Mat4.toArray(new Float32Array(16), camera.camera.matViewProjInv),
     };
 }
 type FrameTargets = {
@@ -532,7 +544,11 @@ export async function createAirVolumetricParticleField(
             if (
                 !valid(sceneColor, GPUTextureUsage.TEXTURE_BINDING) ||
                 !formats.includes(sceneColor.format as AirVolumeColorFormat) ||
-                !valid(sceneDepth, GPUTextureUsage.TEXTURE_BINDING) ||
+                !sceneDepth ||
+                sceneDepth.width < 1 || sceneDepth.height < 1 ||
+                sceneDepth.width > frame.width || sceneDepth.height > frame.height ||
+                sceneDepth.dimension !== '2d' || sceneDepth.depthOrArrayLayers !== 1 ||
+                sceneDepth.sampleCount !== 1 || !(sceneDepth.usage & GPUTextureUsage.TEXTURE_BINDING) ||
                 !depthFormats.includes(sceneDepth.format) ||
                 !valid(output, GPUTextureUsage.RENDER_ATTACHMENT) ||
                 output.format !== format ||
@@ -541,7 +557,7 @@ export async function createAirVolumetricParticleField(
             )
                 volumeError(
                     'AIR_E_VOLUME_TARGET',
-                    'expected distinct matching live single-sample linear scene color/depth and output textures',
+                    'expected distinct aligned live single-sample linear scene color/depth and matching output',
                 );
             const bound = validateAirVolumeBounds(draw.bounds),
                 matrix = draw.inverseViewProjection;
