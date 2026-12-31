@@ -1102,5 +1102,64 @@
   "testedFeatureCommit": "6efd8da980a50614b3cfbf053d811323b2d4cb97",
   "negativeFeatureCommit": "d128da91a0a5083889002c7ad3979599b506f6c9",
   "cubeAlignmentCommit": "1d982af9de608a295c2c9beca14062523f697056",
-  "cpuRegressionsBeforeRouting": "4 failed, 134 passed (9 suites; 138 tests); all four native BC4/BC5 variants failed"
+  "cpuRegressionsBeforeRouting": "4 failed, 134 passed (9 suites; 138 tests); all four native BC4/BC5 variants failed",
+  "postMergeVerification": {
+    "sourceCommit": "52b165b8ef5068cda0af02e20821de17d90708be",
+    "mergedMain": "1cd2abedf9d83588572d31f58e3d1649b09c57e9",
+    "mergedPullRequests": [
+      114,
+      115
+    ],
+    "sdkSHA256": "c22bc497bcd1d9a95171ddd1c84a15c9c24c70344971ee677c36f317b76d267a",
+    "build": "AIR_OUT_DIR=<isolated-folder> node tools/build/build.cjs --format esm; exit 0, 146.3s; Node 24.24.0",
+    "browser": [
+      {
+        "transportByteOffset": 0,
+        "backend": "webgl2",
+        "formatAndShapeCases": 7,
+        "mipSliceOrBlockChecks": 27,
+        "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "nativeBC5": true,
+        "exactMatchToEarlierRecordedMeasurements": true
+      },
+      {
+        "transportByteOffset": 0,
+        "backend": "webgpu",
+        "formatAndShapeCases": 7,
+        "mipSliceOrBlockChecks": 27,
+        "adapter": "WebGPU adapter",
+        "nativeBC5": true,
+        "exactMatchToEarlierRecordedMeasurements": true
+      },
+      {
+        "transportByteOffset": 1,
+        "backend": "webgl2",
+        "formatAndShapeCases": 7,
+        "mipSliceOrBlockChecks": 27,
+        "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "nativeBC5": true,
+        "exactMatchToEarlierRecordedMeasurements": true
+      },
+      {
+        "transportByteOffset": 1,
+        "backend": "webgpu",
+        "formatAndShapeCases": 7,
+        "mipSliceOrBlockChecks": 27,
+        "adapter": "WebGPU adapter",
+        "nativeBC5": true,
+        "exactMatchToEarlierRecordedMeasurements": true
+      }
+    ],
+    "combinedJest": {
+      "passed": 150,
+      "suites": 11,
+      "additionalMainCoverage": [
+        "smoke-20-gltf-transmission",
+        "builtin-collider-bounding-sphere"
+      ]
+    },
+    "typescript": "tsc --noEmit exit 0",
+    "sourceProvenance": "1434 registered, 357 modified, fixed 557b06f7 upstream, PASS",
+    "hardware": "NOT_RUN: no physical Adreno/Mali adapter; software readback must not be used as a performance or hardware signoff."
+  }
 }

@@ -12,6 +12,8 @@
 **Example coverage**: EX02 has an interactive gallery plus native dual-backend array readback and screenshots, not the complete source-sharing/3D scenario. EX03 has an independent dynamic-boundary fixture only, not the full recovery example. EX01, EX04–EX12 have not passed their required end-to-end runs. No physical performance/Adreno/Mali results; do not equate JavaScript submitted byte counts with bus throughput.
 
 
+**本轮整合复验：** 在带 #114/#115 的 52b165b8 上重新构建 SDK（SHA256 `c22bc497…d267a`）。Chromium 158 软件 WebGL2/WebGPU 的 28 个格式/形状/字节偏移组合、共 108 项 mip/切片/压缩块检查，通过且与整合前测量逐项一致。11 套定向 Jest 共 150/150、全仓 TypeScript 与固定上游映射 1434/357 通过。这不是全仓 Jest、物理 GPU 或整份计划的签收。详细证据见 [native-ktx2-receipt.json](./native-ktx2-receipt.json)。
+
 **交接优先级**
 
 1. 从本分支最新提交另建本地干净工作树，先核对远端代码与主线，不用从空白重复实现。原始任务书的 22 条观测不等于 22 项功能已交付。
