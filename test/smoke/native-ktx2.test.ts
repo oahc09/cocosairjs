@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createAirNativeKTX2Texture, readAirNativeKTX2 } from '../../src/air/assets/native-ktx2';
 import { Device, Format, TextureType, FormatFeatureBit } from '../../src/cocos/gfx';
+import { GFXFormatToWebGLFormat, GFXFormatToWebGLInternalFormat } from '../../src/cocos/gfx/webgl2/webgl2-commands';
+import { GFXFormatToWGPUFormat, WGPUFormatToGFXFormat } from '../../src/cocos/gfx/webgpu/webgpu-commands';
 const dir = path.join(__dirname, '../fixtures/native-ktx2');
 const valid = (name: string) => new Uint8Array(fs.readFileSync(path.join(dir, name + '.ktx2')));
 const files = fs.readdirSync(dir).filter((n) => n.endsWith('.ktx2'));
@@ -109,5 +111,21 @@ test.each([
             });
             createAirNativeKTX2Texture(d, source);
         }
+    },
+);
+
+test.each([
+    [Format.BC4, 0x8dbb, 'bc4-r-unorm'],
+    [Format.BC4_SNORM, 0x8dbc, 'bc4-r-snorm'],
+    [Format.BC5, 0x8dbd, 'bc5-rg-unorm'],
+    [Format.BC5_SNORM, 0x8dbe, 'bc5-rg-snorm'],
+] as const)(
+    'native RGTC capability uses consistent allocation/upload and reverse mapping for %i',
+    (format, native, wgpu) => {
+        const gl = {} as WebGL2RenderingContext;
+        expect(GFXFormatToWebGLInternalFormat(format, gl)).toBe(native);
+        expect(GFXFormatToWebGLFormat(format, gl)).toBe(native);
+        expect(GFXFormatToWGPUFormat(format)).toBe(wgpu);
+        expect(WGPUFormatToGFXFormat(wgpu)).toBe(format);
     },
 );

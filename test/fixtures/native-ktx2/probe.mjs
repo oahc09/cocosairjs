@@ -24,7 +24,7 @@ function expected(name, mip, layer, length) {
     const bias = 31 + mip * 61 + (name === 'array' ? 91 : name === 'cube' ? 19 : name === 'volume' ? 47 : 0) * layer;
     return Uint8Array.from({ length }, (_, i) => (bias + i * 3) & 255);
 }
-function sampleBC5(gl, t) {
+function sampleBC5(gl, t, level) {
     const prog = gl.createProgram();
     function shader(type, source) {
         const s = gl.createShader(type);
@@ -40,16 +40,24 @@ function sampleBC5(gl, t) {
     );
     shader(
         gl.FRAGMENT_SHADER,
-        '#version 300 es\nprecision highp float;uniform sampler2D t;out vec4 c;void main(){c=vec4(texelFetch(t,ivec2(0),0).rg,0.,1.);}',
+        '#version 300 es\nprecision highp float;uniform sampler2D t;uniform int level;out vec4 c;void main(){c=vec4(texelFetch(t,ivec2(0),level).rg,0.,1.);}',
     );
     gl.linkProgram(prog);
     must(gl.getProgramParameter(prog, gl.LINK_STATUS), gl.getProgramInfoLog(prog));
     gl.useProgram(prog);
     gl.activeTexture(gl.TEXTURE0);
+    const previous = gl.getParameter(gl.FRAMEBUFFER_BINDING),
+        target = gl.createTexture(),
+        fb = gl.createFramebuffer();
+    gl.bindTexture(gl.TEXTURE_2D, target);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 4, 4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target, 0);
+    must(gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE, 'RGBA8 output incomplete');
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.disable(gl.DITHER);
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
     gl.disable(gl.CULL_FACE);
@@ -57,10 +65,15 @@ function sampleBC5(gl, t) {
     gl.colorMask(true, true, true, true);
     gl.viewport(0, 0, 4, 4);
     gl.uniform1i(gl.getUniformLocation(prog, 't'), 0);
+    gl.uniform1i(gl.getUniformLocation(prog, 'level'), level);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     const out = new Uint8Array(4);
     gl.readPixels(1, 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, out);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, previous);
+    gl.deleteFramebuffer(fb);
+    gl.deleteTexture(target);
     gl.deleteProgram(prog);
+    must(gl.getError() === 0, 'BC5 sample GL error');
     return [...out];
 }
 async function check(name) {
@@ -81,9 +94,11 @@ async function check(name) {
             const gl = d.gl;
             must(gl.getError() === 0, 'native GL upload error: ' + name);
             if (name === 'bc5_unorm') {
-                const rg = sampleBC5(gl, texture.gpuTexture.glTexture);
-                must(rg[0] === 128 && rg[1] === 129 && rg[3] === 255, 'BC5 RG sample ' + rg);
-                checks.push({ sample: rg });
+                for (let mip = 0; mip < 2; mip++) {
+                    const rg = sampleBC5(gl, texture.gpuTexture.glTexture, mip);
+                    must(rg[0] === 128 && rg[1] === 129 && rg[3] === 255, 'BC5 RG sample ' + mip + ':' + rg);
+                    checks.push({ mip, sample: rg });
+                }
             } else {
                 const old = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING),
                     fb = gl.createFramebuffer();
@@ -206,7 +221,11 @@ try {
     const info = ext
         ? d.gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)
         : d.nativeAdapter?.info?.description || d.nativeDevice?.adapterInfo?.description || 'WebGPU adapter';
-    window.ktxReceipt = { backend, adapter: info, gfxAPI: d.gfxAPI, rows };
+    const nativeBC5 =
+        backend === 'webgl2'
+            ? d.gl.getSupportedExtensions().includes('EXT_texture_compression_rgtc')
+            : d.nativeDevice.features.has('texture-compression-bc');
+    window.ktxReceipt = { backend, adapter: info, nativeBC5, gfxAPI: d.gfxAPI, rows };
 } catch (e) {
     window.ktxError = e.stack || String(e);
     window.ktxReceipt = { backend, rows, failed: true };

@@ -460,6 +460,10 @@ export class WebGL2Device extends Device {
 
         const compressedFeature: FormatFeature = FormatFeatureBit.SAMPLED_TEXTURE | FormatFeatureBit.LINEAR_FILTER;
 
+        if (exts.EXT_texture_compression_rgtc) {
+            setFormatFeature(formatFeatures, [Format.BC4, Format.BC4_SNORM, Format.BC5, Format.BC5_SNORM], compressedFeature);
+        }
+
         if (exts.WEBGL_compressed_texture_etc1) {
             formatFeatures[Format.ETC_RGB8] = compressedFeature;
         }

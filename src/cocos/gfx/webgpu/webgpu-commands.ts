@@ -250,6 +250,9 @@ function GFXFormatToWGPUTextureFormat (format: Format): GPUTextureFormat {
     case Format.BC2_SRGB: return 'bc2-rgba-unorm-srgb';
     case Format.BC3: return 'bc3-rgba-unorm';
     case Format.BC3_SRGB: return 'bc3-rgba-unorm-srgb';
+    case Format.BC4: return 'bc4-r-unorm';
+    case Format.BC5: return 'bc5-rg-unorm';
+    case Format.BC5_SNORM: return 'bc5-rg-snorm';
     case Format.BC4_SNORM: return 'bc4-r-snorm';
     case Format.BC6H_SF16: return 'bc6h-rgb-float';
     case Format.BC6H_UF16: return 'bc6h-rgb-ufloat';
@@ -310,6 +313,9 @@ function wGPUTextureFormatToGFXFormat (format: GPUTextureFormat): Format {
     case 'bc2-rgba-unorm-srgb': return Format.BC2_SRGB;
     case 'bc3-rgba-unorm': return Format.BC3;
     case 'bc3-rgba-unorm-srgb': return Format.BC3_SRGB;
+    case 'bc4-r-unorm': return Format.BC4;
+    case 'bc5-rg-unorm': return Format.BC5;
+    case 'bc5-rg-snorm': return Format.BC5_SNORM;
     case 'bc4-r-snorm': return Format.BC4_SNORM;
     case 'bc6h-rgb-float': return Format.BC6H_SF16;
     case 'bc6h-rgb-ufloat': return Format.BC6H_UF16;

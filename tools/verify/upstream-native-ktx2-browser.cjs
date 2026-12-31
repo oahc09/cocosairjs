@@ -102,6 +102,12 @@ async function main() {
             assert.deepEqual(r.external, []);
             assert.equal(r.receipt.rows.length, 7);
             for (const row of r.receipt.rows) assert.notEqual(row.status, 'FAIL', row.name + ': ' + row.detail);
+            if (r.receipt.nativeBC5)
+                assert.equal(
+                    r.receipt.rows.find((v) => v.name === 'bc5_unorm')?.status,
+                    'PASS',
+                    'Native BC5 support must be usable through GFX',
+                );
             for (const n of ['rgba', 'array', 'cube', 'volume'])
                 assert.equal(r.receipt.rows.find((v) => v.name === n)?.status, 'PASS');
         }
