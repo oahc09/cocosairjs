@@ -56,6 +56,7 @@ const state = {
     refraction: true,
     caustics: true,
     waves: true,
+    deckSelfShadow: true,
     bloom: true,
     scale: 1,
     taa: true,
@@ -599,6 +600,16 @@ async function set(name, value) {
         } finally {
             busy = false;
         }
+    } else if (name === 'deckSelfShadow') {
+        state.deckSelfShadow = !!value;
+        for (const { r, data } of pbrRenderers)
+            if (data.name.endsWith('deck') || data.name === 'Front walkway')
+                r.shadowCastingMode = value
+                    ? cc.MeshRenderer.ShadowCastingMode.ON
+                    : cc.MeshRenderer.ShadowCastingMode.OFF;
+    } else if (name === 'feedback') {
+        if (!Number.isFinite(value) || value < 0 || value > 1) throw Error('invalid temporal feedback');
+        taa.feedback = value;
     } else if (name === 'scale') {
         state.scale = Number(value);
         pp.shadingScale = state.scale;
