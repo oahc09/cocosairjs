@@ -14,6 +14,8 @@ import { builtinResMgr } from '../../../asset/asset-manager';
 import { Material, Texture2D } from '../../../asset/assets';
 import { MaterialInstance } from '../../../render-scene';
 import { TAARigidMotion } from '../../../../air/builtin/taa-rigid-motion';
+import { TAAAutoRigidMotion } from '../../../../air/builtin/taa-auto-rigid-motion';
+import type { WebGPUDevice } from '../../../gfx/webgpu/webgpu-device';
 import { airTemporalUpscaleEffect } from '../../../../air/builtin/taa-upscale';
 import { airWebGL2TAAFragment } from '../../../../air/builtin/taa-depth-clamp';
 
@@ -101,6 +103,7 @@ class CameraHistory {
     material: MaterialInstance | undefined;
     maskMaterial: MaterialInstance | undefined;
     rigidMotion: TAARigidMotion | undefined;
+    autoRigidMotion: TAAAutoRigidMotion | undefined;
     snapshotMaterial: MaterialInstance | undefined;
     compositeMaterial: MaterialInstance | undefined;
     isolateTransparent = false;
@@ -113,11 +116,13 @@ class CameraHistory {
     readonly previousProjInv = new Mat4();
     readonly previousOffset = new Vec2();
     temporalReason = '';
+    autoRigidMotionReason = '';
 
     reset (): void {
         this.valid = false;
         this.frame = -1;
         this.rigidMotion?.reset();
+        this.autoRigidMotion?.reset();
     }
 }
 
@@ -154,6 +159,8 @@ export class TAAPass extends SettingPass {
         state.temporalMaterial?.setProperty('motionMaskTex', builtinResMgr.get('black-texture') as Texture2D);
         state.rigidMotion?.destroy();
         state.rigidMotion = undefined;
+        state.autoRigidMotion?.destroy();
+        state.autoRigidMotion = undefined;
         this.idle.push(state);
     }
 
@@ -235,9 +242,10 @@ export class TAAPass extends SettingPass {
     }
 
     /** @internal Diagnostic status, never equate a configured setting with an active backend. */
-    getTemporalUpscaleStatus (camera: Camera): { active: boolean; reason: string } {
+    getTemporalUpscaleStatus (camera: Camera): { active: boolean; reason: string; motionReason?: string } {
         const state = this.histories.get(camera);
-        return { active: state?.temporalUpscale ?? false, reason: state?.temporalReason ?? 'camera not active' };
+        return { active: state?.temporalUpscale ?? false, reason: state?.temporalReason ?? 'camera not active',
+            ...(state?.setting?.autoRigidMotion ? { motionReason: state.autoRigidMotionReason } : {}) };
     }
 
     private prepareTemporal (camera: Camera, ppl: Pipeline, state: CameraHistory, setting: TAA): void {
@@ -389,10 +397,27 @@ export class TAAPass extends SettingPass {
         const authored = setting.motionVectorTexture?.getGFXTexture();
         const motionValid = !!authored && authored.width === state.width && authored.height === state.height
             && (authored.format === Format.RGBA16F || authored.format === Format.RGBA32F);
+        let automatic: Texture | undefined;
+        if (!motionValid && setting.autoRigidMotion) {
+            if (ppl.device.gfxAPI === API.WEBGPU) {
+                state.autoRigidMotion ??= new TAAAutoRigidMotion();
+                automatic = state.autoRigidMotion.prepare(ppl.device as WebGPUDevice, camera, state.width, state.height, state.valid,
+                    state.previous, state.previousProjInv, state.offset, state.previousOffset);
+                state.autoRigidMotionReason = automatic ? 'native rigid raster' : state.autoRigidMotion.reason;
+            } else state.autoRigidMotionReason = 'native WebGPU rigid raster required';
+            // An unsupported producer is not a trustworthy history input.
+            if (!automatic) state.valid = false;
+        } else {
+            state.autoRigidMotionReason = motionValid ? 'authored motion takes priority' : '';
+            if (state.autoRigidMotion) {
+                state.temporalMaterial.setProperty('airObjectMotionTex', black);
+                state.autoRigidMotion.destroy(); state.autoRigidMotion = undefined;
+            }
+        }
         const material = state.temporalMaterial;
-        material.setProperty('airTemporalOptions', new Vec4(0, setting.reconstructionFilter === 'lanczos2' ? 1 : 0, motionValid ? 1 : 0, 0));
+        material.setProperty('airTemporalOptions', new Vec4(0, setting.reconstructionFilter === 'lanczos2' ? 1 : 0, motionValid ? 1 : automatic ? 2 : 0, 0));
         material.setProperty('airPrevDepthTex', priorDepth ?? black);
-        material.setProperty('airObjectMotionTex', motionValid ? authored! : black);
+        material.setProperty('airObjectMotionTex', motionValid ? authored! : automatic ?? black);
         material.setProperty('motionMaskTex', rigidMode ? state.rigidMotion!.texture! : black);
         material.setProperty('inputViewPort', new Vec4(state.previousOffset.x, state.previousOffset.y, 0, 0));
         material.setProperty('taaParams1', new Vec4(state.offset.x, state.offset.y, state.valid ? setting.feedback : 0, rigidMode));

@@ -40,6 +40,10 @@ export class TAA extends PostProcessSetting {
      */
     motionVectorTexture: TextureBase | null = null;
 
+    /** Experimental automatic native WebGPU rigid opaque motion raster.
+     * Explicit authored motion takes priority; unsupported visible geometry invalidates history. */
+    autoRigidMotion = false;
+
     private readonly _trackedRigidMeshes = new Set<MeshRenderer>();
 
     /** Register a rigid opaque mesh for conservative screen-space history rejection.

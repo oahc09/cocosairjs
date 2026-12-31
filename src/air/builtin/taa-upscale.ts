@@ -120,6 +120,8 @@ void main () {
     bool objectMotion = false;
     if (airTemporalOptions.z > 0.5) {
         vec4 motion = texelFetch(airObjectMotionTex, center, 0);
+        // Only automatic raster producers use negative validity to reject new geometry.
+        if (airTemporalOptions.z > 1.5 && motion.a < -0.5) return;
         if (motion.a > 0.5 && motion.b > 0.0 && !any(isnan(motion)) && !any(isinf(motion))) {
             history = v_uv + motion.rg;
             priorRaster = history - inputViewPort.xy * 0.5;
