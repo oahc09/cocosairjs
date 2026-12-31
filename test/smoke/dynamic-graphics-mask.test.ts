@@ -108,13 +108,13 @@ test('live nested Mask activation refreshes existing descendant input ancestry',
     child.addComponent(UITransform).setContentSize(100, 100);
     inside.addChild(child);
     child.on(Node.EventType.TOUCH_START, () => {});
-    const masks = () => child.eventProcessor.maskList?.map((entry) => entry.comp);
-    expect(masks()).toEqual([outer]);
+    const masks = () => child.eventProcessor.maskList?.map((entry) => entry.comp.uuid);
+    expect(masks()).toEqual([outer.uuid]);
     const inner = inside.addComponent(Mask);
-    expect(masks()).toEqual([inner, outer]);
+    expect(masks()).toEqual([inner.uuid, outer.uuid]);
     inner.enabled = false;
     inner.enabled = true;
-    expect(masks()).toEqual([inner, outer]);
+    expect(masks()).toEqual([inner.uuid, outer.uuid]);
 });
 
 test('retiring nested Mask keeps the outer cached input scope and permits fresh insertion', () => {
@@ -127,11 +127,11 @@ test('retiring nested Mask keeps the outer cached input scope and permits fresh 
     child.addComponent(UITransform).setContentSize(100, 100);
     inside.addChild(child);
     child.on(Node.EventType.TOUCH_START, () => {});
-    const masks = () => child.eventProcessor.maskList?.map((entry) => entry.comp);
-    expect(masks()).toEqual([inner, outer]);
+    const masks = () => child.eventProcessor.maskList?.map((entry) => entry.comp.uuid);
+    expect(masks()).toEqual([inner.uuid, outer.uuid]);
     inner.destroy();
     CCObject._deferredDestroy();
-    expect(masks()).toEqual([outer]);
+    expect(masks()).toEqual([outer.uuid]);
     const fresh = inside.addComponent(Mask);
-    expect(masks()).toEqual([fresh, outer]);
+    expect(masks()).toEqual([fresh.uuid, outer.uuid]);
 });

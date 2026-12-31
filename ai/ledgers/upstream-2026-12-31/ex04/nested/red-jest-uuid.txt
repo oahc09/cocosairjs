@@ -1,0 +1,119 @@
+  console.log
+    Cannot access game frame or container.
+
+      at warnID (src/cocos/core/platform/debug.ts:314:5)
+
+  console.info
+    DragonBones: 5.6.300
+    Website: http://dragonbones.com/
+    Source and Demo: https://github.com/DragonBones/
+
+      at new info (src/node_modules/@cocos/dragonbones-js/out/dragonBones.js:48:21)
+
+  console.time
+    Init Base: 1 ms
+
+      at src/cocos/game/game.ts:788:29
+
+  console.time
+    Init Infrastructure: 6 ms
+
+      at src/cocos/game/game.ts:841:29
+
+  console.time
+    Init SubSystem: 7 ms
+
+      at src/cocos/game/game.ts:890:29
+
+  console.time
+    Init Project: 2 ms
+
+      at src/cocos/game/game.ts:934:29
+
+  console.info
+    [Cocos AIR] v1.0.0 (r100) | Cocos Engine v4.0.0 | Build unbuilt #1
+
+      at src/air/bootstrap.ts:317:17
+
+  console.time
+    InitScene: 0 ms
+
+      at Director.runSceneImmediate (src/cocos/game/director.ts:410:21)
+
+  console.time
+    AttachPersist: 0 ms
+
+      at Director.runSceneImmediate (src/cocos/game/director.ts:437:21)
+
+  console.time
+    AutoRelease: 0 ms
+
+      at Director.runSceneImmediate (src/cocos/game/director.ts:458:25)
+
+  console.time
+    Destroy: 0 ms
+
+      at Director.runSceneImmediate (src/cocos/game/director.ts:467:39)
+
+  console.time
+    Activate: 2 ms
+
+      at Director.runSceneImmediate (src/cocos/game/director.ts:484:21)
+
+FAIL test/smoke/dynamic-graphics-mask.test.ts
+  ✓ triangulated stencil coverage updates without node transform, including clear and inverted (5 ms)
+  ✓ concave fill and separate strokes use drawn triangles rather than bounding polygon (1 ms)
+  ✓ empty enabled graphics stencil still submits mask scope; ordinary empty Graphics does not (1 ms)
+  ✓ ordinary rectangle including rounded corner and inverted, then ellipse hit contracts unchanged (2 ms)
+  ✕ live nested Mask activation refreshes existing descendant input ancestry (4 ms)
+  ✕ retiring nested Mask keeps the outer cached input scope and permits fresh insertion (1 ms)
+
+  ● live nested Mask activation refreshes existing descendant input ancestry
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+    -   "Comp.380",
+        "Comp.376",
+      ]
+
+      112 |     expect(masks()).toEqual([outer.uuid]);
+      113 |     const inner = inside.addComponent(Mask);
+    > 114 |     expect(masks()).toEqual([inner.uuid, outer.uuid]);
+          |                     ^
+      115 |     inner.enabled = false;
+      116 |     inner.enabled = true;
+      117 |     expect(masks()).toEqual([inner.uuid, outer.uuid]);
+
+      at Object.<anonymous> (test/smoke/dynamic-graphics-mask.test.ts:114:21)
+
+  ● retiring nested Mask keeps the outer cached input scope and permits fresh insertion
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+    +   "Comp.386",
+        "Comp.383",
+      ]
+
+      132 |     inner.destroy();
+      133 |     CCObject._deferredDestroy();
+    > 134 |     expect(masks()).toEqual([outer.uuid]);
+          |                     ^
+      135 |     const fresh = inside.addComponent(Mask);
+      136 |     expect(masks()).toEqual([fresh.uuid, outer.uuid]);
+      137 | });
+
+      at Object.<anonymous> (test/smoke/dynamic-graphics-mask.test.ts:134:21)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 4 passed, 6 total
+Snapshots:   0 total
+Time:        2.385 s
+Ran all test suites matching /test\/smoke\/dynamic-graphics-mask.test.ts/i.
