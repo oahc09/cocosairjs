@@ -15,6 +15,13 @@ try {
     cc.game.onPreProjectInitDelegate.remove(register);
 }
 if (!cc.director.root.usesCustomPipeline) throw Error('Native Custom pipeline did not initialize');
+if(backend==='webgpu'){
+ const device=cc.director.root.device,glslang=device.glslang,compile=glslang.compileGLSL;
+ glslang.compileGLSL=function(source,...rest){try{return compile.call(this,source,...rest);}catch(error){(window.cameraDiagnostics??=[]).push({stage:rest[0],source,error:String(error)});throw error;}};
+ const twgsl=device.twgsl,convert=twgsl.convertSpirV2WGSL;
+ twgsl.convertSpirV2WGSL=function(...rest){try{return convert.apply(this,rest);}catch(error){(window.cameraDiagnostics??=[]).push({stage:'WGSL',error:String(error)});throw error;}};
+}
+
 const builder = cc.rendering.getCustomPipeline('Custom'),
     g = cc.gfx,
     scene = new cc.Scene('EX05 independent camera depth and AO');

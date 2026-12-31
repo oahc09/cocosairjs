@@ -50,6 +50,16 @@ const UV_UNIFORMS = UV_SLOTS.map(([, , prefix]) => `${prefix}UV0`).concat(
     UV_SLOTS.map(([, , prefix]) => `${prefix}UV1`),
 );
 
+/** @internal Custom layout rewrites may legally insert arbitrary whitespace
+ * between uniform and the named Constants block. Extend only that block. */
+export function appendGLTFUVConstants (source: string): string {
+    return source.replace(
+        /(uniform\s+Constants\s*\{)([^}]*)(\})/g,
+        (_match, start, body, end) =>
+            `${start}${body}${UV_UNIFORMS.map((name) => `vec4 ${name};`).join('\n')}\n${end}`,
+    );
+}
+
 /** Isolated standard effect variant: glTF vertex colors, AO strength, UV sets and unlit semantics. */
 export function gltfEffect(): EffectAsset {
     const name = 'air-gltf-standard';
@@ -125,11 +135,7 @@ export function gltfEffect(): EffectAsset {
                     shader[language][stage] =
                         `${UV_UNIFORMS.map((name) => `uniform highp vec4 ${name};`).join('\n')}\n${shader[language][stage]}`;
                 } else {
-                    shader[language][stage] = shader[language][stage].replace(
-                        /(uniform Constants\s*\{)([^}]*)(\})/g,
-                        (_match, start, body, end) =>
-                            `${start}${body}${UV_UNIFORMS.map((name) => `vec4 ${name};`).join('\n')}\n${end}`,
-                    );
+                    shader[language][stage] = appendGLTFUVConstants(shader[language][stage]);
                 }
             }
             shader[language].vert = shader[language].vert.replace(

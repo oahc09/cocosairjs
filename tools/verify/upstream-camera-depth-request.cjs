@@ -73,6 +73,7 @@ async function main() {
             const page = await browser.newPage();
             const errors = [],
                 external = [];
+            page.on('console',m=>{if(m.type()==='warning'||m.type()==='error')console.error(backend,m.text().slice(0,1600));});
             page.on('pageerror', (err) => {
                 errors.push(err.message);
                 void page.evaluate((msg) => (window.cameraError = msg), err.message).catch(() => {});
@@ -92,7 +93,7 @@ async function main() {
             await page.waitForFunction(() => !!window.cameraDone || !!window.cameraError, undefined, {
                 timeout: 180000,
             });
-            const row = await page.evaluate(() => ({ receipt: window.cameraReceipt, error: window.cameraError }));
+            const row = await page.evaluate(() => ({ receipt: window.cameraReceipt, error: window.cameraError, diagnostics:window.cameraDiagnostics }));
             if(row.receipt?.captures){const entries=Object.entries(row.receipt.captures);row.images=[];if(process.env.AIR_RECEIPT_PNG_DIR){fs.mkdirSync(process.env.AIR_RECEIPT_PNG_DIR,{recursive:true});for(const [key,png] of entries){const bytes=Buffer.from(png,'base64'),name=key+'.png';fs.writeFileSync(path.join(process.env.AIR_RECEIPT_PNG_DIR,name),bytes);row.images.push({name,sha256:crypto.createHash('sha256').update(bytes).digest('hex')});}}delete row.receipt.captures;}rows.push({ ...row, errors, external });
             await page.close();
         }
