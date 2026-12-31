@@ -1,4 +1,4 @@
-import { getVariantKey, prepareDefines } from '../../src/cocos/render-scene/core/program-utils';
+import { getVariantKey, populateMacros, prepareDefines } from '../../src/cocos/render-scene/core/program-utils';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { EffectAsset, Material, Vec4, createAirApp } from '../../src';
@@ -187,6 +187,31 @@ describe('compiled effect registration contract', () => {
 });
 
 describe('shader macro cache identity', () => {
+    test.each([false, true])('actual one-target morph shadow variants retain independent alpha keys (uber=%s)', (uber) => {
+        // Frozen effect metadata's [2, 8] count range under-reports a legal
+        // one-target glTF; the generated source receives 1 and must stay 1.
+        const program = { hash: 2043124767, uber, builtins: { statistics: {} }, defines: [
+            { name: 'CC_USE_MORPH', type: 'boolean' },
+            { name: 'CC_MORPH_TARGET_COUNT', type: 'number', range: [2, 8] },
+            { name: 'USE_ALPHA_TEST', type: 'boolean' },
+            { name: 'AIR_GLTF_OPAQUE', type: 'boolean' },
+        ] } as any;
+        populateMacros(program);
+        const opaque = { CC_USE_MORPH: true, CC_MORPH_TARGET_COUNT: 1, USE_ALPHA_TEST: false, AIR_GLTF_OPAQUE: true };
+        const mask = { CC_USE_MORPH: true, CC_MORPH_TARGET_COUNT: 1, USE_ALPHA_TEST: true, AIR_GLTF_OPAQUE: false };
+        expect(prepareDefines(opaque, program.defines)[1].value).toBe('1');
+        expect(prepareDefines(mask, program.defines)[1].value).toBe('1');
+        expect(getVariantKey(program, opaque)).not.toBe(getVariantKey(program, mask));
+        const keys = new Set<string>();
+        for (const count of [1, 2, 8, 9]) {
+            for (const alpha of [false, true]) {
+                keys.add(getVariantKey(program, { CC_USE_MORPH: true, CC_MORPH_TARGET_COUNT: count, USE_ALPHA_TEST: alpha, AIR_GLTF_OPAQUE: !alpha }));
+            }
+        }
+        expect(keys.size).toBe(8);
+        expect(getVariantKey(program, { CC_USE_MORPH: true, CC_MORPH_TARGET_COUNT: 1 }))
+            .toBe(getVariantKey(program, { CC_USE_MORPH: true, CC_MORPH_TARGET_COUNT: 1, USE_ALPHA_TEST: false, AIR_GLTF_OPAQUE: false }));
+    });
     test('explicit numeric zero differs from the negative default', () => {
         const def = { name: 'SIGNED', type: 'number', range: [-2, 2], _offset: 0, _map: (v: number) => v + 2 } as const;
         const program = { defines: [def], hash: 5, uber: false } as any;
