@@ -39,7 +39,6 @@ import { Layers } from '../../cocos/scene-graph/layers';
 import { Camera } from '../../cocos/misc/camera-component';
 import { API, deviceManager } from '../../cocos/gfx';
 import { builtinResMgr } from '../../cocos/asset/asset-manager/builtin-res-mgr';
-import { Texture2D } from '../../cocos/asset/assets/texture-2d';
 import { TextureBase } from '../../cocos/asset/assets/texture-base';
 import { AirRenderTarget, createAirRenderTarget } from './render-target';
 import { RenderTexture } from '../../cocos/asset/assets/render-texture';
@@ -208,10 +207,25 @@ export class AirTransmissionCapture extends Component {
             // iterate past the last slot to handle models with many primitives.
             const record = owned.get(renderer);
             if (!record || record.capture !== this) { continue; }
-            for (const slot of transmissionMaterialSlots(renderer)) {
+            const slots = transmissionMaterialSlots(renderer);
+            if (!slots.length) {
+                // A formerly transmissive renderer must rejoin the opaque scene-color pass.
+                this._releaseRenderer(renderer, true);
+                continue;
+            }
+            for (const [slot, state] of record.slots) {
+                if (!isTransmissionMaterial(renderer.getSharedMaterial(slot))) {
+                    this._restoreSlot(state);
+                    record.slots.delete(slot);
+                }
+            }
+            for (const slot of slots) {
                 const material = renderer.getMaterialInstance(slot);
                 if (!material) { continue; }
-                if (!record.slots.has(slot)) {
+                const saved = record.slots.get(slot);
+                if (saved?.material !== material) {
+                    // setSharedMaterial may replace the rendered instance without changing the slot.
+                    if (saved) { this._restoreSlot(saved); }
                     record.slots.set(slot, {
                         material,
                         sceneColor: material.getProperty('cc_sceneColorTex'),
@@ -228,7 +242,7 @@ export class AirTransmissionCapture extends Component {
                 material.setProperty('airSceneColorInfo', info);
             }
         }
-        this._bound = this._bound.filter((renderer) => renderer.isValid);
+        this._bound = this._bound.filter((renderer) => renderer.isValid && owned.get(renderer)?.capture === this);
         this._rescan(main);
         const offNode = this._offNode;
         const mainNode = main.node;
@@ -271,23 +285,26 @@ export class AirTransmissionCapture extends Component {
         }
     }
 
-    /** Release every renderer this capture owns; `restore` puts node layers back. */
+    private _restoreSlot (state: TransmissionSlotState): void {
+        if (!state.material.isValid) { return; }
+        const texture = state.sceneColor ?? builtinResMgr.get('default-texture');
+        state.material.setProperty('cc_sceneColorTex', texture as never);
+        state.material.setProperty('airSceneColorInfo', (state.sceneInfo ?? new Vec4(1, 1, 1, 1)) as never);
+        if (this._optics) { state.material.setProperty('airTransmissionOptics', (state.optics ?? new Vec4(0, 1, 1, 1)) as never); }
+    }
+
+    /** Release only a renderer owned by this capture, restoring the exact recorded instances. */
+    private _releaseRenderer (renderer: MeshRenderer, restore: boolean): void {
+        const record = owned.get(renderer);
+        if (!record || record.capture !== this) { return; }
+        owned.delete(renderer);
+        if (!renderer.isValid) { return; }
+        if (restore && renderer.node) { renderer.node.layer = record.originalLayer; }
+        for (const state of record.slots.values()) { this._restoreSlot(state); }
+    }
+
     private _releaseBindings (restore: boolean): void {
-        const defaultTex = builtinResMgr.get('default-texture') as Texture2D;
-        for (const renderer of this._bound) {
-            const record = owned.get(renderer);
-            owned.delete(renderer);
-            if (!renderer.isValid) { continue; }
-            // Restore the node layer to its pre-capture value.
-            if (restore && record && renderer.node) { renderer.node.layer = record.originalLayer; }
-            // Restore precisely the instances and slots modified by this capture.
-            for (const state of record?.slots.values() ?? []) {
-                if (!state.material.isValid) { continue; }
-                state.material.setProperty('cc_sceneColorTex', (state.sceneColor ?? defaultTex) as never);
-                state.material.setProperty('airSceneColorInfo', (state.sceneInfo ?? new Vec4(1, 1, 1, 1)) as never);
-                if (this._optics) state.material.setProperty('airTransmissionOptics', (state.optics ?? new Vec4(0, 1, 1, 1)) as never);
-            }
-        }
+        for (const renderer of this._bound) { this._releaseRenderer(renderer, restore); }
         this._bound.length = 0;
     }
 
