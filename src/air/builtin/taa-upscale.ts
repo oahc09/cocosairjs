@@ -1,5 +1,27 @@
+/*
+ Copyright (c) 2026-2027 oahc09@gmail.com
+
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ THE SOFTWARE.
+*/
+
 import { EffectAsset } from '../../cocos/asset/assets/effect-asset';
-import { Type } from '../../cocos/gfx';
+import { Type, Uniform } from '../../cocos/gfx';
 
 // Derive only from the frozen stock effect, keep the stock program and
 // pass layout intact. Extra samplers are material-local, not render-graph ABI.
@@ -127,7 +149,7 @@ export function airTemporalUpscaleEffect (stock: EffectAsset): EffectAsset | nul
         const block = local.blocks.find((entry) => entry.name === 'TaaUBO');
         const sampler = local.samplerTextures.find((entry) => entry.name === 'motionMaskTex');
         if (!block || !sampler) return null;
-        block.members.push({ name: 'airPrevProjInv', type: Type.MAT4, count: 1 }, { name: 'airTemporalOptions', type: Type.FLOAT4, count: 1 });
+        block.members.push(new Uniform('airPrevProjInv', Type.MAT4, 1), new Uniform('airTemporalOptions', Type.FLOAT4, 1));
         local.samplerTextures.push({ ...sampler, name: 'airPrevDepthTex', binding: 2 }, { ...sampler, name: 'airObjectMotionTex', binding: 3 });
     }
     shader.name = NAME + '|vs|fs';
