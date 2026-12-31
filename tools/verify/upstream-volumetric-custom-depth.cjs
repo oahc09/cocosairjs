@@ -8,7 +8,11 @@ async function main() {
     const sdk = path.resolve(process.env.AIR_SDK_DIR || 'build'),
         dir = path.resolve(__dirname, '../../test/fixtures/volumetric-custom-depth'),
         files = fs.readdirSync(dir).filter((n) => n.endsWith('.gltf') || n === 'probe.mjs');
-    const sourceBinding=require('../build/source-binding.cjs').verifySourceBinding(path.resolve(__dirname,'../..'),path.join(sdk,'cocosair.module.js'));assert(sourceBinding.matches,JSON.stringify(sourceBinding));
+    const sourceBinding = require('../build/source-binding.cjs').verifySourceBinding(
+        path.resolve(__dirname, '../..'),
+        path.join(sdk, 'cocosair.module.js'),
+    );
+    assert(sourceBinding.matches, JSON.stringify(sourceBinding));
     const server = http.createServer((req, res) => {
         const p = new URL(req.url, 'http://localhost').pathname;
         if (p === '/')
@@ -69,11 +73,13 @@ async function main() {
             ],
         });
         const rows = [];
-        for (const backend of ['legacy','default','forward','taau']) {
+        for (const backend of ['legacy', 'default', 'forward', 'taau']) {
             const page = await browser.newPage();
             const errors = [],
                 external = [];
-            page.on('console',m=>{if(m.type()==='warning'||m.type()==='error')console.error(backend,m.text().slice(0,1600));});
+            page.on('console', (m) => {
+                if (m.type() === 'warning' || m.type() === 'error') console.error(backend, m.text().slice(0, 1600));
+            });
             page.on('pageerror', (err) => {
                 errors.push(err.message);
                 void page.evaluate((msg) => (window.volumeError = msg), err.message).catch(() => {});
@@ -93,8 +99,26 @@ async function main() {
             await page.waitForFunction(() => !!window.volumeDone || !!window.volumeError, undefined, {
                 timeout: 180000,
             });
-            const row = await page.evaluate(() => ({ receipt: window.volumeReceipt, error: window.volumeError, diagnostics:window.cameraDiagnostics }));
-            if(row.receipt?.captures){const entries=Object.entries(row.receipt.captures);row.images=[];if(process.env.AIR_RECEIPT_PNG_DIR){fs.mkdirSync(process.env.AIR_RECEIPT_PNG_DIR,{recursive:true});for(const [key,png] of entries){const bytes=Buffer.from(png,'base64'),name=key+'.png';fs.writeFileSync(path.join(process.env.AIR_RECEIPT_PNG_DIR,name),bytes);row.images.push({name,sha256:crypto.createHash('sha256').update(bytes).digest('hex')});}}delete row.receipt.captures;}rows.push({ ...row, errors, external });
+            const row = await page.evaluate(() => ({
+                receipt: window.volumeReceipt,
+                error: window.volumeError,
+                diagnostics: window.cameraDiagnostics,
+            }));
+            if (row.receipt?.captures) {
+                const entries = Object.entries(row.receipt.captures);
+                row.images = [];
+                if (process.env.AIR_RECEIPT_PNG_DIR) {
+                    fs.mkdirSync(process.env.AIR_RECEIPT_PNG_DIR, { recursive: true });
+                    for (const [key, png] of entries) {
+                        const bytes = Buffer.from(png, 'base64'),
+                            name = key + '.png';
+                        fs.writeFileSync(path.join(process.env.AIR_RECEIPT_PNG_DIR, name), bytes);
+                        row.images.push({ name, sha256: crypto.createHash('sha256').update(bytes).digest('hex') });
+                    }
+                }
+                delete row.receipt.captures;
+            }
+            rows.push({ ...row, errors, external });
             await page.close();
         }
         console.log(
@@ -105,7 +129,8 @@ async function main() {
                         .createHash('sha256')
                         .update(fs.readFileSync(path.join(sdk, 'cocosair.module.js')))
                         .digest('hex'),
-                    sourceBinding, rows,
+                    sourceBinding,
+                    rows,
                 },
                 null,
                 2,
@@ -115,7 +140,8 @@ async function main() {
             assert(!r.error, r.error);
             assert.deepEqual(r.errors, []);
             assert.deepEqual(r.external, []);
-            assert.equal(r.receipt.validation,null); assert.equal(r.receipt.status,'PASS',JSON.stringify(r.receipt));
+            assert.equal(r.receipt.validation, null);
+            assert.equal(r.receipt.status, 'PASS', JSON.stringify(r.receipt));
         }
     } finally {
         await browser?.close();
