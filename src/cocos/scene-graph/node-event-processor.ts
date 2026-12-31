@@ -173,6 +173,7 @@ export class NodeEventProcessor {
     public reattach (excludedMask?: Component): void {
         this.node.walk((node) => {
             const eventProcessor = node.eventProcessor;
+            if (!eventProcessor) return; // Descendants already retired during node teardown.
             // NOTE: When reattaching the current node, the masks of all its descendants need to be recalculated
             const currentMaskList = eventProcessor._searchComponentsInParent(NodeEventProcessor._maskComp, excludedMask);
             eventProcessor.maskList = currentMaskList;

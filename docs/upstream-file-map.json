@@ -428,7 +428,7 @@
       "upstreamPath": "cocos/2d/components/mask.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "extraction copy; AIR: use actual web graphics stencil tessellation for hit tests; keep existing native sprite, rounded rect and ellipse contracts. U05: refresh existing descendants on live Mask activation and retire the removed Mask from cached input ancestry."
+      "reason": "extraction copy; AIR: use actual web graphics stencil tessellation for hit tests; keep existing native sprite, rounded rect and ellipse contracts. U05: refresh existing descendants on live Mask activation and retire the removed Mask from cached input ancestry, excluding whole-node teardown."
     },
     {
       "airPath": "src/cocos/2d/components/rich-text.ts",
@@ -6161,7 +6161,7 @@
       "upstreamPath": "cocos/scene-graph/node-event-processor.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "AIR; U05: Honor both propagation flags at each capture/target/bubble boundary. U05: exclude a retiring Mask when refreshing descendant ancestry before deferred removal."
+      "reason": "AIR; U05: Honor both propagation flags at each capture/target/bubble boundary. U05: exclude a retiring Mask when refreshing descendant ancestry before deferred removal and skip already retired descendants."
     },
     {
       "airPath": "src/cocos/scene-graph/node-event.ts",
