@@ -148,6 +148,7 @@ export function gltfPhysicalEffect(): EffectAsset {
             { name: 'USE_AIR_ANISOTROPY', type: 'boolean' },
             { name: 'AIR_PHYSICAL_TANGENT_SPACE', type: 'boolean' },
             { name: 'USE_AIR_DIRECT_MULTISCATTER', type: 'boolean' },
+            { name: 'USE_AIR_IOR', type: 'boolean' },
             { name: 'USE_AIR_PARALLAX', type: 'boolean' },
             { name: 'USE_AIR_RETROREFLECTION', type: 'boolean' },
             { name: 'USE_AIR_RETROREFLECTION_MAP', type: 'boolean' },
@@ -572,19 +573,20 @@ export function gltfPhysicalEffect(): EffectAsset {
                 ].join(nl),
             );
             // The additive punctual-light loop starts from a fresh immutable F0 for
-            // each light. Keep its old path unless the ratified extension is active.
+            // each light. Non-default IOR must also use the actual dielectric F0,
+            // rather than the baked 0.04 from the original additive shader.
             const addStart = frag.indexOf('vec4 CCStandardShadingAdditive');
             if (addStart >= 0) {
                 let add = frag.slice(addStart);
-                const legacy = /vec3 diffuse = s\.albedo\.rgb \* \(1\.0 - s\.metallic\);\s*vec3 specular = mix\(vec3\(0\.04\), s\.albedo\.rgb, s\.metallic\);/;
-                if (legacy.test(add)) {
-                    add = add.replace(legacy, (original) => '#if USE_AIR_RETROREFLECTION\n' + airSpec + '\n#else\n' + original + '\n#endif');
-                    add = add.replace('specular = BRDFApprox(specular, s.roughness, NV);',
+                const legacy = /vec3 diffuse = s\.albedo\.rgb \* \(1\.0 - s\.metallic\);\s*vec3 specular = mix\(vec3\(0\.04\), s\.albedo\.rgb, s\.metallic\);/g;
+                if (add.search(legacy)>=0) {
+                    add = add.replace(legacy, (original) => '#if USE_AIR_RETROREFLECTION || USE_AIR_IOR\n' + airSpec + '\n#else\n' + original + '\n#endif');
+                    add = add.replace(/specular = BRDFApprox\(specular, s\.roughness, NV\);/g,
                         '#if USE_AIR_RETROREFLECTION\nvec3 airAddF0=specular;\n#endif\nspecular = BRDFApprox(specular, s.roughness, NV);');
-                    add = add.replace('vec3 lspec = specular * CalcSpecular(s.roughness, SNH, SH, N);',
+                    add = add.replace(/vec3 lspec = specular \* CalcSpecular\(s\.roughness, SNH, SH, N\);/g,
                         'vec3 lspec = specular * CalcSpecular(s.roughness, SNH, SH, N);\nvec3 airAddDiff=diffuseContrib;\n' +
                         '#if USE_AIR_RETROREFLECTION\nif(airRetroWeight>0.0){float rem;vec3 f90=mix(vec3(airSpecularWeight),vec3(1.0),s.metallic);airRetroEvaluate(s.roughness,N,V,SL,airAddF0,f90,lspec,rem);airAddDiff=s.albedo.rgb*(1.0-s.metallic)/PI*rem;}\n#endif');
-                    add = add.replace('(diffuseContrib + lspec)', '(airAddDiff + lspec)');
+                    add = add.replace(/\(diffuseContrib \+ lspec\)/g, '(airAddDiff + lspec)');
                     frag = frag.slice(0, addStart) + add;
                 }
             }
