@@ -13,7 +13,8 @@
     "GLTFLoader",
     "TextureCube",
     "Material.setProperty",
-    "createStepClock"
+    "createStepClock",
+    "AirTransmissionCapture"
   ],
   "capabilities": [
     "rendering"
@@ -36,14 +37,16 @@
     "supporting": [
       "TextureCube",
       "Material.setProperty",
-      "createStepClock"
+      "createStepClock",
+      "AirTransmissionCapture"
     ],
     "claims": [
       "createAirApp",
       "GLTFLoader",
       "TextureCube",
       "Material.setProperty",
-      "createStepClock"
+      "createStepClock",
+      "AirTransmissionCapture"
     ],
     "evidence": [
       {
@@ -55,7 +58,7 @@
       {
         "api": "GLTFLoader",
         "source": "src/main.js",
-        "sourceLocation": "L87",
+        "sourceLocation": "L93",
         "validator": "visible-frame"
       },
       {
@@ -67,7 +70,7 @@
       {
         "api": "Material.setProperty",
         "source": "src/main.js",
-        "sourceLocation": "L215",
+        "sourceLocation": "L221",
         "validator": "visible-frame"
       },
       {
@@ -75,6 +78,12 @@
         "source": "src/main.js",
         "sourceLocation": "L83",
         "validator": "visible-frame"
+      },
+      {
+        "api": "AirTransmissionCapture",
+        "source": "src/main.js",
+        "validator": "visible-frame",
+        "sourceLocation": "L89"
       }
     ],
     "forbiddenShortcut": [

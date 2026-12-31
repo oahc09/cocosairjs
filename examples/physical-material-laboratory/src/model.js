@@ -62,7 +62,7 @@ export const swatches = [
         ext: {
             KHR_materials_iridescence: {
                 iridescenceFactor: 1,
-                iridescenceIor: 1.5,
+                iridescenceIor: 1.8,
                 iridescenceThicknessMinimum: 100,
                 iridescenceThicknessMaximum: 350,
             },

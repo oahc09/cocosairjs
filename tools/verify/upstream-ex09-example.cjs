@@ -83,20 +83,17 @@ async function main() {
     report.browser = browser.version();
     report.exampleInputs = Object.fromEntries(
         ['physical-material-laboratory'].flatMap((id) =>
-            [
-                'index.html',
-                'example.json',
-                'style.css',
-                'src/main.js',
-                'src/model.js',
-            ].map((f) => {
+            ['index.html', 'example.json', 'style.css', 'src/main.js', 'src/model.js'].map((f) => {
                 const key = 'examples/' + id + '/' + f;
                 return [key, sha(fs.readFileSync(path.join(root, key)))];
             }),
         ),
     );
     try {
-        for (const [id, backend, api] of [['physical-material-laboratory','webgl2','__materialLab'],['physical-material-laboratory','webgpu','__materialLab']]) {
+        for (const [id, backend, api] of [
+            ['physical-material-laboratory', 'webgl2', '__materialLab'],
+            ['physical-material-laboratory', 'webgpu', '__materialLab'],
+        ]) {
             const key = id + '-' + backend;
             if (only && key !== only) continue;
             const page = await browser.newPage({ viewport: { width: 640, height: 620 }, deviceScaleFactor: 1 });
@@ -152,23 +149,61 @@ async function main() {
                 const select = (id, v) => page.selectOption('#' + id, v);
                 const range = (id, v) => page.locator('#' + id).fill(v);
                 const initial = await frame('initial');
-                assert.equal(initial.materials.length,9);
-        assert(initial.materials[2].defines.USE_AIR_CLEARCOAT);
-        assert(initial.materials[3].defines.USE_AIR_ANISOTROPY);
-        assert(initial.materials[4].defines.USE_AIR_SHEEN);
-        assert(initial.materials[5].defines.USE_AIR_IRIDESCENCE);
-        assert(initial.materials[6].defines.USE_AIR_PARALLAX);
-        assert(initial.materials[7].defines.USE_AIR_RETROREFLECTION);
-        if(initial.glass)assert(initial.materials[8].defines.USE_AIR_TRANSMISSION);
-        await page.uncheck('#direct');await frame('env-only');assert(cmp('initial','env-only').pixels>100);
-        await page.check('#direct');await page.uncheck('#env');await frame('direct-only');assert(cmp('initial','direct-only').pixels>100);
-        await page.check('#env');await range('angle','50');await frame('angle');assert(cmp('initial','angle').pixels>100);
-        await range('angle','-30');
-        await select('sample','0');await range('rough','0.15');await frame('roughness');assert(cmp('initial','roughness').pixels>100);
-        await range('metal','0');await frame('metallic');assert(cmp('roughness','metallic').pixels>100);
-        await page.click('#reset');await frame('baseline');assert.equal(cmp('initial','baseline').pixels,0);
-        for(let i=2;i<=8;i++){if(i===8&&!initial.glass)continue;await select('sample',String(i));await range('strength','0');const x=await frame('off-'+i);const baseline=initial.materials[i].params, changed=x.materials[i].params;assert.notDeepEqual(baseline,changed);assert(cmp('initial','off-'+i).pixels>50,'extension did not visibly change: '+i);await page.click('#reset');}
-        await page.click('#reset');
+                const overview = key + '-full-page.png',
+                    pageBytes = await page.screenshot({ path: path.join(out, overview), fullPage: true });
+                run.overview = { file: overview, sha256: sha(pageBytes) };
+                assert.equal(initial.materials.length, 9);
+                assert(initial.materials[2].defines.USE_AIR_CLEARCOAT);
+                assert(initial.materials[3].defines.USE_AIR_ANISOTROPY);
+                assert(initial.materials[4].defines.USE_AIR_SHEEN);
+                assert(initial.materials[5].defines.USE_AIR_IRIDESCENCE);
+                assert(initial.materials[6].defines.USE_AIR_PARALLAX);
+                assert(initial.materials[7].defines.USE_AIR_RETROREFLECTION);
+                if (backend === 'webgl2') {
+                    assert.equal(initial.glass, true);
+                    assert(initial.materials[8].defines.USE_AIR_TRANSMISSION);
+                } else {
+                    assert.equal(initial.glass, false);
+                    assert.match(initial.materials[8].name, /dispersion unavailable/);
+                }
+                await page.uncheck('#point');
+                await frame('no-point');
+                assert(cmp('initial', 'no-point').pixels > 50);
+                await page.uncheck('#direct');
+                await frame('env-only');
+                assert(cmp('initial', 'env-only').pixels > 100);
+                await page.check('#direct');
+                await page.check('#point');
+                await page.uncheck('#env');
+                await frame('direct-only');
+                assert(cmp('initial', 'direct-only').pixels > 100);
+                await page.check('#env');
+                await range('angle', '50');
+                await frame('angle');
+                assert(cmp('initial', 'angle').pixels > 100);
+                await range('angle', '-30');
+                await select('sample', '0');
+                await range('rough', '0.15');
+                await frame('roughness');
+                assert(cmp('initial', 'roughness').pixels > 100);
+                await range('metal', '0');
+                await frame('metallic');
+                assert(cmp('roughness', 'metallic').pixels > 100);
+                await page.click('#reset');
+                await frame('baseline');
+                assert.equal(cmp('initial', 'baseline').pixels, 0);
+                for (let i = 2; i <= 8; i++) {
+                    if (i === 8 && !initial.glass) continue;
+                    await select('sample', String(i));
+                    await range('strength', '0');
+                    const x = await frame('off-' + i);
+                    const baseline = initial.materials[i].params,
+                        changed = x.materials[i].params;
+                    assert.notDeepEqual(baseline, changed);
+                    assert(cmp('initial', 'off-' + i).pixels > 50, 'extension did not visibly change: ' + i);
+                    await page.click('#reset');
+                }
+                await page.click('#reset');
                 await frame('reset');
                 assert.equal(cmp('initial', 'reset').pixels, 0, 'deterministic reset');
                 await page.setViewportSize({ width: 550, height: 500 });

@@ -78,14 +78,18 @@ scene.globals.skybox.useHDR = false;
 scene.globals.skybox.envmap = cube;
 scene.globals.skybox.enabled = false;
 scene.globals.skybox.envLightingType = 1;
-scene.globals.ambient.skyIllum = .8;
+scene.globals.ambient.skyIllum = 0.8;
 app.run(scene);
 const clock = cc.createStepClock({ stepTimeoutMs: 10000 });
 clock.begin();
 await clock.step();
 await clock.step();
-let capture=null;
-if (backend==="webgl2"){capture=node("Dispersion scene capture").addComponent(cc.AirTransmissionCapture);capture.mainCamera=camera;await clock.step();}
+let capture = null;
+if (backend === 'webgl2') {
+    capture = node('Dispersion scene capture').addComponent(cc.AirTransmissionCapture);
+    capture.mainCamera = camera;
+    await clock.step();
+}
 const loader = new cc.GLTFLoader();
 const support = loader.getExtensionSupport();
 const dispersionSupport = support.find((e) => e.name === 'KHR_materials_dispersion');
@@ -129,7 +133,7 @@ const asset = await loader.parseAsync(model(items)),
     instance = asset.instantiate();
 scene.addChild(instance.root);
 const renderers = instance.root.getComponentsInChildren(cc.MeshRenderer),
-    materials = renderers.map(r=>r.getMaterialInstance(0));
+    materials = renderers.map((r) => r.getMaterialInstance(0));
 if (renderers.length !== 9 || materials.length !== 9) throw Error('Expected 9 native materials and meshes');
 const labels = $('labels'),
     select = $('sample');
@@ -249,9 +253,9 @@ async function render() {
     let angle = Number($('angle').value);
     light.setRotationFromEuler(-36, angle, 0);
     key.illuminance = $('direct').checked ? 1.5 : 0;
-    fill.luminousFlux = $('direct').checked ? 3 : 0;
+    fill.luminousFlux = $('point').checked ? 3 : 0;
     scene.globals.skybox.envLightingType = $('env').checked ? 1 : 0;
-    scene.globals.ambient.skyIllum = $('env').checked ? .8 : 0;
+    scene.globals.ambient.skyIllum = $('env').checked ? 0.8 : 0;
     await clock.step();
     await clock.step();
     if (dev.gl) dev.gl.finish();
@@ -263,6 +267,7 @@ async function render() {
         dimensions: [canvas.width, canvas.height],
         sample: Number(select.value),
         direct: $('direct').checked,
+        point: $('point').checked,
         environment: $('env').checked,
         angle,
         rough: Number($('rough').value),
@@ -308,7 +313,7 @@ for (const id of ['rough', 'metal', 'strength'])
         apply();
         schedule();
     };
-for (const id of ['direct', 'env', 'angle']) $(id).oninput = schedule;
+for (const id of ['direct', 'point', 'env', 'angle']) $(id).oninput = schedule;
 $('reset').onclick = () => {
     materials.forEach((m, i) => {
         for (const [k, v] of Object.entries(initial[i])) m.setProperty(k, v.clone());
@@ -318,6 +323,7 @@ $('reset').onclick = () => {
     $('angle').value = '-30';
     $('env').checked = true;
     $('direct').checked = true;
+    $('point').checked = true;
     apply();
     return schedule();
 };
@@ -337,7 +343,7 @@ async function dispose() {
     obs.disconnect();
     clearTimeout(timer);
     await tail;
-    if(capture)capture.mainCamera=null;
+    if (capture) capture.mainCamera = null;
     instance.dispose();
     asset.destroy();
     scene.globals.skybox.envmap = null;
