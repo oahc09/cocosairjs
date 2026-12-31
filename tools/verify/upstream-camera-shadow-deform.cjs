@@ -89,7 +89,7 @@ async function main() {
                 external.push(r.request().url());
                 return r.abort();
             });
-            await page.goto(uri + '/?backend=' + backend + (process.env.AIR_UNALIGNED === '1' ? '&unaligned=1' : ''));
+            await page.goto(uri + '/?backend=' + backend + (process.env.AIR_SHADOW_ORDER === 'mask-first' ? '&order=mask-first' : ''));
             await page.waitForFunction(() => !!window.cameraDone || !!window.cameraError, undefined, {
                 timeout: 180000,
             });
@@ -117,6 +117,9 @@ async function main() {
             assert.deepEqual(r.external, []);
             assert.equal(r.receipt.rows.length, 4);
             for (const row of r.receipt.rows) assert.equal(row.status, 'PASS', JSON.stringify(row));
+            const [opaque,mask]=r.receipt.modelShaders.map(m=>m[0].find(s=>s.passProgram.includes('shadow-caster')));
+            assert.notEqual(opaque.typedID,mask.typedID,'real shadow shader variants must be distinct');
+            assert.notEqual(r.receipt.keys[0].key,r.receipt.keys[1].key,'real native shader keys must be independent');
         }
     } finally {
         await browser?.close();
