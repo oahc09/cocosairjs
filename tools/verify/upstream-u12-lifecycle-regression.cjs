@@ -4,11 +4,21 @@ const {chromium}=require('playwright'),{verifySourceBinding}=require('../build/s
 const root=path.resolve(__dirname,'../..'),sdk=path.resolve(process.env.AIR_SDK_DIR||path.join(root,'build'));
 async function main(){
  const bundle=path.join(sdk,'cocosair.module.js'),sourceBinding=verifySourceBinding(root,bundle);assert(sourceBinding.matches,JSON.stringify(sourceBinding));
- const prefix='/tools/debug/probes/transmission-material-lifecycle/',assets='/examples/material-inspection-showroom/assets/';
+ const prefix='/tools/debug/probes/transmission-material-lifecycle/',assets='/examples/material-inspection-showroom/assets/',custom=process.env.AIR_U12_CUSTOM==='1';
+ const customFiles=new Set(['/vendor/builtin-source/generated/custom-effects.json','/vendor/builtin-source/generated/custom-layout.bin']);
  const server=http.createServer((req,res)=>{
-  const p=new URL(req.url,'http://localhost').pathname;const base=p.startsWith('/build/')?sdk:p.startsWith(prefix)||p.startsWith(assets)?root:null;
+  const p=new URL(req.url,'http://localhost').pathname;const base=p.startsWith('/build/')?sdk:p.startsWith(prefix)||p.startsWith(assets)||(custom&&customFiles.has(p))?root:null;
   if(!base)return res.writeHead(404).end();const rel=p.startsWith('/build/')?p.slice(7):p.slice(1)+(p.endsWith('/')?'index.html':'');const f=path.resolve(base,rel);
   if(!f.startsWith(base+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();
+  if(custom&&p===prefix+'main.js'){
+   const original=fs.readFileSync(f,'utf8'),entry="const app = await cc.createAirApp({ canvas: '#GameCanvas' });";assert(original.includes(entry));
+   const setup=`const effects=await(await fetch('/vendor/builtin-source/generated/custom-effects.json')).json();
+   cc.settings.overrideSettings('rendering','customPipeline',true);cc.settings.overrideSettings('rendering','effectSettingsPath','/vendor/builtin-source/generated/custom-layout.bin');cc.macro.CUSTOM_PIPELINE_NAME='Custom';
+   const register=()=>{for(const data of effects)Object.assign(new cc.EffectAsset(),data).onLoaded();};cc.game.onPreProjectInitDelegate.add(register);let app;
+   try{app=await cc.createAirApp({canvas:'#GameCanvas',renderer:'webgl2'});}finally{cc.game.onPreProjectInitDelegate.remove(register);}
+   if(!cc.director.root.usesCustomPipeline)throw Error('Custom pipeline not activated');`;
+   return res.writeHead(200,{'Content-Type':'text/javascript'}).end(original.replace(entry,setup));
+  }
   const ext=path.extname(f);res.writeHead(200,{'Content-Type':({'.html':'text/html','.json':'application/json','.gltf':'application/json','.bin':'application/octet-stream','.png':'image/png','.wasm':'application/wasm'})[ext]||'text/javascript'});fs.createReadStream(f).pipe(res);
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const uri='http://127.0.0.1:'+server.address().port;let browser;
@@ -20,7 +30,7 @@ async function main(){
   await page.goto(uri+prefix);await page.waitForFunction(()=>window.transmissionLifecycle?.done,undefined,{timeout:90000});
   const {result,images}=await page.evaluate(()=>({result:window.transmissionLifecycle,images:window.u12Images}));
   const shots={};for(const [name,url] of Object.entries(images)){const bytes=Buffer.from(url.split(',')[1],'base64');shots[name]=crypto.createHash('sha256').update(bytes).digest('hex');if(process.env.AIR_ARTIFACT_DIR){fs.mkdirSync(process.env.AIR_ARTIFACT_DIR,{recursive:true});fs.writeFileSync(path.join(process.env.AIR_ARTIFACT_DIR,name+'.png'),bytes);}}
-  console.log(JSON.stringify({chromium:browser.version(),sdkSha256:crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex'),sourceBinding,result,errors,shots},null,2));
+  console.log(JSON.stringify({chromium:browser.version(),sdkSha256:crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex'),sourceBinding,custom,result,errors,shots},null,2));
   assert.deepEqual(errors,[]);assert(result.ok,JSON.stringify(result));assert.equal(Object.keys(result.checks).length,11);assert(Object.values(result.checks).every(Boolean));await page.close();
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 }

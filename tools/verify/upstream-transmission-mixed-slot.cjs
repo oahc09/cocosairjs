@@ -14,7 +14,8 @@ async function main(){
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  const uri='http://127.0.0.1:'+server.address().port;
- const cases=process.env.AIR_U12_EXTRA==='1'?[['legacy-light','light=1'],['custom-light','pipeline=custom&light=1'],['legacy-lifecycle','lifecycle=1'],['custom-lifecycle','pipeline=custom&lifecycle=1']]:[['legacy',''],['custom','pipeline=custom'],['legacy-blend','transparent=1'],['custom-blend','pipeline=custom&transparent=1']];
+ const allCases=process.env.AIR_U12_EXTRA==='1'?[['legacy-light','light=1'],['custom-light','pipeline=custom&light=1'],['legacy-lifecycle','lifecycle=1'],['custom-lifecycle','pipeline=custom&lifecycle=1']]:[['legacy',''],['custom','pipeline=custom'],['legacy-blend','transparent=1'],['custom-blend','pipeline=custom&transparent=1']];
+ const requested=process.env.AIR_U12_CASES?.split(',');const cases=requested?allCases.filter(([name])=>requested.includes(name)):allCases;assert(cases.length&&(!requested||cases.length===requested.length),'unknown/empty explicit scope');
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const rows={};
@@ -27,7 +28,7 @@ async function main(){
     if(result.shots&&process.env.AIR_ARTIFACT_DIR){fs.mkdirSync(process.env.AIR_ARTIFACT_DIR,{recursive:true});for(const [k,v] of Object.entries(result.shots))fs.writeFileSync(path.join(process.env.AIR_ARTIFACT_DIR,name+'-'+k+'.png'),Buffer.from(v.split(',')[1],'base64'));}
     delete result.shots;rows[name]={...result,errors};await page.close();
   }
-  console.log(JSON.stringify({chromium:browser.version(),sdkSha256:crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex'),sourceBinding,rows},null,2));
+  console.log(JSON.stringify({chromium:browser.version(),sdkSha256:crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex'),sourceBinding,scope:cases.map(([name])=>name),rows},null,2));
   for(const [name,r] of Object.entries(rows)){assert(!r.error,name+': '+r.error);assert.deepEqual(r.errors,[]);assert(r.receipt.webgl);}
   for(const [name,result] of Object.entries(rows)){
     const [separate,mixed]=result.receipt.rows;
