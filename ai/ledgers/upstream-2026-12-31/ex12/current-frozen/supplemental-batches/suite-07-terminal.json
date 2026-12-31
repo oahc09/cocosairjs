@@ -1,0 +1,781 @@
+{
+  "id": "suite-07",
+  "paths": [
+    "test/smoke/port-gap-skinning-inspector.test.ts",
+    "test/smoke/port-gap-skinning-lifecycle.test.ts",
+    "test/smoke/port-gap-skinning-live-assignment.test.ts",
+    "test/smoke/port-gap-test-input.test.ts",
+    "test/smoke/port-gap-texture-orientation.test.ts",
+    "test/smoke/port-gap-tiled-objects.test.ts",
+    "test/smoke/port-gap-ui-mesh.test.ts",
+    "test/smoke/raw-astc.test.ts",
+    "test/smoke/ray-obb-parallel.test.ts",
+    "test/smoke/reflection-probe-rgbe.test.ts",
+    "test/smoke/render-dx-color-contract.test.ts",
+    "test/smoke/render-dx-depth-layout.test.ts",
+    "test/smoke/render-dx-material-diagnostics.test.ts",
+    "test/smoke/render-dx-native-attachments.test.ts",
+    "test/smoke/render-dx-render-queue.test.ts",
+    "test/smoke/render-dx-target-options.test.ts",
+    "test/smoke/responsive-host-layout.test.ts",
+    "test/smoke/responsive-host-recipes.test.ts",
+    "test/smoke/screen-orientation-contract.test.ts",
+    "test/smoke/session-scope-hostile-cleanup.test.ts"
+  ],
+  "status": 0,
+  "signal": null,
+  "elapsedMs": 7004,
+  "frozen": "b6f0d3d1217de49b8d8d06e8060e87624bcd5db2",
+  "argv": [
+    "--rootDir",
+    "/workspace/scratch/62d43a81bbde/upstream-u15-frozen",
+    "--json",
+    "--outputFile=/tmp/u15-frozen-batches/suite-07/report.json",
+    "--runInBand",
+    "--logHeapUsage",
+    "--reporters=default",
+    "--reporters=/workspace/scratch/62d43a81bbde/upstream-u15-active/ai/ledgers/upstream-2026-12-31/ex12/current-frozen/inventory-suite-observer.cjs",
+    "--runTestsByPath",
+    "test/smoke/port-gap-skinning-inspector.test.ts",
+    "test/smoke/port-gap-skinning-lifecycle.test.ts",
+    "test/smoke/port-gap-skinning-live-assignment.test.ts",
+    "test/smoke/port-gap-test-input.test.ts",
+    "test/smoke/port-gap-texture-orientation.test.ts",
+    "test/smoke/port-gap-tiled-objects.test.ts",
+    "test/smoke/port-gap-ui-mesh.test.ts",
+    "test/smoke/raw-astc.test.ts",
+    "test/smoke/ray-obb-parallel.test.ts",
+    "test/smoke/reflection-probe-rgbe.test.ts",
+    "test/smoke/render-dx-color-contract.test.ts",
+    "test/smoke/render-dx-depth-layout.test.ts",
+    "test/smoke/render-dx-material-diagnostics.test.ts",
+    "test/smoke/render-dx-native-attachments.test.ts",
+    "test/smoke/render-dx-render-queue.test.ts",
+    "test/smoke/render-dx-target-options.test.ts",
+    "test/smoke/responsive-host-layout.test.ts",
+    "test/smoke/responsive-host-recipes.test.ts",
+    "test/smoke/screen-orientation-contract.test.ts",
+    "test/smoke/session-scope-hostile-cleanup.test.ts"
+  ],
+  "reportSha256": "5a4c6601c27d8ace234f154adb5f3728c843170b5e32293f9eaca4ead54c73fb",
+  "numTotalTests": 173,
+  "numPassedTests": 173,
+  "numFailedTests": 0,
+  "ran": [
+    {
+      "name": "AirRenderTarget CPU option validation and explicit simulated fallback color readback uses a dense layout and restores the caller pack state",
+      "status": "passed"
+    },
+    {
+      "name": "AirRenderTarget CPU option validation and explicit simulated fallback explicit undefined options reject before native allocation",
+      "status": "passed"
+    },
+    {
+      "name": "AirRenderTarget CPU option validation and explicit simulated fallback invalid format names and native numeric enum values reject before allocation",
+      "status": "passed"
+    },
+    {
+      "name": "AirRenderTarget CPU option validation and explicit simulated fallback invalid enum values and unknown option aliases reject before allocation",
+      "status": "passed"
+    },
+    {
+      "name": "AirRenderTarget CPU option validation and explicit simulated fallback color pyramids require explicit boolean, supported format and linear filtering",
+      "status": "passed"
+    },
+    {
+      "name": "AirRenderTarget CPU option validation and explicit simulated fallback nonfinite/nonpositive sizes and scale reject before allocation",
+      "status": "passed"
+    },
+    {
+      "name": "AirRenderTarget CPU option validation and explicit simulated fallback missing attachment/filter capabilities reject before allocation",
+      "status": "passed"
+    },
+    {
+      "name": "AirRenderTarget CPU option validation and explicit simulated fallback strict samples require the intersection of color and depth support",
+      "status": "passed"
+    },
+    {
+      "name": "AirRenderTarget CPU option validation and explicit simulated fallback explicit lower records requested 4 and simulated effective 1 without format replacement",
+      "status": "passed"
+    },
+    {
+      "name": "AirRenderTarget CPU option validation and explicit simulated fallback rejected resize preserves the native target, generation, storage and material binding",
+      "status": "passed"
+    },
+    {
+      "name": "AirRenderTarget CPU option validation and explicit simulated fallback equal targets keep cameras/materials isolated through resize, DPR-sized inputs and recreation",
+      "status": "passed"
+    },
+    {
+      "name": "responsive host native size transaction frozen original fails CSS-only resize; candidate notifies once with effective DPR",
+      "status": "passed"
+    },
+    {
+      "name": "responsive host native size transaction hidden retains buffer; reveal same size notifies, re-entry and repeated sizes deduplicate",
+      "status": "passed"
+    },
+    {
+      "name": "responsive host native size transaction presentation scale follows capped DPR without changing it; rejects foreign and retired canvas",
+      "status": "passed"
+    },
+    {
+      "name": "responsive host native size transaction a hidden host defers render scaling until reveal; tiny visible axes stay drawable",
+      "status": "passed"
+    },
+    {
+      "name": "responsive host native size transaction parent observation coalesces, respects auto-resize switch and cancels on disposal",
+      "status": "passed"
+    },
+    {
+      "name": "responsive host native size transaction window fill, proportional frame and public backing-pixel setter preserve semantics",
+      "status": "passed"
+    },
+    {
+      "name": "responsive host native size transaction DPR watcher follows raw density but deduplicates capped sizes and cleans up",
+      "status": "passed"
+    },
+    {
+      "name": "container startup admission native null/undefined are absent settings, matching explicit modes pass and real conflicts reject",
+      "status": "passed"
+    },
+    {
+      "name": "container startup admission explicit mode is part of singleton identity; conflicting or invalid containers reject",
+      "status": "passed"
+    },
+    {
+      "name": "container startup admission wrappers stay inside host, body dimensions unchanged, zero startup reports a diagnostic",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=false baked=false order=[\"mesh\", \"skeleton\", \"root\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=false baked=false order=[\"mesh\", \"root\", \"skeleton\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=false baked=false order=[\"skeleton\", \"mesh\", \"root\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=false baked=false order=[\"skeleton\", \"root\", \"mesh\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=false baked=false order=[\"root\", \"mesh\", \"skeleton\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=false baked=false order=[\"root\", \"skeleton\", \"mesh\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=false baked=true order=[\"mesh\", \"skeleton\", \"root\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=false baked=true order=[\"mesh\", \"root\", \"skeleton\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=false baked=true order=[\"skeleton\", \"mesh\", \"root\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=false baked=true order=[\"skeleton\", \"root\", \"mesh\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=false baked=true order=[\"root\", \"mesh\", \"skeleton\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=false baked=true order=[\"root\", \"skeleton\", \"mesh\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=true baked=false order=[\"mesh\", \"skeleton\", \"root\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=true baked=false order=[\"mesh\", \"root\", \"skeleton\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=true baked=false order=[\"skeleton\", \"mesh\", \"root\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=true baked=false order=[\"skeleton\", \"root\", \"mesh\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=true baked=false order=[\"root\", \"mesh\", \"skeleton\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=true baked=false order=[\"root\", \"skeleton\", \"mesh\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=true baked=true order=[\"mesh\", \"skeleton\", \"root\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=true baked=true order=[\"mesh\", \"root\", \"skeleton\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=true baked=true order=[\"skeleton\", \"mesh\", \"root\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=true baked=true order=[\"skeleton\", \"root\", \"mesh\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=true baked=true order=[\"root\", \"mesh\", \"skeleton\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=false enabled=true baked=true order=[\"root\", \"skeleton\", \"mesh\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=false baked=false order=[\"mesh\", \"skeleton\", \"root\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=false baked=false order=[\"mesh\", \"root\", \"skeleton\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=false baked=false order=[\"skeleton\", \"mesh\", \"root\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=false baked=false order=[\"skeleton\", \"root\", \"mesh\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=false baked=false order=[\"root\", \"mesh\", \"skeleton\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=false baked=false order=[\"root\", \"skeleton\", \"mesh\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=false baked=true order=[\"mesh\", \"skeleton\", \"root\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=false baked=true order=[\"mesh\", \"root\", \"skeleton\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=false baked=true order=[\"skeleton\", \"mesh\", \"root\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=false baked=true order=[\"skeleton\", \"root\", \"mesh\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=false baked=true order=[\"root\", \"mesh\", \"skeleton\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=false baked=true order=[\"root\", \"skeleton\", \"mesh\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=true baked=false order=[\"mesh\", \"skeleton\", \"root\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=true baked=false order=[\"mesh\", \"root\", \"skeleton\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=true baked=false order=[\"skeleton\", \"mesh\", \"root\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=true baked=false order=[\"skeleton\", \"root\", \"mesh\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=true baked=false order=[\"root\", \"mesh\", \"skeleton\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=true baked=false order=[\"root\", \"skeleton\", \"mesh\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=true baked=true order=[\"mesh\", \"skeleton\", \"root\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=true baked=true order=[\"mesh\", \"root\", \"skeleton\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=true baked=true order=[\"skeleton\", \"mesh\", \"root\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=true baked=true order=[\"skeleton\", \"root\", \"mesh\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=true baked=true order=[\"root\", \"mesh\", \"skeleton\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state animation=true enabled=true baked=true order=[\"root\", \"skeleton\", \"mesh\"]",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state dynamic positions, joints and weights invalidate same-mesh bone bounds and hash",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state merge recomputes bounds from both meshes rather than keeping the old skeleton cache",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state a weighted missing joint path rejects before discarding a valid [Function SkinningModel] binding",
+      "status": "passed"
+    },
+    {
+      "name": "port native skinning lifecycle: assignment orders and enabled state a weighted missing joint path rejects before discarding a valid [Function BakedSkinningModel] binding",
+      "status": "passed"
+    },
+    {
+      "name": "PG-24 texture orientation contract (pure) marker pattern: 16 unique colors, top-left origin, row-major RGBA",
+      "status": "passed"
+    },
+    {
+      "name": "PG-24 texture orientation contract (pure) flipRows matches the copyCanvasRows convention: top-down → bottom-first, columns preserved",
+      "status": "passed"
+    },
+    {
+      "name": "PG-24 texture orientation contract (pure) texelFromColor identifies every texel and rejects unknown colors",
+      "status": "passed"
+    },
+    {
+      "name": "PG-24 texture orientation contract (pure) texelCenterFractions are the four corner texel centers",
+      "status": "passed"
+    },
+    {
+      "name": "PG-24 texture orientation contract (pure) classifyTexelGrid derives all four orientations geometrically",
+      "status": "passed"
+    },
+    {
+      "name": "PG-24 texture orientation contract (pure) source contract matrix: five sources with honest acceptance and memory order",
+      "status": "passed"
+    },
+    {
+      "name": "render DX explicit color and native prefiltered environment contracts omitted format retains native default; explicit undefined and unknown formats fail",
+      "status": "passed"
+    },
+    {
+      "name": "render DX explicit color and native prefiltered environment contracts color input can use exactly one software or hardware sRGB decode; data and depth stay linear",
+      "status": "passed"
+    },
+    {
+      "name": "render DX explicit color and native prefiltered environment contracts real six-face native mips accepted only with offline attestation and actual native LOD schedule",
+      "status": "passed"
+    },
+    {
+      "name": "render DX explicit color and native prefiltered environment contracts bind validates decode macro and mip count before changing scene reflection map",
+      "status": "passed"
+    },
+    {
+      "name": "cell picking 4x4 uses local coordinates and rejects outside",
+      "status": "passed"
+    },
+    {
+      "name": "cell picking 10x20 uses local coordinates and rejects outside",
+      "status": "passed"
+    },
+    {
+      "name": "cell picking 16x16 uses local coordinates and rejects outside",
+      "status": "passed"
+    },
+    {
+      "name": "seed restore repeats sequence and legal-move shuffle has independently checked solvability parity",
+      "status": "passed"
+    },
+    {
+      "name": "visible pulse invalidates cache without changing rules; unchanged idle key does not render",
+      "status": "passed"
+    },
+    {
+      "name": "Label helper explicitly controls wrap while preserving native default when omitted",
+      "status": "passed"
+    },
+    {
+      "name": "attempt aggregation counts shared hosts once, leaves missing history unknown and rejects fabricated zero",
+      "status": "passed"
+    },
+    {
+      "name": "optional native skinning inspection not-ready state does not create a model or claim transport",
+      "status": "passed"
+    },
+    {
+      "name": "optional native skinning inspection real native binding exposes effective transport, weighted count and reflection without writes",
+      "status": "passed"
+    },
+    {
+      "name": "optional native skinning inspection public animation preference and effective model stay separate observations",
+      "status": "passed"
+    },
+    {
+      "name": "normal raw ASTC and embedded transport color-5x4",
+      "status": "passed"
+    },
+    {
+      "name": "normal raw ASTC and embedded transport color-4x4",
+      "status": "passed"
+    },
+    {
+      "name": "normal raw ASTC and embedded transport color-12x10",
+      "status": "passed"
+    },
+    {
+      "name": "merged native mip container keeps every exact source block and dimensions",
+      "status": "passed"
+    },
+    {
+      "name": "native raw ASTC upload uses exact capability and linear/sRGB contract, no allocation on unsupported device",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU maps ASTC footprint 4x4 both color spaces",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU maps ASTC footprint 5x4 both color spaces",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU maps ASTC footprint 5x5 both color spaces",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU maps ASTC footprint 6x5 both color spaces",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU maps ASTC footprint 6x6 both color spaces",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU maps ASTC footprint 8x5 both color spaces",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU maps ASTC footprint 8x6 both color spaces",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU maps ASTC footprint 8x8 both color spaces",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU maps ASTC footprint 10x5 both color spaces",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU maps ASTC footprint 10x6 both color spaces",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU maps ASTC footprint 10x8 both color spaces",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU maps ASTC footprint 10x10 both color spaces",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU maps ASTC footprint 12x10 both color spaces",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU maps ASTC footprint 12x12 both color spaces",
+      "status": "passed"
+    },
+    {
+      "name": "opt-in native legacy queue observation preserves the actual active array order rather than recalculating priority/depth sorting",
+      "status": "passed"
+    },
+    {
+      "name": "opt-in native legacy queue observation custom pipelines and changed private pins are unavailable instead of estimated",
+      "status": "passed"
+    },
+    {
+      "name": "opt-in native legacy queue observation captures CAMERA_END synchronously before next-camera mutation and detaches idempotently",
+      "status": "passed"
+    },
+    {
+      "name": "native camera target attachment contracts an explicit HDR render pass retains format and does not mutate the caller",
+      "status": "passed"
+    },
+    {
+      "name": "native camera target attachment contracts render windows create matching actual color/depth multisample resources",
+      "status": "passed"
+    },
+    {
+      "name": "native camera target attachment contracts camera render-pass creation retains samples and sampled depth; color-only is legal",
+      "status": "passed"
+    },
+    {
+      "name": "Tiled original geometry and class queries orthogonal exposes original and native coordinates together",
+      "status": "passed"
+    },
+    {
+      "name": "Tiled original geometry and class queries isometric exposes original and native coordinates together",
+      "status": "passed"
+    },
+    {
+      "name": "Tiled original geometry and class queries orthogonal shared parsed objects do not convert cumulatively",
+      "status": "passed"
+    },
+    {
+      "name": "Tiled original geometry and class queries isometric shared parsed objects do not convert cumulatively",
+      "status": "passed"
+    },
+    {
+      "name": "native UI mesh geometry and asset leases public component preserves copied geometry and validates before replacing it",
+      "status": "passed"
+    },
+    {
+      "name": "native UI mesh geometry and asset leases odd positions rejects before GPU allocation",
+      "status": "passed"
+    },
+    {
+      "name": "native UI mesh geometry and asset leases nonfinite position rejects before GPU allocation",
+      "status": "passed"
+    },
+    {
+      "name": "native UI mesh geometry and asset leases wrong UV count rejects before GPU allocation",
+      "status": "passed"
+    },
+    {
+      "name": "native UI mesh geometry and asset leases UV outside frame rejects before GPU allocation",
+      "status": "passed"
+    },
+    {
+      "name": "native UI mesh geometry and asset leases fractional index rejects before GPU allocation",
+      "status": "passed"
+    },
+    {
+      "name": "native UI mesh geometry and asset leases incomplete triangle rejects before GPU allocation",
+      "status": "passed"
+    },
+    {
+      "name": "native UI mesh geometry and asset leases negative index rejects before GPU allocation",
+      "status": "passed"
+    },
+    {
+      "name": "native UI mesh geometry and asset leases capacity rejects before GPU allocation",
+      "status": "passed"
+    },
+    {
+      "name": "native UI mesh geometry and asset leases replace and dispose release only component leases, leaving shared owners alive",
+      "status": "passed"
+    },
+    {
+      "name": "native UI mesh geometry and asset leases dynamic atlas keeps both original and packed page leases through restoration",
+      "status": "passed"
+    },
+    {
+      "name": "render DX native material descriptor diagnostics reads actual pass and descriptor state, not stale material properties, without mutating resources",
+      "status": "passed"
+    },
+    {
+      "name": "opt-in synthetic DOM input ownership validation rejects an entire malformed batch before mutation or dispatch",
+      "status": "passed"
+    },
+    {
+      "name": "opt-in synthetic DOM input ownership real DOM dispatch has untrusted events, independent contacts and symmetric terminal releases",
+      "status": "passed"
+    },
+    {
+      "name": "opt-in synthetic DOM input ownership session retirement and a new generation reject injection without changing contacts",
+      "status": "passed"
+    },
+    {
+      "name": "render DX raw-depth effect template and binding locator manual depth sampler validates generated precision declarations and locates exact lines",
+      "status": "passed"
+    },
+    {
+      "name": "render DX raw-depth effect template and binding locator hardware comparison fails explicitly and cannot pass by hiding shadow sampler in a source",
+      "status": "passed"
+    },
+    {
+      "name": "render DX raw-depth effect template and binding locator invalid name/binding and unknown resource report exact diagnostic identity",
+      "status": "passed"
+    },
+    {
+      "name": "session cleanup diagnostics are non-throwing sync failures preserve the shared receipt",
+      "status": "passed"
+    },
+    {
+      "name": "session cleanup diagnostics are non-throwing async failures preserve the shared receipt",
+      "status": "passed"
+    },
+    {
+      "name": "session cleanup diagnostics are non-throwing revoked-proxy failures preserve the shared receipt",
+      "status": "passed"
+    },
+    {
+      "name": "session cleanup diagnostics are non-throwing async-revoked-proxy failures preserve the shared receipt",
+      "status": "passed"
+    },
+    {
+      "name": "session cleanup diagnostics are non-throwing late hostile rejection leaves a timed-out receipt immutable",
+      "status": "passed"
+    },
+    {
+      "name": "native resize accepts orientation policy values orientation 13 preserves resize and resolves transform 0 without warnings",
+      "status": "passed"
+    },
+    {
+      "name": "native resize accepts orientation policy values orientation 12 preserves resize and resolves transform 0 without warnings",
+      "status": "passed"
+    },
+    {
+      "name": "native resize accepts orientation policy values orientation 1 preserves resize and resolves transform 0 without warnings",
+      "status": "passed"
+    },
+    {
+      "name": "native resize accepts orientation policy values orientation 8 preserves resize and resolves transform 1 without warnings",
+      "status": "passed"
+    },
+    {
+      "name": "native resize accepts orientation policy values orientation 2 preserves resize and resolves transform 2 without warnings",
+      "status": "passed"
+    },
+    {
+      "name": "native resize accepts orientation policy values orientation 4 preserves resize and resolves transform 3 without warnings",
+      "status": "passed"
+    },
+    {
+      "name": "native resize accepts orientation policy values an actually unknown direction still warns and falls back to identity",
+      "status": "passed"
+    },
+    {
+      "name": "native skinning assignment in an already running scene live property order mesh / skeleton / root completes native submodels",
+      "status": "passed"
+    },
+    {
+      "name": "native skinning assignment in an already running scene live property order mesh / root / skeleton completes native submodels",
+      "status": "passed"
+    },
+    {
+      "name": "native skinning assignment in an already running scene live property order skeleton / mesh / root completes native submodels",
+      "status": "passed"
+    },
+    {
+      "name": "native skinning assignment in an already running scene live property order skeleton / root / mesh completes native submodels",
+      "status": "passed"
+    },
+    {
+      "name": "native skinning assignment in an already running scene live property order root / mesh / skeleton completes native submodels",
+      "status": "passed"
+    },
+    {
+      "name": "native skinning assignment in an already running scene live property order root / skeleton / mesh completes native submodels",
+      "status": "passed"
+    },
+    {
+      "name": "ray against closed OBB slabs parallel at x=1 agrees with the actual front face",
+      "status": "passed"
+    },
+    {
+      "name": "ray against closed OBB slabs parallel at x=-1 agrees with the actual front face",
+      "status": "passed"
+    },
+    {
+      "name": "ray against closed OBB slabs parallel at x=0 agrees with the actual front face",
+      "status": "passed"
+    },
+    {
+      "name": "ray against closed OBB slabs parallel at x=1.125 agrees with the actual front face",
+      "status": "passed"
+    },
+    {
+      "name": "ray against closed OBB slabs parallel at x=-1.125 agrees with the actual front face",
+      "status": "passed"
+    },
+    {
+      "name": "ray against closed OBB slabs parallel face in translated, quarter-turn non-cubic box",
+      "status": "passed"
+    },
+    {
+      "name": "ray against closed OBB slabs a parallel slab does not cap a distant hit",
+      "status": "passed"
+    },
+    {
+      "name": "ray against closed OBB slabs inside returns the forward exit; pointing away misses",
+      "status": "passed"
+    },
+    {
+      "name": "ray against closed OBB slabs nonparallel diagonal and signed direction preserve their entry",
+      "status": "passed"
+    },
+    {
+      "name": "ray against closed OBB slabs a stationary ray has no forward hit",
+      "status": "passed"
+    },
+    {
+      "name": "reflection probe RGBE clear colors encodes [0,0,0] as exact RGBA8 bytes [0,0,0,128] without modifying the input",
+      "status": "passed"
+    },
+    {
+      "name": "reflection probe RGBE clear colors encodes [1,0,0] as exact RGBA8 bytes [255,0,0,128] without modifying the input",
+      "status": "passed"
+    },
+    {
+      "name": "reflection probe RGBE clear colors encodes [0.5,0.25,1] as exact RGBA8 bytes [128,64,255,128] without modifying the input",
+      "status": "passed"
+    },
+    {
+      "name": "reflection probe RGBE clear colors encodes [4,0.25,0.75] as exact RGBA8 bytes [244,15,46,143] without modifying the input",
+      "status": "passed"
+    },
+    {
+      "name": "reflection probe RGBE clear colors encodes [4,-0.3,2] as exact RGBA8 bytes [244,0,122,143] without modifying the input",
+      "status": "passed"
+    }
+  ],
+  "actualPaths": [
+    "test/smoke/port-gap-skinning-inspector.test.ts",
+    "test/smoke/port-gap-skinning-lifecycle.test.ts",
+    "test/smoke/port-gap-skinning-live-assignment.test.ts",
+    "test/smoke/port-gap-test-input.test.ts",
+    "test/smoke/port-gap-texture-orientation.test.ts",
+    "test/smoke/port-gap-tiled-objects.test.ts",
+    "test/smoke/port-gap-ui-mesh.test.ts",
+    "test/smoke/raw-astc.test.ts",
+    "test/smoke/ray-obb-parallel.test.ts",
+    "test/smoke/reflection-probe-rgbe.test.ts",
+    "test/smoke/render-dx-color-contract.test.ts",
+    "test/smoke/render-dx-depth-layout.test.ts",
+    "test/smoke/render-dx-material-diagnostics.test.ts",
+    "test/smoke/render-dx-native-attachments.test.ts",
+    "test/smoke/render-dx-render-queue.test.ts",
+    "test/smoke/render-dx-target-options.test.ts",
+    "test/smoke/responsive-host-layout.test.ts",
+    "test/smoke/responsive-host-recipes.test.ts",
+    "test/smoke/screen-orientation-contract.test.ts",
+    "test/smoke/session-scope-hostile-cleanup.test.ts"
+  ],
+  "coverageMatches": true
+}
