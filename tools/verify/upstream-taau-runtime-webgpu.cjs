@@ -14,7 +14,7 @@ async function main(){
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  const uri='http://127.0.0.1:'+server.address().port;
- const cases=process.env.AIR_EXPECT_RED==='1'?[['off-full','mode=off&scale=1'],['stock-full','mode=stock&scale=1'],['candidate-full','mode=candidate&scale=1'],['candidate-half','mode=candidate&scale=.5']]:[
+ const cases=process.env.AIR_AUTO_ONLY==='1'?[['motion-none','mode=candidate&scale=1&motion=1&authored=none'],['motion-valid','mode=candidate&scale=1&motion=1&authored=valid'],['motion-auto','mode=candidate&scale=1&motion=1&authored=auto']]:process.env.AIR_EXPECT_RED==='1'?[['off-full','mode=off&scale=1'],['stock-full','mode=stock&scale=1'],['candidate-full','mode=candidate&scale=1'],['candidate-half','mode=candidate&scale=.5']]:[
  ['off-full','mode=off&scale=1'],['stock-full','mode=stock&scale=1'],['candidate-full','mode=candidate&scale=1'],['candidate-half','mode=candidate&scale=.5'],['candidate-two-thirds','mode=candidate&scale=.67'],['candidate-sequence','mode=candidate&scale=.5&jitter=1&motion=1&sequence=1'],['motion-none','mode=candidate&scale=1&motion=1&authored=none'],['motion-valid','mode=candidate&scale=1&motion=1&authored=valid'],['motion-wrong-depth','mode=candidate&scale=1&motion=1&authored=wrong-depth'],['candidate-bilinear-fsr','mode=candidate&scale=.5&filter=bilinear&fsr=1'],['stock-fsr-control','mode=stock&scale=.5&fsr=1'],['fallback-isolation','mode=candidate&scale=1&isolation=1'],['two-temporal','mode=candidate&scale=.5&twoCamera=1'],['aux-only-control','mode=candidate&scale=.5&twoCamera=1&disableMain=1']];
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-webgpu-adapter=swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface','--enable-unsafe-webgpu']});
@@ -31,6 +31,17 @@ async function main(){
   console.log(JSON.stringify({chromium:browser.version(),sdkSha256:crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex'),sourceBinding,rows},null,2));
   for(const [name,r] of Object.entries(rows)){assert(!r.error,name+': '+r.error);assert.deepEqual(r.errors,[]);assert(r.receipt.webgpu);assert(!r.receipt.validation,r.receipt.validation);assert(r.receipt.records.length>=2);}
   const frame=(n,i=1)=>rows[n].receipt.records[i],at=(n,x)=>frame(n).scan[x-69];
+  if(process.env.AIR_AUTO_ONLY==='1'){
+    const a=frame('motion-auto'),n=frame('motion-none'),v=frame('motion-valid');
+    assert(a.status.active);assert.equal(a.status.motionReason,'native rigid raster');
+    assert(a.autoMotion);const [revealed,moving]=a.autoMotion.at;
+    assert(Math.abs(moving[0]+8/160)<.001&&Math.abs(moving[1])<.001&&Math.abs(moving[2]-4.975)<.015&&moving[3]===1,JSON.stringify(moving));
+    assert(Math.abs(revealed[0])<.001&&revealed[3]===1,JSON.stringify(revealed));
+    assert(at('motion-auto',81)>at('motion-none',81)+50,'actual automatic rigid raster retains moving-object history');
+    assert(Math.abs(at('motion-auto',81)-at('motion-valid',81))<=2,'automatic vector agrees with independent authored control');
+    assert.equal(a.uiHash,n.uiHash);assert.equal(a.uiHash,v.uiHash);
+    return;
+  }
   assert(at('off-full',74)===0&&at('off-full',75)>200,'actual newly revealed far surface / adjacent same-depth bright control');
   if(process.env.AIR_EXPECT_RED==='1'){
     for(const n of ['candidate-full','candidate-half']) assert(!frame(n).status.active,'existing candidate should explicitly fallback');

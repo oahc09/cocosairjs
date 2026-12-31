@@ -55,7 +55,8 @@ const motionCase=args.get('authored');
 let motionMap, motionStripe;
 if(motionCase){
  motionStripe=rect('Moving same-depth contrast stripe',-5.5,0,.005,1,20,236);
- if(motionCase!=='none'){
+ if(motionCase==='auto')taa.autoRigidMotion=true;
+ if(motionCase!=='none'&&motionCase!=='auto'){
   motionMap=new m.Texture2D();motionMap.reset({width:W,height:H,format:m.Texture2D.PixelFormat.RGBA32F});
   motionMap.setFilters(m.Texture2D.Filter.NEAREST,m.Texture2D.Filter.NEAREST);taa.motionVectorTexture=motionMap;
  }
@@ -68,7 +69,7 @@ const pattern=new m.Node('Native one-pixel UI bars');canvasNode.addChild(pattern
 const g=pattern.addComponent(m.Graphics);
 g.fillColor=new m.Color(255,255,255,255);for(let i=0;i<16;i+=2)g.rect(-28+i,21,1,11);g.fill();
 g.fillColor=new m.Color(30,220,255,255);g.rect(5,18,3,15);g.fill();
-let active=[],captureCamera;
+let active=[],captureCamera,autoMotionTexture;
 const orig=builder.renderCamera;
 builder.renderCamera=function(c,pipeline){
  const name=c===main.c.camera?'main':c===ui.c.camera?'ui':c===aux?.c.camera?'aux':null;if(!name)return orig.call(this,c,pipeline);
@@ -77,7 +78,7 @@ builder.renderCamera=function(c,pipeline){
  const tx=pass.addTexture;restore.push(()=>pass.addTexture=tx);pass.addTexture=function(id,b,...more){row.inputs[b]=id;return tx.call(this,id,b,...more);};
  const rt=pass.addRenderTarget;restore.push(()=>pass.addRenderTarget=rt);pass.addRenderTarget=function(id,...more){row.outputs.push(id);return rt.call(this,id,...more);};
  const aq=pass.addQueue;restore.push(()=>pass.addQueue=aq);pass.addQueue=function(...more){const q=aq.call(this,...more),quad=q.addCameraQuad;restore.push(()=>q.addCameraQuad=quad);q.addCameraQuad=function(c,mat,...r){
-  row.passName=pass.name;const options=mat.getProperty('airTemporalOptions');if(options)row.temporal=[options.x,options.y,options.z,options.w];
+  row.passName=pass.name;const options=mat.getProperty('airTemporalOptions');if(options)row.temporal=[options.x,options.y,options.z,options.w];if(options?.z===2&&pass.name.startsWith('CameraTAAUResolve'))autoMotionTexture=mat.getProperty('airObjectMotionTex');
   const v=mat.getProperty('taaParams1');if(v)row.params=[v.x,v.y,v.z,v.w]; const sz=mat.getProperty('taaTextureSize');if(sz)row.size=[sz.x,sz.y,sz.z,sz.w];
   return quad.call(this,c,mat,...r);
  };return q;};return pass;};
@@ -88,6 +89,8 @@ const gpu=m.director.root.device.nativeDevice;
 if(!gpu)throw Error('native WebGPU unavailable');
 const read=async target=>{const w=target.width,h=target.height,bpr=Math.ceil(w*4/256)*256,buffer=gpu.createBuffer({size:bpr*h,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});try{const e=gpu.createCommandEncoder();e.copyTextureToBuffer({texture:target.getGFXTexture().gpuTexture.gpuTexture},{buffer,bytesPerRow:bpr,rowsPerImage:h},{width:w,height:h,depthOrArrayLayers:1});gpu.queue.submit([e.finish()]);await buffer.mapAsync(GPUMapMode.READ);const raw=new Uint8Array(buffer.getMappedRange()),out=new Uint8Array(w*h*4);for(let y=0;y<h;y++)out.set(raw.subarray((h-1-y)*bpr,(h-1-y)*bpr+w*4),y*w*4);return Array.from(out);}finally{buffer.destroy();}};
 
+function fromHalf(v){const sign=v&0x8000?-1:1,e=v>>10&31,f=v&1023;return sign*(e===0?Math.pow(2,-14)*f/1024:e===31?(f?NaN:Infinity):Math.pow(2,e-15)*(1+f/1024));}
+async function readAutoMotion(tex){const w=tex.width,h=tex.height,bpr=Math.ceil(w*8/256)*256,b=gpu.createBuffer({size:bpr*h,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});try{const e=gpu.createCommandEncoder();e.copyTextureToBuffer({texture:tex.gpuTexture.gpuTexture},{buffer:b,bytesPerRow:bpr,rowsPerImage:h},{width:w,height:h,depthOrArrayLayers:1});gpu.queue.submit([e.finish()]);await b.mapAsync(GPUMapMode.READ);const a=new Uint16Array(b.getMappedRange());return {width:w,height:h,at:[74,81].map(x=>Array.from(a.slice((Math.floor(h/2)*bpr/2+Math.floor(x*w/W)*4),(Math.floor(h/2)*bpr/2+Math.floor(x*w/W)*4)+4),fromHalf))};}finally{b.destroy();}}
 const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array(data))),b=>b.toString(16).padStart(2,'0')).join('');
 function png(raw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d'),img=ctx.createImageData(w,h);for(let y=0;y<h;y++)img.data.set(raw.slice((h-1-y)*w*4,(h-y)*w*4),y*w*4);ctx.putImageData(img,0,0);return c.toDataURL('image/png');}
 const records=[];taa.resetHistory();auxTaa?.resetHistory();
@@ -125,7 +128,7 @@ try{
   const stableScan=Array.from({length:5},(_,n)=>raw[((h/2+24)*w+(w-W)/2+119+n)*4]);
   const uiScan=Array.from({length:22},(_,n)=>u[((H/2+25)*W+50+n)*4]);
   const auxRaw=aux?await read(aux.rt):null;const auxHash=auxRaw?await digest(auxRaw):null;
-  records.push({i,auxHash,extent:[w,h],scale:pp.shadingScale,draws:JSON.parse(JSON.stringify(active)),scan,stableScan,uiScan,mainHash:await digest(raw),uiHash:await digest(u),status:builder.getCameraPasses(main.c.camera).find(p=>p.name==='TAAPass')?.getTemporalUpscaleStatus?.(main.c.camera)});
+  records.push({i,autoMotion:motionCase==='auto'&&autoMotionTexture?await readAutoMotion(autoMotionTexture):null,auxHash,extent:[w,h],scale:pp.shadingScale,draws:JSON.parse(JSON.stringify(active)),scan,stableScan,uiScan,mainHash:await digest(raw),uiHash:await digest(u),status:builder.getCameraPasses(main.c.camera).find(p=>p.name==='TAAPass')?.getTemporalUpscaleStatus?.(main.c.camera)});
   if(i===1||i===frames-1){(window.shots??={})['main-'+i]=png(raw,w,h);window.shots['ui-'+i]=png(u,W,H);if(auxRaw)window.shots['aux-'+i]=png(auxRaw,W,H);}
  }
  const validation=await gpu.popErrorScope();window.taauReceipt={records,mode,scale,webgpu:!!gpu,validation:validation?.message??null,shaderDiagnostics};
