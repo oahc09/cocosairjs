@@ -1,0 +1,169 @@
+{
+  "scope": "New explicit owned-source / independent sampler leases; 10 actual software GPU checks, no physical GPU memory or performance claim. No previous equivalent API; feature acceptance, not RED of an existing API.",
+  "localSource": "139f7ddcb7e6ebc46b70d9930f271eba55c7f2e2",
+  "remoteSource": "ef3e28b115de68cdbc7c4ac151d6dac88eea2163",
+  "actual": {
+    "chromium": "158.0.8127.0",
+    "sdkSha256": "6c38c33575e14715bf4ebe1aef143fe34ffbb55c136223e6ab7d5749fbc1d00a",
+    "rows": [
+      {
+        "receipt": {
+          "backend": "webgl2",
+          "rows": [
+            {
+              "name": "one source distinct samplers",
+              "near": [
+                255,
+                0,
+                0,
+                255
+              ],
+              "smooth": [
+                148,
+                76,
+                54,
+                255
+              ],
+              "allocationDelta": 16,
+              "status": "PASS"
+            },
+            {
+              "name": "release source and first scope while other consumer draws",
+              "scope": "released",
+              "state": {
+                "ownerReleased": true,
+                "leases": 1,
+                "destroyed": false
+              },
+              "pixel": [
+                148,
+                76,
+                54,
+                255
+              ],
+              "status": "PASS"
+            },
+            {
+              "name": "last consumer releases allocation",
+              "scope": "released",
+              "state": {
+                "ownerReleased": true,
+                "leases": 0,
+                "destroyed": true
+              },
+              "memoryDelta": 0,
+              "status": "PASS"
+            },
+            {
+              "name": "WebGL explicit sampling subset is not silently emulated",
+              "error": "AIR_E_TEXTURE_LEASE_VIEW_UNSUPPORTED",
+              "status": "PASS"
+            },
+            {
+              "name": "100 measured owner release cycles after 5 warmup",
+              "cycles": 100,
+              "textureBytes": 10800,
+              "baseline": 10800,
+              "status": "PASS"
+            }
+          ]
+        },
+        "errors": [],
+        "external": []
+      },
+      {
+        "receipt": {
+          "backend": "webgpu",
+          "rows": [
+            {
+              "name": "one source distinct samplers",
+              "near": [
+                255,
+                0,
+                0,
+                255
+              ],
+              "smooth": [
+                148,
+                76,
+                54,
+                255
+              ],
+              "allocationDelta": 16,
+              "status": "PASS"
+            },
+            {
+              "name": "release source and first scope while other consumer draws",
+              "scope": "released",
+              "state": {
+                "ownerReleased": true,
+                "leases": 1,
+                "destroyed": false
+              },
+              "pixel": [
+                148,
+                76,
+                54,
+                255
+              ],
+              "status": "PASS"
+            },
+            {
+              "name": "last consumer releases allocation",
+              "scope": "released",
+              "state": {
+                "ownerReleased": true,
+                "leases": 0,
+                "destroyed": true
+              },
+              "memoryDelta": 0,
+              "status": "PASS"
+            },
+            {
+              "name": "actual array layer views share parent lifetime",
+              "p0": [
+                255,
+                0,
+                0,
+                255
+              ],
+              "p1": [
+                0,
+                0,
+                255,
+                255
+              ],
+              "still": [
+                0,
+                0,
+                255,
+                255
+              ],
+              "status": "PASS"
+            },
+            {
+              "name": "100 measured owner release cycles after 5 warmup",
+              "cycles": 100,
+              "textureBytes": 4625968,
+              "baseline": 4625968,
+              "status": "PASS"
+            }
+          ]
+        },
+        "errors": [],
+        "external": []
+      }
+    ]
+  },
+  "static": {
+    "typeScript": "PASS",
+    "focusedSuites": 9,
+    "focusedTests": 93,
+    "fixedProvenance": "1434 rows / 359 modified PASS"
+  },
+  "remaining": [
+    "WebGL arbitrary subresource sampling views deliberately unsupported; partial view capability reported explicitly",
+    "Additional format combinations, EX02 full scenario and physical device counters",
+    "No source recycling across native device generations"
+  ]
+}
