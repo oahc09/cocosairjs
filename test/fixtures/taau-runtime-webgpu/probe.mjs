@@ -8,6 +8,16 @@ const register=()=>{for(const data of effects)Object.assign(new m.EffectAsset(),
 m.game.onPreProjectInitDelegate.add(register);
 let app;try{app=await m.createAirApp({canvas:'#GameCanvas',renderer:'webgpu',pixelRatioCap:1});}finally{m.game.onPreProjectInitDelegate.remove(register);}
 if(!m.director.root.usesCustomPipeline)throw Error('Custom pipeline not initialized');
+// Record actual browser shader translation errors separately from the public fallback reason.
+const shaderDiagnostics=[];
+const device=m.director.root.device;
+if(args.get('diagnostics')==='1'){
+ const glslang=device.glslang, original=glslang.compileGLSL;
+ glslang.compileGLSL=function(source,...rest){try{return original.call(this,source,...rest);}catch(error){shaderDiagnostics.push({stage:rest[0],source,error:String(error)});throw error;}};
+ const twgsl=device.twgsl, convert=twgsl.convertSpirV2WGSL;
+ twgsl.convertSpirV2WGSL=function(...rest){try{return convert.apply(this,rest);}catch(error){shaderDiagnostics.push({stage:'WGSL translation',error:String(error)});throw error;}};
+}
+
 const builder=m.rendering.getCustomPipeline('Custom'),scene=new m.Scene('TAAU prior depth and native UI regression'),W=160,H=96;
 function camera(name,layer,priority=0){
  const n=new m.Node(name);scene.addChild(n);n.setPosition(0,0,5);n.lookAt(m.Vec3.ZERO);
@@ -118,5 +128,5 @@ try{
   records.push({i,auxHash,extent:[w,h],scale:pp.shadingScale,draws:JSON.parse(JSON.stringify(active)),scan,stableScan,uiScan,mainHash:await digest(raw),uiHash:await digest(u),status:builder.getCameraPasses(main.c.camera).find(p=>p.name==='TAAPass')?.getTemporalUpscaleStatus?.(main.c.camera)});
   if(i===1||i===frames-1){(window.shots??={})['main-'+i]=png(raw,w,h);window.shots['ui-'+i]=png(u,W,H);if(auxRaw)window.shots['aux-'+i]=png(auxRaw,W,H);}
  }
- const validation=await gpu.popErrorScope();window.taauReceipt={records,mode,scale,webgpu:!!gpu,validation:validation?.message??null};
+ const validation=await gpu.popErrorScope();window.taauReceipt={records,mode,scale,webgpu:!!gpu,validation:validation?.message??null,shaderDiagnostics};
 }catch(e){window.taauError=e.stack||String(e);window.taauReceipt={records,mode,scale};}finally{builder.renderCamera=orig;clock.end();await app.close();motionMap?.destroy();}

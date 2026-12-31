@@ -169,6 +169,11 @@ export function airTemporalUpscaleEffect (stock: EffectAsset): EffectAsset | nul
         .replace('abs(ndc.z) > 1.0', 'ndc.z < 0.0 || ndc.z > 1.0')
         .replace('ndc.xy * 0.5 + 0.5', 'ndc.xy * vec2(0.5, -0.5) + 0.5')
         .replace('ndc.z * 0.5 + 0.5', 'ndc.z')
+        // Existing GLSL-to-WGSL finite-check rewriting supports scalar inputs only.
+        // Ordered finite bounds reject both infinities and NaNs without that helper.
+        .replace('any(isnan(world)) || any(isinf(world))', '!all(lessThanEqual(abs(world), vec4(3.402823e38)))')
+        .replace('any(isnan(prior)) || any(isinf(prior))', '!all(lessThanEqual(abs(prior), vec4(3.402823e38)))')
+        .replace('!any(isnan(motion)) && !any(isinf(motion))', 'all(lessThanEqual(abs(motion), vec4(3.402823e38)))')
         // Rigid footprint bounds use projection (bottom-left) coordinates.
         .replace('airRigidReject(raster, history)', 'airRigidReject(vec2(raster.x, 1.0-raster.y), vec2(history.x, 1.0-history.y))');
     shader.glsl4.frag = fragment4.slice(0, start4).replace(BLOCK_END, BLOCK_END + '\n  mat4 airPrevProjInv;\n  vec4 airTemporalOptions;') + resolve4;
