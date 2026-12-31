@@ -93,6 +93,68 @@ async function main() {
                 row.external.push(r.request().url());
                 return r.abort();
             });
+            async function nativeSample(name) {
+                return page.evaluate(async (name) => {
+                    const lab = window.__airSunlit,
+                        gpu = lab.device,
+                        texture = lab.targets()?.[name];
+                    if (!texture) return null;
+                    const width = texture.width,
+                        height = texture.height,
+                        depth = texture.format.startsWith('depth'),
+                        size = width * height * 16;
+                    const code = depth
+                        ? '@group(0) @binding(0) var t:texture_depth_2d; @group(0) @binding(1) var<storage,read_write> out:array<vec4f>; @compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) id:vec3u){let d=textureDimensions(t);if(any(id.xy>=d)){return;}out[id.y*d.x+id.x]=vec4f(textureLoad(t,vec2i(id.xy),0),0,0,1);}'
+                        : '@group(0) @binding(0) var t:texture_2d<f32>; @group(0) @binding(1) var<storage,read_write> out:array<vec4f>; @compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) id:vec3u){let d=textureDimensions(t);if(any(id.xy>=d)){return;}out[id.y*d.x+id.x]=textureLoad(t,vec2i(id.xy),0);}';
+                    const module = gpu.createShaderModule({ code }),
+                        pipe = gpu.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'main' } }),
+                        b = gpu.createBuffer({ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC }),
+                        read = gpu.createBuffer({ size, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+                    try {
+                        const group = gpu.createBindGroup({
+                            layout: pipe.getBindGroupLayout(0),
+                            entries: [
+                                { binding: 0, resource: texture.createView(depth ? { aspect: 'depth-only' } : {}) },
+                                { binding: 1, resource: { buffer: b } },
+                            ],
+                        });
+                        const e = gpu.createCommandEncoder(),
+                            pass = e.beginComputePass();
+                        pass.setPipeline(pipe);
+                        pass.setBindGroup(0, group);
+                        pass.dispatchWorkgroups(Math.ceil(width / 8), Math.ceil(height / 8));
+                        pass.end();
+                        e.copyBufferToBuffer(b, 0, read, 0, size);
+                        gpu.queue.submit([e.finish()]);
+                        await read.mapAsync(GPUMapMode.READ);
+                        const data = new Float32Array(read.getMappedRange()),
+                            hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', data)))
+                                .map((v) => v.toString(16).padStart(2, '0'))
+                                .join('');
+                        let min = [Infinity, Infinity, Infinity, Infinity],
+                            max = [-Infinity, -Infinity, -Infinity, -Infinity],
+                            sum = [0, 0, 0, 0],
+                            covered = 0,
+                            opaque = 0,
+                            bad = 0;
+                        for (let i = 0; i < data.length; i += 4) {
+                            if (data[i + 3] > 0.001) covered++;
+                            if (data[i + 3] > 0.999) opaque++;
+                            for (let c = 0; c < 4; c++) {
+                                const v = data[i + c];
+                                if (!Number.isFinite(v)) bad++;
+                                min[c] = Math.min(min[c], v);
+                                max[c] = Math.max(max[c], v);
+                                sum[c] += v;
+                            }
+                        }
+                        return { width, height, format: texture.format, hash, min, max, sum, covered, opaque, bad };
+                    } finally {
+                        read.destroy();
+                        b.destroy();
+                    }
+                }, name);
+            }
             async function screenshot(name) {
                 const image = await page.locator('canvas').screenshot({ timeout: 30000 });
                 if (out) {
@@ -106,7 +168,16 @@ async function main() {
                 if (set) await page.evaluate(async ([k, v]) => await window.__airSunlit.set(k, v), set);
                 await page.evaluate(async (n) => window.__airSunlit.step(n), n);
                 const state = await page.evaluate(() => window.__airSunlit.state());
-                row.steps.push({ name, millis: Date.now() - t, state });
+                const record = { name, millis: Date.now() - t, state };
+                if (backend === 'webgpu') {
+                    if (name === 'initial' || name.startsWith('native-') || name === 'resized')
+                        record.ui = await nativeSample('ui');
+                    if (name.startsWith('channel-') && name.slice(8) !== 'gi')
+                        record.texture = await nativeSample(name.slice(8));
+                    if (name.endsWith('-off') || name.endsWith('-restored'))
+                        record.scene = await nativeSample(name.startsWith('volume') ? 'volume' : 'scene');
+                }
+                row.steps.push(record);
                 assert(!state.error, state.error);
                 await screenshot(name);
                 return state;
@@ -158,6 +229,37 @@ async function main() {
                         await step('native-100', 8, ['debug', 'final']);
                         await step('native-67', 8, ['scale', 0.67]);
                         await step('native-50', 8, ['scale', 0.5]);
+                        const scales = row.steps.filter((x) =>
+                            ['native-100', 'native-67', 'native-50'].includes(x.name),
+                        );
+                        assert(
+                            scales.every(
+                                (x) =>
+                                    x.ui &&
+                                    x.ui.covered > 0 &&
+                                    x.ui.covered < viewport.width * viewport.height &&
+                                    x.ui.bad === 0,
+                            ),
+                            JSON.stringify(scales.map((x) => x.ui)),
+                        );
+                        assert.equal(
+                            new Set(scales.map((x) => x.ui.hash)).size,
+                            1,
+                            'native UI pixels must be bit identical across scales',
+                        );
+                        assert.deepEqual(
+                            scales.map((x) => x.state.depthInfo.width),
+                            [viewport.width, Math.floor(viewport.width * 0.67), Math.floor(viewport.width * 0.5)],
+                        );
+                        for (const key of ['reflection', 'refraction', 'caustics', 'gi', 'volume', 'waves', 'bloom']) {
+                            const off = row.shots.find((x) => x.name === key + '-off'),
+                                on = row.shots.find((x) => x.name === key + '-restored');
+                            assert(
+                                off && on && off.sha256 !== on.sha256,
+                                key + ' switch must change actual full rendered frame',
+                            );
+                        }
+
                         await step('pose-cut', 4, ['pose', 1]);
                         await step('motion', 8, ['playing', true]);
                         await step('motion-paused', 2, ['playing', false]);

@@ -162,8 +162,8 @@ taa.sampleScale = 1;
 taa.feedback = 0.75;
 taa.reconstructionFilter = 'lanczos2';
 const bloom = main.n.addComponent(cc.postProcess.Bloom);
-bloom.threshold = 0.65;
-bloom.intensity = 0.65;
+bloom.threshold = 0.78;
+bloom.intensity = 0.45;
 bloom.iterations = 3;
 scene.globals.ambient.skyIllum = 5000;
 scene.globals.ambient.skyColor = new cc.Vec4(0.6, 0.74, 0.83, 1);
@@ -181,6 +181,8 @@ sun.shadowOrthoSize = 9;
 sun.shadowNear = 0.1;
 sun.shadowFar = 40;
 sun.shadowPcf = 1;
+sun.shadowBias = 0.0012;
+sun.shadowNormalBias = 0.015;
 scene.globals.shadows.type = 1;
 scene.globals.shadows.shadowMapSize = 1024;
 scene.globals.shadows.enabled = true;
@@ -268,8 +270,8 @@ function environmentBox(name, p, size, color) {
     return node;
 }
 environmentBox('Surrounding charcoal court', [0, -1.5, 0], [45, 0.2, 45], [34, 56, 56]);
-environmentBox('Exterior daylight beyond west apertures', [-12, 7, 0], [0.18, 18, 46], [108, 153, 167]);
-environmentBox('Exterior daylight beyond rear apertures', [0, 7, -13], [46, 18, 0.18], [139, 178, 185]);
+environmentBox('Exterior daylight beyond west apertures', [-12, 7, 0], [0.18, 18, 46], [49, 89, 101]);
+environmentBox('Exterior daylight beyond rear apertures', [0, 7, -13], [46, 18, 0.18], [58, 98, 106]);
 mats.water.setProperty('reflectionMap', reflection.rt);
 mats.water.setProperty('refractionMap', refraction.rt);
 mats.floor.setProperty('causticMap', caustic.rt);
@@ -502,12 +504,12 @@ function onAfter() {
                 ...source,
                 output: volumeOutput,
                 bounds: { min: [-2.4, 0.35, -1.65], max: [1.7, 2.45, 1.6] },
-                density: 0.19,
+                density: 0.11,
                 emission: 0,
-                uniformDensity: 0.018,
+                uniformDensity: 0.01,
                 uniformEmission: 0,
                 albedo: [0.8, 0.88, 1],
-                ambient: 0.34,
+                ambient: 0.24,
                 lightColor: [0.95, 0.86, 0.66],
                 lightDirection: [-0.42, 0.87, 0.25],
                 anisotropy: 0.12,
