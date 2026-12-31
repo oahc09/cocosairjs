@@ -1,0 +1,1171 @@
+{
+  "chromium": "158.0.8127.0",
+  "sdkSha256": "e23aad02bd1364e75b66c61d989d89c6c98ce64ce544fe0192427a0a4f1adaad",
+  "sourceBinding": {
+    "compared": 1091,
+    "mismatches": [],
+    "matches": true,
+    "receiptSha256": "5e6637bd8eb0a324e9a959ac4382e89c85f2510d7031c0840da43ed009ac93ed",
+    "origin": "compiler-map"
+  },
+  "rows": {
+    "motion-none": {
+      "receipt": {
+        "records": [
+          {
+            "i": 0,
+            "autoMotion": null,
+            "auxHash": null,
+            "extent": [
+              160,
+              96
+            ],
+            "scale": 1,
+            "draws": [
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_2"
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_2"
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "DeferredTAA0",
+                "passName": "CameraTAAUDepth2",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_2",
+                  "depthTex": "ForwardDSForwardPass_16_2",
+                  "taaPrevTexture": "ForwardColorForwardPass_16_2"
+                },
+                "outputs": [
+                  "AIR_TAAU_Depth_25_0_11_0"
+                ],
+                "temporal": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "DeferredTAA0",
+                "passName": "CameraTAAUResolve2",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_2",
+                  "depthTex": "ForwardDSForwardPass_16_2",
+                  "taaPrevTexture": "ForwardColorForwardPass_16_2"
+                },
+                "outputs": [
+                  "TAA_FirstTAAPass_25_0"
+                ],
+                "temporal": [
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                "params": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.00625,
+                  0.010416666666666666,
+                  0.00625,
+                  0.010416666666666666
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "post-final",
+                "passName": "PostFinalPass2",
+                "inputs": {
+                  "inputTexture": "TAA_FirstTAAPass_25_0"
+                },
+                "outputs": [
+                  "PostFinalColorPostFinalPass_31_2"
+                ]
+              },
+              {
+                "camera": "ui",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_3"
+                ]
+              },
+              {
+                "camera": "ui",
+                "w": 160,
+                "h": 96,
+                "layout": "post-process",
+                "passName": "ForwardFinalPass3",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_3"
+                },
+                "outputs": [
+                  "ForwardFinalColorForwardFinalPass_17_3"
+                ]
+              }
+            ],
+            "scan": [
+              0,
+              0,
+              224,
+              224,
+              224,
+              224,
+              224,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "stableScan": [
+              224,
+              224,
+              224,
+              224,
+              0
+            ],
+            "uiScan": [
+              0,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mainHash": "35dbfc85f9036fdac76fafe0cf375ff72c0f4c0fcc1dac953b9fee6a1dabf293",
+            "uiHash": "02dd1994289bfaca36a1791da52d3926ab2122c454c35308a743f9b3194c78fb",
+            "status": {
+              "active": true,
+              "reason": "active"
+            }
+          },
+          {
+            "i": 1,
+            "autoMotion": null,
+            "auxHash": null,
+            "extent": [
+              160,
+              96
+            ],
+            "scale": 1,
+            "draws": [
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_2"
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_2"
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "DeferredTAA0",
+                "passName": "CameraTAAUDepth2",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_2",
+                  "depthTex": "ForwardDSForwardPass_16_2",
+                  "taaPrevTexture": "ForwardColorForwardPass_16_2"
+                },
+                "outputs": [
+                  "AIR_TAAU_Depth_25_0_11_1"
+                ],
+                "temporal": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "DeferredTAA1",
+                "passName": "CameraTAAUResolve2",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_2",
+                  "depthTex": "ForwardDSForwardPass_16_2",
+                  "taaPrevTexture": "TAA_FirstTAAPass_25_0"
+                },
+                "outputs": [
+                  "TAA_SecondTAAPass_25_0"
+                ],
+                "temporal": [
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                "params": [
+                  0,
+                  0,
+                  0.9,
+                  -18
+                ],
+                "size": [
+                  0.00625,
+                  0.010416666666666666,
+                  0.00625,
+                  0.010416666666666666
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "post-final",
+                "passName": "PostFinalPass2",
+                "inputs": {
+                  "inputTexture": "TAA_SecondTAAPass_25_0"
+                },
+                "outputs": [
+                  "PostFinalColorPostFinalPass_31_2"
+                ]
+              },
+              {
+                "camera": "ui",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_3"
+                ]
+              },
+              {
+                "camera": "ui",
+                "w": 160,
+                "h": 96,
+                "layout": "post-process",
+                "passName": "ForwardFinalPass3",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_3"
+                },
+                "outputs": [
+                  "ForwardFinalColorForwardFinalPass_17_3"
+                ]
+              }
+            ],
+            "scan": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              224,
+              0,
+              0,
+              0,
+              142,
+              142,
+              142,
+              224,
+              0,
+              0,
+              0
+            ],
+            "stableScan": [
+              142,
+              142,
+              216,
+              224,
+              0
+            ],
+            "uiScan": [
+              0,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mainHash": "e0e0c9debf01b3968ad546c8f92ce2b50b8b37ed0be27d10bbeef1780982a5be",
+            "uiHash": "02dd1994289bfaca36a1791da52d3926ab2122c454c35308a743f9b3194c78fb",
+            "status": {
+              "active": true,
+              "reason": "active"
+            }
+          }
+        ],
+        "mode": "candidate",
+        "scale": 1,
+        "webgpu": true,
+        "validation": null,
+        "shaderDiagnostics": []
+      },
+      "errors": []
+    },
+    "motion-valid": {
+      "receipt": {
+        "records": [
+          {
+            "i": 0,
+            "autoMotion": null,
+            "auxHash": null,
+            "extent": [
+              160,
+              96
+            ],
+            "scale": 1,
+            "draws": [
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_2"
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_2"
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "DeferredTAA0",
+                "passName": "CameraTAAUDepth2",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_2",
+                  "depthTex": "ForwardDSForwardPass_16_2",
+                  "taaPrevTexture": "ForwardColorForwardPass_16_2"
+                },
+                "outputs": [
+                  "AIR_TAAU_Depth_25_0_11_0"
+                ],
+                "temporal": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "DeferredTAA0",
+                "passName": "CameraTAAUResolve2",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_2",
+                  "depthTex": "ForwardDSForwardPass_16_2",
+                  "taaPrevTexture": "ForwardColorForwardPass_16_2"
+                },
+                "outputs": [
+                  "TAA_FirstTAAPass_25_0"
+                ],
+                "temporal": [
+                  0,
+                  1,
+                  1,
+                  0
+                ],
+                "params": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.00625,
+                  0.010416666666666666,
+                  0.00625,
+                  0.010416666666666666
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "post-final",
+                "passName": "PostFinalPass2",
+                "inputs": {
+                  "inputTexture": "TAA_FirstTAAPass_25_0"
+                },
+                "outputs": [
+                  "PostFinalColorPostFinalPass_31_2"
+                ]
+              },
+              {
+                "camera": "ui",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_3"
+                ]
+              },
+              {
+                "camera": "ui",
+                "w": 160,
+                "h": 96,
+                "layout": "post-process",
+                "passName": "ForwardFinalPass3",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_3"
+                },
+                "outputs": [
+                  "ForwardFinalColorForwardFinalPass_17_3"
+                ]
+              }
+            ],
+            "scan": [
+              0,
+              0,
+              224,
+              224,
+              224,
+              224,
+              224,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "stableScan": [
+              224,
+              224,
+              224,
+              224,
+              0
+            ],
+            "uiScan": [
+              0,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mainHash": "35dbfc85f9036fdac76fafe0cf375ff72c0f4c0fcc1dac953b9fee6a1dabf293",
+            "uiHash": "02dd1994289bfaca36a1791da52d3926ab2122c454c35308a743f9b3194c78fb",
+            "status": {
+              "active": true,
+              "reason": "active"
+            }
+          },
+          {
+            "i": 1,
+            "autoMotion": null,
+            "auxHash": null,
+            "extent": [
+              160,
+              96
+            ],
+            "scale": 1,
+            "draws": [
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_2"
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_2"
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "DeferredTAA0",
+                "passName": "CameraTAAUDepth2",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_2",
+                  "depthTex": "ForwardDSForwardPass_16_2",
+                  "taaPrevTexture": "ForwardColorForwardPass_16_2"
+                },
+                "outputs": [
+                  "AIR_TAAU_Depth_25_0_11_1"
+                ],
+                "temporal": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "DeferredTAA1",
+                "passName": "CameraTAAUResolve2",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_2",
+                  "depthTex": "ForwardDSForwardPass_16_2",
+                  "taaPrevTexture": "TAA_FirstTAAPass_25_0"
+                },
+                "outputs": [
+                  "TAA_SecondTAAPass_25_0"
+                ],
+                "temporal": [
+                  0,
+                  1,
+                  1,
+                  0
+                ],
+                "params": [
+                  0,
+                  0,
+                  0.9,
+                  -18
+                ],
+                "size": [
+                  0.00625,
+                  0.010416666666666666,
+                  0.00625,
+                  0.010416666666666666
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "post-final",
+                "passName": "PostFinalPass2",
+                "inputs": {
+                  "inputTexture": "TAA_SecondTAAPass_25_0"
+                },
+                "outputs": [
+                  "PostFinalColorPostFinalPass_31_2"
+                ]
+              },
+              {
+                "camera": "ui",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_3"
+                ]
+              },
+              {
+                "camera": "ui",
+                "w": 160,
+                "h": 96,
+                "layout": "post-process",
+                "passName": "ForwardFinalPass3",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_3"
+                },
+                "outputs": [
+                  "ForwardFinalColorForwardFinalPass_17_3"
+                ]
+              }
+            ],
+            "scan": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              224,
+              0,
+              0,
+              0,
+              142,
+              142,
+              216,
+              224,
+              0,
+              0,
+              0
+            ],
+            "stableScan": [
+              142,
+              142,
+              216,
+              224,
+              0
+            ],
+            "uiScan": [
+              0,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mainHash": "7884d57a8f369f3195eca2eb8a991874492164aac2f748ee7bb810dfad01e173",
+            "uiHash": "02dd1994289bfaca36a1791da52d3926ab2122c454c35308a743f9b3194c78fb",
+            "status": {
+              "active": true,
+              "reason": "active"
+            }
+          }
+        ],
+        "mode": "candidate",
+        "scale": 1,
+        "webgpu": true,
+        "validation": null,
+        "shaderDiagnostics": []
+      },
+      "errors": []
+    },
+    "motion-auto": {
+      "receipt": {
+        "records": [
+          {
+            "i": 0,
+            "autoMotion": {
+              "width": 160,
+              "height": 96,
+              "at": [
+                [
+                  0,
+                  0,
+                  0,
+                  -1
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  -1
+                ]
+              ]
+            },
+            "auxHash": null,
+            "extent": [
+              160,
+              96
+            ],
+            "scale": 1,
+            "draws": [
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_2"
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_2"
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "DeferredTAA0",
+                "passName": "CameraTAAUDepth2",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_2",
+                  "depthTex": "ForwardDSForwardPass_16_2",
+                  "taaPrevTexture": "ForwardColorForwardPass_16_2"
+                },
+                "outputs": [
+                  "AIR_TAAU_Depth_25_0_11_0"
+                ],
+                "temporal": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "DeferredTAA0",
+                "passName": "CameraTAAUResolve2",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_2",
+                  "depthTex": "ForwardDSForwardPass_16_2",
+                  "taaPrevTexture": "ForwardColorForwardPass_16_2"
+                },
+                "outputs": [
+                  "TAA_FirstTAAPass_25_0"
+                ],
+                "temporal": [
+                  0,
+                  1,
+                  2,
+                  0
+                ],
+                "params": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.00625,
+                  0.010416666666666666,
+                  0.00625,
+                  0.010416666666666666
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "post-final",
+                "passName": "PostFinalPass2",
+                "inputs": {
+                  "inputTexture": "TAA_FirstTAAPass_25_0"
+                },
+                "outputs": [
+                  "PostFinalColorPostFinalPass_31_2"
+                ]
+              },
+              {
+                "camera": "ui",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_3"
+                ]
+              },
+              {
+                "camera": "ui",
+                "w": 160,
+                "h": 96,
+                "layout": "post-process",
+                "passName": "ForwardFinalPass3",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_3"
+                },
+                "outputs": [
+                  "ForwardFinalColorForwardFinalPass_17_3"
+                ]
+              }
+            ],
+            "scan": [
+              0,
+              0,
+              224,
+              224,
+              224,
+              224,
+              224,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "stableScan": [
+              224,
+              224,
+              224,
+              224,
+              0
+            ],
+            "uiScan": [
+              0,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mainHash": "35dbfc85f9036fdac76fafe0cf375ff72c0f4c0fcc1dac953b9fee6a1dabf293",
+            "uiHash": "02dd1994289bfaca36a1791da52d3926ab2122c454c35308a743f9b3194c78fb",
+            "status": {
+              "active": true,
+              "reason": "active",
+              "motionReason": "native rigid raster"
+            }
+          },
+          {
+            "i": 1,
+            "autoMotion": {
+              "width": 160,
+              "height": 96,
+              "at": [
+                [
+                  5.960464477539063e-8,
+                  0,
+                  5.9765625,
+                  1
+                ],
+                [
+                  -0.04998779296875,
+                  0,
+                  4.9765625,
+                  1
+                ]
+              ]
+            },
+            "auxHash": null,
+            "extent": [
+              160,
+              96
+            ],
+            "scale": 1,
+            "draws": [
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_2"
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_2"
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "DeferredTAA0",
+                "passName": "CameraTAAUDepth2",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_2",
+                  "depthTex": "ForwardDSForwardPass_16_2",
+                  "taaPrevTexture": "ForwardColorForwardPass_16_2"
+                },
+                "outputs": [
+                  "AIR_TAAU_Depth_25_0_11_1"
+                ],
+                "temporal": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "DeferredTAA1",
+                "passName": "CameraTAAUResolve2",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_2",
+                  "depthTex": "ForwardDSForwardPass_16_2",
+                  "taaPrevTexture": "TAA_FirstTAAPass_25_0"
+                },
+                "outputs": [
+                  "TAA_SecondTAAPass_25_0"
+                ],
+                "temporal": [
+                  0,
+                  1,
+                  2,
+                  0
+                ],
+                "params": [
+                  0,
+                  0,
+                  0.9,
+                  -18
+                ],
+                "size": [
+                  0.00625,
+                  0.010416666666666666,
+                  0.00625,
+                  0.010416666666666666
+                ]
+              },
+              {
+                "camera": "main",
+                "w": 160,
+                "h": 96,
+                "layout": "post-final",
+                "passName": "PostFinalPass2",
+                "inputs": {
+                  "inputTexture": "TAA_SecondTAAPass_25_0"
+                },
+                "outputs": [
+                  "PostFinalColorPostFinalPass_31_2"
+                ]
+              },
+              {
+                "camera": "ui",
+                "w": 160,
+                "h": 96,
+                "layout": "default",
+                "passName": null,
+                "inputs": {},
+                "outputs": [
+                  "ForwardColorForwardPass_16_3"
+                ]
+              },
+              {
+                "camera": "ui",
+                "w": 160,
+                "h": 96,
+                "layout": "post-process",
+                "passName": "ForwardFinalPass3",
+                "inputs": {
+                  "inputTexture": "ForwardColorForwardPass_16_3"
+                },
+                "outputs": [
+                  "ForwardFinalColorForwardFinalPass_17_3"
+                ]
+              }
+            ],
+            "scan": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              224,
+              0,
+              0,
+              0,
+              142,
+              142,
+              216,
+              224,
+              0,
+              0,
+              0
+            ],
+            "stableScan": [
+              142,
+              142,
+              216,
+              224,
+              0
+            ],
+            "uiScan": [
+              0,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              255,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mainHash": "7884d57a8f369f3195eca2eb8a991874492164aac2f748ee7bb810dfad01e173",
+            "uiHash": "02dd1994289bfaca36a1791da52d3926ab2122c454c35308a743f9b3194c78fb",
+            "status": {
+              "active": true,
+              "reason": "active",
+              "motionReason": "native rigid raster"
+            }
+          }
+        ],
+        "mode": "candidate",
+        "scale": 1,
+        "webgpu": true,
+        "validation": null,
+        "shaderDiagnostics": []
+      },
+      "errors": []
+    }
+  }
+}
