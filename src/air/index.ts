@@ -94,6 +94,7 @@ export * from './rendering/color-contract';
 export * from './rendering/environment-prefilter';
 export * from './rendering/gpu-particle-field';
 export * from './rendering/volumetric-particle-field';
+export * from './rendering/volumetric-particle-fallback';
 export { makeAirVolumeAtlasLayout, airVolumeTransmittance, airVolumeRayInterval } from './rendering/volumetric-particle-contract';
 export * from './rendering/webgpu-render-target';
 export * from './rendering/material-diagnostics';
