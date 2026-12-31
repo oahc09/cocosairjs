@@ -120,14 +120,15 @@ try{
  delete doc.buffers[0].uri;delete doc.materials[0].normalTexture;delete doc.textures;delete doc.samplers;delete doc.extensionsUsed;
  doc.materials[0].pbrMetallicRoughness={baseColorFactor:[.5,.5,.5,1],metallicFactor:0,roughnessFactor:.8};
  asset=await new cc.GLTFLoader({directGGXMultiscatter:true}).parseAsync(makeGLB(doc,raw));inst=asset.instantiate();scene.addChild(inst.root);
- const mat=asset.materials[0],r=inst.root.getComponentInChildren(cc.MeshRenderer);
+ const r=inst.root.getComponentInChildren(cc.MeshRenderer),mat=r.getMaterialInstance(0);
+ const diagnose=async()=>{const di=asset.instantiate();scene.addChild(di.root);const dr=di.root.getComponentInChildren(cc.MeshRenderer),d=debugMaterial(mat);r.enabled=false;dr.setMaterial(d.m,0);try{return await frame();}finally{di.dispose();r.enabled=true;d.m.destroy();d.e.destroy();}};
  const original=await frame();baker=await cc.createAirVoxelProbeBaker(app);detach=baker.attachMaterial(mat);
  const attached=await frame();
  const g1=await baker.start(input(false));const before=await frame();
  const step=await baker.advance(1);const partial=await frame();
  if(step.ready||baker.texture)throw Error('partial texture leaked');
  const ready=await baker.advance(1),tex1=baker.texture,atlas=await readAtlas(tex1);
- const lit=await frame(),diagnostic=debugMaterial(mat);r.setMaterial(diagnostic.m,0);const sh=await frame();r.setMaterial(mat,0);diagnostic.m.destroy();diagnostic.e.destroy();
+ const lit=await frame(),sh=await diagnose();
  rows.push({name:'open',g1,original,attached,before,partial,step,ready,atlas,lit,sh});
  const g2=await baker.start(input(false));const invalidated=await frame(),oldStillBound=mat.getProperty('airVoxelProbeTex')===tex1;
  await baker.advance(1);let canceled=false;const pending=baker.advance(1);baker.invalidate();
@@ -135,7 +136,7 @@ try{
  rows.push({name:'cancel',g2,oldStillBound,invalidated,canceled,ready:baker.progress.ready,visible:baker.texture!==null});
  for(const [name,color] of [['black',[0,0,0]],['red-wall',[.8,.15,.05]]]){
  const generation=await baker.start(input(true,color)); const oldInvisible=await frame();const finished=await baker.advance();const values=await readAtlas(baker.texture);
- const lit=await frame(),d=debugMaterial(mat);r.setMaterial(d.m,0);const sh=await frame();r.setMaterial(mat,0);d.m.destroy();d.e.destroy();
+ const lit=await frame(),sh=await diagnose();
  rows.push({name,generation,oldInvisible,finished,atlas:values,lit,sh});
  }
  const beforeDispose=baker.texture;detach();detach=undefined;const afterDetach=await frame();baker.dispose();const disposed=baker.progress;
