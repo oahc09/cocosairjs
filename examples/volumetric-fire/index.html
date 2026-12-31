@@ -56,7 +56,7 @@
         </script>
     </head>
     <body>
-        <div id="stage"><canvas id="GameCanvas"></canvas></div>
+        <div id="stage"><canvas id="GameCanvas" aria-label="Native fire scene with opaque depth blocker"></canvas></div>
         <section id="controls">
             <strong>Volumetric Fire</strong
             ><label
@@ -67,9 +67,17 @@
                     <option>64</option>
                     <option>128</option>
                 </select></label
+            ><label
+                >Field resolution
+                <select id="resolution">
+                    <option value=".5" selected>50%</option>
+                    <option value=".75">75%</option>
+                    <option value="1">100%</option>
+                </select></label
             ><label><input id="lighting" type="checkbox" checked />Light</label><button id="pause">Pause</button
             ><button id="reset">Reset seed</button><button id="slice">Slice atlas</button
-            ><button id="move">Move volume</button><output id="status">Starting…</output>
+            ><button id="move">Move volume</button><a style="color: #b4cde3" href="?renderer=webgpu">WebGPU</a
+            ><a style="color: #b4cde3" href="?renderer=webgl2">WebGL2 fallback</a><output id="status">Starting…</output>
         </section>
         <script type="module" src="./src/main.js"></script>
     </body>
