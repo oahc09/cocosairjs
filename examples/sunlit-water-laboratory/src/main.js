@@ -60,7 +60,7 @@ const state = {
     waves: true,
     deckSelfShadow: false,
     lookdev: 'base',
-    crafted: args.get('crafted') === '1',
+    crafted: args.get('crafted') !== '0',
     bloom: true,
     scale: 1,
     taa: true,
@@ -209,7 +209,7 @@ function lookdev(mode) {
     sun.illuminance = directional ? 23000 : 14000;
     sun.color = directional ? new cc.Color(255, 220, 176) : new cc.Color(255, 231, 184);
 }
-const initialLook = args.get('look') || 'base';
+const initialLook = args.get('look') || (state.crafted ? 'combined' : 'base');
 lookdev(initialLook);
 const authored = layout();
 const model = state.crafted ? await makeCraftedHallGLB(authored) : makeHallGLB(cc.primitives.box(), authored);
@@ -653,6 +653,9 @@ async function set(name, value) {
                 r.shadowCastingMode = value
                     ? cc.MeshRenderer.ShadowCastingMode.ON
                     : cc.MeshRenderer.ShadowCastingMode.OFF;
+    } else if (name === 'ao') {
+        const lit = state.lookdev === 'combined' || state.lookdev === 'light';
+        lookdev(value ? (lit ? 'combined' : 'ao') : lit ? 'light' : 'base');
     } else if (name === 'lookdev') {
         lookdev(value);
     } else if (name === 'feedback') {
@@ -682,6 +685,8 @@ async function set(name, value) {
 function updateControlState() {
     for (const name of ['gi', 'volume', 'reflection', 'refraction', 'caustics', 'waves', 'bloom'])
         $(name).setAttribute('aria-pressed', String(state[name]));
+    $('ao').setAttribute('aria-pressed', String(ao.enabled));
+    $('taa').setAttribute('aria-pressed', String(state.taa));
     $('play').textContent = state.playing ? 'Pause' : 'Play';
     $('play').setAttribute('aria-pressed', String(state.playing));
     $('scale').value = String(state.scale);
@@ -783,6 +788,8 @@ canvas.addEventListener('pointerdown', onPointer);
 window.addEventListener('resize', onResize);
 for (const name of ['gi', 'volume', 'reflection', 'refraction', 'caustics', 'waves', 'bloom'])
     $(name).onclick = () => void set(name, !state[name]).catch((e) => console.error(e));
+$('ao').onclick = () => void set('ao', !ao.enabled);
+$('taa').onclick = () => void set('taa', !state.taa);
 $('play').onclick = () => void set('playing', !state.playing);
 $('camera').onclick = () => void set('pose', state.pose + 1);
 $('reset').onclick = () => void reset();
@@ -825,6 +832,10 @@ window.__airSunlit = {
         error,
         capability,
         layoutCount: pbrRenderers.length,
+        qualityStatus:
+            state.scale === 0.5
+                ? 'experimental — richer scene did not meet original static SSIM target'
+                : 'scoped software GPU only — physical acceptance pending',
         giProgress: baker?.progress,
         volumeInfo: field?.info,
         depthInfo,

@@ -22,6 +22,7 @@ async function main() {
         '.bin': 'application/octet-stream',
         '.png': 'image/png',
     };
+    let aoDepthDiagnostic = null;
     const server = http.createServer((req, res) => {
         const url = new URL(req.url, 'http://localhost'),
             rel = decodeURIComponent(url.pathname).replace(/^\//, '');
@@ -37,6 +38,29 @@ async function main() {
             );
         if (!f.startsWith(base + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile())
             return res.writeHead(404).end();
+        if (process.env.AIR_HBAO_NATIVE_DEPTH && rel === 'vendor/builtin-source/generated/custom-effects.json') {
+            // Explicit one-factor local diagnostic only, not a production effect override.
+            const original = fs.readFileSync(f),
+                data = JSON.parse(original);
+            const hbao = data.find((d) => d.name === 'pipeline/post-process/hbao');
+            const hashes = [3465281292, 2628481242, 3381939462];
+            const old = 'depthHS = textureLod(DepthTex, fixUV(uv), 0.0).r * 2.0 - 1.0;';
+            const matched = hbao.shaders.filter((s) => hashes.includes(s.hash));
+            assert.equal(matched.length, 3);
+            for (const shader of matched) {
+                assert.equal(shader.glsl4.frag.split(old).length, 2);
+                shader.glsl4.frag = shader.glsl4.frag.replace(old, 'depthHS = textureLod(DepthTex, fixUV(uv), 0.0).r;');
+            }
+            const changed = Buffer.from(JSON.stringify(data));
+            aoDepthDiagnostic = {
+                input: sha(original),
+                output: sha(changed),
+                hashes,
+                scope: 'Native GLSL4 only, exact pinned stock HBAO depth lookup; diagnostic asset only',
+            };
+            res.writeHead(200, { 'Content-Type': 'application/json' }).end(changed);
+            return;
+        }
         res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' });
         fs.createReadStream(f).pipe(res);
     });
@@ -243,7 +267,9 @@ async function main() {
                         example +
                         '/?step=1&renderer=' +
                         backend +
-                        (process.env.AIR_CRAFTED ? '&crafted=1' : '') +
+                        (process.env.AIR_CRAFTED !== undefined
+                            ? '&crafted=' + encodeURIComponent(process.env.AIR_CRAFTED)
+                            : '') +
                         (process.env.AIR_LOOKDEV ? '&look=' + encodeURIComponent(process.env.AIR_LOOKDEV) : ''),
                 );
                 await Promise.race([
@@ -259,9 +285,7 @@ async function main() {
                     });
                 const initial = await step('initial', 3);
                 assert(initial.frames > 0);
-                if (process.env.AIR_CRAFTED) {
-                    assert(initial.crafted);
-                }
+                assert.equal(initial.crafted, process.env.AIR_CRAFTED !== '0');
                 if (process.env.AIR_LOOKDEV_DIAG) {
                     assert(backend === 'webgpu');
                     for (const mode of ['base', 'ao', 'light', 'combined']) {
@@ -406,6 +430,7 @@ async function main() {
     } finally {
         await browser?.close();
         await new Promise((resolve) => server.close(resolve));
+        if (aoDepthDiagnostic) result.aoDepthDiagnostic = aoDepthDiagnostic;
         console.log(JSON.stringify(result, null, 2));
     }
     for (const row of result.rows) {
