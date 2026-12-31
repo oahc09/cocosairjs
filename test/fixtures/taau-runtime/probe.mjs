@@ -32,6 +32,15 @@ const mover=rect('Near moving opaque piece',-7,0,0,4,20,236);
 const stable=rect('Same-depth stable temporal color',30,24,-.5,24,12,236);
 rect('Stable-color contrast stripe',42.5,24,-.495,1,12,236);
 if(args.get('motion')==='1'&&!taa.trackRigidMotion(mover.r))throw Error('track rigid failed');
+const motionCase=args.get('authored');
+let motionMap, motionStripe;
+if(motionCase){
+ motionStripe=rect('Moving same-depth contrast stripe',-5.5,0,.005,1,20,236);
+ if(motionCase!=='none'){
+  motionMap=new m.Texture2D();motionMap.reset({width:W,height:H,format:m.Texture2D.PixelFormat.RGBA32F});
+  motionMap.setFilters(m.Texture2D.Filter.NEAREST,m.Texture2D.Filter.NEAREST);taa.motionVectorTexture=motionMap;
+ }
+}
 const canvasNode=new m.Node('Native pixel UI canvas');scene.addChild(canvasNode);canvasNode.layer=m.Layers.Enum.UI_2D;
 const uiTransform=canvasNode.addComponent(m.UITransform);uiTransform.setContentSize(W,H);
 const canvas=canvasNode.addComponent(m.Canvas);canvas.alignCanvasWithScreen=false;canvas.cameraComponent=ui.c;
@@ -49,6 +58,7 @@ builder.renderCamera=function(c,pipeline){
  const tx=pass.addTexture;pass.addTexture=function(id,b,...more){row.inputs[b]=id;return tx.call(this,id,b,...more);};
  const rt=pass.addRenderTarget;pass.addRenderTarget=function(id,...more){row.outputs.push(id);return rt.call(this,id,...more);};
  const aq=pass.addQueue;pass.addQueue=function(...more){const q=aq.call(this,...more),quad=q.addCameraQuad;q.addCameraQuad=function(c,mat,...r){
+  row.passName=pass.name;const options=mat.getProperty('airTemporalOptions');if(options)row.temporal=[options.x,options.y,options.z,options.w];
   const v=mat.getProperty('taaParams1');if(v)row.params=[v.x,v.y,v.z,v.w]; const sz=mat.getProperty('taaTextureSize');if(sz)row.size=[sz.x,sz.y,sz.z,sz.w];
   return quad.call(this,c,mat,...r);
  };return q;};return pass;};
@@ -63,6 +73,16 @@ try{
  const frames=args.get('sequence')==='1'?8:2;
  for(let i=0;i<frames;i++){
   mover.n.setPosition(-7+(i%2)*8,0,0);
+  if(motionStripe){
+   motionStripe.n.setPosition(-5.5+(i%2)*8,0,.005);
+   if(i===1)mover.r.getMaterialInstance(0).setProperty('mainColor',new m.Color(116,116,116,255));
+   if(motionMap){
+    const data=new Float32Array(W*H*4);
+    if(i===1){for(let y=38;y<58;y++)for(let x=79;x<83;x++){
+      const at=(y*W+x)*4;data[at]=motionCase==='wrong-vector'?8/W:-8/W;data[at+2]=motionCase==='wrong-depth'?99:4.975;data[at+3]=1;
+    }}motionMap.uploadData(data);
+   }
+  }
   if(i===1)stable.r.getMaterialInstance(0).setProperty('mainColor',new m.Color(116,116,116,255));
   if(args.get('sequence')==='1'){
    if(i===2){main.n.setPosition(2,0,5);main.n.lookAt(new m.Vec3(2,0,0));}
@@ -76,8 +96,8 @@ try{
   const scan=Array.from({length:17},(_,n)=>raw[(h/2*w+(w-W)/2+69+n)*4]);
   const stableScan=Array.from({length:5},(_,n)=>raw[((h/2+24)*w+(w-W)/2+119+n)*4]);
   const uiScan=Array.from({length:22},(_,n)=>u[((H/2+25)*W+50+n)*4]);
-  records.push({i,extent:[w,h],scale:pp.shadingScale,draws:active,scan,stableScan,uiScan,mainHash:await digest(raw),uiHash:await digest(u)});
+  records.push({i,extent:[w,h],scale:pp.shadingScale,draws:active,scan,stableScan,uiScan,mainHash:await digest(raw),uiHash:await digest(u),status:builder.getCameraPasses(main.c.camera).find(p=>p.name==='TAAPass')?.getTemporalUpscaleStatus?.(main.c.camera)});
   if(i===1||i===frames-1){(window.shots??={})['main-'+i]=png(raw,w,h);window.shots['ui-'+i]=png(u,W,H);}
  }
  window.taauReceipt={records,mode,scale,webgl:!!document.getElementById('GameCanvas').getContext('webgl2')};
-}catch(e){window.taauError=e.stack||String(e);window.taauReceipt={records,mode,scale};}finally{builder.renderCamera=orig;clock.end();await app.close();}
+}catch(e){window.taauError=e.stack||String(e);window.taauReceipt={records,mode,scale};}finally{builder.renderCamera=orig;clock.end();await app.close();motionMap?.destroy();}
