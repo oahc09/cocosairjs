@@ -1,0 +1,425 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> cocosair.js@1.0.0 build:all
+> node tools/build/build.cjs --format esm && node tools/build/build.cjs --format esm --min && node tools/build/build-dts.cjs && node tools/build/prepare-package.cjs && node tools/verify/published-artifacts.cjs
+
+[build] cocosair moduleFormat=esm min=false
+[build] AIR_BUILD_DATE=202701010500 AIR_BUILD_NUMBER=312
+Module source "internal-constants":
+function tryDefineGlobal (name, value) {
+    const _global = typeof window === 'undefined' ? global : window;
+    if (typeof _global[name] === 'undefined') {
+        return (_global[name] = value);
+    } else {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        return _global[name];
+    }
+}
+export const HTML5 = true;
+
+export const NATIVE = false;
+
+export const ANDROID = false;
+
+export const IOS = false;
+
+export const MAC = false;
+
+export const WINDOWS = false;
+
+export const LINUX = false;
+
+export const OHOS = false;
+
+export const OPEN_HARMONY = false;
+
+export const WECHAT = false;
+tryDefineGlobal('CC_WECHAT', false);
+
+export const WECHAT_MINI_PROGRAM = false;
+
+export const XIAOMI = false;
+tryDefineGlobal('CC_XIAOMI', false);
+
+export const ALIPAY = false;
+tryDefineGlobal('CC_ALIPAY', false);
+
+export const TAOBAO = false;
+
+export const TAOBAO_MINIGAME = false;
+
+export const BYTEDANCE = false;
+tryDefineGlobal('CC_BYTEDANCE', false);
+
+export const OPPO = false;
+tryDefineGlobal('CC_OPPO', false);
+
+export const VIVO = false;
+tryDefineGlobal('CC_VIVO', false);
+
+export const HUAWEI = false;
+tryDefineGlobal('CC_HUAWEI', false);
+
+export const MIGU = false;
+tryDefineGlobal('CC_MIGU', false);
+
+export const HONOR = false;
+tryDefineGlobal('CC_HONOR', false);
+
+export const COCOS_RUNTIME = false;
+tryDefineGlobal('CC_COCOS_RUNTIME', false);
+
+export const SUD = false;
+tryDefineGlobal('CC_SUD', false);
+
+export const SUDV2 = false;
+tryDefineGlobal('CC_SUDV2', false);
+
+export const NODEJS = false;
+tryDefineGlobal('CC_NODEJS', false);
+
+export const EDITOR = false;
+tryDefineGlobal('CC_EDITOR', false);
+
+export const EDITOR_NOT_IN_PREVIEW = false;
+
+export const PREVIEW = false;
+tryDefineGlobal('CC_PREVIEW', false);
+
+export const BUILD = true;
+tryDefineGlobal('CC_BUILD', true);
+
+export const TEST = false;
+tryDefineGlobal('CC_TEST', false);
+
+export const DEBUG = true;
+tryDefineGlobal('CC_DEBUG', true);
+
+export const SERVER_MODE = false;
+
+export const DEV = false;
+tryDefineGlobal('CC_DEV', false);
+
+export const MINIGAME = false;
+tryDefineGlobal('CC_MINIGAME', false);
+
+export const RUNTIME_BASED = false;
+tryDefineGlobal('CC_RUNTIME_BASED', false);
+
+export const SUPPORT_JIT = false;
+tryDefineGlobal('CC_SUPPORT_JIT', false);
+
+export const JSB = false;
+tryDefineGlobal('CC_JSB', false);
+
+export const NOT_PACK_PHYSX_LIBS = false;
+
+export const NET_MODE = 0;
+
+export const WEBGPU = false;
+
+export const NATIVE_CODE_BUNDLE_MODE = 2;
+
+export const WASM_SUBPACKAGE = false;
+
+export const CULL_MESHOPT = true;
+
+export const LOAD_SPINE_MANUALLY = false;
+
+export const LOAD_BOX2D_MANUALLY = false;
+
+export const LOAD_BULLET_MANUALLY = false;
+
+export const LOAD_PHYSX_MANUALLY = false;
+
+export const USE_3D = true;
+
+export const USE_UI_SKEW = false;
+
+export const USE_XR = false;
+
+export const USE_SORTING_2D = false;
+
+
+Module source "cc":
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/air.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/base.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/worker.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/worker-pool.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/webassembly.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/gfx-webgl2.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/gfx-webgpu.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/gfx-empty.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/3d.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/animation.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/skeletal-animation.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/primitive.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/tween.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/custom-pipeline.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/legacy-pipeline.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/profiler.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/video.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/webview.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/2d.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/sorting.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/physics-2d-framework.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/particle-2d.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/tiled-map.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/ui.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/spine.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/dragon-bones.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/physics-2d-box2d.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/physics-builtin.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/physics-framework.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/physics-cannon.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/custom-pipeline-post-process.ts';
+Redirect module pal/wasm to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/pal/wasm/wasm-web.js
+Redirect module pal/worker to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/air/platform/worker-web.ts
+Redirect module internal:native to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/native-binding/impl.ts
+Redirect module pal/system-info to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/pal/system-info/web/system-info.js
+Redirect module /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/spine/lib/spine-version.ts to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/spine/lib/spine-version-dynamic.ts
+Redirect module /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/2d/renderer/native-2d.ts to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/2d/renderer/native-2d-empty.ts
+Redirect module pal/screen-adapter to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/pal/screen-adapter/web/screen-adapter.js
+Redirect module pal/env to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/pal/env/web/env.js
+Redirect module pal/pacer to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/pal/pacer/pacer-web.js
+Redirect module pal/input to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/pal/input/web/index.js
+Redirect module /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/animation/marionette/runtime-exports.ts to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/animation/marionette/index-empty.ts
+Redirect module pal/minigame to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/pal/minigame/non-minigame.js
+Redirect module /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/spine/lib/spine-instantiate.ts to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/spine/lib/air-spine-instantiate-js.ts
+[BABEL] Note: The code generator has deoptimised the styling of /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/air/builtin/builtin-effects.ts as it exceeds the max of 500KB.
+[BABEL] Note: The code generator has deoptimised the styling of /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/air/builtin/builtin-glsl4.ts as it exceeds the max of 500KB.
+Redirect module pal/audio to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/pal/audio/web/player.js
+Circular dependency: src/cocos/scene-graph/component-activity-control.ts -> src/cocos/scene-graph/component-scheduler.ts -> src/cocos/scene-graph/component-activity-control.ts
+Circular dependency: src/cocos/core/scheduler.ts -> src/cocos/scene-graph/component-activity-control.ts -> src/cocos/core/scheduler.ts
+==== Performance ====
+{"# BUILD":[32649.628988,1396017296,1587222088],"## initialize":[14209.045850999999,854243800,1045459856],"- plugin 11 (node-resolve) - buildStart":[0.27009300000008807,7688,191235672],"- plugin 13 (commonjs) - buildStart":[0.2234129999999368,12344,191249464],"- plugin 14 (@cocos/typescript) - buildStart":[14208.32063,854206336,1045456344],"## generate module graph":[13451.180771,1620125800,2665587360],"- plugin 0 (commonjs--resolver) - resolveId":[44.527179999851796,11616496,2660721656],"- plugin 6 (@cocos/ccbuild|external-loader) - resolveId":[16.519679000093674,3404624,2660410056],"- plugin 7 (@cocos/ccbuild|module-overrides) - resolveId":[19.888907999871662,1818336,2660422080],"- plugin 8 (virtual) - resolveId":[30.91548199985118,7574152,2660424152],"- plugin 6 (@cocos/ccbuild|external-loader) - load":[6.353838999970321,-2535000,2660753248],"- plugin 7 (@cocos/ccbuild|module-overrides) - load":[8.04697399997167,243720,2660754720],"- plugin 8 (virtual) - load":[3.24779199992372,821984,2660755560],"- plugin 1 (air-line-endings) - transform":[109.37973700000111,200417640,2660764936],"- plugin 2 (air-webgpu-assets) - transform":[5.439364000003479,2508648,2660768856],"- plugin 3 (air-box2d-assets) - transform":[20.883599999977378,7359632,2660773776],"- plugin 4 (air-build-metadata) - transform":[8.267761999904906,3499912,2660777696],"- plugin 5 (air-esm-helpers) - transform":[35.033402999957616,67750600,2660781600],"- plugin 12 (json) - transform":[5.399673000007169,1274432,2660783872],"- plugin 13 (commonjs) - transform":[151.85226999999395,33441464,2660786232],"- plugin 15 (babel) - transform":[118.71550100006607,24114392,2660788928],"- plugin 16 (air-transform-count) - transform":[5.14060399994014,551696,2661493928],"generate ast":[1481.1942110000182,921135048,2661566176],"- plugin 9 (@cocos/ccbuild|module-query-plugin) - resolveId":[24.097657999775038,2652208,2660491096],"- plugin 10 (ts-paths) - resolveId":[15.288759999959439,1754784,2660645824],"- plugin 14 (@cocos/typescript) - resolveId":[189.26331200010827,37934376,2660737056],"- plugin 15 (babel) - resolveId":[2.964339999951335,-259760,2660743608],"- plugin 11 (node-resolve) - resolveId":[6.968592999981411,1845232,2635811768],"- plugin 11 (node-resolve) - load":[3.224037000009048,331616,2660756416],"- plugin 13 (commonjs) - load":[4.395406000001458,99912,2660758296],"- plugin 14 (@cocos/typescript) - load":[24.820670999888534,8027576,2635848848],"- plugin 15 (babel) - load":[55.96246300000348,6908008,2300095568],"## sort and bind modules":[355.42371300000013,34423888,2700011352],"## mark included statements":[4628.865678000002,-1113308560,1586702824],"treeshaking pass 1":[2714.3770170000025,-1158483504,1542266712],"treeshaking pass 2":[749.9681170000003,43246240,1585512984],"treeshaking pass 3":[398.15328299999965,1220288,1586733304],"treeshaking pass 4":[388.3072319999992,-3562080,1583171256],"treeshaking pass 5":[375.7196499999991,3531104,1586702392],"- plugin 13 (commonjs) - buildEnd":[0.144575000005716,1528,1586709184],"- plugin 14 (@cocos/typescript) - buildEnd":[4.485239000001457,511632,1587220848]}
+====             ====
+[cache] {"reused":false,"reason":"cold","transformed":1225,"modules":1225,"elapsedMs":36750}
+[build] ccbuild done in 39.2s
+[build] output: build/cocosair.module.js.map (source map)
+[build] output: build/cocosair.module.js
+[build] output: build/package.json (type: module)
+[build] output: build/gltf-decoders/package.json (type: commonjs)
+[build] cleaned: build/.tmp-dev-1798750843394
+[build] cocosair moduleFormat=esm min=true
+[build] AIR_BUILD_DATE=202701010501 AIR_BUILD_NUMBER=313
+Module source "internal-constants":
+function tryDefineGlobal (name, value) {
+    const _global = typeof window === 'undefined' ? global : window;
+    if (typeof _global[name] === 'undefined') {
+        return (_global[name] = value);
+    } else {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        return _global[name];
+    }
+}
+export const HTML5 = true;
+
+export const NATIVE = false;
+
+export const ANDROID = false;
+
+export const IOS = false;
+
+export const MAC = false;
+
+export const WINDOWS = false;
+
+export const LINUX = false;
+
+export const OHOS = false;
+
+export const OPEN_HARMONY = false;
+
+export const WECHAT = false;
+tryDefineGlobal('CC_WECHAT', false);
+
+export const WECHAT_MINI_PROGRAM = false;
+
+export const XIAOMI = false;
+tryDefineGlobal('CC_XIAOMI', false);
+
+export const ALIPAY = false;
+tryDefineGlobal('CC_ALIPAY', false);
+
+export const TAOBAO = false;
+
+export const TAOBAO_MINIGAME = false;
+
+export const BYTEDANCE = false;
+tryDefineGlobal('CC_BYTEDANCE', false);
+
+export const OPPO = false;
+tryDefineGlobal('CC_OPPO', false);
+
+export const VIVO = false;
+tryDefineGlobal('CC_VIVO', false);
+
+export const HUAWEI = false;
+tryDefineGlobal('CC_HUAWEI', false);
+
+export const MIGU = false;
+tryDefineGlobal('CC_MIGU', false);
+
+export const HONOR = false;
+tryDefineGlobal('CC_HONOR', false);
+
+export const COCOS_RUNTIME = false;
+tryDefineGlobal('CC_COCOS_RUNTIME', false);
+
+export const SUD = false;
+tryDefineGlobal('CC_SUD', false);
+
+export const SUDV2 = false;
+tryDefineGlobal('CC_SUDV2', false);
+
+export const NODEJS = false;
+tryDefineGlobal('CC_NODEJS', false);
+
+export const EDITOR = false;
+tryDefineGlobal('CC_EDITOR', false);
+
+export const EDITOR_NOT_IN_PREVIEW = false;
+
+export const PREVIEW = false;
+tryDefineGlobal('CC_PREVIEW', false);
+
+export const BUILD = true;
+tryDefineGlobal('CC_BUILD', true);
+
+export const TEST = false;
+tryDefineGlobal('CC_TEST', false);
+
+export const DEBUG = true;
+tryDefineGlobal('CC_DEBUG', true);
+
+export const SERVER_MODE = false;
+
+export const DEV = false;
+tryDefineGlobal('CC_DEV', false);
+
+export const MINIGAME = false;
+tryDefineGlobal('CC_MINIGAME', false);
+
+export const RUNTIME_BASED = false;
+tryDefineGlobal('CC_RUNTIME_BASED', false);
+
+export const SUPPORT_JIT = false;
+tryDefineGlobal('CC_SUPPORT_JIT', false);
+
+export const JSB = false;
+tryDefineGlobal('CC_JSB', false);
+
+export const NOT_PACK_PHYSX_LIBS = false;
+
+export const NET_MODE = 0;
+
+export const WEBGPU = false;
+
+export const NATIVE_CODE_BUNDLE_MODE = 2;
+
+export const WASM_SUBPACKAGE = false;
+
+export const CULL_MESHOPT = true;
+
+export const LOAD_SPINE_MANUALLY = false;
+
+export const LOAD_BOX2D_MANUALLY = false;
+
+export const LOAD_BULLET_MANUALLY = false;
+
+export const LOAD_PHYSX_MANUALLY = false;
+
+export const USE_3D = true;
+
+export const USE_UI_SKEW = false;
+
+export const USE_XR = false;
+
+export const USE_SORTING_2D = false;
+
+
+Module source "cc":
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/air.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/base.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/worker.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/worker-pool.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/webassembly.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/gfx-webgl2.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/gfx-webgpu.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/gfx-empty.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/3d.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/animation.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/skeletal-animation.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/primitive.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/tween.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/custom-pipeline.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/legacy-pipeline.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/profiler.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/video.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/webview.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/2d.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/sorting.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/physics-2d-framework.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/particle-2d.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/tiled-map.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/ui.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/spine.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/dragon-bones.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/physics-2d-box2d.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/physics-builtin.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/physics-framework.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/physics-cannon.ts';
+export * from '/workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/exports/custom-pipeline-post-process.ts';
+Redirect module pal/wasm to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/pal/wasm/wasm-web.js
+Redirect module internal:native to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/native-binding/impl.ts
+Redirect module pal/worker to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/air/platform/worker-web.ts
+Redirect module pal/system-info to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/pal/system-info/web/system-info.js
+Redirect module /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/spine/lib/spine-version.ts to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/spine/lib/spine-version-dynamic.ts
+Redirect module pal/screen-adapter to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/pal/screen-adapter/web/screen-adapter.js
+Redirect module pal/env to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/pal/env/web/env.js
+Redirect module pal/pacer to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/pal/pacer/pacer-web.js
+Redirect module pal/input to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/pal/input/web/index.js
+Redirect module /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/2d/renderer/native-2d.ts to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/2d/renderer/native-2d-empty.ts
+Redirect module /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/animation/marionette/runtime-exports.ts to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/animation/marionette/index-empty.ts
+Redirect module /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/spine/lib/spine-instantiate.ts to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/cocos/spine/lib/air-spine-instantiate-js.ts
+Redirect module pal/minigame to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/pal/minigame/non-minigame.js
+[BABEL] Note: The code generator has deoptimised the styling of /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/air/builtin/builtin-effects.ts as it exceeds the max of 500KB.
+[BABEL] Note: The code generator has deoptimised the styling of /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/air/builtin/builtin-glsl4.ts as it exceeds the max of 500KB.
+Redirect module pal/audio to /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/pal/audio/web/player.js
+Circular dependency: src/cocos/scene-graph/component-activity-control.ts -> src/cocos/scene-graph/component-scheduler.ts -> src/cocos/scene-graph/component-activity-control.ts
+Circular dependency: src/cocos/core/scheduler.ts -> src/cocos/scene-graph/component-activity-control.ts -> src/cocos/core/scheduler.ts
+==== Performance ====
+{"# BUILD":[35011.872296999994,1511238712,1701988064],"## initialize":[14644.198352,853958144,1044718760],"- plugin 11 (node-resolve) - buildStart":[0.16758999999979096,7688,190780264],"- plugin 13 (commonjs) - buildStart":[0.18340299999999843,12344,190794056],"- plugin 14 (@cocos/typescript) - buildStart":[14643.637426,853920648,1044715248],"## generate module graph":[16017.003239,409502584,1454223048],"- plugin 0 (commonjs--resolver) - resolveId":[40.11551899999722,17133928,2722898080],"- plugin 6 (@cocos/ccbuild|external-loader) - resolveId":[17.92892400002347,-5205632,2721447056],"- plugin 7 (@cocos/ccbuild|module-overrides) - resolveId":[21.830894999859083,1417480,2721462192],"- plugin 8 (virtual) - resolveId":[32.85143600021911,4971416,2721464232],"- plugin 6 (@cocos/ccbuild|external-loader) - load":[4.653192000056151,327104,2722929656],"- plugin 7 (@cocos/ccbuild|module-overrides) - load":[8.30070899997554,594872,2722931128],"- plugin 8 (virtual) - load":[3.5250920000289625,947200,2722931968],"- plugin 1 (air-line-endings) - transform":[113.4652389999228,199477368,2722941144],"- plugin 2 (air-webgpu-assets) - transform":[5.768040999870209,2591176,2722945064],"- plugin 3 (air-box2d-assets) - transform":[18.94512100000793,6861632,2722949984],"- plugin 4 (air-build-metadata) - transform":[9.092450999936773,3571640,2722953904],"- plugin 5 (air-esm-helpers) - transform":[34.59368800001175,67682904,2722957808],"- plugin 12 (json) - transform":[5.540072999940094,1289064,2722960080],"- plugin 13 (commonjs) - transform":[156.43322600006104,28270968,2722962440],"- plugin 15 (babel) - transform":[121.39225200000328,35683800,2722965136],"generate ast":[1816.1830379999847,940955072,2722975184],"- plugin 9 (@cocos/ccbuild|module-query-plugin) - resolveId":[25.27041200001804,4807256,2721530920],"- plugin 10 (ts-paths) - resolveId":[16.02163499972812,1712880,2721685176],"- plugin 14 (@cocos/typescript) - resolveId":[206.88902400014013,51769128,2721776680],"- plugin 15 (babel) - resolveId":[3.028187000019898,87504,2721783264],"- plugin 11 (node-resolve) - resolveId":[6.751903000009406,1252608,2632072624],"- plugin 11 (node-resolve) - load":[3.4912199999162112,349624,2722932824],"- plugin 13 (commonjs) - load":[4.929909999918891,243800,2722934704],"- plugin 14 (@cocos/typescript) - load":[28.993045000022903,7912776,2636458728],"- plugin 15 (babel) - load":[58.3431060000039,171000,2354350792],"## sort and bind modules":[431.65715700000146,35836560,1490059712],"## mark included statements":[3913.7002809999976,211411808,1701471552],"treeshaking pass 1":[2083.046343000002,166172088,1657000944],"treeshaking pass 2":[657.8651790000004,43297584,1700298560],"treeshaking pass 3":[464.2806249999994,1409344,1701707936],"treeshaking pass 4":[355.32573799999955,-3751328,1697956640],"treeshaking pass 5":[351.07880000000296,3514448,1701471120],"- plugin 13 (commonjs) - buildEnd":[0.16720899999927497,1528,1701477944],"- plugin 14 (@cocos/typescript) - buildEnd":[4.443340999998327,508848,1701986824]}
+====             ====
+[build] ccbuild done in 62.1s
+[build] output: build/cocosair.module.min.js.map (source map)
+[build] output: build/cocosair.module.min.js
+[build] output: build/package.json (type: module)
+[build] output: build/gltf-decoders/package.json (type: commonjs)
+[build] cleaned: build/.tmp-min-1798750883724
+[dts] bundling type declarations (this may take a few minutes) ...
+Typescript version: 4.9.5
+With index: true
+With exports: false
+With editor exports: true
+Unbundled will write to: /workspace/scratch/62d43a81bbde/upstream-u15-frozen/src/__dts_before_bundle
+Generating...
+It's 1/1/2027, 5:02:41 AM, we're still doing the hack for spine-core.d.ts
+Bundling...
+DeprecationWarning: 'createIndexSignature' has been deprecated since v4.8.0. Decorators are no longer supported for this function. Callers should switch to an overload that does not accept a 'decorators' parameter.
+DeprecationWarning: '' has been deprecated since v4.0.0. Use the appropriate method on 'ts.factory' or the 'factory' supplied by your transformation context instead.
+Don't know how to handle type `${x}`(Syntax Kind: TemplateLiteralType)
+Don't know how to handle type `${x}`(Syntax Kind: TemplateLiteralType)
+Don't know how to handle element enable of interface
+Don't know how to handle element enable of interface
+Don't know how to handle type `${'position' | 'scale'}.${'x' | 'y' | 'z'}`(Syntax Kind: TemplateLiteralType)
+Don't know how to handle type `${x}`(Syntax Kind: TemplateLiteralType)
+Don't know how to handle type `${x}`(Syntax Kind: TemplateLiteralType)
+Don't know how to handle element enable of interface
+Don't know how to handle element enable of interface
+Don't know how to handle type `${'position' | 'scale'}.${'x' | 'y' | 'z'}`(Syntax Kind: TemplateLiteralType)
+[dts] done in 21.0s → build/cocosair.module.d.ts
+[package] cocosair.module.js -> build/npm/cocosair.module.js (source map omitted)
+[package] cocosair.module.min.js -> build/npm/cocosair.module.min.js (source map omitted)
+[published-artifacts] 5 markers x 2 bundles: PASS (build/npm/cocosair.module.js 9700542B, build/npm/cocosair.module.min.js 6098691B)
