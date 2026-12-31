@@ -110,6 +110,8 @@ try{
    }
   }
   if(i===1)stable.r.getMaterialInstance(0).setProperty('mainColor',new m.Color(116,116,116,255));
+  if(i===1&&args.get('unsupported')==='1')mover.r.getMaterialInstance(0).recompileShaders({USE_ALPHA_TEST:true});
+  if(i===1&&args.get('newObject')==='1')rect('New nearer rigid occluder',1,0,.1,4,20,116);
   if(args.get('sequence')==='1'){
    if(i===2){main.n.setPosition(2,0,5);main.n.lookAt(new m.Vec3(2,0,0));}
    if(i===3){main.n.setPosition(0,0,5);main.n.lookAt(m.Vec3.ZERO);taa.resetHistory();}
@@ -122,7 +124,7 @@ try{
    if(i===2)auxTaa.enabled=false;
    if(i===3)auxTaa.enabled=true;
   }
-  active=[];await clock.step();const raw=await read(main.rt),u=await read(ui.rt),w=main.rt.width,h=main.rt.height;
+  active=[];autoMotionTexture=undefined;await clock.step();const raw=await read(main.rt),u=await read(ui.rt),w=main.rt.width,h=main.rt.height;
   if(raw.length!==w*h*4||u.length!==W*H*4)throw Error('Native RT readback extent mismatch');
   const scan=Array.from({length:17},(_,n)=>raw[(h/2*w+(w-W)/2+69+n)*4]);
   const stableScan=Array.from({length:5},(_,n)=>raw[((h/2+24)*w+(w-W)/2+119+n)*4]);

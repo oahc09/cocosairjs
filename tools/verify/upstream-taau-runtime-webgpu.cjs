@@ -14,7 +14,7 @@ async function main(){
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  const uri='http://127.0.0.1:'+server.address().port;
- const cases=process.env.AIR_AUTO_ONLY==='1'?[['motion-none','mode=candidate&scale=1&motion=1&authored=none'],['motion-valid','mode=candidate&scale=1&motion=1&authored=valid'],['motion-auto','mode=candidate&scale=1&motion=1&authored=auto']]:process.env.AIR_EXPECT_RED==='1'?[['off-full','mode=off&scale=1'],['stock-full','mode=stock&scale=1'],['candidate-full','mode=candidate&scale=1'],['candidate-half','mode=candidate&scale=.5']]:[
+ const cases=process.env.AIR_AUTO_ONLY==='1'?[['motion-none','mode=candidate&scale=1&motion=1&authored=none'],['motion-valid','mode=candidate&scale=1&motion=1&authored=valid'],['motion-auto','mode=candidate&scale=1&motion=1&authored=auto'],['motion-auto-sequence','mode=candidate&scale=.5&jitter=1&motion=1&authored=auto&sequence=1'],['motion-auto-unsupported','mode=candidate&scale=1&authored=auto&unsupported=1'],['motion-off-unsupported','mode=off&scale=1&authored=auto&unsupported=1'],['motion-auto-new','mode=candidate&scale=1&authored=auto&newObject=1'],['motion-off-new','mode=off&scale=1&authored=auto&newObject=1']]:process.env.AIR_EXPECT_RED==='1'?[['off-full','mode=off&scale=1'],['stock-full','mode=stock&scale=1'],['candidate-full','mode=candidate&scale=1'],['candidate-half','mode=candidate&scale=.5']]:[
  ['off-full','mode=off&scale=1'],['stock-full','mode=stock&scale=1'],['candidate-full','mode=candidate&scale=1'],['candidate-half','mode=candidate&scale=.5'],['candidate-two-thirds','mode=candidate&scale=.67'],['candidate-sequence','mode=candidate&scale=.5&jitter=1&motion=1&sequence=1'],['motion-none','mode=candidate&scale=1&motion=1&authored=none'],['motion-valid','mode=candidate&scale=1&motion=1&authored=valid'],['motion-wrong-depth','mode=candidate&scale=1&motion=1&authored=wrong-depth'],['candidate-bilinear-fsr','mode=candidate&scale=.5&filter=bilinear&fsr=1'],['stock-fsr-control','mode=stock&scale=.5&fsr=1'],['fallback-isolation','mode=candidate&scale=1&isolation=1'],['two-temporal','mode=candidate&scale=.5&twoCamera=1'],['aux-only-control','mode=candidate&scale=.5&twoCamera=1&disableMain=1']];
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-webgpu-adapter=swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface','--enable-unsafe-webgpu']});
@@ -40,6 +40,19 @@ async function main(){
     assert(at('motion-auto',81)>at('motion-none',81)+50,'actual automatic rigid raster retains moving-object history');
     assert(Math.abs(at('motion-auto',81)-at('motion-valid',81))<=2,'automatic vector agrees with independent authored control');
     assert.equal(a.uiHash,n.uiHash);assert.equal(a.uiHash,v.uiHash);
+    const seq=rows['motion-auto-sequence'].receipt.records;
+    const resolve=f=>f.draws.find(d=>d.camera==='main'&&d.passName?.startsWith('CameraTAAUResolve'));
+    for(const [i,f] of seq.entries()){
+      assert.equal(f.status.motionReason,'native rigid raster');assert(f.autoMotion,JSON.stringify(f.status));
+      assert.deepEqual([f.autoMotion.width,f.autoMotion.height],f.extent.map(v=>Math.floor(v*f.scale)));
+      assert.equal(resolve(f).params[2],[0,3,4,5,6].includes(i)?0:.9);
+      if([0,3,4,5,6].includes(i))assert(f.autoMotion.at.every(v=>v[3]===-1),'invalid prior at first/cut/scale/resize '+i);
+      assert.equal(f.uiHash,a.uiHash);
+    }
+    const bad=frame('motion-auto-unsupported');assert.equal(bad.status.motionReason,'unsupported-visible-geometry-or-device');assert.equal(resolve(bad).params[2],0);assert.equal(bad.autoMotion,null);
+    assert.equal(bad.mainHash,frame('motion-off-unsupported').mainHash,'unsupported actual geometry has no invalid history');
+    const fresh=frame('motion-auto-new');assert.equal(fresh.autoMotion.at[1][3],-1,'new actual rigid occluder has no prior identity');
+    assert.equal(at('motion-auto-new',81),at('motion-off-new',81),'new visible rigid occluder rejects history');
     return;
   }
   assert(at('off-full',74)===0&&at('off-full',75)>200,'actual newly revealed far surface / adjacent same-depth bright control');
