@@ -14,7 +14,7 @@ async function main(){
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  const uri='http://127.0.0.1:'+server.address().port;
- const cases=process.env.AIR_AUTO_ONLY==='1'?[['motion-none','mode=candidate&scale=1&motion=1&authored=none'],['motion-valid','mode=candidate&scale=1&motion=1&authored=valid'],['motion-auto','mode=candidate&scale=1&motion=1&authored=auto'],['motion-auto-sequence','mode=candidate&scale=.5&jitter=1&motion=1&authored=auto&sequence=1'],['motion-auto-unsupported','mode=candidate&scale=1&authored=auto&unsupported=1'],['motion-off-unsupported','mode=off&scale=1&authored=auto&unsupported=1'],['motion-auto-new','mode=candidate&scale=1&authored=auto&newObject=1'],['motion-off-new','mode=off&scale=1&authored=auto&newObject=1']]:process.env.AIR_EXPECT_RED==='1'?[['off-full','mode=off&scale=1'],['stock-full','mode=stock&scale=1'],['candidate-full','mode=candidate&scale=1'],['candidate-half','mode=candidate&scale=.5']]:[
+ const cases=process.env.AIR_AUTO_ONLY==='1'?[['motion-none','mode=candidate&scale=1&motion=1&authored=none'],['motion-valid','mode=candidate&scale=1&motion=1&authored=valid'],['motion-auto','mode=candidate&scale=1&motion=1&authored=auto'],['motion-auto-sequence','mode=candidate&scale=.5&jitter=1&motion=1&authored=auto&sequence=1'],['motion-auto-unsupported','mode=candidate&scale=1&authored=auto&unsupported=1'],['motion-off-unsupported','mode=off&scale=1&authored=auto&unsupported=1'],['motion-auto-new','mode=candidate&scale=1&authored=auto&newObject=1'],['motion-off-new','mode=off&scale=1&authored=auto&newObject=1'],['motion-auto-blend','mode=candidate&scale=1&authored=auto&blend=1'],['motion-off-blend','mode=off&scale=1&authored=auto&blend=1'],['motion-auto-dual','mode=candidate&scale=.5&authored=auto&twoCamera=1'],['motion-auto-aux-only','mode=candidate&scale=.5&authored=auto&twoCamera=1&disableMain=1'],['motion-auto-perspective','mode=candidate&scale=1&authored=auto&perspective=1']]:process.env.AIR_EXPECT_RED==='1'?[['off-full','mode=off&scale=1'],['stock-full','mode=stock&scale=1'],['candidate-full','mode=candidate&scale=1'],['candidate-half','mode=candidate&scale=.5']]:[
  ['off-full','mode=off&scale=1'],['stock-full','mode=stock&scale=1'],['candidate-full','mode=candidate&scale=1'],['candidate-half','mode=candidate&scale=.5'],['candidate-two-thirds','mode=candidate&scale=.67'],['candidate-sequence','mode=candidate&scale=.5&jitter=1&motion=1&sequence=1'],['motion-none','mode=candidate&scale=1&motion=1&authored=none'],['motion-valid','mode=candidate&scale=1&motion=1&authored=valid'],['motion-wrong-depth','mode=candidate&scale=1&motion=1&authored=wrong-depth'],['candidate-bilinear-fsr','mode=candidate&scale=.5&filter=bilinear&fsr=1'],['stock-fsr-control','mode=stock&scale=.5&fsr=1'],['fallback-isolation','mode=candidate&scale=1&isolation=1'],['two-temporal','mode=candidate&scale=.5&twoCamera=1'],['aux-only-control','mode=candidate&scale=.5&twoCamera=1&disableMain=1']];
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-webgpu-adapter=swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface','--enable-unsafe-webgpu']});
@@ -53,6 +53,16 @@ async function main(){
     assert.equal(bad.mainHash,frame('motion-off-unsupported').mainHash,'unsupported actual geometry has no invalid history');
     const fresh=frame('motion-auto-new');assert.equal(fresh.autoMotion.at[1][3],-1,'new actual rigid occluder has no prior identity');
     assert.equal(at('motion-auto-new',81),at('motion-off-new',81),'new visible rigid occluder rejects history');
+    const blend=frame('motion-auto-blend');assert.equal(blend.status.motionReason,'unsupported-visible-geometry-or-device');assert.equal(resolve(blend).params[2],0);assert.equal(blend.mainHash,frame('motion-off-blend').mainHash);
+    const dualAuto=rows['motion-auto-dual'].receipt.records,auxOnly=rows['motion-auto-aux-only'].receipt.records;
+    for(const [i,f] of dualAuto.entries()){
+      assert.equal(f.auxHash,auxOnly[i].auxHash,'actual aux independent output '+i);assert.deepEqual(f.auxAutoMotion,auxOnly[i].auxAutoMotion,'actual aux independent vectors '+i);
+      if(i===2){assert.equal(f.auxAutoMotion,null);continue;}
+      assert(f.distinctMotionTextures,'actual per-camera distinct resources '+i);assert.deepEqual([f.auxAutoMotion.width,f.auxAutoMotion.height],[107,64]);
+    }
+    const rapid=frame('motion-auto-perspective');assert(rapid.autoMotion&&rapid.oracle);
+    for(let i=0;i<2;i++){const v=rapid.autoMotion.at[i],e=rapid.oracle[i];assert(Math.abs(v[0]-e[0])<.002&&Math.abs(v[1]-e[1])<.002&&Math.abs(v[2]-e[2])<.1&&v[3]===1,JSON.stringify({v,e}));}
+
     return;
   }
   assert(at('off-full',74)===0&&at('off-full',75)>200,'actual newly revealed far surface / adjacent same-depth bright control');
