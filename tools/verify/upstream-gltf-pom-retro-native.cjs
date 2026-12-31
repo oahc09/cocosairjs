@@ -82,11 +82,16 @@ async function main() {
                 external.push(r.request().url());
                 return r.abort();
             });
-            await page.goto(uri + '/?backend=' + backend + (process.env.AIR_TEST_ENERGY === '1' ? '&energy=1' : ''));
+            await page.goto(uri + '/?backend=' + backend + (process.env.AIR_ARTIFACT_DIR ? '&capture=1' : '') + (process.env.AIR_TEST_LIGHTS==='1'?'&lighting=1':''));
             await page.waitForFunction(() => !!window.pomRetroReceipt || !!window.pomRetroError, undefined, {
                 timeout: 180000,
             });
             const row = await page.evaluate(() => ({ receipt: window.pomRetroReceipt, error: window.pomRetroError }));
+            if(process.env.AIR_ARTIFACT_DIR){
+                const shots=await page.evaluate(()=>window.nativeShots??{});
+                fs.mkdirSync(process.env.AIR_ARTIFACT_DIR,{recursive:true});
+                for(const [name,png] of Object.entries(shots)) fs.writeFileSync(path.join(process.env.AIR_ARTIFACT_DIR,backend+'-'+name+'.png'),Buffer.from(png.split(',')[1],'base64'));
+            }
             rows.push({ ...row, errors, external });
             await page.close();
         }
@@ -110,6 +115,16 @@ async function main() {
             assert.deepEqual(r.errors, []);
             assert.deepEqual(r.external, []);
             const rows=r.receipt.rows,find=n=>rows.find(v=>v.name===n);
+            if(process.env.AIR_TEST_LIGHTS==='1'){
+                assert.equal(rows.length,6);
+                for(const row of rows){
+                    assert(row.lit.every(Number.isFinite),JSON.stringify(row));
+                    if(row.points){assert(Math.abs(row.raw[0]-row.oracle.brdf)/Math.max(row.oracle.brdf,1e-5)<.025,JSON.stringify(row));assert(Math.abs(row.raw[2]-row.oracle.count)<.003,JSON.stringify(row));}
+                    else {for(let i=0;i<3;i++)assert(Math.abs(row.raw[i]-row.oracle.env[i])<.015,JSON.stringify(row));assert(Math.abs(row.raw[3]-row.oracle.w)<.002,JSON.stringify(row));}
+                }
+                assert.deepEqual(find('point-two').raw,find('point-reversed').raw);
+                continue;
+            }
             assert.equal(rows.length,18);
             assert.deepEqual(find('pom-no-extension').lit,find('pom-disabled').lit,'POM scale 0 preserves baseline');
             assert.deepEqual(find('retro-no-extension').lit,find('retro-default').lit,'retro 0 preserves baseline');
@@ -127,6 +142,7 @@ async function main() {
               }
             }
             assert(find('retro-aligned').raw[0]>find('retro-mirror').raw[0]*8);
+            if(process.env.AIR_ARTIFACT_DIR){assert(find('pom-no-extension').covered>500);assert.equal(find('pom-oblique').covered,find('pom-no-extension').covered);assert.equal(find('pom-ramp').covered,find('pom-no-extension').covered);}
 
         }
     } finally {

@@ -80,6 +80,33 @@ async function center() {
     b.destroy();
     return out;
 }
+// Native full-target capture: presentation PNG uses the rendered color bytes, not a software rerender.
+async function capture() {
+ const w=65,h=65,tex=target.getGFXTexture();let f32;
+ if(dev.gl) {
+   const gl=dev.gl,fbo=gl.createFramebuffer(),prev=gl.getParameter(gl.FRAMEBUFFER_BINDING);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex.getTextureHandle(),0);
+   f32=new Float32Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.FLOAT,f32);
+   const err=gl.getError();gl.bindFramebuffer(gl.FRAMEBUFFER,prev);gl.deleteFramebuffer(fbo);if(err)throw Error('full target read '+err);
+ }else{
+   const gpu=dev.nativeDevice,row=768,buf=gpu.createBuffer({size:row*h,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST}),enc=gpu.createCommandEncoder();
+   enc.copyTextureToBuffer({texture:tex.getTextureHandle()},{buffer:buf,bytesPerRow:row},[w,h]);
+   gpu.queue.submit([enc.finish()]);await buf.mapAsync(GPUMapMode.READ);
+   f32=new Float32Array(w*h*4);const v=new Uint16Array(buf.getMappedRange());
+   for(let y=0;y<h;y++)for(let x=0;x<w*4;x++) f32[(y*w*4)+x]=half(v[y*row/2+x]);
+   buf.unmap();buf.destroy();
+ }
+ const canv=document.createElement('canvas');canv.width=w;canv.height=h;const c=canv.getContext('2d'),img=c.createImageData(w,h);
+ let covered=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=(y*w+x)*4,j=((dev.gl?h-1-y:y)*w+x)*4;
+   if(Math.max(f32[j],f32[j+1],f32[j+2])>0.001) covered++;
+   for(let k=0;k<3;k++)img.data[i+k]=Math.round(255*Math.max(0,Math.min(1,f32[j+k])));
+   img.data[i+3]=255;
+ }
+ c.putImageData(img,0,0);
+ return {png:canv.toDataURL('image/png'),covered};
+}
 let seq = 0;
 function debugMaterial(original, kind) {
     const effect = new cc.EffectAsset(),
@@ -87,7 +114,7 @@ function debugMaterial(original, kind) {
     effect.name = 'air-aniso-oracle-' + ++seq;
     effect.shaders = JSON.parse(JSON.stringify(oldEffect.shaders));
     const tech = JSON.parse(JSON.stringify(oldEffect.techniques[0]));
-    tech.passes = tech.passes.slice(0, 1);
+    if(kind!=='additive') tech.passes = tech.passes.slice(0, 1);
     const expr=kind==='pom'?'vec4(airPomTrace,gl_FragCoord.z)':kind==='color'?'vec4(s.albedo.rgb,gl_FragCoord.z)':'vec4(specularContrib.r,airRetroWeight,NV,NL)';
     for (const sh of effect.shaders) {
         const old = sh.name;
@@ -98,12 +125,20 @@ function debugMaterial(original, kind) {
                 let frag = sh[lang].frag;
                 if (!frag.includes('vec4 CCStandardShadingBase (StandardSurface s, vec4 shadowPos) {')) continue;
                 // Diagnostic-only: retain the production normal/tangent, loader uniforms, material, native vertex path and function. Capture inside actual direct shading.
+                if(kind==='additive'){
+                    const at='vec4 CCStandardShadingAdditive (StandardSurface s, vec4 shadowPos) {';
+                    if(!frag.includes(at)) throw Error('additive marker missing');
+                    const head=frag.indexOf(at),tail=frag.slice(head),marker='float illum = 1.0;';
+                    if(!tail.includes(marker))throw Error('point light loop anchor missing');
+                    frag=frag.slice(0,head)+'vec3 airAddOracle=vec3(0.0);\n'+tail.replace(marker,'airAddOracle += vec3(lspec.r,airRetroWeight,1.0);\n'+marker);
+                    sh[lang].frag=frag.replace(/CCFragOutput\(color\)/g,'vec4(airAddOracle,0.0)');continue;
+                }
                 if(kind==='pom'){sh[lang].frag=frag.replace(/CCFragOutput\(color\)/g,expr);continue;}
                 const anchor = 'vec4 CCStandardShadingBase (StandardSurface s, vec4 shadowPos) {';
                 frag = frag.replace(anchor, 'vec4 airOracleResult=vec4(-1.0);\n' + anchor);
-                const marker = 'vec3 dirlightContrib = (diffuseContrib + specularContrib);';
+                const marker = kind==='ibl'?'float lightIntensity = cc_ambientSky.w;':'vec3 dirlightContrib = (diffuseContrib + specularContrib);';
                 if (!frag.includes(marker)) throw Error('direct lighting marker absent');
-                frag = frag.replace(marker, 'airOracleResult=' + expr + ';\n' + marker);
+                frag = frag.replace(marker, 'airOracleResult=' + (kind==='ibl'?'vec4(env,airRetroWeight)':expr) + ';\n' + marker);
                 frag = frag.replace(/CCFragOutput\(color\)/g, 'airOracleResult');
                 sh[lang].frag = frag;
             }
@@ -186,6 +221,10 @@ function retroOracle(opt){const v=normalize(opt.view),l=normalize(opt.light),vr=
 async function render(opt) {
  const v=normalize(opt.view);cn.setPosition(...v.map(x=>5*x));cn.lookAt(cc.Vec3.ZERO);
  light.setPosition(...opt.light);light.lookAt(cc.Vec3.ZERO);
+ const pointNodes=[]; const dir=light.getComponent(cc.DirectionalLight);dir.illuminance=(opt.points||opt.ibl)?0:12000;
+ if(opt.points)for(const l of opt.points){const p=new cc.Node('point');scene.addChild(p);p.setPosition(...normalize(l).map(x=>x*2));const c=p.addComponent(cc.PointLight);c.range=8;c.luminousFlux=12000;pointNodes.push(p);}
+ if(opt.ibl){scene.globals.skybox.envmap=cube;scene.globals.skybox.envLightingType=1;scene.globals.ambient.skyIllum=12000;}
+ else if(cube){scene.globals.skybox.envLightingType=0;scene.globals.ambient.skyIllum=0;}
  const {buffer,arrays}=build(opt),loader=new cc.GLTFLoader();
  loader.register(()=>({name:OWN,resolveTextureSource:async index=>({data:arrays[index],mimeType:'image/ktx2-decoded',width:n,height:n,format:cc.gfx.Format.RGBA8,compressed:false})}));
  const asset=await loader.parseAsync(buffer);owned.push(asset);
@@ -193,16 +232,34 @@ async function render(opt) {
  const frame=async()=>{await clock.step(1/60);await clock.step(1/60);return center();};
  try{
   const row={...opt,lit:await frame(),effect:material.effectAsset.name,defines:material.passes[0].defines};
+  if(new URL(location.href).searchParams.has('capture')&&['pom-no-extension','pom-oblique','pom-ramp','pom-mixed','retro-no-extension','retro-aligned','retro-mirror'].includes(opt.name)){const im=await capture();(window.nativeShots??={})[opt.name]=im.png;row.covered=im.covered;}
   if(opt.kind==='pom'){
     if(opt.scale>0){renderer.setMaterial(debugMaterial(material,'pom'),0);row.trace=await frame();row.oracle=pomOracle(opt);}
     renderer.setMaterial(debugMaterial(material,'color'),0);row.color=await frame();
-  } else if(opt.factor>0){renderer.setMaterial(debugMaterial(material,'retro'),0);row.raw=await frame();row.oracle=retroOracle(opt);}
+  } else if(opt.factor>0){
+    const kind=opt.points?'additive':opt.ibl?'ibl':'retro';renderer.setMaterial(debugMaterial(material,kind),0);row.raw=await frame();
+    row.oracle=opt.points?{brdf:opt.points.reduce((a,l)=>a+retroOracle({...opt,light:l}).brdf,0),count:opt.points.length}:opt.ibl?{env:[opt.factor,0,1-opt.factor],w:opt.factor}:retroOracle(opt);
+  }
   return row;
- }finally{inst.dispose();}
+ }finally{inst.dispose();for(const n of pointNodes)n.destroy();}
+}
+const lightingOnly=new URL(location.href).searchParams.has('lighting');
+let cube;
+if(lightingOnly){
+ cube=new cc.TextureCube('Owned red/right blue/left cube');cube.isRGBE=false;cube.setMipFilter(cc.TextureCube.Filter.NONE);
+ const mip={};for(const side of ['right','left','top','bottom','front','back']){
+  const col=side==='right'?[255,0,0,255]:side==='left'?[0,0,255,255]:[0,0,0,255];
+  mip[side]=new cc.ImageAsset({_data:new Uint8Array(col),_compressed:false,width:1,height:1,format:cc.TextureCube.PixelFormat.RGBA8888});
+ }
+ cube.mipmaps=[mip];cube.setFilters(cc.TextureCube.Filter.NEAREST,cc.TextureCube.Filter.NEAREST);
 }
 const rows=[],px={kind:'pom',view:[.6,.25,.76],light:[.2,.1,.98],height:'flat',scale:.12},rx={kind:'retro',view:[.6,0,.8],light:[.6,0,.8],factor:1};
 try{
- for(const opt of [
+ for(const opt of lightingOnly ? [
+ {...rx,name:'point-aligned',points:[[.6,0,.8]]}, {...rx,name:'point-mirror',points:[[-.6,0,.8]]},
+ {...rx,name:'point-two',points:[[.6,0,.8],[-.6,0,.8]]}, {...rx,name:'point-reversed',points:[[-.6,0,.8],[.6,0,.8]]},
+ {...rx,name:'ibl-full',view:[.9,0,.43589],ibl:true}, {...rx,name:'ibl-half',view:[.9,0,.43589],factor:.5,ibl:true},
+ ] : [
   {...px,name:'pom-no-extension',scale:null},{...px,name:'pom-disabled',scale:0},
   {...px,name:'pom-normal',view:[0,0,1]}, {...px,name:'pom-oblique',omitTangent:true}, {...px,name:'pom-white',height:'white'},
   {...px,name:'pom-ramp',height:'ramp'}, {...px,name:'pom-transformed',height:'ramp',transform:true},
