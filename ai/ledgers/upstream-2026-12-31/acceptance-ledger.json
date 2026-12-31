@@ -270,7 +270,11 @@
         "B03",
         "B11"
       ],
-      "status": "NOT_RUN"
+      "status": "NOT_RUN",
+      "progress": "Source-first review (Khronos KHR_materials_anisotropy README blob5adb68e1; Babylon PR19436/19457 files; three #36134/#36145). Actual existing SDK dual-backend glTF RGBA16F direct-lobe diagnostic RED: 7 cases each; supplied X vs Y tangents both interpreted as world T=(0,-1,0), identical untouched lit RGB despite normative D*V expected .547149 vs .027940; D*V errors .1278→2.9648 relative, handedness ignored without normalMap; actual asymmetric normal map leaves anisotropy frame unprojected. Zero-strength vs absent extension controls byte-exact on both backends. Raw ex09/anisotropy-direct-red.json. Fix only the actual direct GGX/tangent issues first; IBL and other direct lights, energy, POM, retroreflection, dispersion remain open.",
+      "partialEvidence": [
+        "ex09/anisotropy-direct-red.json"
+      ]
     },
     {
       "id": "U12",
