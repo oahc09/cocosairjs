@@ -155,8 +155,24 @@ export function airTemporalUpscaleEffect (stock: EffectAsset): EffectAsset | nul
     shader.name = NAME + '|vs|fs';
     shader.hash = HASH ^ 0x41525441;
     shader.glsl3.frag = fragment.slice(0, start).replace(BLOCK_END, BLOCK_END + '\n  mat4 airPrevProjInv;\n  vec4 airTemporalOptions;') + RESOLVE;
-    // This mode is exposed only on the WebGL2 backend. Do not register a WGSL
-    // shader that does not implement the same feature.
+    // WebGPU's native raster starts at the upper-left, its native depth
+    // convention is [0,1], and the Custom program library remaps the named
+    // material/graph bindings before GLSL4 translation. Preserve GLSL3 exactly.
+    const fragment4 = shader.glsl4.frag;
+    const start4 = fragment4.indexOf(FRAG_START);
+    if (start4 < 0 || !fragment4.includes(BLOCK_END) || fragment4.indexOf(BLOCK_END) !== fragment4.lastIndexOf(BLOCK_END)) return null;
+    const resolve4 = RESOLVE
+        .replace('uniform highp sampler2D airPrevDepthTex;', 'layout(set = 1, binding = 5) uniform highp sampler2D airPrevDepthTex;')
+        .replace('uniform highp sampler2D airObjectMotionTex;', 'layout(set = 1, binding = 6) uniform highp sampler2D airObjectMotionTex;')
+        .replaceAll('raw * 2.0 - 1.0', 'raw')
+        .replace('centerUV * 2.0 - 1.0', '(centerUV * 2.0 - 1.0) * vec2(1.0, -1.0)')
+        .replace('abs(ndc.z) > 1.0', 'ndc.z < 0.0 || ndc.z > 1.0')
+        .replace('ndc.xy * 0.5 + 0.5', 'ndc.xy * vec2(0.5, -0.5) + 0.5')
+        .replace('ndc.z * 0.5 + 0.5', 'ndc.z')
+        // Rigid footprint bounds use projection (bottom-left) coordinates.
+        .replace('airRigidReject(raster, history)', 'airRigidReject(vec2(raster.x, 1.0-raster.y), vec2(history.x, 1.0-history.y))');
+    shader.glsl4.frag = fragment4.slice(0, start4).replace(BLOCK_END, BLOCK_END + '\n  mat4 airPrevProjInv;\n  vec4 airTemporalOptions;') + resolve4;
+    // Never reuse the stock WGSL, which does not implement the new resolve.
     delete shader.wgsl;
     const effect = new EffectAsset(NAME);
     effect.shaders = [shader];

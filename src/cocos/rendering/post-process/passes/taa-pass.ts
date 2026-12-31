@@ -250,7 +250,7 @@ export class TAAPass extends SettingPass {
             for (const candidate of [Format.R32F, Format.RGBA32F]) {
                 if ((ppl.device.getFormatFeatures(candidate) & features) === features) { format = candidate; break; }
             }
-            if (ppl.device.gfxAPI !== API.WEBGL2 || EDITOR) reason = 'WebGL2 runtime required';
+            if ((ppl.device.gfxAPI !== API.WEBGL2 && ppl.device.gfxAPI !== API.WEBGPU) || EDITOR) reason = 'WebGL2/WebGPU runtime required';
             else if (viewport.x !== 0 || viewport.y !== 0 || viewport.width !== 1 || viewport.height !== 1) reason = 'full viewport required';
             else if (setting.isolateTransparentHistory || camera.node.getComponent(TAAMask)?.mask) reason = 'transparent isolation/authored mask not supported with temporal upscale';
             else if (passContext.shadingScale < 0.5 || passContext.shadingScale > 1) reason = 'scene shading scale outside [0.5,1]';
@@ -318,7 +318,7 @@ export class TAAPass extends SettingPass {
         (camera as any)._isProjDirty = true;
         camera.update(true);
         const proj = camera.matProj;
-        if (ppl.device.gfxAPI === API.WEBGL2) {
+        if (ppl.device.gfxAPI === API.WEBGL2 || state.temporalUpscale) {
             // Balance the two horizontal strata in every pair and reverse
             // successive pairs using Thue–Morse parity. A period-two pattern
             // can lock onto repeating camera motion and miss thin vertical edges.
@@ -332,7 +332,7 @@ export class TAAPass extends SettingPass {
             proj.m08 += dx * proj.m11; proj.m09 += dy * proj.m11;
             proj.m12 += dx * proj.m15; proj.m13 += dy * proj.m15;
             // The resolve subtracts this value in its current-image lookup.
-            state.offset.set(-dx, -dy);
+            state.offset.set(-dx, -dy * ppl.device.capabilities.screenSpaceSignY);
         } else {
             // WebGPU shader-space conventions need their own runtime verification.
             state.offset.set(sample.x * setting.sampleScale / Math.max(1, width), sample.y * setting.sampleScale / Math.max(1, height));
