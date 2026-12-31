@@ -37,6 +37,7 @@ const definitions = [
 for (const { id, ...entry } of definitions) {
     const effect = buildEffectJson({
         name: 'air-sunlit-lab-' + id,
+        customPipeline: true,
         attributes: [{ name: 'a_position', type: 'vec3', location: 0 }],
         ...entry,
         vertex: read(id + '.vert').replace('/* WAVE */', wave),

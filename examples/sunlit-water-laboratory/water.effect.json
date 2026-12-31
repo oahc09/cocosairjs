@@ -4,7 +4,7 @@
     {
       "passes": [
         {
-          "program": "air-sunlit-lab-water|cc15e292c70a47c3",
+          "program": "air-sunlit-lab-water|f2c0e81410db0cb2",
           "rasterizerState": {
             "cullMode": 0
           },
@@ -122,8 +122,8 @@
   ],
   "shaders": [
     {
-      "name": "air-sunlit-lab-water|cc15e292c70a47c3",
-      "hash": 3423986322,
+      "name": "air-sunlit-lab-water|f2c0e81410db0cb2",
+      "hash": 4072728596,
       "builtins": {
         "statistics": {
           "CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS": 60,
@@ -241,13 +241,303 @@
       "textures": [],
       "samplers": [],
       "subpassInputs": [],
+      "descriptors": [
+        {
+          "rate": 0,
+          "blocks": [
+            {
+              "name": "CCLocal",
+              "defines": [],
+              "stageFlags": 1,
+              "members": [
+                {
+                  "name": "cc_matWorld",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "cc_matWorldIT",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "cc_lightingMapUVParam",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_localShadowBias",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_reflectionProbeData1",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_reflectionProbeData2",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_reflectionProbeBlendData1",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_reflectionProbeBlendData2",
+                  "type": 16,
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "samplerTextures": [],
+          "samplers": [],
+          "textures": [],
+          "buffers": [],
+          "images": [],
+          "subpassInputs": []
+        },
+        {
+          "rate": 1,
+          "blocks": [
+            {
+              "name": "Constants",
+              "defines": [],
+              "binding": 0,
+              "stageFlags": 17,
+              "members": [
+                {
+                  "name": "wave",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "impact",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "eye",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "channels",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "optics",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "reflectionVP",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "refractionVP",
+                  "type": 25,
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "samplerTextures": [
+            {
+              "name": "reflectionMap",
+              "type": 28,
+              "count": 1,
+              "defines": [],
+              "stageFlags": 16,
+              "set": 1,
+              "binding": 1,
+              "sampleType": 0
+            },
+            {
+              "name": "refractionMap",
+              "type": 28,
+              "count": 1,
+              "defines": [],
+              "stageFlags": 16,
+              "set": 1,
+              "binding": 2,
+              "sampleType": 0
+            }
+          ],
+          "samplers": [],
+          "textures": [],
+          "buffers": [],
+          "images": [],
+          "subpassInputs": []
+        },
+        {
+          "rate": 2,
+          "blocks": [],
+          "samplerTextures": [],
+          "samplers": [],
+          "textures": [],
+          "buffers": [],
+          "images": [],
+          "subpassInputs": []
+        },
+        {
+          "rate": 3,
+          "blocks": [
+            {
+              "name": "CCGlobal",
+              "defines": [],
+              "stageFlags": 16,
+              "members": [
+                {
+                  "name": "cc_time",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_screenSize",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_nativeSize",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_probeInfo",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_debug_view_mode",
+                  "type": 16,
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "name": "CCCamera",
+              "defines": [],
+              "stageFlags": 1,
+              "members": [
+                {
+                  "name": "cc_matView",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "cc_matViewInv",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "cc_matProj",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "cc_matProjInv",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "cc_matViewProj",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "cc_matViewProjInv",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "cc_cameraPos",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_surfaceTransform",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_screenScale",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_exposure",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_mainLitDir",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_mainLitColor",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_ambientSky",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_ambientGround",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_fogColor",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_fogBase",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_fogAdd",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_nearFar",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_viewPort",
+                  "type": 16,
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "samplerTextures": [],
+          "samplers": [],
+          "textures": [],
+          "buffers": [],
+          "images": [],
+          "subpassInputs": []
+        }
+      ],
       "glsl4": {
-        "vert": "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 wave;\n  vec4 impact;\n  vec4 eye;\n  vec4 channels;\n  vec4 optics;\n  mat4 reflectionVP;\n  mat4 refractionVP;\n};\nlayout(location = 0) in vec3 a_position;\nout highp vec3 waterPosition;\nout highp vec3 waterNormal;\nout highp vec4 reflectedClip;\nout highp vec4 refractedClip;\n// Shared differentiable wave field, both the water and light-plane landing use this exact function.\nvec3 waterField(vec2 p) {\n  float a=wave.x,t=wave.y;\n  vec2 d0=normalize(vec2(1.0,0.43)),d1=normalize(vec2(-0.35,1.0)),d2=normalize(vec2(0.72,-0.7));\n  float p0=dot(p,d0)*2.1+t*1.7+wave.z;\n  float p1=dot(p,d1)*3.35-t*1.1+wave.z*.8;\n  float p2=dot(p,d2)*5.4+t*2.2+wave.z*.4;\n  float h=a*(sin(p0)+.45*sin(p1)+.17*sin(p2));\n  vec2 grad=a*(2.1*cos(p0)*d0+1.5075*cos(p1)*d1+.918*cos(p2)*d2);\n  vec2 delta=p-impact.xy;float r=max(length(delta),.0001);float age=max(t-impact.z,0.0),ring=r-.2-age*1.25;\n  float e=impact.w*.055*exp(-ring*ring*38.0-age*1.7),phase=r*24.0-age*9.0;\n  h+=e*sin(phase);grad+=delta/r*e*(24.0*cos(phase)-76.0*ring*sin(phase));\n  return vec3(h,grad);\n}\n\nvoid main(){\n vec4 world=cc_matWorld*vec4(a_position,1.0);vec3 f=waterField(world.xz);\n world.y+=f.x;waterPosition=world.xyz;waterNormal=normalize(vec3(-f.y,1.,-f.z));\n reflectedClip=reflectionVP*world;refractedClip=refractionVP*world;\n gl_Position=cc_matViewProj*world;\n}",
-        "frag": "precision highp float;\nlayout(set = 0, binding = 0) uniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 wave;\n  vec4 impact;\n  vec4 eye;\n  vec4 channels;\n  vec4 optics;\n  mat4 reflectionVP;\n  mat4 refractionVP;\n};\nlayout(set = 1, binding = 1) uniform sampler2D reflectionMap;\nlayout(set = 1, binding = 2) uniform sampler2D refractionMap;\nin highp vec3 waterPosition;\nin highp vec3 waterNormal;\nin highp vec4 reflectedClip;\nin highp vec4 refractedClip;\nlayout(location = 0) out vec4 cc_FragColor;\nvec2 uvFromClip(vec4 q){vec2 uv=q.xy/max(q.w,.0001)*.5+.5;return vec2(uv.x,mix(uv.y,1.-uv.y,optics.w));}\nvoid main(){\n vec3 n=normalize(waterNormal),view=normalize(eye.xyz-waterPosition);\n vec2 reflectUV=clamp(uvFromClip(reflectedClip)+n.xz*optics.x,vec2(.002),vec2(.998));\n vec2 refractUV=clamp(uvFromClip(refractedClip)-n.xz*optics.x*.78,vec2(.002),vec2(.998));\n vec3 reflected=texture(reflectionMap,reflectUV).rgb,transmitted=texture(refractionMap,refractUV).rgb;\n // The floor is planar at y=-.78. Compute optical path from physical refraction;\n // this is not a fake sampled depth and is not claimed as arbitrary geometry thickness.\n vec3 refracted=refract(-view,n,1./1.333);\n float thickness=clamp((waterPosition.y+.78)/max(-refracted.y,.12),0.,5.0);\n vec3 absorption=exp(-vec3(.36,.105,.065)*thickness*optics.y);\n vec3 under=transmitted*absorption+vec3(.021,.25,.28)*(1.-absorption);\n float fresnel=.0204+.9796*pow(1.-max(dot(n,view),0.),5.);\n vec3 color=mix(vec3(.025,.29,.32),under,channels.y);\n color=mix(color,reflected,fresnel*channels.x);\n vec3 light=normalize(vec3(-.42,.87,.25));vec3 halfV=normalize(view+light);\n color+=vec3(1.,.85,.56)*pow(max(dot(n,halfV),0.),140.)*.82;\n // Fine glint adds normal-driven visual structure, not a painted reflection.\n color+=vec3(.08,.13,.12)*pow(max(dot(n,halfV),0.),18.)*.21;\n cc_FragColor=vec4(color,1.);\n}"
+        "vert": "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n  highp vec4 cc_reflectionProbeData1;\n  highp vec4 cc_reflectionProbeData2;\n  highp vec4 cc_reflectionProbeBlendData1;\n  highp vec4 cc_reflectionProbeBlendData2;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 wave;\n  vec4 impact;\n  vec4 eye;\n  vec4 channels;\n  vec4 optics;\n  mat4 reflectionVP;\n  mat4 refractionVP;\n};\nlayout(location = 0) in vec3 a_position;\nlayout(location = 0) out highp vec3 waterPosition;\nlayout(location = 1) out highp vec3 waterNormal;\nlayout(location = 2) out highp vec4 reflectedClip;\nlayout(location = 3) out highp vec4 refractedClip;\n// Shared differentiable wave field, both the water and light-plane landing use this exact function.\nvec3 waterField(vec2 p) {\n  float a=wave.x,t=wave.y;\n  vec2 d0=normalize(vec2(1.0,0.43)),d1=normalize(vec2(-0.35,1.0)),d2=normalize(vec2(0.72,-0.7));\n  float p0=dot(p,d0)*2.1+t*1.7+wave.z;\n  float p1=dot(p,d1)*3.35-t*1.1+wave.z*.8;\n  float p2=dot(p,d2)*5.4+t*2.2+wave.z*.4;\n  float h=a*(sin(p0)+.45*sin(p1)+.17*sin(p2));\n  vec2 grad=a*(2.1*cos(p0)*d0+1.5075*cos(p1)*d1+.918*cos(p2)*d2);\n  vec2 delta=p-impact.xy;float r=max(length(delta),.0001);float age=max(t-impact.z,0.0),ring=r-.2-age*1.25;\n  float e=impact.w*.055*exp(-ring*ring*38.0-age*1.7),phase=r*24.0-age*9.0;\n  h+=e*sin(phase);grad+=delta/r*e*(24.0*cos(phase)-76.0*ring*sin(phase));\n  return vec3(h,grad);\n}\n\nvoid main(){\n vec4 world=cc_matWorld*vec4(a_position,1.0);vec3 f=waterField(world.xz);\n world.y+=f.x;waterPosition=world.xyz;waterNormal=normalize(vec3(-f.y,1.,-f.z));\n reflectedClip=reflectionVP*world;refractedClip=refractionVP*world;\n gl_Position=cc_matViewProj*world;\n}",
+        "frag": "precision highp float;\nlayout(set = 0, binding = 0) uniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_probeInfo;\n  mediump vec4 cc_debug_view_mode;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 wave;\n  vec4 impact;\n  vec4 eye;\n  vec4 channels;\n  vec4 optics;\n  mat4 reflectionVP;\n  mat4 refractionVP;\n};\nlayout(set = 1, binding = 1) uniform sampler2D reflectionMap;\nlayout(set = 1, binding = 2) uniform sampler2D refractionMap;\nlayout(location = 0) in highp vec3 waterPosition;\nlayout(location = 1) in highp vec3 waterNormal;\nlayout(location = 2) in highp vec4 reflectedClip;\nlayout(location = 3) in highp vec4 refractedClip;\nlayout(location = 0) out vec4 cc_FragColor;\nvec2 uvFromClip(vec4 q){vec2 uv=q.xy/max(q.w,.0001)*.5+.5;return vec2(uv.x,mix(uv.y,1.-uv.y,optics.w));}\nvoid main(){\n vec3 n=normalize(waterNormal),view=normalize(eye.xyz-waterPosition);\n vec2 reflectUV=clamp(uvFromClip(reflectedClip)+n.xz*optics.x,vec2(.002),vec2(.998));\n vec2 refractUV=clamp(uvFromClip(refractedClip)-n.xz*optics.x*.78,vec2(.002),vec2(.998));\n vec3 reflected=texture(reflectionMap,reflectUV).rgb,transmitted=texture(refractionMap,refractUV).rgb;\n // The floor is planar at y=-.78. Compute optical path from physical refraction;\n // this is not a fake sampled depth and is not claimed as arbitrary geometry thickness.\n vec3 refracted=refract(-view,n,1./1.333);\n float thickness=clamp((waterPosition.y+.78)/max(-refracted.y,.12),0.,5.0);\n vec3 absorption=exp(-vec3(.36,.105,.065)*thickness*optics.y);\n vec3 under=transmitted*absorption+vec3(.021,.25,.28)*(1.-absorption);\n float fresnel=.0204+.9796*pow(1.-max(dot(n,view),0.),5.);\n vec3 color=mix(vec3(.025,.29,.32),under,channels.y);\n color=mix(color,reflected,fresnel*channels.x);\n vec3 light=normalize(vec3(-.42,.87,.25));vec3 halfV=normalize(view+light);\n color+=vec3(1.,.85,.56)*pow(max(dot(n,halfV),0.),140.)*.82;\n // Fine glint adds normal-driven visual structure, not a painted reflection.\n color+=vec3(.08,.13,.12)*pow(max(dot(n,halfV),0.),18.)*.21;\n cc_FragColor=vec4(color,1.);\n}"
       },
       "glsl3": {
-        "vert": "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nuniform Constants {\n  vec4 wave;\n  vec4 impact;\n  vec4 eye;\n  vec4 channels;\n  vec4 optics;\n  mat4 reflectionVP;\n  mat4 refractionVP;\n};\nin vec3 a_position;\nout highp vec3 waterPosition;\nout highp vec3 waterNormal;\nout highp vec4 reflectedClip;\nout highp vec4 refractedClip;\n// Shared differentiable wave field, both the water and light-plane landing use this exact function.\nvec3 waterField(vec2 p) {\n  float a=wave.x,t=wave.y;\n  vec2 d0=normalize(vec2(1.0,0.43)),d1=normalize(vec2(-0.35,1.0)),d2=normalize(vec2(0.72,-0.7));\n  float p0=dot(p,d0)*2.1+t*1.7+wave.z;\n  float p1=dot(p,d1)*3.35-t*1.1+wave.z*.8;\n  float p2=dot(p,d2)*5.4+t*2.2+wave.z*.4;\n  float h=a*(sin(p0)+.45*sin(p1)+.17*sin(p2));\n  vec2 grad=a*(2.1*cos(p0)*d0+1.5075*cos(p1)*d1+.918*cos(p2)*d2);\n  vec2 delta=p-impact.xy;float r=max(length(delta),.0001);float age=max(t-impact.z,0.0),ring=r-.2-age*1.25;\n  float e=impact.w*.055*exp(-ring*ring*38.0-age*1.7),phase=r*24.0-age*9.0;\n  h+=e*sin(phase);grad+=delta/r*e*(24.0*cos(phase)-76.0*ring*sin(phase));\n  return vec3(h,grad);\n}\n\nvoid main(){\n vec4 world=cc_matWorld*vec4(a_position,1.0);vec3 f=waterField(world.xz);\n world.y+=f.x;waterPosition=world.xyz;waterNormal=normalize(vec3(-f.y,1.,-f.z));\n reflectedClip=reflectionVP*world;refractedClip=refractionVP*world;\n gl_Position=cc_matViewProj*world;\n}",
-        "frag": "precision highp float;\nuniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nuniform Constants {\n  vec4 wave;\n  vec4 impact;\n  vec4 eye;\n  vec4 channels;\n  vec4 optics;\n  mat4 reflectionVP;\n  mat4 refractionVP;\n};\nuniform sampler2D reflectionMap;\nuniform sampler2D refractionMap;\nin highp vec3 waterPosition;\nin highp vec3 waterNormal;\nin highp vec4 reflectedClip;\nin highp vec4 refractedClip;\nout vec4 cc_FragColor;\nvec2 uvFromClip(vec4 q){vec2 uv=q.xy/max(q.w,.0001)*.5+.5;return vec2(uv.x,mix(uv.y,1.-uv.y,optics.w));}\nvoid main(){\n vec3 n=normalize(waterNormal),view=normalize(eye.xyz-waterPosition);\n vec2 reflectUV=clamp(uvFromClip(reflectedClip)+n.xz*optics.x,vec2(.002),vec2(.998));\n vec2 refractUV=clamp(uvFromClip(refractedClip)-n.xz*optics.x*.78,vec2(.002),vec2(.998));\n vec3 reflected=texture(reflectionMap,reflectUV).rgb,transmitted=texture(refractionMap,refractUV).rgb;\n // The floor is planar at y=-.78. Compute optical path from physical refraction;\n // this is not a fake sampled depth and is not claimed as arbitrary geometry thickness.\n vec3 refracted=refract(-view,n,1./1.333);\n float thickness=clamp((waterPosition.y+.78)/max(-refracted.y,.12),0.,5.0);\n vec3 absorption=exp(-vec3(.36,.105,.065)*thickness*optics.y);\n vec3 under=transmitted*absorption+vec3(.021,.25,.28)*(1.-absorption);\n float fresnel=.0204+.9796*pow(1.-max(dot(n,view),0.),5.);\n vec3 color=mix(vec3(.025,.29,.32),under,channels.y);\n color=mix(color,reflected,fresnel*channels.x);\n vec3 light=normalize(vec3(-.42,.87,.25));vec3 halfV=normalize(view+light);\n color+=vec3(1.,.85,.56)*pow(max(dot(n,halfV),0.),140.)*.82;\n // Fine glint adds normal-driven visual structure, not a painted reflection.\n color+=vec3(.08,.13,.12)*pow(max(dot(n,halfV),0.),18.)*.21;\n cc_FragColor=vec4(color,1.);\n}"
+        "vert": "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n  highp vec4 cc_reflectionProbeData1;\n  highp vec4 cc_reflectionProbeData2;\n  highp vec4 cc_reflectionProbeBlendData1;\n  highp vec4 cc_reflectionProbeBlendData2;\n};\nuniform Constants {\n  vec4 wave;\n  vec4 impact;\n  vec4 eye;\n  vec4 channels;\n  vec4 optics;\n  mat4 reflectionVP;\n  mat4 refractionVP;\n};\nin vec3 a_position;\nout highp vec3 waterPosition;\nout highp vec3 waterNormal;\nout highp vec4 reflectedClip;\nout highp vec4 refractedClip;\n// Shared differentiable wave field, both the water and light-plane landing use this exact function.\nvec3 waterField(vec2 p) {\n  float a=wave.x,t=wave.y;\n  vec2 d0=normalize(vec2(1.0,0.43)),d1=normalize(vec2(-0.35,1.0)),d2=normalize(vec2(0.72,-0.7));\n  float p0=dot(p,d0)*2.1+t*1.7+wave.z;\n  float p1=dot(p,d1)*3.35-t*1.1+wave.z*.8;\n  float p2=dot(p,d2)*5.4+t*2.2+wave.z*.4;\n  float h=a*(sin(p0)+.45*sin(p1)+.17*sin(p2));\n  vec2 grad=a*(2.1*cos(p0)*d0+1.5075*cos(p1)*d1+.918*cos(p2)*d2);\n  vec2 delta=p-impact.xy;float r=max(length(delta),.0001);float age=max(t-impact.z,0.0),ring=r-.2-age*1.25;\n  float e=impact.w*.055*exp(-ring*ring*38.0-age*1.7),phase=r*24.0-age*9.0;\n  h+=e*sin(phase);grad+=delta/r*e*(24.0*cos(phase)-76.0*ring*sin(phase));\n  return vec3(h,grad);\n}\n\nvoid main(){\n vec4 world=cc_matWorld*vec4(a_position,1.0);vec3 f=waterField(world.xz);\n world.y+=f.x;waterPosition=world.xyz;waterNormal=normalize(vec3(-f.y,1.,-f.z));\n reflectedClip=reflectionVP*world;refractedClip=refractionVP*world;\n gl_Position=cc_matViewProj*world;\n}",
+        "frag": "precision highp float;\nuniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_probeInfo;\n  mediump vec4 cc_debug_view_mode;\n};\nuniform Constants {\n  vec4 wave;\n  vec4 impact;\n  vec4 eye;\n  vec4 channels;\n  vec4 optics;\n  mat4 reflectionVP;\n  mat4 refractionVP;\n};\nuniform sampler2D reflectionMap;\nuniform sampler2D refractionMap;\nin highp vec3 waterPosition;\nin highp vec3 waterNormal;\nin highp vec4 reflectedClip;\nin highp vec4 refractedClip;\nout vec4 cc_FragColor;\nvec2 uvFromClip(vec4 q){vec2 uv=q.xy/max(q.w,.0001)*.5+.5;return vec2(uv.x,mix(uv.y,1.-uv.y,optics.w));}\nvoid main(){\n vec3 n=normalize(waterNormal),view=normalize(eye.xyz-waterPosition);\n vec2 reflectUV=clamp(uvFromClip(reflectedClip)+n.xz*optics.x,vec2(.002),vec2(.998));\n vec2 refractUV=clamp(uvFromClip(refractedClip)-n.xz*optics.x*.78,vec2(.002),vec2(.998));\n vec3 reflected=texture(reflectionMap,reflectUV).rgb,transmitted=texture(refractionMap,refractUV).rgb;\n // The floor is planar at y=-.78. Compute optical path from physical refraction;\n // this is not a fake sampled depth and is not claimed as arbitrary geometry thickness.\n vec3 refracted=refract(-view,n,1./1.333);\n float thickness=clamp((waterPosition.y+.78)/max(-refracted.y,.12),0.,5.0);\n vec3 absorption=exp(-vec3(.36,.105,.065)*thickness*optics.y);\n vec3 under=transmitted*absorption+vec3(.021,.25,.28)*(1.-absorption);\n float fresnel=.0204+.9796*pow(1.-max(dot(n,view),0.),5.);\n vec3 color=mix(vec3(.025,.29,.32),under,channels.y);\n color=mix(color,reflected,fresnel*channels.x);\n vec3 light=normalize(vec3(-.42,.87,.25));vec3 halfV=normalize(view+light);\n color+=vec3(1.,.85,.56)*pow(max(dot(n,halfV),0.),140.)*.82;\n // Fine glint adds normal-driven visual structure, not a painted reflection.\n color+=vec3(.08,.13,.12)*pow(max(dot(n,halfV),0.),18.)*.21;\n cc_FragColor=vec4(color,1.);\n}"
       }
     }
   ],
