@@ -1,0 +1,653 @@
+{
+  "id": "suite-02",
+  "paths": [
+    "test/smoke/competitive-gltf-animation-contract.test.ts",
+    "test/smoke/competitive-input-contract.test.ts",
+    "test/smoke/competitive-loopback-browser-env.test.ts",
+    "test/smoke/competitive-matrix-probe.test.ts",
+    "test/smoke/competitive-orbit-controls.test.ts",
+    "test/smoke/competitive-point-topology.test.ts",
+    "test/smoke/competitive-probe-ranges.test.ts",
+    "test/smoke/competitive-source-closure.test.ts",
+    "test/smoke/competitive-uniform-contract.test.ts",
+    "test/smoke/competitive-unlit-fog.test.ts",
+    "test/smoke/context-health-device-identity.test.ts",
+    "test/smoke/d10-engine-gate.test.ts",
+    "test/smoke/dynamic-atlas-ownership.test.ts",
+    "test/smoke/dynamic-graphics-mask.test.ts",
+    "test/smoke/dynamic-layout-generation.test.ts",
+    "test/smoke/dynamic-mesh-index-width.test.ts",
+    "test/smoke/dynamic-mesh-renderer-sync.test.ts",
+    "test/smoke/effect-json-contract.test.ts",
+    "test/smoke/engine-contract-inspection.test.ts",
+    "test/smoke/engine-contract-mesh.test.ts"
+  ],
+  "status": 0,
+  "signal": null,
+  "elapsedMs": 10892,
+  "frozen": "b6f0d3d1217de49b8d8d06e8060e87624bcd5db2",
+  "argv": [
+    "--rootDir",
+    "/workspace/scratch/62d43a81bbde/upstream-u15-frozen",
+    "--json",
+    "--outputFile=/tmp/u15-frozen-batches/suite-02/report.json",
+    "--runInBand",
+    "--logHeapUsage",
+    "--reporters=default",
+    "--reporters=/workspace/scratch/62d43a81bbde/upstream-u15-active/ai/ledgers/upstream-2026-12-31/ex12/current-frozen/inventory-suite-observer.cjs",
+    "--runTestsByPath",
+    "test/smoke/competitive-gltf-animation-contract.test.ts",
+    "test/smoke/competitive-input-contract.test.ts",
+    "test/smoke/competitive-loopback-browser-env.test.ts",
+    "test/smoke/competitive-matrix-probe.test.ts",
+    "test/smoke/competitive-orbit-controls.test.ts",
+    "test/smoke/competitive-point-topology.test.ts",
+    "test/smoke/competitive-probe-ranges.test.ts",
+    "test/smoke/competitive-source-closure.test.ts",
+    "test/smoke/competitive-uniform-contract.test.ts",
+    "test/smoke/competitive-unlit-fog.test.ts",
+    "test/smoke/context-health-device-identity.test.ts",
+    "test/smoke/d10-engine-gate.test.ts",
+    "test/smoke/dynamic-atlas-ownership.test.ts",
+    "test/smoke/dynamic-graphics-mask.test.ts",
+    "test/smoke/dynamic-layout-generation.test.ts",
+    "test/smoke/dynamic-mesh-index-width.test.ts",
+    "test/smoke/dynamic-mesh-renderer-sync.test.ts",
+    "test/smoke/effect-json-contract.test.ts",
+    "test/smoke/engine-contract-inspection.test.ts",
+    "test/smoke/engine-contract-mesh.test.ts"
+  ],
+  "reportSha256": "e6f403fb73a397cdfcef20c1975b6dcd531c6c3c2575faf228486a3488c1eb05",
+  "numTotalTests": 141,
+  "numPassedTests": 141,
+  "numFailedTests": 0,
+  "ran": [
+    {
+      "name": "competitive uniform and light contracts FLOAT4 numeric array is rejected before poisoning material or GPU staging",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts nonrepresentable FLOAT4 value NaN is rejected atomically",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts nonrepresentable FLOAT4 value Infinity is rejected atomically",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts nonrepresentable FLOAT4 value -Infinity is rejected atomically",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts nonrepresentable FLOAT4 value 1e+100 is rejected atomically",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts uniform array validates every element and declared capacity before any write",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts Vec4 xyzw updates reach the entire uploaded block with adjacent values intact",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts Color, Quat, matrices and scalar arrays preserve their existing valid representations",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts direct Pass setter rejects invalid values with uniform identity in the diagnostic",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts multipass preflight prevents a late incompatible pass from partially mutating earlier passes",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts scalar and matrix NaN are rejected before buffer mutation",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts sparse uniform arrays reject missing elements instead of writing undefined components",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts linear conversion overflow cannot partially mutate another pass or retained properties",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts different linear metadata prepares independent snapshots true",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts different linear metadata prepares independent snapshots false",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts Color retains native scalar conversion and original reference without changing alpha",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts linear arrays preserve native raw values, null skips and partial updates",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts conversion metadata exceptions leave every pass and property untouched",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts snapshot exceptions happen before any pass writes",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts component Light accepts Color, rejects Vec3 and retains its previous color",
+      "status": "passed"
+    },
+    {
+      "name": "competitive uniform and light contracts render Light continues accepting Vec3 while rejecting nonfinite components and temperature",
+      "status": "passed"
+    },
+    {
+      "name": "compiled effect registration contract shipped complete effect template passes preflight and creates a live editable material",
+      "status": "passed"
+    },
+    {
+      "name": "compiled effect registration contract native WGSL stages are explicit, WebGPU-only and survive ShaderInfo copying",
+      "status": "passed"
+    },
+    {
+      "name": "compiled effect registration contract six omitted resource arrays register and do not mutate caller JSON",
+      "status": "passed"
+    },
+    {
+      "name": "compiled effect registration contract explicit invalid samplerTextures identifies field before any registration",
+      "status": "passed"
+    },
+    {
+      "name": "compiled effect registration contract explicit invalid samplers identifies field before any registration",
+      "status": "passed"
+    },
+    {
+      "name": "compiled effect registration contract explicit invalid textures identifies field before any registration",
+      "status": "passed"
+    },
+    {
+      "name": "compiled effect registration contract explicit invalid buffers identifies field before any registration",
+      "status": "passed"
+    },
+    {
+      "name": "compiled effect registration contract explicit invalid images identifies field before any registration",
+      "status": "passed"
+    },
+    {
+      "name": "compiled effect registration contract explicit invalid subpassInputs identifies field before any registration",
+      "status": "passed"
+    },
+    {
+      "name": "compiled effect registration contract missing required name produces a structured field error",
+      "status": "passed"
+    },
+    {
+      "name": "compiled effect registration contract missing hashes isolate different sources and attributes, and repeat registration is stable",
+      "status": "passed"
+    },
+    {
+      "name": "compiled effect registration contract explicit hash collisions reject before replacing a usable template",
+      "status": "passed"
+    },
+    {
+      "name": "compiled effect registration contract macro preparation does not change input identity on repeated define",
+      "status": "passed"
+    },
+    {
+      "name": "compiled effect registration contract onLoaded preserves the previous named effect when a template identity conflict rejects replacement",
+      "status": "passed"
+    },
+    {
+      "name": "shader macro cache identity explicit numeric zero differs from the negative default",
+      "status": "passed"
+    },
+    {
+      "name": "shader macro cache identity uber variant keys distinguish offset and mapped value boundaries",
+      "status": "passed"
+    },
+    {
+      "name": "dynamic atlas ownership and release diagnostics return, duplicate dispose and re-entry release originals without destroying a shared atlas",
+      "status": "passed"
+    },
+    {
+      "name": "dynamic atlas ownership and release diagnostics negative control: zero cleanup registrations cannot conceal an omitted original texture",
+      "status": "passed"
+    },
+    {
+      "name": "dynamic atlas ownership and release diagnostics negative control: destroying frame.texture is rejected as shared resource damage",
+      "status": "passed"
+    },
+    {
+      "name": "dynamic atlas ownership and release diagnostics unknown GFX evidence is explicit and a failed probe cannot become release success",
+      "status": "passed"
+    },
+    {
+      "name": "dynamic atlas ownership and release diagnostics real atlas packing survives an owner exit, then resets legitimately on gallery/scene re-entry",
+      "status": "passed"
+    },
+    {
+      "name": "competitive input contract: exception recovery ordinary EventTarget still throws but restores once/off invocation state",
+      "status": "passed"
+    },
+    {
+      "name": "competitive input contract: exception recovery mouse-wheel isolates a bad listener and subsequent events still reach the following listener",
+      "status": "passed"
+    },
+    {
+      "name": "competitive input contract: exception recovery mouse-down isolates a bad listener and subsequent events still reach the following listener",
+      "status": "passed"
+    },
+    {
+      "name": "competitive input contract: exception recovery touch-start isolates a bad listener and subsequent events still reach the following listener",
+      "status": "passed"
+    },
+    {
+      "name": "competitive input contract: exception recovery once throwing during nested input dispatch is removed; off skips later listeners",
+      "status": "passed"
+    },
+    {
+      "name": "competitive input contract: exception recovery an external dispatcher exception calls recovery without deleting queued events",
+      "status": "passed"
+    },
+    {
+      "name": "competitive input contract: exception recovery nested UI dispatcher errors restore dispatch depth before the outer event resumes",
+      "status": "passed"
+    },
+    {
+      "name": "competitive input contract: exception recovery throwing UI touch-end listeners release their claimed touch ID",
+      "status": "passed"
+    },
+    {
+      "name": "competitive input contract: location output accepts Vec2 or omitted output and rejects invalid output consistently",
+      "status": "passed"
+    },
+    {
+      "name": "competitive input contract: location output accepts Vec2 or omitted output and rejects invalid output consistently",
+      "status": "passed"
+    },
+    {
+      "name": "competitive input contract: location output accepts Vec2 or omitted output and rejects invalid output consistently",
+      "status": "passed"
+    },
+    {
+      "name": "competitive input contract: location output accepts Vec2 or omitted output and rejects invalid output consistently",
+      "status": "passed"
+    },
+    {
+      "name": "D10-11 engine gate (4 focused tasks, local) task 1 attachment reuse/discard: only DISCARD attachments invalidate, STORE/default FBO untouched",
+      "status": "passed"
+    },
+    {
+      "name": "D10-11 engine gate (4 focused tasks, local) task 2 partial buffer update: adjacent ranges merge, untouched bytes preserved",
+      "status": "passed"
+    },
+    {
+      "name": "D10-11 engine gate (4 focused tasks, local) task 3 spark scaling: low-pass bounds sub-pixel splats, DPR-invariant, defaults unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "D10-11 engine gate (4 focused tasks, local) task 4 API error diagnostics: coded, actionable rejections instead of silent failure",
+      "status": "passed"
+    },
+    {
+      "name": "native mesh contract preflight and updates capacity and wrong keys reject before resetting out or allocating GPU buffers",
+      "status": "passed"
+    },
+    {
+      "name": "native mesh contract preflight and updates default capacity remains 1024 and 1025 vertices reject before allocation",
+      "status": "passed"
+    },
+    {
+      "name": "native mesh contract preflight and updates partial updates preserve indices and update UV semantic without touching normal stream",
+      "status": "passed"
+    },
+    {
+      "name": "native mesh contract preflight and updates invalid full update is atomic across bytes, counts, bounds and GPU calls",
+      "status": "passed"
+    },
+    {
+      "name": "native mesh contract preflight and updates failed GPU initialization releases every allocation and leaves out retryable",
+      "status": "passed"
+    },
+    {
+      "name": "native mesh contract preflight and updates missing device has a structured readiness error and does not poison out",
+      "status": "passed"
+    },
+    {
+      "name": "native mesh contract preflight and updates empty reserved position and index streams can be populated later",
+      "status": "passed"
+    },
+    {
+      "name": "competitive glTF animation contract default Normal completes once, loop override is per state and per instance",
+      "status": "passed"
+    },
+    {
+      "name": "competitive glTF animation contract native pause/resume/clip switching and private material variants preserve the second instance",
+      "status": "passed"
+    },
+    {
+      "name": "competitive glTF animation contract invalid names/options and disposed instances are diagnosed without changing shared clips",
+      "status": "passed"
+    },
+    {
+      "name": "triangulated stencil coverage updates without node transform, including clear and inverted",
+      "status": "passed"
+    },
+    {
+      "name": "concave fill and separate strokes use drawn triangles rather than bounding polygon",
+      "status": "passed"
+    },
+    {
+      "name": "empty enabled graphics stencil still submits mask scope; ordinary empty Graphics does not",
+      "status": "passed"
+    },
+    {
+      "name": "ordinary rectangle including rounded corner and inverted, then ellipse hit contracts unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "live nested Mask activation refreshes existing descendant input ancestry",
+      "status": "passed"
+    },
+    {
+      "name": "retiring nested Mask keeps the outer cached input scope and permits fresh insertion",
+      "status": "passed"
+    },
+    {
+      "name": "dynamic mesh renderer synchronization one committed update refreshes real bounds and draw counts in every sharing renderer",
+      "status": "passed"
+    },
+    {
+      "name": "dynamic mesh renderer synchronization rebind, disabled updates and repeated enable do not retain old bindings or duplicate notifications",
+      "status": "passed"
+    },
+    {
+      "name": "dynamic mesh renderer synchronization queued destruction is ignored and never-loaded renderers also release their subscription",
+      "status": "passed"
+    },
+    {
+      "name": "read-only native material geometry and light contracts explicit builtin vertex color and missing UV are distinguished without compiling",
+      "status": "passed"
+    },
+    {
+      "name": "read-only native material geometry and light contracts reflection detects a declared vertex-color macro whose active GPU shader omits a_color",
+      "status": "passed"
+    },
+    {
+      "name": "read-only native material geometry and light contracts winding mismatch, negative and singular transforms are actual data, not a camera-facing guess",
+      "status": "passed"
+    },
+    {
+      "name": "read-only native material geometry and light contracts main directional query follows native selection and removal without rewriting light policy",
+      "status": "passed"
+    },
+    {
+      "name": "AIR accurate unlit fog specialization specializes fog variants, preserves shadow variants and keeps instance ownership independent",
+      "status": "passed"
+    },
+    {
+      "name": "AIR accurate unlit fog specialization rejects incompatible builtin source before registering a partial effect",
+      "status": "passed"
+    },
+    {
+      "name": "AIR accurate unlit fog specialization repeated owned assets share templates per variant and leave no deferred listener or registry growth",
+      "status": "passed"
+    },
+    {
+      "name": "competitive mesh topology contract static geometry retains primitive 0",
+      "status": "passed"
+    },
+    {
+      "name": "competitive mesh topology contract static geometry retains primitive 1",
+      "status": "passed"
+    },
+    {
+      "name": "competitive mesh topology contract static geometry retains primitive 7",
+      "status": "passed"
+    },
+    {
+      "name": "competitive mesh topology contract static index 65534 uses 2-byte elements without reserving a real vertex for restart",
+      "status": "passed"
+    },
+    {
+      "name": "competitive mesh topology contract static index 65535 uses 4-byte elements without reserving a real vertex for restart",
+      "status": "passed"
+    },
+    {
+      "name": "competitive mesh topology contract static index 65536 uses 4-byte elements without reserving a real vertex for restart",
+      "status": "passed"
+    },
+    {
+      "name": "competitive mesh topology contract omitted topology keeps the triangle default",
+      "status": "passed"
+    },
+    {
+      "name": "competitive mesh topology contract dynamic geometry retains the zero-valued point primitive for every submesh",
+      "status": "passed"
+    },
+    {
+      "name": "competitive mesh topology contract PSO honors explicit pass topology and does not infer it from an input assembler",
+      "status": "passed"
+    },
+    {
+      "name": "a large dynamic list preserves vertex 65535 in its GPU storage and subsequent subviews (mode 7)",
+      "status": "passed"
+    },
+    {
+      "name": "a large dynamic list preserves vertex 65535 in its GPU storage and subsequent subviews (mode 1)",
+      "status": "passed"
+    },
+    {
+      "name": "a large dynamic list preserves vertex 65535 in its GPU storage and subsequent subviews (mode 0)",
+      "status": "passed"
+    },
+    {
+      "name": "growth inside a reservation never switches GPU buffer generation",
+      "status": "passed"
+    },
+    {
+      "name": "preserves small list storage and strip restart semantics (65535, 7)",
+      "status": "passed"
+    },
+    {
+      "name": "preserves small list storage and strip restart semantics (65536, 8)",
+      "status": "passed"
+    },
+    {
+      "name": "promoted GPU index bytes are charged against the allocation ceiling before allocating",
+      "status": "passed"
+    },
+    {
+      "name": "live MeshRenderer follows same-Mesh layout replacement but preserves an incremental update IA",
+      "status": "passed"
+    },
+    {
+      "name": "example local import closure installation requires a call or function assignment, not an unused declaration or string token",
+      "status": "passed"
+    },
+    {
+      "name": "example local import closure follows actual local helper imports, JS to TS resolution and cycles while ignoring comments/outside files",
+      "status": "passed"
+    },
+    {
+      "name": "context health asynchronous device identity late loss of an earlier device does not pause or fail its replacement",
+      "status": "passed"
+    },
+    {
+      "name": "context health asynchronous device identity duplicate watches and late settlement after destroy are harmless",
+      "status": "passed"
+    },
+    {
+      "name": "competitive orbit controls release has continuous angular inertia and the documented exponential decay",
+      "status": "passed"
+    },
+    {
+      "name": "competitive orbit controls equal elapsed time with different frame partitions gives equal angles and velocity",
+      "status": "passed"
+    },
+    {
+      "name": "competitive orbit controls wheel is monotonic, bounded, and nonfinite input does not poison the camera",
+      "status": "passed"
+    },
+    {
+      "name": "competitive orbit controls cancel and polar bounds stop the corresponding velocity",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges uses inclusive boundaries including zero and resolves array components",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects a non-finite or non-number actual value: undefined",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects a non-finite or non-number actual value: null",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects a non-finite or non-number actual value: NaN",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects a non-finite or non-number actual value: Infinity",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects a non-finite or non-number actual value: -Infinity",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects a non-finite or non-number actual value: 156",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects a non-finite or non-number actual value: true",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects a non-finite or non-number actual value: [Number: 156]",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects a non-finite or non-number actual value: []",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects a non-finite or non-number actual value: {}",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges missing nested fields fail instead of becoming zero",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects malformed bounds: null",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects malformed bounds: []",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects malformed bounds: {}",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects malformed bounds: { min: '0' }",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects malformed bounds: { max: Infinity }",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects malformed bounds: { min: NaN }",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects malformed bounds: { min: 2, max: 1 }",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects malformed bounds: { minimum: 0 }",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges rejects malformed bounds: { min: 0, tolerance: 10 }",
+      "status": "passed"
+    },
+    {
+      "name": "independent probe numeric ranges optional absent range config has no assertions, explicit invalid config fails",
+      "status": "passed"
+    },
+    {
+      "name": "local browser verification proxy environment adds loopback bypass in both forms and leaves proxy values and input untouched",
+      "status": "passed"
+    },
+    {
+      "name": "local browser verification proxy environment preserves distinct existing bypass targets, including wildcard and port syntax",
+      "status": "passed"
+    },
+    {
+      "name": "local browser verification proxy environment empty ambient bypass still produces finite explicit local targets",
+      "status": "passed"
+    },
+    {
+      "name": "browser matrix explicit existing probe contracts calls an existing nested method with its actual receiver",
+      "status": "passed"
+    },
+    {
+      "name": "browser matrix explicit existing probe contracts preserves the absent default probe but rejects absent explicit probes",
+      "status": "passed"
+    },
+    {
+      "name": "browser matrix explicit existing probe contracts fails when an explicit probe is a value rather than a method",
+      "status": "passed"
+    },
+    {
+      "name": "browser matrix explicit existing probe contracts rejects executable or prototype paths: __bench.getState()",
+      "status": "passed"
+    },
+    {
+      "name": "browser matrix explicit existing probe contracts rejects executable or prototype paths: __proto__.x",
+      "status": "passed"
+    },
+    {
+      "name": "browser matrix explicit existing probe contracts rejects executable or prototype paths: __bench.constructor",
+      "status": "passed"
+    },
+    {
+      "name": "browser matrix explicit existing probe contracts rejects executable or prototype paths: __bench.prototype.x",
+      "status": "passed"
+    }
+  ],
+  "actualPaths": [
+    "test/smoke/competitive-gltf-animation-contract.test.ts",
+    "test/smoke/competitive-input-contract.test.ts",
+    "test/smoke/competitive-loopback-browser-env.test.ts",
+    "test/smoke/competitive-matrix-probe.test.ts",
+    "test/smoke/competitive-orbit-controls.test.ts",
+    "test/smoke/competitive-point-topology.test.ts",
+    "test/smoke/competitive-probe-ranges.test.ts",
+    "test/smoke/competitive-source-closure.test.ts",
+    "test/smoke/competitive-uniform-contract.test.ts",
+    "test/smoke/competitive-unlit-fog.test.ts",
+    "test/smoke/context-health-device-identity.test.ts",
+    "test/smoke/d10-engine-gate.test.ts",
+    "test/smoke/dynamic-atlas-ownership.test.ts",
+    "test/smoke/dynamic-graphics-mask.test.ts",
+    "test/smoke/dynamic-layout-generation.test.ts",
+    "test/smoke/dynamic-mesh-index-width.test.ts",
+    "test/smoke/dynamic-mesh-renderer-sync.test.ts",
+    "test/smoke/effect-json-contract.test.ts",
+    "test/smoke/engine-contract-inspection.test.ts",
+    "test/smoke/engine-contract-mesh.test.ts"
+  ],
+  "coverageMatches": true
+}
