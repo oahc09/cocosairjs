@@ -1,0 +1,23 @@
+AssertionError [ERR_ASSERTION]: Error while parsing WGSL: :649:27 error: 'textureSample' must only be called from uniform control flow
+  let x_749 : vec4<f32> = textureSample(taaPrevTexture, taaPrevTexture_sampler, x_748);
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+:516:3 note: control flow depends on possibly non-uniform value
+  if (x_542) {
+  ^^
+
+:354:27 note: reading from module-scope private variable 'v_uv' may result in a non-uniform value
+  let x_294 : vec2<f32> = v_uv;
+                          ^^^^
+
+
+ - While calling [Device].CreateShaderModule([ShaderModuleDescriptor ""air/temporal-upscale-webgl2|vs|fs fragment""]).
+
+    at main (/workspace/scratch/62d43a81bbde/upstream-u15-active/tools/verify/upstream-taau-runtime-webgpu.cjs:31:137) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

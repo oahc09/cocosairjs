@@ -164,11 +164,14 @@ export function airTemporalUpscaleEffect (stock: EffectAsset): EffectAsset | nul
     const resolve4 = RESOLVE
         .replace('uniform highp sampler2D airPrevDepthTex;', 'layout(set = 1, binding = 5) uniform highp sampler2D airPrevDepthTex;')
         .replace('uniform highp sampler2D airObjectMotionTex;', 'layout(set = 1, binding = 6) uniform highp sampler2D airObjectMotionTex;')
-        .replaceAll('raw * 2.0 - 1.0', 'raw')
+        .replace(/raw \* 2\.0 - 1\.0/g, 'raw')
         .replace('centerUV * 2.0 - 1.0', '(centerUV * 2.0 - 1.0) * vec2(1.0, -1.0)')
         .replace('abs(ndc.z) > 1.0', 'ndc.z < 0.0 || ndc.z > 1.0')
         .replace('ndc.xy * 0.5 + 0.5', 'ndc.xy * vec2(0.5, -0.5) + 0.5')
         .replace('ndc.z * 0.5 + 0.5', 'ndc.z')
+        // History is a single-mip texture. Explicit level zero allows sampling
+        // after nonuniform per-pixel disocclusion branches on WebGPU.
+        .replace('texture(taaPrevTexture, history)', 'textureLod(taaPrevTexture, history, 0.0)')
         // Existing GLSL-to-WGSL finite-check rewriting supports scalar inputs only.
         // Ordered finite bounds reject both infinities and NaNs without that helper.
         .replace('any(isnan(world)) || any(isinf(world))', '!all(lessThanEqual(abs(world), vec4(3.402823e38)))')
