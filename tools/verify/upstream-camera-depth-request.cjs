@@ -8,6 +8,7 @@ async function main() {
     const sdk = path.resolve(process.env.AIR_SDK_DIR || 'build'),
         dir = path.resolve(__dirname, '../../test/fixtures/camera-depth-request'),
         files = fs.readdirSync(dir).filter((n) => n.endsWith('.gltf') || n === 'probe.mjs');
+    const sourceBinding=require('../build/source-binding.cjs').verifySourceBinding(path.resolve(__dirname,'../..'),path.join(sdk,'cocosair.module.js'));assert(sourceBinding.matches,JSON.stringify(sourceBinding));
     const server = http.createServer((req, res) => {
         const p = new URL(req.url, 'http://localhost').pathname;
         if (p === '/')
@@ -68,7 +69,7 @@ async function main() {
             ],
         });
         const rows = [];
-        for (const backend of ['webgl2']) {
+        for (const backend of (process.env.AIR_DEPTH_BACKEND?[process.env.AIR_DEPTH_BACKEND]:['webgl2','webgpu'])) {
             const page = await browser.newPage();
             const errors = [],
                 external = [];
@@ -103,7 +104,7 @@ async function main() {
                         .createHash('sha256')
                         .update(fs.readFileSync(path.join(sdk, 'cocosair.module.js')))
                         .digest('hex'),
-                    rows,
+                    sourceBinding, rows,
                 },
                 null,
                 2,

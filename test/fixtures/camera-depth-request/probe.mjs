@@ -1,4 +1,5 @@
 import * as cc from '/build/cocosair.module.js';
+const backend=new URL(location.href).searchParams.get('backend')||'webgl2';
 const data = await (await fetch('/vendor/custom-effects.json')).json();
 cc.settings.overrideSettings('rendering', 'customPipeline', true);
 cc.settings.overrideSettings('rendering', 'effectSettingsPath', '/vendor/custom-layout.bin');
@@ -9,7 +10,7 @@ const register = () => {
 cc.game.onPreProjectInitDelegate.add(register);
 let app;
 try {
-    app = await cc.createAirApp({ canvas: '#GameCanvas', renderer: 'webgl2', pixelRatioCap: 1 });
+    app = await cc.createAirApp({ canvas: '#GameCanvas', renderer: backend, pixelRatioCap: 1 });
 } finally {
     cc.game.onPreProjectInitDelegate.remove(register);
 }
@@ -97,7 +98,7 @@ const depthEffect=new cc.EffectAsset();depthEffect.name='air-test-explicit-depth
 const shader=JSON.parse(JSON.stringify(template.shaders.find(x=>x.name===tech.passes[0].program)));shader.name=depthEffect.name+'|diagnostic';shader.hash=(shader.hash^0x218a1122)>>>0;tech.passes[0].program=shader.name;
 const main=/float ao = CalculateAO\(v_uv\);\s*fragColor = vec4\(ao, ao, ao, 1.0\);/;
 if(!main.test(shader.glsl3.frag))throw Error('fixed source diagnostic replacement missing');
-shader.glsl3.frag=shader.glsl3.frag.replace(main,'float d=texture(DepthTex,v_uv).r; float eye=3.0/(30.0-d*29.9); float v=clamp(eye/10.0,0.0,1.0); fragColor=vec4(v,v,v,1.0);');
+const diag='float d=texture(DepthTex,v_uv).r; float eye=3.0/(30.0-d*29.9); float v=clamp(eye/10.0,0.0,1.0); fragColor=vec4(v,v,v,1.0);';shader.glsl3.frag=shader.glsl3.frag.replace(main,diag);if(!main.test(shader.glsl4.frag))throw Error('fixed WebGPU diagnostic replacement missing');shader.glsl4.frag=shader.glsl4.frag.replace(main,diag);delete shader.wgsl;
 depthEffect.shaders=[shader];depthEffect.techniques=[tech];depthEffect.onLoaded();const depthMaterial=new cc.Material();depthMaterial.initialize({effectAsset:depthEffect});
 class DepthRequest extends cc.postProcess.BasePass{
  constructor(){super();this.name='AIRExplicitDepthRequest';this.outputNames=['AIRDepthRequestColor'];}
@@ -172,8 +173,15 @@ builder.renderCamera = function (cam, ppl) {
 app.run(scene);
 const clock = cc.createStepClock({ stepTimeoutMs: 10000 });
 clock.begin();
-function colors(rt) {
-    const pix = rt.readPixels(),
+const gpu=backend==='webgpu'?cc.director.root.device.nativeDevice:null;
+if(backend==='webgpu'&&!gpu)throw Error('native WebGPU unavailable');
+async function read(rt){
+ if(!gpu)return rt.readPixels();
+ const w=rt.width,h=rt.height,bpr=Math.ceil(w*4/256)*256,b=gpu.createBuffer({size:bpr*h,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+ try{const e=gpu.createCommandEncoder();e.copyTextureToBuffer({texture:rt.getGFXTexture().gpuTexture.gpuTexture},{buffer:b,bytesPerRow:bpr,rowsPerImage:h},{width:w,height:h,depthOrArrayLayers:1});gpu.queue.submit([e.finish()]);await b.mapAsync(GPUMapMode.READ);const raw=new Uint8Array(b.getMappedRange()),out=new Uint8Array(w*h*4);for(let y=0;y<h;y++)out.set(raw.subarray((h-1-y)*bpr,(h-1-y)*bpr+w*4),y*w*4);return out;}finally{b.destroy();}
+}
+async function colors(rt) {
+    const pix = await read(rt),
         out = {
             red: 0,
             green: 0,
@@ -191,11 +199,12 @@ function colors(rt) {
 }
 async function frame() {
     capture = [];
+    gpu?.pushErrorScope('validation');
     await clock.step(1 / 60);
     const graph = capture.slice(),
-        A = colors(a.rt),
-        B = colors(b.rt),
-        error = cc.director.root.device.gl.getError();
+        A = await colors(a.rt),
+        B = await colors(b.rt),
+        error = gpu ? (await gpu.popErrorScope())?.message ?? 0 : cc.director.root.device.gl.getError();
     const forward = (who) => graph.find((x) => x.who === who && x.name?.startsWith('ForwardPass_'));
     const aoPasses = (who) =>
         graph.filter((x) => x.who === who && (x.name?.startsWith('CameraHBAO') || x.layout === 'hbao-pass'));
@@ -214,28 +223,28 @@ async function frame() {
 }
 const rows=[];
 const captures={};
-function masks(rt,kind){
- const px=rt.readPixels(),out=new Uint8Array(width*height);for(let i=0;i<out.length;i++)out[i]=kind==='green'?+(px[i*4+1]>120&&px[i*4+1]>2*px[i*4]):+(px[i*4]<240&&Math.abs(px[i*4]-px[i*4+1])<=1&&Math.abs(px[i*4]-px[i*4+2])<=1);
+async function masks(rt,kind){
+ const px=await read(rt),out=new Uint8Array(width*height);for(let i=0;i<out.length;i++)out[i]=kind==='green'?+(px[i*4+1]>120&&px[i*4+1]>2*px[i*4]):+(px[i*4]<240&&Math.abs(px[i*4]-px[i*4+1])<=1&&Math.abs(px[i*4]-px[i*4+2])<=1);
  return {out,count:out.reduce((a,b)=>a+b,0),px};
 }
-function save(name,rt){const p=rt.readPixels(),out=new Uint8ClampedArray(p.length);for(let y=0;y<height;y++)out.set(p.subarray((height-1-y)*width*4,(height-y)*width*4),y*width*4);const c=document.createElement('canvas');c.width=width;c.height=height;c.getContext('2d').putImageData(new ImageData(out,width,height),0,0);captures[name]=c.toDataURL('image/png').split(',')[1];}
+async function save(name,rt){const p=await read(rt),out=new Uint8ClampedArray(p.length);for(let y=0;y<height;y++)out.set(p.subarray((height-1-y)*width*4,(height-y)*width*4),y*width*4);const c=document.createElement('canvas');c.width=width;c.height=height;c.getContext('2d').putImageData(new ImageData(out,width,height),0,0);captures[name]=c.toDataURL('image/png').split(',')[1];}
 function equivalence(color,depth){let changed=0,over1=0;for(let i=0;i<color.out.length;i++){if(color.out[i]===depth.out[i])continue;changed++;const x=i%width,y=Math.floor(i/width),other=color.out[i]?depth.out:color.out;let found=false;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=x+dx,b=y+dy;if(a>=0&&a<width&&b>=0&&b<height&&other[b*width+a])found=true;}if(!found)over1++;}return {color:color.count,depth:depth.count,changed,over1};}
 function graphChecks(f){const graph=f.graph,depths=['A','B'].map(w=>graph.filter(x=>x.who===w&&x.name?.startsWith('ForwardPass_')));const req=graph.filter(x=>x.name?.startsWith('AIRExplicitDepthRequest')),ao=graph.filter(x=>x.name?.startsWith('CameraHBAO'));return {forwardCounts:depths.map(x=>x.length),depthSlots:depths.map(x=>x[0]?.depth[0]?.resource),requests:req.map(x=>({who:x.who,resource:x.inputs.DepthTex})),aoCounts:['A','B','UI'].map(w=>ao.filter(x=>x.who===w).length),aoInputs:ao.filter(x=>x.inputs.DepthTex).map(x=>({who:x.who,resource:x.inputs.DepthTex})),error:f.error};}
 const good=(g,requests,aoOn)=>g.forwardCounts.join(',')==='1,1'&&g.depthSlots[0]!==g.depthSlots[1]&&g.requests.map(x=>x.who).sort().join(',')===requests&&g.requests.every(x=>x.resource===g.depthSlots[x.who==='A'?0:1])&&g.aoInputs.every(x=>x.who==='A'&&x.resource===g.depthSlots[0])&&g.aoCounts.join(',')===(aoOn?'4,0,0':'0,0,0')&&!g.error;
 try{
  b.cc.usePostProcess=false; // explicit user pass still works in stock default route.
  b.cc.camera.pipeline='default';
- const control=await frame(),controlMask=masks(b.rt,'green');save('cutout-color',b.rt);const g0=graphChecks(control);
+ const control=await frame(),controlMask=await masks(b.rt,'green');await save('cutout-color',b.rt);const g0=graphChecks(control);
  rows.push({name:'original native color-cutout control; AO only A',graph:g0,count:controlMask.count,status:good(g0,'',true)&&controlMask.count>200&&controlMask.count<1500?'PASS':'FAIL'});
- requested.add(b.cc.camera);const one=await frame(),d1=masks(b.rt,'depth'),eq1=equivalence(controlMask,d1),g1=graphChecks(one);save('cutout-depth',b.rt);const pixelAt=(x,y)=>Array.from(d1.px.subarray((y*width+x)*4,(y*width+x)*4+4));const depthSamples={opaque:pixelAt(40,48),clear:pixelAt(80,48),expectedOpaque:Math.round(7/10*255)};const depthValueOK=depthSamples.opaque.slice(0,3).every(v=>Math.abs(v-depthSamples.expectedOpaque)<=1)&&depthSamples.clear.every(v=>v===255);
+ requested.add(b.cc.camera);const one=await frame(),d1=await masks(b.rt,'depth'),eq1=equivalence(controlMask,d1),g1=graphChecks(one);await save('cutout-depth',b.rt);const pixelAt=(x,y)=>Array.from(d1.px.subarray((y*width+x)*4,(y*width+x)*4+4));const depthSamples={opaque:pixelAt(40,48),clear:pixelAt(80,48),expectedOpaque:Math.round(7/10*255)};const depthValueOK=depthSamples.opaque.slice(0,3).every(v=>Math.abs(v-depthSamples.expectedOpaque)<=1)&&depthSamples.clear.every(v=>v===255);
  rows.push({name:'explicit B depth uses default view and one native writer; color/depth cutout silhouette',graph:g1,equivalence:eq1,depthSamples,status:good(g1,'B',true)&&eq1.over1===0&&d1.count>200&&depthValueOK?'PASS':'FAIL'});
- requested.add(a.cc.camera);const both=await frame(),g2=graphChecks(both),d2=masks(b.rt,'depth'),eq2=equivalence(controlMask,d2);save('A-depth-with-AO',a.rt);
+ requested.add(a.cc.camera);const both=await frame(),g2=graphChecks(both),d2=await masks(b.rt,'depth'),eq2=equivalence(controlMask,d2);await save('A-depth-with-AO',a.rt);
  rows.push({name:'A explicit depth and HBAO share one writer; B independent, UI absent',graph:g2,equivalence:eq2,status:good(g2,'A,B',true)&&eq2.over1===0?'PASS':'FAIL'});
- ao.enabled=false;const off=await frame(),g3=graphChecks(off);const aOff=a.rt.readPixels(),bOff=b.rt.readPixels();
- rows.push({name:'disabling shared effect does not cancel explicit A or B depth',graph:g3,status:good(g3,'A,B',false)&&masks(b.rt,'depth').count===d2.count?'PASS':'FAIL'});
- b.cc.priority=0;a.cc.priority=1;const reverse=await frame(),g4=graphChecks(reverse),aRev=a.rt.readPixels(),bRev=b.rt.readPixels();let diff=0;for(let i=0;i<aRev.length;i++)diff+=aRev[i]!==aOff[i];for(let i=0;i<bRev.length;i++)diff+=bRev[i]!==bOff[i];
+ ao.enabled=false;const off=await frame(),g3=graphChecks(off);const aOff=await read(a.rt),bOff=await read(b.rt);
+ rows.push({name:'disabling shared effect does not cancel explicit A or B depth',graph:g3,status:good(g3,'A,B',false)&&(await masks(b.rt,'depth')).count===d2.count?'PASS':'FAIL'});
+ b.cc.priority=0;a.cc.priority=1;const reverse=await frame(),g4=graphChecks(reverse),aRev=await read(a.rt),bRev=await read(b.rt);let diff=0;for(let i=0;i<aRev.length;i++)diff+=aRev[i]!==aOff[i];for(let i=0;i<bRev.length;i++)diff+=bRev[i]!==bOff[i];
  rows.push({name:'reversed camera order preserves both native explicit depth images',graph:g4,diff,status:good(g4,'A,B',false)&&diff===0?'PASS':'FAIL'});
- requested.clear();const release=await frame(),g5=graphChecks(release),controlAgain=masks(b.rt,'green'),eq5=equivalence(controlMask,controlAgain);
+ requested.clear();const release=await frame(),g5=graphChecks(release),controlAgain=await masks(b.rt,'green'),eq5=equivalence(controlMask,controlAgain);
  rows.push({name:'retire explicit requests, original cutout color restored',graph:g5,equivalence:eq5,status:good(g5,'',false)&&eq5.changed===0?'PASS':'FAIL'});
- window.cameraReceipt={rows,captures,requestLog};
+ window.cameraReceipt={rows,captures,requestLog,backend,nativeWebGPU:!!gpu};
 }catch(e){window.cameraError=e.stack||String(e);window.cameraReceipt={rows,captures,failed:true};}finally{builder.renderCamera=orig;clock.end();cutout.dispose();asset.destroy();a.rt.destroy();b.rt.destroy();mesh.destroy();depthMaterial.destroy();depthEffect.destroy();await app.close();window.cameraDone=true;}
