@@ -56,7 +56,7 @@ const state = {
     refraction: true,
     caustics: true,
     waves: true,
-    deckSelfShadow: true,
+    deckSelfShadow: false,
     bloom: true,
     scale: 1,
     taa: true,
@@ -160,7 +160,7 @@ main.c.postProcess = pp;
 const taa = main.n.addComponent(cc.postProcess.TAA);
 taa.temporalUpscale = true;
 taa.sampleScale = 1;
-taa.feedback = 0.75;
+taa.feedback = 0.9;
 taa.reconstructionFilter = 'lanczos2';
 const bloom = main.n.addComponent(cc.postProcess.Bloom);
 bloom.threshold = 0.78;
@@ -200,7 +200,12 @@ function walk(node) {
         node.layer = data.layer;
         const r = node.getComponent(cc.MeshRenderer);
         if (r) {
-            r.shadowCastingMode = cc.MeshRenderer.ShadowCastingMode.ON;
+            // Large planar floor receivers need not cast onto themselves. They still receive
+            // actual shadows from the roof, columns and furniture, avoiding the observed self-shadow moire.
+            const floorReceiver = data.name.endsWith('deck') || data.name === 'Front walkway';
+            r.shadowCastingMode = floorReceiver
+                ? cc.MeshRenderer.ShadowCastingMode.OFF
+                : cc.MeshRenderer.ShadowCastingMode.ON;
             r.receiveShadow = true;
             pbrRenderers.push({ r, data, node });
         }
@@ -656,6 +661,8 @@ async function reset() {
     state.debug = 'final';
     pp.shadingScale = 1;
     taa.enabled = true;
+    taa.feedback = 0.9;
+    await set('deckSelfShadow', false);
     bloom.enabled = true;
     uiRoot.active = true;
     impact.set(0, 0, 0, 0);

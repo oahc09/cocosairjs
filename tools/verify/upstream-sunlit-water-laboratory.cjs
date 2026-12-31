@@ -252,6 +252,7 @@ async function main() {
                 const initial = await step('initial', 3);
                 assert(initial.frames > 0);
                 if (process.env.AIR_DECK_DIAG) {
+                    await page.evaluate(() => window.__airSunlit.set('deckSelfShadow', true));
                     await step('deck-cast', Number(process.env.AIR_SSIM_STEPS || 16), [
                         'feedback',
                         Number(process.env.AIR_SSIM_FEEDBACK || 0.9),
@@ -291,9 +292,9 @@ async function main() {
                             'ui',
                         ])
                             await step('channel-' + channel, 1, ['debug', channel]);
-                        await step('native-100', 8, ['debug', 'final']);
-                        await step('native-67', 8, ['scale', 0.67]);
-                        await step('native-50', 8, ['scale', 0.5]);
+                        await step('native-100', 16, ['debug', 'final']);
+                        await step('native-67', 16, ['scale', 0.67]);
+                        await step('native-50', 16, ['scale', 0.5]);
                         const scales = row.steps.filter((x) =>
                             ['native-100', 'native-67', 'native-50'].includes(x.name),
                         );
