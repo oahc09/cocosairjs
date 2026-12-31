@@ -1,0 +1,709 @@
+{
+  "id": "suite-03",
+  "paths": [
+    "test/smoke/engine-contract-state.test.ts",
+    "test/smoke/environment-prefilter.test.ts",
+    "test/smoke/frame-reentry-lifecycle.test.ts",
+    "test/smoke/gaussian-glow.test.ts",
+    "test/smoke/generated-source-maps.test.ts",
+    "test/smoke/gltf-pom-retroreflection.test.ts",
+    "test/smoke/gltf-redirect-sidecars.test.ts",
+    "test/smoke/gltf-rg-normal.test.ts",
+    "test/smoke/gltf-sheen.test.ts",
+    "test/smoke/gltf-texture-dedup.test.ts",
+    "test/smoke/gpu-particle-pipelines.test.ts",
+    "test/smoke/gradient-effect.test.ts",
+    "test/smoke/graphics-distance-aa.test.ts",
+    "test/smoke/hbao-camera-scale.test.ts",
+    "test/smoke/hdr-post-process.test.ts",
+    "test/smoke/instance-batch-data.test.ts",
+    "test/smoke/interactive-color-compare.test.ts",
+    "test/smoke/interactive-container.test.ts",
+    "test/smoke/interactive-diagnostics.test.ts",
+    "test/smoke/interactive-geometry-review.test.ts"
+  ],
+  "status": 1,
+  "signal": null,
+  "elapsedMs": 38653,
+  "frozen": "b6f0d3d1217de49b8d8d06e8060e87624bcd5db2",
+  "argv": [
+    "--rootDir",
+    "/workspace/scratch/62d43a81bbde/upstream-u15-frozen",
+    "--json",
+    "--outputFile=/tmp/u15-frozen-batches/suite-03/report.json",
+    "--runInBand",
+    "--logHeapUsage",
+    "--reporters=default",
+    "--reporters=/workspace/scratch/62d43a81bbde/upstream-u15-active/ai/ledgers/upstream-2026-12-31/ex12/current-frozen/inventory-suite-observer.cjs",
+    "--runTestsByPath",
+    "test/smoke/engine-contract-state.test.ts",
+    "test/smoke/environment-prefilter.test.ts",
+    "test/smoke/frame-reentry-lifecycle.test.ts",
+    "test/smoke/gaussian-glow.test.ts",
+    "test/smoke/generated-source-maps.test.ts",
+    "test/smoke/gltf-pom-retroreflection.test.ts",
+    "test/smoke/gltf-redirect-sidecars.test.ts",
+    "test/smoke/gltf-rg-normal.test.ts",
+    "test/smoke/gltf-sheen.test.ts",
+    "test/smoke/gltf-texture-dedup.test.ts",
+    "test/smoke/gpu-particle-pipelines.test.ts",
+    "test/smoke/gradient-effect.test.ts",
+    "test/smoke/graphics-distance-aa.test.ts",
+    "test/smoke/hbao-camera-scale.test.ts",
+    "test/smoke/hdr-post-process.test.ts",
+    "test/smoke/instance-batch-data.test.ts",
+    "test/smoke/interactive-color-compare.test.ts",
+    "test/smoke/interactive-container.test.ts",
+    "test/smoke/interactive-diagnostics.test.ts",
+    "test/smoke/interactive-geometry-review.test.ts"
+  ],
+  "reportSha256": "5f1e3b0aa1b73c774e7eb20aa047356afd91bc9d023c981d14a81beeca74c00b",
+  "numTotalTests": 155,
+  "numPassedTests": 154,
+  "numFailedTests": 1,
+  "ran": [
+    {
+      "name": "D10-09 session-scope subscriptions and disposal unsubscribing or subscribing during notify affects the next change, not this one",
+      "status": "passed"
+    },
+    {
+      "name": "D10-09 session-scope subscriptions and disposal duplicate subscriptions are independent; offChange removes all of them",
+      "status": "passed"
+    },
+    {
+      "name": "D10-09 session-scope subscriptions and disposal after dispose: zero callbacks, late subscriptions never fire, cleanup runs once",
+      "status": "passed"
+    },
+    {
+      "name": "D10-09 session-scope subscriptions and disposal 50 create/activate/dispose cycles return every counter to baseline",
+      "status": "passed"
+    },
+    {
+      "name": "D10-09 SceneStack transition input block and host listeners transition blocks canvas input even for listeners registered before the stack",
+      "status": "passed"
+    },
+    {
+      "name": "D10-09 SceneStack transition input block and host listeners a new navigation supersedes an in-flight transition and unblocks input",
+      "status": "passed"
+    },
+    {
+      "name": "D10-09 SceneStack transition input block and host listeners dispose during a transition settles its promise and removes the block",
+      "status": "passed"
+    },
+    {
+      "name": "D10-09 SceneStack transition input block and host listeners pop on an empty stack and a throwing builder leave the stack unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "D10-09 SceneStack transition input block and host listeners LRU eviction and pop return depth/cache/children to baseline",
+      "status": "passed"
+    },
+    {
+      "name": "D10-09 SceneStack transition input block and host listeners 50 push/pop cycles destroy every page and return to baseline",
+      "status": "passed"
+    },
+    {
+      "name": "D10-09 step clock reentry and app lifecycle step without begin is rejected as a dual clock; receipts are sequential",
+      "status": "passed"
+    },
+    {
+      "name": "D10-09 step clock reentry and app lifecycle receipt numbers restart per manual session without resetting lifetime frame diagnostics",
+      "status": "passed"
+    },
+    {
+      "name": "D10-09 step clock reentry and app lifecycle nested step/begin/end inside a frame callback are rejected, one frame advances",
+      "status": "passed"
+    },
+    {
+      "name": "D10-09 step clock reentry and app lifecycle director subscriptions added/removed during a frame apply from the next frame",
+      "status": "passed"
+    },
+    {
+      "name": "D10-09 step clock reentry and app lifecycle 25 mount/release cycles: owned callbacks fire once, then zero after release",
+      "status": "passed"
+    },
+    {
+      "name": "D10-09 step clock reentry and app lifecycle close is terminal and idempotent; run after close is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "HDR post-process contracts tone curves preserve highlight distinctions above one, with one output encoding",
+      "status": "passed"
+    },
+    {
+      "name": "HDR post-process contracts invalid options fail before altering existing settings",
+      "status": "passed"
+    },
+    {
+      "name": "HDR post-process contracts lens flare is opt-in, independent from bloom and retains validated nested options",
+      "status": "passed"
+    },
+    {
+      "name": "HDR post-process contracts lens flare rejects partial viewports even at zero intensity; ordinary HDR remains unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "HDR post-process contracts legacy and surface output bridges are opt-in, idempotent, and leave fog conditions intact",
+      "status": "passed"
+    },
+    {
+      "name": "HDR post-process contracts stock skybox direct output preserves linear HDR in both shader dialects only when opted in",
+      "status": "passed"
+    },
+    {
+      "name": "HDR post-process contracts camera output scope isolates other cameras and caches variants outside the frame hot path",
+      "status": "passed"
+    },
+    {
+      "name": "native macro patch restoration the registered shipped skybox contains the direct HDR output bridge in both dialects",
+      "status": "passed"
+    },
+    {
+      "name": "native macro patch restoration temporary HDR patches restore pre-existing values even on shader failure",
+      "status": "passed"
+    },
+    {
+      "name": "glTF texture sharing 100 references share one upload without collapsing index slots or incompatible variants",
+      "status": "passed"
+    },
+    {
+      "name": "glTF texture sharing default slots keep names and sampler state independent while decoding the image once",
+      "status": "passed"
+    },
+    {
+      "name": "glTF texture sharing opt-in URL loads are isolated from the native cache, which always preserves slots",
+      "status": "passed"
+    },
+    {
+      "name": "glTF texture sharing a texture with an extension fallback is not merged into the core texture",
+      "status": "passed"
+    },
+    {
+      "name": "glTF texture sharing partial parse failure destroys a shared upload and decoded image only once",
+      "status": "passed"
+    },
+    {
+      "name": "glTF texture sharing abort after texture publication to the owning asset destroys aliases only once",
+      "status": "passed"
+    },
+    {
+      "name": "actual glTF material normal-format selection own raw asset extension selects normal representation 35",
+      "status": "passed"
+    },
+    {
+      "name": "actual glTF material normal-format selection own raw asset extension selects normal representation 14",
+      "status": "passed"
+    },
+    {
+      "name": "actual glTF material normal-format selection own raw asset extension selects normal representation 15",
+      "status": "passed"
+    },
+    {
+      "name": "actual glTF material normal-format selection own raw asset extension selects normal representation 66",
+      "status": "passed"
+    },
+    {
+      "name": "actual glTF material normal-format selection own raw asset extension selects normal representation 67",
+      "status": "passed"
+    },
+    {
+      "name": "actual glTF material normal-format selection RG data in a non-normal glTF slot does not trigger normal reconstruction",
+      "status": "passed"
+    },
+    {
+      "name": "actual glTF material normal-format selection same source bytes feed glTF color and data slots without hardware sRGB decoding: 35",
+      "status": "passed"
+    },
+    {
+      "name": "actual glTF material normal-format selection same source bytes feed glTF color and data slots without hardware sRGB decoding: 37",
+      "status": "passed"
+    },
+    {
+      "name": "actual glTF material normal-format selection WebGPU sampled-only normal allocation never asks for attachment usage or unfillable mip chain",
+      "status": "passed"
+    },
+    {
+      "name": "AIR local-Y gradient effect returns native independently owned assets with stable shader identities",
+      "status": "passed"
+    },
+    {
+      "name": "AIR local-Y gradient effect native material properties update all packed channels independently",
+      "status": "passed"
+    },
+    {
+      "name": "AIR local-Y gradient effect shared effects do not share material uniforms and invalid writes are atomic",
+      "status": "passed"
+    },
+    {
+      "name": "AIR local-Y gradient effect selects explicit opaque or straight-alpha state without runtime overrides",
+      "status": "passed"
+    },
+    {
+      "name": "AIR local-Y gradient effect matches std140/native block order and keeps response calculation per fragment",
+      "status": "passed"
+    },
+    {
+      "name": "AIR local-Y gradient effect repeated create/remove leaves no effect registry, callback or program template growth",
+      "status": "passed"
+    },
+    {
+      "name": "glTF final response URL and original request origin configured load resolves the external buffer at the final URL, retaining requested progress identity",
+      "status": "passed"
+    },
+    {
+      "name": "glTF final response URL and original request origin native option-free factory retains original cache key and resolves the sidecar after redirect",
+      "status": "passed"
+    },
+    {
+      "name": "glTF final response URL and original request origin native cross-origin redirect does not re-scope global headers to the destination",
+      "status": "passed"
+    },
+    {
+      "name": "glTF final response URL and original request origin configured custom headers still fail closed before following any redirect",
+      "status": "passed"
+    },
+    {
+      "name": "glTF final response URL and original request origin empty response URL falls back to the request URL (configured=false)",
+      "status": "passed"
+    },
+    {
+      "name": "glTF final response URL and original request origin empty response URL falls back to the request URL (configured=true)",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration POM rejects invalid parameter case null",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration POM rejects invalid parameter case []",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration POM rejects invalid parameter case {}",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration POM rejects invalid parameter case {\"heightTexture\": [Object]}",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration POM rejects invalid parameter case {\"heightScale\": -1, \"heightTexture\": [Object]}",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration POM rejects invalid parameter case {\"heightScale\": 0.3, \"heightTexture\": [Object]}",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration POM rejects invalid parameter case {\"heightTexture\": [Object], \"maxLayers\": 4, \"minLayers\": 32}",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration POM rejects invalid parameter case {\"heightTexture\": [Object], \"maxLayers\": 65}",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration POM rejects invalid parameter case {\"boundary\": \"discard\", \"heightTexture\": [Object]}",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration POM rejects active cutout; disabled scale selects standard material",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration retro validates ratified factor and texture null",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration retro validates ratified factor and texture []",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration retro validates ratified factor and texture {\"retroreflectionFactor\": -1}",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration retro validates ratified factor and texture {\"retroreflectionFactor\": 2}",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration retro validates ratified factor and texture {\"retroreflectionFactor\": Infinity}",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration retro validates ratified factor and texture {\"retroreflectionTexture\": null}",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration retro validates ratified factor and texture {\"retroreflectionTexture\": [Object]}",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration retro excludes unlit and spec-gloss; default and factor-zero retain historical effect",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration actual material creation binds independent effective UV sets, bitmask and linear factor",
+      "status": "passed"
+    },
+    {
+      "name": "glTF UV-only parallax and MRM extension integration roundtrips required ratified extension through standard glTF entry point",
+      "status": "passed"
+    },
+    {
+      "name": "glTF sheen validates factors and incompatible unlit; defaults disable sheen",
+      "status": "passed"
+    },
+    {
+      "name": "glTF sheen binds both texture slots with independent UV sets and transforms",
+      "status": "passed"
+    },
+    {
+      "name": "glTF sheen required extension loads through parser and binds the physical uniform",
+      "status": "passed"
+    },
+    {
+      "name": "native fog, TRS and controller contracts fog remembers disabled type and uses NONE only as effective pipeline state",
+      "status": "passed"
+    },
+    {
+      "name": "native fog, TRS and controller contracts invalid local/world TRS is rejected before poisoning transforms or emitting change events",
+      "status": "passed"
+    },
+    {
+      "name": "native fog, TRS and controller contracts valid scale and degree rotation affect actual transformed coordinates",
+      "status": "passed"
+    },
+    {
+      "name": "native fog, TRS and controller contracts duplicate same-node Animation is diagnosed without preventing independent components",
+      "status": "passed"
+    },
+    {
+      "name": "native fog, TRS and controller contracts readonly controller inspection resolves actual shared targets across distinct roots",
+      "status": "passed"
+    },
+    {
+      "name": "Gaussian glow reference and conservative native footprint sigma=4 radius=10 pairs the exact original weights",
+      "status": "passed"
+    },
+    {
+      "name": "Gaussian glow reference and conservative native footprint sigma=10 radius=22 pairs the exact original weights",
+      "status": "passed"
+    },
+    {
+      "name": "Gaussian glow reference and conservative native footprint nonunit spacing, point filter, zero padding, underflow and exact mode prohibit pairing",
+      "status": "passed"
+    },
+    {
+      "name": "Gaussian glow reference and conservative native footprint world footprint uses full support on both axes, clamps edge, and handles empty frame",
+      "status": "passed"
+    },
+    {
+      "name": "Gaussian glow reference and conservative native footprint dense, incomplete, transparent, clipped projection and subviewport use full-safe fallback",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 independent geometry review accepts legal geometry before testing rejected updates",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 independent geometry review rejects invalid index -1 before an SDK call",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 independent geometry review rejects invalid index 0.5 before an SDK call",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 independent geometry review rejects invalid index NaN before an SDK call",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 independent geometry review rejects invalid index Infinity before an SDK call",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 independent geometry review rejects non-finite UV coordinates",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 independent geometry review rejects simultaneous 16-bit and 32-bit indices",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 independent geometry review rejects invalid capacity NaN",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 independent geometry review rejects invalid capacity Infinity",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 independent geometry review rejects invalid capacity -1",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 independent geometry review rejects invalid capacity 1.5",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 independent geometry review invalid geometry returns a structured rejection without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 independent geometry review collinear rays cannot determine a unique cut plane",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 raw projection evidence finite aligned uploads are accepted before malformed inputs",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 raw projection evidence rejects non-finite uploaded vertex NaN",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 raw projection evidence rejects non-finite uploaded vertex Infinity",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 raw projection evidence rejects a non-finite camera matrix",
+      "status": "passed"
+    },
+    {
+      "name": "IER-04 raw projection evidence a broad cut quad must not substitute its centerline for cut vertices",
+      "status": "passed"
+    },
+    {
+      "name": "runtime equirectangular GGX prefilter every mip retains constant HDR radiance and native LOD schedule",
+      "status": "passed"
+    },
+    {
+      "name": "runtime equirectangular GGX prefilter north and south map to the expected native faces; convolution broadens high angular frequencies",
+      "status": "passed"
+    },
+    {
+      "name": "runtime equirectangular GGX prefilter rejects malformed pixels and cancels after yielding",
+      "status": "passed"
+    },
+    {
+      "name": "runtime equirectangular GGX prefilter uploads explicit native baked levels and supports idempotent disposal",
+      "status": "passed"
+    },
+    {
+      "name": "same semantic/state key shares native compilation, independent subscribers promptly cancel",
+      "status": "passed"
+    },
+    {
+      "name": "one native failure evicts only failed target; late abandoned rejection is consumed",
+      "status": "passed"
+    },
+    {
+      "name": "lost device settles pending callers irrespective of withheld native compile",
+      "status": "passed"
+    },
+    {
+      "name": "frozen RGBA8 color comparison (synthetic arithmetic, not browser proof) identical capture has zero difference",
+      "status": "passed"
+    },
+    {
+      "name": "frozen RGBA8 color comparison (synthetic arithmetic, not browser proof) two-channel-byte tolerance does not erase larger differences",
+      "status": "passed"
+    },
+    {
+      "name": "frozen RGBA8 color comparison (synthetic arithmetic, not browser proof) rejects invalid raw value NaN",
+      "status": "passed"
+    },
+    {
+      "name": "frozen RGBA8 color comparison (synthetic arithmetic, not browser proof) rejects invalid raw value Infinity",
+      "status": "passed"
+    },
+    {
+      "name": "frozen RGBA8 color comparison (synthetic arithmetic, not browser proof) rejects invalid raw value -1",
+      "status": "passed"
+    },
+    {
+      "name": "frozen RGBA8 color comparison (synthetic arithmetic, not browser proof) rejects invalid raw value 256",
+      "status": "passed"
+    },
+    {
+      "name": "frozen RGBA8 color comparison (synthetic arithmetic, not browser proof) rejects invalid raw value 1.5",
+      "status": "passed"
+    },
+    {
+      "name": "frozen RGBA8 color comparison (synthetic arithmetic, not browser proof) truncated capture cannot compare as equal",
+      "status": "passed"
+    },
+    {
+      "name": "explicit selected color scope and complete native captures default requests all three browsers and single selection is explicit",
+      "status": "passed"
+    },
+    {
+      "name": "explicit selected color scope and complete native captures invalid engine list is rejected: {\"engines\":[]}",
+      "status": "passed"
+    },
+    {
+      "name": "explicit selected color scope and complete native captures invalid engine list is rejected: {\"engines\":[\"webkit\",\"webkit\"]}",
+      "status": "passed"
+    },
+    {
+      "name": "explicit selected color scope and complete native captures invalid engine list is rejected: {\"engines\":[\"unknown\"]}",
+      "status": "passed"
+    },
+    {
+      "name": "explicit selected color scope and complete native captures rejects malformed truncated native capture before PNG acceptance",
+      "status": "passed"
+    },
+    {
+      "name": "explicit selected color scope and complete native captures rejects malformed NaN native capture before PNG acceptance",
+      "status": "passed"
+    },
+    {
+      "name": "explicit selected color scope and complete native captures rejects malformed projection-size native capture before PNG acceptance",
+      "status": "passed"
+    },
+    {
+      "name": "explicit selected color scope and complete native captures rejects malformed projection-Infinity native capture before PNG acceptance",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness accepts a complete positive-layout/submit/PNG fixture",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness rejects hidden startup",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness rejects not initialized",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness rejects stale framebuffer",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness rejects stale camera",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness rejects no submitted layout",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness rejects late draw",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness rejects wrong DPR",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness rejects nonfinite DPR",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness rejects old sizing workaround",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness rejects borrowed reference claim",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness rejects PNG hash drift",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness rejects missing PNG",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness hash-correct blank cannot prove recovered visibility",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness hash-correct cropped PNG cannot pass the frozen viewport",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness changing pose without moving pixels is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "IER-06 independent container readiness malformed reports return rejection rather than throwing",
+      "status": "passed"
+    },
+    {
+      "name": "AO sees bounds from the current camera layer regardless of camera order (false)",
+      "status": "passed"
+    },
+    {
+      "name": "AO sees bounds from the current camera layer regardless of camera order (true)",
+      "status": "passed"
+    },
+    {
+      "name": "partial publication keeps other staged transforms invisible until their own commit",
+      "status": "passed"
+    },
+    {
+      "name": "growth preserves committed state and pending edits while initializing new slots",
+      "status": "passed"
+    },
+    {
+      "name": "bad transforms, colors and ranges cannot poison committed data",
+      "status": "passed"
+    },
+    {
+      "name": "IER-10 opt-in effect JSON misuse diagnosis pure compiled JSON keeps input and source unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "IER-10 opt-in effect JSON misuse diagnosis function at root cannot silently disappear during JSON clone",
+      "status": "passed"
+    },
+    {
+      "name": "IER-10 opt-in effect JSON misuse diagnosis function at nested cannot silently disappear during JSON clone",
+      "status": "passed"
+    },
+    {
+      "name": "IER-10 opt-in effect JSON misuse diagnosis cyclic compiled input gets a located preflight error rather than native stringify exception",
+      "status": "passed"
+    },
+    {
+      "name": "only builtin GLSL4 derivative is regularized without altering frozen source or vertex shader",
+      "status": "passed"
+    },
+    {
+      "name": "strictly positive derivative avoids equal smoothstep edges while keeping ordinary stroke width",
+      "status": "passed"
+    },
+    {
+      "name": "current generated source maps match real current inputs",
+      "status": "failed"
+    }
+  ],
+  "actualPaths": [
+    "test/smoke/engine-contract-state.test.ts",
+    "test/smoke/environment-prefilter.test.ts",
+    "test/smoke/frame-reentry-lifecycle.test.ts",
+    "test/smoke/gaussian-glow.test.ts",
+    "test/smoke/generated-source-maps.test.ts",
+    "test/smoke/gltf-pom-retroreflection.test.ts",
+    "test/smoke/gltf-redirect-sidecars.test.ts",
+    "test/smoke/gltf-rg-normal.test.ts",
+    "test/smoke/gltf-sheen.test.ts",
+    "test/smoke/gltf-texture-dedup.test.ts",
+    "test/smoke/gpu-particle-pipelines.test.ts",
+    "test/smoke/gradient-effect.test.ts",
+    "test/smoke/graphics-distance-aa.test.ts",
+    "test/smoke/hbao-camera-scale.test.ts",
+    "test/smoke/hdr-post-process.test.ts",
+    "test/smoke/instance-batch-data.test.ts",
+    "test/smoke/interactive-color-compare.test.ts",
+    "test/smoke/interactive-container.test.ts",
+    "test/smoke/interactive-diagnostics.test.ts",
+    "test/smoke/interactive-geometry-review.test.ts"
+  ],
+  "coverageMatches": true
+}
