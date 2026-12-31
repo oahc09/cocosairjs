@@ -98,6 +98,34 @@ window.surface = {
             glError: dev.gl?.getError() ?? 0,
         };
     },
+    async benchmark(n, mode, count = 8) {
+        handle?.dispose();
+        handle = new cc.AirMarchingMesh(renderer, { resolution: n, mode });
+        const fields = [field(n, 0), field(n, 0.12), field(n, 0.24)];
+        const frame = async () => {
+            await clock.step(1 / 60);
+            if (backend === 'webgpu') await dev.nativeDevice.queue.onSubmittedWorkDone();
+            else dev.gl.finish();
+        };
+        for (let i = 0; i < 4; i++) {
+            handle.update(fields[i % 3], 0);
+            await frame();
+        }
+        const samples = [];
+        for (let i = 0; i < count; i++) {
+            const start = performance.now(),
+                result = handle.update(fields[(i + 1) % 3], 0),
+                update = performance.now() - start;
+            await frame();
+            samples.push({ updateMs: update, completedFrameMs: performance.now() - start, upload: result.upload });
+        }
+        return {
+            scope: 'same precomputed fields, one native frame and completion; CPU wall time includes frame scheduling/software driver, not physical GPU time',
+            n,
+            mode,
+            samples,
+        };
+    },
     async close() {
         const before = dev.memoryStatus.bufferSize;
         handle?.dispose();

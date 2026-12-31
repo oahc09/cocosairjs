@@ -792,7 +792,7 @@ remain 16-bit; dynamic geometry with explicit index widths is unchanged.
 
 The existing Mesh.updateSubMesh preflight and geometry-commit path now optionally diffs the
 CPU-owned stream against its authoritative shadow, issuing contiguous four-byte-aligned dirty
-writes. External native writes are expressly excluded from that opt-in ownership contract.
+writes, grouped by complete changed vertex elements and aligned triangle-index groups to avoid fragmented scalar writes. External native writes are expressly excluded from that opt-in ownership contract.
 Newly visible tails always upload; odd uint16 index tails use the existing implicit native
 padding path. The ordinary caller's full-stream behavior, buffer/layout generation and static
 merge are unchanged. This enables indexed Marching Cubes on the native dynamic Mesh.

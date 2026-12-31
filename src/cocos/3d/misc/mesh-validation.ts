@@ -138,13 +138,18 @@ export interface OwnedDynamicUploadReceipt {
 }
 
 /** Exclusive dynamic-mesh owner only: CPU shadow is authoritative, never use after a raw
- * Buffer.update/copyFrom outside Mesh. Same aligned spans on both backends, no invented gaps. */
+ * Buffer.update/copyFrom outside Mesh. Same aligned spans on both backends, no invented gaps.
+ * Diff complete vertex elements (or aligned triangle groups) so a change to one XYZ component
+ * does not create thousands of disjoint four-byte driver calls for a moving isosurface. */
 export function uploadOwnedDynamicStream (
     buffer: { update(data: Uint8Array, size?: number, offset?: number): void },
     shadow: Uint8Array,
     next: Uint8Array,
     previousLength: number,
+    elementBytes = 4,
 ): OwnedDynamicUploadReceipt {
+    if (!Number.isSafeInteger(elementBytes) || elementBytes < 4 || elementBytes % 4)
+        meshFailure('AIR_E_MESH_LAYOUT', 'dirty element stride must align to four bytes');
     const result = { calls: 0, bytes: 0, paddedBytes: 0 };
     let start = -1;
     const flush = (end: number) => {
@@ -158,8 +163,8 @@ export function uploadOwnedDynamicStream (
         result.paddedBytes += Math.ceil(data.byteLength / 4) * 4;
         start = -1;
     };
-    for (let i = 0; i < next.byteLength; i += 4) {
-        const end = Math.min(i + 4, next.byteLength);
+    for (let i = 0; i < next.byteLength; i += elementBytes) {
+        const end = Math.min(i + elementBytes, next.byteLength);
         let changed = end > previousLength;
         for (let j = i; !changed && j < end; ++j) changed = next[j] !== shadow[j];
         if (changed) { if (start < 0) start = i; }

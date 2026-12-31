@@ -608,7 +608,7 @@ export class Mesh extends Asset {
             if (values.byteLength) {
                 const source = new Uint8Array(values.buffer, values.byteOffset, values.byteLength);
                 const shadow = new Uint8Array(this._data.buffer, this._data.byteOffset + bundle.view.offset, values.byteLength);
-                if (options?.ownedRanges) add(uploadOwnedDynamicStream(subMesh.vertexBuffers[stream], shadow, source, bundle.view.count * bundle.view.stride));
+                if (options?.ownedRanges) add(uploadOwnedDynamicStream(subMesh.vertexBuffers[stream], shadow, source, bundle.view.count * bundle.view.stride, bundle.view.stride));
                 else { shadow.set(source); subMesh.vertexBuffers[stream].update(source, source.byteLength); }
             }
             bundle.view.count = count;
@@ -618,7 +618,7 @@ export class Mesh extends Asset {
             const view = plan.primitive.indexView!, source = new Uint8Array(plan.indices.buffer, plan.indices.byteOffset, plan.indices.byteLength);
             if (source.byteLength) {
                 const shadow = new Uint8Array(this._data.buffer, this._data.byteOffset + view.offset, source.byteLength);
-                if (options?.ownedRanges) add(uploadOwnedDynamicStream(subMesh.indexBuffer!, shadow, source, view.count * view.stride));
+                if (options?.ownedRanges) add(uploadOwnedDynamicStream(subMesh.indexBuffer!, shadow, source, view.count * view.stride, plan.primitive.primitiveMode === PrimitiveMode.TRIANGLE_LIST ? 12 : 4));
                 else {
                     shadow.set(source);
                     // A valid uint16 list can contain an odd number of indices.

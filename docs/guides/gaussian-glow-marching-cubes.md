@@ -81,7 +81,7 @@ The native adapter owns its unique dynamic Mesh, reserved buffers and renderer
 binding. Do not write raw GPU buffers, share/replace the renderer's mesh or reuse the
 owner across a lost device. Use the same original scalar-field recipe to rebuild
 after a controlled recovery. Repeated geometry writes no data bytes. New live ranges
-must upload even if their initial values are zero. Aligned dirty spans preserve the
+must upload even if their initial values are zero. Dirty spans are grouped by changed complete vertex elements and four-byte-aligned triangle-index groups, preserving unchanged neighbouring groups and avoiding one driver call per scalar. Aligned dirty spans preserve the
 ordinary Mesh draw counts, bounds and geometry-commit event. An odd uint16 tail uses
 the existing implicit native padding; reference to index 65535 (the WebGL2 restart
 sentinel) uses 32-bit backing. Resize re-extracts then replaces the owned allocation;

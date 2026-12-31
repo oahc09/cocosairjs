@@ -167,6 +167,31 @@ async function main() {
                     );
                 }
             }
+            if (process.env.AIR_MARCHING_BENCH === '1') {
+                r.bench = [];
+                const p95 = (values) => values.slice().sort((a, b) => a - b)[Math.ceil(values.length * 0.95) - 1];
+                for (const n of [64, 100]) {
+                    const blocks = [];
+                    for (const mode of ['reference', 'indexed', 'indexed', 'reference'])
+                        blocks.push(await page.evaluate((p) => surface.benchmark(...p), [n, mode, 4]));
+                    const dense = blocks.filter((x) => x.mode === 'reference').flatMap((x) => x.samples);
+                    const indexed = blocks.filter((x) => x.mode === 'indexed').flatMap((x) => x.samples);
+                    r.bench.push({
+                        n,
+                        blocks,
+                        p95: {
+                            reference: {
+                                updateMs: p95(dense.map((x) => x.updateMs)),
+                                frameMs: p95(dense.map((x) => x.completedFrameMs)),
+                            },
+                            indexed: {
+                                updateMs: p95(indexed.map((x) => x.updateMs)),
+                                frameMs: p95(indexed.map((x) => x.completedFrameMs)),
+                            },
+                        },
+                    });
+                }
+            }
             r.close = await page.evaluate(() => surface.close());
             assert(r.close.unbound && r.close.after < r.close.before);
             assert.deepEqual(r.errors, []);
