@@ -1,8 +1,14 @@
 {
   "source": "build/cocosair.module.d.ts",
-  "sourceFingerprint": "039437e55161ea38",
-  "apiInventoryRevision": "eefa3549db35cc9b",
+  "sourceFingerprint": "18063c1c722bd123",
+  "apiInventoryRevision": "0766b219872f7d21",
   "units": {
+    "createAirApp": {
+      "kind": "function",
+      "tier": "core",
+      "coverageRequired": true,
+      "parent": null
+    },
     "MeshBuffer": {
       "kind": "class",
       "tier": "supporting",
@@ -2658,6 +2664,12 @@
     "GraphicsComponent.fillRect": {
       "kind": "method",
       "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "GraphicsComponent"
+    },
+    "GraphicsComponent.containsLocalPoint": {
+      "kind": "method",
+      "tier": "internal",
       "coverageRequired": false,
       "parent": "GraphicsComponent"
     },
@@ -5341,12 +5353,6 @@
       "kind": "enum",
       "tier": "supporting",
       "coverageRequired": false,
-      "parent": null
-    },
-    "createAirApp": {
-      "kind": "function",
-      "tier": "core",
-      "coverageRequired": true,
       "parent": null
     },
     "Camera": {
@@ -9882,6 +9888,12 @@
       "parent": "gfx.Buffer"
     },
     "gfx.Buffer.resize": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "gfx.Buffer"
+    },
+    "gfx.Buffer.copyFrom": {
       "kind": "method",
       "tier": "supporting",
       "coverageRequired": false,
@@ -23851,6 +23863,12 @@
       "coverageRequired": false,
       "parent": "CallbacksInvoker"
     },
+    "CallbacksInvoker.emitNodeEvent": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "CallbacksInvoker"
+    },
     "CallbacksInvoker.clear": {
       "kind": "method",
       "tier": "supporting",
@@ -30188,6 +30206,24 @@
       "parent": "Event"
     },
     "Event.reuse": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "Event"
+    },
+    "Event.stopPropagation": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "Event"
+    },
+    "Event.stopImmediatePropagation": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "Event"
+    },
+    "Event.stopPropagationImmediate": {
       "kind": "method",
       "tier": "supporting",
       "coverageRequired": false,
@@ -55711,6 +55747,24 @@
       "coverageRequired": false,
       "parent": null
     },
+    "makeAirVolumeAtlasLayout": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "airVolumeTransmittance": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "airVolumeRayInterval": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
     "createAirGradientEffect": {
       "kind": "function",
       "tier": "supporting",
@@ -55730,6 +55784,36 @@
       "parent": null
     },
     "readBox3DConstraintState": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "createAirNativeKTX2Texture": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "readAirNativeKTX2": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "readAirRawASTC": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "createAirRawASTCTexture": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "createAirSharedTexture": {
       "kind": "function",
       "tier": "supporting",
       "coverageRequired": false,
@@ -55819,6 +55903,12 @@
       "coverageRequired": false,
       "parent": "AirAppImpl"
     },
+    "setAirRenderScale": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
     "getAirHTMLSourceSupport": {
       "kind": "function",
       "tier": "supporting",
@@ -55844,6 +55934,12 @@
       "parent": null
     },
     "createStepClock": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "replaceActionInputBindings": {
       "kind": "function",
       "tier": "supporting",
       "coverageRequired": false,
@@ -55898,6 +55994,12 @@
       "parent": null
     },
     "createActionInput": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "createGamepadActionInput": {
       "kind": "function",
       "tier": "supporting",
       "coverageRequired": false,
@@ -55988,6 +56090,12 @@
       "tier": "supporting",
       "coverageRequired": false,
       "parent": "AirAssetError"
+    },
+    "createMenuFocus": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
     },
     "AirUIMesh": {
       "kind": "class",
@@ -56367,6 +56475,12 @@
       "coverageRequired": false,
       "parent": null
     },
+    "AudioService.mixer": {
+      "kind": "property",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AudioService"
+    },
     "AudioService.sfxDropped": {
       "kind": "property",
       "tier": "supporting",
@@ -56451,6 +56565,12 @@
       "coverageRequired": false,
       "parent": "AudioService"
     },
+    "AudioService.playSound": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AudioService"
+    },
     "AudioService.setMusicEnabled": {
       "kind": "method",
       "tier": "supporting",
@@ -56474,6 +56594,84 @@
       "tier": "supporting",
       "coverageRequired": false,
       "parent": "AudioService"
+    },
+    "AIR_AUDIO_BUSES": {
+      "kind": "constant",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "AudioMixer": {
+      "kind": "class",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "AudioMixer.get": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AudioMixer"
+    },
+    "AudioMixer.gain": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AudioMixer"
+    },
+    "AudioMixer.onChange": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AudioMixer"
+    },
+    "AudioMixer.setVolume": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AudioMixer"
+    },
+    "AudioMixer.setMuted": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AudioMixer"
+    },
+    "AudioMixer.fade": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AudioMixer"
+    },
+    "AudioMixer.advance": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AudioMixer"
+    },
+    "AudioMixer.snapshot": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AudioMixer"
+    },
+    "AudioMixer.restore": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AudioMixer"
+    },
+    "AudioMixer.save": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AudioMixer"
+    },
+    "AudioMixer.load": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AudioMixer"
     },
     "loadAssetAsync": {
       "kind": "function",
@@ -58635,6 +58833,84 @@
       "coverageRequired": false,
       "parent": null
     },
+    "createAirGaussianKernel": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "airGaussianFragment": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "planAirGlowCoverage": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "AirMarchingCubes": {
+      "kind": "class",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "AirMarchingCubes.resolution": {
+      "kind": "property",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AirMarchingCubes"
+    },
+    "AirMarchingCubes.constructor": {
+      "kind": "constructor",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AirMarchingCubes"
+    },
+    "AirMarchingCubes.extract": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AirMarchingCubes"
+    },
+    "AirMarchingMesh": {
+      "kind": "class",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "AirMarchingMesh.constructor": {
+      "kind": "constructor",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AirMarchingMesh"
+    },
+    "AirMarchingMesh.resolution": {
+      "kind": "property",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AirMarchingMesh"
+    },
+    "AirMarchingMesh.resize": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AirMarchingMesh"
+    },
+    "AirMarchingMesh.update": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AirMarchingMesh"
+    },
+    "AirMarchingMesh.dispose": {
+      "kind": "method",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": "AirMarchingMesh"
+    },
     "createAirInstanceBatch": {
       "kind": "function",
       "tier": "supporting",
@@ -58798,6 +59074,36 @@
       "parent": null
     },
     "createAirGpuParticleField": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "airVolumetricParticleCapability": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "getAirVolumetricOpaqueAttachments": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "createAirVolumetricParticleField": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "createAirVolumetricParticleFallback": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "createAirWebGPURenderTarget": {
       "kind": "function",
       "tier": "supporting",
       "coverageRequired": false,
@@ -59462,6 +59768,18 @@
       "tier": "supporting",
       "coverageRequired": false,
       "parent": "AirFlatTrackCursor"
+    },
+    "createAirI18n": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
+    },
+    "createAirGameManifest": {
+      "kind": "function",
+      "tier": "supporting",
+      "coverageRequired": false,
+      "parent": null
     },
     "createWorker": {
       "kind": "function",
@@ -69650,9 +69968,9 @@
     "core": 773,
     "important": 293,
     "advanced": 202,
-    "supporting": 9207,
-    "internal": 968
+    "supporting": 9259,
+    "internal": 969
   },
-  "totalUnits": 11443,
+  "totalUnits": 11496,
   "coverageRequiredUnits": 1268
 }

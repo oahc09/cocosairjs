@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-10-25T09:33:02.700Z",
-  "revision": "fa54a3f6",
+  "generatedAt": "2026-12-31T17:52:08.582Z",
+  "revision": "58581a8",
   "examples": [
     {
       "dir": "afterlight",
@@ -18880,6 +18880,198 @@
       }
     },
     {
+      "dir": "volumetric-fire",
+      "id": "volumetric-fire",
+      "version": "1.0.0",
+      "title": "Volumetric Fire",
+      "category": "rendering",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "Native local optical field; explicit lower-capability fallback",
+        "points": [
+          "GPU-only particle simulation and slice accumulation",
+          "Opaque depth clipping",
+          "Seed, pause and ray step controls"
+        ]
+      },
+      "effect": {
+        "functional": "Controls lighting, ray steps, pause, reset, moving bounds and atlas debug view.",
+        "visual": "Authored fire with a native opaque foreground blocker."
+      },
+      "api": {
+        "primary": [
+          "createAirVolumetricParticleField"
+        ],
+        "supporting": [],
+        "claims": [
+          "createAirVolumetricParticleField"
+        ]
+      },
+      "capabilities": [
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Opaque camera",
+            "Foreground opaque blocker",
+            "Floor"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": []
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "interaction": [],
+        "lifecycle": [],
+        "capability": []
+      }
+    },
+    {
+      "dir": "volumetric-fog",
+      "id": "volumetric-fog",
+      "version": "1.0.0",
+      "title": "Volumetric Fog",
+      "category": "rendering",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "Native local optical field; explicit lower-capability fallback",
+        "points": [
+          "GPU-only particle simulation and slice accumulation",
+          "Opaque depth clipping",
+          "Seed, pause and ray step controls"
+        ]
+      },
+      "effect": {
+        "functional": "Controls lighting, ray steps, pause, reset, moving bounds and atlas debug view.",
+        "visual": "Authored fog with a native opaque foreground blocker."
+      },
+      "api": {
+        "primary": [
+          "createAirVolumetricParticleField"
+        ],
+        "supporting": [],
+        "claims": [
+          "createAirVolumetricParticleField"
+        ]
+      },
+      "capabilities": [
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Opaque camera",
+            "Foreground opaque blocker",
+            "Floor"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": []
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "interaction": [],
+        "lifecycle": [],
+        "capability": []
+      }
+    },
+    {
+      "dir": "volumetric-smoke",
+      "id": "volumetric-smoke",
+      "version": "1.0.0",
+      "title": "Volumetric Smoke",
+      "category": "rendering",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "Native local optical field; explicit lower-capability fallback",
+        "points": [
+          "GPU-only particle simulation and slice accumulation",
+          "Opaque depth clipping",
+          "Seed, pause and ray step controls"
+        ]
+      },
+      "effect": {
+        "functional": "Controls lighting, ray steps, pause, reset, moving bounds and atlas debug view.",
+        "visual": "Authored smoke with a native opaque foreground blocker."
+      },
+      "api": {
+        "primary": [
+          "createAirVolumetricParticleField"
+        ],
+        "supporting": [],
+        "claims": [
+          "createAirVolumetricParticleField"
+        ]
+      },
+      "capabilities": [
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Opaque camera",
+            "Foreground opaque blocker",
+            "Floor"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": []
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "interaction": [],
+        "lifecycle": [],
+        "capability": []
+      }
+    },
+    {
       "dir": "webgpu-basic",
       "id": "webgpu-basic",
       "version": "1.0.0",
@@ -19280,7 +19472,10 @@
       "particles-3d",
       "morph-field",
       "depth-precision-lab",
-      "render-state-isolation"
+      "render-state-isolation",
+      "volumetric-fire",
+      "volumetric-fog",
+      "volumetric-smoke"
     ],
     "shader": ["shader-custom-gradient", "shader-dissolve", "point-cloud-basics", "black-hole-accretion"],
     "game": ["tetris-classic", "match3-classic", "tank-battle", "contra-action", "collector-dodge"],
