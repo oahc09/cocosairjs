@@ -1,0 +1,73 @@
+PASS test/smoke/effect-json-contract.test.ts
+  ● Console
+
+    console.log
+      Cannot access game frame or container.
+
+      at warnID (src/cocos/core/platform/debug.ts:314:5)
+
+    console.info
+      DragonBones: 5.6.300
+      Website: http://dragonbones.com/
+      Source and Demo: https://github.com/DragonBones/
+
+      at new info (src/node_modules/@cocos/dragonbones-js/out/dragonBones.js:48:21)
+
+    console.time
+      Init Base: 0 ms
+
+      at src/cocos/game/game.ts:788:29
+
+    console.time
+      Init Infrastructure: 7 ms
+
+      at src/cocos/game/game.ts:841:29
+
+    console.time
+      Init SubSystem: 6 ms
+
+      at src/cocos/game/game.ts:890:29
+
+    console.time
+      Init Project: 4 ms
+
+      at src/cocos/game/game.ts:934:29
+
+    console.info
+      [Cocos AIR] v1.0.0 (r100) | Cocos Engine v4.0.0 | Build unbuilt #1
+
+      at src/air/bootstrap.ts:317:17
+
+PASS test/smoke/taa-depth-clamp.test.ts
+  ● Console
+
+    console.log
+      Cannot access game frame or container.
+
+      at warnID (src/cocos/core/platform/debug.ts:314:5)
+
+PASS test/smoke/volumetric-particle-contract.test.ts
+  ● Console
+
+    console.log
+      Cannot access game frame or container.
+
+      at warnID (src/cocos/core/platform/debug.ts:314:5)
+
+
+Test Suites: 3 passed, 3 total
+Tests:       24 passed, 24 total
+Snapshots:   0 total
+Time:        3.877 s
+Ran all test suites matching /test\/smoke\/volumetric-particle-contract.test.ts|test\/smoke\/taa-depth-clamp.test.ts|test\/smoke\/effect-json-contract.test.ts/i.
+✔ packaged module types make native GPUTexture and GPUDevice strongly typed without ambient globals (869.365771ms)
+✔ actual ambient constructor types retain native identity rather than a competing declaration (727.042846ms)
+✔ new unresolved native WebGPU names fail declaration generation instead of becoming any (12.714109ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1810.465708
