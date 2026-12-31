@@ -2,6 +2,7 @@ import * as cc from 'cocosair';
 import {
     layout,
     makeHallGLB,
+    makeCraftedHallGLB,
     voxelInput,
     WATER_Y,
     POOL_Z,
@@ -59,6 +60,7 @@ const state = {
     waves: true,
     deckSelfShadow: false,
     lookdev: 'base',
+    crafted: args.get('crafted') === '1',
     bloom: true,
     scale: 1,
     taa: true,
@@ -208,7 +210,8 @@ function lookdev(mode) {
     sun.color = directional ? new cc.Color(255, 220, 176) : new cc.Color(255, 231, 184);
 }
 const authored = layout();
-asset = await new cc.GLTFLoader({ directGGXMultiscatter: true }).parseAsync(makeHallGLB(cc.primitives.box(), authored));
+const model = state.crafted ? await makeCraftedHallGLB(authored) : makeHallGLB(cc.primitives.box(), authored);
+asset = await new cc.GLTFLoader({ directGGXMultiscatter: true }).parseAsync(model);
 instance = asset.instantiate();
 scene.addChild(instance.root);
 const byName = new Map(authored.map((row, index) => [row.name + '__' + index, row])),

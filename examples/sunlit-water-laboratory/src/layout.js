@@ -216,3 +216,238 @@ export function voxelInput(rows) {
         samples: 128,
     };
 }
+
+// World-scale bevels and physically derived small stone micro-normals. All
+// authored data is deterministic and original, embedded as ordinary glTF.
+export function bevelBox(size, radius) {
+    const h = size.map((v) => v / 2);
+    const r = Math.min(radius, Math.min(...h) * 0.4);
+    const positions = [],
+        normals = [],
+        tangents = [],
+        uvs = [],
+        indices = [];
+    const axes = [
+        [0, 1, 2, 1],
+        [0, 2, 1, -1],
+        [1, 2, 0, 1],
+        [1, 0, 2, -1],
+        [2, 0, 1, 1],
+        [2, 1, 0, -1],
+    ];
+    const grid = (a) => [-a, -a + 0.35 * r, -a + r, a - r, a - 0.35 * r, a];
+    for (const [axis, u, v, direction] of axes) {
+        const a = grid(h[u]),
+            b = grid(h[v]),
+            offset = positions.length / 3,
+            n = a.length;
+        for (const y of b) {
+            for (const x of a) {
+                const q = [0, 0, 0];
+                q[axis] = h[axis] * direction;
+                q[u] = x;
+                q[v] = y;
+                const inner = q.map((p, i) => Math.max(-h[i] + r, Math.min(h[i] - r, p)));
+                const d = q.map((p, i) => p - inner[i]),
+                    len = Math.hypot(...d);
+                const normal = d.map((p) => p / len);
+                positions.push(...inner.map((p, i) => p + normal[i] * r));
+                normals.push(...normal);
+                const tangent = normal.map((p, i) => +(i === u) - p * normal[u]),
+                    tl = Math.hypot(...tangent);
+                tangents.push(...tangent.map((p) => p / tl), 1);
+                uvs.push(x * 0.8, y * 0.8);
+            }
+        }
+        for (let y = 0; y < b.length - 1; ++y) {
+            for (let x = 0; x < n - 1; ++x) {
+                const i = offset + y * n + x;
+                indices.push(i, i + 1, i + n, i + 1, i + n + 1, i + n);
+            }
+        }
+    }
+    return { positions, normals, tangents, uvs, indices };
+}
+
+async function stoneMaps(index) {
+    const N = 128,
+        h = new Float32Array(N * N);
+    // Periodic height, multi-scale smooth mineral pattern with directional
+    // bedding. Derivatives are computed from the exact same scalar field.
+    const hash = (x, y, n) => {
+        const k = Math.sin((((x % n) + n) % n) * 127.1 + (((y % n) + n) % n) * 311.7 + index * 53.4) * 43758.5453123;
+        return k - Math.floor(k);
+    };
+    function noise(x, y, n) {
+        const ix = Math.floor(x),
+            iy = Math.floor(y),
+            fx = x - ix,
+            fy = y - iy;
+        const u = fx * fx * (3 - 2 * fx),
+            v = fy * fy * (3 - 2 * fy);
+        return (
+            (hash(ix, iy, n) * (1 - u) + hash(ix + 1, iy, n) * u) * (1 - v) +
+            (hash(ix, iy + 1, n) * (1 - u) + hash(ix + 1, iy + 1, n) * u) * v
+        );
+    }
+    for (let y = 0; y < N; y++)
+        for (let x = 0; x < N; x++) {
+            const u = x / N,
+                v = y / N,
+                broad = noise(u * 4, v * 4, 4),
+                fine = noise(u * 16, v * 16, 16);
+            const bedding =
+                0.5 + 0.5 * Math.sin(Math.PI * 2 * (v * 5 + Math.sin(u * Math.PI * 2) * 0.22 + broad * 0.27));
+            h[x + y * N] = 0.53 * broad + 0.3 * bedding + 0.17 * fine;
+        }
+    async function png(kind) {
+        const canvas = document.createElement('canvas');
+        canvas.width = N;
+        canvas.height = N;
+        const ctx = canvas.getContext('2d'),
+            im = ctx.createImageData(N, N);
+        const at = (x, y) => h[((x + N) % N) + ((y + N) % N) * N];
+        for (let y = 0; y < N; y++)
+            for (let x = 0; x < N; x++) {
+                const i = (x + y * N) * 4,
+                    f = at(x, y),
+                    v = Math.round(255 * (0.82 + 0.18 * f));
+                if (kind === 'albedo') {
+                    im.data[i] = v;
+                    im.data[i + 1] = v;
+                    im.data[i + 2] = v;
+                } else {
+                    const dx = (at(x + 1, y) - at(x - 1, y)) * 3.2,
+                        dy = (at(x, y + 1) - at(x, y - 1)) * 3.2,
+                        len = Math.hypot(dx, dy, 1);
+                    im.data[i] = Math.round(((-dx / len) * 0.5 + 0.5) * 255);
+                    im.data[i + 1] = Math.round(((-dy / len) * 0.5 + 0.5) * 255);
+                    im.data[i + 2] = Math.round(((1 / len) * 0.5 + 0.5) * 255);
+                }
+                im.data[i + 3] = 255;
+            }
+        ctx.putImageData(im, 0, 0);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw Error('original stone texture encoding failed');
+        return new Uint8Array(await blob.arrayBuffer());
+    }
+    return Promise.all([png('albedo'), png('normal')]);
+}
+
+export async function makeCraftedHallGLB(rows) {
+    const views = [],
+        accessors = [],
+        chunks = [],
+        images = [],
+        textures = [],
+        materials = [],
+        meshes = [],
+        nodes = [];
+    let bytes = 0;
+    function view(array, target) {
+        const data = new Uint8Array(array.buffer, array.byteOffset, array.byteLength),
+            index = views.length;
+        views.push({ buffer: 0, byteOffset: bytes, byteLength: data.length, ...(target ? { target } : {}) });
+        chunks.push({ offset: bytes, data });
+        bytes = (bytes + data.length + 3) & ~3;
+        return index;
+    }
+    function attribute(values, size, type, extra = {}) {
+        const a = new Float32Array(values),
+            index = accessors.length;
+        accessors.push({ bufferView: view(a, 34962), componentType: 5126, count: a.length / size, type, ...extra });
+        return index;
+    }
+    function indexAccessor(values) {
+        const a = new Uint16Array(values),
+            index = accessors.length;
+        accessors.push({ bufferView: view(a, 34963), componentType: 5123, count: a.length, type: 'SCALAR' });
+        return index;
+    }
+    for (const [i, m] of palette.entries()) {
+        const pbrMetallicRoughness = {
+            baseColorFactor: [...m.color, 1],
+            metallicFactor: m.metallic,
+            roughnessFactor: i === 0 ? 0.62 : i === 3 ? 0.26 : m.roughness,
+        };
+        const material = {
+            name: m.name,
+            alphaMode: 'OPAQUE',
+            pbrMetallicRoughness,
+            ...(m.emission
+                ? {
+                      emissiveFactor: m.emission,
+                      extensions: { KHR_materials_emissive_strength: { emissiveStrength: 3 } },
+                  }
+                : {}),
+        };
+        if ([0, 1, 2, 4, 6].includes(i)) {
+            const maps = await stoneMaps(i);
+            for (const [kind, data] of maps.entries()) {
+                const t = textures.length;
+                images.push({
+                    name: m.name + (kind ? ' micro-normal' : ' albedo'),
+                    bufferView: view(data),
+                    mimeType: 'image/png',
+                });
+                textures.push({ sampler: 0, source: images.length - 1 });
+                if (kind) material.normalTexture = { index: t, scale: i === 1 ? 0.35 : 0.55 };
+                else pbrMetallicRoughness.baseColorTexture = { index: t };
+            }
+        }
+        materials.push(material);
+    }
+    for (const row of rows) {
+        const radius = row.material === 3 ? 0.028 : row.material === 5 ? 0.025 : 0.062;
+        const g = bevelBox(row.s, radius),
+            position = attribute(g.positions, 3, 'VEC3', {
+                min: row.s.map((v) => -v / 2),
+                max: row.s.map((v) => v / 2),
+            });
+        const normal = attribute(g.normals, 3, 'VEC3'),
+            tangent = attribute(g.tangents, 4, 'VEC4'),
+            uv = attribute(g.uvs, 2, 'VEC2');
+        meshes.push({
+            name: row.name + ' metric bevel',
+            primitives: [
+                {
+                    attributes: { POSITION: position, NORMAL: normal, TANGENT: tangent, TEXCOORD_0: uv },
+                    indices: indexAccessor(g.indices),
+                    material: row.material,
+                },
+            ],
+        });
+        nodes.push({ name: row.name, mesh: meshes.length - 1, translation: row.p });
+    }
+    const document = {
+        asset: { version: '2.0', generator: 'Original textured bevel hall' },
+        extensionsUsed: ['KHR_materials_emissive_strength'],
+        scene: 0,
+        scenes: [{ name: 'Original architecture', nodes: nodes.map((_, i) => i) }],
+        nodes,
+        meshes,
+        materials,
+        images,
+        textures,
+        samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }],
+        buffers: [{ byteLength: bytes }],
+        bufferViews: views,
+        accessors,
+    };
+    const json = new TextEncoder().encode(JSON.stringify(document)),
+        size = (json.length + 3) & ~3,
+        result = new ArrayBuffer(28 + size + bytes),
+        v = new DataView(result),
+        u = new Uint8Array(result);
+    v.setUint32(0, 0x46546c67, true);
+    v.setUint32(4, 2, true);
+    v.setUint32(8, result.byteLength, true);
+    v.setUint32(12, size, true);
+    v.setUint32(16, 0x4e4f534a, true);
+    u.fill(32, 20, 20 + size);
+    u.set(json, 20);
+    v.setUint32(20 + size, bytes, true);
+    v.setUint32(24 + size, 0x004e4942, true);
+    for (const chunk of chunks) u.set(chunk.data, 28 + size + chunk.offset);
+    return result;
+}

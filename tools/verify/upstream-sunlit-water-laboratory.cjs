@@ -237,7 +237,14 @@ async function main() {
                 return state;
             }
             try {
-                await page.goto(origin + '/' + example + '/?step=1&renderer=' + backend);
+                await page.goto(
+                    origin +
+                        '/' +
+                        example +
+                        '/?step=1&renderer=' +
+                        backend +
+                        (process.env.AIR_CRAFTED ? '&crafted=1' : ''),
+                );
                 await Promise.race([
                     page.waitForFunction(() => !!window.__airSunlit, undefined, { timeout: 90000 }),
                     new Promise((_, reject) => page.once('pageerror', reject)),
@@ -251,6 +258,9 @@ async function main() {
                     });
                 const initial = await step('initial', 3);
                 assert(initial.frames > 0);
+                if (process.env.AIR_CRAFTED) {
+                    assert(initial.crafted);
+                }
                 if (process.env.AIR_LOOKDEV_DIAG) {
                     assert(backend === 'webgpu');
                     for (const mode of ['base', 'ao', 'light', 'combined']) {
