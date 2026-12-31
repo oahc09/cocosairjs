@@ -23,7 +23,7 @@
 */
 
 import { EDITOR } from 'internal:constants';
-import { cclegacy, toRadian, Vec2, Vec4, Vec3, v3 } from '../../../core';
+import { cclegacy, toRadian, Vec2, Vec4 } from '../../../core';
 import { Camera, CameraUsage } from '../../../render-scene/scene';
 import { Pipeline } from '../../custom/pipeline';
 import { getCameraUniqueID } from '../../custom/define';
@@ -179,7 +179,8 @@ export class HBAOPass extends SettingPass {
     private HBAO_COMBINED_PASS_INDEX = 3;
     private _hbaoParams: HBAOParams | null = null;
     private _initialize = false;
-    private averageObjectSize = new Map<Scene, number>();
+    // Share one world-bounds scan across cameras in a render frame, not one camera's result across a scene's lifetime.
+    private readonly _scaleFrames = new WeakMap<Scene, { frame: number; layers: Map<number, { x: number; y: number; z: number; count: number }> }>();
 
     get setting (): HBAO { return getSetting(HBAO); }
 
@@ -207,16 +208,29 @@ export class HBAOPass extends SettingPass {
     }
 
     public getSceneScale (camera: Camera): number {
-        let sceneScale = camera.nearClip;
-        if (!this.averageObjectSize.has(camera.node.scene)) {
-            this._calculateObjectSize(camera.node.scene, camera.visibility);
+        const scene = camera.node.scene;
+        if (!scene?.renderScene) return camera.nearClip;
+        const frame = cclegacy.director.getTotalFrames();
+        let snapshot = this._scaleFrames.get(scene);
+        if (!snapshot || snapshot.frame !== frame) {
+            const layers = new Map<number, { x: number; y: number; z: number; count: number }>();
+            for (const model of scene.renderScene.models) {
+                if (!model.node || !model.worldBounds) continue;
+                const key = model.node.layer;
+                let group = layers.get(key);
+                if (!group) { group = { x: 0, y: 0, z: 0, count: 0 }; layers.set(key, group); }
+                const half = model.worldBounds.halfExtents;
+                group.x += half.x; group.y += half.y; group.z += half.z; group.count++;
+            }
+            snapshot = { frame, layers };
+            this._scaleFrames.set(scene, snapshot);
         }
-        if (this.averageObjectSize.has(camera.node.scene)) {
-            const objectSize = this.averageObjectSize.get(camera.node.scene)!;
-            // simple conversion
-            sceneScale = objectSize * 0.1;
+        let x = 0, y = 0, z = 0, count = 0;
+        for (const [layer, group] of snapshot.layers) {
+            if (!(layer & camera.visibility)) continue;
+            x += group.x; y += group.y; z += group.z; count += group.count;
         }
-        return sceneScale;
+        return count ? 0.1 * Math.min(x, y, z) / count : camera.nearClip;
     }
 
     public render (camera: Camera, ppl: Pipeline): void {
@@ -374,28 +388,6 @@ export class HBAOPass extends SettingPass {
             .addRasterView(outputRT, Format.RGBA8)
             .blitScreen(passIdx)
             .version();
-    }
-
-    private _calculateObjectSize (scene: Scene, visibility: number): void {
-        if (!scene || !scene.renderScene) {
-            return;
-        }
-        const sumSize = new Vec3(0);
-        let modelCount = 0;
-        const models = scene.renderScene.models;
-        for (let i = 0; i < models.length; i++) {
-            const model = models[i];
-            if (!model.node || !model.worldBounds) continue;
-            if (model.node.layer & visibility) {
-                sumSize.add(model.worldBounds.halfExtents);
-                modelCount++;
-            }
-        }
-        if (modelCount > 0) {
-            sumSize.divide(v3(modelCount));
-            const scale = Math.min(sumSize.x, sumSize.y, sumSize.z);
-            this.averageObjectSize.set(scene, scale);
-        }
     }
 
     slotName (camera: Camera, index = 0): string {
