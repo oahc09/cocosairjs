@@ -115,6 +115,7 @@ async function measure() {
     await clock.step(1 / 60);
     const px = await pixels(),
         out = [];
+    if (!window.firstMorphFrame) window.firstMorphFrame = Array.from(px);
     for (const color of [0, 1]) {
         let n = 0,
             x = 0,

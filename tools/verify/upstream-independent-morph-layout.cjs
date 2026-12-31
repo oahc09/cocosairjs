@@ -79,6 +79,30 @@ async function main() {
             await page.goto(uri + '/?backend=' + backend + (process.env.AIR_UNALIGNED === '1' ? '&unaligned=1' : ''));
             await page.waitForFunction(() => !!window.ktxReceipt || !!window.ktxError, undefined, { timeout: 180000 });
             const row = await page.evaluate(() => ({ receipt: window.ktxReceipt, error: window.ktxError }));
+            if (process.env.AIR_RECEIPT_PNG_DIR) {
+                const pixels = await page.evaluate(() => window.firstMorphFrame);
+                if (pixels) {
+                    const { PNG } = require('pngjs'),
+                        output = path.resolve(process.env.AIR_RECEIPT_PNG_DIR);
+                    fs.mkdirSync(output, { recursive: true });
+                    assert.equal(pixels.length, 128 * 128 * 4);
+                    const png = new PNG({ width: 128, height: 128 }),
+                        raw = Buffer.from(pixels);
+                    for (let y = 0; y < 128; y++) {
+                        const src = (backend === 'webgl2' ? 127 - y : y) * 512;
+                        raw.copy(png.data, y * 512, src, src + 512);
+                    }
+                    const name = backend + '-' + (process.env.AIR_RECEIPT_PNG_STAGE || 'current') + '.png';
+                    const encoded = PNG.sync.write(png);
+                    fs.writeFileSync(path.join(output, name), encoded);
+                    row.image = {
+                        name,
+                        width: 128,
+                        height: 128,
+                        sha256: crypto.createHash('sha256').update(encoded).digest('hex'),
+                    };
+                }
+            }
             rows.push({ ...row, errors, external });
             await page.close();
         }
