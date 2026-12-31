@@ -90,23 +90,30 @@ async function main() {
             await page.goto(origin + '/?renderer=' + backend);
             await page.waitForFunction(() => window.volumeReady, undefined, { timeout: 35000 });
             async function capture(label) {
-                const bytes = await page
-                    .locator('canvas')
-                    .screenshot({
-                        timeout: 20000,
-                        ...(out ? { path: path.join(out, backend + '-' + label + '.png') } : {}),
-                    });
+                const bytes = await page.locator('canvas').screenshot({
+                    timeout: 20000,
+                    ...(out ? { path: path.join(out, backend + '-' + label + '.png') } : {}),
+                });
                 const img = PNG.sync.read(bytes),
                     colors = new Set();
-                let nonBlack = 0;
+                let nonBlack = 0,
+                    changedAbove150 = 0,
+                    changed = 0;
+                const bg = Array.from(img.data.slice(0, 3));
                 for (let i = 0; i < img.data.length; i += 4) {
                     colors.add(img.data[i] * 65536 + img.data[i + 1] * 256 + img.data[i + 2]);
+                    if (Math.max(...bg.map((v, c) => Math.abs(v - img.data[i + c]))) > 5) {
+                        changed++;
+                        if (Math.floor(i / 4 / img.width) < 150) changedAbove150++;
+                    }
                     if (Math.max(img.data[i], img.data[i + 1], img.data[i + 2]) > 35) nonBlack++;
                 }
                 const a = {
                     label,
                     sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
                     distinctRGB: colors.size,
+                    changed,
+                    changedAbove150,
                     nonBlack,
                 };
                 r.screenshots.push(a);
@@ -181,6 +188,25 @@ async function main() {
                     assert(a.peers.every((f) => !f.disposed && f.gpuBytes > 0));
                     await capture('volumes-' + n);
                 }
+                r.lifecycle = await page.evaluate(() => volumeNative.lifecycle());
+                console.error('lifecycle', JSON.stringify(r.lifecycle));
+                assert(
+                    r.lifecycle.moved &&
+                        r.lifecycle.retainedAtlas &&
+                        r.lifecycle.clearExact &&
+                        r.lifecycle.clearAtlasZero &&
+                        r.lifecycle.rebuiltVisible,
+                    JSON.stringify(r.lifecycle),
+                );
+                assert(
+                    r.lifecycle.newGeneration &&
+                        r.lifecycle.resized.gpuBytes < r.lifecycle.first.gpuBytes &&
+                        r.lifecycle.disposed.gpuBytes === 0 &&
+                        r.lifecycle.refused === 'AIR_E_VOLUME_DISPOSED',
+                    JSON.stringify(r.lifecycle),
+                );
+                assert(/destroyed/i.test(r.lifecycle.retiredError || ''), JSON.stringify(r.lifecycle));
+                await capture('new-generation');
                 r.closed = await page.evaluate(() => volumeNative.close());
                 assert(r.closed.disposed.disposed && r.closed.disposed.gpuBytes === 0);
             } else {
@@ -193,7 +219,8 @@ async function main() {
                 assert.equal(r.fallback.selfShadow, false);
                 assert(r.fallback.count > 0 && r.fallback.count === r.fallback.paused, JSON.stringify(r.fallback));
                 assert.equal(r.fallback.glError, 0);
-                await capture('explicit-fallback');
+                const image = await capture('explicit-fallback');
+                assert(image.changedAbove150 > 300, JSON.stringify(image));
                 await page.evaluate(() => volumeFallback.close());
             }
             assert.equal(r.external.length, 0);

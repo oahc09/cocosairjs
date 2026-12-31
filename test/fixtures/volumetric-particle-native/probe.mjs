@@ -607,6 +607,73 @@ if (renderer === 'webgl2') {
         b.destroy();
         return { active, disposed, peers, checksum: before.pixels.reduce((s, v, i) => s + (i % 4 === 3 ? 0 : v), 0) };
     }
+    async function lifecycle() {
+        await makeScene();
+        field?.dispose();
+        field = await cc.createAirVolumetricParticleField(app, {
+            count: 1000,
+            width: 192,
+            height: 192,
+            sliceSize: 16,
+            slices: 12,
+            profile: 'smoke',
+            seed: 51,
+        });
+        const source = cc.getAirVolumetricOpaqueAttachments(camera),
+            base = sceneDraw(sceneOutput, source);
+        field.draw(base);
+        const a = await read(sceneOutput),
+            atlas = await read(field.atlasTexture),
+            first = field.info;
+        field.draw({ ...base, bounds: { min: [0.05, -0.68, -3.4], max: [1.85, 1, -1.9] } });
+        const moved = await read(sceneOutput),
+            movedAtlas = await read(field.atlasTexture);
+        field.draw({ ...base, bounds: { min: [10, -0.68, -3.4], max: [11.8, 1, -1.9] } });
+        const outside = await read(sceneOutput);
+        field.draw({ ...base, density: 0, emission: 0, uniformDensity: 0, uniformEmission: 0 });
+        const clear = await read(sceneOutput),
+            clearAtlas = await read(field.atlasTexture);
+        const previous = field.volumeTexture;
+        await field.resize(192, 192, 0.25);
+        const resized = field.info;
+        field.draw(base);
+        const rebuilt = await read(sceneOutput);
+        const next = field.volumeTexture;
+        // Retirement is proved by a native validation scope on an old destroyed texture,
+        // not only the internal generation/count. No unscoped error is emitted.
+        const retiredProbe = device.createBuffer({
+            size: 256,
+            usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+        });
+        device.pushErrorScope('validation');
+        const e = device.createCommandEncoder();
+        e.copyTextureToBuffer({ texture: previous }, { buffer: retiredProbe, bytesPerRow: 256 }, [1, 1]);
+        device.queue.submit([e.finish()]);
+        const retiredError = (await device.popErrorScope())?.message ?? null;
+        retiredProbe.destroy();
+        field.dispose();
+        const disposed = field.info;
+        let refused;
+        try {
+            field.draw(base);
+        } catch (e) {
+            refused = e.code;
+        }
+        await present(sceneOutput);
+        return {
+            first,
+            resized,
+            disposed,
+            refused,
+            retiredError,
+            newGeneration: previous !== next,
+            moved: !same(a, moved),
+            retainedAtlas: same(atlas, movedAtlas),
+            clearExact: same(outside, clear),
+            clearAtlasZero: clearAtlas.pixels.every((v) => v === 0),
+            rebuiltVisible: !same(clear, rebuilt),
+        };
+    }
     async function close() {
         field?.dispose();
         baseField.dispose();
@@ -626,6 +693,6 @@ if (renderer === 'webgl2') {
         await app.close();
         return { disposed };
     }
-    window.volumeNative = { capabilities, analytic, business, nativeOcclusion, lightCase, multiple, close };
+    window.volumeNative = { capabilities, analytic, business, nativeOcclusion, lightCase, multiple, lifecycle, close };
     window.volumeReady = true;
 }

@@ -1,0 +1,69 @@
+{
+  "id": "volumetric-fire",
+  "version": "1.0.0",
+  "status": "draft",
+  "specStatus": "draft",
+  "benchmarkRefs": [],
+  "recipeRefs": [],
+  "requiresDevTools": false,
+  "title": "Volumetric Fire",
+  "category": "rendering",
+  "apiClaims": ["createAirVolumetricParticleField"],
+  "capabilities": ["rendering"],
+  "learning": {
+    "goal": "Native local optical field; explicit lower-capability fallback",
+    "points": [
+      "GPU-only particle simulation and slice accumulation",
+      "Opaque depth clipping",
+      "Seed, pause and ray step controls"
+    ]
+  },
+  "effect": {
+    "functional": "Controls lighting, ray steps, pause, reset, moving bounds and atlas debug view.",
+    "visual": "Authored fire with a native opaque foreground blocker."
+  },
+  "api": {
+    "primary": ["createAirVolumetricParticleField"],
+    "supporting": [],
+    "claims": ["createAirVolumetricParticleField"],
+    "forbiddenShortcut": [
+      "No per-particle CPU readback or DOM fake rendering",
+      "WebGL2 fallback is not native volume equivalence"
+    ],
+    "evidence": [
+      {
+        "api": "createAirVolumetricParticleField",
+        "source": "src/main.js",
+        "validator": "scene-ready",
+        "sourceLocation": "L3"
+      }
+    ]
+  },
+  "validation": {
+    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
+    "visual": ["visible-frame"],
+    "interaction": [],
+    "lifecycle": [],
+    "capability": []
+  },
+  "ready": {
+    "validators": ["scene-ready"]
+  },
+  "assets": [],
+  "scene": {
+    "expectedGraph": {
+      "nodes": ["Opaque camera", "Foreground opaque blocker", "Floor"]
+    }
+  },
+  "interaction": {
+    "steps": []
+  },
+  "coverage": {
+    "benchmarkRefs": [],
+    "recipeRefs": []
+  },
+  "screenshot": {},
+  "license": {
+    "assets": "原创程序化示例；无外部资产；仓库 MIT 许可。"
+  }
+}
