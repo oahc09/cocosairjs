@@ -1,0 +1,159 @@
+{
+  "sdkSha256": "d434145242a701b24d69d54e04ffa0ac2a865d7cf7befdfc30980934108020ae",
+  "binding": {
+    "compared": 1092,
+    "mismatches": [],
+    "matches": true,
+    "receiptSha256": "61fe399a7b35baca78934df646b19af3379100c24e0e1a6a266447109157e649",
+    "origin": "compiler-map"
+  },
+  "rows": [
+    {
+      "backend": "webgpu",
+      "errors": [],
+      "warnings": [],
+      "external": [],
+      "shots": [
+        {
+          "name": "direct-2",
+          "sha256": "5a0869c879a55827ddc9732ec115b5201e48cb6ea634877b2275d48126b98e74",
+          "bytes": 1239
+        },
+        {
+          "name": "mirror-2",
+          "sha256": "a7d95d0075d001aef8f8c2acf6ec824caf7cb8703ad607ceb6c004c612fcace4",
+          "bytes": 1215
+        },
+        {
+          "name": "water-2",
+          "sha256": "f54e383180e30c5cfc1bb2cfb9f738dafcc01b907ad43ca6693541305a63d040",
+          "bytes": 5419
+        },
+        {
+          "name": "water-no-reflection-2",
+          "sha256": "589c4b7fdae0b0d8b72aa54ef0afabd65ef784345d1b8f8b4dd429e9f84fcead",
+          "bytes": 1419
+        },
+        {
+          "name": "direct-3",
+          "sha256": "dadcf399d821a29c01de974013ab32dea06d78e3c2a20d628f94c104191b60a3",
+          "bytes": 1233
+        },
+        {
+          "name": "mirror-3",
+          "sha256": "be6f4ca0615c5e73b2b0be910c517982cec407b5f654c5932c6b5f4836dca5f8",
+          "bytes": 1218
+        },
+        {
+          "name": "water-3",
+          "sha256": "598824a8f92a35cd99240964ddb4c479165cb4d00f6caac1d3184a79c98319eb",
+          "bytes": 5300
+        },
+        {
+          "name": "water-no-reflection-3",
+          "sha256": "bf0a97dcfd76ea1c3d3b3d34dd42800a55a92b6401eabddb72e2c5a3f2c53073",
+          "bytes": 1478
+        }
+      ],
+      "oracle": {
+        "rows": [
+          {
+            "eyeX": 2,
+            "expected": {
+              "direct": [
+                40,
+                93.33333333333333
+              ],
+              "mirrorRT": [
+                40,
+                13.333333333333329
+              ],
+              "virtualMirrorOnWater": [
+                40,
+                146.66666666666669
+              ]
+            },
+            "direct": {
+              "pixels": 29,
+              "center": [
+                39.91379310344828,
+                93.43103448275862
+              ],
+              "magenta": 32,
+              "max": 0.8823530077934265
+            },
+            "mirror": {
+              "pixels": 37,
+              "center": [
+                40.04054054054054,
+                13.41891891891892
+              ],
+              "magenta": 0,
+              "max": 0.8823530077934265
+            },
+            "water": {
+              "pixels": 37,
+              "center": [
+                40.04054054054054,
+                146.5810810810811
+              ],
+              "magenta": 0,
+              "max": 0.027450982481241226
+            },
+            "ok": true
+          },
+          {
+            "eyeX": 3,
+            "expected": {
+              "direct": [
+                26.666666666666664,
+                93.33333333333333
+              ],
+              "mirrorRT": [
+                26.666666666666664,
+                13.333333333333329
+              ],
+              "virtualMirrorOnWater": [
+                26.666666666666664,
+                146.66666666666669
+              ]
+            },
+            "direct": {
+              "pixels": 32,
+              "center": [
+                26.4375,
+                93.4375
+              ],
+              "magenta": 32,
+              "max": 0.8823530077934265
+            },
+            "mirror": {
+              "pixels": 40,
+              "center": [
+                26.65,
+                13.35
+              ],
+              "magenta": 0,
+              "max": 0.8823530077934265
+            },
+            "water": {
+              "pixels": 40,
+              "center": [
+                26.65,
+                146.65
+              ],
+              "magenta": 0,
+              "max": 0.0313725508749485
+            },
+            "ok": true
+          }
+        ],
+        "validation": null,
+        "scope": "native RT stays upright relative to mirror camera; projected final virtual mirror flips vertical coordinates, below control excluded by layer; no arbitrary oblique clipping claim",
+        "ok": true
+      },
+      "closed": true
+    }
+  ],
+  "browser": "158.0.8127.0"
+}
