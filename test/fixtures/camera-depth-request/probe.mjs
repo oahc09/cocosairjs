@@ -227,8 +227,8 @@ try{
  b.cc.camera.pipeline='default';
  const control=await frame(),controlMask=masks(b.rt,'green');save('cutout-color',b.rt);const g0=graphChecks(control);
  rows.push({name:'original native color-cutout control; AO only A',graph:g0,count:controlMask.count,status:good(g0,'',true)&&controlMask.count>200&&controlMask.count<1500?'PASS':'FAIL'});
- requested.add(b.cc.camera);const one=await frame(),d1=masks(b.rt,'depth'),eq1=equivalence(controlMask,d1),g1=graphChecks(one);save('cutout-depth',b.rt);
- rows.push({name:'explicit B depth uses default view and one native writer; color/depth cutout silhouette',graph:g1,equivalence:eq1,status:good(g1,'B',true)&&eq1.over1===0&&d1.count>200?'PASS':'FAIL'});
+ requested.add(b.cc.camera);const one=await frame(),d1=masks(b.rt,'depth'),eq1=equivalence(controlMask,d1),g1=graphChecks(one);save('cutout-depth',b.rt);const pixelAt=(x,y)=>Array.from(d1.px.subarray((y*width+x)*4,(y*width+x)*4+4));const depthSamples={opaque:pixelAt(40,48),clear:pixelAt(80,48),expectedOpaque:Math.round(7/10*255)};const depthValueOK=depthSamples.opaque.slice(0,3).every(v=>Math.abs(v-depthSamples.expectedOpaque)<=1)&&depthSamples.clear.every(v=>v===255);
+ rows.push({name:'explicit B depth uses default view and one native writer; color/depth cutout silhouette',graph:g1,equivalence:eq1,depthSamples,status:good(g1,'B',true)&&eq1.over1===0&&d1.count>200&&depthValueOK?'PASS':'FAIL'});
  requested.add(a.cc.camera);const both=await frame(),g2=graphChecks(both),d2=masks(b.rt,'depth'),eq2=equivalence(controlMask,d2);save('A-depth-with-AO',a.rt);
  rows.push({name:'A explicit depth and HBAO share one writer; B independent, UI absent',graph:g2,equivalence:eq2,status:good(g2,'A,B',true)&&eq2.over1===0?'PASS':'FAIL'});
  ao.enabled=false;const off=await frame(),g3=graphChecks(off);const aOff=a.rt.readPixels(),bOff=b.rt.readPixels();
