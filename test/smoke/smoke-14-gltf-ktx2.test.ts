@@ -149,7 +149,7 @@ describe('KHR_texture_basisu transcoder', () => {
 
     test('device formats returns a supported subset or undefined', () => {
         const formats = deviceKTX2Formats();
-        // jsdom EmptyDevice reports no compressed formats: adapter must still rank defaults.
+        // jsdom EmptyDevice reports no compressed formats: an explicit empty set routes to RGBA8 only.
         expect(formats === undefined || Array.isArray(formats)).toBe(true);
     });
 

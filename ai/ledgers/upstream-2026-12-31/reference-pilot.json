@@ -1,0 +1,43 @@
+{
+  "scope": "U01 A01/B12 trusted offline fixture only; no untrusted model or security conformance test",
+  "phase": "G01/SOFTWARE_GPU",
+  "entrySha256": {
+    "reference.html": "05cac70c3939126968a2085f751dcfa7b5021ba63f7f6a7cbf75cd4f0a91bfed",
+    "reference.mjs": "3d4693583cc0b74b008fbbdeff380cf998be58ddea35d856fbb4b46982f4332e",
+    "migration.cjs": "40eba30d402bced334544f96f08b8cb1c5df40efc7e936500d9096a562ac1871",
+    "r187/package-lock.json": "7efa028cb018781a8f5e91a45ea604562a2b151d3118e9c9ed95e81d376160a5",
+    "r188/package-lock.json": "9bf8120377c75cc0ff906e8cd4ed88393883211fcea91261410ed857422c6762"
+  },
+  "results": [
+    {
+      "revision": "187",
+      "center": [0, 255, 0, 255],
+      "edge": [0, 0, 0, 255],
+      "calls": 1,
+      "triangles": 1,
+      "viewport": [96, 96],
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "ok": true,
+      "browser": "158.0.8127.0",
+      "forbiddenRequests": [],
+      "pageErrors": [],
+      "lockSha256": "7efa028cb018781a8f5e91a45ea604562a2b151d3118e9c9ed95e81d376160a5"
+    },
+    {
+      "revision": "188",
+      "center": [0, 255, 0, 255],
+      "edge": [0, 0, 0, 255],
+      "calls": 1,
+      "triangles": 1,
+      "viewport": [96, 96],
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "ok": true,
+      "browser": "158.0.8127.0",
+      "forbiddenRequests": [],
+      "pageErrors": [],
+      "lockSha256": "9bf8120377c75cc0ff906e8cd4ed88393883211fcea91261410ed857422c6762"
+    }
+  ],
+  "actualHardwareGPU": false,
+  "expected": "One green triangle; center [0,255,0,255], corner [0,0,0,255]; no off-origin HTTP; revision must match its lock; contexts segregated."
+}

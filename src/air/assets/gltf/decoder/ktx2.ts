@@ -173,8 +173,9 @@ export function createKTX2Transcoder (factory: BasisModuleFactory): GLTFKTX2Tran
                 }
                 const hasAlpha = file.getHasAlpha();
                 const srgb = transferFunction(file, data) === (module.KTX2_KHR_DF_TRANSFER_SRGB ?? 2);
-                // Candidate order: explicit device list, else ranked defaults for the Basis flavor.
-                const names: KTX2TargetFormat[] = supportedFormats && supportedFormats.length
+                // An empty capability list is authoritative: only the documented RGBA fallback is safe.
+                // Omitted capabilities preserve the offline, Basis-flavor default ranking.
+                const names: KTX2TargetFormat[] = supportedFormats !== undefined
                     ? [...supportedFormats]
                     : [...(file.isUASTC() ? UASTC_RANKED : ETC1S_RANKED)];
                 if (!names.includes('RGBA8')) { names.push('RGBA8'); }

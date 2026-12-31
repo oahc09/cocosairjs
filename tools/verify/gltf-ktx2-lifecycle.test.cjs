@@ -628,3 +628,20 @@ test('100 native Basis transcodes balance file ownership and keep the warmed WAS
         }),
     );
 });
+
+test('explicitly empty device target list uses only RGBA8, while omitted targets retain offline ranking', async () => {
+    const factory = require(path.join(root, 'build/gltf-decoders/basis/basis_transcoder.js'));
+    const module = await factory({
+        wasmBinary: fs.readFileSync(path.join(root, 'build/gltf-decoders/basis/basis_transcoder.wasm')),
+    });
+    const transcoder = api.createKTX2Transcoder(() => module);
+    const input = uastcTexture(1).buffer;
+    const noCompressedFormats = await transcoder.transcode(input, []);
+    assert.equal(noCompressedFormats.format, api.Format.RGBA8);
+    assert.equal(noCompressedFormats.compressed, false);
+    assert.equal(noCompressedFormats.data.length, 4 * 4 * 4);
+    const rgba = await transcoder.transcode(input, ['RGBA8']);
+    assert.deepEqual(noCompressedFormats.data, rgba.data);
+    const automatic = await transcoder.transcode(input);
+    assert.equal(automatic.compressed, true);
+});
