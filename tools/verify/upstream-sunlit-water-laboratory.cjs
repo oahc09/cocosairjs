@@ -243,7 +243,8 @@ async function main() {
                         example +
                         '/?step=1&renderer=' +
                         backend +
-                        (process.env.AIR_CRAFTED ? '&crafted=1' : ''),
+                        (process.env.AIR_CRAFTED ? '&crafted=1' : '') +
+                        (process.env.AIR_LOOKDEV ? '&look=' + encodeURIComponent(process.env.AIR_LOOKDEV) : ''),
                 );
                 await Promise.race([
                     page.waitForFunction(() => !!window.__airSunlit, undefined, { timeout: 90000 }),

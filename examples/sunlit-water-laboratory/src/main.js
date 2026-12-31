@@ -131,7 +131,7 @@ const caustic = camera(
     CAUSTIC,
     -40,
     new cc.Color(0, 0, 0, 255),
-    target('Caustic', 384, 384),
+    target('Caustic', 384, 384, state.crafted && native ? cc.gfx.Format.RGBA16F : cc.gfx.Format.RGBA8),
 );
 caustic.n.setPosition(0, 8, POOL_Z);
 caustic.n.lookAt(new cc.Vec3(0, -0.78, POOL_Z), new cc.Vec3(0, 0, -1));
@@ -209,6 +209,8 @@ function lookdev(mode) {
     sun.illuminance = directional ? 23000 : 14000;
     sun.color = directional ? new cc.Color(255, 220, 176) : new cc.Color(255, 231, 184);
 }
+const initialLook = args.get('look') || 'base';
+lookdev(initialLook);
 const authored = layout();
 const model = state.crafted ? await makeCraftedHallGLB(authored) : makeHallGLB(cc.primitives.box(), authored);
 asset = await new cc.GLTFLoader({ directGGXMultiscatter: true }).parseAsync(model);
@@ -242,7 +244,14 @@ if (!taa.trackRigidMotion(mover.r)) throw Error('moving inspection object not ad
 const effectDefs = await Promise.all(
     ['water', 'caustic', 'floor'].map(async (id) => [
         id,
-        await (await fetch(new URL('../' + id + '.effect.json', import.meta.url))).json(),
+        await (
+            await fetch(
+                new URL(
+                    '../' + (id === 'caustic' && state.crafted ? 'caustic-additive' : id) + '.effect.json',
+                    import.meta.url,
+                ),
+            )
+        ).json(),
     ]),
 );
 const mats = {};
@@ -340,7 +349,7 @@ function matrices() {
     mats.floor.setProperty('causticVP', caustic.c.camera.matViewProj);
 }
 function waveState() {
-    wave.set(state.waves ? 0.065 : 0, state.time, (SEED % 1000) * 0.073, 0);
+    wave.set(state.waves ? 0.065 : 0, state.time, (SEED % 1000) * 0.073, state.crafted ? 1 : 0);
     mats.water.setProperty('wave', wave);
     mats.caustic.setProperty('wave', wave);
     mats.water.setProperty('impact', impact);
@@ -542,9 +551,9 @@ function onAfter() {
                 ...source,
                 output: volumeOutput,
                 bounds: { min: [-2.4, 0.35, -1.65], max: [1.7, 2.45, 1.6] },
-                density: 0.11,
+                density: state.crafted ? 0.076 : 0.11,
                 emission: 0,
-                uniformDensity: 0.01,
+                uniformDensity: state.crafted ? 0.005 : 0.01,
                 uniformEmission: 0,
                 albedo: [0.8, 0.88, 1],
                 ambient: 0.24,
@@ -698,7 +707,7 @@ async function reset() {
     taa.enabled = true;
     taa.feedback = 0.9;
     await set('deckSelfShadow', false);
-    lookdev('base');
+    lookdev(initialLook);
     bloom.enabled = true;
     uiRoot.active = true;
     impact.set(0, 0, 0, 0);

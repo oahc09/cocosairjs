@@ -1,0 +1,386 @@
+{
+  "name": "air-sunlit-lab-caustic-additive",
+  "techniques": [
+    {
+      "passes": [
+        {
+          "program": "air-sunlit-lab-caustic-additive|cc1bbdcd0e80a17d",
+          "rasterizerState": {
+            "cullMode": 0
+          },
+          "depthStencilState": {
+            "depthTest": false,
+            "depthWrite": false
+          },
+          "blendState": {
+            "targets": [
+              {
+                "blend": true,
+                "blendSrc": 1,
+                "blendDst": 1,
+                "blendEq": 0,
+                "blendSrcAlpha": 1,
+                "blendDstAlpha": 0,
+                "blendAlphaEq": 0,
+                "blendColorMask": 15
+              }
+            ]
+          },
+          "properties": {
+            "wave": {
+              "type": 16,
+              "value": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "impact": {
+              "type": 16,
+              "value": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "shaders": [
+    {
+      "name": "air-sunlit-lab-caustic-additive|cc1bbdcd0e80a17d",
+      "hash": 3424370125,
+      "builtins": {
+        "statistics": {
+          "CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS": 49,
+          "CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS": 6
+        },
+        "globals": {
+          "blocks": [
+            {
+              "name": "CCGlobal",
+              "defines": [],
+              "set": 0,
+              "binding": 0
+            },
+            {
+              "name": "CCCamera",
+              "defines": [],
+              "set": 0,
+              "binding": 1
+            }
+          ],
+          "samplerTextures": [],
+          "buffers": [],
+          "images": []
+        },
+        "locals": {
+          "blocks": [
+            {
+              "name": "CCLocal",
+              "defines": [],
+              "set": 2,
+              "binding": 0
+            }
+          ],
+          "samplerTextures": [],
+          "buffers": [],
+          "images": []
+        }
+      },
+      "defines": [],
+      "attributes": [
+        {
+          "name": "a_position",
+          "defines": [],
+          "format": 32,
+          "location": 0
+        }
+      ],
+      "blocks": [
+        {
+          "name": "Constants",
+          "defines": [],
+          "binding": 0,
+          "stageFlags": 17,
+          "members": [
+            {
+              "name": "wave",
+              "type": 16,
+              "count": 1
+            },
+            {
+              "name": "impact",
+              "type": 16,
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "samplerTextures": [],
+      "buffers": [],
+      "images": [],
+      "textures": [],
+      "samplers": [],
+      "subpassInputs": [],
+      "descriptors": [
+        {
+          "rate": 0,
+          "blocks": [
+            {
+              "name": "CCLocal",
+              "defines": [],
+              "stageFlags": 1,
+              "members": [
+                {
+                  "name": "cc_matWorld",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "cc_matWorldIT",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "cc_lightingMapUVParam",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_localShadowBias",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_reflectionProbeData1",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_reflectionProbeData2",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_reflectionProbeBlendData1",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_reflectionProbeBlendData2",
+                  "type": 16,
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "samplerTextures": [],
+          "samplers": [],
+          "textures": [],
+          "buffers": [],
+          "images": [],
+          "subpassInputs": []
+        },
+        {
+          "rate": 1,
+          "blocks": [
+            {
+              "name": "Constants",
+              "defines": [],
+              "binding": 0,
+              "stageFlags": 17,
+              "members": [
+                {
+                  "name": "wave",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "impact",
+                  "type": 16,
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "samplerTextures": [],
+          "samplers": [],
+          "textures": [],
+          "buffers": [],
+          "images": [],
+          "subpassInputs": []
+        },
+        {
+          "rate": 2,
+          "blocks": [],
+          "samplerTextures": [],
+          "samplers": [],
+          "textures": [],
+          "buffers": [],
+          "images": [],
+          "subpassInputs": []
+        },
+        {
+          "rate": 3,
+          "blocks": [
+            {
+              "name": "CCGlobal",
+              "defines": [],
+              "stageFlags": 16,
+              "members": [
+                {
+                  "name": "cc_time",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_screenSize",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_nativeSize",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_probeInfo",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_debug_view_mode",
+                  "type": 16,
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "name": "CCCamera",
+              "defines": [],
+              "stageFlags": 1,
+              "members": [
+                {
+                  "name": "cc_matView",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "cc_matViewInv",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "cc_matProj",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "cc_matProjInv",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "cc_matViewProj",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "cc_matViewProjInv",
+                  "type": 25,
+                  "count": 1
+                },
+                {
+                  "name": "cc_cameraPos",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_surfaceTransform",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_screenScale",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_exposure",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_mainLitDir",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_mainLitColor",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_ambientSky",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_ambientGround",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_fogColor",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_fogBase",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_fogAdd",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_nearFar",
+                  "type": 16,
+                  "count": 1
+                },
+                {
+                  "name": "cc_viewPort",
+                  "type": 16,
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "samplerTextures": [],
+          "samplers": [],
+          "textures": [],
+          "buffers": [],
+          "images": [],
+          "subpassInputs": []
+        }
+      ],
+      "glsl4": {
+        "vert": "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n  highp vec4 cc_reflectionProbeData1;\n  highp vec4 cc_reflectionProbeData2;\n  highp vec4 cc_reflectionProbeBlendData1;\n  highp vec4 cc_reflectionProbeBlendData2;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 wave;\n  vec4 impact;\n};\nlayout(location = 0) in vec3 a_position;\nlayout(location = 0) out highp float focus;\n// Shared differentiable wave field, both the water and light-plane landing use this exact function.\nvec3 waterField(vec2 p) {\n  float a=wave.x,t=wave.y;\n  vec2 d0=normalize(vec2(1.0,0.43)),d1=normalize(vec2(-0.35,1.0)),d2=normalize(vec2(0.72,-0.7));\n  float p0=dot(p,d0)*2.1+t*1.7+wave.z;\n  float p1=dot(p,d1)*3.35-t*1.1+wave.z*.8;\n  float p2=dot(p,d2)*5.4+t*2.2+wave.z*.4;\n  float h=a*(sin(p0)+.45*sin(p1)+.17*sin(p2));\n  vec2 grad=a*(2.1*cos(p0)*d0+1.5075*cos(p1)*d1+.918*cos(p2)*d2);\n  // Two sub-dominant, physically differentiable capillary-scale ripples.\n  // The crafted variant uses the identical gradient in water and ray landing.\n  vec2 d3=normalize(vec2(-.84,-.54)),d4=normalize(vec2(.17,1.));\n  float p3=dot(p,d3)*10.8-t*2.9+wave.z*.7,p4=dot(p,d4)*14.2+t*3.25+wave.z*.3;\n  h+=wave.w*a*(.06*sin(p3)+.045*sin(p4));\n  grad+=wave.w*a*(.648*cos(p3)*d3+.639*cos(p4)*d4);\n  vec2 delta=p-impact.xy;float r=max(length(delta),.0001);float age=max(t-impact.z,0.0),ring=r-.2-age*1.25;\n  float e=impact.w*.055*exp(-ring*ring*38.0-age*1.7),phase=r*24.0-age*9.0;\n  h+=e*sin(phase);grad+=delta/r*e*(24.0*cos(phase)-76.0*ring*sin(phase));\n  return vec3(h,grad);\n}\n\nvec2 landing(vec2 p){\n vec3 f=waterField(p),n=normalize(vec3(-f.y,1.,-f.z));\n vec3 ray=refract(normalize(vec3(.42,-.87,-.25)),n,1./1.333);\n return p+ray.xz*((1.14+f.x)/max(-ray.y,.1));\n}\nvoid main(){\n vec2 p=(cc_matWorld*vec4(a_position,1.)).xz;float e=.012;\n vec2 xy=landing(p),dx=(landing(p+vec2(e,0))-landing(p-vec2(e,0)))/(2.*e);\n vec2 dz=(landing(p+vec2(0,e))-landing(p-vec2(0,e)))/(2.*e);\n focus=clamp(1./max(abs(dx.x*dz.y-dx.y*dz.x),.09),0.,6.);\n gl_Position=cc_matViewProj*vec4(xy.x,-.78,xy.y,1.);\n}",
+        "frag": "precision highp float;\nlayout(set = 0, binding = 0) uniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_probeInfo;\n  mediump vec4 cc_debug_view_mode;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 wave;\n  vec4 impact;\n};\nlayout(location = 0) in highp float focus;\nlayout(location = 0) out vec4 cc_FragColor;\nvoid main(){float c=max(focus-.87,0.)*.24;cc_FragColor=vec4(vec3(.73,.94,1.)*c,1.);}"
+      },
+      "glsl3": {
+        "vert": "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n  highp vec4 cc_reflectionProbeData1;\n  highp vec4 cc_reflectionProbeData2;\n  highp vec4 cc_reflectionProbeBlendData1;\n  highp vec4 cc_reflectionProbeBlendData2;\n};\nuniform Constants {\n  vec4 wave;\n  vec4 impact;\n};\nin vec3 a_position;\nout highp float focus;\n// Shared differentiable wave field, both the water and light-plane landing use this exact function.\nvec3 waterField(vec2 p) {\n  float a=wave.x,t=wave.y;\n  vec2 d0=normalize(vec2(1.0,0.43)),d1=normalize(vec2(-0.35,1.0)),d2=normalize(vec2(0.72,-0.7));\n  float p0=dot(p,d0)*2.1+t*1.7+wave.z;\n  float p1=dot(p,d1)*3.35-t*1.1+wave.z*.8;\n  float p2=dot(p,d2)*5.4+t*2.2+wave.z*.4;\n  float h=a*(sin(p0)+.45*sin(p1)+.17*sin(p2));\n  vec2 grad=a*(2.1*cos(p0)*d0+1.5075*cos(p1)*d1+.918*cos(p2)*d2);\n  // Two sub-dominant, physically differentiable capillary-scale ripples.\n  // The crafted variant uses the identical gradient in water and ray landing.\n  vec2 d3=normalize(vec2(-.84,-.54)),d4=normalize(vec2(.17,1.));\n  float p3=dot(p,d3)*10.8-t*2.9+wave.z*.7,p4=dot(p,d4)*14.2+t*3.25+wave.z*.3;\n  h+=wave.w*a*(.06*sin(p3)+.045*sin(p4));\n  grad+=wave.w*a*(.648*cos(p3)*d3+.639*cos(p4)*d4);\n  vec2 delta=p-impact.xy;float r=max(length(delta),.0001);float age=max(t-impact.z,0.0),ring=r-.2-age*1.25;\n  float e=impact.w*.055*exp(-ring*ring*38.0-age*1.7),phase=r*24.0-age*9.0;\n  h+=e*sin(phase);grad+=delta/r*e*(24.0*cos(phase)-76.0*ring*sin(phase));\n  return vec3(h,grad);\n}\n\nvec2 landing(vec2 p){\n vec3 f=waterField(p),n=normalize(vec3(-f.y,1.,-f.z));\n vec3 ray=refract(normalize(vec3(.42,-.87,-.25)),n,1./1.333);\n return p+ray.xz*((1.14+f.x)/max(-ray.y,.1));\n}\nvoid main(){\n vec2 p=(cc_matWorld*vec4(a_position,1.)).xz;float e=.012;\n vec2 xy=landing(p),dx=(landing(p+vec2(e,0))-landing(p-vec2(e,0)))/(2.*e);\n vec2 dz=(landing(p+vec2(0,e))-landing(p-vec2(0,e)))/(2.*e);\n focus=clamp(1./max(abs(dx.x*dz.y-dx.y*dz.x),.09),0.,6.);\n gl_Position=cc_matViewProj*vec4(xy.x,-.78,xy.y,1.);\n}",
+        "frag": "precision highp float;\nuniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_probeInfo;\n  mediump vec4 cc_debug_view_mode;\n};\nuniform Constants {\n  vec4 wave;\n  vec4 impact;\n};\nin highp float focus;\nout vec4 cc_FragColor;\nvoid main(){float c=max(focus-.87,0.)*.24;cc_FragColor=vec4(vec3(.73,.94,1.)*c,1.);}"
+      }
+    }
+  ],
+  "combinations": [],
+  "hideInEditor": false
+}
