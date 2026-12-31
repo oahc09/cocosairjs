@@ -15,7 +15,7 @@ async function main(){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  const uri='http://127.0.0.1:'+server.address().port;
  const cases=process.env.AIR_EXPECT_RED==='1'?[['off-full','mode=off&scale=1'],['stock-full','mode=stock&scale=1'],['stock-half','mode=stock&scale=.5']]:[
- ['off-full','mode=off&scale=1'],['stock-full','mode=stock&scale=1'],['candidate-full','mode=candidate&scale=1'],['candidate-half','mode=candidate&scale=.5'],['candidate-two-thirds','mode=candidate&scale=.67'],['candidate-sequence','mode=candidate&scale=.5&jitter=1&motion=1&sequence=1'],['motion-none','mode=candidate&scale=1&motion=1&authored=none'],['motion-valid','mode=candidate&scale=1&motion=1&authored=valid'],['motion-wrong-depth','mode=candidate&scale=1&motion=1&authored=wrong-depth'],['candidate-bilinear-fsr','mode=candidate&scale=.5&filter=bilinear&fsr=1'],['stock-fsr-control','mode=stock&scale=.5&fsr=1'],['fallback-isolation','mode=candidate&scale=1&isolation=1']];
+ ['off-full','mode=off&scale=1'],['stock-full','mode=stock&scale=1'],['candidate-full','mode=candidate&scale=1'],['candidate-half','mode=candidate&scale=.5'],['candidate-two-thirds','mode=candidate&scale=.67'],['candidate-sequence','mode=candidate&scale=.5&jitter=1&motion=1&sequence=1'],['motion-none','mode=candidate&scale=1&motion=1&authored=none'],['motion-valid','mode=candidate&scale=1&motion=1&authored=valid'],['motion-wrong-depth','mode=candidate&scale=1&motion=1&authored=wrong-depth'],['candidate-bilinear-fsr','mode=candidate&scale=.5&filter=bilinear&fsr=1'],['stock-fsr-control','mode=stock&scale=.5&fsr=1'],['fallback-isolation','mode=candidate&scale=1&isolation=1'],['two-temporal','mode=candidate&scale=.5&twoCamera=1'],['aux-only-control','mode=candidate&scale=.5&twoCamera=1&disableMain=1']];
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const rows={};
@@ -56,6 +56,18 @@ async function main(){
       assert.equal(f.uiHash,frame('off-full').uiHash);assert.deepEqual([q.w,q.h],f.extent);
       assert.deepEqual([d.w,d.h],f.extent.map(v=>Math.floor(v*f.scale)));
       assert.equal(q.params[2],[0,3,4,5,6].includes(i)?0:.9,'first/cut/scale/resize feedback state '+i);
+    }
+    const dual=rows['two-temporal'].receipt.records,control=rows['aux-only-control'].receipt.records;
+    const forCamera=(f,camera,kind)=>f.draws.find(d=>d.camera===camera&&d.passName?.startsWith(kind));
+    for(const [i,f] of dual.entries()){
+      assert.equal(f.auxHash,control[i].auxHash,'second-camera rendered output independent of first history '+i);
+      const mainDepth=forCamera(f,'main','CameraTAAUDepth'),auxDepth=forCamera(f,'aux','CameraTAAUDepth');
+      const mainResolve=forCamera(f,'main','CameraTAAUResolve'),auxResolve=forCamera(f,'aux','CameraTAAUResolve');
+      assert(mainDepth&&mainResolve);assert.equal(mainResolve.params[2],i===0||i===1?0:.9);
+      if(i===2){assert(!auxDepth&&!auxResolve);continue;}
+      assert(auxDepth&&auxResolve);assert.deepEqual([mainDepth.w,mainDepth.h],[80,48]);assert.deepEqual([auxDepth.w,auxDepth.h],[107,64]);
+      assert.notEqual(auxDepth.outputs[0],mainDepth.outputs[0]);assert.notEqual(auxResolve.outputs[0],mainResolve.outputs[0]);
+      assert.equal(auxResolve.params[2],i===1?.9:0,'aux history survives other camera cut, restarts after disabled');
     }
     assert.notDeepEqual(pass(seq[1],'CameraTAAUResolve').params.slice(0,2),pass(seq[0],'CameraTAAUResolve').params.slice(0,2),'real jitter phase changes');
   }

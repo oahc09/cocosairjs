@@ -37,3 +37,20 @@ Screenshot manifest:
 - stock-fsr-control-ui-1.png: `6a76917166136d48ca07106fde55eb92f07875a6a238941b21077699bcc30a16`
 - stock-full-main-1.png: `6e7535f77d692f8383b470b585cbee562b191f35cfd7568787e5523bfe9b29a8`
 - stock-full-ui-1.png: `6a76917166136d48ca07106fde55eb92f07875a6a238941b21077699bcc30a16`
+
+## Independent two-camera matrix
+
+Same source-bound SDK, actual second 107×64 and first 80×48 depth histories, distinct native color resources per camera. 14/14 scenario matrix, 38 controlled native frames, natural exit 0, no page errors. Second camera exact output hash in every frame equals the isolated actual control without first-camera TAA; first camera cut preserves second feedback .9, second disable emits no TAAU pass and re-enable seeds feedback0, first history unaffected. This tests camera-scoped runtime ownership and reuse, not a device-loss / physical allocation proof.
+
+- aux-only-control-aux-1.png: `9373aa9700b344204594189be5790cda93ff7429fc9c47b088cdf0b079bc6d62`
+- aux-only-control-aux-3.png: `f6514af2c952f2e774c0222e674a3552d7089f91ea2736addfad41e95ace2ee6`
+- aux-only-control-main-1.png: `842e97d13ebcfbdc73f1fe281d22d40f2e973cf28d8bc03d0163cf69c10dcc26`
+- aux-only-control-main-3.png: `842e97d13ebcfbdc73f1fe281d22d40f2e973cf28d8bc03d0163cf69c10dcc26`
+- aux-only-control-ui-1.png: `6a76917166136d48ca07106fde55eb92f07875a6a238941b21077699bcc30a16`
+- aux-only-control-ui-3.png: `6a76917166136d48ca07106fde55eb92f07875a6a238941b21077699bcc30a16`
+- two-temporal-aux-1.png: `9373aa9700b344204594189be5790cda93ff7429fc9c47b088cdf0b079bc6d62`
+- two-temporal-aux-3.png: `f6514af2c952f2e774c0222e674a3552d7089f91ea2736addfad41e95ace2ee6`
+- two-temporal-main-1.png: `b9e582de1f9e0fc30aa7829d7e56356d1a1b17c9282f279ab6419b9d30fffdde`
+- two-temporal-main-3.png: `4247146090bdbbdf74d5c3d46bdb0e04f528e7053a61b4cff54d28c5af9e76e1`
+- two-temporal-ui-1.png: `6a76917166136d48ca07106fde55eb92f07875a6a238941b21077699bcc30a16`
+- two-temporal-ui-3.png: `6a76917166136d48ca07106fde55eb92f07875a6a238941b21077699bcc30a16`
