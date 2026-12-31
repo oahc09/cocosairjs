@@ -35,8 +35,19 @@ async function main(){
     const expectedSlots=result.receipt.withBlend?3:2;
     assert(mixed.renderers.length===1&&mixed.renderers[0].slots===expectedSlots,name+': one native mixed renderer');
     assert(mixed.mainGreen>300,name+': mixed opaque actual main pixels still visible');
-    if(process.env.AIR_EXPECT_RED==='1')assert(mixed.captureGreen===0,name+': RED opaque slot excluded');
-    else assert(mixed.captureGreen===separate.captureGreen,name+': mixed and separate capture opaque pixels equal');
+    assert(separate.renderers.every(r=>r.modelFlags===0)&&mixed.renderers.every(r=>r.modelFlags===0),name+': no model visibility override');
+    assert.equal(separate.peerOnOpaqueROI,separate.peerOffOpaqueROI,name+': same opaque peer ROI split');
+    assert(mixed.peerOffGreen>300,name+': peer visible with capture disabled');
+    assert.deepEqual(separate.captureGlassSample,separate.emptySample,name+': split glass excluded even when alpha opaque');
+    if(process.env.AIR_EXPECT_RED==='1'){
+      assert(mixed.captureGreen===0,name+': RED opaque slot excluded');
+      assert(mixed.peerOnGreen===0,name+': RED whole layer removed ordinary peer opaque slot');
+    }else{
+      assert.equal(mixed.captureGreen,separate.captureGreen,name+': mixed and separate capture opaque pixels equal');
+      assert.equal(mixed.captureHash,separate.captureHash,name+': split/mixed capture exact pixels');
+      assert.deepEqual(mixed.captureGlassSample,mixed.emptySample,name+': mixed glass not self-captured');
+      assert.equal(mixed.peerOnOpaqueROI,mixed.peerOffOpaqueROI,name+': original-layer ordinary peer opaque ROI unaffected');
+    }
     if(result.receipt.withBlend){assert(separate.mainRed>300&&mixed.mainRed>300,name+': actual blended control visible');
       if(process.env.AIR_EXPECT_RED==='1')assert(separate.captureRed>300,name+': RED blended object incorrectly captured');
       else assert(separate.captureRed===0&&mixed.captureRed===0,name+': ordinary blends excluded from capture only');}
