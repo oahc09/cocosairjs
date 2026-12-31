@@ -183,14 +183,14 @@ const clock = cc.createStepClock({ stepTimeoutMs: 10000 });
 clock.begin();
 const points = [
     [0, 0],
-    [-55, 0],
+    [-45, 0],
     [40, 0],
     [75, 0],
     [120, 0],
     [90, 25],
     [-80, 40],
     [-70, -60],
-    [0, 90],
+    [0, 85],
     [105, -55],
     [135, 130],
 ];
@@ -284,6 +284,7 @@ async function inspect(key, opts) {
 }
 window.maskProbe = {
     inspect,
+    wanted: intended,
     draw,
     points,
     client(x, y) {

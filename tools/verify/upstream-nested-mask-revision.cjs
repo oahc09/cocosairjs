@@ -102,7 +102,7 @@ async function main() {
                     for (const key of ['outer-only','insert-inner-live','inner-shrink','inner-inverted','outer-shrink','inner-disabled','inner-reenabled','inner-removed','reattached']) {
                         row.checks.push(await page.evaluate(k=>window.maskProbe.inspect(k,{}),key));
                         // Only child target activation counts; panel itself is allowed to receive an event.
-                        for(const [x,y] of [[40,0],[-55,0]]){
+                        for(const [x,y] of [[40,0],[-45,0]]){
                             const c=await page.evaluate(([x,y])=>({client:window.maskProbe.client(x,y),want:window.maskProbe.wanted(x,y)}),[x,y]);
                             await page.mouse.click(c.client.x,c.client.y);
                             const logs=await page.evaluate(()=>window.maskProbe.logs()),target=logs.filter(v=>v[0]==='target');
