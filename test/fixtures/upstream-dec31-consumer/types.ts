@@ -1,0 +1,23 @@
+import { createAirGaussianKernel, AirMarchingCubes, makeAirVolumeAtlasLayout, airVolumeTransmittance, createAirVoxelProbeBaker, createAirVolumetricParticleField, AirTransmissionCapture, postProcess, type AirApp } from 'cocosair.js';
+const kernel = createAirGaussianKernel({ sigma: 4, radius: 10, filter: 'linear', mode: 'paired' });
+const taps: number = kernel.taps.length;
+const surface = new AirMarchingCubes({ resolution: 2 }).extract(new Float32Array(8), 0);
+const index: Uint32Array = surface.indices;
+const atlas = makeAirVolumeAtlasLayout(16, 8);
+const attenuation: number = airVolumeTransmittance(Math.log(2), 2);
+const taa = new postProcess.TAA(); taa.temporalUpscale = true; taa.reconstructionFilter = 'lanczos2'; taa.resetHistory();
+const capture = new AirTransmissionCapture(); capture.mainCamera = null;
+function native(app: AirApp) { return [createAirVoxelProbeBaker(app), createAirVolumetricParticleField(app, { count: 1000, width: 64, height: 64 })]; }
+// @ts-expect-error only the public package exports are importable
+import { absent } from 'cocosair.js/src/air/rendering/voxel-probe-baker';
+// @ts-expect-error invalid reconstruction filter
+const badFilter: typeof taa.reconstructionFilter = 'bicubic-unknown';
+// @ts-expect-error invalid kernel spacing type
+createAirGaussianKernel({ sigma: 4, radius: '10' });
+// @ts-expect-error invalid marching input typed data
+new AirMarchingCubes({ resolution: 2 }).extract(new Uint8Array(8), 0);
+// @ts-expect-error required app ownership
+createAirVoxelProbeBaker();
+// @ts-expect-error invalid volume profile
+function badVolume(app: AirApp) { return createAirVolumetricParticleField(app, { count: 1000, width: 64, height: 64, profile: 'rain' }); }
+void [taps, index, atlas, attenuation, native, absent, badFilter, badVolume];
