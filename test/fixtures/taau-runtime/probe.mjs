@@ -1,0 +1,83 @@
+import * as m from '/build/cocosair.module.js';
+const args=new URL(location.href).searchParams,mode=args.get('mode')||'stock',scale=Number(args.get('scale')||1);
+const effects=await(await fetch('/vendor/custom-effects.json')).json();
+m.settings.overrideSettings('rendering','customPipeline',true);
+m.settings.overrideSettings('rendering','effectSettingsPath','/vendor/custom-layout.bin');
+m.macro.CUSTOM_PIPELINE_NAME='Custom';
+const register=()=>{for(const data of effects)Object.assign(new m.EffectAsset(),data).onLoaded();};
+m.game.onPreProjectInitDelegate.add(register);
+let app;try{app=await m.createAirApp({canvas:'#GameCanvas',renderer:'webgl2',pixelRatioCap:1});}finally{m.game.onPreProjectInitDelegate.remove(register);}
+if(!m.director.root.usesCustomPipeline)throw Error('Custom pipeline not initialized');
+const builder=m.rendering.getCustomPipeline('Custom'),scene=new m.Scene('TAAU prior depth and native UI regression'),W=160,H=96;
+function camera(name,layer,priority=0){
+ const n=new m.Node(name);scene.addChild(n);n.setPosition(0,0,5);n.lookAt(m.Vec3.ZERO);
+ const c=n.addComponent(m.Camera);c.projection=m.Camera.ProjectionType.ORTHO;c.orthoHeight=H/2;c.near=.1;c.far=20;c.visibility=layer;c.priority=priority;
+ c.clearFlags=m.Camera.ClearFlag.SOLID_COLOR;c.clearColor=new m.Color(0,0,0,255);
+ const rt=new m.RenderTexture();rt.reset({width:W,height:H});c.targetTexture=rt;return {n,c,rt};
+}
+const main=camera('Main low-res scene',m.Layers.Enum.DEFAULT),ui=camera('Independent native UI',m.Layers.Enum.UI_2D,10);
+main.c.usePostProcess=true;const pp=main.n.addComponent(m.postProcess.PostProcess);pp.global=true;pp.shadingScale=scale;main.c.postProcess=pp;
+const taa=main.n.addComponent(m.postProcess.TAA);taa.enabled=mode!=='off';taa.sampleScale=Number(args.get('jitter')||0);taa.feedback=.9;
+if(mode==='candidate'){taa.temporalUpscale=true;taa.reconstructionFilter=args.get('filter')||'lanczos2';}
+const mesh=m.utils.createMesh(m.primitives.box());
+function rect(name,x,y,z,w,h,tone){
+ const n=new m.Node(name);scene.addChild(n);n.layer=m.Layers.Enum.DEFAULT;n.setPosition(x,y,z);n.setScale(w,h,.05);
+ const r=n.addComponent(m.MeshRenderer);r.mesh=mesh;const mat=new m.Material();mat.initialize({effectName:'builtin-unlit',technique:0});
+ mat.setProperty('mainColor',new m.Color(tone,tone,tone,255));r.setMaterial(mat,0);return {n,r,mat};
+}
+rect('Black far plane',0,0,-1,W,H,0);
+// Same-neighbor current background depth cannot exclude old foreground history from clamp.
+rect('Far bright fence',-4.5,0,-.995,1,24,236);
+const mover=rect('Near moving opaque piece',-7,0,0,4,20,236);
+const stable=rect('Same-depth stable temporal color',30,24,-.5,24,12,236);
+rect('Stable-color contrast stripe',42.5,24,-.495,1,12,236);
+if(args.get('motion')==='1'&&!taa.trackRigidMotion(mover.r))throw Error('track rigid failed');
+const canvasNode=new m.Node('Native pixel UI canvas');scene.addChild(canvasNode);canvasNode.layer=m.Layers.Enum.UI_2D;
+const uiTransform=canvasNode.addComponent(m.UITransform);uiTransform.setContentSize(W,H);
+const canvas=canvasNode.addComponent(m.Canvas);canvas.alignCanvasWithScreen=false;canvas.cameraComponent=ui.c;
+// Actual Graphics/UITransform, not a 3D placeholder or CSS overlay.
+const pattern=new m.Node('Native one-pixel UI bars');canvasNode.addChild(pattern);pattern.layer=m.Layers.Enum.UI_2D;pattern.addComponent(m.UITransform).setContentSize(W,H);
+const g=pattern.addComponent(m.Graphics);
+g.fillColor=new m.Color(255,255,255,255);for(let i=0;i<16;i+=2)g.rect(-28+i,21,1,11);g.fill();
+g.fillColor=new m.Color(30,220,255,255);g.rect(5,18,3,15);g.fill();
+let active=[],captureCamera;
+const orig=builder.renderCamera;
+builder.renderCamera=function(c,pipeline){
+ const name=c===main.c.camera?'main':c===ui.c.camera?'ui':null;if(!name)return orig.call(this,c,pipeline);
+ const add=pipeline.addRenderPass;
+ pipeline.addRenderPass=function(w,h,layout,...rest){const pass=add.call(this,w,h,layout,...rest);const row={camera:name,w,h,layout,passName:null,inputs:{},outputs:[]};active.push(row);
+ const tx=pass.addTexture;pass.addTexture=function(id,b,...more){row.inputs[b]=id;return tx.call(this,id,b,...more);};
+ const rt=pass.addRenderTarget;pass.addRenderTarget=function(id,...more){row.outputs.push(id);return rt.call(this,id,...more);};
+ const aq=pass.addQueue;pass.addQueue=function(...more){const q=aq.call(this,...more),quad=q.addCameraQuad;q.addCameraQuad=function(c,mat,...r){
+  const v=mat.getProperty('taaParams1');if(v)row.params=[v.x,v.y,v.z,v.w]; const sz=mat.getProperty('taaTextureSize');if(sz)row.size=[sz.x,sz.y,sz.z,sz.w];
+  return quad.call(this,c,mat,...r);
+ };return q;};return pass;};
+ try{return orig.call(this,c,pipeline);}finally{pipeline.addRenderPass=add;}
+};
+const clock=m.createStepClock({stepTimeoutMs:10000});app.run(scene);clock.begin();
+const read=(target)=>Array.from(target.readPixels());
+const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array(data))),b=>b.toString(16).padStart(2,'0')).join('');
+function png(raw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d'),img=ctx.createImageData(w,h);for(let y=0;y<h;y++)img.data.set(raw.slice((h-1-y)*w*4,(h-y)*w*4),y*w*4);ctx.putImageData(img,0,0);return c.toDataURL('image/png');}
+const records=[];
+try{
+ const frames=args.get('sequence')==='1'?8:2;
+ for(let i=0;i<frames;i++){
+  mover.n.setPosition(-7+(i%2)*8,0,0);
+  if(i===1)stable.r.getMaterialInstance(0).setProperty('mainColor',new m.Color(116,116,116,255));
+  if(args.get('sequence')==='1'){
+   if(i===2){main.n.setPosition(2,0,5);main.n.lookAt(new m.Vec3(2,0,0));}
+   if(i===3){main.n.setPosition(0,0,5);main.n.lookAt(m.Vec3.ZERO);taa.resetHistory();}
+   if(i===4){pp.shadingScale=.67;}
+   if(i===5){pp.shadingScale=1;}
+   if(i===6){main.rt.resize(192,112);main.c.orthoHeight=56;}
+  }
+  active=[];await clock.step();const raw=read(main.rt),u=read(ui.rt),w=main.rt.width,h=main.rt.height;
+  if(raw.length!==w*h*4||u.length!==W*H*4)throw Error('Native RT readback extent mismatch');
+  const scan=Array.from({length:17},(_,n)=>raw[(h/2*w+(w-W)/2+69+n)*4]);
+  const stableScan=Array.from({length:5},(_,n)=>raw[((h/2+24)*w+(w-W)/2+119+n)*4]);
+  const uiScan=Array.from({length:22},(_,n)=>u[((H/2+25)*W+50+n)*4]);
+  records.push({i,extent:[w,h],scale:pp.shadingScale,draws:active,scan,stableScan,uiScan,mainHash:await digest(raw),uiHash:await digest(u)});
+  if(i===1||i===frames-1){(window.shots??={})['main-'+i]=png(raw,w,h);window.shots['ui-'+i]=png(u,W,H);}
+ }
+ window.taauReceipt={records,mode,scale,webgl:!!document.getElementById('GameCanvas').getContext('webgl2')};
+}catch(e){window.taauError=e.stack||String(e);window.taauReceipt={records,mode,scale};}finally{builder.renderCamera=orig;clock.end();await app.close();}
