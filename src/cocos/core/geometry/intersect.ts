@@ -1202,6 +1202,7 @@ const capsuleWithCapsule = (function (): (capsuleA: Capsule, capsuleB: Capsule) 
     const v3_3 = v3();
     const v3_4 = v3();
     const v3_5 = v3();
+    const pointSphere = new Sphere();
     return function capsuleWithCapsule (capsuleA: Capsule, capsuleB: Capsule): boolean {
         const capsuleAEllipseCenter0 = capsuleA.ellipseCenter0;
         const capsuleAEllipseCenter1 = capsuleA.ellipseCenter1;
@@ -1213,6 +1214,13 @@ const capsuleWithCapsule = (function (): (capsuleA: Capsule, capsuleB: Capsule) 
         const a = vec3Dot(u, u);         // always >= 0
         const b = vec3Dot(u, v);
         const c = vec3Dot(v, v);         // always >= 0
+        // A collapsed center segment represents a sphere, not a parallel line.
+        if (a === 0 || c === 0) {
+            const point = a === 0 ? capsuleA : capsuleB;
+            pointSphere.center.set(point.ellipseCenter0);
+            pointSphere.radius = point.radius;
+            return sphereCapsule(pointSphere, a === 0 ? capsuleB : capsuleA);
+        }
         const d = vec3Dot(u, w);
         const e = vec3Dot(v, w);
         const D = a * c - b * b;        // always >= 0
