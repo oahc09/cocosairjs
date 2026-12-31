@@ -252,10 +252,16 @@ async function main() {
                 const initial = await step('initial', 3);
                 assert(initial.frames > 0);
                 if (process.env.AIR_DECK_DIAG) {
-                    await step('deck-cast', 16, ['feedback', 0.9]);
-                    await step('deck-receive-only', 16, ['deckSelfShadow', false]);
-                    await step('deck-receive-67', 16, ['scale', 0.67]);
-                    await step('deck-receive-50', 16, ['scale', 0.5]);
+                    await step('deck-cast', Number(process.env.AIR_SSIM_STEPS || 16), [
+                        'feedback',
+                        Number(process.env.AIR_SSIM_FEEDBACK || 0.9),
+                    ]);
+                    await step('deck-receive-only', Number(process.env.AIR_SSIM_STEPS || 16), [
+                        'deckSelfShadow',
+                        false,
+                    ]);
+                    await step('deck-receive-67', Number(process.env.AIR_SSIM_STEPS || 16), ['scale', 0.67]);
+                    await step('deck-receive-50', Number(process.env.AIR_SSIM_STEPS || 16), ['scale', 0.5]);
                 } else if (!process.env.AIR_PILOT) {
                     if (backend === 'webgpu') {
                         assert(initial.giProgress?.ready);
