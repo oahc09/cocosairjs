@@ -787,3 +787,7 @@ index 65535 in a 32-bit element buffer: in a 16-bit WebGL2 indexed draw it is th
 primitive-restart token, so a triangle referencing that vertex disappears without a GL error.
 The width is chosen by the indices used, not by the total vertex count. Indices up to 65534
 remain 16-bit; dynamic geometry with explicit index widths is unchanged.
+
+## Accurate sphere / frustum intersections
+
+The fast plane-only predicate is unchanged. For a finite convex frustum, the accurate query tests face projections and finite edge segments (including endpoints); it counts tangency as contact. Testing one point offset from the sphere center for each plane could reject a sphere that actually crossed a frustum edge. Regression: `test/smoke/sphere-frustum-accurate.test.ts`.

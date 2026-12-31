@@ -1073,28 +1073,48 @@ const sphereFrustum = function (sphere: Sphere, frustum: Frustum): number {
  */
 const sphereFrustumAccurate = (function (): (sphere: Sphere, frustum: Frustum) => number {
     const pt = v3();
-    const map = [1, -1, 1, -1, 1, -1];
+    const edge = v3();
+    const offset = v3();
+    // Two four-corner rings and their four connecting edges (Frustum.vertices).
+    const edges = [0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7];
     return function (sphere: Sphere, frustum: Frustum): number {
-        for (let i = 0; i < 6; i++) {
-            const plane = frustum.planes[i];
-            const r = sphere.radius;
-            const c = sphere.center;
-            const n = plane.n;
-            const d = plane.d;
-            const dot = vec3Dot(n, c);
-            // frustum plane normal points to the inside
-            if (dot + r < d) return 0; // completely outside
-            else if (dot - r > d) { continue; }
-            // in case of false positives
-            // has false negatives, still working on it
-            vec3Add(pt, c, vec3MultiplyScalar(pt, n, r));
-            for (let j = 0; j < 6; j++) {
-                if (j === i || j === i + map[i]) { continue; }
-                const test = frustum.planes[j];
-                if (vec3Dot(test.n, pt) < test.d) { return 0; }
-            }
+        const c = sphere.center;
+        const r2 = sphere.radius * sphere.radius;
+        const planes = frustum.planes;
+        let outside = 0;
+        for (let i = 0; i < 6; ++i) {
+            const p = planes[i];
+            const signed = vec3Dot(p.n, c) - p.d;
+            if (signed >= 0) { continue; }
+            if (signed * signed > r2 * Vec3.lengthSqr(p.n)) { return 0; }
+            outside |= 1 << i;
         }
-        return 1;
+        if (!outside) { return 1; }
+
+        // A closest point on a finite convex frustum lies on a face interior,
+        // an edge, or a vertex. First try orthogonal projections onto visible faces.
+        for (let i = 0; i < 6; ++i) {
+            if (!(outside & (1 << i))) { continue; }
+            distance.pt_point_plane(pt, c, planes[i]);
+            let j = 0;
+            for (; j < 6; ++j) {
+                if (j !== i && vec3Dot(planes[j].n, pt) < planes[j].d) { break; }
+            }
+            if (j === 6) { return 1; }
+        }
+
+        // Clamping to finite segments also covers both endpoints. No per-query allocations.
+        const vertices = frustum.vertices;
+        for (let k = 0; k < edges.length; k += 2) {
+            const a = vertices[edges[k]];
+            vec3Subtract(edge, vertices[edges[k + 1]], a);
+            vec3Subtract(offset, c, a);
+            const length2 = Vec3.lengthSqr(edge);
+            const t = length2 > 0 ? mathMin(1, mathMax(0, vec3Dot(offset, edge) / length2)) : 0;
+            vec3ScaleAndAdd(pt, a, edge, t);
+            if (vec3SquaredDistance(c, pt) <= r2) { return 1; }
+        }
+        return 0;
     };
 }());
 
