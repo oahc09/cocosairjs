@@ -259,6 +259,34 @@ function GFXFormatToWGPUTextureFormat (format: Format): GPUTextureFormat {
     case Format.BC7: return 'bc7-rgba-unorm';
     case Format.BC7_SRGB: return 'bc7-rgba-unorm-srgb';
 
+    case Format.ASTC_RGBA_4X4: return 'astc-4x4-unorm';
+    case Format.ASTC_RGBA_5X4: return 'astc-5x4-unorm';
+    case Format.ASTC_RGBA_5X5: return 'astc-5x5-unorm';
+    case Format.ASTC_RGBA_6X5: return 'astc-6x5-unorm';
+    case Format.ASTC_RGBA_6X6: return 'astc-6x6-unorm';
+    case Format.ASTC_RGBA_8X5: return 'astc-8x5-unorm';
+    case Format.ASTC_RGBA_8X6: return 'astc-8x6-unorm';
+    case Format.ASTC_RGBA_8X8: return 'astc-8x8-unorm';
+    case Format.ASTC_RGBA_10X5: return 'astc-10x5-unorm';
+    case Format.ASTC_RGBA_10X6: return 'astc-10x6-unorm';
+    case Format.ASTC_RGBA_10X8: return 'astc-10x8-unorm';
+    case Format.ASTC_RGBA_10X10: return 'astc-10x10-unorm';
+    case Format.ASTC_RGBA_12X10: return 'astc-12x10-unorm';
+    case Format.ASTC_RGBA_12X12: return 'astc-12x12-unorm';
+    case Format.ASTC_SRGBA_4X4: return 'astc-4x4-unorm-srgb';
+    case Format.ASTC_SRGBA_5X4: return 'astc-5x4-unorm-srgb';
+    case Format.ASTC_SRGBA_5X5: return 'astc-5x5-unorm-srgb';
+    case Format.ASTC_SRGBA_6X5: return 'astc-6x5-unorm-srgb';
+    case Format.ASTC_SRGBA_6X6: return 'astc-6x6-unorm-srgb';
+    case Format.ASTC_SRGBA_8X5: return 'astc-8x5-unorm-srgb';
+    case Format.ASTC_SRGBA_8X6: return 'astc-8x6-unorm-srgb';
+    case Format.ASTC_SRGBA_8X8: return 'astc-8x8-unorm-srgb';
+    case Format.ASTC_SRGBA_10X5: return 'astc-10x5-unorm-srgb';
+    case Format.ASTC_SRGBA_10X6: return 'astc-10x6-unorm-srgb';
+    case Format.ASTC_SRGBA_10X8: return 'astc-10x8-unorm-srgb';
+    case Format.ASTC_SRGBA_10X10: return 'astc-10x10-unorm-srgb';
+    case Format.ASTC_SRGBA_12X10: return 'astc-12x10-unorm-srgb';
+    case Format.ASTC_SRGBA_12X12: return 'astc-12x12-unorm-srgb';
     default: {
         throw new Error(`WEBGPU_FORMAT_UNSUPPORTED: ${Format[format]}`);
     }
@@ -321,6 +349,34 @@ function wGPUTextureFormatToGFXFormat (format: GPUTextureFormat): Format {
     case 'bc6h-rgb-ufloat': return Format.BC6H_UF16;
     case 'bc7-rgba-unorm': return Format.BC7;
     case 'bc7-rgba-unorm-srgb': return Format.BC7_SRGB;
+    case 'astc-4x4-unorm': return Format.ASTC_RGBA_4X4;
+    case 'astc-5x4-unorm': return Format.ASTC_RGBA_5X4;
+    case 'astc-5x5-unorm': return Format.ASTC_RGBA_5X5;
+    case 'astc-6x5-unorm': return Format.ASTC_RGBA_6X5;
+    case 'astc-6x6-unorm': return Format.ASTC_RGBA_6X6;
+    case 'astc-8x5-unorm': return Format.ASTC_RGBA_8X5;
+    case 'astc-8x6-unorm': return Format.ASTC_RGBA_8X6;
+    case 'astc-8x8-unorm': return Format.ASTC_RGBA_8X8;
+    case 'astc-10x5-unorm': return Format.ASTC_RGBA_10X5;
+    case 'astc-10x6-unorm': return Format.ASTC_RGBA_10X6;
+    case 'astc-10x8-unorm': return Format.ASTC_RGBA_10X8;
+    case 'astc-10x10-unorm': return Format.ASTC_RGBA_10X10;
+    case 'astc-12x10-unorm': return Format.ASTC_RGBA_12X10;
+    case 'astc-12x12-unorm': return Format.ASTC_RGBA_12X12;
+    case 'astc-4x4-unorm-srgb': return Format.ASTC_SRGBA_4X4;
+    case 'astc-5x4-unorm-srgb': return Format.ASTC_SRGBA_5X4;
+    case 'astc-5x5-unorm-srgb': return Format.ASTC_SRGBA_5X5;
+    case 'astc-6x5-unorm-srgb': return Format.ASTC_SRGBA_6X5;
+    case 'astc-6x6-unorm-srgb': return Format.ASTC_SRGBA_6X6;
+    case 'astc-8x5-unorm-srgb': return Format.ASTC_SRGBA_8X5;
+    case 'astc-8x6-unorm-srgb': return Format.ASTC_SRGBA_8X6;
+    case 'astc-8x8-unorm-srgb': return Format.ASTC_SRGBA_8X8;
+    case 'astc-10x5-unorm-srgb': return Format.ASTC_SRGBA_10X5;
+    case 'astc-10x6-unorm-srgb': return Format.ASTC_SRGBA_10X6;
+    case 'astc-10x8-unorm-srgb': return Format.ASTC_SRGBA_10X8;
+    case 'astc-10x10-unorm-srgb': return Format.ASTC_SRGBA_10X10;
+    case 'astc-12x10-unorm-srgb': return Format.ASTC_SRGBA_12X10;
+    case 'astc-12x12-unorm-srgb': return Format.ASTC_SRGBA_12X12;
     default:
         return Format.RGBA8;
     }

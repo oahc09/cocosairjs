@@ -8,7 +8,7 @@ from PIL import Image
 ktx=os.environ.get('KTX','ktx')
 root=Path(__file__).resolve().parent
 with tempfile.TemporaryDirectory() as folder:
-    for width,height,block_x,block_y,name in [(9,7,5,4,'color-5x4'),(4,3,5,4,'color-5x4-mip1'),(7,5,4,4,'color-4x4'),(13,11,12,10,'color-12x10')]:
+    for width,height,block_x,block_y,name in [(9,7,5,4,'color-5x4'),(4,3,5,4,'color-5x4-mip1'),(7,5,4,4,'color-4x4'),(8,8,4,4,'color-aligned-4x4'),(13,11,12,10,'color-12x10')]:
         inp=Path(folder)/'own.png'
         out=Path(folder)/'own.ktx2'
         Image.new('RGBA',(width,height),(64,128,192,255)).save(inp)
