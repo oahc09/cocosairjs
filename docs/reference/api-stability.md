@@ -46,7 +46,7 @@
 |---|---|---|
 | `PhysicsSystem`（`instance` / `step` / `raycast*` / `sweep*` / `syncSceneToPhysics`） | Physics 3D | 单例构造点为 `constructAndRegister()`，`_instance` 在 `createAirApp()` 之后才存在 |
 | `RigidBody` / `ERigidBodyType` / `PhysicsGroup` | Physics 3D | 属性读回为组件记账（builtin 无写回通道） |
-| `Collider` / `BoxCollider` / `SphereCollider` / `CapsuleCollider` / `MeshCollider` | Physics 3D | `MeshCollider` 在 builtin 下永不进世界；`boundingSphere` 恒为默认球（F-109） |
+| `Collider` / `BoxCollider` / `SphereCollider` / `CapsuleCollider` / `MeshCollider` | Physics 3D | `MeshCollider` 在 builtin 下永不进世界；已同步的盒、球、胶囊返回实际世界包围球；无形状的组件不在此保证内 |
 | `PhysicsMaterial` / `setDefaultPhysicsMaterial` | Physics 3D | Code First 下 `initDefaultMaterial()` 取不到 internal 资产 ⇒ cannon 侧需先注入默认材质（F-112） |
 | `PhysicsRayResult` | Physics 3D | 可自构造且默认即「未命中」形状 ⇒ 判定必须读返回值；`raycastClosest()` 返回 Boolean |
 | `selector`（`register` / `switchTo` / `backend` / `physicsWorld`） | Physics 3D | 初始化前可选择同包的 builtin/Cannon；物理世界创建后不承诺动态切换 |

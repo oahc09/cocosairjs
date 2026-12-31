@@ -59,6 +59,11 @@ export class BuiltinBoxShape extends BuiltinShape implements IBoxShape {
         this.updateSize();
     }
 
+    getBoundingSphere (v: geometry.Sphere): void {
+        Vec3.copy(v.center, this.worldObb.center);
+        v.radius = this.worldObb.halfExtents.length();
+    }
+
     getAABB (v: geometry.AABB): void {
         this.worldObb.getBoundary(tempMin, tempMax);
         geometry.AABB.fromPoints(v, tempMin, tempMax);
