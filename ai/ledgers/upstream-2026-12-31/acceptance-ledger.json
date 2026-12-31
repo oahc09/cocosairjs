@@ -271,9 +271,11 @@
         "B11"
       ],
       "status": "NOT_RUN",
-      "progress": "Source-first review (Khronos KHR_materials_anisotropy README blob5adb68e1; Babylon PR19436/19457 files; three #36134/#36145). Actual existing SDK dual-backend glTF RGBA16F direct-lobe diagnostic RED: 7 cases each; supplied X vs Y tangents both interpreted as world T=(0,-1,0), identical untouched lit RGB despite normative D*V expected .547149 vs .027940; D*V errors .1278→2.9648 relative, handedness ignored without normalMap; actual asymmetric normal map leaves anisotropy frame unprojected. Zero-strength vs absent extension controls byte-exact on both backends. Raw ex09/anisotropy-direct-red.json. Fix only the actual direct GGX/tangent issues first; IBL and other direct lights, energy, POM, retroreflection, dispersion remain open.",
+      "progress": "Source-first review (Khronos KHR_materials_anisotropy README blob5adb68e1; Babylon PR19436/19457 files; three #36134/#36145). Actual existing SDK dual-backend glTF RGBA16F direct-lobe diagnostic RED: 7 cases each; supplied X vs Y tangents both interpreted as world T=(0,-1,0), identical untouched lit RGB despite normative D*V expected .547149 vs .027940; D*V errors .1278→2.9648 relative, handedness ignored without normalMap; actual asymmetric normal map leaves anisotropy frame unprojected. Zero-strength vs absent extension controls byte-exact on both backends. Raw ex09/anisotropy-direct-red.json. Fix only the actual direct GGX/tangent issues first; IBL and other direct lights, energy, POM, retroreflection, dispersion remain open. Final same-source Chromium software WebGL2/WebGPU: all 7×2 oracle rows pass, max relative error 0.0392%, max T/B vector error0.000150; actual unmodified X/Y lit R changed from identical .045776 to .133911/.018539; supplied Y and X rotated π/2 exact. Handedness and actual normal-map projection verified, zero strength and absent extension unchanged. 4 adjacent source suites51/51 and TypeScript pass. Native main directional only; additional lights/IBL/near-zero cross-mode transition and omitted tangent fallback still need independent follow-up. Independent GGX white directional albedo quadrature 20×65536 samples calibrates MaterialX fit max1.921% and compensated white max1.959%; CPU-only reference, not implemented/verified direct multiscatter yet.",
       "partialEvidence": [
-        "ex09/anisotropy-direct-red.json"
+        "ex09/anisotropy-direct-red.json",
+        "ex09/anisotropy-direct-green.json",
+        "ex09/ggx-energy-cpu-analytical-reference.json"
       ]
     },
     {
