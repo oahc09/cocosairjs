@@ -22,7 +22,8 @@
  THE SOFTWARE.
 */
 
-import { Vec3, Mat4, IVec3Like, geometry } from '../core';
+import { Vec3, Mat4, geometry } from '../core';
+import { rayAABB2 } from '../core/geometry/intersect';
 import { PrimitiveMode } from '../gfx';
 import { Mesh } from '../3d/assets/mesh';
 import { IBArray, RenderingSubMesh } from '../asset/assets/rendering-sub-mesh';
@@ -32,23 +33,6 @@ import { scene } from '../render-scene';
 // suitable implemented in core module. I am not sure if should implement these functions in corresponding
 // modules, such as implement `rayModule` in render-scene module. May move to corresponding modules in future,
 // and will not break compatibility.
-
-// FIXME(minggo): rayAABB2 is also implemented in core/geometry/intersects.ts, but it is not exported.
-// And i don't think should export this function, so copy the implementation here.
-function rayAABB2 (ray: geometry.Ray, min: IVec3Like, max: IVec3Like): number {
-    const o = ray.o; const d = ray.d;
-    const ix = 1 / d.x; const iy = 1 / d.y; const iz = 1 / d.z;
-    const t1 = (min.x - o.x) * ix;
-    const t2 = (max.x - o.x) * ix;
-    const t3 = (min.y - o.y) * iy;
-    const t4 = (max.y - o.y) * iy;
-    const t5 = (min.z - o.z) * iz;
-    const t6 = (max.z - o.z) * iz;
-    const tmin = Math.max(Math.max(Math.min(t1, t2), Math.min(t3, t4)), Math.min(t5, t6));
-    const tmax = Math.min(Math.min(Math.max(t1, t2), Math.max(t3, t4)), Math.max(t5, t6));
-    if (tmax < 0 || tmin > tmax) { return 0; }
-    return tmin > 0 ? tmin : tmax; // ray origin inside aabb
-}
 
 /**
  * @en

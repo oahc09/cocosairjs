@@ -170,15 +170,23 @@ const rayAABB = (function (): (ray: Ray, aabb: AABB) => number {
     };
 }());
 
-function rayAABB2 (ray: Ray, min: IVec3Like, max: IVec3Like): number {
+/** @internal Shared by primitive and mesh picking; not re-exported from the geometry API. */
+export function rayAABB2 (ray: Ray, min: IVec3Like, max: IVec3Like): number {
     const o = ray.o; const d = ray.d;
-    const ix = 1 / d.x; const iy = 1 / d.y; const iz = 1 / d.z;
-    const t1 = (min.x - o.x) * ix;
-    const t2 = (max.x - o.x) * ix;
-    const t3 = (min.y - o.y) * iy;
-    const t4 = (max.y - o.y) * iy;
-    const t5 = (min.z - o.z) * iz;
-    const t6 = (max.z - o.z) * iz;
+    const px = d.x === 0; const py = d.y === 0; const pz = d.z === 0;
+
+    // A parallel ray must already lie in the closed slab. If it does, the slab
+    // does not constrain the interval (including either face and negative zero).
+    if ((px && (o.x < min.x || o.x > max.x))
+        || (py && (o.y < min.y || o.y > max.y))
+        || (pz && (o.z < min.z || o.z > max.z))
+        || (px && py && pz)) { return 0; }
+    const t1 = px ? -Infinity : (min.x - o.x) / d.x;
+    const t2 = px ? Infinity : (max.x - o.x) / d.x;
+    const t3 = py ? -Infinity : (min.y - o.y) / d.y;
+    const t4 = py ? Infinity : (max.y - o.y) / d.y;
+    const t5 = pz ? -Infinity : (min.z - o.z) / d.z;
+    const t6 = pz ? Infinity : (max.z - o.z) / d.z;
     const tmin = mathMax(mathMax(mathMin(t1, t2), mathMin(t3, t4)), mathMin(t5, t6));
     const tmax = mathMin(mathMin(mathMax(t1, t2), mathMax(t3, t4)), mathMax(t5, t6));
     if (tmax < 0 || tmin > tmax) { return 0; }
