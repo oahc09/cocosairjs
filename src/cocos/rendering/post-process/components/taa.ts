@@ -25,7 +25,7 @@ export class TAA extends PostProcessSetting {
     @property
     isolateTransparentHistory = false;
 
-    /** Opt-in full-viewport WebGL2 Custom temporal reconstruction to native output size.
+    /** Opt-in full-viewport WebGL2/WebGPU Custom temporal reconstruction to native output size.
      * Unsupported pipeline combinations retain stock TAA; check runtime support before relying on it.
      */
     @property
@@ -35,14 +35,16 @@ export class TAA extends PostProcessSetting {
     reconstructionFilter: 'bilinear' | 'lanczos2' = 'lanczos2';
 
     /** Optional scene-raster RGBA16F/RGBA32F motion data: RG stable current-to-prior UV,
-     * B previous positive eye-space depth, A validity. The producer owns and updates this texture.
+     * B previous positive eye-space depth, A validity. UV follows the backend native
+     * raster orientation. The producer owns and updates this texture.
      */
     motionVectorTexture: TextureBase | null = null;
 
     private readonly _trackedRigidMeshes = new Set<MeshRenderer>();
 
     /** Register a rigid opaque mesh for conservative screen-space history rejection.
-     * WebGL2 stock TAA, full viewport, at most eight registered meshes per setting.
+     * WebGL2 stock TAA or opt-in WebGL2/WebGPU temporal upscale, full viewport.
+     * At most eight registered meshes per setting.
      * Returns false if the mesh is invalid or the setting has reached capacity.
      */
     trackRigidMotion (renderer: MeshRenderer): boolean {
