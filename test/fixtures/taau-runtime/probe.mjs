@@ -19,6 +19,8 @@ const main=camera('Main low-res scene',m.Layers.Enum.DEFAULT),ui=camera('Indepen
 main.c.usePostProcess=true;const pp=main.n.addComponent(m.postProcess.PostProcess);pp.global=true;pp.shadingScale=scale;main.c.postProcess=pp;
 const taa=main.n.addComponent(m.postProcess.TAA);taa.enabled=mode!=='off';taa.sampleScale=Number(args.get('jitter')||0);taa.feedback=.9;
 if(mode==='candidate'){taa.temporalUpscale=true;taa.reconstructionFilter=args.get('filter')||'lanczos2';}
+if(args.get('fsr')==='1')main.n.addComponent(m.postProcess.FSR);
+if(args.get('isolation')==='1')taa.isolateTransparentHistory=true;
 const mesh=m.utils.createMesh(m.primitives.box());
 function rect(name,x,y,z,w,h,tone){
  const n=new m.Node(name);scene.addChild(n);n.layer=m.Layers.Enum.DEFAULT;n.setPosition(x,y,z);n.setScale(w,h,.05);
@@ -53,22 +55,22 @@ let active=[],captureCamera;
 const orig=builder.renderCamera;
 builder.renderCamera=function(c,pipeline){
  const name=c===main.c.camera?'main':c===ui.c.camera?'ui':null;if(!name)return orig.call(this,c,pipeline);
- const add=pipeline.addRenderPass;
+ const add=pipeline.addRenderPass,restore=[];
  pipeline.addRenderPass=function(w,h,layout,...rest){const pass=add.call(this,w,h,layout,...rest);const row={camera:name,w,h,layout,passName:null,inputs:{},outputs:[]};active.push(row);
- const tx=pass.addTexture;pass.addTexture=function(id,b,...more){row.inputs[b]=id;return tx.call(this,id,b,...more);};
- const rt=pass.addRenderTarget;pass.addRenderTarget=function(id,...more){row.outputs.push(id);return rt.call(this,id,...more);};
- const aq=pass.addQueue;pass.addQueue=function(...more){const q=aq.call(this,...more),quad=q.addCameraQuad;q.addCameraQuad=function(c,mat,...r){
+ const tx=pass.addTexture;restore.push(()=>pass.addTexture=tx);pass.addTexture=function(id,b,...more){row.inputs[b]=id;return tx.call(this,id,b,...more);};
+ const rt=pass.addRenderTarget;restore.push(()=>pass.addRenderTarget=rt);pass.addRenderTarget=function(id,...more){row.outputs.push(id);return rt.call(this,id,...more);};
+ const aq=pass.addQueue;restore.push(()=>pass.addQueue=aq);pass.addQueue=function(...more){const q=aq.call(this,...more),quad=q.addCameraQuad;restore.push(()=>q.addCameraQuad=quad);q.addCameraQuad=function(c,mat,...r){
   row.passName=pass.name;const options=mat.getProperty('airTemporalOptions');if(options)row.temporal=[options.x,options.y,options.z,options.w];
   const v=mat.getProperty('taaParams1');if(v)row.params=[v.x,v.y,v.z,v.w]; const sz=mat.getProperty('taaTextureSize');if(sz)row.size=[sz.x,sz.y,sz.z,sz.w];
   return quad.call(this,c,mat,...r);
  };return q;};return pass;};
- try{return orig.call(this,c,pipeline);}finally{pipeline.addRenderPass=add;}
+ try{return orig.call(this,c,pipeline);}finally{for(const undo of restore.reverse())undo();pipeline.addRenderPass=add;}
 };
 const clock=m.createStepClock({stepTimeoutMs:10000});app.run(scene);clock.begin();
 const read=(target)=>Array.from(target.readPixels());
 const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array(data))),b=>b.toString(16).padStart(2,'0')).join('');
 function png(raw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d'),img=ctx.createImageData(w,h);for(let y=0;y<h;y++)img.data.set(raw.slice((h-1-y)*w*4,(h-y)*w*4),y*w*4);ctx.putImageData(img,0,0);return c.toDataURL('image/png');}
-const records=[];
+const records=[];taa.resetHistory();
 try{
  const frames=args.get('sequence')==='1'?8:2;
  for(let i=0;i<frames;i++){
@@ -96,7 +98,7 @@ try{
   const scan=Array.from({length:17},(_,n)=>raw[(h/2*w+(w-W)/2+69+n)*4]);
   const stableScan=Array.from({length:5},(_,n)=>raw[((h/2+24)*w+(w-W)/2+119+n)*4]);
   const uiScan=Array.from({length:22},(_,n)=>u[((H/2+25)*W+50+n)*4]);
-  records.push({i,extent:[w,h],scale:pp.shadingScale,draws:active,scan,stableScan,uiScan,mainHash:await digest(raw),uiHash:await digest(u),status:builder.getCameraPasses(main.c.camera).find(p=>p.name==='TAAPass')?.getTemporalUpscaleStatus?.(main.c.camera)});
+  records.push({i,extent:[w,h],scale:pp.shadingScale,draws:JSON.parse(JSON.stringify(active)),scan,stableScan,uiScan,mainHash:await digest(raw),uiHash:await digest(u),status:builder.getCameraPasses(main.c.camera).find(p=>p.name==='TAAPass')?.getTemporalUpscaleStatus?.(main.c.camera)});
   if(i===1||i===frames-1){(window.shots??={})['main-'+i]=png(raw,w,h);window.shots['ui-'+i]=png(u,W,H);}
  }
  window.taauReceipt={records,mode,scale,webgl:!!document.getElementById('GameCanvas').getContext('webgl2')};

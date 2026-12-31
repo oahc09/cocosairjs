@@ -15,7 +15,7 @@ async function main(){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  const uri='http://127.0.0.1:'+server.address().port;
  const cases=process.env.AIR_EXPECT_RED==='1'?[['off-full','mode=off&scale=1'],['stock-full','mode=stock&scale=1'],['stock-half','mode=stock&scale=.5']]:[
- ['off-full','mode=off&scale=1'],['stock-full','mode=stock&scale=1'],['candidate-full','mode=candidate&scale=1'],['candidate-half','mode=candidate&scale=.5'],['candidate-two-thirds','mode=candidate&scale=.67'],['candidate-sequence','mode=candidate&scale=.5&jitter=1&motion=1&sequence=1'],['motion-none','mode=candidate&scale=1&motion=1&authored=none'],['motion-valid','mode=candidate&scale=1&motion=1&authored=valid'],['motion-wrong-depth','mode=candidate&scale=1&motion=1&authored=wrong-depth']];
+ ['off-full','mode=off&scale=1'],['stock-full','mode=stock&scale=1'],['candidate-full','mode=candidate&scale=1'],['candidate-half','mode=candidate&scale=.5'],['candidate-two-thirds','mode=candidate&scale=.67'],['candidate-sequence','mode=candidate&scale=.5&jitter=1&motion=1&sequence=1'],['motion-none','mode=candidate&scale=1&motion=1&authored=none'],['motion-valid','mode=candidate&scale=1&motion=1&authored=valid'],['motion-wrong-depth','mode=candidate&scale=1&motion=1&authored=wrong-depth'],['candidate-bilinear-fsr','mode=candidate&scale=.5&filter=bilinear&fsr=1'],['stock-fsr-control','mode=stock&scale=.5&fsr=1'],['fallback-isolation','mode=candidate&scale=1&isolation=1']];
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const rows={};
@@ -37,7 +37,27 @@ async function main(){
     assert.notEqual(frame('stock-half').uiHash,frame('stock-full').uiHash,'global PP scale must not reduce actual native UI');
   }else{
     assert(at('candidate-full',74)<5,'previous-depth reject actual trail');
-    for(const k of ['candidate-full','candidate-half','candidate-two-thirds'])assert.equal(frame(k).uiHash,frame('off-full').uiHash,'same native UI pixels '+k);
+    assert(frame('candidate-full').stableScan[2]>frame('off-full').stableScan[2]+50,'same-depth history retained; not a global feedback disable');
+    const pass=(r,kind)=>r.draws.find(d=>d.camera==='main'&&d.passName?.startsWith(kind));
+    for(const [k,extent] of [['candidate-full',[160,96]],['candidate-half',[80,48]],['candidate-two-thirds',[107,64]],['candidate-bilinear-fsr',[80,48]]]){
+      const f=frame(k),d=pass(f,'CameraTAAUDepth'),q=pass(f,'CameraTAAUResolve');
+      assert(f.status.active,k);assert.deepEqual([d.w,d.h],extent);assert.deepEqual([q.w,q.h],[160,96]);
+      assert.equal(f.uiHash,frame('off-full').uiHash,'same native UI pixels '+k);assert(q.params[2]>.8,'valid prior depth feedback');
+      assert.equal(pass(frame(k,0),'CameraTAAUResolve').params[2],0,'first frame seeds rather than history');
+    }
+    assert.equal(pass(frame('candidate-bilinear-fsr'),'CameraTAAUResolve').temporal[1],0);
+    assert(!pass(frame('candidate-bilinear-fsr'),'CameraFSR_'),'no second FSR');assert(pass(frame('stock-fsr-control'),'CameraFSR_'),'stock FSR unaffected');
+    assert(!frame('fallback-isolation').status.active&&frame('fallback-isolation').status.reason.includes('transparent isolation'));
+    assert(at('motion-valid',81)>at('motion-none',81)+50,'authored actual object motion preserves history on moving object');
+    assert.equal(at('motion-wrong-depth',81),at('motion-none',81),'wrong prior object depth rejects history');
+    const seq=rows['candidate-sequence'].receipt.records;
+    for(const [i,f] of seq.entries()){
+      const q=pass(f,'CameraTAAUResolve'),d=pass(f,'CameraTAAUDepth');
+      assert.equal(f.uiHash,frame('off-full').uiHash);assert.deepEqual([q.w,q.h],f.extent);
+      assert.deepEqual([d.w,d.h],f.extent.map(v=>Math.floor(v*f.scale)));
+      assert.equal(q.params[2],[0,3,4,5,6].includes(i)?0:.9,'first/cut/scale/resize feedback state '+i);
+    }
+    assert.notDeepEqual(pass(seq[1],'CameraTAAUResolve').params.slice(0,2),pass(seq[0],'CameraTAAUResolve').params.slice(0,2),'real jitter phase changes');
   }
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 }
