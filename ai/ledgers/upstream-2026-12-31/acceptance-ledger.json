@@ -96,11 +96,13 @@
         "B04"
       ],
       "status": "NOT_RUN",
-      "progress": "Actual Chromium/SwiftShader compressed upload: base 6/8 rejected (GL_INVALID_VALUE) and 2 controls; corrected 8/8. WebGL2 GFX command+mip suites 32/32. 14/14 RED layered commands before native mutation, then five suites 92/92; same-source SDK EX02: Chromium/WebGL2 and WebGPU SwiftShader both passed 8x1024² RGBA8 whole-array, single-slice and rejected-batch native readback (32 MiB checked each time). See ex02/sdk-readback.json. Physical GPU, shared-owner retirement and full G03 are not signed.",
+      "progress": "Actual Chromium/SwiftShader compressed upload: base 6/8 rejected (GL_INVALID_VALUE) and 2 controls; corrected 8/8. WebGL2 GFX command+mip suites 32/32. 14/14 RED layered commands before native mutation, then five suites 92/92; same-source SDK EX02: Chromium/WebGL2 and WebGPU SwiftShader both passed 8x1024² RGBA8 whole-array, single-slice and rejected-batch native readback (32 MiB checked each time). See ex02/sdk-readback.json. Physical GPU, shared-owner retirement and full G03 are not signed. Current actual SDK6de122a7…, source-bound 1090/1090, same software WebGL2/WebGPU. Legal authored extension-decoded raw image fixture (not direct KTX2 container; direct KTX2/ASTC already independently tested). Combined KHR_materials_specular strength alpha and color RGB reference + independent normals RG8/RGBA8; same mutable texture slot identity within same glTF material, two consumers; 4+2 rows each backend all 12 PASS. Actual bytes [13,55,134,128] exact vs sRGB decode and linear alpha, SRGB8_A8 decoded raw storage canonically RGBA8, max normal angle0.18221°, genuine PBR pixels [122,109,94,255] exact across formats/backends and surviving peer after other instance dispose. Explicit default specular and absent extension actual [124,111,96,255] exact. No engine source change needed in this verified combination, remaining complete business fixtures and physical G13/U03 not signed.",
       "partialEvidence": [
         "shared-texture-leases-receipt.json: 10/10 actual software dual-backend sampler/owner/view cases, independent nearest and linear native pixels; 100 measured release cycles on each backend without engine-accounted texture bytes drift.",
         "volume-texture-regions-receipt.json: 6/6 actual native TEX3D checks, exact readback of same 208 bytes per case including mip and padded update, failed batch atomic.",
-        "EX02 prior eight slices 32 MiB exact. Arbitrary WebGL subresource sampling explicitly unsupported, full business case and physical hardware still pending."
+        "EX02 prior eight slices 32 MiB exact. Arbitrary WebGL subresource sampling explicitly unsupported, full business case and physical hardware still pending.",
+        "ex03/specular-normal-combo/summary.json",
+        "ex03/specular-normal-combo/final-native.json"
       ]
     },
     {
@@ -388,10 +390,12 @@
         "B06"
       ],
       "status": "NOT_RUN",
-      "progress": "Standalone native KTX2 is separate from glTF KHR_texture_basisu. 24 original KTX2s validate with Khronos CLI 4.4.2. Fixed empty Basis capability fallback, failed native WebGPU cube admission, misaligned float/half WebGL2 data, and false BC4/BC5 capability/format mapping. In Chromium 158 SwiftShader both real backends returned original RGBA/array/cube/3D/half/float/BC5 data on aligned and odd-offset transport (28/28 rows). WebGL BC5 decoded exactly RG=128,129 at both mips, and WebGPU returned both original 16-byte blocks. See native-ktx2-receipt.json for red/green and limitations; raw ASTC, glTF normal reconstruction, and physical Adreno/Mali are not signed.",
+      "progress": "Standalone native KTX2 is separate from glTF KHR_texture_basisu. 24 original KTX2s validate with Khronos CLI 4.4.2. Fixed empty Basis capability fallback, failed native WebGPU cube admission, misaligned float/half WebGL2 data, and false BC4/BC5 capability/format mapping. In Chromium 158 SwiftShader both real backends returned original RGBA/array/cube/3D/half/float/BC5 data on aligned and odd-offset transport (28/28 rows). WebGL BC5 decoded exactly RG=128,129 at both mips, and WebGPU returned both original 16-byte blocks. See native-ktx2-receipt.json for red/green and limitations; raw ASTC, glTF normal reconstruction, and physical Adreno/Mali are not signed. Current actual SDK6de122a7…, source-bound 1090/1090, same software WebGL2/WebGPU. Legal authored extension-decoded raw image fixture (not direct KTX2 container; direct KTX2/ASTC already independently tested). Combined KHR_materials_specular strength alpha and color RGB reference + independent normals RG8/RGBA8; same mutable texture slot identity within same glTF material, two consumers; 4+2 rows each backend all 12 PASS. Actual bytes [13,55,134,128] exact vs sRGB decode and linear alpha, SRGB8_A8 decoded raw storage canonically RGBA8, max normal angle0.18221°, genuine PBR pixels [122,109,94,255] exact across formats/backends and surviving peer after other instance dispose. Explicit default specular and absent extension actual [124,111,96,255] exact. No engine source change needed in this verified combination, remaining complete business fixtures and physical G13/U03 not signed.",
       "partialEvidence": [
         "raw-astc-receipt.json: actual independent raw .astc, legal fixed own fixture;5 sampled cases,1 explicit unsupported layout.",
-        "gltf-rg-normal-receipt.json: real glTF normal 40/40, four color/data exact, lit max-channel delta0; KTX2 dual backend28 combinations. Additional business assets and physical Adreno/Mali remain."
+        "gltf-rg-normal-receipt.json: real glTF normal 40/40, four color/data exact, lit max-channel delta0; KTX2 dual backend28 combinations. Additional business assets and physical Adreno/Mali remain.",
+        "ex03/specular-normal-combo/summary.json",
+        "ex03/specular-normal-combo/final-native.json"
       ]
     },
     {
