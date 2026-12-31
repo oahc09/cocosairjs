@@ -1,4 +1,4 @@
-import { createAirGaussianKernel, AirMarchingCubes, makeAirVolumeAtlasLayout, airVolumeTransmittance, createAirVoxelProbeBaker, createAirVolumetricParticleField, AirTransmissionCapture, postProcess, type AirApp } from 'cocosair.js';
+import { createAirGaussianKernel, AirMarchingCubes, makeAirVolumeAtlasLayout, airVolumeTransmittance, createAirVoxelProbeBaker, createAirVolumetricParticleField, AirTransmissionCapture, postProcess, Mask, MaskComponent, Graphics, GraphicsComponent, Canvas, CanvasComponent, type AirApp } from 'cocosair.js';
 const kernel = createAirGaussianKernel({ sigma: 4, radius: 10, filter: 'linear', mode: 'paired' });
 const taps: number = kernel.taps.length;
 const surface = new AirMarchingCubes({ resolution: 2 }).extract(new Float32Array(8), 0);
@@ -37,3 +37,16 @@ createAirVoxelProbeBaker();
 // @ts-expect-error invalid volume profile
 function badVolume(app: AirApp) { return createAirVolumetricParticleField(app, { count: 1000, width: 64, height: 64, profile: 'rain' }); }
 void [taps, index, atlas, attenuation, native, absent, badFilter, badVolume, automatic, invalidAutomatic];
+
+// Actual authored code uses the canonical Mask/Graphics member exports;
+// their packaged self-module re-exports must resolve to the same types.
+declare const mask: Mask;
+declare const graphics: Graphics;
+const canonicalMask: MaskComponent = mask;
+const canonicalGraphics: GraphicsComponent = graphics;
+const alternateGraphics: Graphics = canonicalGraphics;
+const canvasAlias: typeof Canvas = CanvasComponent;
+const lineWidth: number = graphics.lineWidth;
+// @ts-expect-error the aliased member remains typed
+const badLineWidth: string = alternateGraphics.lineWidth;
+void [canonicalMask, alternateGraphics, canvasAlias, lineWidth, badLineWidth];

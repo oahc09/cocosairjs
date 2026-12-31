@@ -6,6 +6,7 @@ const reject=async(fn)=>{try{await fn();return null;}catch(e){return {name:e.nam
 let app,clock,asset,instance,rt;
 try{
  ok('installed public exports',typeof cc.createAirApp==='function'&&typeof cc.createAirVoxelProbeBaker==='function'&&typeof cc.AirMarchingCubes==='function'&&typeof math.Vec3==='function');
+ ok('actual installed declaration-independent public alias identity', cc.Mask===cc.MaskComponent && typeof cc.Mask==='function' && cc.Graphics===cc.GraphicsComponent && typeof cc.Graphics==='function' && cc.Canvas===cc.CanvasComponent && typeof cc.Canvas==='function');
  const kernel=cc.createAirGaussianKernel({sigma:4,radius:10,filter:'linear'}),sum=kernel.taps.reduce((a,b)=>a+b.weight,0);
  const atlas=cc.makeAirVolumeAtlasLayout(16,8),T=cc.airVolumeTransmittance(Math.log(2),2);const field=new Float32Array([-1,1,-1,1,-1,1,-1,1]);const surface=new cc.AirMarchingCubes({resolution:2}).extract(field,0);
  observations.cpu={taps:kernel.taps.length,sum,atlas:atlas.atlasBytes,T,triangles:surface.triangles};ok('deterministic CPU effect contracts',kernel.taps.length<21&&Math.abs(sum-1)<1e-10&&Math.abs(T-.25)<1e-12&&surface.triangles>0);
