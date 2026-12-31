@@ -94,6 +94,11 @@ export class BuiltinCapsuleShape extends BuiltinShape implements ICapsuleShape {
         this.setCylinderHeight(this.collider.cylinderHeight);
     }
 
+    getBoundingSphere (v: geometry.Sphere): void {
+        Vec3.copy(v.center, this.worldCapsule.center);
+        v.radius = this.worldCapsule.halfHeight + this.worldCapsule.radius;
+    }
+
     getAABB (v: geometry.AABB): void {
         //capsule has not implemented getBoundary
         v.center.set(this.worldCapsule.center);

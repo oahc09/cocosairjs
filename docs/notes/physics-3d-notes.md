@@ -131,15 +131,8 @@ builtin 的 `step()` 本来就不积分，关掉 autoSimulation 会连帧内 sce
 - 视觉是否正确只能靠网格 min/max 回读判定（`*_MeshMax.x` 一类）：`groundMeshMax 4.5/0.15/3`、
   `crateMeshMax 0.75³`、`ballMeshMax 0.7³`、`capsuleMeshMax 0.4/0.8/0.4`、`capsuleMeshMin -0.4/-0.8/-0.4`、
   `trimeshMeshMax 0.68/0.18/0.68`。
-- **`Collider.boundingSphere` 在 builtin 下永远读不到形状**：getter 先建一个默认 `geometry.Sphere`，
-  再在有形状时调 `_shape.getBoundingSphere(out)`（`collider.ts:196-200`），而
-  `BuiltinShape.getBoundingSphere(v){ }` 与 `setMaterial` 是同一族空函数（`builtin-shape.ts:34`）
-  ⇒ 动态木箱已同步到 `x=-2.2` 之后读回仍是 `crateSphereCenterX 0`、`crateSphereRadius 1`（构造默认值）。
-  同族默认值坑（与 2D 那条同源）：`BoxCollider.size` 默认 1×1×1（`box-collider.ts:87`）、
-  `SphereCollider.radius` 默认 0.5，都不跟随 Mesh 尺寸 ⇒ 逐个显式设定后断言
-  `groundSizeX/Y/Z 9/0.3/6`、`groundAabbhx/hy 4.5/0.15`、`ballWorldRadius 0.7`、`ballAabbhx 0.7`、
-  `crateObbHalfX 0.75`。**`worldBounds` 会被 `syncSceneToPhysics()` 更新，`boundingSphere` 没人写**——
-  两者不对称，宽相位相关的代码不能拿 `boundingSphere` 当依据。
+- **当前行为（F-109 已修复）**：builtin 的盒、球、胶囊从已同步的世界形状填充 `Collider.boundingSphere`。木箱边长 1.5，在 x=-2.2 时，中心 x 为 -2.2、半径为半对角线约 1.30。移动节点后要先同步；单纯读取不会刷新物理世界。未注册的 `MeshCollider` 不在此保证范围内。
+- **历史读数**：下方 §15 的旧 bundle 只返回构造默认球（中心原点、半径 1）；该表记录当时行为，不代表修复后结果。碰撞体仍不自动跟随 Mesh 的尺寸：`BoxCollider.size` 默认 1×1×1，`SphereCollider.radius` 默认 0.5。本例显式设定后读回 `groundSizeX/Y/Z 9/0.3/6`、`groundAabbhx/hy 4.5/0.15`、`ballWorldRadius 0.7`、`ballAabbhx 0.7`、`crateObbHalfX 0.75`。
 
 ## 7. 四个框架层「类」自身的构造契约（本轮新增，24 条 `probeEquals`）
 

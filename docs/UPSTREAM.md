@@ -760,6 +760,8 @@ AIR uses the largest absolute scale component for a transformed geometry sphere.
 
 The builtin physics backend applies the configured cylinder height when a capsule collider first loads, including a height set while its node was inactive. Initialization and subsequent height changes use the same setter. Regression: `test/smoke/builtin-capsule-initial-height.test.ts`.
 
+For the three registered builtin collider shapes, `Collider.boundingSphere` returns the last synchronized world center and shape radius: the sphere radius, the oriented box half diagonal, or capsule half-height plus cap radius. Reading the cached result does not force a physics step or mutate the shape. Unsupported shapes and other backends are unchanged. Regression: `test/smoke/builtin-collider-bounding-sphere.test.ts`.
+
 ### Capsule transform axis
 
 AIR scales the capsule’s total height along its declared local X, Y or Z axis, including reflected scales, and reads source dimensions before updating an aliased output. The existing maximum-component radius and zero-length clamp are unchanged. Regression: `test/smoke/capsule-axis-transform.test.ts` (geometry queries and builtin collider AABBs).
