@@ -153,7 +153,7 @@ describe('upstream cache categories and state isolation (CPU)', () => {
         expect(gl.viewport).toHaveBeenLastCalledWith(2, 3, 128, 64);
         expect(gl.scissor).toHaveBeenLastCalledWith(2, 3, 128, 64);
     });
-    test('single-capture guard survives rejection, disable/re-enable and disposal for 30 cycles', () => {
+    test('per-main-camera guard survives rejection, disable/re-enable and disposal for 30 cycles', () => {
         const scene = new Scene('capture ownership');
         const na = new Node('capture a'),
             nb = new Node('capture b');
@@ -161,17 +161,31 @@ describe('upstream cache categories and state isolation (CPU)', () => {
         scene.addChild(nb);
         const a = na.addComponent(AirTransmissionCapture),
             b = nb.addComponent(AirTransmissionCapture);
+        // Construct only the camera identity, with no native render camera (so
+        // no allocations). Active component state is explicit in this CPU mock.
+        const main = { node: na, camera: null };
+        const second = { node: nb, camera: null };
+        const aActive = jest.spyOn(a, 'enabledInHierarchy', 'get').mockReturnValue(true);
+        const bActive = jest.spyOn(b, 'enabledInHierarchy', 'get').mockReturnValue(true);
+        (a as any)._main = (b as any)._main = main;
         try {
             for (let cycle = 0; cycle < 30; ++cycle) {
                 a.onEnable();
-                expect(() => b.onEnable()).toThrow(/only one capture per scene/);
+                expect(() => b.onEnable()).toThrow(/only one capture per main camera/);
                 expect(() => a.onEnable()).not.toThrow();
                 a.onDisable();
                 b.onEnable();
-                expect(() => a.onEnable()).toThrow(/only one capture per scene/);
+                expect(() => a.onEnable()).toThrow(/only one capture per main camera/);
                 b.onDisable();
             }
+            (b as any)._main = second;
+            a.onEnable();
+            expect(() => b.onEnable()).not.toThrow();
+            a.onDisable();
+            b.onDisable();
         } finally {
+            aActive.mockRestore();
+            bActive.mockRestore();
             a.onDestroy();
             b.onDestroy();
             scene.destroy();
@@ -185,13 +199,18 @@ describe('upstream cache categories and state isolation (CPU)', () => {
         const size = { width: 1312, height: 816 };
         const texture = { resize: jest.fn() };
         const state = capture as any;
-        state._main = { camera: { window: size }, node: null, visibility: 0 };
-        state._off = {};
+        // Model a living main camera on the capture's scene. An invalid or
+        // detached camera now correctly retires its target before processing.
+        const rect = new Rect(0, 0, 1, 1);
+        state._main = { isValid: true, camera: { window: size }, node, visibility: 0, priority: 1, rect };
+        state._off = { camera: {}, priority: 0, rect };
         state._rt = texture;
         state._w = 1280;
         state._h = 800;
+        let observedValidCheck = 0;
         const renderer = {
             get isValid() {
+                ++observedValidCheck;
                 expect(texture.resize).toHaveBeenCalledWith(1312, 816);
                 expect([state._w, state._h]).toEqual([1312, 816]);
                 return false;
@@ -201,6 +220,7 @@ describe('upstream cache categories and state isolation (CPU)', () => {
         try {
             capture.lateUpdate();
             expect(texture.resize).toHaveBeenCalledTimes(1);
+            expect(observedValidCheck).toBeGreaterThan(0);
             capture.lateUpdate();
             expect(texture.resize).toHaveBeenCalledTimes(1);
         } finally {
