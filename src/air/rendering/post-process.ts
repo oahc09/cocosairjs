@@ -498,7 +498,10 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
             // The full renderArea clears stale pixels, and fixes the viewport at the native size.
             // Scissor only shades the proven footprint. Restore before ending this pass.
             if (region) {
-                scissor.set(region.x, region.y, region.width, region.height);
+                scissor.x = region.x;
+                scissor.y = region.y;
+                scissor.width = region.width;
+                scissor.height = region.height;
                 commands.setScissor(scissor);
                 shadedPixels += region.width * region.height;
             }

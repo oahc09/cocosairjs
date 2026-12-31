@@ -131,5 +131,5 @@ void main(){
 // Half-open normalized bounds cover every blur sample. Outside, no glow texture lookup is needed.
 export const POST_OUTPUT_GAUSSIAN = POST_OUTPUT.replace(
     'vec3 c=max(src.rgb+texture(bloomTexture,uv).rgb*params.y,vec3(0.0))*params.x;',
-    'vec3 glow=vec3(0.0); if(all(greaterThanEqual(uv,glowRect.xy)) && all(lessThan(uv,glowRect.zw))) glow=texture(bloomTexture,uv).rgb; vec3 c=max(src.rgb+glow*params.y,vec3(0.0))*params.x;',
+    'vec3 glow=vec3(0.0); if(params.y>0.0 && all(greaterThanEqual(uv,glowRect.xy)) && all(lessThan(uv,glowRect.zw))) glow=texture(bloomTexture,uv).rgb; vec3 c=max(src.rgb+glow*params.y,vec3(0.0))*params.x;',
 );
