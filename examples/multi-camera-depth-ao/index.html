@@ -17,6 +17,10 @@
                     sans-serif;
                 overflow: hidden;
             }
+            #stage {
+                position: absolute;
+                inset: 0;
+            }
             canvas {
                 display: block;
                 width: 100%;
@@ -59,7 +63,12 @@
         </script>
     </head>
     <body>
-        <canvas id="GameCanvas" aria-label="Two independent actual camera capture views with native labels"></canvas>
+        <div id="stage">
+            <canvas
+                id="GameCanvas"
+                aria-label="Two independent actual camera capture views with native labels"
+            ></canvas>
+        </div>
         <nav id="controls">
             <button id="ao" aria-pressed="true">AO A</button><button id="depthA" aria-pressed="false">Depth A</button
             ><button id="depthB" aria-pressed="false">Depth B</button

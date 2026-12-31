@@ -19,10 +19,17 @@ const register = () => {
 cc.game.onPreProjectInitDelegate.add(register);
 let app;
 try {
-    app = await cc.createAirApp({ canvas: '#GameCanvas', renderer: backend, pixelRatioCap: 1 });
+    app = await cc.createAirApp({
+        canvas: '#GameCanvas',
+        renderer: backend,
+        screenMode: 'container',
+        container: '#stage',
+        pixelRatioCap: 1,
+    });
 } finally {
     cc.game.onPreProjectInitDelegate.remove(register);
 }
+window.__airApp = app;
 if (!cc.director.root.usesCustomPipeline) throw Error('Actual stock Custom pipeline required');
 const root = cc.director.root,
     builder = cc.rendering.getCustomPipeline('Custom'),
@@ -228,7 +235,8 @@ const quad = cc.utils.createMesh(
     {
         positions: [-0.5, -0.5, 0, 0.5, -0.5, 0, -0.5, 0.5, 0, 0.5, 0.5, 0],
         normals: [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],
-        uvs: [0, 1, 1, 1, 0, 0, 1, 0],
+        // RenderTexture raster origin is native to the backend. Keep the actual GPU sampled panel upright.
+        uvs: root.device.capabilities.screenSpaceSignY < 0 ? [0, 1, 1, 1, 0, 0, 1, 0] : [0, 0, 1, 0, 0, 1, 1, 1],
         indices: [0, 1, 2, 2, 1, 3],
     },
     undefined,
@@ -281,10 +289,12 @@ const title = caption(
 );
 const captionA = caption('Native label A', 'A  ·  contact AO', 0, 0, 14, [242, 175, 139]);
 const captionB = caption('Native label B', 'B  ·  explicit depth', 0, 0, 14, [144, 222, 174]);
+let layoutExtent = '';
 function layout() {
     const canvas = document.getElementById('GameCanvas'),
         w = canvas.width || 640,
         h = canvas.height || 400;
+    layoutExtent = w + 'x' + h;
     ui.c.orthoHeight = h / 2;
     title.setPosition(0, h / 2 - 26, 0);
     captionA.setPosition(-w * 0.25, h / 2 - 62, 0);
@@ -347,6 +357,12 @@ builder.renderCamera = function (cam, ppl) {
         else delete ppl.addRenderPass;
     }
 };
+const clearGraph = () => {
+    graph = [];
+    const canvas = document.getElementById('GameCanvas');
+    if (layoutExtent !== canvas.width + 'x' + canvas.height) layout();
+};
+cc.director.on(cc.Director.EVENT_BEFORE_DRAW, clearGraph);
 app.run(scene);
 b.c.camera.pipeline = 'default';
 layout();
@@ -363,6 +379,9 @@ function apply() {
     b.c.priority = state.reverse ? -10 : -9;
     cutout.root.setRotationFromEuler(0, state.shape * 25, 0);
     for (const k of ['ao', 'depthA', 'depthB', 'reverse']) $(k).setAttribute('aria-pressed', String(state[k]));
+    captionA.getComponent(cc.Label).string =
+        'A  ·  ' + (state.depthA ? 'depth request' : state.ao ? 'contact AO' : 'color only');
+    captionB.getComponent(cc.Label).string = 'B  ·  ' + (state.depthB ? 'explicit depth' : 'color / cutout');
     $('status').textContent = backend + ' · real per-camera targets · software/physical status verified separately';
 }
 function set(k, v) {
@@ -385,6 +404,8 @@ function receipt() {
     return {
         ...state,
         backend,
+        extent: [document.getElementById('GameCanvas').width, document.getElementById('GameCanvas').height],
+        displayWindow: [display.c.camera.window.width, display.c.camera.window.height],
         depthSlots,
         forward: ['A', 'B'].map((w) => graph.filter((x) => x.who === w && x.name.startsWith('ForwardPass_')).length),
         aoCounts: ['A', 'B', 'UI', 'display'].map(
@@ -403,6 +424,7 @@ async function close() {
     state.closed = true;
     requests.clear();
     builder.renderCamera = orig;
+    cc.director.off(cc.Director.EVENT_BEFORE_DRAW, clearGraph);
     window.removeEventListener('resize', layout);
     clock?.end();
     await root.device.nativeDevice?.queue.onSubmittedWorkDone();
