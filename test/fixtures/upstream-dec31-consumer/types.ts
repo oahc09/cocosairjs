@@ -6,6 +6,12 @@ const index: Uint32Array = surface.indices;
 const atlas = makeAirVolumeAtlasLayout(16, 8);
 const attenuation: number = airVolumeTransmittance(Math.log(2), 2);
 const taa = new postProcess.TAA(); taa.temporalUpscale = true; taa.reconstructionFilter = 'lanczos2'; taa.resetHistory();
+taa.autoRigidMotion = true;
+const automatic: boolean = taa.autoRigidMotion;
+// @ts-expect-error auto motion opt-in must stay boolean, never any/string
+const invalidAutomatic: string = taa.autoRigidMotion;
+// @ts-expect-error do not accept a string for the opt-in
+taa.autoRigidMotion = 'true';
 const capture = new AirTransmissionCapture(); capture.mainCamera = null;
 async function native(app: AirApp) {
     const baker = await createAirVoxelProbeBaker(app);
@@ -30,4 +36,4 @@ new AirMarchingCubes({ resolution: 2 }).extract(new Uint8Array(8), 0);
 createAirVoxelProbeBaker();
 // @ts-expect-error invalid volume profile
 function badVolume(app: AirApp) { return createAirVolumetricParticleField(app, { count: 1000, width: 64, height: 64, profile: 'rain' }); }
-void [taps, index, atlas, attenuation, native, absent, badFilter, badVolume];
+void [taps, index, atlas, attenuation, native, absent, badFilter, badVolume, automatic, invalidAutomatic];
