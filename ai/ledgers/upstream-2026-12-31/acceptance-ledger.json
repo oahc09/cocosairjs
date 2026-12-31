@@ -44,22 +44,34 @@
     {
       "id": "U01",
       "phase": "M0",
-      "depends": ["U00"],
+      "depends": [
+        "U00"
+      ],
       "gap": "Separate 0.186.1 frozen, 0.187.0 current and 0.188.0 candidate",
       "existingEntry": "tools/benchmark/runtime-performance/catalog.json",
       "existingCheck": "tools/benchmark/upstream/references/three-runner.test.cjs",
-      "observations": ["A01", "B12"],
+      "observations": [
+        "A01",
+        "B12"
+      ],
       "status": "NOT_RUN",
       "progress": "8 actual removed imports checked in both version-isolated official distributions; one full normal glTF fixture rendered in each. See reference-pilot.json. No security certification or historical benchmark change."
     },
     {
       "id": "U02",
       "phase": "M1",
-      "depends": ["U00"],
+      "depends": [
+        "U00"
+      ],
       "gap": "Subscriber terminal states; shader vs pipeline keys and full-frame readiness",
       "existingEntry": "src/air/assets/asset-bank.ts",
       "existingCheck": "test/smoke/port-gap-asset-bank-races.test.ts",
-      "observations": ["A08", "B01", "B04", "B10"],
+      "observations": [
+        "A08",
+        "B01",
+        "B04",
+        "B10"
+      ],
       "status": "NOT_RUN",
       "progress": "AssetBank stale-generation/callback repair: 3 RED on base, 36/36 including adjacent Jest/jsdom tests. Real Draco WASM loader: 2 RED (cached init rejection; pending owner survives explicit dispose), fixed 21/21 geometry tests. Shader cancellation and whole-scene readiness remain open.",
       "partialEvidence": [
@@ -69,11 +81,19 @@
     {
       "id": "U03",
       "phase": "M1",
-      "depends": ["U00"],
+      "depends": [
+        "U00"
+      ],
       "gap": "Layer/mip/volume regions, owner separation and device limits",
       "existingEntry": "src/cocos/gfx/base/device.ts",
       "existingCheck": "test/smoke/webgl2-gfx-texture-contracts.test.ts",
-      "observations": ["A05", "A06", "A10", "B01", "B04"],
+      "observations": [
+        "A05",
+        "A06",
+        "A10",
+        "B01",
+        "B04"
+      ],
       "status": "NOT_RUN",
       "progress": "Actual Chromium/SwiftShader compressed upload: base 6/8 rejected (GL_INVALID_VALUE) and 2 controls; corrected 8/8. WebGL2 GFX command+mip suites 32/32. 14/14 RED layered commands before native mutation, then five suites 92/92; same-source SDK EX02: Chromium/WebGL2 and WebGPU SwiftShader both passed 8x1024² RGBA8 whole-array, single-slice and rejected-batch native readback (32 MiB checked each time). See ex02/sdk-readback.json. Physical GPU, shared-owner retirement and full G03 are not signed.",
       "partialEvidence": [
@@ -85,11 +105,17 @@
     {
       "id": "U04",
       "phase": "M1",
-      "depends": ["U02", "U03"],
+      "depends": [
+        "U02",
+        "U03"
+      ],
       "gap": "Layout/context generations, meshopt recovery and shared attributes",
       "existingEntry": "src/cocos/3d/assets/mesh.ts",
       "existingCheck": "test/smoke/dynamic-mesh-renderer-sync.test.ts",
-      "observations": ["B04", "B08"],
+      "observations": [
+        "B04",
+        "B08"
+      ],
       "status": "NOT_RUN",
       "progress": "Dynamic list indices (not the earlier static fix): on SDK e89a8b70 evidence build, 65534/65535/65536 yielded 5406/0/5406 pixels without GL errors. Four red unit witnesses and two controls; all 18 contracts including storage-budget rejection pass with immutable input type and fixed widened GPU storage. Rebuilt candidate WebGL2 drew exactly 5406/5406/5406 pixels, all three draws had zero GL errors. See dynamic-mesh-boundary.json. Context restoration, dynamic morph layout, physical GPU and G04 are unsigned.",
       "partialEvidence": [
@@ -102,96 +128,160 @@
     {
       "id": "U05",
       "phase": "M1",
-      "depends": ["U00"],
+      "depends": [
+        "U00"
+      ],
       "gap": "Capture/bubble isolation and dynamic mask hit testing",
       "existingEntry": "src/cocos/scene-graph/node-event-processor.ts",
       "existingCheck": "test/smoke/port-gap-ui-mesh.test.ts",
-      "observations": ["A05", "A10", "B01"],
+      "observations": [
+        "A05",
+        "A10",
+        "B01"
+      ],
       "status": "NOT_RUN",
-      "progress": "Node.dispatchEvent: 18 RED/2 controls on the base, then all 21 focused and 47/47 including nearby multi-touch/UI/layer checks. Plain Node.emit remains payload-agnostic; ordinary stop, immediate stop and both published spellings are distinct and tested. This is CPU/jsdom, not dynamic Mask/DPR or whole G05."
+      "progress": "Node.dispatchEvent: 18 RED/2 controls on the base, then all 21 focused and 47/47 including nearby multi-touch/UI/layer checks. Plain Node.emit remains payload-agnostic; ordinary stop, immediate stop and both published spellings are distinct and tested. This is CPU/jsdom, not dynamic Mask/DPR or whole G05.",
+      "partialEvidence": [
+        "dynamic-mask-unit-red.json: 3 strict RED/1 control ->4/4 actual API tests.",
+        "dynamic-mask-fresh-red.json / dynamic-mask-webgl2-receipt.json: WebGL2 actual 364x384 DPR1 7 RED/2 controls ->9/9; empty coverage now0, no strict interior pixel errors, invisible trusted mouse blocked.",
+        "graphics-derivative-ablation.json: actual software WebGPU pure Graphics native draw red0->2304 by one GLSL4 derivative clamp, Sprite remains2304. Formal built-in patch pending actual rebuild; full DPR/layout, nested & transition/hybrid cases remain."
+      ]
     },
     {
       "id": "U06",
       "phase": "M1",
-      "depends": ["U02", "U03"],
+      "depends": [
+        "U02",
+        "U03"
+      ],
       "gap": "Per-camera depth ownership/AO and tested extension hooks",
       "existingEntry": "src/air/rendering/post-process.ts",
       "existingCheck": "test/smoke/hdr-post-process.test.ts",
-      "observations": ["A06", "B07"],
+      "observations": [
+        "A06",
+        "B07"
+      ],
       "status": "NOT_RUN",
-      "progress": "HBAOPass used one cached scene scale across visible layers and divided only X by model count. Two actual Scene camera-order tests RED; camera/near-clip isolation, all-axis average and real next-frame transformed bounds now pass, three suites 13/13. File-map 1434/356 PASS. This is pass-input verification, not visual AO/depth-prepass acceptance."
+      "progress": "HBAOPass used one cached scene scale across visible layers and divided only X by model count. Two actual Scene camera-order tests RED; camera/near-clip isolation, all-axis average and real next-frame transformed bounds now pass, three suites 13/13. File-map 1434/356 PASS. This is pass-input verification, not visual AO/depth-prepass acceptance.",
+      "partialEvidence": [
+        "camera-depth-ao-red.json / camera-depth-ao-receipt.json: actual native Custom graph & RT readback 2 RED/2 controls ->4/4. Independent windows no depth crossover, reversed camera order, explicit forward AO4, B/UI always0. Existing same-window DONT_CLEAR case verified API control; explicit general depth request/effects sharing and shape/cutout/color-depth-shadow remain."
+      ]
     },
     {
       "id": "U07",
       "phase": "M3",
-      "depends": ["U04", "U06", "U08"],
+      "depends": [
+        "U04",
+        "U06",
+        "U08"
+      ],
       "gap": "Temporal GI/water/SSR integration, native UI independent from render scale",
       "existingEntry": "src/air/rendering/ssgi-prototype.ts",
       "existingCheck": "test/smoke/ssgi-prototype.test.ts",
-      "observations": ["A02"],
+      "observations": [
+        "A02"
+      ],
       "status": "NOT_RUN"
     },
     {
       "id": "U08",
       "phase": "M2",
-      "depends": ["U06"],
+      "depends": [
+        "U06"
+      ],
       "gap": "Gaussian kernel and localized glow; baseline is a bloom pyramid, not equivalent",
       "existingEntry": "src/air/rendering/post-process-shaders.ts",
       "existingCheck": "tools/verify/hdr-post-process.cjs",
-      "observations": ["A03", "A09"],
+      "observations": [
+        "A03",
+        "A09"
+      ],
       "status": "NOT_RUN"
     },
     {
       "id": "U09",
       "phase": "M2",
-      "depends": ["U04"],
+      "depends": [
+        "U04"
+      ],
       "gap": "Indexed streaming isosurfaces and incremental uploads",
       "existingEntry": "src/air/primitive-geometry.ts",
       "existingCheck": "test/smoke/static-mesh-batch-indices.test.ts",
-      "observations": ["A04"],
+      "observations": [
+        "A04"
+      ],
       "status": "NOT_RUN"
     },
     {
       "id": "U10",
       "phase": "M2",
-      "depends": ["U06", "U08"],
+      "depends": [
+        "U06",
+        "U08"
+      ],
       "gap": "Smoke/fire volume integration, visibility and supported fallback",
       "existingEntry": "src/air/rendering/gpu-particle-field.ts",
       "existingCheck": "tools/verify/gpu-particle-field.cjs",
-      "observations": ["B02"],
+      "observations": [
+        "B02"
+      ],
       "status": "NOT_RUN"
     },
     {
       "id": "U11",
       "phase": "M2",
-      "depends": ["U06", "U13"],
+      "depends": [
+        "U06",
+        "U13"
+      ],
       "gap": "BRDF/multiscattering, POM, retroreflection and per-light dispersion",
       "existingEntry": "src/air/assets/gltf/material/physical-effect.ts",
       "existingCheck": "test/smoke/smoke-17-gltf-anisotropy.test.ts",
-      "observations": ["A07", "B03", "B11"],
+      "observations": [
+        "A07",
+        "B03",
+        "B11"
+      ],
       "status": "NOT_RUN"
     },
     {
       "id": "U12",
       "phase": "M2",
-      "depends": ["U02", "U03", "U06", "U08"],
+      "depends": [
+        "U02",
+        "U03",
+        "U06",
+        "U08"
+      ],
       "gap": "Capture per camera, live consumer handoff and external ownership; coordinate existing work",
       "existingEntry": "src/air/rendering/transmission-capture.ts",
       "existingCheck": "test/smoke/smoke-20-gltf-transmission.test.ts",
-      "observations": ["B05", "B11"],
+      "observations": [
+        "B05",
+        "B11"
+      ],
       "status": "NOT_RUN",
       "progress": "External R156 PR #114 55d0a4f8 on ef650d55: 4 RED -> 11/11 software-browser and 47/47 Jest over two classification/cleanup defects. Merged via dc7aef51 and integrated from main 1cd2abed. Those two fixes are not a G12 sign-off.",
       "coordination": "R156 kept its own PR/lineage; retain scope limits and do not duplicate.",
-      "partialEvidence": ["Externally merged #114 integrated on 1cd2abed, two transmission defects, not full G12."]
+      "partialEvidence": [
+        "Externally merged #114 integrated on 1cd2abed, two transmission defects, not full G12."
+      ]
     },
     {
       "id": "U13",
       "phase": "M1",
-      "depends": ["U02", "U03"],
+      "depends": [
+        "U02",
+        "U03"
+      ],
       "gap": "Native format routing, asset role, linear data semantics and RG normals",
       "existingEntry": "src/air/assets/gltf/decoder/ktx2.ts",
       "existingCheck": "test/smoke/smoke-14-gltf-ktx2.test.ts",
-      "observations": ["A06", "A07", "B06"],
+      "observations": [
+        "A06",
+        "A07",
+        "B06"
+      ],
       "status": "NOT_RUN",
       "progress": "Standalone native KTX2 is separate from glTF KHR_texture_basisu. 24 original KTX2s validate with Khronos CLI 4.4.2. Fixed empty Basis capability fallback, failed native WebGPU cube admission, misaligned float/half WebGL2 data, and false BC4/BC5 capability/format mapping. In Chromium 158 SwiftShader both real backends returned original RGBA/array/cube/3D/half/float/BC5 data on aligned and odd-offset transport (28/28 rows). WebGL BC5 decoded exactly RG=128,129 at both mips, and WebGPU returned both original 16-byte blocks. See native-ktx2-receipt.json for red/green and limitations; raw ASTC, glTF normal reconstruction, and physical Adreno/Mali are not signed.",
       "partialEvidence": [
@@ -202,11 +292,15 @@
     {
       "id": "U14",
       "phase": "M2",
-      "depends": ["U00"],
+      "depends": [
+        "U00"
+      ],
       "gap": "Published tarball and bounded trusted consumer outcomes",
       "existingEntry": "tools/verify/upstream-sdk-compatibility.cjs",
       "existingCheck": "tools/verify/upstream-sdk-compatibility.test.cjs",
-      "observations": ["B09"],
+      "observations": [
+        "B09"
+      ],
       "status": "NOT_RUN"
     },
     {

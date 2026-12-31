@@ -3,11 +3,12 @@ import { Camera } from '../../src/cocos/render-scene/scene';
 import { ForwardPass } from '../../src/cocos/rendering/post-process/passes/forward-pass';
 import { PostProcessBuilder } from '../../src/cocos/rendering/post-process/post-process-builder';
 import { passContext } from '../../src/cocos/rendering/post-process/utils/pass-context';
+let nextCameraId = 0;
 const winA = {},
     winB = {},
     scene = {};
 function camera(window: object, clearFlag = ClearFlagBit.NONE, otherScene = scene) {
-    return { window, scene: otherScene, clearFlag } as unknown as Camera;
+    return { window, scene: otherScene, clearFlag, cameraId: ++nextCameraId } as unknown as Camera;
 }
 beforeEach(() => {
     passContext.depthSlotName = '';
