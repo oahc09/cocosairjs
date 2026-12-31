@@ -78,7 +78,9 @@ export class WebGPUBuffer extends Buffer {
             // observes the current native backing after a storage replacement.
             const relativeOffset = info.offset;
             const viewSize = this._size;
+            let viewRecord: IWebGPUBuffer | undefined;
             const resolveParent = (): IWebGPUBuffer => {
+                if (viewRecord && this._gpuBuffer !== viewRecord) throw new Error('WEBGPU_BUFFER_VIEW_INVALID');
                 const parent = buffer.gpuBuffer;
                 if (!parent?.gpuBuffer) throw new Error('WEBGPU_BUFFER_VIEW_PARENT_INVALID');
                 if (!Number.isSafeInteger(relativeOffset) || relativeOffset < 0
@@ -89,7 +91,7 @@ export class WebGPUBuffer extends Buffer {
                 return parent;
             };
             resolveParent();
-            this._gpuBuffer = {
+            this._gpuBuffer = viewRecord = {
                 usage: this._usage,
                 memUsage: this._memUsage,
                 size: this._size,

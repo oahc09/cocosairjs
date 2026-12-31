@@ -50,6 +50,7 @@ test('even held view metadata observes replacement storage and nested total offs
     expect(held.gpuBuffer).toBe(metadata.gpuBuffer);
     expect(held.gpuOffset).toBe(512);
     nested.destroy();
+    expect(() => held.gpuBuffer).toThrow('WEBGPU_BUFFER_VIEW_INVALID');
     view.destroy();
 });
 test('view detects incompatible backing shrink, recovers on grow, rejects destruction', () => {
