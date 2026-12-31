@@ -53,6 +53,7 @@ const state = {
     gi: true,
     volume: true,
     reflection: true,
+    reflectionClip: true,
     refraction: true,
     caustics: true,
     waves: true,
@@ -302,7 +303,17 @@ function updateCamera() {
     mats.water.setProperty('eye', new cc.Vec4(...eye, 1));
 }
 function matrices() {
-    for (const c of [reflection, refraction, caustic]) c.c.camera.update(true);
+    const mirror = reflection.c.camera;
+    // Rebuild the ordinary projection for each pose (including the A/B
+    // unclipped control). Clip the same complete geometry at mean water
+    // height so the real court/decks below the mirror cannot occlude the hall.
+    mirror.fov = mirror.fov;
+    mirror.update(true);
+    if (state.reflectionClip) {
+        const plane = new cc.Vec4(0, 1, 0, -WATER_Y).transformMat4(mirror.matView.clone().invert().transpose());
+        mirror.calculateObliqueMat(plane);
+    }
+    for (const c of [refraction, caustic]) c.c.camera.update(true);
     mats.water.setProperty('reflectionVP', reflection.c.camera.matViewProj);
     mats.water.setProperty('refractionVP', refraction.c.camera.matViewProj);
     mats.floor.setProperty('causticVP', caustic.c.camera.matViewProj);
@@ -657,6 +668,7 @@ async function reset() {
         state.ui =
         state.taa =
             true;
+    state.reflectionClip = true;
     state.scale = 1;
     state.debug = 'final';
     pp.shadingScale = 1;

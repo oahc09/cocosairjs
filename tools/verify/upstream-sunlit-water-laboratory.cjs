@@ -251,7 +251,23 @@ async function main() {
                     });
                 const initial = await step('initial', 3);
                 assert(initial.frames > 0);
-                if (process.env.AIR_DECK_DIAG) {
+                if (process.env.AIR_REFLECTION_CLIP_DIAG) {
+                    assert(backend === 'webgpu');
+                    await page.evaluate(() => window.__airSunlit.set('reflectionClip', false));
+                    await step('clip-off', 16, ['debug', 'reflection']);
+                    await step('final-unclipped', 16, ['debug', 'final']);
+                    await page.evaluate(() => window.__airSunlit.set('reflectionClip', true));
+                    await step('clip-on', 16, ['debug', 'reflection']);
+                    await step('final-clipped', 16, ['debug', 'final']);
+                    assert.notEqual(
+                        row.shots.find((r) => r.name === 'clip-off').sha256,
+                        row.shots.find((r) => r.name === 'clip-on').sha256,
+                    );
+                    assert.notEqual(
+                        row.shots.find((r) => r.name === 'final-unclipped').sha256,
+                        row.shots.find((r) => r.name === 'final-clipped').sha256,
+                    );
+                } else if (process.env.AIR_DECK_DIAG) {
                     await page.evaluate(() => window.__airSunlit.set('deckSelfShadow', true));
                     await step('deck-cast', Number(process.env.AIR_SSIM_STEPS || 16), [
                         'feedback',
