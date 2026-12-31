@@ -98,6 +98,7 @@ function debugMaterial(original, kind) {
                 let frag = sh[lang].frag;
                 if (!frag.includes('vec4 CCStandardShadingBase (StandardSurface s, vec4 shadowPos) {')) continue;
                 // Diagnostic-only: retain the production normal/tangent, loader uniforms, material, native vertex path and function. Capture inside actual direct shading.
+                if(kind==='pom'){sh[lang].frag=frag.replace(/CCFragOutput\(color\)/g,expr);continue;}
                 const anchor = 'vec4 CCStandardShadingBase (StandardSurface s, vec4 shadowPos) {';
                 frag = frag.replace(anchor, 'vec4 airOracleResult=vec4(-1.0);\n' + anchor);
                 const marker = 'vec3 dirlightContrib = (diffuseContrib + specularContrib);';
