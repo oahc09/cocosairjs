@@ -130,7 +130,7 @@ function debugMaterial(original, kind) {
                     if(!frag.includes(at)) throw Error('additive marker missing');
                     const head=frag.indexOf(at),tail=frag.slice(head),marker='float illum = 1.0;';
                     if(!tail.includes(marker))throw Error('point light loop anchor missing');
-                    frag=frag.slice(0,head)+'vec3 airAddOracle=vec3(0.0);\n'+tail.replace(marker,'airAddOracle += vec3(lspec.r,airRetroWeight,1.0);\n'+marker);
+                    frag=(frag.slice(0,head)+tail.replace(marker,'airAddOracle += vec3(lspec.r,airRetroWeight,1.0);\n'+marker)).replace('float airRetroWeight=0.0;','float airRetroWeight=0.0;\nvec3 airAddOracle=vec3(0.0);');
                     sh[lang].frag=frag.replace(/CCFragOutput\(color\)/g,'vec4(airAddOracle,0.0)');continue;
                 }
                 if(kind==='pom'){sh[lang].frag=frag.replace(/CCFragOutput\(color\)/g,expr);continue;}
