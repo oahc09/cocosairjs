@@ -87,7 +87,17 @@ export function getActiveAttributes (tmpl: IProgramInfo, gfxAttributes: Attribut
 
 export function getVariantKey (programInfo: IProgramInfo, defines: MacroRecord): string {
     const tmplDefs = programInfo.defines;
-    if (programInfo.uber) {
+    // Shader metadata may under-report a supported numeric macro value (for
+    // example the shadow shader declares morph counts 2..8, but a legal glTF
+    // primitive has one target). Never shift a negative or oversized mapped
+    // value into the compact bit field: it can overwrite adjacent macro bits.
+    // The existing delimited representation preserves the actual compile value.
+    const needsDelimitedKey = programInfo.uber || tmplDefs.some((def) => {
+        const value = defines[def.name];
+        return def.type === 'number' && typeof value === 'number'
+            && (!Number.isInteger(value) || value < def.range![0] || value > def.range![1]);
+    });
+    if (needsDelimitedKey) {
         let key = '';
         for (let i = 0; i < tmplDefs.length; i++) {
             const tmplDef = tmplDefs[i];
