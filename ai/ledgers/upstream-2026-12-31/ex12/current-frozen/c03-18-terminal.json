@@ -1,0 +1,62 @@
+{
+  "id": "c03-18",
+  "paths": [
+    "test/smoke/shaders-glass-trail-full-report.test.ts"
+  ],
+  "names": [
+    "C03 FULL report mutation rejection (≥20) rejects: {\n  name: 'diagnostic dt spoofed to zero',\n  phase: 'performance',\n  apply: [Function: apply]\n}",
+    "C03 FULL report mutation rejection (≥20) mutation count ≥ 20",
+    "C03 actual-Chromium regressions (attempt-1 evidence) perf state is declared before the first update tick (TDZ regression)",
+    "C03 actual-Chromium regressions (attempt-1 evidence) linearProbe preserves the trajectory (no retire/createInstance inside)",
+    "C03 actual-Chromium regressions (attempt-1 evidence) dt=0 presentation ticks ingest nothing (oracle replay contract)"
+  ],
+  "status": 0,
+  "signal": null,
+  "elapsedMs": 14266,
+  "frozen": "b6f0d3d1217de49b8d8d06e8060e87624bcd5db2",
+  "argv": [
+    "--rootDir",
+    "/workspace/scratch/62d43a81bbde/upstream-u15-frozen",
+    "--json",
+    "--outputFile=/tmp/u15-frozen-batches/c03-18/report.json",
+    "--runInBand",
+    "--logHeapUsage",
+    "--reporters=default",
+    "--reporters=/workspace/scratch/62d43a81bbde/upstream-u15-active/ai/ledgers/upstream-2026-12-31/ex12/current-frozen/inventory-suite-observer.cjs",
+    "--runTestsByPath",
+    "test/smoke/shaders-glass-trail-full-report.test.ts",
+    "--testNamePattern",
+    "^(?:C03 FULL report mutation rejection \\(≥20\\) rejects: \\{\n  name: 'diagnostic dt spoofed to zero',\n  phase: 'performance',\n  apply: \\[Function: apply\\]\n\\}|C03 FULL report mutation rejection \\(≥20\\) mutation count ≥ 20|C03 actual-Chromium regressions \\(attempt-1 evidence\\) perf state is declared before the first update tick \\(TDZ regression\\)|C03 actual-Chromium regressions \\(attempt-1 evidence\\) linearProbe preserves the trajectory \\(no retire/createInstance inside\\)|C03 actual-Chromium regressions \\(attempt-1 evidence\\) dt=0 presentation ticks ingest nothing \\(oracle replay contract\\))$"
+  ],
+  "reportSha256": "485ba74277f1830f53fb1c7dc7c463ca6d887f31cccd87a6942edc56520255b6",
+  "numTotalTests": 110,
+  "numPassedTests": 5,
+  "numFailedTests": 0,
+  "ran": [
+    {
+      "name": "C03 FULL report mutation rejection (≥20) rejects: {\n  name: 'diagnostic dt spoofed to zero',\n  phase: 'performance',\n  apply: [Function: apply]\n}",
+      "status": "passed"
+    },
+    {
+      "name": "C03 FULL report mutation rejection (≥20) mutation count ≥ 20",
+      "status": "passed"
+    },
+    {
+      "name": "C03 actual-Chromium regressions (attempt-1 evidence) perf state is declared before the first update tick (TDZ regression)",
+      "status": "passed"
+    },
+    {
+      "name": "C03 actual-Chromium regressions (attempt-1 evidence) linearProbe preserves the trajectory (no retire/createInstance inside)",
+      "status": "passed"
+    },
+    {
+      "name": "C03 actual-Chromium regressions (attempt-1 evidence) dt=0 presentation ticks ingest nothing (oracle replay contract)",
+      "status": "passed"
+    }
+  ],
+  "actualPaths": [
+    "test/smoke/shaders-glass-trail-full-report.test.ts"
+  ],
+  "coverageMatches": true,
+  "syntheticPNGsObserved": 16
+}

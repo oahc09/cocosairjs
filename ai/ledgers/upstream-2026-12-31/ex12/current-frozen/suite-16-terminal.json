@@ -1,0 +1,205 @@
+{
+  "id": "suite-16",
+  "paths": [
+    "test/smoke/worker-degradation.test.ts",
+    "test/smoke/worker-lifecycle.test.ts",
+    "test/smoke/worker-timeout-recheck.test.ts",
+    "test/smoke/worker-web.test.ts"
+  ],
+  "status": 0,
+  "signal": null,
+  "elapsedMs": 2328,
+  "frozen": "b6f0d3d1217de49b8d8d06e8060e87624bcd5db2",
+  "argv": [
+    "--rootDir",
+    "/workspace/scratch/62d43a81bbde/upstream-u15-frozen",
+    "--json",
+    "--outputFile=/tmp/u15-frozen-batches/suite-16/report.json",
+    "--runInBand",
+    "--logHeapUsage",
+    "--reporters=default",
+    "--reporters=/workspace/scratch/62d43a81bbde/upstream-u15-active/ai/ledgers/upstream-2026-12-31/ex12/current-frozen/inventory-suite-observer.cjs",
+    "--runTestsByPath",
+    "test/smoke/worker-degradation.test.ts",
+    "test/smoke/worker-lifecycle.test.ts",
+    "test/smoke/worker-timeout-recheck.test.ts",
+    "test/smoke/worker-web.test.ts"
+  ],
+  "reportSha256": "a93c0f1b8cdf3a0d0f3050c98885b803fe819c8a06f4beb0e2288dd8c5fb8029",
+  "numTotalTests": 41,
+  "numPassedTests": 41,
+  "numFailedTests": 0,
+  "ran": [
+    {
+      "name": "options.timeout — watchdog on an unresponsive worker a silent worker fails the task instead of hanging forever",
+      "status": "passed"
+    },
+    {
+      "name": "options.timeout — watchdog on an unresponsive worker the timed-out worker is EVICTED, not left busy in the pool",
+      "status": "passed"
+    },
+    {
+      "name": "options.timeout — watchdog on an unresponsive worker the error message is actionable (names the protocol and the docs)",
+      "status": "passed"
+    },
+    {
+      "name": "options.timeout — watchdog on an unresponsive worker a slow-but-successful worker is NOT timed out when the reply arrives in time",
+      "status": "passed"
+    },
+    {
+      "name": "options.timeout — watchdog on an unresponsive worker the watchdog is cleared after each task (no timer leak across many tasks)",
+      "status": "passed"
+    },
+    {
+      "name": "options.timeout — watchdog on an unresponsive worker timeout defaults to OFF, preserving the previous behaviour",
+      "status": "passed"
+    },
+    {
+      "name": "options.timeout — watchdog on an unresponsive worker an invalid timeout (0 / negative / NaN) is treated as OFF",
+      "status": "passed"
+    },
+    {
+      "name": "pool.recheck() — upgrading a backend that was probed too early a pool built with no Worker at all resolves to sync/none, then upgrades to web",
+      "status": "passed"
+    },
+    {
+      "name": "pool.recheck() — upgrading a backend that was probed too early recheck lifts the 'none' state so run() stops rejecting",
+      "status": "passed"
+    },
+    {
+      "name": "pool.recheck() — upgrading a backend that was probed too early recheck can grow the pool once the concurrency cap is lifted",
+      "status": "passed"
+    },
+    {
+      "name": "pool.recheck() — upgrading a backend that was probed too early recheck never destroys in-flight work",
+      "status": "passed"
+    },
+    {
+      "name": "pool.recheck() — upgrading a backend that was probed too early recheck on a terminated pool is a safe no-op",
+      "status": "passed"
+    },
+    {
+      "name": "pool.recheck() — upgrading a backend that was probed too early recheck is idempotent when nothing changed",
+      "status": "passed"
+    },
+    {
+      "name": "backend cache reset resetWorkerBackendCache re-probes the platform",
+      "status": "passed"
+    },
+    {
+      "name": "IDLE-state failures (the uncovered half of the state machine) a worker that errors while idle is evicted, and the next task lands on a fresh worker",
+      "status": "passed"
+    },
+    {
+      "name": "IDLE-state failures (the uncovered half of the state machine) an idle error with no error object still evicts (defensive branch)",
+      "status": "passed"
+    },
+    {
+      "name": "IDLE-state failures (the uncovered half of the state machine) queued tasks already waiting are re-dispatched after an eviction",
+      "status": "passed"
+    },
+    {
+      "name": "BUSY-state failures (previously covered — kept so the matrix is explicit) an error while busy rejects the running task and replaces the worker",
+      "status": "passed"
+    },
+    {
+      "name": "BUSY-state failures (previously covered — kept so the matrix is explicit) a malformed reply while busy rejects and evicts",
+      "status": "passed"
+    },
+    {
+      "name": "Repeated failure does not wedge the pool five consecutive idle crashes are each recovered",
+      "status": "passed"
+    },
+    {
+      "name": "Repeated failure does not wedge the pool a late reply from an evicted worker is ignored",
+      "status": "passed"
+    },
+    {
+      "name": "consecutive worker failures recover every task (order 0)",
+      "status": "passed"
+    },
+    {
+      "name": "consecutive worker failures recover every task (order 1)",
+      "status": "passed"
+    },
+    {
+      "name": "consecutive worker failures recover every task (order 2)",
+      "status": "passed"
+    },
+    {
+      "name": "one successful task and one failed task (failure first=true)",
+      "status": "passed"
+    },
+    {
+      "name": "one successful task and one failed task (failure first=false)",
+      "status": "passed"
+    },
+    {
+      "name": "1 silent workers recover through fallback after timeout",
+      "status": "passed"
+    },
+    {
+      "name": "3 silent workers recover through fallback after timeout",
+      "status": "passed"
+    },
+    {
+      "name": "a transferred task still rejects when another worker already caused degradation",
+      "status": "passed"
+    },
+    {
+      "name": "pre-recheck faults cannot degrade a new backend (already degraded=false)",
+      "status": "passed"
+    },
+    {
+      "name": "pre-recheck faults cannot degrade a new backend (already degraded=true)",
+      "status": "passed"
+    },
+    {
+      "name": "Web backend detection getWorkerConcurrencyLimit is Infinity when a global Worker exists",
+      "status": "passed"
+    },
+    {
+      "name": "WorkerPool script mode on the Web Worker backend creates a worker from the script path and resolves tasks",
+      "status": "passed"
+    },
+    {
+      "name": "WorkerPool script mode on the Web Worker backend reuses one worker for sequential tasks",
+      "status": "passed"
+    },
+    {
+      "name": "WorkerPool script mode on the Web Worker backend scales to maxWorkers and queues the excess",
+      "status": "passed"
+    },
+    {
+      "name": "WorkerPool script mode on the Web Worker backend a malformed reply rejects with a protocol error instead of hanging",
+      "status": "passed"
+    },
+    {
+      "name": "WorkerPool script mode on the Web Worker backend an error envelope reply rejects with the worker-side message",
+      "status": "passed"
+    },
+    {
+      "name": "WorkerPool script mode on the Web Worker backend a worker load/runtime error rejects the running task",
+      "status": "passed"
+    },
+    {
+      "name": "WorkerPool script mode on the Web Worker backend a failed worker is replaced, not reused",
+      "status": "passed"
+    },
+    {
+      "name": "createWorker(path) on the Web backend wraps a global Worker and routes messages both ways",
+      "status": "passed"
+    },
+    {
+      "name": "createWorker(path) on the Web backend rejects an empty path",
+      "status": "passed"
+    }
+  ],
+  "actualPaths": [
+    "test/smoke/worker-degradation.test.ts",
+    "test/smoke/worker-lifecycle.test.ts",
+    "test/smoke/worker-timeout-recheck.test.ts",
+    "test/smoke/worker-web.test.ts"
+  ],
+  "coverageMatches": true
+}
