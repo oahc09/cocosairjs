@@ -37,7 +37,8 @@
  * this effect variant.
  */
 import { EffectAsset } from '../../../../cocos/asset/assets/effect-asset';
-import { Type, Uniform } from '../../../../cocos/gfx';
+import { SampleType, Type, Uniform } from '../../../../cocos/gfx';
+import { UpdateFrequency } from '../../../../cocos/rendering/custom/types';
 import { Vec4 } from '../../../../cocos/core/math';
 import { check } from '../schema';
 import { airDirectGGXShader } from './direct-ggx';
@@ -216,18 +217,23 @@ export function gltfPhysicalEffect(): EffectAsset {
             }
         }
 
-        // Register the two physical samplers (binding 15/16, fragment stage).
-        const samplers = (shader.samplerTextures || []) as Array<{ name: string }>;
+        // Legacy programs consume the top-level material sampler table; Custom
+        // WebProgramLibrary uses the per-batch descriptor list instead. Derive
+        // both from the same declaration, including scene-color RT sampling.
+        const materialDescriptors = shader.descriptors?.find((descriptor) => descriptor.rate === UpdateFrequency.PER_BATCH);
         for (const sampler of PHYSICAL_SAMPLERS) {
-            if (!samplers.some((s) => s.name === sampler.name)) {
-                (shader.samplerTextures as unknown[]).push({
-                    name: sampler.name,
-                    type: Type.SAMPLER2D,
-                    count: 1,
-                    defines: [sampler.macro],
-                    stageFlags: 16,
-                    binding: sampler.binding,
-                });
+            const entry = {
+                name: sampler.name,
+                type: Type.SAMPLER2D,
+                count: 1,
+                defines: [sampler.macro],
+                stageFlags: 16,
+                binding: sampler.binding,
+                sampleType: SampleType.FLOAT,
+            };
+            if (!shader.samplerTextures.some((s) => s.name === sampler.name)) shader.samplerTextures.push(entry);
+            if (materialDescriptors && !materialDescriptors.samplerTextures.some((s) => s.name === sampler.name)) {
+                materialDescriptors.samplerTextures.push({ ...entry });
             }
         }
 

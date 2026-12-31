@@ -53,6 +53,12 @@ import { setTransmissionPipelineAvailable } from '../assets/gltf/material/transm
 export const TRANSMISSION_LAYER = 1 << 26;
 
 const active = new Set<AirTransmissionCapture>();
+
+function refreshTransmissionCapability (): void {
+    const armed = webgl2Capable() && [...active].some((capture) => capture.enabledInHierarchy
+        && !!capture.mainCamera && !!capture.sceneColor?.isValid);
+    setTransmissionPipelineAvailable(armed, armed ? 'scene-color capture active' : 'no active transmission capture');
+}
 interface TransmissionSlotState { material: Material; sceneColor: unknown; sceneInfo: unknown; optics: unknown; }
 export interface AirTransmissionOptics {
     /** Project the refracted ray endpoint instead of adding a view-space UV offset. */
@@ -121,16 +127,34 @@ export class AirTransmissionCapture extends Component {
      * even when the component enabled earlier (node activation ordering in Code First apps). */
     public get mainCamera (): Camera | null { return this._main; }
     public set mainCamera (value: Camera | null) {
-        if (this._optics && this._off && value !== this._main) {
-            throw new Error('[AIR_E_TRANSMISSION_OPTICS] dispose the opt-in capture before changing its camera');
+        if (value === this._main) return;
+        if (value) {
+            this._assertCameraScene(value);
+            if (this.enabledInHierarchy) {
+                this._assertOpticsCamera(value);
+                this._assertExclusiveCapture();
+            }
         }
         const previous = this._main;
+        // Detach the previous rendered instances before retiring their borrowed RT,
+        // even if the component stays enabled. Preserve unrelated visibility edits.
+        this._releaseBindings(true);
+        this._restoreMainVisibility(previous);
+        this._teardown();
         this._main = value;
-        if (value && this.enabledInHierarchy && !this._off) {
-            try { this._ensure(); }
-            catch (error) { this._main = previous; throw error; }
-            if (this._off && webgl2Capable()) { setTransmissionPipelineAvailable(true, 'scene-color capture active'); }
+        try {
+            if (value && this.enabledInHierarchy) this._ensure();
+        } catch (error) {
+            // Invalid mode/scene was rejected before releasing the old target.
+            // For allocation failure, re-establish the previous recipe instead
+            // of retaining references to a retired resource.
+            this._teardown();
+            this._main = previous;
+            if (previous && this.enabledInHierarchy) this._ensure();
+            refreshTransmissionCapability();
+            throw error;
         }
+        refreshTransmissionCapability();
     }
 
     private _off: Camera | null = null;
@@ -145,23 +169,41 @@ export class AirTransmissionCapture extends Component {
     /** Borrow the currently sampled native texture; mipmapped when requested. */
     get sampledSceneColor(): TextureBase | null { return this._target?.texture ?? this._rt; }
 
-    public onEnable (): void {
-        // Single-capture enforcement: the material instance carries ONE scene-color binding, so
-        // a second capture cannot simultaneously serve the same renderer from a different
-        // viewpoint. Explicit failure is the spec-conformant boundary (not a silent wrong RT).
+    private _assertExclusiveCapture (): void {
+        // The material instance still carries a single capture texture; reject
+        // another active capture in the same scene rather than sampling a wrong view.
         for (const capture of active) {
             if (capture !== this && capture.node.scene === this.node.scene) {
                 throw new Error('AirTransmissionCapture: only one capture per scene is supported '
                     + '(material instances carry a single scene-color binding; multi-camera is not yet implemented).');
             }
         }
+    }
+
+    private _assertCameraScene (camera: Camera): void {
+        const scene = this.node?.scene;
+        if (scene && camera.node?.scene && camera.node.scene !== scene) {
+            throw new Error('[AIR_E_TRANSMISSION_CAMERA_SCENE] main camera and capture must share a scene');
+        }
+    }
+
+    private _restoreMainVisibility (camera: Camera | null): void {
+        if (camera && this._prevVisibility !== null) {
+            camera.visibility = (camera.visibility & ~TRANSMISSION_LAYER) | (this._prevVisibility & TRANSMISSION_LAYER);
+        }
+        this._prevVisibility = null;
+    }
+
+    public onEnable (): void {
+        this._assertExclusiveCapture();
+        if (this._main) this._assertCameraScene(this._main);
         this._ensure();
         active.add(this);
         if (this._off) {
             this._off.enabled = true;
             setAirTransmissionCaptureCamera(this._off.camera, true);
-        } // resume offscreen rendering on re-enable
-        if (this._off && webgl2Capable()) { setTransmissionPipelineAvailable(true, 'scene-color capture active'); }
+        }
+        refreshTransmissionCapability();
     }
 
     public onDisable (): void {
@@ -173,27 +215,27 @@ export class AirTransmissionCapture extends Component {
             this._off.enabled = false;
         }
         this._releaseBindings(true);
-        if (this._main && this._prevVisibility !== null) {
-            this._main.visibility = this._prevVisibility;
-            this._prevVisibility = null;
-        }
-        if (active.size === 0) { setTransmissionPipelineAvailable(false, 'no active transmission capture'); }
+        this._restoreMainVisibility(this._main);
+        refreshTransmissionCapability();
     }
 
     public onDestroy (): void {
         active.delete(this);
         this._releaseBindings(true); // restore textures BEFORE the RenderTexture is destroyed
-        if (this._main && this._prevVisibility !== null) {
-            this._main.visibility = this._prevVisibility;
-            this._prevVisibility = null;
-        }
+        this._restoreMainVisibility(this._main);
         this._teardown();
-        if (active.size === 0) { setTransmissionPipelineAvailable(false, 'no active transmission capture'); }
+        refreshTransmissionCapability();
     }
 
     public lateUpdate (): void {
         const main = this.mainCamera;
-        if (!main || !this._off || !this._rt) { return; }
+        if (!main) return;
+        if (!main.isValid || main.node.scene !== this.node.scene) {
+            this.mainCamera = null;
+            return;
+        }
+        if (!this._off) this._ensure();
+        if (!this._off || !this._rt) return;
         this._assertOpticsCamera(main);
         setAirTransmissionCaptureCamera(this._off.camera, true);
         // Reclassify before binding, so newly adopted or reparented live consumers
@@ -265,15 +307,7 @@ export class AirTransmissionCapture extends Component {
             offNode.setWorldPosition(mainNode.worldPosition);
             offNode.setWorldRotation(mainNode.worldRotation);
         }
-        this._off.fov = main.fov;
-        if (this._optics) {
-            this._off.fovAxis = main.fovAxis;
-            this._off.clearColor = main.clearColor;
-            this._off.clearFlags = main.clearFlags;
-        }
-        this._off.near = main.near;
-        this._off.far = main.far;
-        this._off.visibility = main.visibility & ~TRANSMISSION_LAYER;
+        this._syncCameraSettings(main, this._off);
     }
 
     /** Adopt any transmission renderer in the scene not already owned by another capture. */
@@ -340,6 +374,30 @@ export class AirTransmissionCapture extends Component {
         this._bound.length = 0;
     }
 
+    private _syncCameraSettings (main: Camera, off: Camera): void {
+        if (off.priority !== main.priority - 1) off.priority = main.priority - 1;
+        if (off.projection !== main.projection) off.projection = main.projection;
+        if (off.fovAxis !== main.fovAxis) off.fovAxis = main.fovAxis;
+        if (off.fov !== main.fov) off.fov = main.fov;
+        if (off.orthoHeight !== main.orthoHeight) off.orthoHeight = main.orthoHeight;
+        const rect = main.rect;
+        const previous = off.rect;
+        if (previous.x !== rect.x || previous.y !== rect.y || previous.width !== rect.width || previous.height !== rect.height) {
+            off.rect = rect.clone();
+        }
+        if (off.aperture !== main.aperture) off.aperture = main.aperture;
+        if (off.shutter !== main.shutter) off.shutter = main.shutter;
+        if (off.iso !== main.iso) off.iso = main.iso;
+        if (this._optics) {
+            off.clearColor = main.clearColor;
+            off.clearFlags = main.clearFlags;
+        }
+        if (off.near !== main.near) off.near = main.near;
+        if (off.far !== main.far) off.far = main.far;
+        const visibility = main.visibility & ~TRANSMISSION_LAYER;
+        if (off.visibility !== visibility) off.visibility = visibility;
+    }
+
     private _assertOpticsCamera(main: Camera): void {
         if (!this._optics) return;
         const { x, y, width, height } = main.rect;
@@ -351,7 +409,8 @@ export class AirTransmissionCapture extends Component {
         if (this._off) { return; }
         const scene = this.node && this.node.scene;
         const main = this._main;
-        if (!scene || !main) { return; }
+        if (!scene || !main || !main.camera) { return; }
+        this._assertCameraScene(main);
         this._assertOpticsCamera(main);
         const mw = main.camera.window;
         const width = Math.max(mw ? mw.width : 1, 1), height = Math.max(mw ? mw.height : 1, 1);
@@ -369,9 +428,7 @@ export class AirTransmissionCapture extends Component {
         if (this._target) this._target.attachCamera(off);
         else off.targetTexture = rt;
         off.clearFlags = Camera.ClearFlag.SOLID_COLOR;
-        off.priority = main.priority - 1;
-        off.visibility = main.visibility & ~TRANSMISSION_LAYER;
-        off.projection = Camera.ProjectionType.PERSPECTIVE;
+        this._syncCameraSettings(main, off);
         this._off = off;
         setAirTransmissionCaptureCamera(off.camera, this.enabledInHierarchy);
         // Arm immediately once the offscreen target exists; material builders read the
@@ -383,6 +440,7 @@ export class AirTransmissionCapture extends Component {
         const off = this._off;
         if (off) {
             setAirTransmissionCaptureCamera(off.camera, false);
+            off.enabled = false;
             off.targetTexture = null;
         }
         this._off = null;
@@ -392,6 +450,8 @@ export class AirTransmissionCapture extends Component {
         else if (this._rt && this._rt.isValid) { this._rt.destroy(); }
         this._target = null;
         this._rt = null;
+        this._w = 0;
+        this._h = 0;
     }
 }
 
