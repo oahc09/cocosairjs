@@ -156,7 +156,10 @@ export class PassContext {
         }
 
         let shadingScale = 1;
-        if (this.postProcess && (!EDITOR || this.postProcess.enableShadingScaleInEditor)) {
+        // Match the builder's explicit pipeline precedence. A default UI camera does
+        // not execute post-processing: global scene scale must not blur its native raster.
+        const scenePostProcess = camera.pipeline ? camera.pipeline !== 'default' : camera.usePostProcess;
+        if (scenePostProcess && this.postProcess && (!EDITOR || this.postProcess.enableShadingScaleInEditor)) {
             shadingScale *= this.postProcess.shadingScale;
         }
         this.shadingScale = shadingScale;
