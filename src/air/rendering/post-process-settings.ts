@@ -19,6 +19,8 @@
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  THE SOFTWARE.
 */
+import type { AirGaussianGlowOptions } from './gaussian-glow';
+
 export type AirToneMapping = 'aces' | 'reinhard' | 'none';
 export interface AirPostProcessSettings {
     exposure?: number;
@@ -33,6 +35,8 @@ export interface AirPostProcessOptions extends AirPostProcessSettings {
     levels?: number;
     resolutionScale?: number;
     samples?: 1 | 2 | 4 | 8;
+    /** Opt-in separable Gaussian glow; the stock multiscale Bloom is unchanged when omitted. */
+    gaussianGlow?: AirGaussianGlowOptions;
 }
 export interface AirPostProcessState {
     exposure: number;
@@ -55,16 +59,21 @@ export function normalizePostSettings(
 ): AirPostProcessState {
     if (!input || typeof input !== 'object' || Array.isArray(input)) postProcessError('settings must be an object');
     for (const key of Object.keys(input))
-        if (!['exposure', 'toneMapping', 'fxaa', 'bloom', 'lensFlare'].includes(key)) postProcessError('unknown setting: ' + key);
+        if (!['exposure', 'toneMapping', 'fxaa', 'bloom', 'lensFlare'].includes(key))
+            postProcessError('unknown setting: ' + key);
     if (input.bloom !== undefined && (!input.bloom || typeof input.bloom !== 'object' || Array.isArray(input.bloom)))
         postProcessError('bloom must be an object');
     for (const key of Object.keys(input.bloom || {}))
         if (!['enabled', 'intensity', 'threshold', 'softKnee', 'scatter'].includes(key))
             postProcessError('unknown bloom setting: ' + key);
-    if (input.lensFlare !== undefined && (!input.lensFlare || typeof input.lensFlare !== 'object' || Array.isArray(input.lensFlare)))
+    if (
+        input.lensFlare !== undefined &&
+        (!input.lensFlare || typeof input.lensFlare !== 'object' || Array.isArray(input.lensFlare))
+    )
         postProcessError('lensFlare must be an object');
     for (const key of Object.keys(input.lensFlare || {}))
-        if (!['enabled', 'intensity', 'dispersion'].includes(key)) postProcessError('unknown lensFlare setting: ' + key);
+        if (!['enabled', 'intensity', 'dispersion'].includes(key))
+            postProcessError('unknown lensFlare setting: ' + key);
     const state: AirPostProcessState = {
         exposure: input.exposure === undefined ? (previous?.exposure ?? 1) : input.exposure,
         toneMapping: input.toneMapping === undefined ? (previous?.toneMapping ?? 'aces') : input.toneMapping,
@@ -108,7 +117,10 @@ export function assertLensFlareViewport(
     state: AirPostProcessState,
     viewport: Readonly<{ x: number; y: number; width: number; height: number }>,
 ): void {
-    if (state.lensFlare.enabled && (viewport.x !== 0 || viewport.y !== 0 || viewport.width !== 1 || viewport.height !== 1))
+    if (
+        state.lensFlare.enabled &&
+        (viewport.x !== 0 || viewport.y !== 0 || viewport.width !== 1 || viewport.height !== 1)
+    )
         postProcessError('lensFlare requires a full camera viewport');
 }
 /** Final output CPU reference, also used by pixel regressions. Values are linear scene radiance. */

@@ -109,7 +109,27 @@ vec3 airFlare(vec2 p){
  return ghosts+0.25*halo*airGhost(vec2(0.5)-delta+direction*0.2,direction);
 }
 `;
-export const POST_OUTPUT_FLARE = POST_FLARE_HELPERS + POST_OUTPUT.replace(
+export const POST_OUTPUT_FLARE =
+    POST_FLARE_HELPERS +
+    POST_OUTPUT.replace(
+        'vec3 c=max(src.rgb+texture(bloomTexture,uv).rgb*params.y,vec3(0.0))*params.x;',
+        'vec3 c=max(src.rgb+texture(bloomTexture,uv).rgb*params.y+airFlare(v_uv)*flareParams.x,vec3(0.0))*params.x;',
+    );
+
+// Unlike the legacy pyramid, this opt-in path thresholds at source texel centers.
+// Its input and output are linear premultiplied RGBA. The threshold scales every channel.
+export const POST_GAUSSIAN_PREFILTER = `
+void main(){
+ vec4 src=texture(sourceTexture,v_uv);
+ vec3 c=max(src.rgb,vec3(0.0));
+ float b=max(max(c.r,c.g),c.b),k=params.z*params.w;
+ float soft=clamp(b-params.z+k,0.0,2.0*k);
+ soft=soft*soft/(4.0*k+0.00001);
+ float contribution=max(b-params.z,soft)/max(b,0.00001);
+ cc_FragColor=vec4(c,src.a)*contribution;
+}`;
+// Half-open normalized bounds cover every blur sample. Outside, no glow texture lookup is needed.
+export const POST_OUTPUT_GAUSSIAN = POST_OUTPUT.replace(
     'vec3 c=max(src.rgb+texture(bloomTexture,uv).rgb*params.y,vec3(0.0))*params.x;',
-    'vec3 c=max(src.rgb+texture(bloomTexture,uv).rgb*params.y+airFlare(v_uv)*flareParams.x,vec3(0.0))*params.x;',
+    'vec3 glow=vec3(0.0); if(all(greaterThanEqual(uv,glowRect.xy)) && all(lessThan(uv,glowRect.zw))) glow=texture(bloomTexture,uv).rgb; vec3 c=max(src.rgb+glow*params.y,vec3(0.0))*params.x;',
 );
