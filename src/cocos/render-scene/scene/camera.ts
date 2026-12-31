@@ -1395,18 +1395,28 @@ export class Camera {
         // does not compound last frame's modified near plane.
         this._isProjDirty = true;
         this.update(true);
-        const clipFar = new Vec4(Math.sign(viewSpacePlane.x), Math.sign(viewSpacePlane.y), 1.0, 1.0);
-        const viewFar = clipFar.transformMat4(this._matProjInv);
+        // Choose the opposite far corner in *clip* space. The inverse
+        // projection also accounts for Y sign and surface orientation.
+        const inv = this._matProjInv;
+        const px = viewSpacePlane.x * inv.m00 + viewSpacePlane.y * inv.m01
+            + viewSpacePlane.z * inv.m02 + viewSpacePlane.w * inv.m03;
+        const py = viewSpacePlane.x * inv.m04 + viewSpacePlane.y * inv.m05
+            + viewSpacePlane.z * inv.m06 + viewSpacePlane.w * inv.m07;
+        const clipFar = new Vec4(Math.sign(px), Math.sign(py), 1.0, 1.0);
+        const viewFar = clipFar.transformMat4(inv);
 
         const m4 = new Vec4(this._matProj.m03, this._matProj.m07, this._matProj.m11, this._matProj.m15);
         const denominator = Vec4.dot(viewSpacePlane, viewFar);
         if (!Number.isFinite(denominator) || Math.abs(denominator) < 1e-8) {
             throw new RangeError('[AIR_E_CLIP_PLANE] plane is degenerate against the projection');
         }
-        const scale = 2.0 / denominator;
-        const newViewSpaceNearPlane = viewSpacePlane.clone().multiplyScalar(scale);
-
-        const m3 = newViewSpaceNearPlane.subtract(m4);
+        // z_clip - minZ * w_clip must vanish on the supplied view plane.
+        // Keep the opposite far corner at z_clip = w_clip. GL uses -1,
+        // native WebGPU uses 0; using the GL coefficient on WebGPU clips
+        // valid geometry in front of the intended plane.
+        const minZ = this._device.capabilities.clipSpaceMinZ;
+        const scale = (1.0 - minZ) / denominator;
+        const m3 = viewSpacePlane.clone().multiplyScalar(scale).add(m4.multiplyScalar(minZ));
 
         this._matProj.m02 = m3.x;
         this._matProj.m06 = m3.y;

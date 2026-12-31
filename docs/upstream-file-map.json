@@ -5454,7 +5454,7 @@
       "upstreamPath": "cocos/render-scene/scene/camera.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "AIR PG-08: opt-in independent orthographic half-width in projection/inverse projection; zero preserves original aspect behavior and pooled camera initialization resets the override. AIR rendering contracts: validate/copy oblique plane, rebuild base projection for repeat calls, and update inverse/view-projection/frustum after clipping."
+      "reason": "AIR PG-08: opt-in independent orthographic half-width in projection/inverse projection; zero preserves original aspect behavior and pooled camera initialization resets the override. AIR rendering contracts: validate/copy oblique plane, rebuild base projection for repeat calls, and update inverse/view-projection/frustum after clipping. AIR original EX11: oblique near projection uses the backend clip-space minimum and actual inverse-projection clip corner; preserve XY and repeat stability."
     },
     {
       "airPath": "src/cocos/render-scene/scene/directional-light.ts",
