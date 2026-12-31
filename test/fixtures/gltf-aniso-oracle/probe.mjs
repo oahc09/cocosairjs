@@ -96,6 +96,14 @@ function makeGLB(opt) {
         doc.extensionsUsed = ['KHR_materials_anisotropy'];
         doc.extensionsRequired = ['KHR_materials_anisotropy'];
     }
+    if (opt.coat) {
+        material.extensions = {
+            ...(material.extensions || {}),
+            KHR_materials_clearcoat: { clearcoatFactor: 1, clearcoatRoughnessFactor: 0.6 },
+        };
+        doc.extensionsUsed = [...(doc.extensionsUsed || []), 'KHR_materials_clearcoat'];
+        doc.extensionsRequired = [...(doc.extensionsRequired || []), 'KHR_materials_clearcoat'];
+    }
     delete doc.buffers[0].uri;
     const j = new TextEncoder().encode(JSON.stringify(doc)),
         size = (j.length + 3) & ~3,
@@ -169,15 +177,17 @@ function debugMaterial(original, kind) {
     const tech = JSON.parse(JSON.stringify(oldEffect.techniques[0]));
     tech.passes = tech.passes.slice(0, 1);
     const expr =
-        kind === 'energy'
-            ? 'vec4(airDirectE,airDirectC.r,airDirectF.r,specularContrib.r)'
-            : kind === 'lobe'
-              ? 'vec4(airAnisoVisibility(s.roughness,N,H,V,L),NV,NL,1.0)'
-              : kind === 'T'
-                ? 'vec4(airAnisoT,1.0)'
-                : kind === 'B'
-                  ? 'vec4(airAnisoB,1.0)'
-                  : 'vec4(normalize(s.normal),1.0)';
+        kind === 'coat'
+            ? 'vec4(0.0)'
+            : kind === 'energy'
+              ? 'vec4(airDirectE,airDirectC.r,airDirectF.r,specularContrib.r)'
+              : kind === 'lobe'
+                ? 'vec4(airAnisoVisibility(s.roughness,N,H,V,L),NV,NL,1.0)'
+                : kind === 'T'
+                  ? 'vec4(airAnisoT,1.0)'
+                  : kind === 'B'
+                    ? 'vec4(airAnisoB,1.0)'
+                    : 'vec4(normalize(s.normal),1.0)';
     for (const sh of effect.shaders) {
         const old = sh.name;
         sh.name = effect.name + '|' + old;
@@ -192,6 +202,15 @@ function debugMaterial(original, kind) {
                 const marker = 'vec3 dirlightContrib = (diffuseContrib + specularContrib);';
                 if (!frag.includes(marker)) throw Error('direct lighting marker absent');
                 frag = frag.replace(marker, 'airOracleResult=' + expr + ';\n' + marker);
+                if (kind === 'coat') {
+                    const edge = 'finalColor += lightingColor * dirlightContrib;';
+                    if (!frag.includes(edge)) throw Error('coat layer output marker absent');
+                    frag = frag.replace(
+                        edge,
+                        'airOracleResult=vec4(dirlightContrib.r,specularContrib.r,NV,1.0);\n' + edge,
+                    );
+                }
+
                 frag = frag.replace(/CCFragOutput\(color\)/g, 'airOracleResult');
                 sh[lang].frag = frag;
             }
@@ -248,6 +267,17 @@ async function render(opt) {
             row.reference = independentEss(opt.viewNV, opt.rough * opt.rough);
             row.relative = Math.abs(row.energy[0] - row.reference) / row.reference;
             row.whiteEnergy = row.reference * row.energy[1];
+            if (opt.coat) {
+                renderer.setMaterial(debugMaterial(material, 'coat'), 0);
+                row.coatLayer = await frame();
+                const v = [0, 0, 1],
+                    h = normalize(add(v, L)),
+                    f = 0.04 + 0.96 * (1 - dot(v, h)) ** 5,
+                    ess = independentEss(1, 0.6 * 0.6);
+                row.coatAttenuationReference = 1 - f * (1 + f * (1 / ess - 1));
+                row.coatAttenuationActual = row.coatLayer[0] / row.coatLayer[1];
+            }
+
             return row;
         }
         if (opt.strength === null || opt.strength === 0) return row;
@@ -324,6 +354,16 @@ energyConfigs.push({
     quality: true,
     viewNV: 1,
     metallic: 0,
+});
+energyConfigs.push({
+    name: 'white+clearcoat',
+    axis: [1, 0, 0],
+    rough: 1,
+    strength: null,
+    rotation: 0,
+    quality: true,
+    viewNV: 1,
+    coat: true,
 });
 const configs = [
     { name: 'X tangent', axis: [1, 0, 0], rough: 0.42, strength: 0.8, rotation: 0 },

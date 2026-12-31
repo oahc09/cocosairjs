@@ -110,7 +110,7 @@ async function main() {
             assert.deepEqual(r.external, []);
             const values = r.receipt.rows;
             if (process.env.AIR_TEST_ENERGY === '1') {
-                assert.equal(values.length, 10);
+                assert.equal(values.length, 11);
                 for (const v of values) {
                     assert.equal(v.effect, 'air-gltf-physical');
                     assert(
@@ -120,6 +120,11 @@ async function main() {
                             v.relative < 0.03,
                         JSON.stringify(v),
                     );
+                    if (v.coat)
+                        assert(
+                            Math.abs(v.coatAttenuationActual - v.coatAttenuationReference) < 0.002,
+                            JSON.stringify(v),
+                        );
                     if (v.metallic !== 0) {
                         assert(
                             Math.abs(v.energy[2] - 1) < 0.002 && Math.abs(v.whiteEnergy - 1) < 0.03,
