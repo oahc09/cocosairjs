@@ -31,7 +31,7 @@ function authoredGLTF(){
 const asset=await new cc.GLTFLoader().parseAsync(authoredGLTF()),a=asset.instantiate(),b=asset.instantiate();scene.addChild(a.root);scene.addChild(b.root);a.root.setPosition(-.5,0,0);b.root.setPosition(.5,0,0);
 const ra=a.root.getComponentInChildren(cc.MeshRenderer),rb=b.root.getComponentInChildren(cc.MeshRenderer),original=asset.materials[0];
 app.run(scene);const clock=cc.createStepClock({stepTimeoutMs:10000});clock.begin();
-const rows=[],owned=[];
+const rows=[],owned=[];let aDisposed=false;
 function debugMaterial(kind){
  const src=original.effectAsset,effect=new cc.EffectAsset();effect.name='air-morph-diagnostic-'+kind;effect.shaders=JSON.parse(JSON.stringify(src.shaders));const tech=JSON.parse(JSON.stringify(src.techniques[0]));tech.passes=tech.passes.slice(0,1);
  const expr=kind==='normal'?'vec4(normalize(v_normal)*0.5+0.5,1.0)':kind==='tangent'?'vec4(normalize(v_tangent.xyz)*0.5+0.5,(v_tangent.w+1.0)*0.5)':'vec4(normalize(s.normal)*0.5+0.5,1.0)';
@@ -80,6 +80,6 @@ try{
  bind(tangent);expectDirections('tangent B deforms, A unchanged; preserved sign',await sample('tangent-b',true),[expectedT,morphedT]);
  ra.setWeights([0,0],0);rb.setWeights([1,0],0);bind(normal);expectDirections('normal resets A then B independently deforms',await sample('normal-b',true),[expectedN,morphedN]);
  ra.setWeights([0,1],0);rb.setWeights([0,0],0);bind(tangent);expectDirections('tangent switches to A independently',await sample('tangent-a',true),[morphedT,expectedT]);
- a.dispose();await clock.step(1/60);const final=await sample('retained',true);const error=angle(decoded(final[1]),expectedT);rows.push({name:'dispose A retains B tangent, shared mesh and true live pixels',final,error,status:rb.mesh.isValid&&error<1&&final[1][3]===255?'PASS':'FAIL'});
+ a.dispose();aDisposed=true;await clock.step(1/60);const final=await sample('retained',true);const error=angle(decoded(final[1]),expectedT);rows.push({name:'dispose A retains B tangent, shared mesh and true live pixels',final,error,status:rb.mesh.isValid&&error<1&&final[1][3]===255&&final[0].join(',')==='10,20,30,255'?'PASS':'FAIL'});
  const err=await dev.nativeDevice?.popErrorScope();if(err)throw Error(err.message);if(dev.gl?.getError())throw Error('native GL error');window.ktxReceipt={backend,rows};
-}catch(e){window.ktxError=String(e.stack||e);}finally{clock.end();b.dispose();for(const x of owned)x.destroy();asset.destroy();target.destroy();await app.close();window.morphDone=true;}
+}catch(e){window.ktxError=String(e.stack||e);}finally{clock.end();if(!aDisposed)a.dispose();b.dispose();for(const x of owned)x.destroy();asset.destroy();target.destroy();await app.close();window.morphDone=true;}
