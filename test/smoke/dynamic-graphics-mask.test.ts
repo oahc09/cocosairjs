@@ -98,3 +98,40 @@ test('ordinary rectangle including rounded corner and inverted, then ellipse hit
     expect(hit(mask, 0, 0)).toBe(true);
     expect(hit(mask, 45, 35)).toBe(false);
 });
+
+test('live nested Mask activation refreshes existing descendant input ancestry', () => {
+    const { n, mask: outer } = fixture();
+    const inside = new Node('inner');
+    inside.addComponent(UITransform).setContentSize(100, 100);
+    n.addChild(inside);
+    const child = new Node('child');
+    child.addComponent(UITransform).setContentSize(100, 100);
+    inside.addChild(child);
+    child.on(Node.EventType.TOUCH_START, () => {});
+    const masks = () => child.eventProcessor.maskList?.map((entry) => entry.comp);
+    expect(masks()).toEqual([outer]);
+    const inner = inside.addComponent(Mask);
+    expect(masks()).toEqual([inner, outer]);
+    inner.enabled = false;
+    inner.enabled = true;
+    expect(masks()).toEqual([inner, outer]);
+});
+
+test('retiring nested Mask keeps the outer cached input scope and permits fresh insertion', () => {
+    const { n, mask: outer } = fixture();
+    const inside = new Node('inner');
+    inside.addComponent(UITransform).setContentSize(100, 100);
+    n.addChild(inside);
+    const inner = inside.addComponent(Mask);
+    const child = new Node('child');
+    child.addComponent(UITransform).setContentSize(100, 100);
+    inside.addChild(child);
+    child.on(Node.EventType.TOUCH_START, () => {});
+    const masks = () => child.eventProcessor.maskList?.map((entry) => entry.comp);
+    expect(masks()).toEqual([inner, outer]);
+    inner.destroy();
+    CCObject._deferredDestroy();
+    expect(masks()).toEqual([outer]);
+    const fresh = inside.addComponent(Mask);
+    expect(masks()).toEqual([fresh, outer]);
+});

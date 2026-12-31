@@ -170,11 +170,11 @@ export class NodeEventProcessor {
         }
     }
 
-    public reattach (): void {
+    public reattach (excludedMask?: Component): void {
         this.node.walk((node) => {
             const eventProcessor = node.eventProcessor;
             // NOTE: When reattaching the current node, the masks of all its descendants need to be recalculated
-            const currentMaskList = eventProcessor._searchComponentsInParent(NodeEventProcessor._maskComp);
+            const currentMaskList = eventProcessor._searchComponentsInParent(NodeEventProcessor._maskComp, excludedMask);
             eventProcessor.maskList = currentMaskList;
         });
     }
@@ -368,14 +368,14 @@ export class NodeEventProcessor {
         globalCallbacksInvoker.emit(DispatcherEventType.MARK_LIST_DIRTY);
     }
 
-    private _searchComponentsInParent<T extends Component> (ctor: Constructor<T> | null): IMask[] | null {
+    private _searchComponentsInParent<T extends Component> (ctor: Constructor<T> | null, excluded?: Component): IMask[] | null {
         const node = this.node;
         if (ctor) {
             let index = 0;
             let list: IMask[] = [];
             for (let curr: Node | null = node; curr && cclegacy.Node.isNode(curr); curr = curr.parent, ++index) {
                 const comp = curr.getComponent(ctor);
-                if (comp) {
+                if (comp && comp !== excluded) {
                     const next = {
                         index,
                         comp,

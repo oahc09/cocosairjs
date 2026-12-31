@@ -340,6 +340,9 @@ export class Mask extends Component {
         this._changeRenderType();// Maybe useless,a protect,may effect custom setting
         this._updateGraphics();
         this._enableRender();
+        // Adding a Mask to a live node changes the cached ancestor list of
+        // existing input descendants even when the hierarchy itself is unchanged.
+        this.node.eventProcessor.reattach();
         this.node.on(NodeEventType.ANCHOR_CHANGED, this._nodeStateChange, this);
         this.node.on(NodeEventType.SIZE_CHANGED, this._nodeStateChange, this);
     }
@@ -356,6 +359,9 @@ export class Mask extends Component {
     }
 
     public onDestroy (): void {
+        // Component removal can still be deferred while this callback runs.
+        // Refresh descendants without retaining this retiring Mask; outer scopes survive.
+        if (this.node.isValid) this.node.eventProcessor.reattach(this);
         this._removeMaskNode();
     }
 
