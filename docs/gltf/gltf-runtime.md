@@ -201,3 +201,5 @@ npx --yes --package @playwright/cli playwright-cli -s=gltf run-code --filename=t
 - 原生骨骼、动画、Morph 与材质均由 Air 适配层构造。独立 effect 修正 glTF 颜色/AO/UV 语义及 WebGL 着色器兼容问题，原有 builtin-standard 保持原样。
 - 原 `extname` 将 `#fragment` 算作文件扩展名，导致 `loadRemote` 选错工厂；修复仅剥离 fragment，证据与回归见 [glTF 测试](../../test/smoke/smoke-07-gltf.test.ts)，来源标注见 [上游映射](../upstream-file-map.json)。
 - 此实现采用运行时直读，替代旧 V0.3 计划对此功能的离线导入要求；不包含离线资产包工具。
+
+> 上游 2026-12-31 增量：新增 AIR 专用 `AIR_materials_parallax_occlusion`（UV-only、opaque lit、WebGL2/WebGPU、clamp 边界）及已批准的 `KHR_materials_retroreflection`（实测方向光、普通逐点光和普通环境立方体）。参数、降级限制及仍待验范围见 [材质质量扩展](../guides/gltf-direct-brdf-quality.md)。不将普通环境立方体证据扩展为探针/平面反射、全部组合或物理 GPU 的验收。

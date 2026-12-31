@@ -25,3 +25,44 @@ Unverified boundaries: physically measured GPU and full G11; full IBL/anisotropi
 - POM: three.js #36134 commit 6f694ad364203de760f9bfe917970625eb2267ac, examples/jsm/tsl/utils/parallaxOcclusionMapping.js blob 9c8c417d53ef311145e0d7a9702d6ca9c8fcd03c. Height white is unrecessed surface; black deepest, view-dependent adaptive UV march and refined intersection; genuine normal/texture scene and CPU intersection oracle. Height field changes material UV, not silhouette or real depth unless a separately designed depth path exists. Explicit clamp/wrap/discard policy.
 - KHR_materials_retroreflection is now **ratified** by Khronos (README blob 9ae9d6a73a192a408cce9034d018343819f32a97). Implement schema and R-channel linear map with factor default 0; MRM reflects the outgoing V about N, then blends reciprocal BRDF by factor. Include normal/tangent interactions and actual lighting/view coincidence versus ordinary mirror lobe, not eyeballed highlight.
 - IBL and additional light routes: inspect the inherited legacy template separately from direct anisotropy. Per-light dispersion must start from immutable IOR for each light. Reuse existing U12 scene color ownership; no duplication of #114. Keep ordinary defaults and historic benchmark thresholds.
+
+## UV-only parallax occlusion
+
+Known source direction: three.js [#36134](https://github.com/mrdoob/three.js/pull/36134), pinned change 6f694ad364203de760f9bfe917970625eb2267ac. CocosAirJS exposes an **AIR-specific** glTF extension, not a Khronos extension:
+
+```json
+{
+  "AIR_materials_parallax_occlusion": {
+    "heightTexture": {"index": 2, "texCoord": 0},
+    "heightScale": 0.08,
+    "minLayers": 8,
+    "maxLayers": 32,
+    "boundary": "clamp"
+  }
+}
+```
+
+The height texture is R-linear (white = surface, black = deepest recess). Scale is UV units in [0,0.25], default zero. Layer bounds satisfy 4 ≤ minLayers ≤ maxLayers ≤ 64; the camera-facing cosine selects adaptive layers. A bounded march followed by seven bisection refinements finds the first height crossing. The derivative cotangent frame comes from the geometric surface and the selected base UV set, not the already perturbed normal map. The height texture uses its own independent KHR_texture_transform and fixed LOD selected before the divergent march. Only texture slots with the same effective UV set are shifted; their own transforms apply afterwards.
+
+Active POM requires opaque, lit WebGL2/WebGPU materials and clamp boundary. It intentionally does not displace mesh geometry, write parallax depth, modify shadows, implement alpha clipping, or claim self-shadowing. Scale zero takes the historical material path. Height field and other maps may use UV0 or UV1, but two independent UV sets are never conflated.
+
+The conformance work uses an authored 64×64 constant/ramp height texture, actual glTF loader, an independent bilinear height solver and native RGBA16F readback. On the measured software adapters, normal incidence, oblique, absent tangent, white height, transformed height, unrelated UV set, UV1, asymmetric normal map and grazing clamp agree with the independent oracle. Geometry coverage and raster depth remain unchanged at equal camera state. This is a technical test, not physical-GPU or flagship visual certification.
+
+## Ratified KHR_materials_retroreflection
+
+Source authority: [Khronos ratified extension](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_retroreflection) README blob 9ae9d6a73a192a408cce9034d018343819f32a97. This is a MRM lobe, not an emissive outline or camera-facing color hack.
+
+```json
+{
+  "KHR_materials_retroreflection": {
+    "retroreflectionFactor": 0.8,
+    "retroreflectionTexture": {"index": 3, "texCoord": 1}
+  }
+}
+```
+
+The optional texture multiplies the scalar by its linear R channel; the scalar is [0,1] and defaults to zero. The BRDF evaluates the normal microfacet lobe and the MRM variant with Vretro = 2N(N·V) - V, then blends their values. Clearcoat and sheen retain separate lobes. Unlit and pbrSpecularGlossiness are excluded by the ratified extension. Material creation uses the physical forward path when active.
+
+Measured support: primary directional and ordinary forward additive point lights, with independent raw MRM lobe/oracle checks and reverse-order point-light controls; ordinary environment cube reflection uses its mirrored sampling direction and the same prefiltered roughness. The authored opposite-face red/blue cube test verifies the actual sampled color transition. Probe/planar combinations, clustered paths, anisotropy/iridescence/other layered cross-extension conformance, physical GPU performance, and the full G11 acceptance remain separate; no claim of complete extension coverage is made. Zero scalar preserves the historical rendered output.
+
+Evidence and original source-bound native readbacks are under `ai/ledgers/upstream-2026-12-31/ex09/`.
