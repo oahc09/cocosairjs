@@ -71,18 +71,41 @@ function semanticComponents (semantic: string): number {
  * created on the first Draco primitive and released by `dispose()`.
  */
 export function createDracoDecoder (provider: DracoDecoderProvider): GLTFDracoDecoder {
-    let modulePromise: Promise<DracoDecoderModule> | undefined;
-    let moduleRef: DracoDecoderModule | undefined;
-    let decoder: DracoDecoderLike | undefined;
-    const init = (): Promise<DracoDecoderModule> => {
-        modulePromise = modulePromise ?? Promise.resolve(typeof provider === 'function' ? provider() : provider)
-            .then((module) => { moduleRef = module; return module; });
-        return modulePromise;
+    // Each generation owns both its decoder and the module that allocated it.
+    // In-flight callers settle on dispose even if their provider never finishes.
+    interface Generation {
+        ready: Promise<DracoDecoderModule>;
+        cancel: () => void;
+        module?: DracoDecoderModule;
+        decoder?: DracoDecoderLike;
+    }
+    let active: Generation | undefined;
+    const disposed = (): GLTFError => new GLTFError('GLTF_DECODE_FAILED', 'Draco: decoder generation disposed', 'KHR_draco_mesh_compression');
+    const init = (): Generation => {
+        if (active) { return active; }
+        let cancel!: () => void;
+        const cancelled = new Promise<never>((_, reject) => { cancel = () => reject(disposed()); });
+        const provided = Promise.resolve().then(() => typeof provider === 'function' ? provider() : provider);
+        const generation: Generation = {
+            cancel,
+            ready: Promise.race([provided, cancelled]).then((module) => {
+                if (active !== generation) { throw disposed(); }
+                generation.module = module;
+                return module;
+            }).catch((error) => {
+                if (active === generation) { active = undefined; }
+                throw error;
+            }),
+        };
+        active = generation;
+        return generation;
     };
     return {
         async decodePrimitive (data, attributes) {
-            const module = await init();
-            decoder = decoder ?? new module.Decoder();
+            const generation = init();
+            const module = await generation.ready;
+            if (active !== generation) { throw disposed(); }
+            const decoder = generation.decoder = generation.decoder ?? new module.Decoder();
             const mesh = new module.Mesh();
             const buffer = module.DecoderBuffer ? new module.DecoderBuffer() : undefined;
             try {
@@ -116,9 +139,12 @@ export function createDracoDecoder (provider: DracoDecoderProvider): GLTFDracoDe
             }
         },
         dispose () {
-            if (moduleRef && decoder) { moduleRef.destroy?.(decoder); }
-            decoder = undefined;
-            modulePromise = undefined;
+            const generation = active;
+            active = undefined;
+            if (generation) {
+                generation.cancel();
+                if (generation.decoder) { generation.module?.destroy?.(generation.decoder); }
+            }
         },
     };
 }
