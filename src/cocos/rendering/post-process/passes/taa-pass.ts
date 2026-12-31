@@ -354,7 +354,14 @@ export class TAAPass extends SettingPass {
         const previous = state.output;
         const next = state.valid ? 1 - previous : 0;
         const input = this.lastPass!.slotName(camera, 0);
-        state.temporalDepthMaterial ??= new MaterialInstance({ parent: this.temporalBase! });
+        if (!state.temporalDepthMaterial) {
+            state.temporalDepthMaterial = new MaterialInstance({ parent: this.temporalBase! });
+            // The inherited fullscreen pass blends ONE/ZERO, i.e. replacement.
+            // Float history depth may not be blendable on native WebGPU.
+            if (ppl.device.gfxAPI === API.WEBGPU) {
+                state.temporalDepthMaterial.overridePipelineStates({ blendState: { targets: [{ blend: false }] } }, 0);
+            }
+        }
         state.temporalMaterial ??= new MaterialInstance({ parent: this.temporalBase! });
         const depth = state.temporalDepthMaterial;
         depth.setProperty('airTemporalOptions', new Vec4(1, 0, 0, 0));
