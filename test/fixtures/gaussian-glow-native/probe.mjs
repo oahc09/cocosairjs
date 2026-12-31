@@ -28,6 +28,7 @@ const effect = cc.createAirScreenEffect({
         'else if(pattern.x<2.5){if(p.x>=20.0&&p.x<41.0&&p.y>=77.0&&p.y<91.0){a=(p.x-19.0)/28.0;c=vec3(0.3,0.8,0.15)*a;}}' +
         'else if(pattern.x<3.5){if(p.x<5.0&&p.y>=52.0&&p.y<63.0){a=1.0;c=vec3(32.0,4.0,1.0);}}' +
         'else if(pattern.x<4.5){if(p.x>=pattern.y&&p.x<pattern.y+10.0&&p.y>=pattern.z&&p.y<pattern.z+8.0){a=1.0;c=vec3(6.0,0.8,0.15);}}' +
+        'else if(pattern.x>5.5){a=1.0;c=vec3(0.035,0.055,0.07);if(p.x>=pattern.y&&p.x<pattern.y+10.0&&p.y>=pattern.z&&p.y<pattern.z+8.0){c=vec3(6.0,0.8,0.15);}}' +
         'cc_FragColor=vec4(c,a);}',
 });
 const material = new cc.Material();
@@ -87,9 +88,11 @@ function afterPost(native) {
     if (timerRequest.query) gl.endQuery(timerExt.TIME_ELAPSED_EXT);
     timerRequest.submitMs = performance.now() - timerRequest.started;
     timerRequest.ended = true;
+    timerRequest.scissor = Array.from(gl.getParameter(gl.SCISSOR_BOX));
+    timerRequest.viewport = Array.from(gl.getParameter(gl.VIEWPORT));
 }
 let sourcePrev;
-function configuration(sigma, radius, mode, local, step = 1) {
+function configuration(sigma, radius, mode, local, step = 1, threshold = 0) {
     events.off(cameraEnd, beforePost);
     events.off(cameraEnd, afterPost);
     post?.dispose();
@@ -97,13 +100,13 @@ function configuration(sigma, radius, mode, local, step = 1) {
     boundMode = local ? 'sparse' : 'unknown';
     post = cc.createAirPostProcess(camera, {
         toneMapping: 'none',
-        bloom: { enabled: true, intensity: 0.6, threshold: 0, softKnee: 0 },
+        bloom: { enabled: true, intensity: 0.6, threshold, softKnee: 0 },
         gaussianGlow: { sigma, radius, mode, step, bounds },
     });
     events.on(cameraEnd, afterPost);
     return post.info;
 }
-function direct(source, sigma, radius, step) {
+function direct(source, sigma, radius, step, threshold) {
     const weights = Array.from({ length: radius * 2 + 1 }, (_, n) =>
         Math.exp(-((n - radius) ** 2) / (2 * sigma * sigma)),
     );
@@ -119,10 +122,13 @@ function direct(source, sigma, radius, step) {
         const b = axis === 0 ? (y * W + cl(i + 1, W)) * 4 + c : (cl(i + 1, H) * W + x) * 4 + c;
         return data[a] * (1 - u) + data[b] * u;
     }
-    // Threshold zero: black pixels contribute no alpha; all nonblack premultiplied values pass.
+    // Independent threshold operation in linear premultiplied RGBA; then unconsolidated taps.
     const premul = Float64Array.from(source);
-    for (let i = 0; i < source.length; i += 4)
-        if (Math.max(source[i], source[i + 1], source[i + 2]) === 0) premul[i + 3] = 0;
+    for (let i = 0; i < source.length; i += 4) {
+        const b = Math.max(source[i], source[i + 1], source[i + 2]),
+            gain = Math.max(b - threshold, 0) / Math.max(b, 0.00001);
+        for (let c = 0; c < 4; c++) premul[i + c] *= gain;
+    }
     for (let y = 0; y < H; y++)
         for (let x = 0; x < W; x++)
             for (let c = 0; c < 4; c++) {
@@ -186,14 +192,14 @@ async function nativeRun(label, pattern, x = 30, y = 41, bmode = boundMode, chec
     sourcePrev = source;
     if (checkOracle) {
         const params = window.gaussianParams;
-        result.oracle = compare(glow, direct(source, params.sigma, params.radius, params.step));
+        result.oracle = compare(glow, direct(source, params.sigma, params.radius, params.step, params.threshold));
     }
     return result;
 }
 window.gaussian = {
-    init(sigma, radius, mode, local, step) {
-        window.gaussianParams = { sigma, radius, step: step ?? 1 };
-        return configuration(sigma, radius, mode, local, step);
+    init(sigma, radius, mode, local, step, threshold = 0) {
+        window.gaussianParams = { sigma, radius, step: step ?? 1, threshold };
+        return configuration(sigma, radius, mode, local, step, threshold);
     },
     run: nativeRun,
     remember(label) {

@@ -97,7 +97,8 @@ async function main() {
                 return { reference, max, mean: mean / image.data.length, changed };
             }
         };
-        const init = async (s, r, m, l, step = 1) => page.evaluate((p) => gaussian.init(...p), [s, r, m, l, step]);
+        const init = async (s, r, m, l, step = 1, threshold = 0) =>
+            page.evaluate((p) => gaussian.init(...p), [s, r, m, l, step, threshold]);
         const run = async (label, pattern, x = 30, y = 41, mode = 'unknown', ref = null, image = false) => {
             const row = await page.evaluate((p) => gaussian.run(...p), [label, pattern, x, y, mode]);
             if (ref) row.against = await page.evaluate((name) => gaussian.against(name), ref);
@@ -136,6 +137,10 @@ async function main() {
         // Non-unit stride remains uncompacted. CPU oracle samples its original positions.
         await init(4, 10, 'paired', false, 1.5);
         await run('nonunit-full', 1);
+        await init(4, 10, 'paired', false, 1, 1);
+        await run('threshold-background-full', 6, 30, 41, 'unknown', null, true);
+        await init(4, 10, 'paired', true, 1, 1);
+        await run('threshold-background-local', 6, 30, 41, 'sparse', 'threshold-background-full', true);
         report.disabled = await page.evaluate(() => gaussian.disabled());
         for (const row of report.rows) {
             const limit = row.oracle.peak > 1 ? Math.max(row.oracle.peak * 0.02, 2 / 255) : 2 / 255;

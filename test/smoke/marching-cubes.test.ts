@@ -96,6 +96,42 @@ describe('Face-consistent indexed Marching Cubes', () => {
             repeat = indexed.extract(source, 0);
         expect(Array.from(repeat.indices)).toEqual(before);
     });
+    test('asymptotic decider yields the same two shared-face contour segments in both neighbouring cubes', () => {
+        const n = 3,
+            source = new Float32Array(27).fill(-1);
+        const at = (x: number, y: number, z: number) => (z * n + y) * n + x;
+        source[at(1, 0, 0)] = 2;
+        source[at(1, 1, 0)] = -1;
+        source[at(1, 1, 1)] = 2;
+        source[at(1, 0, 1)] = -1;
+        const m = new AirMarchingCubes({ resolution: n }).extract(source, 0);
+        const expected = [
+            [
+                [0, -1 / 3, -1],
+                [0, 0, -2 / 3],
+            ],
+            [
+                [0, -2 / 3, 0],
+                [0, -1, -1 / 3],
+            ],
+        ];
+        const vertex = (p: number[]) => {
+            for (let i = 0; i < m.vertices; i++)
+                if (p.every((v, c) => Math.abs(v - m.positions[i * 3 + c]) < 1e-6)) return i;
+            throw new Error('missing shared edge point ' + p);
+        };
+        const counts = edgeCounts(m);
+        for (const [a, b] of expected) {
+            const ia = vertex(a),
+                ib = vertex(b),
+                key = Math.min(ia, ib) + ':' + Math.max(ia, ib);
+            expect(counts.get(key)).toBe(2);
+        }
+        // The opposite saddle pairing would be a crack if neighbouring faces chose differently.
+        const wrongA = vertex(expected[0][0]),
+            wrongB = vertex(expected[1][1]);
+        expect(counts.has(Math.min(wrongA, wrongB) + ':' + Math.max(wrongA, wrongB))).toBe(false);
+    });
     test('fixed saddle face connectivity survives neighbour traversal and empty/invalid/capacity states', () => {
         const n = 5,
             source = field(n, (x, y, z) => -(x * x + y * y + z * z > 0.85 ? 1 : 0) + (x * y > 0 ? 0.7 : -0.4));
