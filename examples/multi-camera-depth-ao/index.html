@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Multi-Camera Depth / AO Laboratory</title>
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <link rel="icon" href="data:," />
+        <style>
+            html,
+            body {
+                margin: 0;
+                height: 100%;
+                background: #101a26;
+                color: #eef3fb;
+                font:
+                    13px system-ui,
+                    sans-serif;
+                overflow: hidden;
+            }
+            canvas {
+                display: block;
+                width: 100%;
+                height: 100%;
+            }
+            #controls {
+                position: absolute;
+                left: 12px;
+                right: 12px;
+                bottom: 12px;
+                padding: 8px;
+                background: #101a26e0;
+                border: 1px solid #607080;
+                border-radius: 6px;
+                display: flex;
+                gap: 6px;
+                flex-wrap: wrap;
+            }
+            button {
+                font: inherit;
+                color: #e9eef5;
+                background: #294255;
+                border: 1px solid #6890a4;
+                border-radius: 4px;
+                padding: 6px 9px;
+            }
+            button[aria-pressed='false'] {
+                opacity: 0.65;
+            }
+            #status {
+                align-self: center;
+                font-size: 11px;
+            }
+            body[data-test='on'] #controls {
+                display: none;
+            }
+        </style>
+        <script type="importmap">
+            { "imports": { "cocosair": "/build/cocosair.module.js" } }
+        </script>
+    </head>
+    <body>
+        <canvas id="GameCanvas" aria-label="Two independent actual camera capture views with native labels"></canvas>
+        <nav id="controls">
+            <button id="ao" aria-pressed="true">AO A</button><button id="depthA" aria-pressed="false">Depth A</button
+            ><button id="depthB" aria-pressed="false">Depth B</button
+            ><button id="reverse" aria-pressed="false">Reverse camera order</button
+            ><button id="shape">Rotate cutout</button><button id="reset">Reset</button
+            ><output id="status">Initializing actual Custom pipeline…</output>
+        </nav>
+        <script type="module" src="./src/main.js"></script>
+    </body>
+</html>
