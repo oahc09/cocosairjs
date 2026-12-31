@@ -1086,6 +1086,15 @@ export class WebPipeline extends WebSetter implements BasicPipeline {
             desc.format = format;
         }
     }
+    /** @internal Borrow only the completed AIR TAAU depth history, retaining graph ownership. */
+    getAirTemporalDepthTexture (name: string, format: Format, width: number, height: number): Texture | null {
+        if (!name.startsWith('AIR_TAAU_Depth_')) return null;
+        const id = this.resourceGraph.find(name);
+        if (id === 0xFFFFFFFF || this.resourceGraph.getTraits(id).residency !== ResourceResidency.PERSISTENT) return null;
+        const texture = this._executor?._context.deviceTextures.get(name)?.texture;
+        return texture && texture.format === format && texture.width === width && texture.height === height ? texture : null;
+    }
+
     updateRenderTarget (name: string, width: number, height: number, format: Format = Format.UNKNOWN): void {
         const resId = this.resourceGraph.vertex(name);
         const desc = this.resourceGraph.getDesc(resId);

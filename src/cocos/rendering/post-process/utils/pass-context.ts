@@ -25,6 +25,7 @@ export class PassContext {
     layoutName = '';
 
     shadingScale = 1;
+    temporalUpscaled = false;
     viewport = new Rect();
     passViewport = new Rect();
 
@@ -155,6 +156,7 @@ export class PassContext {
             return;
         }
 
+        this.temporalUpscaled = false;
         let shadingScale = 1;
         // Match the builder's explicit pipeline precedence. A default UI camera does
         // not execute post-processing: global scene scale must not blur its native raster.

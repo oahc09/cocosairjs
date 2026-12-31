@@ -19,7 +19,7 @@ export class FSRPass extends SettingPass {
     outputNames = ['FSRColor'];
 
     checkEnable (camera: Camera): boolean {
-        let enable = super.checkEnable(camera);
+        let enable = super.checkEnable(camera) && !passContext.temporalUpscaled;
         if (EDITOR && camera.cameraUsage === CameraUsage.PREVIEW) {
             enable = false;
         }

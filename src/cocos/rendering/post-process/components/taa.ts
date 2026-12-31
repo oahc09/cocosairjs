@@ -1,5 +1,6 @@
 import { property, serializable } from '../../../core/data/class-decorator';
 import { ccclass, disallowMultiple, executeInEditMode, help, menu, range, slide, tooltip } from '../../../core/data/decorators';
+import type { TextureBase } from '../../../asset/assets/texture-base';
 import type { MeshRenderer } from '../../../3d/framework/mesh-renderer';
 import { TAA_RIGID_LIMIT } from '../../../../air/builtin/taa-rigid-motion';
 import { PostProcessSetting } from './post-process-setting';
@@ -23,6 +24,20 @@ export class TAA extends PostProcessSetting {
      */
     @property
     isolateTransparentHistory = false;
+
+    /** Opt-in full-viewport WebGL2 Custom temporal reconstruction to native output size.
+     * Unsupported pipeline combinations retain stock TAA; check runtime support before relying on it.
+     */
+    @property
+    temporalUpscale = false;
+
+    /** Spatial reconstruction of the current low-resolution source. */
+    reconstructionFilter: 'bilinear' | 'lanczos2' = 'lanczos2';
+
+    /** Optional scene-raster RGBA16F/RGBA32F motion data: RG stable current-to-prior UV,
+     * B previous positive eye-space depth, A validity. The producer owns and updates this texture.
+     */
+    motionVectorTexture: TextureBase | null = null;
 
     private readonly _trackedRigidMeshes = new Set<MeshRenderer>();
 

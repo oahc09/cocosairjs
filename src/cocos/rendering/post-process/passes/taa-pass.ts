@@ -1,6 +1,6 @@
 import { EDITOR } from 'internal:constants';
 import { Mat4, Vec2, Vec4 } from '../../../core';
-import { API, ClearFlagBit, Format } from '../../../gfx';
+import { API, ClearFlagBit, Format, FormatFeatureBit, Texture } from '../../../gfx';
 import { Camera, CameraUsage } from '../../../render-scene/scene';
 import { Pipeline } from '../../custom/pipeline';
 import { ResourceResidency } from '../../custom/types';
@@ -14,6 +14,7 @@ import { builtinResMgr } from '../../../asset/asset-manager';
 import { Material, Texture2D } from '../../../asset/assets';
 import { MaterialInstance } from '../../../render-scene';
 import { TAARigidMotion } from '../../../../air/builtin/taa-rigid-motion';
+import { airTemporalUpscaleEffect } from '../../../../air/builtin/taa-upscale';
 import { airWebGL2TAAFragment } from '../../../../air/builtin/taa-depth-clamp';
 
 const halton8 = [
@@ -103,6 +104,15 @@ class CameraHistory {
     snapshotMaterial: MaterialInstance | undefined;
     compositeMaterial: MaterialInstance | undefined;
     isolateTransparent = false;
+    temporalUpscale = false;
+    temporalMaterial: MaterialInstance | undefined;
+    temporalDepthMaterial: MaterialInstance | undefined;
+    temporalDepthFormat = Format.R32F;
+    nativeWidth = 0;
+    nativeHeight = 0;
+    readonly previousProjInv = new Mat4();
+    readonly previousOffset = new Vec2();
+    temporalReason = '';
 
     reset (): void {
         this.valid = false;
@@ -120,6 +130,7 @@ export class TAAPass extends SettingPass {
     private readonly histories = new Map<Camera, CameraHistory>();
     private readonly idle: CameraHistory[] = [];
     private nextSlot = 0;
+    private temporalBase: Material | undefined;
     private stockVariant: { name: string; program: string; hash: number; fragment: string; supported: boolean } | undefined;
 
     /** Recycle by peak concurrent cameras instead of accumulating persistent targets per camera ID. */
@@ -138,6 +149,9 @@ export class TAAPass extends SettingPass {
         state.scene = undefined;
         state.setting = undefined;
         state.maskMaterial?.setProperty('motionMaskTex', builtinResMgr.get('black-texture') as Texture2D);
+        state.temporalMaterial?.setProperty('airPrevDepthTex', builtinResMgr.get('black-texture') as Texture2D);
+        state.temporalMaterial?.setProperty('airObjectMotionTex', builtinResMgr.get('black-texture') as Texture2D);
+        state.temporalMaterial?.setProperty('motionMaskTex', builtinResMgr.get('black-texture') as Texture2D);
         state.rigidMotion?.destroy();
         state.rigidMotion = undefined;
         this.idle.push(state);
@@ -207,6 +221,71 @@ export class TAAPass extends SettingPass {
         return supported;
     }
 
+    private temporalDepthName (state: CameraHistory, index: number): string {
+        return `AIR_TAAU_Depth_${this._id}_${state.slot}_${state.temporalDepthFormat}_${index}`;
+    }
+
+    private borrowTemporalDepth (ppl: Pipeline, state: CameraHistory): Texture | null {
+        const web = ppl as Pipeline & {
+            getAirTemporalDepthTexture?: (name: string, format: Format, width: number, height: number) => Texture | null;
+        };
+        return web.getAirTemporalDepthTexture?.(
+            this.temporalDepthName(state, state.output), state.temporalDepthFormat, state.width, state.height,
+        ) ?? null;
+    }
+
+    /** @internal Diagnostic status, never equate a configured setting with an active backend. */
+    getTemporalUpscaleStatus (camera: Camera): { active: boolean; reason: string } {
+        const state = this.histories.get(camera);
+        return { active: state?.temporalUpscale ?? false, reason: state?.temporalReason ?? 'camera not active' };
+    }
+
+    private prepareTemporal (camera: Camera, ppl: Pipeline, state: CameraHistory, setting: TAA): void {
+        let reason = 'not requested';
+        let enabled = false;
+        let format = Format.UNKNOWN;
+        if (setting.temporalUpscale) {
+            const viewport = camera.viewport;
+            const features = FormatFeatureBit.RENDER_TARGET | FormatFeatureBit.SAMPLED_TEXTURE;
+            for (const candidate of [Format.R32F, Format.RGBA32F]) {
+                if ((ppl.device.getFormatFeatures(candidate) & features) === features) { format = candidate; break; }
+            }
+            if (ppl.device.gfxAPI !== API.WEBGL2 || EDITOR) reason = 'WebGL2 runtime required';
+            else if (viewport.x !== 0 || viewport.y !== 0 || viewport.width !== 1 || viewport.height !== 1) reason = 'full viewport required';
+            else if (setting.isolateTransparentHistory || camera.node.getComponent(TAAMask)?.mask) reason = 'transparent isolation/authored mask not supported with temporal upscale';
+            else if (passContext.shadingScale < 0.5 || passContext.shadingScale > 1) reason = 'scene shading scale outside [0.5,1]';
+            else if (format === Format.UNKNOWN) reason = 'sampleable float depth render target unavailable';
+            else if (typeof (ppl as any).getAirTemporalDepthTexture !== 'function') reason = 'persistent depth history unavailable';
+            else if (!this.supportsStockVariant()) reason = 'unsupported stock effect';
+            else {
+                try {
+                    if (!this.temporalBase) {
+                        const materialEffect = this.material.effectAsset;
+                        const effect = materialEffect && airTemporalUpscaleEffect(materialEffect);
+                        if (effect) {
+                            const base = new Material();
+                            base.initialize({ effectAsset: effect });
+                            this.temporalBase = base;
+                        }
+                    }
+                    if (this.temporalBase?.passes.length) { enabled = true; reason = 'active'; }
+                    else reason = 'effect could not be derived';
+                } catch (error) {
+                    reason = 'effect registration failed: ' + String(error);
+                }
+            }
+        }
+        const nw = camera.window.width;
+        const nh = camera.window.height;
+        if (state.temporalUpscale !== enabled || state.temporalDepthFormat !== format || state.nativeWidth !== nw || state.nativeHeight !== nh) state.reset();
+        if (setting.temporalUpscale && !enabled && state.temporalReason !== reason) console.warn('AIR_TAAU_FALLBACK:', reason);
+        state.temporalUpscale = enabled;
+        state.temporalReason = reason;
+        state.temporalDepthFormat = format;
+        state.nativeWidth = nw;
+        state.nativeHeight = nh;
+    }
+
     prepareCamera (camera: Camera, ppl: Pipeline, allowsIsolation = false): void {
         let state = this.histories.get(camera);
         if (!state) {
@@ -215,6 +294,7 @@ export class TAAPass extends SettingPass {
         }
         const { width, height } = passContext.viewport;
         const setting = this.setting;
+        this.prepareTemporal(camera, ppl, state, setting);
         let isolateTransparent = false;
         if (allowsIsolation && setting.isolateTransparentHistory && ppl.device.gfxAPI === API.WEBGL2
             && !EDITOR && !camera.node.getComponent(TAAMask)?.mask) {
@@ -265,8 +345,77 @@ export class TAAPass extends SettingPass {
         camera.frustum.update(camera.matViewProj, camera.matViewProjInv);
     }
 
+    private renderTemporal (camera: Camera, ppl: Pipeline, state: CameraHistory): void {
+        const setting = this.setting;
+        const cameraID = getCameraUniqueID(camera);
+        const black = builtinResMgr.get('black-texture') as Texture2D;
+        const priorDepth = state.valid ? this.borrowTemporalDepth(ppl, state) : null;
+        if (!priorDepth) state.valid = false;
+        const previous = state.output;
+        const next = state.valid ? 1 - previous : 0;
+        const input = this.lastPass!.slotName(camera, 0);
+        state.temporalDepthMaterial ??= new MaterialInstance({ parent: this.temporalBase! });
+        state.temporalMaterial ??= new MaterialInstance({ parent: this.temporalBase! });
+        const depth = state.temporalDepthMaterial;
+        depth.setProperty('airTemporalOptions', new Vec4(1, 0, 0, 0));
+        depth.setProperty('motionMaskTex', black);
+        depth.setProperty('airPrevDepthTex', black);
+        depth.setProperty('airObjectMotionTex', black);
+        passContext.clearFlag = ClearFlagBit.COLOR;
+        Vec4.set(passContext.clearColor, 0, 0, 0, 1);
+        passContext.material = depth;
+        passContext
+            .updatePassViewPort()
+            .addRenderPass('DeferredTAA0', `CameraTAAUDepth${cameraID}`)
+            .setPassInput(input, 'inputTexture')
+            .setPassInput(passContext.depthSlotName, 'depthTex')
+            .setPassInput(input, 'taaPrevTexture')
+            .addRasterView(this.temporalDepthName(state, next), state.temporalDepthFormat, true, ResourceResidency.PERSISTENT)
+            .blitScreen(0)
+            .version();
+
+        let rigidMode = 0;
+        if (setting.trackedRigidMotion.size || state.rigidMotion) {
+            state.rigidMotion ??= new TAARigidMotion();
+            rigidMode = state.rigidMotion.prepare(setting.trackedRigidMotion, camera, state.width, state.height, state.valid);
+        }
+        const authored = setting.motionVectorTexture?.getGFXTexture();
+        const motionValid = !!authored && authored.width === state.width && authored.height === state.height
+            && (authored.format === Format.RGBA16F || authored.format === Format.RGBA32F);
+        const material = state.temporalMaterial;
+        material.setProperty('airTemporalOptions', new Vec4(0, setting.reconstructionFilter === 'lanczos2' ? 1 : 0, motionValid ? 1 : 0, 0));
+        material.setProperty('airPrevDepthTex', priorDepth ?? black);
+        material.setProperty('airObjectMotionTex', motionValid ? authored! : black);
+        material.setProperty('motionMaskTex', rigidMode ? state.rigidMotion!.texture! : black);
+        material.setProperty('inputViewPort', new Vec4(state.previousOffset.x, state.previousOffset.y, 0, 0));
+        material.setProperty('taaParams1', new Vec4(state.offset.x, state.offset.y, state.valid ? setting.feedback : 0, rigidMode));
+        material.setProperty('taaTextureSize', new Vec4(1 / state.width, 1 / state.height, 1 / state.nativeWidth, 1 / state.nativeHeight));
+        material.setProperty('taaPrevViewProj', state.valid ? state.previous.clone() : camera.matViewProj.clone());
+        material.setProperty('airPrevProjInv', state.valid ? state.previousProjInv.clone() : camera.matProjInv.clone());
+        passContext.material = material;
+        passContext.viewport.width = state.nativeWidth;
+        passContext.viewport.height = state.nativeHeight;
+        passContext.shadingScale = 1;
+        passContext.temporalUpscaled = true;
+        passContext
+            .updatePassViewPort()
+            .addRenderPass(`DeferredTAA${next}`, `CameraTAAUResolve${cameraID}`)
+            .setPassInput(input, 'inputTexture')
+            .setPassInput(passContext.depthSlotName, 'depthTex')
+            .setPassInput(state.valid ? this.historyName(state, previous) : input, 'taaPrevTexture')
+            .addRasterView(this.historyName(state, next), Format.RGBA16F, true, ResourceResidency.PERSISTENT)
+            .blitScreen(0)
+            .version();
+        state.output = next;
+        state.previous.set(camera.matViewProj);
+        state.previousProjInv.set(camera.matProjInv);
+        state.previousOffset.set(state.offset);
+        state.valid = true;
+    }
+
     public render (camera: Camera, ppl: Pipeline): void {
         const state = this.histories.get(camera)!;
+        if (state.temporalUpscale) { this.renderTemporal(camera, ppl, state); return; }
         const cameraID = getCameraUniqueID(camera);
         const setting = this.setting;
         passContext.clearFlag = ClearFlagBit.COLOR;
