@@ -241,7 +241,14 @@
       "observations": [
         "B02"
       ],
-      "status": "NOT_RUN"
+      "status": "NOT_RUN",
+      "progress": "Actual native WebGPU local slice atlas, compute-only steady update, depth-clipped Beer-Lambert, emissive/lighting/shadow path and native Cocos opaque attachment integration authored. First source-bound software GPU proof: 14 optical checks max relative error 0.0554%, actual 2431 foreground pixels with zero leaks, 1k/10k/50k and 1/2/4 independent volume fields, no steady mapAsync; see ex08/first-native-webgpu.json. WebGL2 fallback initially reported correct capability and count but visual RED: all 703 changed pixels y176..191, zero above y150 (downward cone). Source fix local -Z to +Y and radial alpha underway, final same-source rebuild pending. Physical GPU and full gallery acceptance NOT_RUN.",
+      "partialEvidence": [
+        "ex08/first-native-webgpu.json",
+        "ex08/first-native-webgl2.json",
+        "ex08/fallback-direction-red.png",
+        "volume-shader-preflight.json"
+      ]
     },
     {
       "id": "U11",
