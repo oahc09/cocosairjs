@@ -757,7 +757,7 @@
       "upstreamPath": "cocos/3d/assets/mesh.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "PG-18/21: bone-space bounds use weak skeleton identity plus full bindpose data instead of trusting cached skeleton.hash; reset, dynamic data updates and destroy invalidate the cache. Weighted joint indices, attribute layout, weights, positions and bindposes reject invalid input with actionable AIR_E_SKINNING_* diagnostics. Unweighted/unused joints remain legal null bounds; only complete calculations enter the cache. Native mesh/model abstractions and upstream baseline are preserved.; ENG-01..04: native dynamic preflight, semantic partial streams, retained index validation, bounds refresh, retryable buffer allocation and cleanup. Invalid inputs commit no CPU/GPU update.  2026-10-24 A4: emit a geometry-commit event only after successful dynamic buffer/count/bounds updates. ; U05: optional instance morph weights are applied to POSITION displacements before bone-space bounds; base shared-mesh cache remains separate, with finite/layout guards. Static batch merge uses the maximum actual rebased index, reserves fixed-restart markers, uses supported WebGPU index widths, and records the aligned index-buffer offset."
+      "reason": "PG-18/21: bone-space bounds use weak skeleton identity plus full bindpose data instead of trusting cached skeleton.hash; reset, dynamic data updates and destroy invalidate the cache. Weighted joint indices, attribute layout, weights, positions and bindposes reject invalid input with actionable AIR_E_SKINNING_* diagnostics. Unweighted/unused joints remain legal null bounds; only complete calculations enter the cache. Native mesh/model abstractions and upstream baseline are preserved.; ENG-01..04: native dynamic preflight, semantic partial streams, retained index validation, bounds refresh, retryable buffer allocation and cleanup. Invalid inputs commit no CPU/GPU update.  2026-10-24 A4: emit a geometry-commit event only after successful dynamic buffer/count/bounds updates. ; U05: optional instance morph weights are applied to POSITION displacements before bone-space bounds; base shared-mesh cache remains separate, with finite/layout guards. Static batch merge uses the maximum actual rebased index, reserves fixed-restart markers, uses supported WebGPU index widths, and records the aligned index-buffer offset. U04: preserve dynamic list vertex 65535 using capacity-based 32-bit GPU storage with immutable typed input and topology."
     },
     {
       "airPath": "src/cocos/3d/assets/morph-rendering.ts",
@@ -911,7 +911,7 @@
       "upstreamPath": "cocos/3d/misc/create-mesh.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a)",
       "modified": true,
-      "reason": "V1.2 G0 上游漂移修复：对齐 alpha.34 #336 (60f9352c56) createMesh 按最大索引值自适应 R16UI/R32UI；Air 副本逐字节等于官方原文; CB-04 retain zero-valued POINT_LIST via nullish defaults for static/dynamic meshes; pass topology remains explicit.; ENG-01/02/04: explicit capacity/index/readiness validation before out reset and allocation; omitted options retain 1024 defaults; empty typed streams reserve native layouts. AIR: widen static indices at 0xFFFF to preserve the vertex on WebGL2 with fixed primitive restart."
+      "reason": "V1.2 G0 上游漂移修复：对齐 alpha.34 #336 (60f9352c56) createMesh 按最大索引值自适应 R16UI/R32UI；Air 副本逐字节等于官方原文; CB-04 retain zero-valued POINT_LIST via nullish defaults for static/dynamic meshes; pass topology remains explicit.; ENG-01/02/04: explicit capacity/index/readiness validation before out reset and allocation; omitted options retain 1024 defaults; empty typed streams reserve native layouts. AIR: widen static indices at 0xFFFF to preserve the vertex on WebGL2 with fixed primitive restart. U04: preserve dynamic list vertex 65535 using capacity-based 32-bit GPU storage with immutable typed input and topology."
     },
     {
       "airPath": "src/cocos/3d/misc/index.ts",
@@ -9353,7 +9353,7 @@
       "upstreamPath": null,
       "baseline": "AIR engine contracts 2026-10-06",
       "modified": true,
-      "reason": "AIR-owned native mesh validation; no parallel Mesh abstraction."
+      "reason": "AIR-owned native mesh validation; no parallel Mesh abstraction. U04: preserve dynamic list vertex 65535 using capacity-based 32-bit GPU storage with immutable typed input and topology."
     },
     {
       "airPath": "src/cocos/scene-graph/node-transform-validation.ts",

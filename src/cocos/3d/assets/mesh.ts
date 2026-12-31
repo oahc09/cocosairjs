@@ -138,6 +138,8 @@ export declare namespace Mesh {
      * @zh 动态信息，用于创建动态网格
      */
     export interface IDynamicInfo {
+        /** Original Uint16 input contract when a list reserves Uint32 GPU storage for vertex 65535. */
+        indexInputStride?: 2;
         /**
          * @en max submesh count
          * @zh 最大子模型个数。
