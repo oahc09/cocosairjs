@@ -61,6 +61,60 @@ async function main() {
             ],
         });
         result.browser = browser.version();
+        if (process.env.AIR_PLANAR_ORACLE) {
+            const page = await browser.newPage({ viewport: { width: 160, height: 160 }, deviceScaleFactor: 1 }),
+                row = { backend: 'webgpu', errors: [], warnings: [], external: [], shots: [] };
+            result.rows.push(row);
+            page.on('pageerror', (e) => {
+                row.errors.push(e.message);
+                console.error(e.message);
+            });
+            await page.route('**/*', (r) => {
+                if (
+                    r
+                        .request()
+                        .url()
+                        .startsWith(origin + '/')
+                )
+                    return r.continue();
+                row.external.push(r.request().url());
+                return r.abort();
+            });
+            try {
+                await page.goto(origin + '/' + example + '/planar-oracle.html');
+                await Promise.race([
+                    page.waitForFunction(() => window.oracleDone, undefined, { timeout: 60000 }),
+                    new Promise((_, reject) => page.once('pageerror', reject)),
+                ]);
+                const actual = await page.evaluate(() => ({
+                    receipt: window.oracleReceipt,
+                    error: window.oracleError,
+                }));
+                if (actual.receipt?.captures) {
+                    for (const [name, png] of Object.entries(actual.receipt.captures)) {
+                        const bytes = Buffer.from(png, 'base64');
+                        if (out) {
+                            fs.mkdirSync(out, { recursive: true });
+                            fs.writeFileSync(path.join(out, name + '.png'), bytes);
+                        }
+                        row.shots.push({ name, sha256: sha(bytes), bytes: bytes.length });
+                    }
+                    delete actual.receipt.captures;
+                }
+                row.oracle = actual.receipt;
+                row.closed = true;
+                assert(!actual.error, actual.error);
+                assert(actual.receipt?.ok, JSON.stringify(actual.receipt));
+            } catch (e) {
+                row.failure = e.stack || String(e);
+                console.error(row.failure);
+            } finally {
+                await page.close();
+            }
+            if (row.failure) process.exitCode = 1;
+            return;
+        }
+
         for (const backend of process.env.AIR_TEST_BACKEND ? [process.env.AIR_TEST_BACKEND] : ['webgpu', 'webgl2']) {
             const viewport = process.env.AIR_TEST_SMALL ? { width: 364, height: 384 } : { width: 640, height: 400 };
             const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
