@@ -42,6 +42,7 @@ import { Vec4 } from '../../../../cocos/core/math';
 import { check } from '../schema';
 import { airDirectGGXShader } from './direct-ggx';
 import { gltfEffect, UV_SLOTS } from './standard-effect';
+import { airVoxelProbeDiffuseShader } from './voxel-probe-diffuse';
 import { airRetroShader } from './retroreflection';
 import { airParallaxShader } from './parallax-occlusion';
 import { textureTransform, textureUVExpression } from './texture-slots';
@@ -70,6 +71,7 @@ export const SCENE_INFO_CONSTANT = 'airSceneColorInfo';
 const OPTICS_CONSTANT = 'airTransmissionOptics';
 const POM_CONSTANT = 'airParallaxParams', POM_MASK = 'airParallaxMask';
 const RETRO_CONSTANT = 'airRetroreflectionParams';
+const VOXEL_ORIGIN='airVoxelProbeOrigin', VOXEL_STEP='airVoxelProbeInvStep', VOXEL_DIMS='airVoxelProbeDims';
 
 /** Physical samplers appended after the base standard's bindings 0..14. */
 export const PHYSICAL_SAMPLERS = [
@@ -90,6 +92,7 @@ export const PHYSICAL_SAMPLERS = [
     { name: 'sheenRoughnessMap', binding: 29, macro: 'USE_AIR_SHEEN_ROUGHNESS_MAP' },
     { name: 'parallaxHeightMap', binding: 30, macro: 'USE_AIR_PARALLAX' },
     { name: 'retroreflectionMap', binding: 31, macro: 'USE_AIR_RETROREFLECTION_MAP' },
+    { name: 'airVoxelProbeTex', binding: 32, macro: 'USE_AIR_VOXEL_PROBES' },
 ] as const;
 
 /** Normalized scalars for the physical uniform (identity when all defaults hold). */
@@ -149,6 +152,7 @@ export function gltfPhysicalEffect(): EffectAsset {
             { name: 'AIR_PHYSICAL_TANGENT_SPACE', type: 'boolean' },
             { name: 'USE_AIR_DIRECT_MULTISCATTER', type: 'boolean' },
             { name: 'USE_AIR_IOR', type: 'boolean' },
+            { name: 'USE_AIR_VOXEL_PROBES', type: 'boolean' },
             { name: 'USE_AIR_PARALLAX', type: 'boolean' },
             { name: 'USE_AIR_RETROREFLECTION', type: 'boolean' },
             { name: 'USE_AIR_RETROREFLECTION_MAP', type: 'boolean' },
@@ -205,7 +209,7 @@ export function gltfPhysicalEffect(): EffectAsset {
             if (!block.members.some((m) => m.name === BUMP_CONSTANT)) {
                 block.members.push(new Uniform(BUMP_CONSTANT, Type.FLOAT4, 1));
             }
-            for (const member of [TRANSMISSION_CONSTANT, ATTENUATION_CONSTANT, SCENE_INFO_CONSTANT, OPTICS_CONSTANT, POM_CONSTANT, POM_MASK, RETRO_CONSTANT]) {
+            for (const member of [TRANSMISSION_CONSTANT, ATTENUATION_CONSTANT, SCENE_INFO_CONSTANT, OPTICS_CONSTANT, POM_CONSTANT, POM_MASK, RETRO_CONSTANT, VOXEL_ORIGIN, VOXEL_STEP, VOXEL_DIMS]) {
                 if (!block.members.some((m) => m.name === member)) {
                     block.members.push(new Uniform(member, Type.FLOAT4, 1));
                 }
@@ -291,7 +295,7 @@ export function gltfPhysicalEffect(): EffectAsset {
                         nl +
                         `uniform highp vec4 ${ATTENUATION_CONSTANT};` +
                         nl +
-                        `uniform highp vec4 ${SCENE_INFO_CONSTANT};` + nl + `uniform highp vec4 ${OPTICS_CONSTANT};` + nl + `uniform highp vec4 ${POM_CONSTANT};` + nl + `uniform highp vec4 ${POM_MASK};` + nl + `uniform highp vec4 ${RETRO_CONSTANT};` +
+                        `uniform highp vec4 ${SCENE_INFO_CONSTANT};` + nl + `uniform highp vec4 ${OPTICS_CONSTANT};` + nl + `uniform highp vec4 ${POM_CONSTANT};` + nl + `uniform highp vec4 ${POM_MASK};` + nl + `uniform highp vec4 ${RETRO_CONSTANT};` + nl + `uniform highp vec4 ${VOXEL_ORIGIN};` + nl + `uniform highp vec4 ${VOXEL_STEP};` + nl + `uniform highp vec4 ${VOXEL_DIMS};` +
                         nl +
                         frag,
                 );
@@ -319,7 +323,7 @@ export function gltfPhysicalEffect(): EffectAsset {
                             nl +
                             `vec4 ${ATTENUATION_CONSTANT};` +
                             nl +
-                            `vec4 ${SCENE_INFO_CONSTANT};` + nl + `vec4 ${OPTICS_CONSTANT};` + nl + `vec4 ${POM_CONSTANT};` + nl + `vec4 ${POM_MASK};` + nl + `vec4 ${RETRO_CONSTANT};` +
+                            `vec4 ${SCENE_INFO_CONSTANT};` + nl + `vec4 ${OPTICS_CONSTANT};` + nl + `vec4 ${POM_CONSTANT};` + nl + `vec4 ${POM_MASK};` + nl + `vec4 ${RETRO_CONSTANT};` + nl + `vec4 ${VOXEL_ORIGIN};` + nl + `vec4 ${VOXEL_STEP};` + nl + `vec4 ${VOXEL_DIMS};` +
                             nl +
                             tail,
                     );
@@ -616,7 +620,19 @@ export function gltfPhysicalEffect(): EffectAsset {
                 '}',
                 '#endif',
             ].join(nl);
-            frag = frag.replace(shadingDecl, `${anisoFn}\n${airRetroShader}\n${iriFn}\n${projectedOptics}\n${shadingDecl}`);
+            frag = frag.replace(shadingDecl, `${airVoxelProbeDiffuseShader}\n${anisoFn}\n${airRetroShader}\n${iriFn}\n${projectedOptics}\n${shadingDecl}`);
+            // Replace the existing diffuse ambient term only when an explicitly attached,
+            // completed voxel texture covers this point; preserve direct/metal/IBL specular.
+            for(const [original,irradiance] of [
+                ['finalColor += SHEvaluate(N) * diffuse * s.occlusion;', 'SHEvaluate(N)'],
+                ['finalColor += ambDiff.rgb * cc_ambientSky.w * diffuse * s.occlusion;', 'ambDiff.rgb * cc_ambientSky.w'],
+            ]) {
+                frag=frag.replace(original, [
+                    '#if USE_AIR_VOXEL_PROBES',
+                    'finalColor += airVoxelProbeMix(' + irradiance + ',position,N) * diffuse * s.occlusion;',
+                    '#else',original,'#endif',
+                ].join(nl));
+            }
             const emissiveAnchor = 'finalColor += s.emissive;';
             if (!frag.includes(emissiveAnchor)) {
                 throw new Error(`physical effect: '${emissiveAnchor}' missing in ${shader.name} [${language}]`);
@@ -887,6 +903,10 @@ export function gltfPhysicalEffect(): EffectAsset {
             pass.properties.parallaxHeightMap = { value: 'white', type: Type.SAMPLER2D };
             pass.properties[RETRO_CONSTANT] = { type: Type.FLOAT4, value: [0,0,0,0] };
             pass.properties.retroreflectionMap = { type: Type.SAMPLER2D, value: 'white' };
+            pass.properties[VOXEL_ORIGIN] = { type: Type.FLOAT4, value: [0,0,0,0] };
+            pass.properties[VOXEL_STEP] = { type: Type.FLOAT4, value: [1,1,1,0] };
+            pass.properties[VOXEL_DIMS] = { type: Type.FLOAT4, value: [1,1,1,0] };
+            pass.properties.airVoxelProbeTex = { type: Type.SAMPLER2D, value: 'black' };
         }
     }
     effect.onLoaded();
