@@ -242,11 +242,12 @@
         "B02"
       ],
       "status": "NOT_RUN",
-      "progress": "Actual native WebGPU local slice atlas, compute-only steady update, depth-clipped Beer-Lambert, emissive/lighting/shadow path and native Cocos opaque attachment integration authored. First source-bound software GPU proof: 14 optical checks max relative error 0.0554%, actual 2431 foreground pixels with zero leaks, 1k/10k/50k and 1/2/4 independent volume fields, no steady mapAsync; see ex08/first-native-webgpu.json. WebGL2 fallback initially reported correct capability and count but visual RED: all 703 changed pixels y176..191, zero above y150 (downward cone). Source fix local -Z to +Y and radial alpha underway, final same-source rebuild pending. Physical GPU and full gallery acceptance NOT_RUN.",
+      "progress": "Final same-source browser matrix on software GPU (1080 bound source paths): 14 analytic optical checks, max relative error 0.0554%; 8 exact trilinear slice contributions, 0 opaque edge leaks / 2210 visible pixels, real Cocos camera foreground 2431/2431 unchanged and 15974 visible pixels absorbed. Actual 1k/10k/50k, 1/2/4 independent fields, lighting/emission/shadow, zero steady CPU map read, pause/seed exact, moving field reuses atlas, out-of-bounds/clear exact zero, native validation confirms retired old texture, 192000→109056→0 accounted bytes. WebGL2 explicit capability downgrade 109 native particles, GL error0, actual visual RED→GREEN: 0→4009 changed pixels above y150. Native receipt and 11 compositor frames in ex08/final-native.json. Public fire/smoke/fog examples added, formal example promotion and physical GPU NOT_RUN; overlapping independent fields need explicit order (not joint integration).",
       "partialEvidence": [
         "ex08/first-native-webgpu.json",
         "ex08/first-native-webgl2.json",
         "ex08/fallback-direction-red.png",
+        "ex08/final-native.json",
         "volume-shader-preflight.json"
       ]
     },
