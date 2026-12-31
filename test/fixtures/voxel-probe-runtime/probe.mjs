@@ -76,6 +76,34 @@ function makeGLB(doc,bytes){
 const j=new TextEncoder().encode(JSON.stringify(doc)),size=(j.length+3)&~3,result=new ArrayBuffer(28+size+bytes.length),v=new DataView(result),w=new Uint8Array(result);
 v.setUint32(0,0x46546c67,true);v.setUint32(4,2,true);v.setUint32(8,result.byteLength,true);v.setUint32(12,size,true);v.setUint32(16,0x4e4f534a,true);w.fill(32,20,20+size);w.set(j,20);v.setUint32(20+size,bytes.length,true);v.setUint32(24+size,0x004e4942,true);w.set(bytes,28+size);return result;
 }
+// Native full-target capture: presentation PNG uses the rendered color bytes, not a software rerender.
+async function capture() {
+ const w=65,h=65,tex=target.getGFXTexture();let f32;
+ if(dev.gl) {
+   const gl=dev.gl,fbo=gl.createFramebuffer(),prev=gl.getParameter(gl.FRAMEBUFFER_BINDING);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex.getTextureHandle(),0);
+   f32=new Float32Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.FLOAT,f32);
+   const err=gl.getError();gl.bindFramebuffer(gl.FRAMEBUFFER,prev);gl.deleteFramebuffer(fbo);if(err)throw Error('full target read '+err);
+ }else{
+   const gpu=dev.nativeDevice,row=768,buf=gpu.createBuffer({size:row*h,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST}),enc=gpu.createCommandEncoder();
+   enc.copyTextureToBuffer({texture:tex.getTextureHandle()},{buffer:buf,bytesPerRow:row},[w,h]);
+   gpu.queue.submit([enc.finish()]);await buf.mapAsync(GPUMapMode.READ);
+   f32=new Float32Array(w*h*4);const v=new Uint16Array(buf.getMappedRange());
+   for(let y=0;y<h;y++)for(let x=0;x<w*4;x++) f32[(y*w*4)+x]=half(v[y*row/2+x]);
+   buf.unmap();buf.destroy();
+ }
+ const canv=document.createElement('canvas');canv.width=w;canv.height=h;const c=canv.getContext('2d'),img=c.createImageData(w,h);
+ let covered=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=(y*w+x)*4,j=((dev.gl?h-1-y:y)*w+x)*4;
+   if(Math.max(f32[j],f32[j+1],f32[j+2])>0.001) covered++;
+   for(let k=0;k<3;k++)img.data[i+k]=Math.round(255*Math.max(0,Math.min(1,f32[j+k])));
+   img.data[i+3]=255;
+ }
+ c.putImageData(img,0,0);
+ return {png:canv.toDataURL('image/png'),covered};
+}
+
 const rows=[],errors=[];let baker,asset,inst,detach;
 const gpu=dev.nativeDevice;
 gpu.addEventListener('uncapturederror',e=>errors.push(e.error.message));
@@ -122,21 +150,21 @@ try{
  asset=await new cc.GLTFLoader({directGGXMultiscatter:true}).parseAsync(makeGLB(doc,raw));inst=asset.instantiate();scene.addChild(inst.root);
  const r=inst.root.getComponentInChildren(cc.MeshRenderer),mat=r.getMaterialInstance(0);
  const diagnose=async()=>{const di=asset.instantiate();scene.addChild(di.root);const dr=di.root.getComponentInChildren(cc.MeshRenderer),d=debugMaterial(mat);r.enabled=false;dr.setMaterial(d.m,0);try{return await frame();}finally{di.dispose();r.enabled=true;d.m.destroy();d.e.destroy();}};
- const original=await frame();baker=await cc.createAirVoxelProbeBaker(app);detach=baker.attachMaterial(mat);
+ const original=await frame();baker=await cc.createAirVoxelProbeBaker(app);let assetRejected=false;try{baker.attachMaterial(asset.materials[0]);}catch(e){assetRejected=e.code==='AIR_E_VOXEL_MATERIAL';}if(!assetRejected)throw Error('asset must explicitly reject macro no-op');detach=baker.attachMaterial(mat);
  const attached=await frame();
  const g1=await baker.start(input(false));const before=await frame();
  const step=await baker.advance(1);const partial=await frame();
  if(step.ready||baker.texture)throw Error('partial texture leaked');
  const ready=await baker.advance(1),tex1=baker.texture,atlas=await readAtlas(tex1);
- const lit=await frame(),sh=await diagnose();
- rows.push({name:'open',g1,original,attached,before,partial,step,ready,atlas,lit,sh});
+ const lit=await frame();if(new URL(location.href).searchParams.has('capture'))(window.nativeShots??={})['open']=(await capture()).png;const sh=await diagnose();
+ rows.push({name:'open',g1,assetRejected,original,attached,before,partial,step,ready,atlas,lit,sh});
  const g2=await baker.start(input(false));const invalidated=await frame(),oldStillBound=mat.getProperty('airVoxelProbeTex')===tex1;
  await baker.advance(1);let canceled=false;const pending=baker.advance(1);baker.invalidate();
  try{await pending;}catch(e){canceled=e.code==='AIR_E_VOXEL_CANCELED';if(!canceled)throw e;}
  rows.push({name:'cancel',g2,oldStillBound,invalidated,canceled,ready:baker.progress.ready,visible:baker.texture!==null});
  for(const [name,color] of [['black',[0,0,0]],['red-wall',[.8,.15,.05]]]){
  const generation=await baker.start(input(true,color)); const oldInvisible=await frame();const finished=await baker.advance();const values=await readAtlas(baker.texture);
- const lit=await frame(),sh=await diagnose();
+ const lit=await frame();if(new URL(location.href).searchParams.has('capture'))(window.nativeShots??={})[name]=(await capture()).png;const sh=await diagnose();
  rows.push({name,generation,oldInvisible,finished,atlas:values,lit,sh});
  }
  const beforeDispose=baker.texture;detach();detach=undefined;const afterDetach=await frame();baker.dispose();const disposed=baker.progress;

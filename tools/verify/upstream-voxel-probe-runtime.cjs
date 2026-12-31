@@ -135,7 +135,7 @@ async function main() {
             for(const row of [o.attached,o.before,o.partial,cancel.invalidated,black.oldInvisible,red.oldInvisible,end.afterDetach])assert.deepEqual(row,o.original,'unpublished or detached GI must not alter pixels');
             assert(o.lit[2]>o.lit[0]&&o.lit[2]>.05,'actual lit sky color');assert.deepEqual(black.lit,o.original);
             assert(red.lit[0]>red.lit[1]*1.5&&red.lit[0]>.1,'actual colored-wall diffuse');
-            assert(o.ready.ready&&!o.step.ready&&cancel.canceled&&!cancel.oldStillBound&&!cancel.ready&&!cancel.visible);
+            assert(o.assetRejected);assert(o.ready.ready&&!o.step.ready&&cancel.canceled&&!cancel.oldStillBound&&!cancel.ready&&!cancel.visible);
             assert(end.disposed.disposed&&!end.visible&&!end.oldBound);
 
         }

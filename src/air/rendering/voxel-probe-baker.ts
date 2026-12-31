@@ -4,7 +4,7 @@ import { API } from '../../cocos/gfx';
 import type { WebGPUDevice } from '../../cocos/gfx/webgpu/webgpu-device';
 import { director } from '../../cocos/game/director';
 import { Texture2D } from '../../cocos/asset/assets/texture-2d';
-import type { Material } from '../../cocos/asset/assets/material';
+import { MaterialInstance } from '../../cocos/render-scene/core/material-instance';
 import { builtinResMgr } from '../../cocos/asset/asset-manager/builtin-res-mgr';
 import { Vec4 } from '../../cocos/core/math';
 import type { AirApp } from '../app';
@@ -48,7 +48,7 @@ export interface AirVoxelProbeBaker {
     start(input: AirVoxelProbeInput): Promise<number>;
     advance(maxProbes?: number): Promise<AirVoxelProbeProgress>;
     /** Experimental forward PBR material created by GLTFLoader's physical material path. */
-    attachMaterial(material: Material, strength?: number): () => void;
+    attachMaterial(material: MaterialInstance, strength?: number): () => void;
     invalidate(): void;
     dispose(): void;
 }
@@ -65,6 +65,8 @@ const xyz = (a: XYZ): [number, number, number] => [a[0], a[1], a[2]];
 const vec = (a: XYZ, w = 0): Vec4 => new Vec4(a[0], a[1], a[2], w);
 
 function normalize(input: AirVoxelProbeInput) {
+    if(!input||typeof input!=='object')fail('AIR_E_VOXEL_INPUT','grid input required');
+    if(input.directions!==undefined&&!(input.directions instanceof Float32Array))fail('AIR_E_VOXEL_INPUT','directions must be Float32Array XYZ triples');
     checkXYZ(input.size, n => int(n,1,256), 'size must be 3 integers in [1,256]');
     checkXYZ(input.probeSize, n => int(n,1,4096), 'probeSize must be positive integer XYZ');
     checkXYZ(input.probeOrigin, finite, 'probeOrigin must be finite XYZ');
@@ -122,7 +124,7 @@ export async function createAirVoxelProbeBaker(app: AirApp): Promise<AirVoxelPro
         assertWebGPUResourceUsesIdle(owner!);
     };
     let disposed=false, generation=0, current:Job|null=null, creating=false, inFlight=false;
-    const bindings=new Map<Material,number>();
+    const bindings=new Map<MaterialInstance,number>();
     const black=builtinResMgr.get('black-texture') as Texture2D;
     const module=device.createShaderModule({label:'AIR progressive voxel L2 SH',code:airVoxelProbeBakeWGSL});
     const diagnostics=(await module.getCompilationInfo()).messages;
@@ -132,7 +134,7 @@ export async function createAirVoxelProbeBaker(app: AirApp): Promise<AirVoxelPro
     type Input=ReturnType<typeof normalize>;
     type Job={generation:number;input:Input;buffers:GPUBuffer[];uniform:GPUBuffer;coeff:GPUBuffer;group:GPUBindGroup;texture:Texture2D;done:number;ready:boolean;busy:boolean};
     const progress=():AirVoxelProbeProgress=>Object.freeze({generation,complete:current?.done??0,total:current?.input.count??0,ready:current?.ready??false,disposed});
-    const refresh=(material:Material,strength:number)=>{
+    const refresh=(material:MaterialInstance,strength:number)=>{
         if(!material.isValid){bindings.delete(material);return;}
         const j=current?.ready?current:null;
         material.setProperty('airVoxelProbeTex',j?.texture??black);
@@ -172,8 +174,8 @@ export async function createAirVoxelProbeBaker(app: AirApp): Promise<AirVoxelPro
             const rays=make(i.directions.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,i.directions);
             const coeff=make(i.count*256,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC);
             texture=new Texture2D();texture.name='AIR voxel SH generation '+g;
-            texture.reset({width:16,height:i.count,format:Texture2D.PixelFormat.RGBA32F,mipmapLevel:1});
             texture.setFilters(Texture2D.Filter.NEAREST,Texture2D.Filter.NEAREST);texture.setMipFilter(Texture2D.Filter.NONE);
+            texture.reset({width:16,height:i.count,format:Texture2D.PixelFormat.RGBA32F,mipmapLevel:1});
             const native=texture.getGFXTexture()?.getTextureHandle() as GPUTexture|undefined;
             if(!native||native.format!=='rgba32float'||!(native.usage&GPUTextureUsage.COPY_DST))fail('AIR_E_VOXEL_TEXTURE','native coefficient atlas must be RGBA32F copy destination');
             const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[uniform,voxels,probes,rays,coeff].map((buffer,binding)=>({binding,resource:{buffer}}))});
@@ -213,8 +215,8 @@ export async function createAirVoxelProbeBaker(app: AirApp): Promise<AirVoxelPro
     return {
         get progress(){return progress();},get texture(){return current?.ready?current.texture:null;},start,advance,invalidate,dispose,
         attachMaterial(material,strength=1){
-            alive();if(!material.isValid||material.effectAsset?.name!=='air-gltf-physical'||!finite(strength)||strength<0||strength>1)
-                fail('AIR_E_VOXEL_MATERIAL','use a live opaque physical glTF material, strength [0,1]');
+            alive();if(!(material instanceof MaterialInstance)||!material.isValid||material.effectAsset?.name!=='air-gltf-physical'||material.passes[0]?.defines.AIR_GLTF_OPAQUE!==true||!finite(strength)||strength<0||strength>1)
+                fail('AIR_E_VOXEL_MATERIAL','use renderer.getMaterialInstance(slot) for a live opaque physical glTF material, strength [0,1]');
             if(bindings.has(material))fail('AIR_E_VOXEL_MATERIAL','already attached');
             bindings.set(material,strength);refresh(material,strength);material.recompileShaders({USE_AIR_VOXEL_PROBES:true});
             return ()=>{if(!bindings.delete(material)||!material.isValid)return;refresh(material,0);material.recompileShaders({USE_AIR_VOXEL_PROBES:false});material.setProperty('airVoxelProbeTex',black);};
