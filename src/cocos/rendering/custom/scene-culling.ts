@@ -15,6 +15,7 @@ import { SceneFlags } from './types';
 import { RenderQueue, RenderQueueQuery, instancePool } from './web-pipeline-types';
 import { getUniformBlockSize } from './layout-graph-utils';
 import { WebProgramLibrary } from './web-program-library';
+import { isAirTransmissionCaptureCamera, excludeAirTransmissionCaptureSubModel } from '../../../air/rendering/transmission-pass-filter';
 
 class CullingPools {
     frustumCullingKeyRecycle = new RecyclePool(() => new FrustumCullingKey(), 8);
@@ -238,8 +239,10 @@ function addRenderObject (
     const subModelCount = subModels.length;
     const skyboxModel = pSceneData.skybox.model;
     const depth = computeSortingDepth(camera, model);
+    const capture = isAirTransmissionCaptureCamera(camera) && !isDrawProbe;
     for (let subModelIdx = 0; subModelIdx < subModelCount; ++subModelIdx) {
         const subModel = subModels[subModelIdx];
+        if (capture && model !== skyboxModel && excludeAirTransmissionCaptureSubModel(subModel)) continue;
         const passes = subModel.passes;
         const passCount = passes.length;
         const probePhase = probeQueue.probeMap.includes(subModel);

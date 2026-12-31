@@ -21,10 +21,11 @@
 */
 /**
  * T6 scene-color transmission pipeline (two-camera, air layer only; the forward render loop is
- * untouched so existing scenes render byte-identically).
+ * untouched for ordinary cameras, with capture-only native submodel filtering).
  *
- * A lower-priority offscreen camera renders every opaque surface *except* those on the
- * transmission layer into a RenderTexture; the main camera (higher priority) then draws the
+ * A lower-priority offscreen camera renders opaque submodels into a RenderTexture.
+ * Capture-specific draw-queue filtering excludes transmitting and ordinary blended
+ * surfaces even when a renderer contains both opaque and transmitting slots; the main camera (higher priority) then draws the
  * transmission meshes sampling that scene color with a normal/ior refracted offset, with
  * Beer-Lambert absorption from KHR_materials_volume and RGB channel dispersion.
  *
@@ -45,9 +46,10 @@ import { RenderTexture } from '../../cocos/asset/assets/render-texture';
 import { Material } from '../../cocos/asset/assets/material';
 import { MeshRenderer } from '../../cocos/3d/framework/mesh-renderer';
 import { Vec4 } from '../../cocos/core/math';
+import { setAirTransmissionCaptureCamera } from './transmission-pass-filter';
 import { setTransmissionPipelineAvailable } from '../assets/gltf/material/transmission-capability';
 
-/** Transmission meshes move to this layer so the scene-color pass skips them. */
+/** Reserved fast-path layer for wholly transmitting renderers. Mixed slots retain the original layer. */
 export const TRANSMISSION_LAYER = 1 << 26;
 
 const active = new Set<AirTransmissionCapture>();
@@ -61,6 +63,7 @@ export interface AirTransmissionOptics {
 interface TransmissionOwner {
     capture: AirTransmissionCapture;
     originalLayer: number;
+    addedLayer: boolean;
     readonly slots: Map<number, TransmissionSlotState>;
 }
 /** Renderer ownership and the material values that must be restored when capture stops. */
@@ -83,9 +86,9 @@ export function isTransmissionMaterial (material: Material | null): boolean {
 /** Material slots whose compiled variant actually enables transmission. */
 function transmissionMaterialSlots (renderer: MeshRenderer): number[] {
     const result: number[] = [];
-    const materials = renderer.sharedMaterials;
-    for (let slot = 0; slot < materials.length; ++slot) {
-        if (isTransmissionMaterial(materials[slot])) { result.push(slot); }
+    const count = renderer.model?.subModels.length || renderer.mesh?.renderingSubMeshes.length || renderer.sharedMaterials.length;
+    for (let slot = 0; slot < count; ++slot) {
+        if (isTransmissionMaterial(renderer.getRenderMaterial(slot))) { result.push(slot); }
     }
     return result;
 }
@@ -154,7 +157,10 @@ export class AirTransmissionCapture extends Component {
         }
         this._ensure();
         active.add(this);
-        if (this._off) { this._off.enabled = true; } // resume offscreen rendering on re-enable
+        if (this._off) {
+            this._off.enabled = true;
+            setAirTransmissionCaptureCamera(this._off.camera, true);
+        } // resume offscreen rendering on re-enable
         if (this._off && webgl2Capable()) { setTransmissionPipelineAvailable(true, 'scene-color capture active'); }
     }
 
@@ -162,7 +168,10 @@ export class AirTransmissionCapture extends Component {
         active.delete(this);
         // Stop the offscreen pass and put every mutated piece of appearance state back exactly
         // as found: node layers, main-camera visibility, and the rendered instances' textures.
-        if (this._off) { this._off.enabled = false; }
+        if (this._off) {
+            setAirTransmissionCaptureCamera(this._off.camera, false);
+            this._off.enabled = false;
+        }
         this._releaseBindings(true);
         if (this._main && this._prevVisibility !== null) {
             this._main.visibility = this._prevVisibility;
@@ -186,7 +195,10 @@ export class AirTransmissionCapture extends Component {
         const main = this.mainCamera;
         if (!main || !this._off || !this._rt) { return; }
         this._assertOpticsCamera(main);
-        if (this._optics) this._rescan(main);
+        setAirTransmissionCaptureCamera(this._off.camera, true);
+        // Reclassify before binding, so newly adopted or reparented live consumers
+        // see the current capture in this very frame, not the next lateUpdate.
+        this._rescan(main);
         const mw = main.camera.window;
         const w = mw ? mw.width : 0;
         const h = mw ? mw.height : 0;
@@ -207,6 +219,10 @@ export class AirTransmissionCapture extends Component {
             // iterate past the last slot to handle models with many primitives.
             const record = owned.get(renderer);
             if (!record || record.capture !== this) { continue; }
+            if (renderer.node.scene !== this.node.scene || !renderer.enabledInHierarchy) {
+                this._releaseRenderer(renderer, true);
+                continue;
+            }
             const slots = transmissionMaterialSlots(renderer);
             if (!slots.length) {
                 // A formerly transmissive renderer must rejoin the opaque scene-color pass.
@@ -214,7 +230,7 @@ export class AirTransmissionCapture extends Component {
                 continue;
             }
             for (const [slot, state] of record.slots) {
-                if (!isTransmissionMaterial(renderer.getSharedMaterial(slot))) {
+                if (!slots.includes(slot)) {
                     this._restoreSlot(state);
                     record.slots.delete(slot);
                 }
@@ -243,7 +259,6 @@ export class AirTransmissionCapture extends Component {
             }
         }
         this._bound = this._bound.filter((renderer) => renderer.isValid && owned.get(renderer)?.capture === this);
-        this._rescan(main);
         const offNode = this._offNode;
         const mainNode = main.node;
         if (offNode && mainNode) {
@@ -268,20 +283,37 @@ export class AirTransmissionCapture extends Component {
         for (const renderer of scene.getComponentsInChildren(MeshRenderer)) {
             const node = renderer.node;
             if (!node) { continue; }
-            // Macro-level check across ALL material slots (no cap): the airTransmission UBO
-            // member exists on every physical material, so the define is the reliable signal.
-            if (transmissionMaterialSlots(renderer).length === 0) { continue; }
-            // Move to the transmission layer (offscreen scene-color pass skips it, main draws it),
-            // remembering the pre-scan layer so disable/teardown can restore it exactly.
-            const owner = owned.get(renderer);
-            if (owner && owner.capture !== this) { continue; } // owned by another capture — never steal it
-            if (!owner) {
-                owned.set(renderer, { capture: this, originalLayer: node.layer, slots: new Map() });
+            if (!renderer.isValid || !renderer.enabledInHierarchy || node.scene !== scene) continue;
+            // Read the actual rendered variant, not the shared asset template.
+            const slots = transmissionMaterialSlots(renderer);
+            if (slots.length === 0) continue;
+            let owner = owned.get(renderer);
+            if (owner && owner.capture !== this) {
+                // A renderer may reparent to a different scene between cameras.
+                // Release stale ownership before adoption, without stealing a live owner.
+                if (owner.capture.node.scene === scene && owner.capture.enabledInHierarchy) continue;
+                owner.capture._releaseRenderer(renderer, true);
+                owner = undefined;
             }
-            if (this._prevVisibility === null) { this._prevVisibility = main.visibility; }
-            node.layer |= TRANSMISSION_LAYER;
-            main.visibility |= TRANSMISSION_LAYER;
-            if (this._bound.indexOf(renderer) < 0) { this._bound.push(renderer); }
+            if (!owner) {
+                owner = { capture: this, originalLayer: node.layer, addedLayer: false, slots: new Map() };
+                owned.set(renderer, owner);
+            }
+            const count = renderer.model?.subModels.length || renderer.mesh?.renderingSubMeshes.length || renderer.sharedMaterials.length;
+            if (slots.length === count) {
+                if (!(node.layer & TRANSMISSION_LAYER)) {
+                    node.layer |= TRANSMISSION_LAYER;
+                    owner.addedLayer = true;
+                }
+                if (this._prevVisibility === null) this._prevVisibility = main.visibility;
+                main.visibility |= TRANSMISSION_LAYER;
+            } else if (owner.addedLayer) {
+                // Whole-node exclusion is invalid for a mixed material renderer.
+                // The native draw queue filters only its transmitting/transparent submodels.
+                node.layer &= ~TRANSMISSION_LAYER;
+                owner.addedLayer = false;
+            }
+            if (this._bound.indexOf(renderer) < 0) this._bound.push(renderer);
         }
     }
 
@@ -299,7 +331,7 @@ export class AirTransmissionCapture extends Component {
         if (!record || record.capture !== this) { return; }
         owned.delete(renderer);
         if (!renderer.isValid) { return; }
-        if (restore && renderer.node) { renderer.node.layer = record.originalLayer; }
+        if (restore && renderer.node && record.addedLayer) { renderer.node.layer &= ~TRANSMISSION_LAYER; }
         for (const state of record.slots.values()) { this._restoreSlot(state); }
     }
 
@@ -341,6 +373,7 @@ export class AirTransmissionCapture extends Component {
         off.visibility = main.visibility & ~TRANSMISSION_LAYER;
         off.projection = Camera.ProjectionType.PERSPECTIVE;
         this._off = off;
+        setAirTransmissionCaptureCamera(off.camera, this.enabledInHierarchy);
         // Arm immediately once the offscreen target exists; material builders read the
         // capability at parse time (before any lateUpdate has run).
         if (webgl2Capable()) { setTransmissionPipelineAvailable(true, 'scene-color capture active'); }
@@ -348,7 +381,10 @@ export class AirTransmissionCapture extends Component {
 
     private _teardown (): void {
         const off = this._off;
-        if (off) { off.targetTexture = null; }
+        if (off) {
+            setAirTransmissionCaptureCamera(off.camera, false);
+            off.targetTexture = null;
+        }
         this._off = null;
         if (this._offNode && this._offNode.isValid) { this._offNode.destroy(); }
         this._offNode = null;

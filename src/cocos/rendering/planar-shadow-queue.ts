@@ -32,6 +32,7 @@ import { ShadowType } from '../render-scene/scene/shadows';
 import { PipelineRuntime } from './custom/pipeline';
 import { BatchingSchemes, Pass } from '../render-scene/core/pass';
 import { getPhaseID } from './pass-phase';
+import { isAirTransmissionCaptureCamera, excludeAirTransmissionCaptureSubModel } from '../../air/rendering/transmission-pass-filter';
 
 const _ab = new geometry.AABB();
 let _phaseID = getPhaseID('planar-shadow');
@@ -80,6 +81,7 @@ export class PlanarShadowQueue {
         const shadows = pipelineSceneData.shadows;
         if (!shadows.enabled || shadows.type !== ShadowType.Planar || shadows.normal.length() < 0.000001) { return; }
 
+        const capture = isAirTransmissionCaptureCamera(camera);
         const scene = camera.scene!;
         const frustum = camera.frustum;
         const shadowVisible = camera.visibility !== 0;
@@ -106,6 +108,7 @@ export class PlanarShadowQueue {
             const subModels = model.subModels;
             for (let j = 0; j < subModels.length; j++) {
                 const subModel = subModels[j];
+                if (capture && excludeAirTransmissionCaptureSubModel(subModel)) continue;
                 const shadowPassIdx = getPlanarShadowPassIndex(subModel);
                 if (shadowPassIdx < 0) {
                     this._subModelArray.push(subModel);

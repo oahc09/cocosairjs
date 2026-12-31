@@ -23,6 +23,7 @@
 */
 
 import { BatchingSchemes, Pass } from '../render-scene/core/pass';
+import { isAirTransmissionCaptureCamera, excludeAirTransmissionCaptureSubModel } from '../../air/rendering/transmission-pass-filter';
 import { Model } from '../render-scene/scene/model';
 import { PipelineStateManager } from './pipeline-state-manager';
 import { Vec3, nextPow2, Mat4, Color, Pool, geometry, cclegacy } from '../core';
@@ -186,7 +187,8 @@ export class RenderAdditiveLightQueue {
         }
     }
 
-    private _bindForwardAddLight (validPunctualLights: Light[], passLayout = 'default'): void {
+    private _bindForwardAddLight (validPunctualLights: Light[], camera: Camera, passLayout = 'default'): void {
+        const capture = isAirTransmissionCaptureCamera(camera);
         const renderObjects = this._pipeline.pipelineSceneData.renderObjects;
         for (let i = 0; i < renderObjects.length; i++) {
             const ro = renderObjects[i];
@@ -204,6 +206,7 @@ export class RenderAdditiveLightQueue {
                 const lightPassIdx = _lightPassIndices[j];
                 if (lightPassIdx < 0) { continue; }
                 const subModel = subModels[j];
+                if (capture && excludeAirTransmissionCaptureSubModel(subModel)) continue;
                 const pass = subModel.passes[lightPassIdx];
                 // object has translucent base pass, prohibiting forward-add pass for multi light sources lighting
                 const isTransparent = subModel.passes[0].blendState.targets[0].blend;
@@ -227,7 +230,7 @@ export class RenderAdditiveLightQueue {
         const validPunctualLights = this._pipeline.pipelineSceneData.validPunctualLights;
         if (!validPunctualLights.length) { return; }
 
-        this._bindForwardAddLight(validPunctualLights, passLayout);
+        this._bindForwardAddLight(validPunctualLights, camera, passLayout);
 
         // only for instanced and batched, no light culling applied
         for (let l = 0; l < validPunctualLights.length; l++) {
