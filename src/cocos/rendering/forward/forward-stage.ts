@@ -39,7 +39,7 @@ import { PlanarShadowQueue } from '../planar-shadow-queue';
 import { UIPhase } from '../ui-phase';
 import { Camera } from '../../render-scene/scene';
 import { renderProfiler } from '../pipeline-funcs';
-import { isAirTransmissionCaptureCamera, excludeAirTransmissionCaptureSubModel } from '../../../air/rendering/transmission-pass-filter';
+import { beginAirTransmissionMainView, isAirTransmissionCaptureCamera, excludeAirTransmissionCaptureSubModel } from '../../../air/rendering/transmission-pass-filter';
 
 const colors: Color[] = [new Color(0, 0, 0, 1)];
 
@@ -125,6 +125,11 @@ export class ForwardStage extends RenderStage {
     }
 
     public render (camera: Camera): void {
+        const restore = beginAirTransmissionMainView(camera);
+        try { this._renderView(camera); } finally { restore?.(); }
+    }
+
+    private _renderView (camera: Camera): void {
         const pipeline = this._pipeline as ForwardPipeline;
         const device = pipeline.device;
         this._instancedQueue.clear();

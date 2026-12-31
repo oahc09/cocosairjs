@@ -46,7 +46,7 @@ import { RenderTexture } from '../../cocos/asset/assets/render-texture';
 import { Material } from '../../cocos/asset/assets/material';
 import { MeshRenderer } from '../../cocos/3d/framework/mesh-renderer';
 import { Vec4 } from '../../cocos/core/math';
-import { setAirTransmissionCaptureCamera } from './transmission-pass-filter';
+import { setAirTransmissionCaptureCamera, setAirTransmissionMainViewBinder } from './transmission-pass-filter';
 import { setTransmissionPipelineAvailable } from '../assets/gltf/material/transmission-capability';
 
 /** Reserved fast-path layer for wholly transmitting renderers. Mixed slots retain the original layer. */
@@ -132,7 +132,7 @@ export class AirTransmissionCapture extends Component {
             this._assertCameraScene(value);
             if (this.enabledInHierarchy) {
                 this._assertOpticsCamera(value);
-                this._assertExclusiveCapture();
+                this._assertUniqueMain(value);
             }
         }
         const previous = this._main;
@@ -169,14 +169,70 @@ export class AirTransmissionCapture extends Component {
     /** Borrow the currently sampled native texture; mipmapped when requested. */
     get sampledSceneColor(): TextureBase | null { return this._target?.texture ?? this._rt; }
 
-    private _assertExclusiveCapture (): void {
-        // The material instance still carries a single capture texture; reject
-        // another active capture in the same scene rather than sampling a wrong view.
+    private _assertUniqueMain(camera: Camera): void {
         for (const capture of active) {
-            if (capture !== this && capture.node.scene === this.node.scene) {
-                throw new Error('AirTransmissionCapture: only one capture per scene is supported '
-                    + '(material instances carry a single scene-color binding; multi-camera is not yet implemented).');
+            if (capture !== this && capture.enabledInHierarchy && capture.mainCamera === camera) {
+                throw new Error('AirTransmissionCapture: only one capture per main camera is supported');
             }
+        }
+    }
+
+    private _activeSceneViews(): AirTransmissionCapture[] {
+        return [...active].filter(capture => capture.enabledInHierarchy && capture.node.scene === this.node.scene
+            && !!capture.mainCamera && !!capture.sceneColor?.isValid);
+    }
+
+    /** Scope the existing live material instances to the actual drawing camera.
+     * GL's primary command buffer binds and draws immediately; never use this
+     * mutable binding scheme for a deferred-submission backend such as WebGPU. */
+    private _beginMainView(): (() => void) | undefined {
+        if (!webgl2Capable()) return undefined;
+        const views = this._activeSceneViews();
+        if (views.length < 2 || !this.sampledSceneColor) return undefined;
+        const info = new Vec4(this._w, this._h, 1 / Math.max(this._w, 1), 1 / Math.max(this._h, 1));
+        const restores: (() => void)[] = [];
+        const restore = () => { for (let i = restores.length - 1; i >= 0; --i) restores[i](); };
+        try {
+            for (const owner of views) {
+                // The actual instance is already bound to its owning capture.
+                if (owner === this) continue;
+                for (const renderer of owner._bound) {
+                    if (!renderer.isValid || !renderer.enabledInHierarchy) continue;
+                    const record = owned.get(renderer);
+                    if (record?.capture !== owner) continue;
+                    for (const state of record.slots.values()) {
+                        const material = state.material;
+                        if (!material.isValid || !isTransmissionMaterial(material)) continue;
+                        const previousTexture = material.getProperty('cc_sceneColorTex');
+                        const previousInfo = material.getProperty('airSceneColorInfo');
+                        const previousOptics = material.getProperty('airTransmissionOptics');
+                        const flush = () => { for (const pass of material.passes) pass.update(); };
+                        restores.push(() => {
+                            material.setProperty('cc_sceneColorTex', previousTexture as never);
+                            material.setProperty('airSceneColorInfo', previousInfo as never);
+                            material.setProperty('airTransmissionOptics', (previousOptics ?? new Vec4(0, 1, 1, 1)) as never);
+                            flush();
+                        });
+                        material.setProperty('cc_sceneColorTex', this.sampledSceneColor);
+                        material.setProperty('airSceneColorInfo', info);
+                        const scale = renderer.node.worldScale;
+                        material.setProperty('airTransmissionOptics', (this._optics
+                            ? new Vec4(this._optics, Math.abs(scale.x), Math.abs(scale.y), Math.abs(scale.z))
+                            : state.optics ?? new Vec4(0, 1, 1, 1)) as never);
+                        flush();
+                    }
+                }
+            }
+        } catch (error) {
+            restore();
+            throw error;
+        }
+        return restores.length ? restore : undefined;
+    }
+
+    private _registerMainView(): void {
+        if (this._main && this._off && this.enabledInHierarchy) {
+            setAirTransmissionMainViewBinder(this._main.camera, () => this._beginMainView());
         }
     }
 
@@ -195,10 +251,10 @@ export class AirTransmissionCapture extends Component {
     }
 
     public onEnable (): void {
-        this._assertExclusiveCapture();
-        if (this._main) this._assertCameraScene(this._main);
+        if (this._main) { this._assertCameraScene(this._main); this._assertUniqueMain(this._main); }
         this._ensure();
         active.add(this);
+        this._registerMainView();
         if (this._off) {
             this._off.enabled = true;
             setAirTransmissionCaptureCamera(this._off.camera, true);
@@ -208,6 +264,7 @@ export class AirTransmissionCapture extends Component {
 
     public onDisable (): void {
         active.delete(this);
+        setAirTransmissionMainViewBinder(this._main?.camera);
         // Stop the offscreen pass and put every mutated piece of appearance state back exactly
         // as found: node layers, main-camera visibility, and the rendered instances' textures.
         if (this._off) {
@@ -221,6 +278,7 @@ export class AirTransmissionCapture extends Component {
 
     public onDestroy (): void {
         active.delete(this);
+        setAirTransmissionMainViewBinder(this._main?.camera);
         this._releaseBindings(true); // restore textures BEFORE the RenderTexture is destroyed
         this._restoreMainVisibility(this._main);
         this._teardown();
@@ -237,6 +295,7 @@ export class AirTransmissionCapture extends Component {
         if (!this._off) this._ensure();
         if (!this._off || !this._rt) return;
         this._assertOpticsCamera(main);
+        this._registerMainView();
         setAirTransmissionCaptureCamera(this._off.camera, true);
         // Reclassify before binding, so newly adopted or reparented live consumers
         // see the current capture in this very frame, not the next lateUpdate.
@@ -314,6 +373,8 @@ export class AirTransmissionCapture extends Component {
     private _rescan (main: Camera): void {
         const scene = this.node && this.node.scene;
         if (!scene) { return; }
+        const multiview = this._activeSceneViews().length > 1;
+        if (multiview) this._restoreMainVisibility(main);
         for (const renderer of scene.getComponentsInChildren(MeshRenderer)) {
             const node = renderer.node;
             if (!node) { continue; }
@@ -334,7 +395,7 @@ export class AirTransmissionCapture extends Component {
                 owned.set(renderer, owner);
             }
             const count = renderer.model?.subModels.length || renderer.mesh?.renderingSubMeshes.length || renderer.sharedMaterials.length;
-            if (slots.length === count) {
+            if (!multiview && slots.length === count) {
                 if (!(node.layer & TRANSMISSION_LAYER)) {
                     node.layer |= TRANSMISSION_LAYER;
                     owner.addedLayer = true;
@@ -430,6 +491,7 @@ export class AirTransmissionCapture extends Component {
         off.clearFlags = Camera.ClearFlag.SOLID_COLOR;
         this._syncCameraSettings(main, off);
         this._off = off;
+        this._registerMainView();
         setAirTransmissionCaptureCamera(off.camera, this.enabledInHierarchy);
         // Arm immediately once the offscreen target exists; material builders read the
         // capability at parse time (before any lateUpdate has run).
@@ -437,6 +499,7 @@ export class AirTransmissionCapture extends Component {
     }
 
     private _teardown (): void {
+        setAirTransmissionMainViewBinder(this._main?.camera);
         const off = this._off;
         if (off) {
             setAirTransmissionCaptureCamera(off.camera, false);

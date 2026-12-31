@@ -51,3 +51,19 @@ export function excludeAirTransmissionCaptureSubModel(subModel: SubModel): boole
     const passes = subModel.passes;
     return !!passes[0]?.blendState.targets[0]?.blend || passes.some((pass) => !!pass.defines.USE_AIR_TRANSMISSION);
 }
+
+/** Main-view binding is scoped to actual native draw recording, not render-graph
+ * construction, which may build several views before executing any of them.
+ * The capture currently supports immediate WebGL2 only. */
+type MainViewBinder = () => (() => void) | undefined;
+const mainViewBinders = new WeakMap<Camera, MainViewBinder>();
+
+export function setAirTransmissionMainViewBinder(camera: Camera | null | undefined, binder?: MainViewBinder): void {
+    if (!camera) return;
+    if (binder) mainViewBinders.set(camera, binder);
+    else mainViewBinders.delete(camera);
+}
+
+export function beginAirTransmissionMainView(camera: Camera | null): (() => void) | undefined {
+    return camera ? mainViewBinders.get(camera)?.() : undefined;
+}

@@ -145,6 +145,7 @@ import { Pass, RenderScene } from '../../render-scene';
 import { WebProgramLibrary } from './web-program-library';
 import { recordCommand, RenderQueue as RenderExeQueue } from './web-pipeline-types';
 import { SpotLight, SphereLight } from '../../render-scene/scene';
+import { beginAirTransmissionMainView } from '../../../air/rendering/transmission-pass-filter';
 
 class ResourceVisitor implements ResourceGraphVisitor {
     name: string;
@@ -1388,7 +1389,8 @@ class DeviceRenderScene implements RecordingInterface {
         const graphSceneData = this.sceneData!;
         const isProbe = bool(graphSceneData.flags & SceneFlags.REFLECTION_PROBE);
         if (isProbe) rq.probeQueue.applyMacro();
-        rq.recordCommands(context.commandBuffer, this._renderPass, graphSceneData.flags);
+        const restore = isProbe || isShadowMap(graphSceneData) ? undefined : beginAirTransmissionMainView(this.camera);
+        try { rq.recordCommands(context.commandBuffer, this._renderPass, graphSceneData.flags); } finally { restore?.(); }
         if (isProbe) rq.probeQueue.removeMacro();
         if (graphSceneData.flags & SceneFlags.GEOMETRY) {
             this.camera!.geometryRenderer?.render(
