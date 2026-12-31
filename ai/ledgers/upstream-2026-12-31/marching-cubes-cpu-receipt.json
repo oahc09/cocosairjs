@@ -1,0 +1,231 @@
+{
+  "completed": true,
+  "platform": "linux",
+  "node": "v24.24.0",
+  "sourceSha256": "138c8b890c29553156ae1313079bf28435db607f3f1f82b3129b07f772eb677d",
+  "scope": "CPU extraction only; new dense triangle-soup reference is not historical CocosAirJS baseline; no GPU/performance claim",
+  "rows": [
+    {
+      "n": 28,
+      "workload": "fixed authored ten metaballs + bounded ground; field generation excluded; exact expanded position/normal parity",
+      "metrics": {
+        "indexed": {
+          "activeCells": 572,
+          "visitedCells": 572,
+          "vertices": 570,
+          "triangles": 1136,
+          "scratchBytes": 45920,
+          "normalEvaluations": 638,
+          "positionHash": "ee208759106f5ac0f23b9ef6ede8626469719ef16e1c162ea225909f3b89ac61",
+          "indexHash": "4777604f892cc5cb817c49b2c3c3ba9f82fe8f1d868b3822fe94ef3c9c1792de"
+        },
+        "reference": {
+          "activeCells": 572,
+          "visitedCells": 19683,
+          "vertices": 3408,
+          "triangles": 1136,
+          "scratchBytes": 45920,
+          "normalEvaluations": 6816,
+          "positionHash": "2c4412764867dd992afe529b54f5ff3cab68f7b50da49838e83d65f22bf49768",
+          "indexHash": "1a3e41d8550d6adb4c8d94886e282dc33e74fbd0c320945912a7196d59df4594"
+        }
+      },
+      "times": {
+        "indexed": [
+          1.4063779999999042,
+          0.3111390000001393,
+          0.29317600000013044,
+          2.4930409999999483,
+          0.301721999999927,
+          1.1965479999998934,
+          0.2937970000000405,
+          2.7276979999999185,
+          4.680002999999942,
+          1.973884999999882,
+          0.925132000000076,
+          1.1334799999999632,
+          1.2162339999999858,
+          0.31027800000015304,
+          1.7249010000000453,
+          0.3909080000000813
+        ],
+        "reference": [
+          4.273514999999861,
+          1.2301199999999426,
+          2.963496999999961,
+          6.1749459999998635,
+          4.494697000000087,
+          1.7584929999998167,
+          3.3939070000001266,
+          1.6147060000000693,
+          1.163776000000098,
+          4.0833520000001045,
+          3.5432160000000295,
+          1.8305480000001353,
+          1.9616520000001856,
+          3.961234000000104,
+          2.604859000000033,
+          4.6838860000000295
+        ]
+      },
+      "p50": {
+        "indexed": 1.1334799999999632,
+        "reference": 2.963496999999961
+      },
+      "p95": {
+        "indexed": 4.680002999999942,
+        "reference": 6.1749459999998635
+      },
+      "p95Reduction": 0.24209814952227182,
+      "targetMet": null
+    },
+    {
+      "n": 64,
+      "workload": "fixed authored ten metaballs + bounded ground; field generation excluded; exact expanded position/normal parity",
+      "metrics": {
+        "indexed": {
+          "activeCells": 3198,
+          "visitedCells": 3198,
+          "vertices": 3196,
+          "triangles": 6388,
+          "scratchBytes": 239104,
+          "normalEvaluations": 3562,
+          "positionHash": "2457c801b05bca7a280077770fed145c44c67f018ca1ff6797e7fb216ef3c4b2",
+          "indexHash": "4a202ed43aee8d92b6460fd4f78fd41f33fb99db683820434e4ff570e3279352"
+        },
+        "reference": {
+          "activeCells": 3198,
+          "visitedCells": 250047,
+          "vertices": 19164,
+          "triangles": 6388,
+          "scratchBytes": 239104,
+          "normalEvaluations": 38328,
+          "positionHash": "68e95297e26ab70c865605d03803e5a9af135753dde6c59bdaaa85da8e95d547",
+          "indexHash": "390d51e5b2453606be188b4892b0509440b3cd7cc902bbb88dafd0acf3a45707"
+        }
+      },
+      "times": {
+        "indexed": [
+          2.9630349999999908,
+          2.443529000000126,
+          3.480579999999918,
+          2.473455000000058,
+          2.968996999999945,
+          5.262997999999925,
+          6.12101500000017,
+          3.3442449999997734,
+          2.573439999999664,
+          4.5430980000001,
+          3.868721999999707,
+          2.7102950000003148,
+          3.406380999999783,
+          5.239473000000089,
+          5.631043000000318,
+          4.203696000000036
+        ],
+        "reference": [
+          14.158898000000136,
+          16.880740999999944,
+          11.65623800000003,
+          16.09595300000001,
+          13.321048000000019,
+          16.02154500000006,
+          20.03775100000007,
+          17.34697200000005,
+          19.94517900000028,
+          15.456320000000233,
+          12.224996999999803,
+          18.967039999999997,
+          12.579838000000109,
+          20.079408000000058,
+          14.013384000000315,
+          13.445518999999877
+        ]
+      },
+      "p50": {
+        "indexed": 3.406380999999783,
+        "reference": 15.456320000000233
+      },
+      "p95": {
+        "indexed": 6.12101500000017,
+        "reference": 20.079408000000058
+      },
+      "p95Reduction": 0.6951595883703268,
+      "targetMet": true
+    },
+    {
+      "n": 100,
+      "workload": "fixed authored ten metaballs + bounded ground; field generation excluded; exact expanded position/normal parity",
+      "metrics": {
+        "indexed": {
+          "activeCells": 7926,
+          "visitedCells": 7926,
+          "vertices": 7924,
+          "triangles": 15844,
+          "scratchBytes": 584000,
+          "normalEvaluations": 8790,
+          "positionHash": "06041dad00c8878f9bc51b70cf37cf304409485a13808662ea0a6c691b5d8d0f",
+          "indexHash": "56f928a20ee8da9b3ca2e372809ce613ad960c2e509934b25bd2df00df4e0118"
+        },
+        "reference": {
+          "activeCells": 7926,
+          "visitedCells": 970299,
+          "vertices": 47532,
+          "triangles": 15844,
+          "scratchBytes": 584000,
+          "normalEvaluations": 95064,
+          "positionHash": "e399f603b05506e0a01c44d32521ec3a64517775d63091a8846b0cc996b4f171",
+          "indexHash": "872903b004fdc6595f369235336a20d8e1580ffe4988ba8d869d7763c00ae5c5"
+        }
+      },
+      "times": {
+        "indexed": [
+          11.258026999999856,
+          9.677654000000075,
+          7.623220000000401,
+          10.828408000000309,
+          10.3637319999998,
+          18.54074800000035,
+          11.564236000000164,
+          12.91331799999989,
+          13.12329899999986,
+          20.6907199999996,
+          13.158685000000332,
+          22.851520000000164,
+          13.445808000000397,
+          9.680659999999989,
+          10.417591999999786,
+          11.58593699999983
+        ],
+        "reference": [
+          42.7081189999999,
+          63.63170600000012,
+          44.4455539999999,
+          42.56445300000087,
+          45.712273999999525,
+          45.74767299999985,
+          44.521710999999414,
+          53.307550999999876,
+          54.308052999999745,
+          51.54252499999984,
+          60.667099000000235,
+          45.022156999999424,
+          44.338778000000275,
+          41.084476999999424,
+          53.90439199999946,
+          46.34207400000014
+        ]
+      },
+      "p50": {
+        "indexed": 11.564236000000164,
+        "reference": 45.712273999999525
+      },
+      "p95": {
+        "indexed": 22.851520000000164,
+        "reference": 63.63170600000012
+      },
+      "p95Reduction": 0.6408784010914288,
+      "targetMet": true
+    }
+  ]
+}
