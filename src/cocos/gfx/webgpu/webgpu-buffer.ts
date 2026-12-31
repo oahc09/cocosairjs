@@ -73,16 +73,32 @@ export class WebGPUBuffer extends Buffer {
             this._count = 1;
             this._flags = buffer.flags;
 
+            // A view owns no native allocation. Resolve through its parent every
+            // time so even an input assembler/descriptor holding this metadata
+            // observes the current native backing after a storage replacement.
+            const relativeOffset = info.offset;
+            const viewSize = this._size;
+            const resolveParent = (): IWebGPUBuffer => {
+                const parent = buffer.gpuBuffer;
+                if (!parent?.gpuBuffer) throw new Error('WEBGPU_BUFFER_VIEW_PARENT_INVALID');
+                if (!Number.isSafeInteger(relativeOffset) || relativeOffset < 0
+                    || !Number.isSafeInteger(viewSize) || viewSize <= 0
+                    || relativeOffset + viewSize > parent.size) {
+                    throw new Error('WEBGPU_BUFFER_VIEW_RANGE');
+                }
+                return parent;
+            };
+            resolveParent();
             this._gpuBuffer = {
                 usage: this._usage,
                 memUsage: this._memUsage,
                 size: this._size,
                 stride: this._stride,
                 buffer: null,
-                indirects: buffer.gpuBuffer.indirects,
-                gpuTarget: buffer.gpuBuffer.gpuTarget,
-                gpuBuffer: buffer.gpuBuffer.gpuBuffer,
-                gpuOffset: info.offset,
+                get indirects () { return resolveParent().indirects; },
+                get gpuTarget () { return resolveParent().gpuTarget; },
+                get gpuBuffer () { return resolveParent().gpuBuffer; },
+                get gpuOffset () { return resolveParent().gpuOffset + relativeOffset; },
                 flags: this._flags,
                 drawIndirectByIndex: false,
             };

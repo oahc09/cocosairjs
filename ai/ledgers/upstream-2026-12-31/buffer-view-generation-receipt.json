@@ -1,0 +1,84 @@
+{
+  "scope": "U04 actual WebGPU uniform buffer view storage generation; not full dynamic layout or context recovery",
+  "baselineEngineSource": "9d57fc0155506c760251dae8f2ed95dfb9a9b448",
+  "negativeActualBrowser": {
+    "chromium": "158.0.8127.0",
+    "sdkSha256": "7a3da6d39d30e63e73b7afb7461133e5b51132233a0942ac914cc42a6d742968",
+    "rows": [
+      {
+        "receipt": {
+          "backend": "webgpu",
+          "stride": 256,
+          "rows": [
+            {
+              "name": "initial external uniform data",
+              "status": "PASS",
+              "pixel": [
+                255,
+                0,
+                0,
+                255
+              ]
+            },
+            {
+              "name": "same storage keeps bind group, latest external write visible",
+              "sameGroup": true,
+              "status": "PASS",
+              "pixel": [
+                0,
+                255,
+                0,
+                255
+              ]
+            },
+            {
+              "name": "resized parent recreates native binding",
+              "parentChanged": true,
+              "viewMatches": false,
+              "sameGroup": true,
+              "status": "FAIL",
+              "pixel": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "error": "[Buffer (unlabeled)] used in submit while destroyed.\n - While calling [Queue].Submit([[CommandBuffer]])\n"
+            },
+            {
+              "name": "nested view preserves root-relative total offset",
+              "offset": 256,
+              "status": "FAIL",
+              "pixel": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "error": "[Buffer (unlabeled)] used in submit while destroyed.\n - While calling [Queue].Submit([[CommandBuffer]])\n"
+            },
+            {
+              "name": "incompatible resized backing rejects stale view before submit",
+              "status": "FAIL"
+            },
+            {
+              "name": "same view recovers when backing covers region again",
+              "status": "FAIL",
+              "pixel": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "error": "[Buffer (unlabeled)] used in submit while destroyed.\n - While calling [Queue].Submit([[CommandBuffer]])\n"
+            }
+          ]
+        },
+        "errors": [],
+        "external": []
+      }
+    ]
+  },
+  "focusedUnit": "2/2 after fix; held metadata follows native generation; nested offset; shrink/grow/destroy",
+  "verification": "Integrated native browser remains pending."
+}
