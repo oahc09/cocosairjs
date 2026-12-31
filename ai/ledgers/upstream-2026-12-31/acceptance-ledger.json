@@ -141,13 +141,22 @@
         "B01"
       ],
       "status": "NOT_RUN",
-      "progress": "Node.dispatchEvent: 18 RED/2 controls on the base, then all 21 focused and 47/47 including nearby multi-touch/UI/layer checks. Plain Node.emit remains payload-agnostic; ordinary stop, immediate stop and both published spellings are distinct and tested. This is CPU/jsdom, not dynamic Mask/DPR or whole G05.",
+      "progress": "Node.dispatchEvent: 18 RED/2 controls on the base, then all 21 focused and 47/47 including nearby multi-touch/UI/layer checks. Plain Node.emit remains payload-agnostic; ordinary stop, immediate stop and both published spellings are distinct and tested. This is CPU/jsdom, not dynamic Mask/DPR or whole G05. New native nested Mask lifecycle defect: existing active child dynamically given inner Mask remained clickable in clipped regions despite zero stable pixel mismatch. Exact pre-fix 8e5e5bd source SDK1090 recreated after reset, both native software backends 24 RED/30 controls; 2 focused CPU RED/4 controls with bounded uuid assertion (initial huge object diff OOM retained). First candidate native54/54 but actual CPU node teardown revealed null retired child processor, preserved. Final source d622533a guard excludes whole-node destruction and retired descendants; current 2 suites27/27, TS0, upstream provenance1434/370 PASS, source-bound SDK6de122a7...1090/1090, 12 native profiles324/324 (108 visual/geometry,216 trusted mouse), 0 stable pixel wrong, exact18/18 full PNG baseline/candidate DPR1. Actual insert/shrink/invert/outer-shrink/disable/re-enable/remove/re-add, no transform. Hardware and remaining full business integration still not G05 signoff.",
       "partialEvidence": [
         "dynamic-mask-unit-red.json: 3 strict RED/1 control ->4/4 actual API tests.",
         "dynamic-mask-fresh-red.json / dynamic-mask-webgl2-receipt.json: WebGL2 actual 364x384 DPR1 7 RED/2 controls ->9/9; empty coverage now0, no strict interior pixel errors, invisible trusted mouse blocked.",
         "graphics-derivative-ablation.json: actual software WebGPU pure Graphics native draw red0->2304 by one GLSL4 derivative clamp, Sprite remains2304. Formal built-in patch pending actual rebuild; full DPR/layout, nested & transition/hybrid cases remain.",
         "dynamic-mask-full-matrix-receipt.json: actual same-source dual backend 364x384/390x844 DPR.75/1/2, 12 profiles,108/108 (84 actual visual/hit scenarios zero stable interior pixel mismatches;24 trusted mouse input correct). graphics-derivative-formal-receipt.json: pure fill/Sprite/stroke exact and isolated edge ablation0 differences. Full transition, integrated cache and independent/hardware signoff still not complete.",
-        "mask-transition-container-receipt.json: actual protocol trusted dual-backend touch6/6, CSS offset20/30 364x384 native728x768. During real active transition A gets start/cancel, no old end/next leak; fresh B start/end; moved camera 2D hit and 3D plane ray error <1.5e-14. Earlier default-window expanded/incorrect viewport excluded from this strict control."
+        "mask-transition-container-receipt.json: actual protocol trusted dual-backend touch6/6, CSS offset20/30 364x384 native728x768. During real active transition A gets start/cancel, no old end/next leak; fresh B start/end; moved camera 2D hit and 3D plane ray error <1.5e-14. Earlier default-window expanded/incorrect viewport excluded from this strict control.",
+        "ex04/nested/strict-native-red-summary.json",
+        "ex04/nested/strict-native-red.json.gz",
+        "ex04/nested/red-jest-first-heap-oom.txt",
+        "ex04/nested/red-jest-uuid.txt",
+        "ex04/nested/first-candidate-teardown-red.txt",
+        "ex04/nested/strict-native-final-summary.json",
+        "ex04/nested/strict-native-final.json.gz",
+        "ex04/nested/final-jest.txt",
+        "ex04/nested/final-file-map.txt"
       ]
     },
     {
