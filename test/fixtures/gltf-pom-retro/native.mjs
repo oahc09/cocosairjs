@@ -227,7 +227,7 @@ async function render(opt) {
  const v=normalize(opt.view);cn.setPosition(...v.map(x=>5*x));cn.lookAt(cc.Vec3.ZERO);
  light.setPosition(...opt.light);light.lookAt(cc.Vec3.ZERO);
  const pointNodes=[]; const dir=light.getComponent(cc.DirectionalLight);dir.illuminance=(opt.points||opt.ibl)?0:12000;
- if(opt.points)for(const l of opt.points){const p=new cc.Node('point');scene.addChild(p);p.setPosition(...normalize(l).map(x=>x*2));const c=p.addComponent(cc.PointLight);c.range=8;c.luminousFlux=12000;pointNodes.push(p);}
+ if(opt.points)for(const l of opt.points){const p=new cc.Node('point');scene.addChild(p);p.setPosition(...normalize(l).map(x=>x*2));const c=p.addComponent(cc.PointLight);c.range=8;c.luminousFlux=opt.kind==='ior'?300:12000;pointNodes.push(p);}
  if(opt.ibl){scene.globals.skybox.envmap=cube;scene.globals.skybox.envLightingType=1;scene.globals.ambient.skyIllum=12000;}
  else if(cube){scene.globals.skybox.envLightingType=0;scene.globals.ambient.skyIllum=0;}
  const {buffer,arrays}=build(opt),loader=new cc.GLTFLoader();

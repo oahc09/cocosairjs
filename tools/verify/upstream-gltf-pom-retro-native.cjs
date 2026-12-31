@@ -126,7 +126,21 @@ async function main() {
                     assert(find('point-ior20').raw[0]>find('point-ior15').raw[0]*1.5,'additive light must respond to IOR');
                     assert(Math.abs(find('point-ior20').raw[0]-find('direct-ior20').raw[0])<.002,'same-state normal directional and point raw specular match');
                     assert(Math.abs(find('point-ior20-two').raw[0]-find('point-ior20').raw[0]-find('point-ior20-oblique').raw[0])<.003,'each light evaluates same unchanged IOR');
-                    assert.deepEqual(find('point-ior20-two').raw,find('point-ior20-reversed').raw,'light order does not mutate IOR');
+                    const forward=find('point-ior20-two').raw,reverse=find('point-ior20-reversed').raw;
+                    // Each additive light may write separately into the native RGBA16F target.
+                    // Require equal light count and a mathematically bounded one-half-float-ULP order difference.
+                    const ulp=x=>2**(Math.floor(Math.log2(Math.max(x,2**-14)))-10);
+                    const a=find('point-ior20').raw[0], b=find('point-ior20-oblique').raw[0], sum=a+b, step=ulp(sum);
+                    const halfOrdinal=x=>{const q=x/step,i=Math.floor(q),f=q-i;return f<.5?i:f>.5?i+1:i%2===0?i:i+1;};
+                    // The first light has already rounded into the attachment; uncertainty in the
+                    // second measured single-light reference is at most half of its own ULP.
+                    const interval=(first,second)=>[halfOrdinal(first+second-ulp(second)/2),halfOrdinal(first+second+ulp(second)/2)];
+                    const forwardOrd=forward[0]/step,reverseOrd=reverse[0]/step;
+                    const fBounds=interval(a,b),rBounds=interval(b,a);
+                    assert(Number.isInteger(forwardOrd)&&forwardOrd>=fBounds[0]&&forwardOrd<=fBounds[1],JSON.stringify({forwardOrd,fBounds}));
+                    assert(Number.isInteger(reverseOrd)&&reverseOrd>=rBounds[0]&&reverseOrd<=rBounds[1],JSON.stringify({reverseOrd,rBounds}));
+                    assert.deepEqual(forward.slice(1),reverse.slice(1));assert(Math.abs(forward[0]-reverse[0])<=step, 'light order exceeds native half-float accumulation rounding');
+                    assert(find('point-ior20').lit[0]>find('point-ior15').lit[0]*1.1,'actual unclipped point-light pixel responds to IOR');
                 }
                 continue;
             }
