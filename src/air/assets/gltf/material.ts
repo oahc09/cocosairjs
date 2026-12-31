@@ -213,7 +213,7 @@ export async function loadGLTFTextures (context: GLTFParserContext, textures: Te
     }
 }
 
-export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: readonly Texture2D[], vertexColor: boolean): Material {
+export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: readonly Texture2D[], vertexColor: boolean, directGGXMultiscatter = false): Material {
     const source = features.source;
     const pbr = source.pbrMetallicRoughness || {};
     const unlit = features.unlit;
@@ -303,8 +303,9 @@ export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: re
         || !!ccExt?.clearcoatTexture || !!ccExt?.clearcoatRoughnessTexture || !!ccExt?.clearcoatNormalTexture
         || !!anisoExt?.anisotropyTexture || !!bumpExt?.bumpTexture
         || (transmissionArmed && (!!transmissionExt?.transmissionTexture || !!volumeExt?.thicknessTexture));
-    const usePhysical = sheenActive || physicalScalar || clearcoatScalar || anisotropyScalar || iridescenceScalar || transmissionScalar || (!unlit && physicalMaps);
-    const definesForPhysical: MacroRecord = { USE_AIR_SHEEN: sheenActive };
+    const quality = !unlit && directGGXMultiscatter;
+    const usePhysical = quality || sheenActive || physicalScalar || clearcoatScalar || anisotropyScalar || iridescenceScalar || transmissionScalar || (!unlit && physicalMaps);
+    const definesForPhysical: MacroRecord = { USE_AIR_SHEEN: sheenActive, USE_AIR_DIRECT_MULTISCATTER: quality };
     if (physicalScalar) { definesForPhysical.USE_AIR_SPECULAR_COLOR = colorActive; }
     // Specular extension presence gates the energy-conservation diffuse attenuation (the
     // airDielectric Fresnel term), separate from USE_AIR_SPECULAR_COLOR which gates the color mix.

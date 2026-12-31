@@ -81,7 +81,7 @@ async function main() {
                 external.push(r.request().url());
                 return r.abort();
             });
-            await page.goto(uri + '/?backend=' + backend + (process.env.AIR_UNALIGNED === '1' ? '&unaligned=1' : ''));
+            await page.goto(uri + '/?backend=' + backend + (process.env.AIR_TEST_ENERGY === '1' ? '&energy=1' : ''));
             await page.waitForFunction(() => !!window.anisoReceipt || !!window.anisoError, undefined, {
                 timeout: 180000,
             });
@@ -109,6 +109,31 @@ async function main() {
             assert.deepEqual(r.errors, []);
             assert.deepEqual(r.external, []);
             const values = r.receipt.rows;
+            if (process.env.AIR_TEST_ENERGY === '1') {
+                assert.equal(values.length, 10);
+                for (const v of values) {
+                    assert.equal(v.effect, 'air-gltf-physical');
+                    assert(
+                        v.energy.every(Number.isFinite) &&
+                            v.lit.every(Number.isFinite) &&
+                            v.lit[0] > 0 &&
+                            v.relative < 0.03,
+                        JSON.stringify(v),
+                    );
+                    if (v.metallic !== 0) {
+                        assert(
+                            Math.abs(v.energy[2] - 1) < 0.002 && Math.abs(v.whiteEnergy - 1) < 0.03,
+                            JSON.stringify(v),
+                        );
+                    } else {
+                        assert(
+                            Math.abs(v.energy[2] - 0.04) < 0.005 && v.energy[1] > 1 && v.energy[1] < 1.2,
+                            JSON.stringify(v),
+                        );
+                    }
+                }
+                continue;
+            }
             assert.equal(values.length, 9);
             assert(values.every((v) => v.lit.every(Number.isFinite)));
             if (process.env.AIR_EXPECT_RED === '1') {

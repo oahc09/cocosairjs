@@ -40,6 +40,7 @@ import { EffectAsset } from '../../../../cocos/asset/assets/effect-asset';
 import { Type, Uniform } from '../../../../cocos/gfx';
 import { Vec4 } from '../../../../cocos/core/math';
 import { check } from '../schema';
+import { airDirectGGXShader } from './direct-ggx';
 import { gltfEffect } from './standard-effect';
 import { textureTransform, textureUVExpression } from './texture-slots';
 
@@ -140,6 +141,7 @@ export function gltfPhysicalEffect(): EffectAsset {
             { name: 'CLEARCOATNORMAL_UV', type: 'string', options: ['v_uv', 'v_uv1'] },
             { name: 'USE_AIR_ANISOTROPY', type: 'boolean' },
             { name: 'AIR_PHYSICAL_TANGENT_SPACE', type: 'boolean' },
+            { name: 'USE_AIR_DIRECT_MULTISCATTER', type: 'boolean' },
             { name: 'USE_AIR_ANISOTROPY_MAP', type: 'boolean' },
             { name: 'ANISOTROPY_UV', type: 'string', options: ['v_uv', 'v_uv1'] },
             { name: 'USE_AIR_IRIDESCENCE', type: 'boolean' },
@@ -427,6 +429,14 @@ export function gltfPhysicalEffect(): EffectAsset {
                 'float ccNH = max(dot(airCCNormal, H), 0.0);',
                 'float ccNV = max(dot(airCCNormal, V), 0.0);',
                 'vec3 ccSpec = vec3(0.04) * CalcSpecular(ccRough, ccNH, H, airCCNormal);',
+                '#if USE_AIR_DIRECT_MULTISCATTER',
+                'float airCoatAlpha=max(ccRough*ccRough,0.002);',
+                'float airCoatF=0.04+0.96*pow(1.0-clamp(dot(V,H),0.0,1.0),5.0);',
+                'float airCoatE=airDirectEss(ccNV,airCoatAlpha);',
+                'float airCoatC=airDirectCompensation(vec3(airCoatF),airCoatE).r;',
+                'ccSpec=vec3(airCoatF*airCoatC*airDirectIsoDV(airCoatAlpha,airCCNormal,H,V,L));',
+                'dirlightContrib*=1.0-ccF*clamp(airCoatF*airCoatC,0.0,1.0);',
+                '#endif',
                 '#if CC_RECEIVE_SHADOW',
                 'finalColor += cc_mainLitColor.rgb * cc_mainLitColor.w * shadow * ccNL * ccF * ccSpec;',
                 '#else',
@@ -463,6 +473,7 @@ export function gltfPhysicalEffect(): EffectAsset {
             // KHR anisotropy increases alpha roughness along the tangent only.
             // D and height-correlated Smith V must use the identical axes.
             const anisoFn = [
+                airDirectGGXShader,
                 '#if USE_AIR_ANISOTROPY',
                 'float airAnisoVisibility (float roughness, vec3 N, vec3 H, vec3 V, vec3 L) {',
                 'float anS = clamp(airAnisoStrength, 0.0, 1.0);',
@@ -490,7 +501,7 @@ export function gltfPhysicalEffect(): EffectAsset {
             // anisotropy uses physical F*D*V; zero keeps legacy defaults.
             frag = frag.replace(
                 'specular = BRDFApprox(specular, s.roughness, NV);',
-                '#if USE_AIR_ANISOTROPY\nvec3 airAnisoF0 = specular;\n#endif\n' +
+                '#if USE_AIR_ANISOTROPY || USE_AIR_DIRECT_MULTISCATTER\nvec3 airAnisoF0 = specular;\n#endif\n' +
                     'specular = BRDFApprox(specular, s.roughness, NV);',
             );
             frag = frag.replace(
@@ -504,6 +515,23 @@ export function gltfPhysicalEffect(): EffectAsset {
                     'vec3 airF = airAnisoF0 + (airF90 - airAnisoF0) * pow(1.0 - airVH, 5.0);',
                     'specularContrib = airF * airAnisoVisibility(s.roughness, N, H, V, L);',
                     '}',
+                    '#endif',
+                    '#if USE_AIR_DIRECT_MULTISCATTER',
+                    'float airDirectAlpha=max(s.roughness*s.roughness,0.002);',
+                    'float airDirectMeanAlpha=airDirectAlpha;',
+                    'float airDirectDV=airDirectIsoDV(airDirectAlpha,N,H,V,L);',
+                    '#if USE_AIR_ANISOTROPY',
+                    'if(airAnisoStrength>0.0){ float t=mix(airDirectAlpha,1.0,airAnisoStrength*airAnisoStrength); airDirectMeanAlpha=sqrt(t*airDirectAlpha); airDirectDV=airAnisoVisibility(s.roughness,N,H,V,L); }',
+                    '#endif',
+                    'vec3 airDirectF90=mix(vec3(airSpecularWeight),vec3(1.0),s.metallic);',
+                    'vec3 airDirectF=airAnisoF0+(airDirectF90-airAnisoF0)*pow(1.0-clamp(dot(V,H),0.0,1.0),5.0);',
+                    'float airDirectE=airDirectEss(NV,airDirectMeanAlpha);',
+                    'vec3 airDirectC=airDirectCompensation(airDirectF,airDirectE);',
+                    'specularContrib=airDirectF*airDirectC*airDirectDV;',
+                    // Recompute diffuse from original metal-gated color, without
+                    // double-applying the historical view-only Fresnel attenuation.
+                    'vec3 airReflected=clamp(airDirectF*airDirectC,0.0,1.0);',
+                    'diffuseContrib=s.albedo.rgb*(1.0-s.metallic)/PI*(1.0-max(airReflected.r,max(airReflected.g,airReflected.b)));',
                     '#endif',
                 ].join(nl),
             );

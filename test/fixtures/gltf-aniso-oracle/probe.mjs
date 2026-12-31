@@ -85,8 +85,8 @@ function makeGLB(opt) {
     }
     const material = doc.materials[0];
     material.pbrMetallicRoughness = {
-        baseColorFactor: [0.22, 0.16, 0.1, 1],
-        metallicFactor: 1,
+        baseColorFactor: opt.quality ? [1, 1, 1, 1] : [0.22, 0.16, 0.1, 1],
+        metallicFactor: opt.metallic ?? 1,
         roughnessFactor: opt.rough,
     };
     if (opt.strength !== null) {
@@ -169,13 +169,15 @@ function debugMaterial(original, kind) {
     const tech = JSON.parse(JSON.stringify(oldEffect.techniques[0]));
     tech.passes = tech.passes.slice(0, 1);
     const expr =
-        kind === 'lobe'
-            ? 'vec4(airAnisoVisibility(s.roughness,N,H,V,L),NV,NL,1.0)'
-            : kind === 'T'
-              ? 'vec4(airAnisoT,1.0)'
-              : kind === 'B'
-                ? 'vec4(airAnisoB,1.0)'
-                : 'vec4(normalize(s.normal),1.0)';
+        kind === 'energy'
+            ? 'vec4(airDirectE,airDirectC.r,airDirectF.r,specularContrib.r)'
+            : kind === 'lobe'
+              ? 'vec4(airAnisoVisibility(s.roughness,N,H,V,L),NV,NL,1.0)'
+              : kind === 'T'
+                ? 'vec4(airAnisoT,1.0)'
+                : kind === 'B'
+                  ? 'vec4(airAnisoB,1.0)'
+                  : 'vec4(normalize(s.normal),1.0)';
     for (const sh of effect.shaders) {
         const old = sh.name;
         sh.name = effect.name + '|' + old;
@@ -208,7 +210,11 @@ function debugMaterial(original, kind) {
     return m;
 }
 async function render(opt) {
-    const loader = new cc.GLTFLoader();
+    if (opt.viewNV !== undefined) {
+        cn.setPosition(5 * Math.sqrt(1 - opt.viewNV * opt.viewNV), 0, 5 * opt.viewNV);
+        cn.lookAt(cc.Vec3.ZERO);
+    }
+    const loader = new cc.GLTFLoader({ directGGXMultiscatter: opt.quality === true });
     if (opt.normal)
         loader.register(() => ({
             name: 'owned_aniso_normal',
@@ -236,6 +242,14 @@ async function render(opt) {
     try {
         const lit = await frame(),
             row = { ...opt, lit, effect: material.effectAsset.name };
+        if (opt.quality) {
+            renderer.setMaterial(debugMaterial(material, 'energy'), 0);
+            row.energy = await frame();
+            row.reference = independentEss(opt.viewNV, opt.rough * opt.rough);
+            row.relative = Math.abs(row.energy[0] - row.reference) / row.reference;
+            row.whiteEnergy = row.reference * row.energy[1];
+            return row;
+        }
         if (opt.strength === null || opt.strength === 0) return row;
         for (const kind of ['lobe', 'T', 'B', 'N']) {
             renderer.setMaterial(debugMaterial(material, kind), 0);
@@ -258,6 +272,59 @@ async function render(opt) {
         inst.dispose();
     }
 }
+function independentEss(v, alpha) {
+    const N = 65536,
+        vx = Math.sqrt(1 - v * v);
+    let sum = 0;
+    function radical(i) {
+        let f = 0.5,
+            p = 0;
+        while (i) {
+            p += (i & 1) * f;
+            i >>>= 1;
+            f *= 0.5;
+        }
+        return p;
+    }
+    for (let i = 0; i < N; i++) {
+        const u = (i + 0.5) / N,
+            phi = 2 * Math.PI * radical(i),
+            ct = Math.sqrt((1 - u) / (1 + (alpha * alpha - 1) * u)),
+            st = Math.sqrt(Math.max(0, 1 - ct * ct)),
+            hx = st * Math.cos(phi),
+            hy = st * Math.sin(phi),
+            vh = v * ct + vx * hx,
+            lz = 2 * vh * ct - v;
+        if (lz <= 0 || vh <= 0) continue;
+        const lx = 2 * vh * hx - vx,
+            ly = 2 * vh * hy;
+        const vis = 0.5 / (lz * Math.hypot(alpha * vx, 0, v) + v * Math.hypot(alpha * lx, alpha * ly, lz));
+        sum += (vis * lz * 4 * vh) / ct;
+    }
+    return sum / N;
+}
+const energyConfigs = [];
+for (const viewNV of [0.1, 0.6, 1])
+    for (const rough of [0.2, 0.6, 1])
+        energyConfigs.push({
+            name: 'white ' + viewNV + '/' + rough,
+            axis: [1, 0, 0],
+            rough,
+            strength: null,
+            rotation: 0,
+            quality: true,
+            viewNV,
+        });
+energyConfigs.push({
+    name: 'dielectric',
+    axis: [1, 0, 0],
+    rough: 1,
+    strength: null,
+    rotation: 0,
+    quality: true,
+    viewNV: 1,
+    metallic: 0,
+});
 const configs = [
     { name: 'X tangent', axis: [1, 0, 0], rough: 0.42, strength: 0.8, rotation: 0 },
     { name: 'Y tangent', axis: [0, 1, 0], rough: 0.42, strength: 0.8, rotation: 0 },
@@ -271,7 +338,8 @@ const configs = [
 ];
 const rows = [];
 try {
-    for (const opt of configs) rows.push(await render(opt));
+    for (const opt of new URL(location.href).searchParams.has('energy') ? energyConfigs : configs)
+        rows.push(await render(opt));
     window.anisoReceipt = { backend, N, V, L, H, rows };
 } catch (e) {
     window.anisoError = e.stack || String(e);
