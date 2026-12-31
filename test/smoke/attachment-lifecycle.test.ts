@@ -272,3 +272,33 @@ describe('attachment lifecycle (D10-01)', () => {
         }
     });
 });
+
+describe('WebGPU render-pass PSO compatibility identity', () => {
+    function hash(colors: ColorAttachment[], depth = new DepthStencilAttachment(Format.UNKNOWN)) {
+        const pass = new WebGPURenderPass();
+        pass.initialize(new RenderPassInfo(colors, depth));
+        return pass.hash;
+    }
+    test('different real color formats cannot reuse a cached graphics PSO', () => {
+        const rgba8 = hash([color(StoreOp.STORE, Format.RGBA8)]);
+        const rgba16 = hash([color(StoreOp.STORE, Format.RGBA16F)]);
+        expect(rgba8).not.toBe(rgba16);
+        expect(rgba8).not.toBe(0);
+        expect(rgba16).not.toBe(0);
+    });
+    test('sample count and depth format are pipeline compatibility attributes', () => {
+        const rgba8 = color(StoreOp.STORE);
+        expect(hash([rgba8])).not.toBe(hash([new ColorAttachment(Format.RGBA8, SampleCount.X4)]));
+        expect(hash([rgba8])).not.toBe(hash([rgba8], depthStencil(StoreOp.STORE, StoreOp.STORE)));
+    });
+    test('MRT attachment positions remain part of identity', () => {
+        const a = color(StoreOp.STORE, Format.RGBA8),
+            b = color(StoreOp.STORE, Format.RGBA16F);
+        expect(hash([a, b])).not.toBe(hash([b, a]));
+    });
+    test('same compatible formats ignore only per-pass load and store controls', () => {
+        const a = new ColorAttachment(Format.RGBA8, SampleCount.X1, LoadOp.CLEAR, StoreOp.STORE);
+        const b = new ColorAttachment(Format.RGBA8, SampleCount.X1, LoadOp.LOAD, StoreOp.DISCARD);
+        expect(hash([a])).toBe(hash([b]));
+    });
+});
