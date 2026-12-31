@@ -2,7 +2,7 @@
   "meta": {
     "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a, V1.2 G0 冻结于 fffd9a514a bump)",
     "note": "Air Path 与 Upstream Path 一致(前缀 src/)；modified 文件另行标注 reason；upstreamPath=null 表示该行为 Air 原创文件或上游产物（仓库内无对应源文件），必须 modified:true 并在 reason 说明出处",
-    "modifiedCount": 370,
+    "modifiedCount": 371,
     "pal": {
       "revision": "9f0e30acb31f6d670f2c0bf818d61039846a2860",
       "license": "MIT",
@@ -5621,8 +5621,8 @@
       "airPath": "src/cocos/rendering/custom/executor.ts",
       "upstreamPath": "cocos/rendering/custom/executor.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
-      "modified": false,
-      "reason": "extraction copy"
+      "modified": true,
+      "reason": "AIR U12: scope shared transmission material bindings to actual WebGL2 Custom main-view scene draw; restore immediately, leave shadow/probe/ordinary draw paths unchanged."
     },
     {
       "airPath": "src/cocos/rendering/custom/framework.ts",
@@ -5832,7 +5832,7 @@
       "upstreamPath": "cocos/rendering/forward/forward-stage.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "AIR U12: camera-local opaque scene-color capture classification, filtering transmitting or blended submodels at actual draw-queue admission while retaining normal camera behavior."
+      "reason": "AIR U12: camera-local opaque scene-color capture classification, filtering transmitting or blended submodels at actual draw-queue admission while retaining normal camera behavior. Scope live transmission scene-color material values to the actual main-view draw, restoring in finally to retain shared-material ownership."
     },
     {
       "airPath": "src/cocos/rendering/geometry-renderer.ts",
