@@ -73,7 +73,7 @@ async function main() {
             ],
         });
         const rows = [];
-        for (const backend of ['legacy', 'default', 'forward', 'taau']) {
+        for (const backend of ['legacy', 'default', 'forward', 'taau', 'taau-jitter']) {
             const page = await browser.newPage();
             const errors = [],
                 external = [];

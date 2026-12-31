@@ -292,8 +292,10 @@ export class PostProcessBuilder implements PipelineBuilder  {
             if (Object.getPrototypeOf(pass) === ForwardPass.prototype) opaqueDepth = passContext.depthSlotName;
             lastPass = pass;
         }
-        // Nonzero temporal jitter needs a separate resolved/raster coordinate contract.
-        // Reject instead of borrowing a misregistered depth as if it were stable.
-        registerAirOpaqueDepth(ppl, camera, !taaEnabled || taaPass.setting.sampleScale === 0 ? opaqueDepth : '');
+        // Only the active stock TAAU path supplies its exact stable-to-raster offset.
+        // Other jittered effects cannot be treated as aligned depth.
+        const depthOffset: readonly [number, number] | null = !taaEnabled || taaPass.setting.sampleScale === 0
+            ? [0, 0] : taaPass.getAirTemporalRasterUVOffset(camera);
+        registerAirOpaqueDepth(ppl, camera, depthOffset ? opaqueDepth : '', depthOffset ?? [0, 0]);
     }
 }

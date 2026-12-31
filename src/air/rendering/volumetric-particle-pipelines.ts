@@ -111,6 +111,7 @@ function prepare(device: GPUDevice, s: Shared, format: AirVolumeColorFormat): Pr
                     { binding: 1, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } },
                     { binding: 2, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'unfilterable-float' } },
                     { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'depth' } },
+                    { binding: 4, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } },
                 ],
             });
             const layout = device.createPipelineLayout({ bindGroupLayouts: [bindings] });

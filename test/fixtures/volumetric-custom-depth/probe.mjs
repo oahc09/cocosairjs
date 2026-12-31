@@ -38,16 +38,16 @@ camera.clearColor = new cc.Color(10, 20, 30, 255);
 const rt = new cc.RenderTexture();
 rt.initialize({ width: W, height: H });
 camera.targetTexture = rt;
-if (mode === 'forward' || mode === 'taau') {
+if (mode === 'forward' || mode.startsWith('taau')) {
     camera.usePostProcess = true;
     const pp = n.addComponent(cc.postProcess.PostProcess);
     pp.global = false;
-    pp.shadingScale = mode === 'taau' ? 0.5 : 1;
+    pp.shadingScale = mode.startsWith('taau') ? 0.5 : 1;
     camera.postProcess = pp;
-    if (mode === 'taau') {
+    if (mode.startsWith('taau')) {
         const taa = n.addComponent(cc.postProcess.TAA);
         taa.temporalUpscale = true;
-        taa.sampleScale = 0;
+        taa.sampleScale = mode === 'taau-jitter' ? 1 : 0;
     }
 }
 const quad = new cc.Node('opaque owned quad');
@@ -116,9 +116,20 @@ try {
         bridgeError = null,
         composite = null,
         lifecycle = null,
-        holds = null;
+        offsets = null;
     try {
         const source = cc.getAirVolumetricOpaqueAttachments(camera);
+        const offsetOracle = (capture) => {
+            const matrix = camera.camera.matViewProj;
+            const projected = [(matrix.m12 / matrix.m15) * 0.5, (-matrix.m13 / matrix.m15) * 0.5];
+            const actual = capture.sceneDepthRasterUVOffset ?? [0, 0];
+            return {
+                projected,
+                actual,
+                error: Math.max(Math.abs(actual[0] - projected[0]), Math.abs(actual[1] - projected[1])),
+            };
+        };
+        offsets = [offsetOracle(source)];
         observed = await sample(source);
         output = gpu.createTexture({
             size: [W, H],
@@ -151,7 +162,33 @@ try {
         };
         field.draw(draw);
         const out = await sample({ ...source, sceneColor: output });
-        composite = { output: out, centerTransmission: out[1] / observed[1], expected: 0.5 };
+        const invalid = (d) => {
+            try {
+                field.draw(d);
+                return false;
+            } catch (e) {
+                return e.code === 'AIR_E_VOLUME_TARGET';
+            }
+        };
+        const ordinarySizeRejected = mode.startsWith('taau')
+            ? invalid({ ...draw, sceneDepthRasterUVOffset: undefined })
+            : true;
+        composite = {
+            output: out,
+            centerTransmission: out[1] / observed[1],
+            expected: 0.5,
+            ordinarySizeRejected,
+            invalidOffsetRejected: invalid({ ...draw, sceneDepthRasterUVOffset: [NaN, 0] }),
+        };
+        if (mode === 'taau-jitter') {
+            await clock.step();
+            const second = cc.getAirVolumetricOpaqueAttachments(camera);
+            offsets.push(offsetOracle(second));
+            field.draw({ ...draw, ...second });
+            const a = await sample(second),
+                b = await sample({ ...second, sceneColor: output });
+            composite.secondTransmission = b[1] / a[1];
+        }
         if (mode !== 'legacy') {
             // Two views sharing one window are intentionally not given a false exclusive-depth receipt.
             const other = new cc.Node('peer');
@@ -190,8 +227,9 @@ try {
     }
     const validation = await gpu.popErrorScope();
     const expected = (3 - 0.1) / (10 - 0.1);
-    const layout = mode === 'taau' ? 48 : 96;
+    const layout = mode.startsWith('taau') ? 48 : 96;
     const ok =
+        !bridgeError &&
         observed &&
         Math.abs(observed[8] - expected) < 0.001 &&
         observed[9] > 0.999 &&
@@ -200,8 +238,18 @@ try {
         observed[11] === layout &&
         composite &&
         Math.abs(composite.centerTransmission - 0.5) < 0.004 &&
-        (!lifecycle ||
-            (lifecycle.beforeFrame &&
+        composite.ordinarySizeRejected &&
+        composite.invalidOffsetRejected &&
+        offsets.every((row) => row.error < 1e-6) &&
+        (mode !== 'taau-jitter' ||
+            (offsets.length === 2 &&
+                offsets.every(
+                    (row) => Math.abs(row.actual[0]) > 0 && Math.abs(composite.secondTransmission - 0.5) < 0.004,
+                ) &&
+                offsets[0].actual[0] * offsets[1].actual[0] < 0)) &&
+        (mode === 'legacy' ||
+            (lifecycle &&
+                lifecycle.beforeFrame &&
                 lifecycle.sharedRejected &&
                 lifecycle.disabledRejected &&
                 Math.abs(lifecycle.recoveredDepth - expected) < 0.001 &&
@@ -213,6 +261,7 @@ try {
         bridgeError,
         composite,
         lifecycle,
+        offsets,
         validation: validation?.message ?? null,
         status: ok ? 'PASS' : 'FAIL',
     };

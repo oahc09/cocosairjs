@@ -215,6 +215,12 @@ export class TAAPass extends SettingPass {
         return state?.isolateTransparent ? state.offset : undefined;
     }
 
+    /** @internal Resolved native UV to current jittered depth raster. */
+    getAirTemporalRasterUVOffset (camera: Camera): readonly [number, number] | null {
+        const state = this.histories.get(camera);
+        return state?.temporalUpscale ? [-state.offset.x * 0.5, -state.offset.y * 0.5] : null;
+    }
+
     private supportsStockVariant (): boolean {
         const effect = this.material.effectAsset;
         const shader = effect?.shaders.find((entry) => entry.name === `${this.effectName}|vs|fs`);

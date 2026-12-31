@@ -109,13 +109,16 @@ const quad = `
     return vec4f(p[v],0.0,1.0);
 }
 `;
-export const airVolumeRay =
-    quad +
-    `
+const rayUniform = `
 struct Ray {
     inverseVP:mat4x4f, minBounds:vec4f, maxBounds:vec4f, viewportSteps:vec4f,
     lightDir:vec4f, lightColor:vec4f, scatter:vec4f, emission:vec4f, atlasDims:vec4u
 }
+fn depthRasterUV(uv:vec2f,ray:Ray)->vec2f{return uv+vec2f(ray.minBounds.w,ray.maxBounds.w);}
+`;
+export const airVolumeRay =
+    quad + rayUniform +
+    `
 @group(0) @binding(0) var<uniform> ray:Ray;
 @group(0) @binding(1) var volumeAtlas:texture_2d<f32>;
 @group(0) @binding(2) var atlasSampler:sampler;
@@ -162,8 +165,8 @@ fn shadow(p:vec3f)->f32{
     return exp(-tau);
 }
 @fragment fn march(@builtin(position) pixel:vec4f)->FragmentOut {
-    let uv=pixel.xy/ray.viewportSteps.xy;let depthSize=textureDimensions(opaqueDepth);
-    let ij=min(vec2u(uv*vec2f(depthSize)),depthSize-vec2u(1u));
+    let uv=depthRasterUV(pixel.xy/ray.viewportSteps.xy,ray);let depthSize=textureDimensions(opaqueDepth);
+    let ij=min(vec2u(clamp(uv,vec2f(0.0),vec2f(1.0))*vec2f(depthSize)),depthSize-vec2u(1u));
     let depth=textureLoad(opaqueDepth,vec2i(ij),0);
     let near=point(uv,0.0);let far=point(uv,1.0);let scene=point(uv,depth);
     if(abs(near.w)<1e-7||abs(far.w)<1e-7||abs(scene.w)<1e-7){return FragmentOut(vec4f(0.0),depth);}
@@ -191,17 +194,19 @@ fn shadow(p:vec3f)->f32{
 }
 `;
 export const airVolumeComposite =
-    quad +
+    quad + rayUniform +
     `
 @group(0) @binding(0) var sceneColor:texture_2d<f32>;
 @group(0) @binding(1) var lowVolume:texture_2d<f32>;
 @group(0) @binding(2) var lowDepth:texture_2d<f32>;
 @group(0) @binding(3) var sceneDepth:texture_depth_2d;
+@group(0) @binding(4) var<uniform> ray:Ray;
 @fragment fn combine(@builtin(position) pixel:vec4f)->@location(0) vec4f {
     let size=textureDimensions(sceneColor);let i=vec2i(pixel.xy);
     let src=textureLoad(sceneColor,i,0);let uv=pixel.xy/vec2f(size);
     let depthSize=textureDimensions(sceneDepth);
-    let depthPixel=min(vec2u(uv*vec2f(depthSize)),depthSize-vec2u(1u));
+    let depthUV=clamp(depthRasterUV(uv,ray),vec2f(0.0),vec2f(1.0));
+    let depthPixel=min(vec2u(depthUV*vec2f(depthSize)),depthSize-vec2u(1u));
     let fullDepth=textureLoad(sceneDepth,vec2i(depthPixel),0);
     let small=vec2i(textureDimensions(lowVolume));
     let low=uv*vec2f(small)-vec2f(0.5);

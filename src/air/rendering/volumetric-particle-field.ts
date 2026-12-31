@@ -78,9 +78,12 @@ export interface AirVolumetricParticleStep {
 export interface AirVolumetricParticleDraw {
     /** Live single-sample shader-readable opaque color/depth from the same native device.
      * Color follows linear radiance semantics (sRGB textures decode in hardware). Depth may be
-     * a smaller aligned, unjittered raster of the same full viewport. */
+     * a smaller raster of the same full viewport only with explicit sceneDepthRasterUVOffset. */
     sceneColor: GPUTexture;
     sceneDepth: GPUTexture;
+    /** Optional resolved-output UV to native opaque-depth raster UV offset. Supplying [0,0]
+     * explicitly admits a smaller aligned raster. The inverse view-projection must match that raster. */
+    sceneDepthRasterUVOffset?: readonly [number, number];
     /** Separate, same-sized render attachment. May be the final swapchain image. */
     output: GPUTexture;
     /** Column-major inverse view-projection with WebGPU NDC depth [0,1]. */
@@ -176,12 +179,12 @@ export function airVolumetricParticleCapability(): Readonly<{
  * Bridge the ordinary Cocos Camera/RenderTexture opaque pass into the same-device
  * native volume chain after its frame has submitted. No duplicate scene rendering.
  * Full viewport, single sample and readable depth are explicit requirements. Stock Custom
- * cameras borrow their actually submitted graph depth (including zero-jitter scaled output).
+ * cameras borrow actually submitted graph depth, including active stock TAAU raster offset.
  * Call after the camera frame submits; reborrow each frame and never destroy borrowed textures.
  */
 export function getAirVolumetricOpaqueAttachments(
     camera: Camera,
-): Pick<AirVolumetricParticleDraw, 'sceneColor' | 'sceneDepth' | 'inverseViewProjection'> {
+): Pick<AirVolumetricParticleDraw, 'sceneColor' | 'sceneDepth' | 'inverseViewProjection' | 'sceneDepthRasterUVOffset'> {
     const owner = director.root?.device;
     if (
         owner?.gfxAPI !== API.WEBGPU ||
@@ -203,7 +206,7 @@ export function getAirVolumetricOpaqueAttachments(
         ? borrowAirOpaqueDepth(director.root!.pipeline, camera.camera!, director.getTotalFrames())
         : null;
     if (custom && !capture)
-        volumeError('AIR_E_VOLUME_CAMERA', 'no uniquely owned completed Custom depth (nonzero jitter and shared windows unsupported)');
+        volumeError('AIR_E_VOLUME_CAMERA', 'no uniquely owned completed Custom depth (unsupported jitter or shared windows)');
     const depth = custom
         ? capture!.texture.getTextureHandle()
         : target?.window?.framebuffer.depthStencilTexture?.getTextureHandle();
@@ -228,6 +231,7 @@ export function getAirVolumetricOpaqueAttachments(
     return {
         sceneColor: c,
         sceneDepth: d,
+        ...(capture ? { sceneDepthRasterUVOffset: capture.rasterUVOffset } : {}),
         inverseViewProjection: capture?.inverseViewProjection ?? Mat4.toArray(new Float32Array(16), camera.camera.matViewProjInv),
     };
 }
@@ -533,6 +537,11 @@ export async function createAirVolumetricParticleField(
         function packDraw(draw: AirVolumetricParticleDraw): void {
             if (!draw || !frame || resizing) volumeError('AIR_E_VOLUME_TARGET', 'provide ready volume attachments');
             const { sceneColor, sceneDepth, output } = draw;
+            const offset = draw.sceneDepthRasterUVOffset;
+            if (offset !== undefined && (!Array.isArray(offset) || offset.length !== 2 ||
+                !offset.every((value) => Number.isFinite(value) && Math.abs(value) <= 1))) {
+                volumeError('AIR_E_VOLUME_TARGET', 'invalid resolved-to-depth UV offset');
+            }
             const valid = (t: GPUTexture | undefined, usage: number) =>
                 !!t &&
                 t.width === frame!.width &&
@@ -546,6 +555,7 @@ export async function createAirVolumetricParticleField(
                 !formats.includes(sceneColor.format as AirVolumeColorFormat) ||
                 !sceneDepth ||
                 sceneDepth.width < 1 || sceneDepth.height < 1 ||
+                (!offset && (sceneDepth.width !== frame.width || sceneDepth.height !== frame.height)) ||
                 sceneDepth.width > frame.width || sceneDepth.height > frame.height ||
                 sceneDepth.dimension !== '2d' || sceneDepth.depthOrArrayLayers !== 1 ||
                 sceneDepth.sampleCount !== 1 || !(sceneDepth.usage & GPUTextureUsage.TEXTURE_BINDING) ||
@@ -594,6 +604,8 @@ export async function createAirVolumetricParticleField(
             rayF.set(matrix, 0);
             rayF.set(bound.min, 16);
             rayF.set(bound.max, 20);
+            rayF[19] = offset?.[0] ?? 0;
+            rayF[23] = offset?.[1] ?? 0;
             rayF.set([frame.lowWidth, frame.lowHeight, steps, shadowSteps], 24);
             rayF.set([light[0] / len, light[1] / len, light[2] / len, g], 28);
             rayF.set([...lightColor, ambient], 32);
@@ -624,6 +636,7 @@ export async function createAirVolumetricParticleField(
                         { binding: 1, resource: frame.volumeView },
                         { binding: 2, resource: frame.depthView },
                         { binding: 3, resource: dep },
+                        { binding: 4, resource: { buffer: rayBuffer } },
                     ],
                 });
                 bindings = {

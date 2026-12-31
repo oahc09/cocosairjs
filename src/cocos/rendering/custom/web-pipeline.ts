@@ -1735,11 +1735,11 @@ export class WebPipeline extends WebSetter implements BasicPipeline {
         this._applySize(cameras);
         decideProfilerCamera(cameras);
         const stamp = (cclegacy.director as Director).getTotalFrames();
-        beginAirOpaqueDepthFrame(this, stamp);
+        if (this._device.gfxAPI === API.WEBGPU) beginAirOpaqueDepthFrame(this, stamp);
         // build graph
         this.beginFrame();
         this.execute();
-        finishAirOpaqueDepthFrame(this, (name) => this._executor?._context.deviceTextures.get(name)?.texture);
+        if (this._device.gfxAPI === API.WEBGPU) finishAirOpaqueDepthFrame(this, (name) => this._executor?._context.deviceTextures.get(name)?.texture);
         this.endFrame();
     }
     addBuiltinReflectionProbePass (camera: Camera): void {

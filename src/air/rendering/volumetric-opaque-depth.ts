@@ -10,6 +10,7 @@ interface Capture {
     readonly width: number;
     readonly height: number;
     readonly inverseViewProjection: Float32Array;
+    readonly rasterUVOffset: readonly [number, number];
     texture?: Texture;
 }
 interface Frame {
@@ -28,10 +29,11 @@ export function beginAirOpaqueDepthFrame (pipeline: object, stamp: number): void
 }
 
 /** Track all cameras, including unsupported ones, to reject ambiguous color/depth ownership. */
-export function registerAirOpaqueDepth (pipeline: object, camera: Camera, name: string): void {
+export function registerAirOpaqueDepth (pipeline: object, camera: Camera, name: string, rasterUVOffset: readonly [number, number]): void {
     const frame = frames.get(pipeline);
     if (!frame || frame.submitted) return;
     const window = camera.window;
+    if (window.swapchain) return;
     const previous = frame.windows.get(window);
     if (previous) {
         frame.captures.delete(previous);
@@ -50,6 +52,7 @@ export function registerAirOpaqueDepth (pipeline: object, camera: Camera, name: 
     frame.captures.set(camera, {
         name, scene: camera.scene, window, width: window.width, height: window.height,
         inverseViewProjection: Mat4.toArray(new Float32Array(16), camera.matViewProjInv),
+        rasterUVOffset,
     });
 }
 
@@ -67,6 +70,7 @@ export function finishAirOpaqueDepthFrame (pipeline: object, lookup: (name: stri
 export function borrowAirOpaqueDepth (pipeline: object, camera: Camera, stamp: number): {
     texture: Texture;
     inverseViewProjection: Float32Array;
+    rasterUVOffset: readonly [number, number];
 } | null {
     const frame = frames.get(pipeline);
     const capture = frame?.captures.get(camera);
@@ -76,5 +80,5 @@ export function borrowAirOpaqueDepth (pipeline: object, camera: Camera, stamp: n
         || (stamp !== frame.stamp && stamp !== frame.stamp + 1)
         || camera.window !== capture.window || camera.scene !== capture.scene
         || camera.window.width !== capture.width || camera.window.height !== capture.height) return null;
-    return { texture: capture.texture, inverseViewProjection: capture.inverseViewProjection.slice() };
+    return { texture: capture.texture, inverseViewProjection: capture.inverseViewProjection.slice(), rasterUVOffset: [...capture.rasterUVOffset] };
 }
