@@ -1,0 +1,118 @@
+{
+  "id": "dynamic-mesh-recovery-studio",
+  "version": "1.0.0",
+  "status": "draft",
+  "specStatus": "draft",
+  "benchmarkRefs": [],
+  "recipeRefs": [],
+  "requiresDevTools": false,
+  "title": "Dynamic Mesh Reconstruction Bench",
+  "category": "rendering",
+  "apiClaims": [
+    "utils.MeshUtils.createDynamicMesh",
+    "GLTFLoader",
+    "createMeshoptDecoder",
+    "MeshRenderer.setWeights"
+  ],
+  "capabilities": [
+    "rendering"
+  ],
+  "learning": {
+    "goal": "Change live vertex geometry and recover a complete mixed-asset recipe after loss.",
+    "points": [
+      "Observe a live mesh spanning 65535 without a missing primitive.",
+      "Morph a separate asset without changing its neighbours.",
+      "A retired context/device is replaced, not silently reused."
+    ]
+  },
+  "effect": {
+    "functional": "Index, attribute layout, seed, morph weight, deliberate loss and reset controls.",
+    "visual": "One camera views a copper dynamic mesh, a decoded four-colour quad and a mint morph specimen."
+  },
+  "api": {
+    "primary": [
+      "utils.MeshUtils.createDynamicMesh",
+      "GLTFLoader",
+      "createMeshoptDecoder",
+      "MeshRenderer.setWeights"
+    ],
+    "supporting": [],
+    "claims": [
+      "utils.MeshUtils.createDynamicMesh",
+      "GLTFLoader",
+      "createMeshoptDecoder",
+      "MeshRenderer.setWeights"
+    ],
+    "forbiddenShortcut": [
+      "No CSS proxy specimen",
+      "No simulated context event passed off as native device loss"
+    ],
+    "evidence": [
+      {
+        "api": "utils.MeshUtils.createDynamicMesh",
+        "source": "src/main.js",
+        "sourceLocation": "L84",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "GLTFLoader",
+        "source": "src/main.js",
+        "sourceLocation": "L105",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "createMeshoptDecoder",
+        "source": "src/main.js",
+        "sourceLocation": "L105",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "MeshRenderer.setWeights",
+        "source": "src/main.js",
+        "sourceLocation": "L134",
+        "validator": "scene-ready"
+      }
+    ]
+  },
+  "validation": {
+    "functional": [
+      "scene-ready",
+      "node-exists",
+      "no-runtime-error"
+    ],
+    "visual": [
+      "visible-frame"
+    ],
+    "interaction": [],
+    "lifecycle": [],
+    "capability": []
+  },
+  "ready": {
+    "validators": [
+      "scene-ready"
+    ]
+  },
+  "assets": [
+    "assets/meshopt-required.glb"
+  ],
+  "scene": {
+    "expectedGraph": {
+      "nodes": [
+        "Bench camera",
+        "Dynamic index specimen",
+        "Key light"
+      ]
+    }
+  },
+  "interaction": {
+    "steps": []
+  },
+  "coverage": {
+    "benchmarkRefs": [],
+    "recipeRefs": []
+  },
+  "screenshot": {},
+  "license": {
+    "assets": "Original generated glTF morph and repo-authored EXT_meshopt_compression geometry fixture; local Meshopt decoder uses the shipped license in build/gltf-decoders/meshopt/."
+  }
+}

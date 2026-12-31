@@ -1,0 +1,107 @@
+{
+  "id": "backscreen-orbit-mask",
+  "version": "1.0.0",
+  "status": "draft",
+  "specStatus": "draft",
+  "benchmarkRefs": [],
+  "recipeRefs": [],
+  "requiresDevTools": false,
+  "title": "Transit • Back-screen interactive mask",
+  "category": "rendering",
+  "apiClaims": [
+    "Mask",
+    "SceneStack",
+    "Graphics"
+  ],
+  "capabilities": [
+    "rendering"
+  ],
+  "learning": {
+    "goal": "Explore native stencil clipping and input handoff on a small back display.",
+    "points": [
+      "Hit boundaries agree with visible shapes",
+      "An incoming page must not consume the old page’s gesture."
+    ]
+  },
+  "effect": {
+    "functional": "Seed, sector sweep, ring, disk, nested clip, scene switch and deterministic reset.",
+    "visual": "Native procedurally drawn skies are cut by the chosen stencil; the desk controls are ordinary HTML."
+  },
+  "api": {
+    "primary": [
+      "Mask",
+      "SceneStack",
+      "Graphics"
+    ],
+    "supporting": [],
+    "claims": [
+      "Mask",
+      "SceneStack",
+      "Graphics"
+    ],
+    "forbiddenShortcut": [
+      "No CSS clipping for scene geometry",
+      "No synthetic input dispatch directly to a scene node"
+    ],
+    "evidence": [
+      {
+        "api": "Mask",
+        "source": "src/main.js",
+        "sourceLocation": "L115",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "SceneStack",
+        "source": "src/main.js",
+        "sourceLocation": "L42",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "Graphics",
+        "source": "src/main.js",
+        "sourceLocation": "L119",
+        "validator": "scene-ready"
+      }
+    ]
+  },
+  "validation": {
+    "functional": [
+      "scene-ready",
+      "node-exists",
+      "no-runtime-error"
+    ],
+    "visual": [
+      "visible-frame"
+    ],
+    "interaction": [],
+    "lifecycle": [],
+    "capability": []
+  },
+  "ready": {
+    "validators": [
+      "scene-ready"
+    ]
+  },
+  "assets": [],
+  "scene": {
+    "expectedGraph": {
+      "nodes": [
+        "Orbit camera",
+        "Outer aperture",
+        "Inner window",
+        "Sky painting"
+      ]
+    }
+  },
+  "interaction": {
+    "steps": []
+  },
+  "coverage": {
+    "benchmarkRefs": [],
+    "recipeRefs": []
+  },
+  "screenshot": {},
+  "license": {
+    "assets": "Original procedural scene. No external images or audio."
+  }
+}

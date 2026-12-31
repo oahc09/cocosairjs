@@ -81,6 +81,7 @@
             previews.
         </p>
     </header>
+    <p><a id="studio" href="./studio.html">Open the mip, volume and shared-owner studio →</a></p>
     <div id="plates"></div>
     <p>
         <label
@@ -91,5 +92,6 @@
     </p>
     <output id="status" aria-live="polite">Opening engine…</output
     ><canvas id="GameCanvas" width="32" height="32"></canvas>
+    <script>document.querySelector("#studio").search = location.search;</script>
     <script type="module" src="./consumer.mjs"></script>
 </html>
