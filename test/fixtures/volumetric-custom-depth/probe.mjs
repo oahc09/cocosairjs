@@ -99,6 +99,52 @@ async function sample(source) {
         read.destroy();
     }
 }
+async function png(texture) {
+    const width = texture.width,
+        height = texture.height,
+        size = width * height * 16;
+    const module = gpu.createShaderModule({
+        code: `@group(0) @binding(0) var img:texture_2d<f32>; @group(0) @binding(1) var<storage,read_write> out:array<vec4f>; @compute @workgroup_size(8,8) fn read(@builtin(global_invocation_id) id:vec3u){let dims=textureDimensions(img);if(any(id.xy>=dims)){return;}out[id.y*dims.x+id.x]=textureLoad(img,vec2i(id.xy),0);}`,
+    });
+    const pipe = gpu.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'read' } }),
+        buf = gpu.createBuffer({ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC }),
+        read = gpu.createBuffer({ size, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+    try {
+        const group = gpu.createBindGroup({
+            layout: pipe.getBindGroupLayout(0),
+            entries: [
+                { binding: 0, resource: texture.createView() },
+                { binding: 1, resource: { buffer: buf } },
+            ],
+        });
+        const e = gpu.createCommandEncoder(),
+            pass = e.beginComputePass();
+        pass.setPipeline(pipe);
+        pass.setBindGroup(0, group);
+        pass.dispatchWorkgroups(Math.ceil(width / 8), Math.ceil(height / 8));
+        pass.end();
+        e.copyBufferToBuffer(buf, 0, read, 0, size);
+        gpu.queue.submit([e.finish()]);
+        await read.mapAsync(GPUMapMode.READ);
+        const data = new Float32Array(read.getMappedRange()),
+            canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d'),
+            img = ctx.createImageData(width, height);
+        const srgb = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
+        for (let i = 0; i < data.length; i += 4) {
+            for (let c = 0; c < 3; c++) img.data[i + c] = 255 * Math.max(0, Math.min(1, srgb(data[i + c])));
+            img.data[i + 3] = 255 * Math.max(0, Math.min(1, data[i + 3]));
+        }
+        ctx.putImageData(img, 0, 0);
+        return canvas.toDataURL('image/png').split(',')[1];
+    } finally {
+        buf.destroy();
+        read.destroy();
+    }
+}
+const captures = {};
 let field, output;
 try {
     gpu.pushErrorScope('validation');
@@ -162,6 +208,8 @@ try {
         };
         field.draw(draw);
         const out = await sample({ ...source, sceneColor: output });
+        captures[mode + '-opaque'] = await png(source.sceneColor);
+        captures[mode + '-volume'] = await png(output);
         const invalid = (d) => {
             try {
                 field.draw(d);
@@ -262,6 +310,7 @@ try {
         composite,
         lifecycle,
         offsets,
+        captures,
         validation: validation?.message ?? null,
         status: ok ? 'PASS' : 'FAIL',
     };
