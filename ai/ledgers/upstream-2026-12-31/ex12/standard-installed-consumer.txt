@@ -1,0 +1,221 @@
+[t1] published-artifacts: 5 markers x 2 bundles, 0 fail
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> cocosair.js@1.0.0 prepack
+> node tools/build/prepare-package.cjs
+
+[package] cocosair.module.js -> build/npm/cocosair.module.js (source map omitted)
+[package] cocosair.module.min.js -> build/npm/cocosair.module.min.js (source map omitted)
+[t1] tarball: cocosair.js-1.0.0.tgz (7679495 bytes)
+Cannot access game frame or container.
+[glTF] request priority support is not exposed; the browser may ignore the scheduling hint
+[t1] modern type consumer: Version 5.9.3 PASS (native DOM entry)
+{
+  "ok": true,
+  "failures": [],
+  "exportCount": 753,
+  "entryBoundaries": {
+    "main": {
+      "request": "cocosair",
+      "resolved": "file:///tmp/cocosair-t1-HFndGJ/consumer/node_modules/cocosair/build/npm/cocosair.module.js",
+      "createAirApp": "function"
+    },
+    "optional": {
+      "request": "cocosair/spark",
+      "code": "ERR_PACKAGE_PATH_NOT_EXPORTED",
+      "message": "Package subpath './spark' is not defined by \"exports\" in /tmp/cocosair-t1-HFndGJ/consumer/node_modules/cocosair/package.json imported from /tmp/cocosair-t1-HFndGJ/consumer/entry-boundary-probe.mjs"
+    },
+    "asset": {
+      "request": "/missing-asset.bin",
+      "status": 404,
+      "ok": false,
+      "body": "missing fixture asset"
+    }
+  },
+  "upstreamSDK": {
+    "status": "PASS",
+    "runtimeLifecycle": {
+      "status": "PASS",
+      "gltfInstances": 2,
+      "independentNodeState": true,
+      "nativeInstantiate": true,
+      "nullableMaterialSlot": true,
+      "deferredDestruction": "scheduled, not a GPU release claim"
+    },
+    "mathBoundary": {
+      "status": "PASS",
+      "resolved": "file:///tmp/cocosair-t1-HFndGJ/consumer/node_modules/cocosair/build/npm/cocosair.math.js",
+      "exports": [
+        "Color",
+        "EPSILON",
+        "HALF_PI",
+        "Mat3",
+        "Mat4",
+        "Quat",
+        "Rect",
+        "Size",
+        "TWO_PI",
+        "Vec2",
+        "Vec3",
+        "Vec4",
+        "absMax",
+        "absMaxComponent",
+        "approx",
+        "approxGE",
+        "approxGT",
+        "approxLE",
+        "approxLT",
+        "clamp",
+        "clamp01",
+        "color",
+        "enumerableProps",
+        "equals",
+        "floatToHalf",
+        "halfToFloat",
+        "inverseLerp",
+        "lerp",
+        "mat4",
+        "nextPow2",
+        "pingPong",
+        "pseudoRandom",
+        "pseudoRandomRange",
+        "pseudoRandomRangeInt",
+        "quat",
+        "random",
+        "randomRange",
+        "randomRangeInt",
+        "rect",
+        "repeat",
+        "setRandGenerator",
+        "size",
+        "toDegree",
+        "toRadian",
+        "v2",
+        "v3",
+        "v4"
+      ],
+      "globalsUnchanged": [
+        "window",
+        "document",
+        "cc",
+        "CocosEngine"
+      ]
+    },
+    "tarball": {
+      "name": "cocosair.js-1.0.0.tgz",
+      "sha256": "c425fd3108fe36d63866a901d4d9f4f254198de5057b4f50dc6ed4332f13e835"
+    },
+    "results": [
+      {
+        "compiler": "4.9.5",
+        "mode": "node",
+        "strictNullChecks": true,
+        "skipLibCheck": true,
+        "declarations": [
+          "build/cocosair.module.d.ts",
+          "build/cocosair.legacy.d.ts",
+          "build/cocosair.math.legacy.d.ts"
+        ],
+        "main": {
+          "valueExportCount": 753,
+          "missingRuntime": [],
+          "missingDeclaration": []
+        },
+        "math": {
+          "valueExportCount": 47,
+          "missingRuntime": [],
+          "missingDeclaration": []
+        },
+        "typeStatus": "PASS",
+        "negativeCases": 36,
+        "status": "PASS"
+      },
+      {
+        "compiler": "4.9.5",
+        "mode": "node16",
+        "strictNullChecks": true,
+        "skipLibCheck": true,
+        "declarations": [
+          "build/cocosair.module.d.ts",
+          "build/cocosair.legacy.d.ts",
+          "build/cocosair.math.legacy.d.ts"
+        ],
+        "main": {
+          "valueExportCount": 753,
+          "missingRuntime": [],
+          "missingDeclaration": []
+        },
+        "math": {
+          "valueExportCount": 47,
+          "missingRuntime": [],
+          "missingDeclaration": []
+        },
+        "typeStatus": "PASS",
+        "negativeCases": 36,
+        "status": "PASS"
+      },
+      {
+        "compiler": "5.9.3",
+        "mode": "node16",
+        "strictNullChecks": true,
+        "skipLibCheck": true,
+        "declarations": [
+          "build/cocosair.module.d.ts",
+          "build/cocosair.math.d.ts"
+        ],
+        "main": {
+          "valueExportCount": 753,
+          "missingRuntime": [],
+          "missingDeclaration": []
+        },
+        "math": {
+          "valueExportCount": 47,
+          "missingRuntime": [],
+          "missingDeclaration": []
+        },
+        "typeStatus": "PASS",
+        "negativeCases": 36,
+        "status": "PASS"
+      },
+      {
+        "compiler": "5.9.3",
+        "mode": "bundler",
+        "strictNullChecks": true,
+        "skipLibCheck": true,
+        "declarations": [
+          "build/cocosair.module.d.ts",
+          "build/cocosair.math.d.ts"
+        ],
+        "main": {
+          "valueExportCount": 753,
+          "missingRuntime": [],
+          "missingDeclaration": []
+        },
+        "math": {
+          "valueExportCount": 47,
+          "missingRuntime": [],
+          "missingDeclaration": []
+        },
+        "typeStatus": "PASS",
+        "negativeCases": 36,
+        "status": "PASS"
+      }
+    ],
+    "modern": "PASS",
+    "fingerprints": {
+      "tools/verify/consumer-acceptance.cjs": "13cb33d94c48b5c7280a49245ba609893f3e4e9c956040978f3d151017dc67c3",
+      "tools/verify/upstream-sdk-contracts.cjs": "b7ebd97dae41083f31e8d9be2f15c6d15d5eb4bc227d573f069e837626918b93",
+      "test/fixtures/upstream-sdk/contracts.ts": "0ba1220d506439703252a801b986f7905403fdb3ba89545b108fe08053c27b16"
+    },
+    "installedFingerprints": {
+      "package.json": "5d1b35e00f770d431190823e9cf3ee5d4c32febbf01c27c867de085f721f3c68",
+      "build/npm/cocosair.module.js": "6d9e413f5b4e754ced4af09e2967f9a727fcb851968ad8471b0c60487514ca53",
+      "build/npm/cocosair.module.min.js": "d26cf70ae422740f4292414db8425bb9ab4c4b3e879bc109fc2f0d4533518140",
+      "build/npm/cocosair.math.js": "29264e1ec96da832f568fa77383b23b1a8d869ecfad62ddd011694d9f29c8f15",
+      "build/cocosair.module.d.ts": "e2d1d67fb229eef2740a1b3257b38ad0127751a99125ed9e5581c6f90d535f74",
+      "build/cocosair.legacy.d.ts": "6dd42c6a064b17f923568bce9e3befce5ff0e33d7b0af19bed965a9e1a86aed2",
+      "build/cocosair.math.d.ts": "e2610e2a2e6bf2a18a18f6aca0ddc821a8aed6128fa63c7d986f30339669c384",
+      "build/cocosair.math.legacy.d.ts": "936f5db28d92f84a2ea490a0c2263ea10981c1fd94b0b8d5bf0d89c41274d516"
+    }
+  }
+}
