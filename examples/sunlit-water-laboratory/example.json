@@ -1,0 +1,147 @@
+{
+  "id": "sunlit-water-laboratory",
+  "version": "1.0.0",
+  "status": "draft",
+  "specStatus": "draft",
+  "benchmarkRefs": [],
+  "recipeRefs": [],
+  "requiresDevTools": false,
+  "title": "Original Sunlit Water Laboratory",
+  "category": "rendering",
+  "apiClaims": [
+    "createAirApp",
+    "GLTFLoader",
+    "createAirVoxelProbeBaker",
+    "createAirVolumetricParticleField",
+    "getAirVolumetricOpaqueAttachments",
+    "postProcess.TAA",
+    "utils.createMesh"
+  ],
+  "capabilities": [
+    "rendering"
+  ],
+  "learning": {
+    "goal": "Original indoor bath architecture combining actual physical glTF, static voxel irradiance, mirrored camera and native low-resolution scene temporal reconstruction.",
+    "points": [
+      "Actual GPU optical field using completed scene depth",
+      "One differentiable water wave field drives projected sunlight caustics and water normals",
+      "Native independent UI composition at full extent, explicit backend fallback"
+    ]
+  },
+  "effect": {
+    "functional": "Seed, reset, independent GI/steam/water/caustic/bloom/temporal switches, camera paths and actual channel views.",
+    "visual": "Original limestone and brass atrium with a recessed aquamarine laboratory pool; native optical reflections, steam and projected caustics."
+  },
+  "api": {
+    "primary": [
+      "createAirApp",
+      "GLTFLoader",
+      "createAirVoxelProbeBaker",
+      "createAirVolumetricParticleField",
+      "getAirVolumetricOpaqueAttachments",
+      "postProcess.TAA",
+      "utils.createMesh"
+    ],
+    "supporting": [],
+    "claims": [
+      "createAirApp",
+      "GLTFLoader",
+      "createAirVoxelProbeBaker",
+      "createAirVolumetricParticleField",
+      "getAirVolumetricOpaqueAttachments",
+      "postProcess.TAA",
+      "utils.createMesh"
+    ],
+    "evidence": [
+      {
+        "api": "createAirApp",
+        "source": "src/main.js",
+        "sourceLocation": "L40",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "GLTFLoader",
+        "source": "src/main.js",
+        "sourceLocation": "L179",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "createAirVoxelProbeBaker",
+        "source": "src/main.js",
+        "sourceLocation": "L342",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "createAirVolumetricParticleField",
+        "source": "src/main.js",
+        "sourceLocation": "L354",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "getAirVolumetricOpaqueAttachments",
+        "source": "src/main.js",
+        "sourceLocation": "L467",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "postProcess.TAA",
+        "source": "src/main.js",
+        "sourceLocation": "L159",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "utils.createMesh",
+        "source": "src/main.js",
+        "sourceLocation": "L233",
+        "validator": "scene-ready"
+      }
+    ],
+    "forbiddenShortcut": [
+      "No third-party Hall assets or engine",
+      "No CPU renderer as native GPU evidence",
+      "No static fake scene texture in reflection or caustic slots",
+      "No CSS overlay in place of the native UI layer"
+    ]
+  },
+  "validation": {
+    "functional": [
+      "scene-ready",
+      "node-exists",
+      "no-runtime-error"
+    ],
+    "visual": [
+      "visible-frame"
+    ],
+    "interaction": [],
+    "lifecycle": [],
+    "capability": []
+  },
+  "ready": {
+    "validators": [
+      "scene-ready"
+    ]
+  },
+  "assets": [],
+  "scene": {
+    "expectedGraph": {
+      "nodes": [
+        "Scene TAAU camera",
+        "Planar reflection capture",
+        "Native unscaled UI camera",
+        "True displaced water surface",
+        "Submerged tiled caustic receiver"
+      ]
+    }
+  },
+  "interaction": {
+    "steps": []
+  },
+  "coverage": {
+    "benchmarkRefs": [],
+    "recipeRefs": []
+  },
+  "screenshot": {},
+  "license": {
+    "assets": "Original procedural geometry/shaders in this repository; MIT, no copied reference assets."
+  }
+}
