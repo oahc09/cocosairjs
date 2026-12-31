@@ -61,7 +61,9 @@ function copyOutput(outDir, receipt) {
             );
             if (!receipt.surface) throw new Error('Missing main declaration export contract');
             const normalized = reconcileExports(sdk, receipt.surface);
-            fs.writeFileSync(join(ROOT, 'build', 'cocosair.module.d.ts'), normalized);
+            const native = require('./webgpu-declaration-types.cjs').normalize(ROOT, normalized);
+            receipt.webgpuDeclaration = native.receipt;
+            fs.writeFileSync(join(ROOT, 'build', 'cocosair.module.d.ts'), native.text);
             fs.writeFileSync(join(ROOT, 'build', 'dts-contract.json'), JSON.stringify(receipt, null, 2) + '\n');
             require('./legacy-dom-types.cjs').writeLegacyDomTypes(ROOT);
             require('./runtime-layout.cjs').removeRetiredEntries(join(ROOT, 'build'));
