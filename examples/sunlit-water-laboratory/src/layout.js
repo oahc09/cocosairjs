@@ -190,13 +190,15 @@ export function voxelInput(rows) {
                     );
                 }
             }
-    // Regular free-space grid over the pool, shared with actual walls. No occupied probe is silently moved.
-    const probeSize = [3, 2, 3],
-        probeOrigin = [7.5, 5.5, 7.5],
-        probeStep = [4, 3, 4];
-    for (let z = 0; z < 3; z++)
-        for (let y = 0; y < 2; y++)
-            for (let x = 0; x < 3; x++) {
+    // Regular free-space grid over the pool AND actual visible PBR deck and walls.
+    // The original 3x2x3 pool-only grid had zero visible GI response because all opaque receivers were outside its half-cell support.
+    // No occupied probe is silently moved.
+    const probeSize = [5, 3, 5],
+        probeOrigin = [4.5, 4.5, 3.5],
+        probeStep = [4.5, 3.5, 4];
+    for (let z = 0; z < probeSize[2]; z++)
+        for (let y = 0; y < probeSize[1]; y++)
+            for (let x = 0; x < probeSize[0]; x++) {
                 const p = [x, y, z].map((n, i) => Math.floor(probeOrigin[i] + n * probeStep[i]));
                 if (solid[p[0] + size[0] * (p[1] + size[1] * p[2])])
                     throw Error('authored GI probe unexpectedly inside solid ' + p);
