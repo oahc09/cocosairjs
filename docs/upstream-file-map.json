@@ -2,7 +2,7 @@
   "meta": {
     "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a, V1.2 G0 冻结于 fffd9a514a bump)",
     "note": "Air Path 与 Upstream Path 一致(前缀 src/)；modified 文件另行标注 reason；upstreamPath=null 表示该行为 Air 原创文件或上游产物（仓库内无对应源文件），必须 modified:true 并在 reason 说明出处",
-    "modifiedCount": 351,
+    "modifiedCount": 353,
     "pal": {
       "revision": "9f0e30acb31f6d670f2c0bf818d61039846a2860",
       "license": "MIT",
@@ -2892,7 +2892,7 @@
       "upstreamPath": "cocos/core/event/callbacks-invoker.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "CB-03 restore callback-list state in finally while preserving ordinary EventTarget rethrow; protected callback hook enables input-only isolation."
+      "reason": "CB-03 restore callback-list state in finally while preserving ordinary EventTarget rethrow; protected callback hook enables input-only isolation.; U05: Node.dispatchEvent only: honor immediate-stop during same-node listener iteration, preserving plain emit."
     },
     {
       "airPath": "src/cocos/core/event/defines.ts",
@@ -4298,8 +4298,8 @@
       "airPath": "src/cocos/input/types/event/event.ts",
       "upstreamPath": "cocos/input/types/event/event.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
-      "modified": false,
-      "reason": "extraction copy"
+      "modified": true,
+      "reason": "AIR; U05: Implement ordinary and immediate propagation stops for Node events, including the documented legacy alias."
     },
     {
       "airPath": "src/cocos/input/types/event/index.ts",
@@ -6160,8 +6160,8 @@
       "airPath": "src/cocos/scene-graph/node-event-processor.ts",
       "upstreamPath": "cocos/scene-graph/node-event-processor.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
-      "modified": false,
-      "reason": "extraction copy"
+      "modified": true,
+      "reason": "AIR; U05: Honor both propagation flags at each capture/target/bubble boundary."
     },
     {
       "airPath": "src/cocos/scene-graph/node-event.ts",

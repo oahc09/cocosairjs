@@ -271,9 +271,9 @@ export class NodeEventProcessor {
             if (target.eventProcessor.capturingTarget) {
                 event.currentTarget = target;
                 // fire event
-                target.eventProcessor.capturingTarget.emit(event.type, event, cachedArray);
+                target.eventProcessor.capturingTarget.emitNodeEvent(event.type, event, cachedArray);
                 // check if propagation stopped
-                if (event.propagationStopped) {
+                if (event.propagationStopped || event.propagationImmediateStopped) {
                     _arrayPool.free(cachedArray);
                     return;
                 }
@@ -285,13 +285,13 @@ export class NodeEventProcessor {
         event.eventPhase = 2;
         event.currentTarget = owner;
         if (this.capturingTarget) {
-            this.capturingTarget.emit(event.type, event);
+            this.capturingTarget.emitNodeEvent(event.type, event);
         }
         if (!event.propagationImmediateStopped && this.bubblingTarget) {
-            this.bubblingTarget.emit(event.type, event);
+            this.bubblingTarget.emitNodeEvent(event.type, event);
         }
 
-        if (!event.propagationStopped && event.bubbles) {
+        if (!event.propagationStopped && !event.propagationImmediateStopped && event.bubbles) {
             // Event.BUBBLING_PHASE
             cachedArray.length = 0;
             this.getBubblingTargets(event.type, cachedArray);
@@ -302,9 +302,9 @@ export class NodeEventProcessor {
                 if (target.eventProcessor.bubblingTarget) {
                     event.currentTarget = target;
                     // fire event
-                    target.eventProcessor.bubblingTarget.emit(event.type, event);
+                    target.eventProcessor.bubblingTarget.emitNodeEvent(event.type, event);
                     // check if propagation stopped
-                    if (event.propagationStopped) {
+                    if (event.propagationStopped || event.propagationImmediateStopped) {
                         _arrayPool.free(cachedArray);
                         return;
                     }
