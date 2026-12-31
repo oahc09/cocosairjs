@@ -1,0 +1,152 @@
+{
+  "taskbook": "CocosAirJS-Upstream-Update-Plan-2026-12-31.md",
+  "sourceCommit": "b55ef7fd76fd5f4a8c35cf2650efca9b0482745a",
+  "main": "1cd2abedf9d83588572d31f58e3d1649b09c57e9",
+  "mainScope": "contains 114/115; no auto PR/merge/release",
+  "sdkSHA256": "3b1404cdb646d931f850dc6ec41d9a4c30848cd4218c1b56b167bb731cc517ba",
+  "build": "same-source ESM exit0 171.1s, cloud software only",
+  "TypeScript": "tsc --noEmit exit0",
+  "jest": "26 passed 299/299, exact tested suite list below",
+  "suites": "\"test/smoke/asset-bank-subscription-generation.test.ts\", \"test/smoke/dynamic-mesh-index-width.test.ts\", \"test/smoke/hbao-camera-scale.test.ts\", \"test/smoke/layered-texture-atomic-upload.test.ts\", \"test/smoke/native-ktx2.test.ts\", \"test/smoke/node-event-stop-contract.test.ts\", \"test/smoke/smoke-11-gltf-geometry.test.ts\", \"test/smoke/smoke-14-gltf-ktx2.test.ts\", \"test/smoke/webgl2-gfx-command-contracts.test.ts\", \"test/smoke/smoke-20-gltf-transmission.test.ts\", \"test/smoke/builtin-collider-bounding-sphere.test.ts\", \"test/smoke/raw-astc.test.ts\", \"test/smoke/gltf-rg-normal.test.ts\", \"test/smoke/gpu-particle-pipelines.test.ts\", \"test/smoke/texture2d-explicit-mipmaps.test.ts\", \"test/smoke/gltf-texture-dedup.test.ts\", \"test/smoke/smoke-15-gltf-physical.test.ts\", \"test/smoke/smoke-16-gltf-clearcoat.test.ts\", \"test/smoke/smoke-17-gltf-anisotropy.test.ts\", \"test/smoke/smoke-18-gltf-iridescence.test.ts\", \"test/smoke/smoke-19-gltf-bump.test.ts\", \"test/smoke/smoke-21-gltf-review-regression.test.ts\", \"test/smoke/webgpu-buffer-view-generation.test.ts\", \"test/smoke/dynamic-layout-generation.test.ts\", \"test/smoke/webgpu-buffer-limits.test.ts\", \"test/smoke/webgl2-gfx-buffer-contracts.test.ts\".",
+  "pinnedSourceMap": "557b06f7e6,1434 rows359 modified, PASS",
+  "browser": {
+    "buffer-view-generation": {
+      "sdkSHA256": "3b1404cdb646d931f850dc6ec41d9a4c30848cd4218c1b56b167bb731cc517ba",
+      "backends": [
+        {
+          "name": "webgpu",
+          "cases": 6,
+          "passed": 6,
+          "other": []
+        }
+      ]
+    },
+    "dynamic-layout-browser": {
+      "sdkSHA256": "3b1404cdb646d931f850dc6ec41d9a4c30848cd4218c1b56b167bb731cc517ba",
+      "backends": [
+        {
+          "name": "webgl2",
+          "cases": 4,
+          "passed": 4,
+          "other": []
+        },
+        {
+          "name": "webgpu",
+          "cases": 4,
+          "passed": 4,
+          "other": []
+        }
+      ]
+    },
+    "gltf-rg-normal-browser": {
+      "sdkSHA256": "3b1404cdb646d931f850dc6ec41d9a4c30848cd4218c1b56b167bb731cc517ba",
+      "backends": [
+        {
+          "name": "webgl2",
+          "cases": 20,
+          "passed": 20,
+          "other": []
+        },
+        {
+          "name": "webgpu",
+          "cases": 20,
+          "passed": 20,
+          "other": []
+        }
+      ]
+    },
+    "particle-pipeline-lifetime": {
+      "sdkSHA256": "3b1404cdb646d931f850dc6ec41d9a4c30848cd4218c1b56b167bb731cc517ba",
+      "backends": [
+        {
+          "name": "webgpu",
+          "cases": 6,
+          "passed": 6,
+          "other": []
+        }
+      ]
+    },
+    "raw-astc-browser": {
+      "sdkSHA256": "3b1404cdb646d931f850dc6ec41d9a4c30848cd4218c1b56b167bb731cc517ba",
+      "backends": [
+        {
+          "name": "webgl2",
+          "cases": 3,
+          "passed": 3,
+          "other": []
+        },
+        {
+          "name": "webgpu",
+          "cases": 3,
+          "passed": 2,
+          "other": [
+            [
+              "color-5x4",
+              "NOT_SUPPORTED_LAYOUT"
+            ]
+          ]
+        }
+      ]
+    },
+    "native-ktx2-browser": {
+      "sdkSHA256": "3b1404cdb646d931f850dc6ec41d9a4c30848cd4218c1b56b167bb731cc517ba",
+      "backends": [
+        {
+          "name": "webgl2",
+          "cases": 7,
+          "passed": 7,
+          "other": []
+        },
+        {
+          "name": "webgpu",
+          "cases": 7,
+          "passed": 7,
+          "other": []
+        }
+      ]
+    },
+    "native-ktx2-shifted": {
+      "sdkSHA256": "3b1404cdb646d931f850dc6ec41d9a4c30848cd4218c1b56b167bb731cc517ba",
+      "backends": [
+        {
+          "name": "webgl2",
+          "cases": 7,
+          "passed": 7,
+          "other": []
+        },
+        {
+          "name": "webgpu",
+          "cases": 7,
+          "passed": 7,
+          "other": []
+        }
+      ]
+    }
+  },
+  "controlledRecovery": {
+    "webgl2": {
+      "pixelHash": "37d63bd21e8955e22cc146aea9d2f84f5e4fd628f7806a989f43ea23444c7aac",
+      "changedChannels": 0,
+      "opaqueColors": 4,
+      "clearAlpha": 128,
+      "cleanup": "released",
+      "states": [
+        "lost",
+        "restoring",
+        "failed"
+      ]
+    },
+    "webgpu": {
+      "pixelHash": "cd16a4c183dd837503c3635bfe1fb848f52f5cf3b235faab03444fe4c92998fd",
+      "changedChannels": 0,
+      "opaqueColors": 4,
+      "clearAlpha": 128,
+      "cleanup": "released",
+      "states": [
+        "lost",
+        "failed"
+      ]
+    }
+  },
+  "scope": "Only real demonstrated slices, not whole taskbook, G02/G04/G13/public-release acceptance. Physical Adreno/Mali, hardware timings, broader scene/variants/morph and all remaining plan packages stay pending."
+}

@@ -1,13 +1,14 @@
 import * as cc from '/build/cocosair.module.js';
 import { MeshoptDecoder } from '/decoder/meshopt_decoder.mjs';
 const canvas = document.querySelector('canvas');
+const backend = new URL(location.href).searchParams.get('backend') === 'webgpu' ? 'webgpu' : 'webgl2';
 const events = [],
     states = [];
 for (const type of ['webglcontextlost', 'webglcontextrestored'])
     canvas.addEventListener(type, (e) => events.push({ type: e.type, trusted: e.isTrusted }));
 const app = await cc.createAirApp({
     canvas,
-    renderer: 'webgl2',
+    renderer: backend,
     contextLoss: {
         reload: () => {
             const previous = JSON.parse(sessionStorage.getItem('air-context-recipe-generation') || '{}');
@@ -19,7 +20,9 @@ const app = await cc.createAirApp({
 });
 const g = cc.gfx,
     dev = cc.director.root.device,
-    gl = dev.gl;
+    gl = dev.gl,
+    native = dev.nativeDevice;
+native?.pushErrorScope('validation');
 cc.director.root.pipeline.pipelineSceneData.isHDR = false;
 const scene = new cc.Scene('recover original meshopt recipe');
 scene.globals.ambient.skyIllum = 8000;
@@ -77,6 +80,7 @@ app.contextHealth.onChange((info) => {
         // fake in-place restoration of stale GPU handles.
         queueMicrotask(async () => {
             try {
+                const nativeLoss = native ? await native.lost : undefined;
                 const cleanup = await app.close();
                 sessionStorage.setItem(
                     'air-context-recipe-generation',
@@ -84,6 +88,7 @@ app.contextHealth.onChange((info) => {
                         states,
                         events,
                         cleanup,
+                        nativeLoss: nativeLoss && { reason: nativeLoss.reason, message: nativeLoss.message },
                         reloadCalls: 0,
                         beforeTimeOrigin: performance.timeOrigin,
                     }),
@@ -96,8 +101,26 @@ app.contextHealth.onChange((info) => {
     }
 });
 for (let i = 0; i < 4; i++) await clock.step(1 / 60);
-const pixel = target.readPixels();
-const ext = gl.getExtension('WEBGL_lose_context');
+let pixel;
+if (gl) pixel = target.readPixels();
+else {
+    const read = native.createBuffer({ size: 64 * 256, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+    try {
+        const enc = native.createCommandEncoder();
+        enc.copyTextureToBuffer(
+            { texture: target.getGFXTexture().gpuTexture.gpuTexture },
+            { buffer: read, bytesPerRow: 256, rowsPerImage: 64 },
+            { width: 64, height: 64, depthOrArrayLayers: 1 },
+        );
+        native.queue.submit([enc.finish()]);
+        await read.mapAsync(GPUMapMode.READ);
+        pixel = new Uint8Array(read.getMappedRange()).slice();
+    } finally {
+        read.destroy();
+    }
+}
+const validationError = (await native?.popErrorScope())?.message ?? null;
+const ext = gl?.getExtension('WEBGL_lose_context');
 window.contextProbe = {
     ready: {
         pixels: Array.from(pixel),
@@ -107,11 +130,13 @@ window.contextProbe = {
         health: app.contextHealth.snapshot(),
         timeOrigin: performance.timeOrigin,
         decoderAvailable: cc.isMeshoptAvailable(MeshoptDecoder),
-        glError: gl.getError(),
+        glError: gl?.getError() ?? null,
+        validationError,
+        backend,
         restoration: JSON.parse(sessionStorage.getItem('air-context-recipe-generation') || 'null'),
     },
-    lose: () => ext.loseContext(),
-    restore: () => ext.restoreContext(),
+    lose: () => (ext ? ext.loseContext() : native.destroy()),
+    restore: () => ext?.restoreContext(),
     snapshot: () => app.contextHealth.snapshot(),
     close: () => app.close(),
 };

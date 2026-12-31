@@ -80,5 +80,82 @@
     ]
   },
   "focusedUnit": "2/2 after fix; held metadata follows native generation; nested offset; shrink/grow/destroy",
-  "verification": "Integrated native browser remains pending."
+  "verification": "All actual browser cases passed on same-source SwiftShader; no physical GPU qualification.",
+  "finalSource": "b55ef7fd76fd5f4a8c35cf2650efca9b0482745a",
+  "actualAfter": {
+    "chromium": "158.0.8127.0",
+    "sdkSha256": "3b1404cdb646d931f850dc6ec41d9a4c30848cd4218c1b56b167bb731cc517ba",
+    "rows": [
+      {
+        "receipt": {
+          "backend": "webgpu",
+          "stride": 256,
+          "rows": [
+            {
+              "name": "initial external uniform data",
+              "status": "PASS",
+              "pixel": [
+                255,
+                0,
+                0,
+                255
+              ]
+            },
+            {
+              "name": "same storage keeps bind group, latest external write visible",
+              "sameGroup": true,
+              "status": "PASS",
+              "pixel": [
+                0,
+                255,
+                0,
+                255
+              ]
+            },
+            {
+              "name": "resized parent recreates native binding",
+              "parentChanged": true,
+              "viewMatches": true,
+              "sameGroup": false,
+              "status": "PASS",
+              "pixel": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            {
+              "name": "nested view preserves root-relative total offset",
+              "offset": 512,
+              "status": "PASS",
+              "pixel": [
+                255,
+                255,
+                0,
+                255
+              ]
+            },
+            {
+              "name": "incompatible resized backing rejects stale view before submit",
+              "rejection": "WEBGPU_BUFFER_VIEW_RANGE",
+              "status": "PASS"
+            },
+            {
+              "name": "same view recovers when backing covers region again",
+              "status": "PASS",
+              "pixel": [
+                255,
+                0,
+                255,
+                255
+              ]
+            }
+          ]
+        },
+        "errors": [],
+        "external": []
+      }
+    ]
+  }
 }

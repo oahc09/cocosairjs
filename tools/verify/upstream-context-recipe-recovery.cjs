@@ -37,8 +37,19 @@ async function main() {
         browser = await chromium.launch({
             executablePath: process.env.CHROME_BIN,
             headless: true,
-            args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+            args: [
+                '--no-sandbox',
+                '--use-angle=swiftshader',
+                '--enable-unsafe-swiftshader',
+                '--ignore-gpu-blocklist',
+                '--use-webgpu-adapter=swiftshader',
+                '--use-vulkan=swiftshader',
+                '--enable-features=Vulkan',
+                '--disable-vulkan-surface',
+                '--enable-unsafe-webgpu',
+            ],
         });
+        const backend = process.env.AIR_CONTEXT_BACKEND === 'webgpu' ? 'webgpu' : 'webgl2';
         const page = await browser.newPage(),
             errors = [],
             external = [];
@@ -54,17 +65,24 @@ async function main() {
             external.push(r.request().url());
             return r.abort();
         });
-        await page.goto(url + '/');
+        await page.goto(url + '/?backend=' + backend);
         await page.waitForFunction(() => window.contextProbe?.ready || window.ktxError, undefined, { timeout: 60000 });
         const before = await page.evaluate(() => window.contextProbe.ready);
-        await page.evaluate(() => window.contextProbe.lose());
-        await page.waitForFunction(() => window.contextProbe.snapshot().state === 'lost', undefined, {
-            timeout: 20000,
-        });
-        const lost = await page.evaluate(() => window.contextProbe.snapshot());
-        const navigation = page.waitForNavigation({ waitUntil: 'load', timeout: 30000 });
-        await page.evaluate(() => window.contextProbe.restore());
-        await navigation;
+        let lost;
+        if (backend === 'webgl2') {
+            await page.evaluate(() => window.contextProbe.lose());
+            await page.waitForFunction(() => window.contextProbe.snapshot().state === 'lost', undefined, {
+                timeout: 20000,
+            });
+            lost = await page.evaluate(() => window.contextProbe.snapshot());
+            const navigation = page.waitForNavigation({ waitUntil: 'load', timeout: 30000 });
+            await page.evaluate(() => window.contextProbe.restore());
+            await navigation;
+        } else {
+            const navigation = page.waitForNavigation({ waitUntil: 'load', timeout: 30000 });
+            await page.evaluate(() => setTimeout(() => window.contextProbe.lose(), 0));
+            await navigation;
+        }
         await page.waitForFunction(() => window.contextProbe?.ready || window.ktxError, undefined, { timeout: 60000 });
         const after = await page.evaluate(() => window.contextProbe.ready);
         const digest = (a) => crypto.createHash('sha256').update(Buffer.from(a)).digest('hex');
@@ -87,7 +105,7 @@ async function main() {
             chromium: browser.version(),
             sdkSha256: digest(fs.readFileSync(path.join(sdk, 'cocosair.module.js'))),
             before: beforeSmall,
-            actualLost: lost,
+            actualLost: lost ?? after.restoration.nativeLoss,
             after: afterSmall,
             rgbaBefore: digest(bp),
             rgbaAfter: digest(ap),
@@ -101,21 +119,30 @@ async function main() {
         console.log(JSON.stringify(receipt, null, 2));
         assert.equal(receipt.differentChannels, 0);
         assert(alpha128 > 100 && alpha255 > 100 && colors.size > 2, 'clear alpha and textured geometry evidence');
-        assert.equal(lost.isContextLost, true);
         assert.equal(after.health.state, 'healthy');
         assert.notEqual(before.timeOrigin, after.timeOrigin);
-        assert.deepEqual(after.restoration.states, ['lost', 'restoring', 'failed']);
-        assert.deepEqual(after.restoration.events, [
-            { type: 'webglcontextlost', trusted: true },
-            { type: 'webglcontextrestored', trusted: true },
-        ]);
+        if (backend === 'webgl2') {
+            assert.equal(lost.isContextLost, true);
+            assert.deepEqual(after.restoration.states, ['lost', 'restoring', 'failed']);
+            assert.deepEqual(after.restoration.events, [
+                { type: 'webglcontextlost', trusted: true },
+                { type: 'webglcontextrestored', trusted: true },
+            ]);
+        } else {
+            assert.equal(after.restoration.nativeLoss.reason, 'destroyed');
+            assert.deepEqual(after.restoration.states, ['lost', 'failed']);
+            assert.equal(before.validationError, null);
+            assert.equal(after.validationError, null);
+        }
         assert.equal(after.restoration.cleanup.status, 'released');
         assert.equal(after.restoration.reloadCalls, 1);
         assert.deepEqual(before.positions, after.positions);
         assert.deepEqual(before.indices, after.indices);
         assert(before.decoderAvailable && after.decoderAvailable);
-        assert.equal(before.glError, 0);
-        assert.equal(after.glError, 0);
+        if (backend === 'webgl2') {
+            assert.equal(before.glError, 0);
+            assert.equal(after.glError, 0);
+        }
         assert.deepEqual(errors, []);
         assert.deepEqual(external, []);
         await page.evaluate(() => window.contextProbe.close());
