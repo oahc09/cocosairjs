@@ -179,7 +179,7 @@ const authored = layout();
 asset = await new cc.GLTFLoader({ directGGXMultiscatter: true }).parseAsync(makeHallGLB(cc.primitives.box(), authored));
 instance = asset.instantiate();
 scene.addChild(instance.root);
-const byName = new Map(authored.map((row) => [row.name, row])),
+const byName = new Map(authored.map((row, index) => [row.name + '__' + index, row])),
     pbrRenderers = [];
 function walk(node) {
     const data = byName.get(node.name);

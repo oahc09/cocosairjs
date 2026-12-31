@@ -113,7 +113,10 @@ async function main() {
             }
             try {
                 await page.goto(origin + '/' + example + '/?step=1&renderer=' + backend);
-                await page.waitForFunction(() => !!window.__airSunlit, undefined, { timeout: 90000 });
+                await Promise.race([
+                    page.waitForFunction(() => !!window.__airSunlit, undefined, { timeout: 90000 }),
+                    new Promise((_, reject) => page.once('pageerror', reject)),
+                ]);
                 if (backend === 'webgpu')
                     await page.evaluate(() => {
                         window.__sunlitNativeErrors = [];
