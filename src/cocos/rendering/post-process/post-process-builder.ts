@@ -207,13 +207,13 @@ export class PostProcessBuilder implements PipelineBuilder  {
     }
 
     getCameraPipelineName (camera: Camera): string {
-        let pipelineName = camera.pipeline;
-        if (!pipelineName && camera.usePostProcess) {
-            pipelineName = 'forward';
-        } else {
-            pipelineName = 'default';
+        if (camera.pipeline) {
+            if (!this.pipelines.has(camera.pipeline)) {
+                throw new Error(`POST_PROCESS_PIPELINE_UNKNOWN: ${camera.pipeline}`);
+            }
+            return camera.pipeline;
         }
-        return pipelineName;
+        return camera.usePostProcess ? 'forward' : 'default';
     }
 
     getCameraPasses (camera: Camera): BasePass[] {

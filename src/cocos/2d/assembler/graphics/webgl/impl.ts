@@ -214,6 +214,34 @@ export class Impl {
         return renderData;
     }
 
+    /**
+     * Query the committed local-space tessellation used by the stencil draw.
+     * This deliberately ignores pending paths and unused buffer capacity.
+     * Fill, stroke, concave shapes and clear() therefore have one geometry contract.
+     */
+    public containsLocalPoint (x: number, y: number, vertexStride: number): boolean {
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+        for (const data of this._renderDataList) {
+            const { vData, iData, indexStart, vertexStart } = data;
+            for (let i = 0; i + 2 < indexStart; i += 3) {
+                const a = iData[i]; const b = iData[i + 1]; const c = iData[i + 2];
+                if (a >= vertexStart || b >= vertexStart || c >= vertexStart) continue;
+                const ax = vData[a * vertexStride]; const ay = vData[a * vertexStride + 1];
+                const bx = vData[b * vertexStride]; const by = vData[b * vertexStride + 1];
+                const cx = vData[c * vertexStride]; const cy = vData[c * vertexStride + 1];
+                if (x < Math.min(ax, bx, cx) || x > Math.max(ax, bx, cx)
+                    || y < Math.min(ay, by, cy) || y > Math.max(ay, by, cy)) continue;
+                const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+                if (!Number.isFinite(area) || area === 0) continue;
+                const ab = (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+                const bc = (cx - bx) * (y - by) - (cy - by) * (x - bx);
+                const ca = (ax - cx) * (y - cy) - (ay - cy) * (x - cx);
+                if ((ab >= 0 && bc >= 0 && ca >= 0) || (ab <= 0 && bc <= 0 && ca <= 0)) return true;
+            }
+        }
+        return false;
+    }
+
     public getRenderDataList (): MeshRenderData[] {
         if (this._renderDataList.length === 0) {
             this.requestRenderData();

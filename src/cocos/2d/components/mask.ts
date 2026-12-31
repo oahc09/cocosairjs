@@ -374,6 +374,13 @@ export class Mask extends Component {
         this.node.getWorldMatrix(_worldMatrix);
         Mat4.invert(_mat4_temp, _worldMatrix);
         Vec2.transformMat4(testPt, worldPt, _mat4_temp);
+        // A custom graphics stencil is expressed in node-local coordinates,
+        // not the UITransform's anchored rectangular extent.
+        if (!JSB && this.type === MaskType.GRAPHICS_STENCIL) {
+            const covered = this._graphics?.containsLocalPoint(testPt.x, testPt.y) ?? false;
+            return this._inverted ? !covered : covered;
+        }
+
         const ap = uiTrans.anchorPoint;
         testPt.x += ap.x * w;
         testPt.y += ap.y * h;

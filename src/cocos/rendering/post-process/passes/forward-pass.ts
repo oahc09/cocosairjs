@@ -16,17 +16,33 @@ export class ForwardPass extends BasePass {
     enableInAllEditorCamera = true;
     depthBufferShadingScale = 1;
 
-    calcDepthSlot (camera: Camera): void {
-        const depthSlotName = !!passContext.depthSlotName;
-        let canUsePrevDepth = !(camera.clearFlag & ClearFlagBit.DEPTH_STENCIL);
-        canUsePrevDepth = canUsePrevDepth && passContext.shadingScale === this.depthBufferShadingScale;
-        if (canUsePrevDepth) {
-            if (!depthSlotName) passContext.depthSlotName = super.slotName(camera, 1);
-            return;
-        }
-        this.depthBufferShadingScale = passContext.shadingScale;
+    private _depthScope?: {
+        window: Camera['window'];
+        scene: Camera['scene'];
+        scale: number;
+        x: number; y: number; width: number; height: number;
+    };
 
+    /**
+     * ForwardDS is a per-frame intermediate. Only deliberate DONT_CLEAR
+     * stacking into the exact same window/viewport/scene may share it.
+     * Independent render windows never consume another camera's depth.
+     */
+    calcDepthSlot (camera: Camera): boolean {
+        const { x, y, width, height } = passContext.viewport;
+        const previous = this._depthScope;
+        const scale = passContext.shadingScale;
+        const canUsePrevDepth = !!passContext.depthSlotName && !!previous
+            && !(camera.clearFlag & ClearFlagBit.DEPTH_STENCIL)
+            && previous.window === camera.window && previous.scene === camera.scene
+            && previous.scale === scale && previous.x === x && previous.y === y
+            && previous.width === width && previous.height === height;
+        if (canUsePrevDepth) return true;
+
+        this.depthBufferShadingScale = scale;
+        this._depthScope = { window: camera.window, scene: camera.scene, scale, x, y, width, height };
         passContext.depthSlotName = super.slotName(camera, 1);
+        return false;
     }
 
     slotName (camera: Camera, index = 0): string {
@@ -42,7 +58,10 @@ export class ForwardPass extends BasePass {
         Vec4.set(passContext.clearColor, 0, 0, 0, 0);
         Vec4.set(passContext.clearDepthColor, camera.clearDepth, camera.clearStencil, 0, 0);
 
-        this.calcDepthSlot(camera);
+        const reusedDepth = this.calcDepthSlot(camera);
+        // An unmatched managed intermediate has no defined depth to load.
+        // DONT_CLEAR is honored when stacking on a compatible previous view.
+        if (!reusedDepth) passContext.clearFlag |= ClearFlagBit.DEPTH_STENCIL;
 
         const slot0 = this.slotName(camera, 0);
         const slot1 = this.slotName(camera, 1);
