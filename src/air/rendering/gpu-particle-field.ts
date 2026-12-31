@@ -22,7 +22,7 @@
 import { API } from '../../cocos/gfx';
 import type { WebGPUDevice } from '../../cocos/gfx/webgpu/webgpu-device';
 import { director } from '../../cocos/game/director';
-import { particleCompute, particleRender } from './gpu-particle-shaders';
+import { prepareGpuParticlePipelines } from './gpu-particle-pipelines';
 import { assertWebGPUDeviceActive } from './webgpu-resource-lifetime';
 
 const CELL_COUNT = 64 * 64;
@@ -142,33 +142,7 @@ export async function createAirGpuParticleField(options: AirGpuParticleOptions):
         const vy = bounded(initial?.[i * 4 + 3] ?? 0.1 * Math.cos(angle), -2, 2, 'velocity');
         data.set([x, y, vx, vy, x, y, 0, 0], i * 8);
     }
-    const compute = device.createShaderModule({ label: 'AIR particle simulation', code: particleCompute });
-    const render = device.createShaderModule({ label: 'AIR particle rendering', code: particleRender });
-    const makeCompute = (entryPoint: string): Promise<GPUComputePipeline> =>
-        device.createComputePipelineAsync({
-            label: `AIR particles ${entryPoint}`,
-            layout: 'auto',
-            compute: { module: compute, entryPoint },
-        });
-    const blend: GPUBlendState = {
-        color: { srcFactor: 'one', dstFactor: 'one' },
-        alpha: { srcFactor: 'one', dstFactor: 'one' },
-    };
-    const makeRender = (vertex: string, fragment: string): Promise<GPURenderPipeline> =>
-        device.createRenderPipelineAsync({
-            label: `AIR particles ${vertex}`,
-            layout: 'auto',
-            vertex: { module: render, entryPoint: vertex },
-            fragment: { module: render, entryPoint: fragment, targets: [{ format, blend }] },
-            primitive: { topology: 'triangle-list' },
-        });
-    const [integrate, insert, link, points, edges] = await Promise.all([
-        makeCompute('integrate'),
-        makeCompute('insert'),
-        makeCompute('link'),
-        makeRender('point', 'dotColor'),
-        makeRender('edge', 'lineColor'),
-    ]);
+    const [integrate, insert, link, points, edges] = await prepareGpuParticlePipelines(device, format, signal);
     abort();
     assertWebGPUDeviceActive(owner);
     if (director.root !== root || owner.nativeDevice !== device)
