@@ -1,0 +1,581 @@
+{
+  "schema": "v12-browser-matrix-v1",
+  "startedAt": "2026-12-31T21:31:50.109Z",
+  "endedAt": "2026-12-31T21:32:12.800Z",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/scratch/62d43a81bbde/upstream-u15-frozen/tools/verify/browser-matrix.cjs",
+    "--ids=ui-components,ui-layout,physics-2d-basic",
+    "--engines=chromium",
+    "--artifact-dir=output/u15-frozen-chromium-matrix-partial"
+  ],
+  "cwd": "/workspace/scratch/62d43a81bbde/upstream-u15-frozen",
+  "method": "REAL_BROWSER",
+  "completed": false,
+  "measuredAt": "2026-12-31T21:32:12.800Z",
+  "subset": true,
+  "scopePassed": true,
+  "fingerprints": {
+    "build/cocosair.module.js": "1431f7f1f896e1d4fea05802fb7fbc525177e206468c8b8b880764b30b3f04a7",
+    "build/cocosair.module.d.ts": "94856d381db4320592bbec25d66121fa3cb181409c691cb93f684862d3f8a4ca",
+    "tools/verify/browser-matrix-contract.json": "fb4b9d947d658b492f4f5ed5690be1ca9e409f195a50080896c738fafb3cce8a",
+    "tools/verify/browser-matrix.cjs": "f73adf3da43e94feb395628df2b1f30de67fe3050f37229b4d072bc43afcdd2d",
+    "tools/verify/browser-engines.cjs": "556a3fd699c4906a869fdd893f396bbde62cf0011a222555fafeacc272fb1752",
+    "tools/verify/browser-probe.cjs": "d0e39db7f521a8eb6dcc6e483bf3912fa2ee82169698d22b9b11fa86de87427b",
+    "tools/verify/browser-matrix-paths.cjs": "e29276461e1a4b3d553c77f4c37be4d9f32f186f6e54551bff3e13a62b9be1f3"
+  },
+  "runPass": 3,
+  "runTotal": 3,
+  "bundle": {
+    "path": "build/cocosair.module.js",
+    "bytes": 9700586,
+    "sha256_16": "1431f7f1f896e1d4"
+  },
+  "contractFile": "tools/verify/browser-matrix-contract.json",
+  "contractFingerprint": "fb4b9d947d658b49",
+  "runnerFingerprint": "f73adf3da43e94fe",
+  "probeReaderFingerprint": "d0e39db7f521a8eb",
+  "engines": [
+    "chromium",
+    "firefox",
+    "webkit"
+  ],
+  "benignConsoleAllowlist": [
+    "[Physics] PhysicsSystem initDefaultMaterial()"
+  ],
+  "records": [
+    {
+      "engine": "chromium",
+      "example": "ui-components",
+      "group": "LV12-09",
+      "browserVersion": "158.0.8127.0",
+      "frameShotAttempts": 2,
+      "result": "PASS",
+      "checks": {
+        "noConsoleError": true,
+        "noFailedRequest": true,
+        "frameChanged": true,
+        "pngBytesAboveFloor": true,
+        "probeAssertions": true
+      },
+      "failedAssertions": [],
+      "png": "output/u15-frozen-chromium-matrix-partial/ui-components/matrix-chromium.png",
+      "pngBytes": 11947,
+      "pngSha256_16": "2ae6f50a33c2d7d9",
+      "pngBefore": null,
+      "pngFloors": {
+        "after": 9000,
+        "exemptedByEngine": {}
+      },
+      "viewports": [
+        {
+          "width": 480,
+          "height": 360
+        }
+      ],
+      "probe": {
+        "canvas": {
+          "width": 480,
+          "height": 360
+        },
+        "viewVisible": {
+          "width": 480,
+          "height": 360
+        },
+        "uiCameraFound": true,
+        "cameraVisibilityHasUI3D": true,
+        "label": {
+          "string": "Cocos AIR UI",
+          "fontSize": 20
+        },
+        "sprite": {
+          "hasFrame": true,
+          "frameSource": "runtime canvas -> ImageAsset -> Texture2D -> SpriteFrame"
+        },
+        "button": {
+          "interactable": true,
+          "transition": 1,
+          "realClicks": 1,
+          "labelBefore": "Press me",
+          "labelAfterLive": "Clicked x1"
+        },
+        "toggle": {
+          "a": false,
+          "b": true,
+          "events": [
+            {
+              "name": "ToggleA",
+              "isChecked": false
+            },
+            {
+              "name": "ToggleB",
+              "isChecked": true
+            }
+          ],
+          "exclusive": {
+            "a": false,
+            "b": true,
+            "allowSwitchOff": false
+          }
+        },
+        "slider": {
+          "before": 0.2,
+          "after": 0.75,
+          "handleMoved": 42.5
+        },
+        "layout": {
+          "applied": true,
+          "stackChildren": 4,
+          "stackChildPositions": [
+            [
+              0,
+              132
+            ],
+            [
+              0,
+              88
+            ],
+            [
+              0,
+              52
+            ],
+            [
+              0,
+              13
+            ]
+          ],
+          "gridChildren": 4,
+          "gridChildPositions": [
+            [
+              -35,
+              35
+            ],
+            [
+              13,
+              35
+            ],
+            [
+              -35,
+              -13
+            ],
+            [
+              13,
+              -13
+            ]
+          ]
+        },
+        "scrollView": {
+          "offsetBefore": {
+            "x": 0,
+            "y": 0
+          },
+          "offsetAfter": {
+            "x": 0,
+            "y": 270
+          },
+          "offsetLive": {
+            "x": 0,
+            "y": 270
+          },
+          "events": [],
+          "contentHeight": 420
+        },
+        "editBox": {
+          "enabled": true,
+          "placeholder": "type here",
+          "string": "air",
+          "dom": {
+            "found": true,
+            "tag": "TEXTAREA",
+            "value": "(empty)",
+            "parent": "Cocos3dGameContainer"
+          },
+          "focused": true,
+          "events": [
+            "began",
+            "ended"
+          ]
+        },
+        "clickTargets": {
+          "button": {
+            "x": 110,
+            "y": 68
+          }
+        }
+      },
+      "consoleErrors": [],
+      "benignConsole": [],
+      "failedRequests": []
+    },
+    {
+      "engine": "chromium",
+      "example": "ui-layout",
+      "group": "LV12-09",
+      "browserVersion": "158.0.8127.0",
+      "frameShotAttempts": 6,
+      "result": "PASS",
+      "checks": {
+        "noConsoleError": true,
+        "noFailedRequest": true,
+        "frameChanged": true,
+        "pngBytesAboveFloor": true,
+        "probeAssertions": true,
+        "beforePngBytesAboveFloor": true
+      },
+      "failedAssertions": [],
+      "png": "output/u15-frozen-chromium-matrix-partial/ui-layout/matrix-chromium.png",
+      "pngBytes": 5306,
+      "pngSha256_16": "a33360132c1fd92c",
+      "pngBefore": "output/u15-frozen-chromium-matrix-partial/ui-layout/matrix-chromium-before.png",
+      "pngBeforeBytes": 6374,
+      "pngBeforeSha256_16": "651c83c5db3dbeaf",
+      "pngFloors": {
+        "after": 3500,
+        "before": 3500,
+        "exemptedByEngine": {
+          "webkit": 1
+        }
+      },
+      "viewports": [
+        {
+          "width": 480,
+          "height": 360
+        },
+        {
+          "width": 320,
+          "height": 240
+        }
+      ],
+      "probe": {
+        "viewport": {
+          "innerWidth": 320,
+          "innerHeight": 240
+        },
+        "visible": {
+          "width": 320,
+          "height": 240
+        },
+        "canvas": {
+          "w": 320,
+          "h": 240,
+          "x": 160,
+          "y": 120
+        },
+        "topBar": {
+          "w": 320,
+          "h": 40,
+          "x": 160,
+          "y": 220
+        },
+        "badgeLeft": {
+          "w": 60,
+          "h": 24,
+          "x": 40,
+          "y": 22
+        },
+        "badgeRight": {
+          "w": 60,
+          "h": 24,
+          "x": 280,
+          "y": 22
+        },
+        "row": {
+          "w": 260,
+          "h": 60,
+          "x": 160,
+          "y": 140
+        },
+        "rowCells": [
+          {
+            "w": 90,
+            "h": 60,
+            "x": 245,
+            "y": 140
+          },
+          {
+            "w": 90,
+            "h": 60,
+            "x": 145,
+            "y": 140
+          },
+          {
+            "w": 90,
+            "h": 60,
+            "x": 45,
+            "y": 140
+          }
+        ],
+        "before": {
+          "viewport": {
+            "innerWidth": 480,
+            "innerHeight": 360
+          },
+          "visible": {
+            "width": 480,
+            "height": 360
+          },
+          "canvas": {
+            "w": 480,
+            "h": 360,
+            "x": 240,
+            "y": 180
+          },
+          "topBar": {
+            "w": 480,
+            "h": 40,
+            "x": 240,
+            "y": 340
+          },
+          "badgeLeft": {
+            "w": 60,
+            "h": 24,
+            "x": 40,
+            "y": 22
+          },
+          "badgeRight": {
+            "w": 60,
+            "h": 24,
+            "x": 440,
+            "y": 22
+          },
+          "row": {
+            "w": 420,
+            "h": 60,
+            "x": 240,
+            "y": 200
+          },
+          "rowCells": [
+            {
+              "w": 90,
+              "h": 60,
+              "x": 405,
+              "y": 200
+            },
+            {
+              "w": 90,
+              "h": 60,
+              "x": 305,
+              "y": 200
+            },
+            {
+              "w": 90,
+              "h": 60,
+              "x": 205,
+              "y": 200
+            }
+          ]
+        }
+      },
+      "consoleErrors": [],
+      "benignConsole": [],
+      "failedRequests": []
+    },
+    {
+      "engine": "chromium",
+      "example": "physics-2d-basic",
+      "group": "LV12-13",
+      "browserVersion": "158.0.8127.0",
+      "frameShotAttempts": 6,
+      "result": "PASS",
+      "checks": {
+        "noConsoleError": true,
+        "noFailedRequest": true,
+        "frameChanged": true,
+        "pngBytesAboveFloor": true,
+        "probeAssertions": true
+      },
+      "failedAssertions": [],
+      "png": "output/u15-frozen-chromium-matrix-partial/physics-2d-basic/matrix-chromium.png",
+      "pngBytes": 8602,
+      "pngSha256_16": "73e422dc78697ef7",
+      "pngBefore": null,
+      "pngFloors": {
+        "after": 3500,
+        "exemptedByEngine": {}
+      },
+      "viewports": [
+        {
+          "width": 480,
+          "height": 360
+        }
+      ],
+      "probe": {
+        "backend": "box2d",
+        "flagNone": false,
+        "flagBuiltin": false,
+        "flagBox2D": true,
+        "flagBox2DWasm": false,
+        "worldCtor": "b2PhysicsWorld",
+        "ptmRatio": 32,
+        "enabled": true,
+        "autoSimulation": true,
+        "gravityX": 0,
+        "gravityY": -320,
+        "fixedTimeStep": 0.02,
+        "crateType": "Dynamic",
+        "groundType": "Static",
+        "gemType": "Kinematic",
+        "crateColliderType": 1,
+        "colliderBodyIdentity": true,
+        "colliderInheritsBase": true,
+        "groundSizeW": 360,
+        "groundSizeH": 20,
+        "groundAABBW": 360,
+        "groundAABBH": 20,
+        "groundWorldPoints": 4,
+        "crateMass": 2.7,
+        "crateGravityScale": 0,
+        "crateLinearDamping": 0.25,
+        "crateDensity": 1.2,
+        "crateFriction": 0.3,
+        "crateRestitution": 0.4,
+        "crateAABBX": -24,
+        "crateAABBY": -109.23,
+        "crateAABBW": 48,
+        "crateAABBH": 48,
+        "crateWorldPoints": 4,
+        "crateWorldMin": [
+          -24,
+          -109.23
+        ],
+        "ballRadius": 28,
+        "ballWorldRadius": 28,
+        "ballWorldX": 0,
+        "ballWorldY": 40,
+        "ballAABBW": 56,
+        "gemVertices": 6,
+        "gemThreshold": 0.1,
+        "gemAABBW": 51.96,
+        "gemAABBH": 60,
+        "testPointCrateOld": "",
+        "testPointCrateMoved": "Crate",
+        "testPointBall": "Ball",
+        "testPointGround": "Ground",
+        "testPointGem": "Gem",
+        "testPointEmpty": "",
+        "testAABBRegion": "",
+        "raycastFirst": "Ball",
+        "raycastAll": "Ball,Gem",
+        "before": {
+          "backend": "box2d",
+          "flagNone": false,
+          "flagBuiltin": false,
+          "flagBox2D": true,
+          "flagBox2DWasm": false,
+          "worldCtor": "b2PhysicsWorld",
+          "ptmRatio": 32,
+          "enabled": true,
+          "autoSimulation": true,
+          "gravityX": 0,
+          "gravityY": -320,
+          "fixedTimeStep": 0.02,
+          "crateType": "Dynamic",
+          "groundType": "Static",
+          "gemType": "Kinematic",
+          "crateColliderType": 1,
+          "colliderBodyIdentity": true,
+          "colliderInheritsBase": true,
+          "groundSizeW": 360,
+          "groundSizeH": 20,
+          "groundAABBW": 360,
+          "groundAABBH": 20,
+          "groundWorldPoints": 4,
+          "crateMass": 2.7,
+          "crateGravityScale": 0,
+          "crateLinearDamping": 0.25,
+          "crateDensity": 1.2,
+          "crateFriction": 0.3,
+          "crateRestitution": 0.4,
+          "crateAABBX": -144,
+          "crateAABBY": 16,
+          "crateAABBW": 48,
+          "crateAABBH": 48,
+          "crateWorldPoints": 4,
+          "crateWorldMin": [
+            -144,
+            16
+          ],
+          "ballRadius": 28,
+          "ballWorldRadius": 28,
+          "ballWorldX": 0,
+          "ballWorldY": 40,
+          "ballAABBW": 56,
+          "gemVertices": 6,
+          "gemThreshold": 0.1,
+          "gemAABBW": 51.96,
+          "gemAABBH": 60,
+          "testPointCrateOld": "Crate",
+          "testPointCrateMoved": "",
+          "testPointBall": "Ball",
+          "testPointGround": "Ground",
+          "testPointGem": "Gem",
+          "testPointEmpty": "",
+          "testAABBRegion": "Crate",
+          "raycastFirst": "Crate",
+          "raycastAll": "Ball,Crate,Gem"
+        },
+        "applyOnly": {
+          "backend": "box2d",
+          "flagNone": false,
+          "flagBuiltin": false,
+          "flagBox2D": true,
+          "flagBox2DWasm": false,
+          "worldCtor": "b2PhysicsWorld",
+          "ptmRatio": 32,
+          "enabled": true,
+          "autoSimulation": true,
+          "gravityX": 0,
+          "gravityY": -320,
+          "fixedTimeStep": 0.02,
+          "crateType": "Dynamic",
+          "groundType": "Static",
+          "gemType": "Kinematic",
+          "crateColliderType": 1,
+          "colliderBodyIdentity": true,
+          "colliderInheritsBase": true,
+          "groundSizeW": 360,
+          "groundSizeH": 20,
+          "groundAABBW": 360,
+          "groundAABBH": 20,
+          "groundWorldPoints": 4,
+          "crateMass": 2.7,
+          "crateGravityScale": 0,
+          "crateLinearDamping": 0.25,
+          "crateDensity": 1.2,
+          "crateFriction": 0.3,
+          "crateRestitution": 0.4,
+          "crateAABBX": -144,
+          "crateAABBY": 16,
+          "crateAABBW": 48,
+          "crateAABBH": 48,
+          "crateWorldPoints": 4,
+          "crateWorldMin": [
+            -24,
+            -110
+          ],
+          "ballRadius": 28,
+          "ballWorldRadius": 28,
+          "ballWorldX": 0,
+          "ballWorldY": 40,
+          "ballAABBW": 56,
+          "gemVertices": 6,
+          "gemThreshold": 0.1,
+          "gemAABBW": 51.96,
+          "gemAABBH": 60,
+          "testPointCrateOld": "Crate",
+          "testPointCrateMoved": "",
+          "testPointBall": "Ball",
+          "testPointGround": "Ground",
+          "testPointGem": "Gem",
+          "testPointEmpty": "",
+          "testAABBRegion": "Crate",
+          "raycastFirst": "Crate",
+          "raycastAll": "Ball,Crate,Gem"
+        }
+      },
+      "consoleErrors": [],
+      "benignConsole": [],
+      "failedRequests": []
+    }
+  ]
+}

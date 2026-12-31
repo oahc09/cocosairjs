@@ -1,0 +1,254 @@
+{
+  "schema": "v12-browser-matrix-v1",
+  "startedAt": "2026-12-31T21:32:03.519Z",
+  "endedAt": "2026-12-31T21:32:21.173Z",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/scratch/62d43a81bbde/upstream-u15-frozen/tools/verify/browser-matrix.cjs",
+    "--ids=ui-components",
+    "--engines=firefox,webkit",
+    "--artifact-dir=output/u15-frozen-independent-matrix-partial"
+  ],
+  "cwd": "/workspace/scratch/62d43a81bbde/upstream-u15-frozen",
+  "method": "REAL_BROWSER",
+  "completed": false,
+  "measuredAt": "2026-12-31T21:32:21.173Z",
+  "subset": true,
+  "scopePassed": false,
+  "fingerprints": {
+    "build/cocosair.module.js": "1431f7f1f896e1d4fea05802fb7fbc525177e206468c8b8b880764b30b3f04a7",
+    "build/cocosair.module.d.ts": "94856d381db4320592bbec25d66121fa3cb181409c691cb93f684862d3f8a4ca",
+    "tools/verify/browser-matrix-contract.json": "fb4b9d947d658b492f4f5ed5690be1ca9e409f195a50080896c738fafb3cce8a",
+    "tools/verify/browser-matrix.cjs": "f73adf3da43e94feb395628df2b1f30de67fe3050f37229b4d072bc43afcdd2d",
+    "tools/verify/browser-engines.cjs": "556a3fd699c4906a869fdd893f396bbde62cf0011a222555fafeacc272fb1752",
+    "tools/verify/browser-probe.cjs": "d0e39db7f521a8eb6dcc6e483bf3912fa2ee82169698d22b9b11fa86de87427b",
+    "tools/verify/browser-matrix-paths.cjs": "e29276461e1a4b3d553c77f4c37be4d9f32f186f6e54551bff3e13a62b9be1f3"
+  },
+  "runPass": 1,
+  "runTotal": 2,
+  "bundle": {
+    "path": "build/cocosair.module.js",
+    "bytes": 9700586,
+    "sha256_16": "1431f7f1f896e1d4"
+  },
+  "contractFile": "tools/verify/browser-matrix-contract.json",
+  "contractFingerprint": "fb4b9d947d658b49",
+  "runnerFingerprint": "f73adf3da43e94fe",
+  "probeReaderFingerprint": "d0e39db7f521a8eb",
+  "engines": [
+    "chromium",
+    "firefox",
+    "webkit"
+  ],
+  "benignConsoleAllowlist": [
+    "[Physics] PhysicsSystem initDefaultMaterial()"
+  ],
+  "records": [
+    {
+      "engine": "firefox",
+      "example": "ui-components",
+      "group": "LV12-09",
+      "browserVersion": "153.0",
+      "frameShotAttempts": 6,
+      "result": "FAIL",
+      "checks": {
+        "noConsoleError": false,
+        "noFailedRequest": true,
+        "frameChanged": false,
+        "pngBytesAboveFloor": false,
+        "probeAssertions": false
+      },
+      "failedAssertions": [
+        {
+          "assertion": "probeAvailable",
+          "ok": false
+        }
+      ],
+      "png": "output/u15-frozen-independent-matrix-partial/ui-components/matrix-firefox.png",
+      "pngBytes": 1434,
+      "pngSha256_16": "4658f0262d2ddf64",
+      "pngBefore": null,
+      "pngFloors": {
+        "after": 9000,
+        "exemptedByEngine": {}
+      },
+      "viewports": [
+        {
+          "width": 480,
+          "height": 360
+        }
+      ],
+      "probe": null,
+      "consoleErrors": [
+        "This device does not support WebGL2",
+        "[Cocos AIR] startup failed stage=game-init code=WEBGL2_REQUIRED: [cocosair] WebGL 2 is required; WebGL 1 is unsupported. Hint: WebGL 2 is unavailable: check browser/GPU support, hardware acceleration, and embedded-webview limits. JSHandle@o",
+        "pageerror: Error: [cocosair] WebGL 2 is required; WebGL 1 is unsupported."
+      ],
+      "benignConsole": [],
+      "failedRequests": []
+    },
+    {
+      "engine": "webkit",
+      "example": "ui-components",
+      "group": "LV12-09",
+      "browserVersion": "26.5",
+      "frameShotAttempts": 2,
+      "result": "PASS",
+      "checks": {
+        "noConsoleError": true,
+        "noFailedRequest": true,
+        "frameChanged": true,
+        "pngBytesAboveFloor": true,
+        "probeAssertions": true
+      },
+      "failedAssertions": [],
+      "png": "output/u15-frozen-independent-matrix-partial/ui-components/matrix-webkit.png",
+      "pngBytes": 14716,
+      "pngSha256_16": "a83de6385ab9cd31",
+      "pngBefore": null,
+      "pngFloors": {
+        "after": 9000,
+        "exemptedByEngine": {}
+      },
+      "viewports": [
+        {
+          "width": 480,
+          "height": 360
+        }
+      ],
+      "probe": {
+        "canvas": {
+          "width": 480,
+          "height": 360
+        },
+        "viewVisible": {
+          "width": 480,
+          "height": 360
+        },
+        "uiCameraFound": true,
+        "cameraVisibilityHasUI3D": true,
+        "label": {
+          "string": "Cocos AIR UI",
+          "fontSize": 20
+        },
+        "sprite": {
+          "hasFrame": true,
+          "frameSource": "runtime canvas -> ImageAsset -> Texture2D -> SpriteFrame"
+        },
+        "button": {
+          "interactable": true,
+          "transition": 1,
+          "realClicks": 1,
+          "labelBefore": "Press me",
+          "labelAfterLive": "Clicked x1"
+        },
+        "toggle": {
+          "a": false,
+          "b": true,
+          "events": [
+            {
+              "name": "ToggleA",
+              "isChecked": false
+            },
+            {
+              "name": "ToggleB",
+              "isChecked": true
+            }
+          ],
+          "exclusive": {
+            "a": false,
+            "b": true,
+            "allowSwitchOff": false
+          }
+        },
+        "slider": {
+          "before": 0.2,
+          "after": 0.75,
+          "handleMoved": 42.5
+        },
+        "layout": {
+          "applied": true,
+          "stackChildren": 4,
+          "stackChildPositions": [
+            [
+              0,
+              132
+            ],
+            [
+              0,
+              88
+            ],
+            [
+              0,
+              52
+            ],
+            [
+              0,
+              13
+            ]
+          ],
+          "gridChildren": 4,
+          "gridChildPositions": [
+            [
+              -35,
+              35
+            ],
+            [
+              13,
+              35
+            ],
+            [
+              -35,
+              -13
+            ],
+            [
+              13,
+              -13
+            ]
+          ]
+        },
+        "scrollView": {
+          "offsetBefore": {
+            "x": 0,
+            "y": 0
+          },
+          "offsetAfter": {
+            "x": 0,
+            "y": 270
+          },
+          "offsetLive": {
+            "x": 0,
+            "y": 270
+          },
+          "events": [],
+          "contentHeight": 420
+        },
+        "editBox": {
+          "enabled": true,
+          "placeholder": "type here",
+          "string": "air",
+          "dom": {
+            "found": true,
+            "tag": "TEXTAREA",
+            "value": "(empty)",
+            "parent": "Cocos3dGameContainer"
+          },
+          "focused": true,
+          "events": [
+            "began",
+            "ended"
+          ]
+        },
+        "clickTargets": {
+          "button": {
+            "x": 110,
+            "y": 68
+          }
+        }
+      },
+      "consoleErrors": [],
+      "benignConsole": [],
+      "failedRequests": []
+    }
+  ]
+}
