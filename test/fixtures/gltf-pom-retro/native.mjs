@@ -267,7 +267,8 @@ try{
  for(const opt of iorOnly ? [
  {...ix,name:'point-default-ior',ior:null,points:[[0,0,1]]},{...ix,name:'point-ior15',ior:1.5,points:[[0,0,1]]},{...ix,name:'point-ior20',ior:2,points:[[0,0,1]]},
  {...ix,name:'direct-ior15',ior:1.5},{...ix,name:'direct-ior20',ior:2},
- {...ix,name:'point-ior20-two',ior:2,points:[[0,0,1],[.6,0,.8]]}
+ {...ix,name:'point-ior20-oblique',ior:2,points:[[.6,0,.8]]},
+ {...ix,name:'point-ior20-two',ior:2,points:[[0,0,1],[.6,0,.8]]},{...ix,name:'point-ior20-reversed',ior:2,points:[[.6,0,.8],[0,0,1]]}
  ] : lightingOnly ? [
  {...rx,name:'point-aligned',points:[[.6,0,.8]]}, {...rx,name:'point-mirror',points:[[-.6,0,.8]]},
  {...rx,name:'point-two',points:[[.6,0,.8],[-.6,0,.8]]}, {...rx,name:'point-reversed',points:[[-.6,0,.8],[.6,0,.8]]},

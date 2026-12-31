@@ -116,7 +116,7 @@ async function main() {
             assert.deepEqual(r.external, []);
             const rows=r.receipt.rows,find=n=>rows.find(v=>v.name===n);
             if(process.env.AIR_TEST_LIGHTS==='ior'){
-                assert.equal(rows.length,6);
+                assert.equal(rows.length,8);
                 for(const row of rows)assert(row.raw.every(Number.isFinite)&&row.lit.every(Number.isFinite),JSON.stringify(row));
                 assert.deepEqual(find('point-default-ior').raw,find('point-ior15').raw);
                 if(process.env.AIR_EXPECT_RED==='1'){
@@ -124,6 +124,9 @@ async function main() {
                     assert(find('direct-ior20').raw[0]>find('direct-ior15').raw[0]*1.5,'directional control actually responds to IOR');
                 }else{
                     assert(find('point-ior20').raw[0]>find('point-ior15').raw[0]*1.5,'additive light must respond to IOR');
+                    assert(Math.abs(find('point-ior20').raw[0]-find('direct-ior20').raw[0])<.002,'same-state normal directional and point raw specular match');
+                    assert(Math.abs(find('point-ior20-two').raw[0]-find('point-ior20').raw[0]-find('point-ior20-oblique').raw[0])<.003,'each light evaluates same unchanged IOR');
+                    assert.deepEqual(find('point-ior20-two').raw,find('point-ior20-reversed').raw,'light order does not mutate IOR');
                 }
                 continue;
             }
