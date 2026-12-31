@@ -1731,10 +1731,1191 @@
   "scope": "Actual old/new glTF material template, diagnostic linear normal/values and original lit pixel; final sampled-only WebGPU fix under verification.",
   "latestCandidate": "e891c255572dca0584c59ea8f5fbc1f6fcb8e488",
   "cpuFocused": "Actual GLTFLoader four RG/BC5 cases RED, two ordinary controls; repaired 6/6. Added color/storage and sampled-only allocation tests; related 6 suites 90/90.",
-  "verification": "PENDING final same-source SDK, no physical GPU; pre-usage WebGL2 20/20 normal cases, WebGPU RGBA/RG8 pass; do not count prior incomplete native device run as full gate.",
+  "verification": "Passed on same-source software WebGL2 and WebGPU. Physical Adreno/Mali and full G13 remain unsigned; debug normal is actual glTF output, not a compute reconstruction surrogate. Normal cases are one asymmetric constant tangent-space normal over 4 scale values and 5 encodings; no blanket claim for all assets.",
   "normalProgram": "Fixture uses own asymmetric encoded normal RGB=(204,89,222), RG=(204,89), signed RG/BC=(76,-38); scale 0,0.5,1,1.5. Independent quantized positive-Z reconstruction derivative applied before scale. Diagnostic shader instruments actual generated surf final output only; lit frame uses unmodified original material.",
   "sourceCommits": {
     "before": "af38788c9d6e4ac3804a3555fcb88b564a2a0d1d",
     "preUsage": "ee1cb7b5223ad48febd2d0a7e0ec8edd14050fc8"
+  },
+  "finalEngineSourceCommit": "e891c255572dca0584c59ea8f5fbc1f6fcb8e488",
+  "finalBrowser": {
+    "chromium": "158.0.8127.0",
+    "sdkSha256": "1e5dedf2c2ca5fa2212ea8a49002f30cfbb9da95f96f00843d15a96de1ec275f",
+    "rows": [
+      {
+        "receipt": {
+          "backend": "webgl2",
+          "rows": [
+            {
+              "name": "rgba",
+              "scale": 0,
+              "status": "PASS",
+              "degrees": 0.31775544206983286,
+              "want": [
+                0,
+                0,
+                1
+              ],
+              "lit": [
+                134,
+                134,
+                134,
+                255
+              ],
+              "values": [
+                128,
+                128,
+                255,
+                255
+              ],
+              "format": 35,
+              "rg": false,
+              "snorm": false
+            },
+            {
+              "name": "rgba",
+              "scale": 0.5,
+              "status": "PASS",
+              "degrees": 0.18220775220667856,
+              "want": [
+                0.36867790982303983,
+                -0.18554378468218344,
+                0.9108513066216277
+              ],
+              "lit": [
+                111,
+                111,
+                111,
+                255
+              ],
+              "values": [
+                175,
+                104,
+                244,
+                255
+              ],
+              "format": 35,
+              "rg": false,
+              "snorm": false
+            },
+            {
+              "name": "rgba",
+              "scale": 1,
+              "status": "PASS",
+              "degrees": 8.537736462515939e-07,
+              "want": [
+                0.5998431987429124,
+                -0.3018818712627729,
+                0.7409827749177152
+              ],
+              "lit": [
+                87,
+                87,
+                87,
+                255
+              ],
+              "values": [
+                204,
+                89,
+                222,
+                255
+              ],
+              "format": 35,
+              "rg": false,
+              "snorm": false
+            },
+            {
+              "name": "rgba",
+              "scale": 1.5,
+              "status": "PASS",
+              "degrees": 0.18114991953270349,
+              "want": [
+                0.7195400397487958,
+                -0.3621214579127926,
+                0.5925623856754788
+              ],
+              "lit": [
+                67,
+                67,
+                67,
+                255
+              ],
+              "values": [
+                219,
+                81,
+                203,
+                255
+              ],
+              "format": 35,
+              "rg": false,
+              "snorm": false
+            },
+            {
+              "name": "rg",
+              "scale": 0,
+              "status": "PASS",
+              "degrees": 0.31775544206983286,
+              "want": [
+                0,
+                0,
+                1
+              ],
+              "lit": [
+                134,
+                134,
+                134,
+                255
+              ],
+              "values": [
+                128,
+                128,
+                255,
+                255
+              ],
+              "format": 14,
+              "rg": true,
+              "snorm": false
+            },
+            {
+              "name": "rg",
+              "scale": 0.5,
+              "status": "PASS",
+              "degrees": 0.17775171366061934,
+              "want": [
+                0.3688235645920732,
+                -0.18561708806267735,
+                0.9107774013559675
+              ],
+              "lit": [
+                111,
+                111,
+                111,
+                255
+              ],
+              "values": [
+                175,
+                104,
+                244,
+                255
+              ],
+              "format": 14,
+              "rg": true,
+              "snorm": false
+            },
+            {
+              "name": "rg",
+              "scale": 1,
+              "status": "PASS",
+              "degrees": 0.013574833526871995,
+              "want": [
+                0.6000000000000002,
+                -0.3019607843137256,
+                0.7408236529273615
+              ],
+              "lit": [
+                87,
+                87,
+                87,
+                255
+              ],
+              "values": [
+                204,
+                89,
+                222,
+                255
+              ],
+              "format": 14,
+              "rg": true,
+              "snorm": false
+            },
+            {
+              "name": "rg",
+              "scale": 1.5,
+              "status": "PASS",
+              "degrees": 0.18156326792313698,
+              "want": [
+                0.7196603097501837,
+                -0.3621819859527068,
+                0.5923793105955193
+              ],
+              "lit": [
+                67,
+                67,
+                67,
+                255
+              ],
+              "values": [
+                219,
+                81,
+                203,
+                255
+              ],
+              "format": 14,
+              "rg": true,
+              "snorm": false
+            },
+            {
+              "name": "rg-snorm",
+              "scale": 0,
+              "status": "PASS",
+              "degrees": 0.31775544206983286,
+              "want": [
+                0,
+                0,
+                1
+              ],
+              "lit": [
+                134,
+                134,
+                134,
+                255
+              ],
+              "values": [
+                128,
+                128,
+                255,
+                255
+              ],
+              "format": 15,
+              "rg": true,
+              "snorm": true
+            },
+            {
+              "name": "rg-snorm",
+              "scale": 0.5,
+              "status": "PASS",
+              "degrees": 0.170986619018758,
+              "want": [
+                0.36711977253306616,
+                -0.18355988626653308,
+                0.9118820322657349
+              ],
+              "lit": [
+                111,
+                111,
+                111,
+                255
+              ],
+              "values": [
+                174,
+                104,
+                244,
+                255
+              ],
+              "format": 15,
+              "rg": true,
+              "snorm": true
+            },
+            {
+              "name": "rg-snorm",
+              "scale": 1,
+              "status": "PASS",
+              "degrees": 0.21507148350867786,
+              "want": [
+                0.5984251968503937,
+                -0.2992125984251969,
+                0.743208654899961
+              ],
+              "lit": [
+                87,
+                87,
+                87,
+                255
+              ],
+              "values": [
+                204,
+                89,
+                222,
+                255
+              ],
+              "format": 15,
+              "rg": true,
+              "snorm": true
+            },
+            {
+              "name": "rg-snorm",
+              "scale": 1.5,
+              "status": "PASS",
+              "degrees": 0.1192369021781614,
+              "want": [
+                0.7187888358027523,
+                -0.35939441790137616,
+                0.5951287775823438
+              ],
+              "lit": [
+                67,
+                67,
+                67,
+                255
+              ],
+              "values": [
+                219,
+                82,
+                203,
+                255
+              ],
+              "format": 15,
+              "rg": true,
+              "snorm": true
+            },
+            {
+              "name": "bc5",
+              "scale": 0,
+              "status": "PASS",
+              "degrees": 0.31775544206983286,
+              "want": [
+                0,
+                0,
+                1
+              ],
+              "lit": [
+                134,
+                134,
+                134,
+                255
+              ],
+              "values": [
+                128,
+                128,
+                255,
+                255
+              ],
+              "format": 66,
+              "rg": true,
+              "snorm": false
+            },
+            {
+              "name": "bc5",
+              "scale": 0.5,
+              "status": "PASS",
+              "degrees": 0.17775171366061934,
+              "want": [
+                0.3688235645920732,
+                -0.18561708806267735,
+                0.9107774013559675
+              ],
+              "lit": [
+                111,
+                111,
+                111,
+                255
+              ],
+              "values": [
+                175,
+                104,
+                244,
+                255
+              ],
+              "format": 66,
+              "rg": true,
+              "snorm": false
+            },
+            {
+              "name": "bc5",
+              "scale": 1,
+              "status": "PASS",
+              "degrees": 0.013574833526871995,
+              "want": [
+                0.6000000000000002,
+                -0.3019607843137256,
+                0.7408236529273615
+              ],
+              "lit": [
+                87,
+                87,
+                87,
+                255
+              ],
+              "values": [
+                204,
+                89,
+                222,
+                255
+              ],
+              "format": 66,
+              "rg": true,
+              "snorm": false
+            },
+            {
+              "name": "bc5",
+              "scale": 1.5,
+              "status": "PASS",
+              "degrees": 0.18156326792313698,
+              "want": [
+                0.7196603097501837,
+                -0.3621819859527068,
+                0.5923793105955193
+              ],
+              "lit": [
+                67,
+                67,
+                67,
+                255
+              ],
+              "values": [
+                219,
+                81,
+                203,
+                255
+              ],
+              "format": 66,
+              "rg": true,
+              "snorm": false
+            },
+            {
+              "name": "bc5-snorm",
+              "scale": 0,
+              "status": "PASS",
+              "degrees": 0.31775544206983286,
+              "want": [
+                0,
+                0,
+                1
+              ],
+              "lit": [
+                134,
+                134,
+                134,
+                255
+              ],
+              "values": [
+                128,
+                128,
+                255,
+                255
+              ],
+              "format": 67,
+              "rg": true,
+              "snorm": true
+            },
+            {
+              "name": "bc5-snorm",
+              "scale": 0.5,
+              "status": "PASS",
+              "degrees": 0.170986619018758,
+              "want": [
+                0.36711977253306616,
+                -0.18355988626653308,
+                0.9118820322657349
+              ],
+              "lit": [
+                111,
+                111,
+                111,
+                255
+              ],
+              "values": [
+                174,
+                104,
+                244,
+                255
+              ],
+              "format": 67,
+              "rg": true,
+              "snorm": true
+            },
+            {
+              "name": "bc5-snorm",
+              "scale": 1,
+              "status": "PASS",
+              "degrees": 0.21507148350867786,
+              "want": [
+                0.5984251968503937,
+                -0.2992125984251969,
+                0.743208654899961
+              ],
+              "lit": [
+                87,
+                87,
+                87,
+                255
+              ],
+              "values": [
+                204,
+                89,
+                222,
+                255
+              ],
+              "format": 67,
+              "rg": true,
+              "snorm": true
+            },
+            {
+              "name": "bc5-snorm",
+              "scale": 1.5,
+              "status": "PASS",
+              "degrees": 0.1192369021781614,
+              "want": [
+                0.7187888358027523,
+                -0.35939441790137616,
+                0.5951287775823438
+              ],
+              "lit": [
+                67,
+                67,
+                67,
+                255
+              ],
+              "values": [
+                219,
+                82,
+                203,
+                255
+              ],
+              "format": 67,
+              "rg": true,
+              "snorm": true
+            }
+          ],
+          "colors": [
+            {
+              "format": 35,
+              "wanted": [
+                13,
+                64,
+                144,
+                255
+              ],
+              "status": "PASS",
+              "lit": [
+                15,
+                42,
+                83,
+                255
+              ],
+              "values": [
+                13,
+                64,
+                144,
+                255
+              ],
+              "rg": false,
+              "snorm": false
+            },
+            {
+              "format": 35,
+              "wanted": [
+                13,
+                64,
+                144,
+                255
+              ],
+              "status": "PASS",
+              "lit": [
+                15,
+                42,
+                83,
+                255
+              ],
+              "values": [
+                13,
+                64,
+                144,
+                255
+              ],
+              "rg": false,
+              "snorm": false
+            }
+          ]
+        },
+        "errors": [],
+        "external": []
+      },
+      {
+        "receipt": {
+          "backend": "webgpu",
+          "rows": [
+            {
+              "name": "rgba",
+              "scale": 0,
+              "status": "PASS",
+              "degrees": 0.31775544206983286,
+              "want": [
+                0,
+                0,
+                1
+              ],
+              "lit": [
+                134,
+                134,
+                134,
+                255
+              ],
+              "values": [
+                128,
+                128,
+                255,
+                255
+              ],
+              "format": 35,
+              "rg": false,
+              "snorm": false
+            },
+            {
+              "name": "rgba",
+              "scale": 0.5,
+              "status": "PASS",
+              "degrees": 0.18220775220667856,
+              "want": [
+                0.36867790982303983,
+                -0.18554378468218344,
+                0.9108513066216277
+              ],
+              "lit": [
+                111,
+                111,
+                111,
+                255
+              ],
+              "values": [
+                175,
+                104,
+                244,
+                255
+              ],
+              "format": 35,
+              "rg": false,
+              "snorm": false
+            },
+            {
+              "name": "rgba",
+              "scale": 1,
+              "status": "PASS",
+              "degrees": 8.537736462515939e-07,
+              "want": [
+                0.5998431987429124,
+                -0.3018818712627729,
+                0.7409827749177152
+              ],
+              "lit": [
+                87,
+                87,
+                87,
+                255
+              ],
+              "values": [
+                204,
+                89,
+                222,
+                255
+              ],
+              "format": 35,
+              "rg": false,
+              "snorm": false
+            },
+            {
+              "name": "rgba",
+              "scale": 1.5,
+              "status": "PASS",
+              "degrees": 0.18114991953270349,
+              "want": [
+                0.7195400397487958,
+                -0.3621214579127926,
+                0.5925623856754788
+              ],
+              "lit": [
+                67,
+                67,
+                67,
+                255
+              ],
+              "values": [
+                219,
+                81,
+                203,
+                255
+              ],
+              "format": 35,
+              "rg": false,
+              "snorm": false
+            },
+            {
+              "name": "rg",
+              "scale": 0,
+              "status": "PASS",
+              "degrees": 0.31775544206983286,
+              "want": [
+                0,
+                0,
+                1
+              ],
+              "lit": [
+                134,
+                134,
+                134,
+                255
+              ],
+              "values": [
+                128,
+                128,
+                255,
+                255
+              ],
+              "format": 14,
+              "rg": true,
+              "snorm": false
+            },
+            {
+              "name": "rg",
+              "scale": 0.5,
+              "status": "PASS",
+              "degrees": 0.17775171366061934,
+              "want": [
+                0.3688235645920732,
+                -0.18561708806267735,
+                0.9107774013559675
+              ],
+              "lit": [
+                111,
+                111,
+                111,
+                255
+              ],
+              "values": [
+                175,
+                104,
+                244,
+                255
+              ],
+              "format": 14,
+              "rg": true,
+              "snorm": false
+            },
+            {
+              "name": "rg",
+              "scale": 1,
+              "status": "PASS",
+              "degrees": 0.013574833526871995,
+              "want": [
+                0.6000000000000002,
+                -0.3019607843137256,
+                0.7408236529273615
+              ],
+              "lit": [
+                87,
+                87,
+                87,
+                255
+              ],
+              "values": [
+                204,
+                89,
+                222,
+                255
+              ],
+              "format": 14,
+              "rg": true,
+              "snorm": false
+            },
+            {
+              "name": "rg",
+              "scale": 1.5,
+              "status": "PASS",
+              "degrees": 0.18156326792313698,
+              "want": [
+                0.7196603097501837,
+                -0.3621819859527068,
+                0.5923793105955193
+              ],
+              "lit": [
+                67,
+                67,
+                67,
+                255
+              ],
+              "values": [
+                219,
+                81,
+                203,
+                255
+              ],
+              "format": 14,
+              "rg": true,
+              "snorm": false
+            },
+            {
+              "name": "rg-snorm",
+              "scale": 0,
+              "status": "PASS",
+              "degrees": 0.31775544206983286,
+              "want": [
+                0,
+                0,
+                1
+              ],
+              "lit": [
+                134,
+                134,
+                134,
+                255
+              ],
+              "values": [
+                128,
+                128,
+                255,
+                255
+              ],
+              "format": 15,
+              "rg": true,
+              "snorm": true
+            },
+            {
+              "name": "rg-snorm",
+              "scale": 0.5,
+              "status": "PASS",
+              "degrees": 0.170986619018758,
+              "want": [
+                0.36711977253306616,
+                -0.18355988626653308,
+                0.9118820322657349
+              ],
+              "lit": [
+                111,
+                111,
+                111,
+                255
+              ],
+              "values": [
+                174,
+                104,
+                244,
+                255
+              ],
+              "format": 15,
+              "rg": true,
+              "snorm": true
+            },
+            {
+              "name": "rg-snorm",
+              "scale": 1,
+              "status": "PASS",
+              "degrees": 0.21507148350867786,
+              "want": [
+                0.5984251968503937,
+                -0.2992125984251969,
+                0.743208654899961
+              ],
+              "lit": [
+                87,
+                87,
+                87,
+                255
+              ],
+              "values": [
+                204,
+                89,
+                222,
+                255
+              ],
+              "format": 15,
+              "rg": true,
+              "snorm": true
+            },
+            {
+              "name": "rg-snorm",
+              "scale": 1.5,
+              "status": "PASS",
+              "degrees": 0.1192369021781614,
+              "want": [
+                0.7187888358027523,
+                -0.35939441790137616,
+                0.5951287775823438
+              ],
+              "lit": [
+                67,
+                67,
+                67,
+                255
+              ],
+              "values": [
+                219,
+                82,
+                203,
+                255
+              ],
+              "format": 15,
+              "rg": true,
+              "snorm": true
+            },
+            {
+              "name": "bc5",
+              "scale": 0,
+              "status": "PASS",
+              "degrees": 0.31775544206983286,
+              "want": [
+                0,
+                0,
+                1
+              ],
+              "lit": [
+                134,
+                134,
+                134,
+                255
+              ],
+              "values": [
+                128,
+                128,
+                255,
+                255
+              ],
+              "format": 66,
+              "rg": true,
+              "snorm": false
+            },
+            {
+              "name": "bc5",
+              "scale": 0.5,
+              "status": "PASS",
+              "degrees": 0.17775171366061934,
+              "want": [
+                0.3688235645920732,
+                -0.18561708806267735,
+                0.9107774013559675
+              ],
+              "lit": [
+                111,
+                111,
+                111,
+                255
+              ],
+              "values": [
+                175,
+                104,
+                244,
+                255
+              ],
+              "format": 66,
+              "rg": true,
+              "snorm": false
+            },
+            {
+              "name": "bc5",
+              "scale": 1,
+              "status": "PASS",
+              "degrees": 0.013574833526871995,
+              "want": [
+                0.6000000000000002,
+                -0.3019607843137256,
+                0.7408236529273615
+              ],
+              "lit": [
+                87,
+                87,
+                87,
+                255
+              ],
+              "values": [
+                204,
+                89,
+                222,
+                255
+              ],
+              "format": 66,
+              "rg": true,
+              "snorm": false
+            },
+            {
+              "name": "bc5",
+              "scale": 1.5,
+              "status": "PASS",
+              "degrees": 0.18156326792313698,
+              "want": [
+                0.7196603097501837,
+                -0.3621819859527068,
+                0.5923793105955193
+              ],
+              "lit": [
+                67,
+                67,
+                67,
+                255
+              ],
+              "values": [
+                219,
+                81,
+                203,
+                255
+              ],
+              "format": 66,
+              "rg": true,
+              "snorm": false
+            },
+            {
+              "name": "bc5-snorm",
+              "scale": 0,
+              "status": "PASS",
+              "degrees": 0.31775544206983286,
+              "want": [
+                0,
+                0,
+                1
+              ],
+              "lit": [
+                134,
+                134,
+                134,
+                255
+              ],
+              "values": [
+                128,
+                128,
+                255,
+                255
+              ],
+              "format": 67,
+              "rg": true,
+              "snorm": true
+            },
+            {
+              "name": "bc5-snorm",
+              "scale": 0.5,
+              "status": "PASS",
+              "degrees": 0.170986619018758,
+              "want": [
+                0.36711977253306616,
+                -0.18355988626653308,
+                0.9118820322657349
+              ],
+              "lit": [
+                111,
+                111,
+                111,
+                255
+              ],
+              "values": [
+                174,
+                104,
+                244,
+                255
+              ],
+              "format": 67,
+              "rg": true,
+              "snorm": true
+            },
+            {
+              "name": "bc5-snorm",
+              "scale": 1,
+              "status": "PASS",
+              "degrees": 0.21507148350867786,
+              "want": [
+                0.5984251968503937,
+                -0.2992125984251969,
+                0.743208654899961
+              ],
+              "lit": [
+                87,
+                87,
+                87,
+                255
+              ],
+              "values": [
+                204,
+                89,
+                222,
+                255
+              ],
+              "format": 67,
+              "rg": true,
+              "snorm": true
+            },
+            {
+              "name": "bc5-snorm",
+              "scale": 1.5,
+              "status": "PASS",
+              "degrees": 0.1192369021781614,
+              "want": [
+                0.7187888358027523,
+                -0.35939441790137616,
+                0.5951287775823438
+              ],
+              "lit": [
+                67,
+                67,
+                67,
+                255
+              ],
+              "values": [
+                219,
+                82,
+                203,
+                255
+              ],
+              "format": 67,
+              "rg": true,
+              "snorm": true
+            }
+          ],
+          "colors": [
+            {
+              "format": 35,
+              "wanted": [
+                13,
+                64,
+                144,
+                255
+              ],
+              "status": "PASS",
+              "lit": [
+                15,
+                42,
+                83,
+                255
+              ],
+              "values": [
+                13,
+                64,
+                144,
+                255
+              ],
+              "rg": false,
+              "snorm": false
+            },
+            {
+              "format": 35,
+              "wanted": [
+                13,
+                64,
+                144,
+                255
+              ],
+              "status": "PASS",
+              "lit": [
+                15,
+                42,
+                83,
+                255
+              ],
+              "values": [
+                13,
+                64,
+                144,
+                255
+              ],
+              "rg": false,
+              "snorm": false
+            }
+          ]
+        },
+        "errors": [],
+        "external": []
+      }
+    ]
+  },
+  "metrics": {
+    "webgl2": {
+      "normalCases": 20,
+      "meanAngularDegrees": 0.1854252687747322,
+      "maxAngularDegrees": 0.31775544206983286,
+      "maxLitRGBDelta": 0,
+      "materialColorDataCases": 2
+    },
+    "webgpu": {
+      "normalCases": 20,
+      "meanAngularDegrees": 0.1854252687747322,
+      "maxAngularDegrees": 0.31775544206983286,
+      "maxLitRGBDelta": 0,
+      "materialColorDataCases": 2
+    }
   }
 }
