@@ -1,0 +1,248 @@
+{
+  "scope": "U13 standalone 2D ASTC (not KTX2-contained ASTC); software validation only",
+  "testedSourceCommit": "af38788c9d6e4ac3804a3555fcb88b564a2a0d1d",
+  "recovery": "Original cloud workspace reset; exact tree and npm ci restored; actual RED and GREEN re-executed",
+  "parserRegression": {
+    "red": "4 failed, 4 total on source before fix",
+    "green": "4 passed, 4 total after fix",
+    "focus": "19 passed including 14 footprint mappings in linear/sRGB, upload ownership and device layout control"
+  },
+  "typecheck": "tsc --noEmit exit 0",
+  "ownFixtures": {
+    "color-12x10.astc": "da3d1c8c0cced6230d03922895f301e7db9e8aa95619d38329cd7bc75c528aed",
+    "color-4x4.astc": "e09abf61883ef2c9e5def47889a311629585381a3e6b0ca240c6f954d2c3793c",
+    "color-5x4-mip1.astc": "075c3724279cb61c3b8c9a3858a1316fe699c6060c4705a59e8260caeb4f979c",
+    "color-aligned-4x4.astc": "fe5a90f9c94b09d575ce948a04b9e56dc367c88acaea02ea612c5f23b50366f3",
+    "color-5x4.astc": "9a6d376a187460cdf3cb87e3423447c164df68d52e5797b106b2b0e0b5448822"
+  },
+  "fixtureTool": "Khronos 4.4.2 ca635ed489d8bf54fac8d7687056c651193de0740830a7738cc034adc63e3027, each encoded KTX level validated before standalone header wrapping",
+  "sdkBuild": "exit0, 133.9s",
+  "render": {
+    "chromium": "158.0.8127.0",
+    "sdkSha256": "11e87280cc8b207f3025b7599ba124fc76ba84216dd6a859d25273d753466a9a",
+    "rows": [
+      {
+        "receipt": {
+          "backend": "webgl2",
+          "nativeASTC": true,
+          "rows": [
+            {
+              "name": "color-aligned-4x4",
+              "colorSpace": "linear",
+              "status": "PASS",
+              "pixels": [
+                64,
+                128,
+                192,
+                255
+              ]
+            },
+            {
+              "name": "color-aligned-4x4",
+              "colorSpace": "srgb",
+              "status": "PASS",
+              "pixels": [
+                13,
+                55,
+                134,
+                255
+              ]
+            },
+            {
+              "name": "color-5x4",
+              "colorSpace": "linear",
+              "status": "PASS",
+              "pixels": [
+                64,
+                128,
+                192,
+                255
+              ]
+            }
+          ],
+          "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        },
+        "errors": [],
+        "external": []
+      },
+      {
+        "receipt": {
+          "backend": "webgpu",
+          "nativeASTC": true,
+          "rows": [
+            {
+              "name": "color-aligned-4x4",
+              "colorSpace": "linear",
+              "status": "PASS",
+              "pixels": [
+                64,
+                128,
+                192,
+                255
+              ],
+              "nativeASTCControl": [
+                64,
+                128,
+                192,
+                255
+              ],
+              "nativeRGBAControl": [
+                64,
+                128,
+                192,
+                255
+              ]
+            },
+            {
+              "name": "color-aligned-4x4",
+              "colorSpace": "srgb",
+              "status": "PASS",
+              "pixels": [
+                13,
+                55,
+                134,
+                255
+              ],
+              "nativeASTCControl": [
+                13,
+                55,
+                134,
+                255
+              ],
+              "nativeRGBAControl": [
+                64,
+                128,
+                192,
+                255
+              ]
+            },
+            {
+              "name": "color-5x4",
+              "colorSpace": "linear",
+              "status": "NOT_SUPPORTED_LAYOUT",
+              "detail": "AIR_E_ASTC_DEVICE_LAYOUT: WebGPU requires a block-aligned base level"
+            }
+          ]
+        },
+        "errors": [],
+        "external": []
+      }
+    ]
+  },
+  "computeDiagnostic": {
+    "chromium": "158.0.8127.0",
+    "sdkSha256": "11e87280cc8b207f3025b7599ba124fc76ba84216dd6a859d25273d753466a9a",
+    "rows": [
+      {
+        "receipt": {
+          "backend": "webgl2",
+          "nativeASTC": true,
+          "rows": [
+            {
+              "name": "color-aligned-4x4",
+              "colorSpace": "linear",
+              "status": "PASS",
+              "pixels": [
+                64,
+                128,
+                192,
+                255
+              ]
+            },
+            {
+              "name": "color-aligned-4x4",
+              "colorSpace": "srgb",
+              "status": "PASS",
+              "pixels": [
+                13,
+                55,
+                134,
+                255
+              ]
+            },
+            {
+              "name": "color-5x4",
+              "colorSpace": "linear",
+              "status": "PASS",
+              "pixels": [
+                64,
+                128,
+                192,
+                255
+              ]
+            }
+          ],
+          "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        },
+        "errors": [],
+        "external": []
+      },
+      {
+        "receipt": {
+          "backend": "webgpu",
+          "nativeASTC": true,
+          "rows": [
+            {
+              "name": "color-aligned-4x4",
+              "colorSpace": "linear",
+              "status": "FAIL",
+              "detail": "unexpected decode: 0,0,0,0 expected 64,128,192,255",
+              "pixels": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "nativeASTCControl": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "nativeRGBAControl": [
+                64,
+                128,
+                192,
+                255
+              ]
+            },
+            {
+              "name": "color-aligned-4x4",
+              "colorSpace": "srgb",
+              "status": "FAIL",
+              "detail": "unexpected decode: 0,0,0,0 expected 13,55,134,255",
+              "pixels": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "nativeASTCControl": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "nativeRGBAControl": [
+                64,
+                128,
+                192,
+                255
+              ]
+            },
+            {
+              "name": "color-5x4",
+              "colorSpace": "linear",
+              "status": "NOT_SUPPORTED_LAYOUT",
+              "detail": "AIR_E_ASTC_DEVICE_LAYOUT: WebGPU requires a block-aligned base level"
+            }
+          ]
+        },
+        "errors": [],
+        "external": []
+      }
+    ]
+  },
+  "interpretation": "WebGPU compute textureLoad returned zero for both engine AND direct native ASTC upload, RGBA8 control was correct. Fragment textureSampleLevel reproduced original correct decoded bytes in engine and direct native control; not a failure of asset upload. Compute-path behavior remains unqualified. WebGPU non-block-multiple base layout rejected by policy; WebGL legal non-divisible footprint passed.",
+  "remaining": "Physical Adreno/Mali, all native ASTC footprints on actual GPU, GLTF normal and linear material path, and whole G13 signoff pending."
+}

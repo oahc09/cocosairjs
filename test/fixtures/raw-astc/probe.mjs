@@ -73,43 +73,65 @@ function glSample(t) {
 }
 async function gpuSample(t) {
     const gpu = d.nativeDevice;
-    const buffer = gpu.createBuffer({ size: 16, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
-    const reader = gpu.createBuffer({ size: 16, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+    const target = gpu.createTexture({
+        size: [1, 1],
+        format: 'rgba8unorm',
+        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
+    });
+    const reader = gpu.createBuffer({ size: 256, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
     try {
-        const code =
-            '@group(0) @binding(0) var tex:texture_2d<f32>;@group(0) @binding(1) var<storage,read_write> out:vec4<f32>;@compute @workgroup_size(1) fn main(){out=textureLoad(tex,vec2<i32>(0),0);}';
-        const layout = gpu.createBindGroupLayout({
-            entries: [
-                { binding: 0, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'float' } },
-                { binding: 1, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'storage' } },
-            ],
-        });
-        const pipeline = gpu.createComputePipeline({
-            layout: gpu.createPipelineLayout({ bindGroupLayouts: [layout] }),
-            compute: { module: gpu.createShaderModule({ code }), entryPoint: 'main' },
-        });
+        const code = `
+        @group(0) @binding(0) var tex:texture_2d<f32>;
+        @group(0) @binding(1) var samp:sampler;
+        @vertex fn vs(@builtin(vertex_index) i:u32)->@builtin(position) vec4f {
+            var p=array<vec2f,3>(vec2f(-1.,-1.),vec2f(3.,-1.),vec2f(-1.,3.));
+            return vec4f(p[i],0.,1.);
+        }
+        @fragment fn fs()->@location(0) vec4f {return textureSampleLevel(tex,samp,vec2f(.5,.5),0.);}
+        `;
+        const m = gpu.createShaderModule({ code }),
+            pipe = gpu.createRenderPipeline({
+                layout: 'auto',
+                vertex: { module: m, entryPoint: 'vs' },
+                fragment: { module: m, entryPoint: 'fs', targets: [{ format: 'rgba8unorm' }] },
+                primitive: { topology: 'triangle-list' },
+            });
         const bind = gpu.createBindGroup({
-            layout,
+            layout: pipe.getBindGroupLayout(0),
             entries: [
                 { binding: 0, resource: t.gpuTexture.gpuTexture.createView() },
-                { binding: 1, resource: { buffer } },
+                { binding: 1, resource: gpu.createSampler({ minFilter: 'nearest', magFilter: 'nearest' }) },
             ],
         });
         const enc = gpu.createCommandEncoder(),
-            pass = enc.beginComputePass();
-        pass.setPipeline(pipeline);
+            pass = enc.beginRenderPass({
+                colorAttachments: [
+                    {
+                        view: target.createView(),
+                        clearValue: { r: 1, g: 0, b: 1, a: 1 },
+                        loadOp: 'clear',
+                        storeOp: 'store',
+                    },
+                ],
+            });
+        pass.setPipeline(pipe);
         pass.setBindGroup(0, bind);
-        pass.dispatchWorkgroups(1);
+        pass.draw(3);
         pass.end();
-        enc.copyBufferToBuffer(buffer, 0, reader, 0, 16);
+        enc.copyTextureToBuffer(
+            { texture: target },
+            { buffer: reader, bytesPerRow: 256, rowsPerImage: 1 },
+            { width: 1, height: 1, depthOrArrayLayers: 1 },
+        );
         gpu.queue.submit([enc.finish()]);
         await reader.mapAsync(GPUMapMode.READ);
-        return Array.from(new Float32Array(reader.getMappedRange()), (v) => Math.round(v * 255));
+        return Array.from(new Uint8Array(reader.getMappedRange(), 0, 4));
     } finally {
         reader.destroy();
-        buffer.destroy();
+        target.destroy();
     }
 }
+
 const rows = [];
 try {
     for (const [name, colorSpace] of cases) {
@@ -119,6 +141,41 @@ try {
             const source = new Uint8Array(await (await fetch('/fixture/' + name + '.astc')).arrayBuffer());
             t = createAirRawASTCTexture(d, source, colorSpace);
             pixels = d.gl ? glSample(t) : await gpuSample(t);
+            if (!d.gl) {
+                const gpu = d.nativeDevice;
+                const native = gpu.createTexture({
+                    size: [8, 8],
+                    format: colorSpace === 'linear' ? 'astc-4x4-unorm' : 'astc-4x4-unorm-srgb',
+                    usage: GPUTextureUsage.COPY_DST | GPUTextureUsage.TEXTURE_BINDING,
+                });
+                try {
+                    gpu.queue.writeTexture(
+                        { texture: native },
+                        source.subarray(16),
+                        { bytesPerRow: 32, rowsPerImage: 2 },
+                        { width: 8, height: 8 },
+                    );
+                    window.nativeASTCControl = await gpuSample({ gpuTexture: { gpuTexture: native } });
+                } finally {
+                    native.destroy();
+                }
+                const r = gpu.createTexture({
+                    size: [1, 1],
+                    format: 'rgba8unorm',
+                    usage: GPUTextureUsage.COPY_DST | GPUTextureUsage.TEXTURE_BINDING,
+                });
+                try {
+                    gpu.queue.writeTexture(
+                        { texture: r },
+                        new Uint8Array([64, 128, 192, 255]),
+                        {},
+                        { width: 1, height: 1 },
+                    );
+                    window.nativeRGBAControl = await gpuSample({ gpuTexture: { gpuTexture: r } });
+                } finally {
+                    r.destroy();
+                }
+            }
             const wanted = colorSpace === 'linear' ? [64, 128, 192, 255] : [13, 55, 134, 255];
             must(
                 pixels.every((x, i) => Math.abs(x - wanted[i]) <= 2),
@@ -141,7 +198,17 @@ try {
                 detail = err.message;
             }
         }
-        rows.push({ name, colorSpace, status, detail, pixels });
+        rows.push({
+            name,
+            colorSpace,
+            status,
+            detail,
+            pixels,
+            nativeASTCControl: window.nativeASTCControl,
+            nativeRGBAControl: window.nativeRGBAControl,
+        });
+        delete window.nativeASTCControl;
+        delete window.nativeRGBAControl;
     }
     window.ktxReceipt = {
         backend,
