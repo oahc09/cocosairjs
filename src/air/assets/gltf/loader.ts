@@ -76,11 +76,12 @@ const parseResolved = Symbol('parseResolved');
 
 let globalDefaults: GLTFLoaderOptions = {};
 /** Sets process-wide fallback options; instance options take precedence over these. */
-export function configureGLTFLoaderDefaults (options: Omit<GLTFLoaderOptions, 'experimentalTextureDeduplication' | 'directGGXMultiscatter'>): void {
+export function configureGLTFLoaderDefaults (options: Omit<GLTFLoaderOptions, 'experimentalTextureDeduplication' | 'directGGXMultiscatter' | 'iblGGXMultiscatter'>): void {
     const defaults: GLTFLoaderOptions = { ...options };
     // JavaScript callers can pass extra fields; never allow aliasing in the native URL-only cache.
     delete defaults.experimentalTextureDeduplication;
     delete defaults.directGGXMultiscatter;
+    delete defaults.iblGGXMultiscatter;
     globalDefaults = { ...globalDefaults, ...defaults,
         request: Object.prototype.hasOwnProperty.call(options, 'request') && options.request === undefined
             ? undefined : mergeRequestPolicy(globalDefaults.request, options.request) };
@@ -253,7 +254,7 @@ export class GLTFLoader {
                         if (!material) {
                             const materialFeatures = primitive.material === undefined
                                 ? createMaterialFeatures(-1, {}) : item(features, primitive.material, 'material features');
-                            material = createGLTFMaterial(materialFeatures, asset.textures, primitive.attributes.COLOR_0 !== undefined, resolved.directGGXMultiscatter === true);
+                            material = createGLTFMaterial(materialFeatures, asset.textures, primitive.attributes.COLOR_0 !== undefined, resolved.directGGXMultiscatter === true, resolved.iblGGXMultiscatter === true);
                             materials.set(key, material); asset.owned.materials.push(material);
                         }
                         return material;
@@ -296,6 +297,7 @@ export function registerGLTFLoader (): void {
             const loaderOptions = { ...((options as { gltf?: GLTFLoaderOptions } | undefined)?.gltf ?? globalDefaults) };
             delete loaderOptions.experimentalTextureDeduplication;
             delete loaderOptions.directGGXMultiscatter;
+            delete loaderOptions.iblGGXMultiscatter;
             const target = absoluteURL(url);
             const responseURL = nativeResponseURLs.get(data) || target;
             new GLTFLoader(loaderOptions)[parseResolved](

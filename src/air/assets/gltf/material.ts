@@ -213,7 +213,7 @@ export async function loadGLTFTextures (context: GLTFParserContext, textures: Te
     }
 }
 
-export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: readonly Texture2D[], vertexColor: boolean, directGGXMultiscatter = false): Material {
+export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: readonly Texture2D[], vertexColor: boolean, directGGXMultiscatter = false, iblGGXMultiscatter = false): Material {
     const source = features.source;
     const pbr = source.pbrMetallicRoughness || {};
     const unlit = features.unlit;
@@ -312,8 +312,9 @@ export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: re
         || !!anisoExt?.anisotropyTexture || !!bumpExt?.bumpTexture
         || (transmissionArmed && (!!transmissionExt?.transmissionTexture || !!volumeExt?.thicknessTexture));
     const quality = !unlit && directGGXMultiscatter;
-    const usePhysical = retroActive || pomActive || quality || sheenActive || physicalScalar || clearcoatScalar || anisotropyScalar || iridescenceScalar || transmissionScalar || (!unlit && physicalMaps);
-    const definesForPhysical: MacroRecord = { USE_AIR_SHEEN: sheenActive, USE_AIR_DIRECT_MULTISCATTER: quality, USE_AIR_RETROREFLECTION: retroActive,
+    const iblQuality = !unlit && iblGGXMultiscatter;
+    const usePhysical = retroActive || pomActive || quality || iblQuality || sheenActive || physicalScalar || clearcoatScalar || anisotropyScalar || iridescenceScalar || transmissionScalar || (!unlit && physicalMaps);
+    const definesForPhysical: MacroRecord = { USE_AIR_SHEEN: sheenActive, USE_AIR_DIRECT_MULTISCATTER: quality, USE_AIR_IBL_MULTISCATTER: iblQuality, USE_AIR_RETROREFLECTION: retroActive,
         USE_AIR_IOR: !unlit && Math.abs(ior - 1.5) > 1e-6 };
     if (physicalScalar) { definesForPhysical.USE_AIR_SPECULAR_COLOR = colorActive; }
     // Specular extension presence gates the energy-conservation diffuse attenuation (the

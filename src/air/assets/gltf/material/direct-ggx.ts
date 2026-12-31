@@ -6,8 +6,8 @@
  * Ess is white-Fresnel hemispherical directional albedo, not an IBL LUT.
  */
 export const airDirectGGXShader = [
-    '#if USE_AIR_DIRECT_MULTISCATTER || USE_AIR_RETROREFLECTION',
-    'float airDirectEss(float x, float y) {',
+    '#if USE_AIR_DIRECT_MULTISCATTER || USE_AIR_RETROREFLECTION || USE_AIR_IBL_MULTISCATTER',
+    'vec2 airGGXDirectionalAB(float x, float y) {',
     'x=clamp(x,0.1,1.0); y=clamp(y,0.002,1.0);',
     'float xx=x*x; float yy=y*y;',
     'vec4 a=vec4(0.1003,0.9345,1.0,1.0);',
@@ -20,8 +20,9 @@ export const airDirectGGXShader = [
     'a+=x*yy*vec4(19.99,0.2913,15.86,300.2);',
     'a+=xx*yy*vec4(-5.448,0.6286,33.37,-285.1);',
     'vec2 p=clamp(a.xy/max(a.zw,vec2(1e-5)),0.0,1.0);',
-    'return clamp(p.x+p.y,0.05,1.0);',
+    'return p;',
     '}',
+    'float airDirectEss(float x,float y){vec2 p=airGGXDirectionalAB(x,y);return clamp(p.x+p.y,0.05,1.0);}',
     'float airDirectIsoDV(float alpha, vec3 n, vec3 h, vec3 v, vec3 l) {',
     'float nv=max(dot(n,v),0.0), nl=max(dot(n,l),0.0), nh=max(dot(n,h),0.0);',
     'if(nv<=0.0||nl<=0.0)return 0.0;',
@@ -31,5 +32,16 @@ export const airDirectGGXShader = [
     'return D*vis;',
     '}',
     'vec3 airDirectCompensation(vec3 f,float ess){return vec3(1.0)+clamp(f,0.0,1.0)*(1.0/max(ess,0.05)-1.0);}',
+        '#if USE_AIR_IBL_MULTISCATTER',
+    // Split sum multiple scattering (Fdez-Aguera), using the existing directional
+    // GGX A/B fit rather than dividing the final rendered result by its brightness.
+    // Single-scatter energy and the lost-energy series share the same A/B.
+    'void airIBLMultipleScatter(vec2 ab,vec3 f0,vec3 f90,out vec3 single,out vec3 multiple){',
+    'float ess=clamp(ab.x+ab.y,0.0,1.0);float ems=1.0-ess;',
+    'single=f0*ab.x+f90*ab.y;',
+    'vec3 favg=f0+(f90-f0)*(1.0/21.0);',
+    'multiple=single*favg*ems/max(vec3(1.0)-favg*ems,vec3(1e-5));',
+    '}',
+    '#endif',
     '#endif',
 ].join('\n');

@@ -152,6 +152,7 @@ export function gltfPhysicalEffect(): EffectAsset {
             { name: 'USE_AIR_ANISOTROPY', type: 'boolean' },
             { name: 'AIR_PHYSICAL_TANGENT_SPACE', type: 'boolean' },
             { name: 'USE_AIR_DIRECT_MULTISCATTER', type: 'boolean' },
+            { name: 'USE_AIR_IBL_MULTISCATTER', type: 'boolean' },
             { name: 'USE_AIR_IOR', type: 'boolean' },
             { name: 'USE_AIR_VOXEL_PROBES', type: 'boolean' },
             { name: 'USE_AIR_PARALLAX', type: 'boolean' },
@@ -411,7 +412,7 @@ export function gltfPhysicalEffect(): EffectAsset {
                 `vec3 diffuse = s.albedo.rgb * (1.0 - s.metallic);`,
                 `vec3 specular = mix(airDielectric, s.albedo.rgb, s.metallic);`,
             ].join('\n');
-            frag = frag.replace(specularMix, airSpec);
+            frag = frag.replace(specularMix, airSpec + '\n#if USE_AIR_IBL_MULTISCATTER && CC_USE_IBL && !CC_USE_REFLECTION_PROBE\nvec3 airIBLF0 = specular;\n#endif');
             // KHR_materials_specular energy conservation: dielectric diffuse is attenuated by
             // the view-angle Fresnel (Schlick from F0); grazing angles keep less diffuse. The
             // code goes after BRDFApprox where NV is already on the stack.
@@ -627,6 +628,45 @@ export function gltfPhysicalEffect(): EffectAsset {
                 '#endif',
             ].join(nl);
             frag = frag.replace(shadingDecl, `${airVoxelProbeDiffuseShader}\n${anisoFn}\n${airRetroShader}\n${iriFn}\n${projectedOptics}\n${shadingDecl}`);
+            // Ordinary global cube IBL, with an independent directional A/B
+            // split sum and multiple-scatter energy lobe. The direct path and
+            // reflection probes retain their existing inputs and output.
+            const iblContribution = 'finalColor += env * lightIntensity * specular * s.occlusion;';
+            if (!frag.includes(iblContribution)) {
+                throw new Error(`physical effect: IBL anchor missing in ${shader.name} [${language}]`);
+            }
+            frag = frag.replace(iblContribution, [
+                '#if USE_AIR_IBL_MULTISCATTER && CC_USE_IBL && !CC_USE_REFLECTION_PROBE',
+                'float airIBLAlpha=max(s.roughness*s.roughness,0.002);',
+                '#if USE_AIR_ANISOTROPY',
+                'if(airAnisoStrength>0.0){float at=mix(airIBLAlpha,1.0,airAnisoStrength*airAnisoStrength);airIBLAlpha=sqrt(at*airIBLAlpha);}',
+                '#endif',
+                'vec2 airIBLAB=airGGXDirectionalAB(abs(dot(N,V)),airIBLAlpha);',
+                'vec3 airIBLF90=mix(vec3(airSpecularWeight),vec3(1.0),s.metallic);',
+                'vec3 airIBLSingle,airIBLMultiple;',
+                'airIBLMultipleScatter(airIBLAB,airIBLF0,airIBLF90,airIBLSingle,airIBLMultiple);',
+                // Mip-coarsened environment is explicitly an approximation when
+                // the application does not provide the true diffuse irradiance cube.
+                '#if CC_USE_DIFFUSEMAP && !CC_USE_LIGHT_PROBE',
+                'vec3 airIBLIrradiance=ambDiff;',
+                '#else',
+                'vec3 airIBLDir=RotationVecFromAxisY(N.xyz,cc_surfaceTransform.z,cc_surfaceTransform.w);',
+                'vec4 airIBLMip=fragTextureLod(cc_environment,airIBLDir,max(cc_ambientGround.w-1.0,0.0));',
+                '#if CC_USE_IBL == 2',
+                'vec3 airIBLIrradiance=unpackRGBE(airIBLMip);',
+                '#else',
+                'vec3 airIBLIrradiance=SRGBToLinear(airIBLMip.rgb);',
+                '#endif',
+                '#endif',
+                'finalColor += (env*airIBLSingle+airIBLIrradiance*airIBLMultiple)*lightIntensity*s.occlusion;',
+                // Recompute ambient diffuse with the reflected energy removed.
+                // This comes after direct/lightmap use of diffuse and avoids
+                // attenuating the same Fresnel fraction a second time.
+                'diffuse=s.albedo.rgb*(1.0-s.metallic)*(vec3(1.0)-clamp(airIBLSingle+airIBLMultiple,0.0,1.0));',
+                '#else',
+                iblContribution,
+                '#endif',
+            ].join(nl));
             // Replace the existing diffuse ambient term only when an explicitly attached,
             // completed voxel texture covers this point; preserve direct/metal/IBL specular.
             for(const [original,irradiance] of [
