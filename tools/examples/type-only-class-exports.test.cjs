@@ -1,7 +1,12 @@
 const test = require('node:test'),
     assert = require('node:assert/strict'),
     ts = require('typescript');
-const { typeOnlyClassExports, namespaceValueAliases, resolveAliasTarget } = require('./type-only-class-exports.cjs');
+const {
+    typeOnlyClassExports,
+    namespaceValueAliases,
+    resolveAliasTarget,
+    selfModuleValueAliases,
+} = require('./type-only-class-exports.cjs');
 const parse = (text) => ts.createSourceFile('sdk.d.ts', text, ts.ScriptTarget.Latest, true);
 test('public singleton class type is inventoried without inventing a value export', () =>
     assert.deepEqual(
@@ -54,4 +59,23 @@ test('namespace value aliases honor lexical shadowing and exclude external/type-
     assert.equal(resolveAliasTarget(aliases[0], { find: {}, 'outer.find': {} }), 'outer.find');
     assert.equal(resolveAliasTarget(aliases[0], { 'outer.inner.find': {}, 'outer.find': {} }), 'outer.inner.find');
     assert.equal(resolveAliasTarget(aliases[0], {}), null);
+});
+
+test('bundled public ESM aliases resolve to real declarations, never external or type-only aliases', () => {
+    const aliases = selfModuleValueAliases(
+        parse(
+            'export class MaskComponent {} export class GraphicsComponent {} ' +
+                'export { MaskComponent as Mask, GraphicsComponent as Graphics, type MaskComponent as TypeMask } from "./cocosair.module.js"; ' +
+                'export { Other as Foreign } from "external"; export type { GraphicsComponent as OnlyType };',
+        ),
+    );
+    assert.deepEqual(
+        aliases.map(({ alias, target }) => ({ alias, target })),
+        [
+            { alias: 'Mask', target: 'MaskComponent' },
+            { alias: 'Graphics', target: 'GraphicsComponent' },
+        ],
+    );
+    for (const alias of aliases)
+        assert.equal(resolveAliasTarget(alias, { MaskComponent: {}, GraphicsComponent: {} }), alias.target);
 });

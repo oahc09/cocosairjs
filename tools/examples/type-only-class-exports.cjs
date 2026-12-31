@@ -68,4 +68,32 @@ function resolveAliasTarget(alias, units) {
     }
     return null;
 }
-module.exports = { typeOnlyClassExports, namespaceValueAliases, resolveAliasTarget };
+// Bundled declarations normalize legacy public names into named self-module
+// re-exports. These refer to the same actual runtime value, not external types.
+function selfModuleValueAliases(ast) {
+    const aliases = [];
+    for (const node of ast.statements) {
+        if (
+            !ts.isExportDeclaration(node) ||
+            node.isTypeOnly ||
+            !node.moduleSpecifier ||
+            node.moduleSpecifier.text !== './cocosair.module.js' ||
+            !node.exportClause ||
+            !ts.isNamedExports(node.exportClause)
+        )
+            continue;
+        for (const element of node.exportClause.elements) {
+            if (element.isTypeOnly || !element.propertyName || element.propertyName.text === element.name.text)
+                continue;
+            aliases.push({
+                alias: element.name.text,
+                target: element.propertyName.text,
+                scope: '',
+                node,
+                selfModule: true,
+            });
+        }
+    }
+    return aliases;
+}
+module.exports = { typeOnlyClassExports, namespaceValueAliases, resolveAliasTarget, selfModuleValueAliases };

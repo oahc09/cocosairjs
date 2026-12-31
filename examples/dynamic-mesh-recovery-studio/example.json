@@ -8,15 +8,8 @@
   "requiresDevTools": false,
   "title": "Dynamic Mesh Reconstruction Bench",
   "category": "rendering",
-  "apiClaims": [
-    "utils.MeshUtils.createDynamicMesh",
-    "GLTFLoader",
-    "createMeshoptDecoder",
-    "MeshRenderer.setWeights"
-  ],
-  "capabilities": [
-    "rendering"
-  ],
+  "apiClaims": ["utils.MeshUtils.createDynamicMesh", "GLTFLoader", "createMeshoptDecoder", "MeshRenderer.setWeights"],
+  "capabilities": ["rendering"],
   "learning": {
     "goal": "Change live vertex geometry and recover a complete mixed-asset recipe after loss.",
     "points": [
@@ -30,23 +23,10 @@
     "visual": "One camera views a copper dynamic mesh, a decoded four-colour quad and a mint morph specimen."
   },
   "api": {
-    "primary": [
-      "utils.MeshUtils.createDynamicMesh",
-      "GLTFLoader",
-      "createMeshoptDecoder",
-      "MeshRenderer.setWeights"
-    ],
-    "supporting": [],
-    "claims": [
-      "utils.MeshUtils.createDynamicMesh",
-      "GLTFLoader",
-      "createMeshoptDecoder",
-      "MeshRenderer.setWeights"
-    ],
-    "forbiddenShortcut": [
-      "No CSS proxy specimen",
-      "No simulated context event passed off as native device loss"
-    ],
+    "primary": ["utils.MeshUtils.createDynamicMesh", "GLTFLoader", "createMeshoptDecoder"],
+    "supporting": ["MeshRenderer.setWeights"],
+    "claims": ["utils.MeshUtils.createDynamicMesh", "GLTFLoader", "createMeshoptDecoder", "MeshRenderer.setWeights"],
+    "forbiddenShortcut": ["No CSS proxy specimen", "No simulated context event passed off as native device loss"],
     "evidence": [
       {
         "api": "utils.MeshUtils.createDynamicMesh",
@@ -75,33 +55,19 @@
     ]
   },
   "validation": {
-    "functional": [
-      "scene-ready",
-      "node-exists",
-      "no-runtime-error"
-    ],
-    "visual": [
-      "visible-frame"
-    ],
+    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
+    "visual": ["visible-frame"],
     "interaction": [],
     "lifecycle": [],
     "capability": []
   },
   "ready": {
-    "validators": [
-      "scene-ready"
-    ]
+    "validators": ["scene-ready"]
   },
-  "assets": [
-    "assets/meshopt-required.glb"
-  ],
+  "assets": ["assets/meshopt-required.glb"],
   "scene": {
     "expectedGraph": {
-      "nodes": [
-        "Bench camera",
-        "Dynamic index specimen",
-        "Key light"
-      ]
+      "nodes": ["Bench camera", "Dynamic index specimen", "Key light"]
     }
   },
   "interaction": {

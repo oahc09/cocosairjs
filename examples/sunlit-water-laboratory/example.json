@@ -17,9 +17,7 @@
     "postProcess.TAA",
     "utils.createMesh"
   ],
-  "capabilities": [
-    "rendering"
-  ],
+  "capabilities": ["rendering"],
   "learning": {
     "goal": "Original indoor bath architecture combining actual physical glTF, static voxel irradiance, mirrored camera and native low-resolution scene temporal reconstruction.",
     "points": [
@@ -33,16 +31,8 @@
     "visual": "Original metric-beveled limestone/brass atrium, native glTF original mineral/normal textures, true oblique planar reflections, additive focused caustics and contact AO. 100% native default; 67% scoped software quality target passed; 50% remains experimental and explicitly labeled."
   },
   "api": {
-    "primary": [
-      "createAirApp",
-      "GLTFLoader",
-      "createAirVoxelProbeBaker",
-      "createAirVolumetricParticleField",
-      "getAirVolumetricOpaqueAttachments",
-      "postProcess.TAA",
-      "utils.createMesh"
-    ],
-    "supporting": [],
+    "primary": ["createAirVoxelProbeBaker", "postProcess.TAA", "createAirVolumetricParticleField"],
+    "supporting": ["createAirApp", "GLTFLoader", "getAirVolumetricOpaqueAttachments", "utils.createMesh"],
     "claims": [
       "createAirApp",
       "GLTFLoader",
@@ -104,22 +94,14 @@
     ]
   },
   "validation": {
-    "functional": [
-      "scene-ready",
-      "node-exists",
-      "no-runtime-error"
-    ],
-    "visual": [
-      "visible-frame"
-    ],
+    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
+    "visual": ["visible-frame"],
     "interaction": [],
     "lifecycle": [],
     "capability": []
   },
   "ready": {
-    "validators": [
-      "scene-ready"
-    ]
+    "validators": ["scene-ready"]
   },
   "assets": [],
   "scene": {

@@ -1,3 +1,8 @@
+// Native WebGPU parameters use the consumer's official global constructor types when present; otherwise use the packaged module-scoped engine contract.
+import type { GPUTexture as AirBundledGPUTexture, GPUTextureView as AirBundledGPUTextureView, GPUDevice as AirBundledGPUDevice } from './cocosair.webgpu.js';
+type GPUTexture = typeof globalThis extends { GPUTexture: { prototype: infer Native } } ? Native : AirBundledGPUTexture;
+type GPUTextureView = typeof globalThis extends { GPUTextureView: { prototype: infer Native } } ? Native : AirBundledGPUTextureView;
+type GPUDevice = typeof globalThis extends { GPUDevice: { prototype: infer Native } } ? Native : AirBundledGPUDevice;
 /**
      * @en Create a Cocos AIR application on the given canvas.
      * @zh 在指定 canvas 上创建 Cocos AIR 应用。canvas 支持元素或 CSS selector 字符串。
@@ -10591,7 +10596,7 @@ export class GLTFLoader {
 }
 export function registerGLTFLoader(): void;
 /** Sets process-wide fallback options; instance options take precedence over these. */
-export function configureGLTFLoaderDefaults(options: Omit<GLTFLoaderOptions, "experimentalTextureDeduplication">): void;
+export function configureGLTFLoaderDefaults(options: Omit<GLTFLoaderOptions, "experimentalTextureDeduplication" | "directGGXMultiscatter">): void;
 /** Network policy only: does not control native Asset or parser caches. */
 export interface AirRequestPolicy {
     /** Browser scheduling hint; unsupported browsers use their normal scheduling. */
@@ -10609,6 +10614,8 @@ export interface GLTFLoaderOptions {
      * Equivalent glTF indices may share one mutable Texture2D (including name, sampler and destruction).
      */
     experimentalTextureDeduplication?: boolean;
+    /** Explicit direct-loader opt-in: primary directional light GGX multiple-scattering. Does not modify IBL or the native URL-only cache. */
+    directGGXMultiscatter?: boolean;
     dracoDecoder?: GLTFDracoDecoder;
     meshoptDecoder?: GLTFMeshoptDecoder;
     ktx2Transcoder?: GLTFKTX2Transcoder;
@@ -57646,8 +57653,23 @@ export namespace postProcess {
          * does not override an active authored TAAMask or custom pass ordering.
          */
         isolateTransparentHistory: boolean;
+        /** Opt-in full-viewport WebGL2/WebGPU Custom temporal reconstruction to native output size.
+         * Unsupported pipeline combinations retain stock TAA; check runtime support before relying on it.
+         */
+        temporalUpscale: boolean;
+        /** Spatial reconstruction of the current low-resolution source. */
+        reconstructionFilter: "bilinear" | "lanczos2";
+        /** Optional scene-raster RGBA16F/RGBA32F motion data: RG stable current-to-prior UV,
+         * B previous positive eye-space depth, A validity. UV follows the backend native
+         * raster orientation. The producer owns and updates this texture.
+         */
+        motionVectorTexture: __private._cocos_asset_assets_texture_base__TextureBase | null;
+        /** Experimental automatic native WebGPU rigid opaque motion raster.
+         * Explicit authored motion takes priority; unsupported visible geometry invalidates history. */
+        autoRigidMotion: boolean;
         /** Register a rigid opaque mesh for conservative screen-space history rejection.
-         * WebGL2 stock TAA, full viewport, at most eight registered meshes per setting.
+         * WebGL2 stock TAA or opt-in WebGL2/WebGPU temporal upscale, full viewport.
+         * At most eight registered meshes per setting.
          * Returns false if the mesh is invalid or the setting has reached capacity.
          */
         trackRigidMotion(renderer: MeshRenderer): boolean;
@@ -57770,6 +57792,17 @@ export namespace postProcess {
         slotName(camera: renderer.scene.Camera, index?: number): string;
         /** Offset from resolved UV to the current depth raster. Undefined unless isolation is active. */
         getIsolatedRasterOffset(camera: renderer.scene.Camera): Vec2 | undefined;
+        /** @internal Resolved native UV to current jittered depth raster. */
+        getAirTemporalRasterUVOffset(camera: renderer.scene.Camera): readonly [
+            number,
+            number
+        ] | null;
+        /** @internal Diagnostic status, never equate a configured setting with an active backend. */
+        getTemporalUpscaleStatus(camera: renderer.scene.Camera): {
+            active: boolean;
+            reason: string;
+            motionReason?: string;
+        };
         prepareCamera(camera: renderer.scene.Camera, ppl: rendering.Pipeline, allowsIsolation?: boolean): void;
         render(camera: renderer.scene.Camera, ppl: rendering.Pipeline): void;
     }
@@ -61958,7 +61991,7 @@ export interface AirAtlasLoadOptions {
  * non-zero handle cannot distinguish transmission — the pass define is the reliable signal.
  */
 export function isTransmissionMaterial(material: Material | null): boolean;
-/** Transmission meshes move to this layer so the scene-color pass skips them. */
+/** Reserved fast-path layer for wholly transmitting renderers. Mixed slots retain the original layer. */
 export const TRANSMISSION_LAYER: number;
 export interface AirTransmissionOptics {
     /** Project the refracted ray endpoint instead of adding a view-space UV offset. */
@@ -62970,9 +63003,11 @@ export function airVolumetricParticleCapability(): Readonly<{
 /**
  * Bridge the ordinary Cocos Camera/RenderTexture opaque pass into the same-device
  * native volume chain after its frame has submitted. No duplicate scene rendering.
- * Full viewport, single sample and readable depth are explicit requirements.
+ * Full viewport, single sample and readable depth are explicit requirements. Stock Custom
+ * cameras borrow actually submitted graph depth, including active stock TAAU raster offset.
+ * Call after the camera frame submits; reborrow each frame and never destroy borrowed textures.
  */
-export function getAirVolumetricOpaqueAttachments(camera: Camera): Pick<AirVolumetricParticleDraw, "sceneColor" | "sceneDepth" | "inverseViewProjection">;
+export function getAirVolumetricOpaqueAttachments(camera: Camera): Pick<AirVolumetricParticleDraw, "sceneColor" | "sceneDepth" | "inverseViewProjection" | "sceneDepthRasterUVOffset">;
 /** One independent local slice atlas and particle state on the active AIR device.
  * Reuses the native render-target contract; caller supplies the already-rendered opaque attachments.
  * No steady-state CPU readback; a true 2D fallback is a separate, explicitly incompatible path. */
@@ -63026,9 +63061,16 @@ export interface AirVolumetricParticleStep {
 }
 export interface AirVolumetricParticleDraw {
     /** Live single-sample shader-readable opaque color/depth from the same native device.
-     * Color follows linear radiance semantics (sRGB textures decode in hardware). */
+     * Color follows linear radiance semantics (sRGB textures decode in hardware). Depth may be
+     * a smaller raster of the same full viewport only with explicit sceneDepthRasterUVOffset. */
     sceneColor: GPUTexture;
     sceneDepth: GPUTexture;
+    /** Optional resolved-output UV to native opaque-depth raster UV offset. Supplying [0,0]
+     * explicitly admits a smaller aligned raster. The inverse view-projection must match that raster. */
+    sceneDepthRasterUVOffset?: readonly [
+        number,
+        number
+    ];
     /** Separate, same-sized render attachment. May be the final swapchain image. */
     output: GPUTexture;
     /** Column-major inverse view-projection with WebGPU NDC depth [0,1]. */
@@ -63090,6 +63132,42 @@ export interface AirVolumetricParticleField {
     stepAndDraw(step: AirVolumetricParticleStep, draw: AirVolumetricParticleDraw): void;
     reset(seed?: number): void;
     resize(width: number, height: number, scale?: number): Promise<void>;
+    dispose(): void;
+}
+export function createAirVoxelProbeBaker(app: AirApp): Promise<AirVoxelProbeBaker>;
+/** Occupied voxels contain precomputed outgoing *linear* radiance; empty cells pass through.
+ * This is a static first-hit approximation, not a dynamic light solver or multi-bounce GI. */
+export interface AirVoxelProbeInput {
+    readonly size: __private._air_rendering_voxel_probe_baker__XYZ;
+    readonly solid: Uint8Array;
+    readonly radiance: Float32Array;
+    readonly sky: __private._air_rendering_voxel_probe_baker__XYZ;
+    readonly probeSize: __private._air_rendering_voxel_probe_baker__XYZ;
+    /** First grid probe in unit-voxel coordinates. Every probe must be in an empty cell. */
+    readonly probeOrigin: __private._air_rendering_voxel_probe_baker__XYZ;
+    readonly probeStep: __private._air_rendering_voxel_probe_baker__XYZ;
+    readonly worldOrigin?: __private._air_rendering_voxel_probe_baker__XYZ;
+    readonly voxelSize?: number;
+    /** Unit sphere deterministic Fibonacci directions if omitted (default 128). */
+    readonly samples?: number;
+    readonly directions?: Float32Array;
+}
+export interface AirVoxelProbeProgress {
+    readonly generation: number;
+    readonly complete: number;
+    readonly total: number;
+    readonly ready: boolean;
+    readonly disposed: boolean;
+}
+export interface AirVoxelProbeBaker {
+    readonly progress: AirVoxelProbeProgress;
+    /** Borrowed texture, null until *the current generation* has fully completed. */
+    readonly texture: Texture2D | null;
+    start(input: AirVoxelProbeInput): Promise<number>;
+    advance(maxProbes?: number): Promise<AirVoxelProbeProgress>;
+    /** Experimental forward PBR material created by GLTFLoader's physical material path. */
+    attachMaterial(material: renderer.MaterialInstance, strength?: number): () => void;
+    invalidate(): void;
     dispose(): void;
 }
 /** The existing native CPU camera-facing quads are a visual fallback only. This is not
@@ -67298,6 +67376,7 @@ declare class CocosRenderer {
         readonly "createAirUnlitFogEffect": typeof createAirUnlitFogEffect;
         readonly "createAirVolumetricParticleFallback": typeof createAirVolumetricParticleFallback;
         readonly "createAirVolumetricParticleField": typeof createAirVolumetricParticleField;
+        readonly "createAirVoxelProbeBaker": typeof createAirVoxelProbeBaker;
         readonly "createAirWebGPURenderTarget": typeof createAirWebGPURenderTarget;
         readonly "createAtlasHandle": typeof createAtlasHandle;
         readonly "createAtlasSpriteFrame": typeof createAtlasSpriteFrame;
@@ -70479,7 +70558,7 @@ declare namespace __private {
          * @returns void
          */
         setEnabled(value: boolean, recursive?: boolean): void;
-        reattach(): void;
+        reattach(excludedMask?: Component): void;
         destroy(): void;
         on(type: NodeEventType, callback: _types_globals__AnyFunction, target?: unknown, useCapture?: boolean): _types_globals__AnyFunction;
         once(type: NodeEventType, callback: _types_globals__AnyFunction, target?: unknown, useCapture?: boolean): _types_globals__AnyFunction;
@@ -71044,7 +71123,9 @@ declare namespace __private {
         "transmission",
         "volumeThickness",
         "sheenColor",
-        "sheenRoughness"
+        "sheenRoughness",
+        "parallaxHeight",
+        "retroreflection"
     ];
     export type _air_assets_gltf_material_features__TextureSlotName = (typeof _air_assets_gltf_material_features__TEXTURE_SLOTS)[number];
     export interface _air_assets_gltf_material_texture_slots__TextureCoordinates {
@@ -79564,6 +79645,7 @@ declare namespace __private {
         rasterHeight: number;
         layoutName: string;
         shadingScale: number;
+        temporalUpscaled: boolean;
         viewport: gfx.Rect;
         passViewport: gfx.Rect;
         passPathName: string;
@@ -80483,6 +80565,11 @@ declare namespace __private {
     ];
     export type _air_rendering_environment_prefilter__Face = (typeof _air_rendering_environment_prefilter__faceNames)[number];
     export type _air_rendering_environment_prefilter__BytesByFace = Record<_air_rendering_environment_prefilter__Face, Uint8Array>;
+    export type _air_rendering_voxel_probe_baker__XYZ = readonly [
+        number,
+        number,
+        number
+    ];
     /**
      * The first parameter of standard `Webassembly.instantiate` interface is the arraybuffer of wasm.
      * But the implementation on some platforms is not standard.

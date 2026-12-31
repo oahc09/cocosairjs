@@ -17,7 +17,10 @@
     "RenderTexture.readPixels",
     "Material.setProperty"
   ],
-  "capabilities": ["gltf", "rendering"],
+  "capabilities": [
+    "gltf",
+    "rendering"
+  ],
   "learning": {
     "goal": "Compare two independent native scene-color captures through shared glTF glass",
     "points": [
@@ -34,13 +37,14 @@
     "primary": [
       "AirTransmissionCapture",
       "AirTransmissionCapture.mainCamera",
+      "Renderer.getMaterialInstance"
+    ],
+    "supporting": [
       "GLTFLoader",
       "GLTFAsset.instantiate",
-      "Renderer.getMaterialInstance",
       "RenderTexture.readPixels",
       "Material.setProperty"
     ],
-    "supporting": [],
     "claims": [
       "AirTransmissionCapture",
       "AirTransmissionCapture.mainCamera",
@@ -64,15 +68,25 @@
       {
         "api": "AirTransmissionCapture.mainCamera",
         "source": "src/main.js",
-        "sourceLocation": "L436",
+        "sourceLocation": "L120",
         "validator": "scene-ready"
       },
-      { "api": "GLTFLoader", "source": "src/main.js", "sourceLocation": "L230", "validator": "scene-ready" },
-      { "api": "GLTFAsset.instantiate", "source": "src/main.js", "sourceLocation": "L261", "validator": "scene-ready" },
+      {
+        "api": "GLTFLoader",
+        "source": "src/main.js",
+        "sourceLocation": "L230",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "GLTFAsset.instantiate",
+        "source": "src/main.js",
+        "sourceLocation": "L237",
+        "validator": "scene-ready"
+      },
       {
         "api": "Renderer.getMaterialInstance",
         "source": "src/main.js",
-        "sourceLocation": "L271",
+        "sourceLocation": "L241",
         "validator": "scene-ready"
       },
       {
@@ -81,23 +95,50 @@
         "sourceLocation": "L296",
         "validator": "scene-ready"
       },
-      { "api": "Material.setProperty", "source": "src/main.js", "sourceLocation": "L352", "validator": "scene-ready" }
+      {
+        "api": "Material.setProperty",
+        "source": "src/main.js",
+        "sourceLocation": "L84",
+        "validator": "scene-ready"
+      }
     ]
   },
   "validation": {
-    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
-    "visual": ["visible-frame"],
+    "functional": [
+      "scene-ready",
+      "node-exists",
+      "no-runtime-error"
+    ],
+    "visual": [
+      "visible-frame"
+    ],
     "interaction": [],
     "lifecycle": [],
     "capability": []
   },
-  "ready": { "validators": ["scene-ready"] },
+  "ready": {
+    "validators": [
+      "scene-ready"
+    ]
+  },
   "assets": [],
   "scene": {
-    "expectedGraph": { "nodes": ["Jade main camera", "Ultramarine main camera", "Jade capture", "Ultramarine capture"] }
+    "expectedGraph": {
+      "nodes": [
+        "Jade main camera",
+        "Ultramarine main camera",
+        "Jade capture",
+        "Ultramarine capture"
+      ]
+    }
   },
-  "interaction": { "steps": [] },
-  "coverage": { "benchmarkRefs": [], "recipeRefs": [] },
+  "interaction": {
+    "steps": []
+  },
+  "coverage": {
+    "benchmarkRefs": [],
+    "recipeRefs": []
+  },
   "screenshot": {},
   "license": {
     "assets": "Original generated glTF and optical pattern geometry, no third-party artwork or pre-rendered scene."
