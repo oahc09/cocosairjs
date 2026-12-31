@@ -61,7 +61,10 @@ async function main() {
             const page = await browser.newPage();
             const errors = [],
                 external = [];
-            page.on('pageerror', (err) => errors.push(err.message));
+            page.on('pageerror', (err) => {
+                errors.push(err.message);
+                void page.evaluate((msg) => (window.ktxError = msg), err.message).catch(() => {});
+            });
             await page.route('**/*', (r) => {
                 if (
                     r
@@ -73,7 +76,7 @@ async function main() {
                 external.push(r.request().url());
                 return r.abort();
             });
-            await page.goto(uri + '/?backend=' + backend);
+            await page.goto(uri + '/?backend=' + backend + (process.env.AIR_UNALIGNED === '1' ? '&unaligned=1' : ''));
             await page.waitForFunction(() => !!window.ktxReceipt || !!window.ktxError, undefined, { timeout: 80000 });
             const row = await page.evaluate(() => ({ receipt: window.ktxReceipt, error: window.ktxError }));
             rows.push({ ...row, errors, external });
@@ -97,6 +100,8 @@ async function main() {
             assert(!r.error, r.error);
             assert.deepEqual(r.errors, []);
             assert.deepEqual(r.external, []);
+            assert.equal(r.receipt.rows.length, 7);
+            for (const row of r.receipt.rows) assert.notEqual(row.status, 'FAIL', row.name + ': ' + row.detail);
             for (const n of ['rgba', 'array', 'cube', 'volume'])
                 assert.equal(r.receipt.rows.find((v) => v.name === n)?.status, 'PASS');
         }

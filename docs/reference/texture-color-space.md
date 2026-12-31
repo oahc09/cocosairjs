@@ -50,3 +50,21 @@ DOM canvas 的半透明像素可能先经过浏览器内部预乘和量化。例
 GFX 后端的 sRGB 格式早已存在，本次补充的是公开枚举命名及可验证的使用合同。`Color` 的整数通道、标准材质 property 的 `linear` 转换、glTF 导入器的材质处理、HDR 曝光和 tone mapping 仍各自有现有语义；本次没有统一改写这些路径。
 
 检查颜色问题时应依次确认输入资产的含义、GPU 格式、shader 是否再次解码、工作域、曝光与输出编码。不能仅凭“纹理偏暗”判断缺少 sRGB 后端支持。
+
+## 独立 KTX2 数据纹理：保留源格式，不自动转码
+
+已知输入是带明确 `vkFormat` 的 KTX2 时，可以通过 `readAirNativeKTX2(bytes)` 查看尺寸、层、mip 与颜色空间，不创建 GPU 资源。返回的视图借用输入字节，不复制像素。需要上传时使用同一设备。下例假设应用已启动，且 vendor 中的 ESM 由包含该入口的分支构建；不表示已发布的 npm 包具有此入口：
+
+```ts
+import { createAirNativeKTX2Texture, director } from './vendor/cocosair.module.js';
+
+const bytes = new Uint8Array(await (await fetch('/textures/surface-data.ktx2')).arrayBuffer());
+const device = director.root!.device;
+const texture = createAirNativeKTX2Texture(device, bytes, { role: 'data' });
+// 在此设备上使用纹理；资源所有者在不再使用时调用 texture.destroy()。
+```
+
+- `role: 'data'` 阻止 sRGB 源被当作线性数据。它不负责生成法线 Z 分量，也不改变既有 glTF 着色器。
+- 不支持的格式返回 `AIR_E_KTX2_DEVICE_FORMAT`，不静默解压或替换。若产品需要回退，请另备兼容格式。调用者拥有纹理；上传抛出时实现会销毁已创建的资源。
+- 此入口处理 KTX2 容器中的原生格式，不是独立 `.astc` 文件读取器。glTF 的 `KHR_texture_basisu` 继续使用既有 Basis 转码路径，不要将原生 BC5 资源伪装成 Basis。
+- [格式范围、自建样本和重现命令](../../test/fixtures/native-ktx2/README.md)；支持解析不等于当前 GPU 支持采样。

@@ -8618,7 +8618,7 @@
       "upstreamPath": "cocos/gfx/webgpu/webgpu-device.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a)",
       "modified": true,
-      "reason": "AIR: explicit WebGPU admission, device limits, asynchronous readback and owned resource cleanup; drain retired native resources on device loss/destruction and isolate late loss from a newer native device; recheck native device identity/loss after asynchronous shader translator initialization before allocating resources or reporting startup success; reject late texture/buffer/shader creation, upload and readback on lost/closed devices Report adapter ceilings and granted buffer limits without changing admission requests.; D12: negotiate optional packed HDR renderability from actually granted WebGPU feature.; D12 release failed outer translator load Promise for retry."
+      "reason": "AIR: explicit WebGPU admission, device limits, asynchronous readback and owned resource cleanup; drain retired native resources on device loss/destruction and isolate late loss from a newer native device; recheck native device identity/loss after asynchronous shader translator initialization before allocating resources or reporting startup success; reject late texture/buffer/shader creation, upload and readback on lost/closed devices Report adapter ceilings and granted buffer limits without changing admission requests.; D12: negotiate optional packed HDR renderability from actually granted WebGPU feature.; D12 release failed outer translator load Promise for retry. U13: publish the granted 2D size limit for cube textures."
     },
     {
       "airPath": "src/cocos/gfx/webgpu/webgpu-framebuffer.ts",

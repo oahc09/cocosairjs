@@ -64,8 +64,14 @@ function sampleBC5(gl, t) {
     return [...out];
 }
 async function check(name) {
-    const data = new Uint8Array(await (await fetch('/fixture/' + name + '.ktx2')).arrayBuffer()),
-        dev = d.nativeDevice;
+    const source = new Uint8Array(await (await fetch('/fixture/' + name + '.ktx2')).arrayBuffer());
+    let data = source;
+    if (new URL(location.href).searchParams.get('unaligned') === '1') {
+        const transport = new Uint8Array(source.length + 1);
+        transport.set(source, 1);
+        data = transport.subarray(1);
+    }
+    const dev = d.nativeDevice;
     if (dev) dev.pushErrorScope('validation');
     let texture;
     const checks = [];
@@ -189,8 +195,18 @@ async function check(name) {
     }
 }
 try {
-    for (const n of names) rows.push(await check(n));
-    window.ktxReceipt = { backend, rows };
+    for (const n of names) {
+        try {
+            rows.push(await check(n));
+        } catch (error) {
+            rows.push({ name: n, status: 'FAIL', detail: String(error?.message ?? error) });
+        }
+    }
+    const ext = d.gl?.getExtension('WEBGL_debug_renderer_info');
+    const info = ext
+        ? d.gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)
+        : d.nativeAdapter?.info?.description || d.nativeDevice?.adapterInfo?.description || 'WebGPU adapter';
+    window.ktxReceipt = { backend, adapter: info, gfxAPI: d.gfxAPI, rows };
 } catch (e) {
     window.ktxError = e.stack || String(e);
     window.ktxReceipt = { backend, rows, failed: true };

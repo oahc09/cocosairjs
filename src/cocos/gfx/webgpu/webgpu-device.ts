@@ -428,6 +428,8 @@ export class WebGPUDevice extends Device {
         this._caps.maxColorRenderTargets = (limits as GPUSupportedLimits & { maxColorAttachments?: number }).maxColorAttachments ?? 8;
         this._caps.maxUniformBufferBindings = limits.maxUniformBuffersPerShaderStage;
         this._caps.maxTextureSize = limits.maxTextureDimension2D;
+        // A WebGPU cube is a view of six square slices of a 2D texture.
+        this._caps.maxCubeMapTextureSize = limits.maxTextureDimension2D;
         this._caps.maxArrayTextureLayers = limits.maxTextureArrayLayers;
         this._caps.max3DTextureSize = limits.maxTextureDimension3D;
         this._caps.uboOffsetAlignment  = limits.minUniformBufferOffsetAlignment;

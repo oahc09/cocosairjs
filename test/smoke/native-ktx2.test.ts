@@ -83,3 +83,31 @@ test('unsupported format/data colorspace/dimension never create a texture; faile
     expect(() => createAirNativeKTX2Texture(r.d, valid('rgba'))).toThrow('lost');
     expect(r.texture.destroy).toHaveBeenCalledTimes(1);
 });
+
+test.each([
+    ['half', Uint16Array],
+    ['float', Float32Array],
+] as const)(
+    'typed GPU upload of %s preserves bytes in an unaligned container and borrows an aligned source',
+    (name, Ctor) => {
+        for (const offset of [0, 1]) {
+            const bytes = valid(name);
+            const transport = new Uint8Array(offset + bytes.length);
+            transport.set(bytes, offset);
+            const source = transport.subarray(offset);
+            const wanted = readAirNativeKTX2(source).levels;
+            const { d, device } = recording();
+            device.copyBuffersToTexture.mockImplementation((views: Uint8Array[]) => {
+                views.forEach((v, i) => {
+                    // Same typed-view contract used by the WebGL2 gfx native upload.
+                    const native = new Ctor(v.buffer, v.byteOffset, v.byteLength / Ctor.BYTES_PER_ELEMENT);
+                    expect(Buffer.from(native.buffer, native.byteOffset, native.byteLength)).toEqual(
+                        Buffer.from(wanted[i].images[0]),
+                    );
+                    if (offset === 0) expect(v.buffer).toBe(source.buffer);
+                });
+            });
+            createAirNativeKTX2Texture(d, source);
+        }
+    },
+);

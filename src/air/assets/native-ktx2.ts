@@ -256,6 +256,7 @@ export function createAirNativeKTX2Texture(
         ),
     );
     try {
+        const componentBytes = formats.get(source.vkFormat)!.componentBytes;
         const views: Uint8Array[] = [],
             regions: BufferTextureCopy[] = [];
         source.levels.forEach((level, i) => {
@@ -265,7 +266,12 @@ export function createAirNativeKTX2Texture(
             r.texExtent.depth = level.depth;
             r.texSubres.mipLevel = i;
             r.texSubres.layerCount = source.layers;
-            for (const image of level.images) views.push(image);
+            for (const image of level.images) {
+                // KTX offsets are relative to the file, not the underlying transport buffer.
+                // WebGL makes Uint16Array/Float32Array views during native upload. Only
+                // copy when a legal embedding offset makes that component view unaligned.
+                views.push(image.byteOffset % componentBytes ? new Uint8Array(image) : image);
+            }
             regions.push(r);
         });
         device.copyBuffersToTexture(views, texture, regions);
