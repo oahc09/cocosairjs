@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-31T23:50:49.901Z",
-  "revision": "e6c35ab",
+  "generatedAt": "2026-12-31T23:54:02.187Z",
+  "revision": "d78ea94",
   "examples": [
     {
       "dir": "afterlight",
@@ -20515,6 +20515,82 @@
       }
     },
     {
+      "dir": "shader-loading-laboratory",
+      "id": "shader-loading-laboratory",
+      "version": "1.0.0",
+      "title": "Shader Loading Laboratory",
+      "category": "shader",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "Distinguish network asset completion, actual shader and native pipeline compilation, first submission, and independent screenshot evidence.",
+        "points": [
+          "Exercise 20/100/200 true WebGL2 macro combinations with a shared texture and an extra same-key material.",
+          "Independently cancel one subscription during a real slow resource, or terminate the caller on a finite deadline.",
+          "Observe native WebGPU asynchronous particle pipelines, same-key reuse, changed output format, invalid-entrypoint rejection, retry and deterministic first draw."
+        ]
+      },
+      "effect": {
+        "functional": "A resettable variant-grid recipe and a separate native WebGPU particle pipeline recipe share the readiness laboratory UI. Explicit failure and finite timeout do not make a scene ready.",
+        "visual": "A native 20/100/200 tile mosaic sampled from an original texture, and a distinct native GPU particle readback preview. The independent browser runner matches actual first-frame pixel evidence."
+      },
+      "api": {
+        "primary": [
+          "AssetBank.load",
+          "createAirScreenEffect",
+          "createAirGpuParticleField"
+        ],
+        "supporting": [
+          "AssetBank",
+          "Material.initialize",
+          "createStepClock"
+        ],
+        "claims": [
+          "AssetBank",
+          "AssetBank.load",
+          "createAirScreenEffect",
+          "Material.initialize",
+          "createStepClock",
+          "createAirGpuParticleField"
+        ]
+      },
+      "capabilities": [
+        "shader",
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Variant camera",
+            "Variant 0",
+            "Same key"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": []
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "interaction": [],
+        "lifecycle": [],
+        "capability": []
+      }
+    },
+    {
       "dir": "shader-neon",
       "id": "shader-neon",
       "version": "1.0.0",
@@ -23830,7 +23906,7 @@
         ]
       },
       "effect": {
-        "functional": "Controls lighting, ray steps, pause, reset, moving bounds and atlas debug view.",
+        "functional": "Controls lighting, ray steps, local field resolution, pause, deterministic native seed reset, moving bounds and atlas debug. Resize follows canvas within 768-pixel target bound. Explicit WebGL2 fallback restarts emitter without deterministic seed.",
         "visual": "Authored fire with a native opaque foreground blocker."
       },
       "api": {
@@ -23855,7 +23931,20 @@
         }
       },
       "interaction": {
-        "steps": []
+        "steps": [
+          {
+            "action": "Pause and change light/ray steps/field resolution",
+            "expected": "Native field redraws while simulation step count stays fixed; real low-resolution field generation changes"
+          },
+          {
+            "action": "Move volume and reset seed",
+            "expected": "Shifted bounds restored; deterministic native frame replay"
+          },
+          {
+            "action": "Choose WebGL2 fallback",
+            "expected": "Billboard emitter, optical and atlas controls disabled; restart empties actual particles"
+          }
+        ]
       },
       "ready": {
         "validators": [
@@ -23871,7 +23960,9 @@
         "visual": [
           "visible-frame"
         ],
-        "interaction": [],
+        "interaction": [
+          "frame-diff"
+        ],
         "lifecycle": [],
         "capability": []
       }
@@ -23894,7 +23985,7 @@
         ]
       },
       "effect": {
-        "functional": "Controls lighting, ray steps, pause, reset, moving bounds and atlas debug view.",
+        "functional": "Controls lighting, ray steps, local field resolution, pause, deterministic native seed reset, moving bounds and atlas debug. Resize follows canvas within 768-pixel target bound. Explicit WebGL2 fallback restarts emitter without deterministic seed.",
         "visual": "Authored fog with a native opaque foreground blocker."
       },
       "api": {
@@ -23919,7 +24010,20 @@
         }
       },
       "interaction": {
-        "steps": []
+        "steps": [
+          {
+            "action": "Pause and change light/ray steps/field resolution",
+            "expected": "Native field redraws while simulation step count stays fixed; real low-resolution field generation changes"
+          },
+          {
+            "action": "Move volume and reset seed",
+            "expected": "Shifted bounds restored; deterministic native frame replay"
+          },
+          {
+            "action": "Choose WebGL2 fallback",
+            "expected": "Billboard emitter, optical and atlas controls disabled; restart empties actual particles"
+          }
+        ]
       },
       "ready": {
         "validators": [
@@ -23935,7 +24039,9 @@
         "visual": [
           "visible-frame"
         ],
-        "interaction": [],
+        "interaction": [
+          "frame-diff"
+        ],
         "lifecycle": [],
         "capability": []
       }
@@ -23958,7 +24064,7 @@
         ]
       },
       "effect": {
-        "functional": "Controls lighting, ray steps, pause, reset, moving bounds and atlas debug view.",
+        "functional": "Controls lighting, ray steps, local field resolution, pause, deterministic native seed reset, moving bounds and atlas debug. Resize follows canvas within 768-pixel target bound. Explicit WebGL2 fallback restarts emitter without deterministic seed.",
         "visual": "Authored smoke with a native opaque foreground blocker."
       },
       "api": {
@@ -23983,7 +24089,20 @@
         }
       },
       "interaction": {
-        "steps": []
+        "steps": [
+          {
+            "action": "Pause and change light/ray steps/field resolution",
+            "expected": "Native field redraws while simulation step count stays fixed; real low-resolution field generation changes"
+          },
+          {
+            "action": "Move volume and reset seed",
+            "expected": "Shifted bounds restored; deterministic native frame replay"
+          },
+          {
+            "action": "Choose WebGL2 fallback",
+            "expected": "Billboard emitter, optical and atlas controls disabled; restart empties actual particles"
+          }
+        ]
       },
       "ready": {
         "validators": [
@@ -23999,7 +24118,9 @@
         "visual": [
           "visible-frame"
         ],
-        "interaction": [],
+        "interaction": [
+          "frame-diff"
+        ],
         "lifecycle": [],
         "capability": []
       }
@@ -24425,7 +24546,8 @@
       "black-hole-accretion",
       "point-cloud-basics",
       "shader-custom-gradient",
-      "shader-dissolve"
+      "shader-dissolve",
+      "shader-loading-laboratory"
     ],
     "physics": [
       "box3d-compound-bowling",

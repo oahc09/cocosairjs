@@ -11,9 +11,14 @@ export async function runVolumeLab(profile, createField) {
         pause = document.getElementById('pause'),
         reset = document.getElementById('reset'),
         debug = document.getElementById('slice'),
-        move = document.getElementById('move');
-    const renderer =
-        new URLSearchParams(location.search).get('renderer') === 'webgl2' || !navigator.gpu ? 'webgl2' : 'webgpu';
+        move = document.getElementById('move'),
+        resolution = document.getElementById('resolution');
+    const requested = new URLSearchParams(location.search).get('renderer');
+    if (requested && !['webgpu', 'webgl2'].includes(requested))
+        throw Error('Choose renderer=webgpu or renderer=webgl2');
+    if (requested === 'webgpu' && !navigator.gpu)
+        throw Error('WebGPU unavailable. Select WebGL2 for the labelled billboard fallback.');
+    const renderer = requested || (navigator.gpu ? 'webgpu' : 'webgl2');
     const app = await cc.createAirApp({
         canvas,
         renderer,
@@ -21,6 +26,7 @@ export async function runVolumeLab(profile, createField) {
         screenMode: 'container',
         container: '#stage',
     });
+    window.__airApp = app;
     const scene = new cc.Scene('Local volume laboratory: ' + profile),
         cn = new cc.Node('Opaque camera');
     scene.addChild(cn);
@@ -46,7 +52,12 @@ export async function runVolumeLab(profile, createField) {
         paused = false,
         shift = false,
         debugging = false,
-        frames = 0;
+        frames = 0,
+        pendingResize = null,
+        syncSize = () => Promise.resolve(),
+        closePromise,
+        lastError = null;
+    const ownedPanels = [];
     function panel(name, positions, color) {
         const n = new cc.Node(name);
         scene.addChild(n);
@@ -59,6 +70,7 @@ export async function runVolumeLab(profile, createField) {
         mat.setProperty('mainColor', color);
         r.mesh = cc.utils.createMesh({ positions, indices: [0, 1, 2, 1, 3, 2] }, undefined, { calculateBounds: true });
         r.setSharedMaterial(mat, 0);
+        ownedPanels.push({ r, mesh: r.mesh, mat });
     }
     panel(
         'Foreground opaque blocker',
@@ -67,23 +79,31 @@ export async function runVolumeLab(profile, createField) {
     );
     panel('Floor', [-3, -0.04, 2, 3, -0.04, 2, -3, -0.04, -3, 3, -0.04, -3], new cc.Color(51, 64, 77, 255));
     const capability = cc.airVolumetricParticleCapability();
+    if (renderer === 'webgpu' && !capability.native)
+        throw Error('Requested native WebGPU was not initialized; choose explicit WebGL2 fallback.');
     let frame = () => {};
     if (capability.native) {
         const device = cc.director.root.device.nativeDevice,
-            context = canvas.getContext('webgpu'),
-            size = 384;
+            context = canvas.getContext('webgpu');
+        const targetSize = () => {
+            const w = Math.max(1, canvas.width),
+                h = Math.max(1, canvas.height),
+                scale = Math.min(1, 768 / Math.max(w, h));
+            return [Math.max(1, Math.floor(w * scale)), Math.max(1, Math.floor(h * scale))];
+        };
+        let [width, height] = targetSize();
         cap = new cc.RenderTexture();
-        cap.initialize({ width: size, height: size });
+        cap.initialize({ width, height });
         camera.targetTexture = cap;
         output = device.createTexture({
-            size: [size, size],
+            size: [width, height],
             format: 'rgba16float',
             usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
         });
         field = await createField(app, {
             count,
-            width: size,
-            height: size,
+            width,
+            height,
             resolutionScale: 0.5,
             sliceSize: 32,
             slices: 24,
@@ -110,10 +130,55 @@ export async function runVolumeLab(profile, createField) {
                     { binding: 2, resource: { buffer } },
                 ],
             });
-        const normalGroup = group(output),
-            debugGroup = group(field.atlasTexture);
-        frame = () => {
+        let normalGroup = group(output);
+        const debugGroup = group(field.atlasTexture);
+        syncSize = async () => {
             if (closed) return;
+            if (pendingResize) {
+                await pendingResize;
+                return;
+            }
+            const [w, h] = targetSize(),
+                scale = Number(resolution.value);
+            if (
+                w === width &&
+                h === height &&
+                field.info.lowWidth === Math.max(1, Math.floor(w * scale)) &&
+                field.info.lowHeight === Math.max(1, Math.floor(h * scale))
+            )
+                return;
+            pendingResize = (async () => {
+                await device.queue.onSubmittedWorkDone();
+                const next = device.createTexture({
+                    size: [w, h],
+                    format: 'rgba16float',
+                    usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+                });
+                try {
+                    await field.resize(w, h, scale);
+                    const nextGroup = group(next);
+                    cap.resize(w, h);
+                    output.destroy();
+                    output = next;
+                    normalGroup = nextGroup;
+                    width = w;
+                    height = h;
+                } catch (e) {
+                    next.destroy();
+                    throw e;
+                }
+            })();
+            try {
+                await pendingResize;
+            } finally {
+                pendingResize = null;
+            }
+        };
+        resolution.onchange = () => {
+            void syncSize().catch(fail);
+        };
+        frame = () => {
+            if (closed || pendingResize) return;
             const x = shift ? 0.6 : 0,
                 draw = {
                     ...cc.getAirVolumetricOpaqueAttachments(camera),
@@ -155,6 +220,14 @@ export async function runVolumeLab(profile, createField) {
                 ' particles | ' +
                 steps.value +
                 ' steps | ' +
+                field.info.width +
+                '×' +
+                field.info.height +
+                ' → ' +
+                field.info.lowWidth +
+                '×' +
+                field.info.lowHeight +
+                ' | ' +
                 Math.round(field.info.gpuBytes / 1024) +
                 ' KiB owned | GPU simulation / CPU readback 0';
         };
@@ -165,19 +238,24 @@ export async function runVolumeLab(profile, createField) {
             profile,
             position: [0, 0, 0],
         });
-        steps.disabled = lit.disabled = debug.disabled = true;
-        status.value = 'WebGL2 billboard-2d fallback | no volume optical depth or self-shadow';
+        steps.disabled = lit.disabled = debug.disabled = resolution.disabled = true;
+        reset.textContent = 'Restart emitter';
+        status.value = 'WebGL2 billboard-2d fallback | no volume optical depth, self-shadow or deterministic seed';
         frame = () => {
             frames++;
         };
+    }
+    function fail(e) {
+        lastError = String(e);
+        status.value = lastError;
+        console.error(e);
+        cc.director.off(cc.Director.EVENT_AFTER_DRAW, update);
     }
     const update = () => {
         try {
             frame();
         } catch (e) {
-            status.value = String(e);
-            console.error(e);
-            cc.director.off(cc.Director.EVENT_AFTER_DRAW, update);
+            fail(e);
         }
     };
     pause.onclick = () => {
@@ -187,7 +265,17 @@ export async function runVolumeLab(profile, createField) {
     };
     reset.onclick = () => {
         field?.reset(2026);
-        fallback?.reset();
+        shift = false;
+        debugging = false;
+        debug.textContent = 'Slice atlas';
+        move.textContent = 'Move volume';
+        steps.value = '32';
+        lit.checked = true;
+        if (fallback) {
+            fallback.system.node.setPosition(0, 0, 0);
+            fallback.reset();
+            if (paused) fallback.pause();
+        }
     };
     debug.onclick = () => {
         debugging = !debugging;
@@ -195,6 +283,7 @@ export async function runVolumeLab(profile, createField) {
     };
     move.onclick = () => {
         shift = !shift;
+        move.textContent = shift ? 'Return volume' : 'Move volume';
         if (fallback) fallback.system.node.setPosition(shift ? 0.6 : 0, 0, 0);
     };
     cc.director.on(cc.Director.EVENT_AFTER_DRAW, update);
@@ -206,19 +295,43 @@ export async function runVolumeLab(profile, createField) {
     cc.director.once(cc.Director.EVENT_AFTER_DRAW, () => {
         window.__appReady = true;
     });
+    let resizeTimer;
+    const observer = new ResizeObserver(() => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => void syncSize().catch(fail), 100);
+    });
+    observer.observe(document.getElementById('stage'));
     async function close() {
-        if (closed) return;
+        if (closePromise) return closePromise;
         closed = true;
-        cc.director.off(cc.Director.EVENT_AFTER_DRAW, update);
-        controls.querySelectorAll('button').forEach((b) => (b.onclick = null));
-        clock?.end();
-        field?.dispose();
-        fallback?.dispose();
-        camera.targetTexture = null;
-        cap?.destroy();
-        output?.destroy();
-        buffer?.destroy();
-        await app.close();
+        observer.disconnect();
+        clearTimeout(resizeTimer);
+        closePromise = (async () => {
+            if (pendingResize) await pendingResize;
+
+            cc.director.off(cc.Director.EVENT_AFTER_DRAW, update);
+            controls.querySelectorAll('button').forEach((b) => (b.onclick = null));
+            clock?.end();
+            field?.dispose();
+            fallback?.dispose();
+            camera.targetTexture = null;
+            cap?.destroy();
+            output?.destroy();
+            buffer?.destroy();
+            for (const o of ownedPanels) {
+                o.r.mesh = null;
+                o.mesh.destroy();
+                o.mat.destroy();
+            }
+            await app.close();
+            return {
+                disposed: true,
+                fieldBytes: field?.info.gpuBytes ?? 0,
+                nativeDisposed: field?.info.disposed ?? null,
+                callbacksRemoved: true,
+            };
+        })();
+        return closePromise;
     }
     window.__volumeDemo = {
         profile,
@@ -227,11 +340,36 @@ export async function runVolumeLab(profile, createField) {
         close,
         async step() {
             if (!clock) throw Error('Use ?step for a controlled frame');
+            await syncSize();
             await clock.step(1 / 60);
             if (renderer === 'webgpu') await cc.director.root.device.nativeDevice.queue.onSubmittedWorkDone();
         },
         get info() {
-            return { frames, paused, debugging, shift, field: field?.info, fallback: fallback?.kind };
+            return {
+                frames,
+                paused,
+                debugging,
+                shift,
+                resolution: Number(resolution.value),
+                steps: Number(steps.value),
+                lighting: lit.checked,
+                size: [canvas.width, canvas.height],
+                field: field?.info,
+                fallback: fallback?.kind,
+                fallbackDetails: fallback
+                    ? {
+                          count: fallback.system.getParticleCount(),
+                          maxCount: fallback.maxCount,
+                          paused: fallback.system.isPaused,
+                          opticalDepth: fallback.opticalDepth,
+                          selfShadow: fallback.selfShadow,
+                          position: fallback.system.node.position.x,
+                      }
+                    : null,
+                native: capability.native,
+                error: lastError,
+                closed,
+            };
         },
     };
     if (clock) await window.__volumeDemo.step();

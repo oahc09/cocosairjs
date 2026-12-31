@@ -8,8 +8,12 @@
   "requiresDevTools": false,
   "title": "Volumetric Fire",
   "category": "rendering",
-  "apiClaims": ["createAirVolumetricParticleField"],
-  "capabilities": ["rendering"],
+  "apiClaims": [
+    "createAirVolumetricParticleField"
+  ],
+  "capabilities": [
+    "rendering"
+  ],
   "learning": {
     "goal": "Native local optical field; explicit lower-capability fallback",
     "points": [
@@ -19,13 +23,17 @@
     ]
   },
   "effect": {
-    "functional": "Controls lighting, ray steps, pause, reset, moving bounds and atlas debug view.",
+    "functional": "Controls lighting, ray steps, local field resolution, pause, deterministic native seed reset, moving bounds and atlas debug. Resize follows canvas within 768-pixel target bound. Explicit WebGL2 fallback restarts emitter without deterministic seed.",
     "visual": "Authored fire with a native opaque foreground blocker."
   },
   "api": {
-    "primary": ["createAirVolumetricParticleField"],
+    "primary": [
+      "createAirVolumetricParticleField"
+    ],
     "supporting": [],
-    "claims": ["createAirVolumetricParticleField"],
+    "claims": [
+      "createAirVolumetricParticleField"
+    ],
     "forbiddenShortcut": [
       "No per-particle CPU readback or DOM fake rendering",
       "WebGL2 fallback is not native volume equivalence"
@@ -40,29 +48,59 @@
     ]
   },
   "validation": {
-    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
-    "visual": ["visible-frame"],
-    "interaction": [],
+    "functional": [
+      "scene-ready",
+      "node-exists",
+      "no-runtime-error"
+    ],
+    "visual": [
+      "visible-frame"
+    ],
+    "interaction": [
+      "frame-diff"
+    ],
     "lifecycle": [],
     "capability": []
   },
   "ready": {
-    "validators": ["scene-ready"]
+    "validators": [
+      "scene-ready"
+    ]
   },
   "assets": [],
   "scene": {
     "expectedGraph": {
-      "nodes": ["Opaque camera", "Foreground opaque blocker", "Floor"]
+      "nodes": [
+        "Opaque camera",
+        "Foreground opaque blocker",
+        "Floor"
+      ]
     }
   },
   "interaction": {
-    "steps": []
+    "steps": [
+      {
+        "action": "Pause and change light/ray steps/field resolution",
+        "expected": "Native field redraws while simulation step count stays fixed; real low-resolution field generation changes"
+      },
+      {
+        "action": "Move volume and reset seed",
+        "expected": "Shifted bounds restored; deterministic native frame replay"
+      },
+      {
+        "action": "Choose WebGL2 fallback",
+        "expected": "Billboard emitter, optical and atlas controls disabled; restart empties actual particles"
+      }
+    ]
   },
   "coverage": {
     "benchmarkRefs": [],
     "recipeRefs": []
   },
-  "screenshot": {},
+  "screenshot": {
+    "target": "#GameCanvas",
+    "note": "Native and explicit fallback public-page receipt, not physical GPU or formal Gallery promotion."
+  },
   "license": {
     "assets": "原创程序化示例；无外部资产；仓库 MIT 许可。"
   }

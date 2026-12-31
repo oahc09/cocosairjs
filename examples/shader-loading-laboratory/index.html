@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Shader Loading Laboratory • CocosAirJS</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            background: #101c27;
+            color: #edf3f1;
+            font: 15px/1.5 system-ui;
+        }
+        body {
+            max-width: 880px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        h1 {
+            font: 500 clamp(2.6rem, 7vw, 4.8rem)/1 Georgia;
+            margin: 0.2em 0;
+        }
+        small {
+            color: #8cc8d0;
+            letter-spacing: 0.15em;
+        }
+        a {
+            color: #9ee4dc;
+        }
+        p {
+            max-width: 70ch;
+            color: #b0c6d0;
+        }
+        fieldset {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1em;
+            border: 1px solid #56727c;
+            padding: 1em;
+            border-radius: 6px;
+            margin: 1em 0;
+        }
+        button,
+        select {
+            font: inherit;
+            color: inherit;
+            padding: 0.35em 0.6em;
+            background: #26414c;
+            border: 1px solid #527582;
+            border-radius: 5px;
+        }
+        button:disabled {
+            opacity: 0.5;
+        }
+        #host {
+            width: 100%;
+            max-width: 600px;
+            aspect-ratio: 5/3;
+            overflow: hidden;
+            background: #162a38;
+            position: relative;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            image-rendering: pixelated;
+        }
+        #preview {
+            display: none;
+        }
+        output {
+            display: block;
+            white-space: pre-wrap;
+            padding: 1em 0;
+            font: 14px/1.6 monospace;
+            color: #c6e8a4;
+            overflow-wrap: anywhere;
+        }
+        ol {
+            color: #a9c4cc;
+        }
+        li {
+            padding: 0.2em;
+        }
+    </style>
+    <small>GPU FIELD NOTES / EX01</small>
+    <h1>Shader loading laboratory</h1>
+    <p id="description">
+        An authored texture and a grid of real, compiled macro variants. The first complete native frame must contain
+        every tile, not just an asset-ready flag.
+    </p>
+    <a href="?backend=webgl2">WebGL2 · shader variants</a>
+    /
+    <a href="?backend=webgpu">WebGPU · asynchronous pipeline</a>
+    <fieldset id="options">
+        <label id="variants-label"
+            >Variants
+            <select id="variants">
+                <option>20</option>
+                <option>100</option>
+                <option>200</option>
+            </select></label
+        >
+        <label
+            >Scenario
+            <select id="mode">
+                <option value="cold">Cold</option>
+                <option value="slow">Slow resource / cancel one subscriber</option>
+                <option value="timeout">Finite timeout</option>
+                <option value="fault">Native shader failure</option>
+            </select></label
+        >
+        <button id="start">Run</button><button id="cancel" disabled>Cancel subscriber</button
+        ><button id="release" disabled>Release hold</button><button id="reset">Reset / retry</button
+        ><button id="close" disabled>Retire</button>
+    </fieldset>
+    <div id="host"><canvas id="stage" width="600" height="360"></canvas><canvas id="preview"></canvas></div>
+    <output id="status" aria-live="polite">Opening native renderer…</output>
+    <ol>
+        <li>Asset ownership is independent of shader and pipeline completion.</li>
+        <li>
+            Only actual submitted pixels count as first complete frame. The external acceptance runner independently
+            checks the compositor screenshot.
+        </li>
+        <li>
+            Cancellation withdraws a subscriber, not native in-flight I/O or a shared compilation. Timeouts settle the
+            caller.
+        </li>
+    </ol>
+    <script type="module">
+        await import(
+            new URL(location.href).searchParams.get('backend') === 'webgpu' ? './src/particles.js' : './src/variants.js'
+        );
+    </script>
+</html>
