@@ -13,3 +13,12 @@
 
 ## Outstanding
 Final visual core50 SSIM >=.95 and motion-trail quantitative acceptance remain; latest candidate retest after receiver-only default, more measured improvements if needed. Real Android Adreno/Mali and physical desktop GPU P95 ratio, independent cross-engine and frozen all-12-example official qualification remain blocked/unrun. Keep plan whole status NOT_RUN (scoped partial only). Do not promote this draft or submit final whole-plan PR until actual acceptance scope is complete.
+
+## Latest default receiver-only matrix4 actual terminal result
+Native WebGPU 31 states and explicit WebGL2 fallback 2 states, Chromium158.0.8127.0, actual natural exit 0, closed true and no browser/native errors. Source-bound SDK SHA256 d434145242a701b24d69d54e04ffa0ac2a865d7cf7befdfc30980934108020ae; compiler map matched1092/1092, receipt 61fe399a7b35baca78934df646b19af3379100c24e0e1a6a266447109157e649. Fixed core SSIM 67=.9555983924469129 PASS, 50=.9405293546380643 FAIL, unchanged .95 target. Full .967457455200212/.9567682181633356; pool .9706448300090289/.9519060647388345; upper architecture .9358368452057024/.907344574553991. Exact screenshots and original compressed raw result are in flagship-receiver-final-images and flagship-matrix4-full-green.json.gz; JSON SSIM method and fixed regions retained. Latest default differs from isolated ablation timing, so prior .946662 must not be substituted. Still experimental, original low-resolution acceptance failed. Native optical/GI/WebGPU evidence does not imply physical GPU.
+Natural terminal marker '0\n'.
+- webgl2-initial.png SHA256 50b2c85783392d4b507a94eff7eb4b3f82c22c0e4d7e8d079dc5eb2cf2db047a
+- webgpu-native-100.png SHA256 c4083f89c229c6732be624cfd1111e86f56e35b59bb7b7c6c8622759f895ed03
+- webgpu-native-50.png SHA256 38c5fc7f49903b1d5f02fcd02bcba14fbecc7add2c84be1218a0211e89882171
+- webgpu-native-67.png SHA256 7d98c3d5400cc439360d78e2d9397899f6ec1c57128eb747ce0f91886a304e08
+- webgpu-resized.png SHA256 f8189b804a094f575a14c35ba58d6687fbb7842e98817824c9b2c7572c077785
