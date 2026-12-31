@@ -1,5 +1,5 @@
 import { Attribute, Format, ShaderInfo, ShaderStage, ShaderStageFlagBit } from '../../src/cocos/gfx';
-import { webGPUShaderAttributes } from '../../src/cocos/gfx/webgpu/webgpu-shader';
+import { filterTranslatedWebGPUAttributes, webGPUShaderAttributes } from '../../src/cocos/gfx/webgpu/webgpu-shader';
 
 const position = new Attribute('a_position', Format.RGB32F, false, 0, false, 0);
 const legacyId = new Attribute('a_vertexId', Format.R32F, false, 1, false, 16);
@@ -36,4 +36,18 @@ test.each([
 ])('preserves %s interface', (_label, source, entry) => {
     const s = info(source, entry);
     expect(webGPUShaderAttributes(s)).toBe(s.attributes);
+});
+
+test('compiled translated input layout omits inactive high location metadata, preserves unknown layouts', () => {
+    const attributes = [
+        Object.assign(new Attribute('a_position', Format.RGB32F), { location: 0 }),
+        Object.assign(new Attribute('a_normal', Format.RGB32F), { location: 1 }),
+        Object.assign(new Attribute('a_texCoord', Format.RG32F), { location: 2 }),
+        Object.assign(new Attribute('a_tangent', Format.RGBA32F), { location: 3 }),
+        Object.assign(new Attribute('a_texCoord1', Format.RG32F), { location: 18 }),
+    ];
+    const compiled = 'struct main_out { @location(18) extra : vec2<f32> }; @vertex\nfn main(@location(0) a_position_param : vec3<f32>, @location(1) a_normal_param : vec3<f32>, @location(3) a_tangent_param : vec4<f32>, @location(2) a_texCoord_param : vec2<f32>) -> main_out { }';
+    expect(filterTranslatedWebGPUAttributes(attributes, compiled)).toEqual(attributes.slice(0, 4));
+    expect(filterTranslatedWebGPUAttributes(attributes, '@vertex fn main(input: VertexInput) -> main_out {}')).toBe(attributes);
+    expect(filterTranslatedWebGPUAttributes(attributes, '@vertex fn main(@location(18) a_texCoord1 : vec2<f32>) -> main_out {}')).toEqual([attributes[4]]);
 });

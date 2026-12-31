@@ -39,6 +39,38 @@ export function webGPUShaderAttributes (info: Readonly<ShaderInfo>): Attribute[]
     return builtinID ? info.attributes.filter((attribute) => attribute.name !== 'a_vertexId') : info.attributes;
 }
 
+/** Compiler-produced GLSL-to-WGSL uses direct attributed parameters.
+ * Inactive offline metadata is not an input of that exact compiled vertex
+ * entry point. Keep unknown/struct forms and explicit native WGSL unchanged. */
+export function filterTranslatedWebGPUAttributes(attributes: Attribute[], source: string): Attribute[] {
+    const entry = /@vertex\s+fn\s+\w+\s*\(/.exec(source);
+    if (!entry) return attributes;
+    let end = entry.index + entry[0].length;
+    const start = end;
+    let depth = 1;
+    for (; end < source.length && depth; ++end) {
+        if (source[end] === '(') ++depth;
+        else if (source[end] === ')') --depth;
+    }
+    if (depth) return attributes;
+    const parameters = source.slice(start, end - 1);
+    // Tint's direct parameters are either a builtin or literal location;
+    // don't guess the interface of an arbitrary struct or malformed entry.
+    const params = parameters.split(',').filter(x => x.trim());
+    const locations = new Set<number>();
+    for (const param of params) {
+        const location = /^\s*@location\s*\(\s*(\d+)\s*\)\s*\w+\s*:/.exec(param);
+        if (location) {
+            if (locations.has(Number(location[1]))) return attributes;
+            locations.add(Number(location[1]));
+        } else if (!/^\s*@builtin\s*\(\s*\w+\s*\)\s*\w+\s*:/.test(param)) {
+            return attributes;
+        }
+    }
+    if ([...locations].some(location => !attributes.some(attribute => attribute.location === location))) return attributes;
+    return attributes.filter(attribute => locations.has(attribute.location));
+}
+
 export class WebGPUShader extends Shader {
     get gpuShader (): IWebGPUGPUShader {
         return this._gpuShader!;
@@ -91,6 +123,11 @@ export class WebGPUShader extends Shader {
         }
         const device = WebGPUDeviceManager.instance;
         WebGPUCmdFuncCreateGPUShader(device, this._gpuShader);
+        const translatedVertex = this._gpuShader.gpuStages.find(stage => stage.type === ShaderStageFlagBit.VERTEX
+            && stage.wgslEntryPoint === undefined);
+        if (translatedVertex) {
+            this._attributes = filterTranslatedWebGPUAttributes(this._attributes, translatedVertex.source);
+        }
     }
 
     public destroy (): void {

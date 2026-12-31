@@ -18,6 +18,9 @@ if (!cc.director.root.usesCustomPipeline) throw Error('Native Custom pipeline di
 if(backend==='webgpu'){
  const device=cc.director.root.device,glslang=device.glslang,compile=glslang.compileGLSL;
  glslang.compileGLSL=function(source,...rest){try{return compile.call(this,source,...rest);}catch(error){(window.cameraDiagnostics??=[]).push({stage:rest[0],source,error:String(error)});throw error;}};
+ const native=device.nativeDevice,createShader=native.createShaderModule.bind(native),createPipeline=native.createRenderPipeline.bind(native),shaderTexts=new Map();
+ native.createShaderModule=function(info){const module=createShader(info);shaderTexts.set(module,info.code);return module;};
+ native.createRenderPipeline=function(info){const locations=info.vertex.buffers.flatMap(b=>b.attributes.map(a=>a.shaderLocation));if(locations.some(x=>x>=native.limits.maxVertexAttributes)){(window.cameraDiagnostics??=[]).push({stage:'vertex-pipeline-layout',locations,limit:native.limits.maxVertexAttributes,label:info.vertex.module.label,shader:shaderTexts.get(info.vertex.module),buffers:info.vertex.buffers});}return createPipeline(info);};
  const twgsl=device.twgsl,convert=twgsl.convertSpirV2WGSL;
  twgsl.convertSpirV2WGSL=function(...rest){try{return convert.apply(this,rest);}catch(error){(window.cameraDiagnostics??=[]).push({stage:'WGSL',error:String(error)});throw error;}};
 }
