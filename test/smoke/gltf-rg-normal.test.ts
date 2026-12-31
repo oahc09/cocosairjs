@@ -118,7 +118,7 @@ describe('actual glTF material normal-format selection', () => {
             try {
                 expect(asset.textures[0].getGFXTexture()?.format).toBe(Format.RGBA8);
                 const m = asset.materials[0];
-                expect(m.getProperty('albedoMap')).toBe(m.getProperty('metallicRoughnessMap'));
+                expect(m.getProperty('mainTexture')).toBe(m.getProperty('metallicRoughnessMap'));
                 expect(!!m.passes[0].defines.AIR_GLTF_NORMAL_RG).toBe(false);
             } finally {
                 asset.destroy();
