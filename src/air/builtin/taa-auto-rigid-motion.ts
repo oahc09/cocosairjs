@@ -1,5 +1,27 @@
+/*
+ Copyright (c) 2026-2027 oahc09@gmail.com
+
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ THE SOFTWARE.
+*/
+
 import { Mat4, Vec2 } from '../../cocos/core/math';
-import { AttributeName, ComparisonFunc, CullMode, Format, PrimitiveMode, Texture, TextureInfo, TextureType, TextureUsageBit } from '../../cocos/gfx';
+import { AttributeName, ClearFlagBit, ComparisonFunc, CullMode, Format, FormatFeatureBit, PolygonMode, PrimitiveMode, Texture, TextureInfo, TextureType, TextureUsageBit } from '../../cocos/gfx';
 import type { WebGPUDevice } from '../../cocos/gfx/webgpu/webgpu-device';
 import type { WebGPUInputAssembler } from '../../cocos/gfx/webgpu/webgpu-input-assembler';
 import type { WebGPUTexture } from '../../cocos/gfx/webgpu/webgpu-texture';
@@ -71,6 +93,7 @@ export class TAAAutoRigidMotion {
     }
 
     private collect (camera: Camera): Draw[] | undefined {
+        if (camera.clearDepth !== 1 || !(camera.clearFlag & ClearFlagBit.DEPTH)) return undefined;
         const draws: Draw[] = [];
         for (const model of camera.scene?.models || []) {
             if (!model.enabled || !model.node || (((camera.visibility & model.node.layer) !== model.node.layer) && !(camera.visibility & model.visFlags))) continue;
@@ -79,19 +102,24 @@ export class TAAAutoRigidMotion {
             for (const sub of model.subModels) {
                 const pass = sub.passes[0];
                 const ia = sub.inputAssembler as WebGPUInputAssembler;
-                // Transparent surfaces do not write the opaque history depth in
-                // this pilot. Reject cutouts/deforming/custom vertex paths and
-                // nonstandard depth instead of treating them as rigid opacity.
-                if (!pass || pass.blendState.targets[0]?.blend) continue;
+                // Blended color, even when it does not write depth, has no
+                // unique visible surface identity. Do not falsely reproject it.
+                if (!pass || pass.blendState.targets.some(target => target.blend)) return undefined;
                 if (pass.defines.USE_ALPHA_TEST || pass.batchingScheme !== 0 || pass.primitive !== PrimitiveMode.TRIANGLE_LIST
                     || !pass.depthStencilState.depthTest || !pass.depthStencilState.depthWrite
+                    || pass.depthStencilState.stencilTestFront || pass.depthStencilState.stencilTestBack
+                    || pass.rasterizerState.isDiscard || pass.rasterizerState.depthBiasEnabled
+                    || !pass.rasterizerState.isDepthClip || pass.rasterizerState.polygonMode !== PolygonMode.FILL
                     || ![ComparisonFunc.LESS, ComparisonFunc.LESS_EQUAL].includes(pass.depthStencilState.depthFunc)
                     || !/^(builtin-unlit|builtin-standard|air-gltf-standard)\|/.test(pass.program)) return undefined;
                 const native = ia.gpuInputAssembler;
                 if (!native || native.gpuIndirectBuffer || ia.instanceCount > 1) return undefined;
                 const i = native.attributes.findIndex(a => a.name === AttributeName.ATTR_POSITION);
                 const pos = native.attributes[i], slot = native.gpuAttribs[i];
-                if (!pos || !slot || pos.format !== Format.RGB32F || pos.isInstanced || !native.gpuVertexBuffers[pos.stream]?.gpuBuffer) return undefined;
+                if (!pos || !slot || pos.format !== Format.RGB32F || pos.isInstanced || !native.gpuVertexBuffers[pos.stream]?.gpuBuffer
+                    || slot.offset % 4 || slot.stride % 4 || slot.offset + 12 > slot.stride
+                    || !(native.gpuVertexBuffers[pos.stream].gpuBuffer!.usage & GPUBufferUsage.VERTEX)
+                    || (native.gpuIndexBuffer && !(native.gpuIndexBuffer.gpuBuffer?.usage! & GPUBufferUsage.INDEX))) return undefined;
                 if (draws.length >= MAX_DRAWS) return undefined;
                 draws.push({ model, ia, pass, stream: pos.stream, stride: slot.stride, offset: slot.offset });
             }
@@ -120,14 +148,19 @@ export class TAAAutoRigidMotion {
 
     prepare (device: WebGPUDevice, camera: Camera, width: number, height: number, valid: boolean,
         previousViewProj: Mat4, previousProjectionInverse: Mat4, currentOffset: Vec2, previousOffset: Vec2): Texture | undefined {
-        const native = device.nativeDevice;
-        const draws = native && this.collect(camera);
+        const native = device.isLost ? null : device.nativeDevice;
+        const features = FormatFeatureBit.RENDER_TARGET | FormatFeatureBit.SAMPLED_TEXTURE;
+        const draws = native && (device.getFormatFeatures(Format.RGBA16F) & features) === features && this.collect(camera);
         if (!draws || !native || width <= 0 || height <= 0) {
             this.reason = 'unsupported-visible-geometry-or-device'; this.reset(); return undefined;
         }
         // Immediate queue work must precede the graph's native submissions; do
         // not write into a resource while a GFX encoder still owns it.
-        assertWebGPUResourceUsesIdle(native);
+        try { assertWebGPUResourceUsesIdle(native); } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            if (message !== 'WEBGPU_BUFFER_COPY_PENDING_USE' && message !== 'WEBGPU_DEVICE_LOST') throw error;
+            this.reason = message; this.reset(); return undefined;
+        }
         if (this.device !== device) { this.destroy(); this.device = device; }
         if (!this.module) {
             this.module = native.createShaderModule({ code: WGSL, label: 'AIR rigid per-pixel motion' });
