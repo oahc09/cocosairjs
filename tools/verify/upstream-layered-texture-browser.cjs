@@ -56,7 +56,10 @@ async function main() {
                           '--use-angle=swiftshader',
                           '--enable-unsafe-swiftshader',
                           '--ignore-gpu-blocklist',
-                          '--in-process-gpu',
+                          '--use-webgpu-adapter=swiftshader',
+                          '--use-vulkan=swiftshader',
+                          '--enable-features=Vulkan',
+                          '--disable-vulkan-surface',
                           '--enable-unsafe-webgpu',
                       ]
                     : [],
@@ -87,13 +90,19 @@ async function main() {
                 if (error) throw Error(renderer + ': ' + error);
                 if (process.env.AIR_SCREENSHOTS) {
                     fs.mkdirSync(process.env.AIR_SCREENSHOTS, { recursive: true });
-                    await page.screenshot({ path: path.join(process.env.AIR_SCREENSHOTS, renderer + '-before.png') });
+                    await page.screenshot({
+                        fullPage: true,
+                        path: path.join(process.env.AIR_SCREENSHOTS, renderer + '-before.png'),
+                    });
                 }
                 await page.selectOption('#layer', '3');
                 await page.click('#advance');
                 await page.waitForFunction(() => window.layerArchive.lastUpdate, null, { timeout: 90000 });
                 if (process.env.AIR_SCREENSHOTS) {
-                    await page.screenshot({ path: path.join(process.env.AIR_SCREENSHOTS, renderer + '-after.png') });
+                    await page.screenshot({
+                        fullPage: true,
+                        path: path.join(process.env.AIR_SCREENSHOTS, renderer + '-after.png'),
+                    });
                 }
                 const result = await page.evaluate(async () => {
                     const a = window.layerArchive;
@@ -115,6 +124,21 @@ async function main() {
                 assert.deepEqual(errors, []);
                 assert.deepEqual(outside, []);
                 rows.push({ backend: renderer, ...result, pageErrors: errors, outside });
+                if (process.env.AIR_SCREENSHOTS) {
+                    fs.writeFileSync(
+                        path.join(process.env.AIR_SCREENSHOTS, renderer + '-receipt.json'),
+                        JSON.stringify(
+                            {
+                                sdkSHA256: sha256,
+                                browser: browser.version(),
+                                softwareRequested: process.env.SOFTWARE_GPU === '1',
+                                ...rows[rows.length - 1],
+                            },
+                            null,
+                            2,
+                        ),
+                    );
+                }
             } finally {
                 await ctx.close();
             }
