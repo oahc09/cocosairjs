@@ -1,58 +1,250 @@
 // Reconstructed after the original Dot workspace reset. Re-execute the strict oracle.
 import * as cc from '/build/cocosair.module.js';
-const q=new URL(location.href).searchParams,backend=q.get('backend'),dpr=Number(q.get('dpr')||1),
- W=Number(q.get('width')||364),H=Number(q.get('height')||384),canvas=document.querySelector('canvas');
-const app=await cc.createAirApp({canvas,renderer:backend,pixelRatioCap:dpr});
-const dev=cc.director.root.device;
-cc.director.root.pipeline.pipelineSceneData.isHDR=false;
-const scene=new cc.Scene('EX04 dynamic mask'),layer=cc.Layers.Enum.UI_2D;
-const root=new cc.Node('UI root');root.layer=layer;root.addComponent(cc.RenderRoot2D);scene.addChild(root);
-function camera(name,priority){const n=new cc.Node(name);scene.addChild(n);n.setPosition(0,0,1000);const c=n.addComponent(cc.Camera);c.projection=cc.Camera.ProjectionType.ORTHO;c.orthoHeight=H/2;c.near=1;c.far=2000;c.clearFlags=cc.Camera.ClearFlag.SOLID_COLOR;c.clearColor=new cc.Color(10,20,30,255);c.visibility=layer;c.priority=priority;return c;}
-const main=camera('main',1),off=camera('mask target',0),rw=Math.round(W*dpr),rh=Math.round(H*dpr);
-const target=new cc.RenderTexture();target.initialize({width:rw,height:rh});off.targetTexture=target;
-const panel=new cc.Node('mutable mask');panel.layer=layer;panel.addComponent(cc.UITransform).setContentSize(280,280);root.addChild(panel);
-const mask=panel.addComponent(cc.Mask);mask.type=cc.Mask.Type.GRAPHICS_STENCIL;const shape=mask.subComp;
-const child=new cc.Node('clipped content');child.layer=layer;child.addComponent(cc.UITransform).setContentSize(280,280);panel.addChild(child);
-const paint=child.addComponent(cc.Graphics);paint.fillColor=new cc.Color(240,32,32,255);paint.fillRect(-140,-140,280,280);
-const input=[];
-for(const type of [cc.Node.EventType.TOUCH_START,cc.Node.EventType.TOUCH_END,cc.Node.EventType.TOUCH_CANCEL]){
- panel.on(type,e=>input.push(['capture',e.type,e.eventPhase]),null,true);child.on(type,e=>input.push(['target',e.type,e.eventPhase]));panel.on(type,e=>input.push(['bubble',e.type,e.eventPhase]));
+const q = new URL(location.href).searchParams,
+    backend = q.get('backend'),
+    dpr = Number(q.get('dpr') || 1),
+    W = Number(q.get('width') || 364),
+    H = Number(q.get('height') || 384),
+    canvas = document.querySelector('canvas');
+const app = await cc.createAirApp({ canvas, renderer: backend, pixelRatioCap: dpr });
+const dev = cc.director.root.device;
+cc.director.root.pipeline.pipelineSceneData.isHDR = false;
+const scene = new cc.Scene('EX04 dynamic mask'),
+    layer = cc.Layers.Enum.UI_2D;
+const root = new cc.Node('UI root');
+root.layer = layer;
+root.addComponent(cc.RenderRoot2D);
+scene.addChild(root);
+function camera(name, priority) {
+    const n = new cc.Node(name);
+    scene.addChild(n);
+    n.setPosition(0, 0, 1000);
+    const c = n.addComponent(cc.Camera);
+    c.projection = cc.Camera.ProjectionType.ORTHO;
+    c.orthoHeight = H / 2;
+    c.near = 1;
+    c.far = 2000;
+    c.clearFlags = cc.Camera.ClearFlag.SOLID_COLOR;
+    c.clearColor = new cc.Color(10, 20, 30, 255);
+    c.visibility = layer;
+    c.priority = priority;
+    return c;
 }
-const circle=r=>Array.from({length:64},(_,i)=>[r*Math.cos(i*Math.PI/32),r*Math.sin(i*Math.PI/32)]);
-const arc=(r,a,b,n)=>Array.from({length:n+1},(_,i)=>[r*Math.cos(a+(b-a)*i/n),r*Math.sin(a+(b-a)*i/n)]);
-const polygons={circle:circle(100),small:circle(55),sector:[...arc(112,0,Math.PI*1.45,48),...arc(45,Math.PI*1.45,0,48)],empty:[]};
-let expected=[],enabled=true,inverted=false;
-function draw(key,opts={}){
- expected=polygons[key];enabled=opts.enabled!==false;inverted=!!opts.inverted;
- mask.enabled=enabled;mask.inverted=inverted;shape.clear();
- if(expected.length){shape.moveTo(...expected[0]);for(let i=1;i<expected.length;i++)shape.lineTo(...expected[i]);shape.close();shape.fill();}
- return {position:panel.position.toString(),scale:panel.scale.toString()};
+const main = camera('main', 1),
+    off = camera('mask target', 0),
+    rw = Math.round(W * dpr),
+    rh = Math.round(H * dpr);
+const target = new cc.RenderTexture();
+target.initialize({ width: rw, height: rh });
+off.targetTexture = target;
+const panel = new cc.Node('mutable mask');
+panel.layer = layer;
+panel.addComponent(cc.UITransform).setContentSize(280, 280);
+root.addChild(panel);
+const mask = panel.addComponent(cc.Mask);
+mask.type = cc.Mask.Type.GRAPHICS_STENCIL;
+const shape = mask.subComp;
+const child = new cc.Node('clipped content');
+child.layer = layer;
+child.addComponent(cc.UITransform).setContentSize(280, 280);
+panel.addChild(child);
+const paint = child.addComponent(cc.Graphics);
+paint.fillColor = new cc.Color(240, 32, 32, 255);
+paint.fillRect(-140, -140, 280, 280);
+const input = [];
+for (const type of [cc.Node.EventType.TOUCH_START, cc.Node.EventType.TOUCH_END, cc.Node.EventType.TOUCH_CANCEL]) {
+    panel.on(type, (e) => input.push(['capture', e.type, e.eventPhase]), null, true);
+    child.on(type, (e) => input.push(['target', e.type, e.eventPhase]));
+    panel.on(type, (e) => input.push(['bubble', e.type, e.eventPhase]));
 }
-function contains(p,x,y){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [ax,ay]=p[i],[bx,by]=p[j];if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)hit=!hit;}return hit;}
-function dist(p,x,y){let best=Infinity;for(let i=0,j=p.length-1;i<p.length;j=i++){const [ax,ay]=p[j],[bx,by]=p[i],dx=bx-ax,dy=by-ay,t=Math.min(1,Math.max(0,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));best=Math.min(best,Math.hypot(x-ax-t*dx,y-ay-t*dy));}return best;}
-const intended=(x,y)=>Math.abs(x)<140&&Math.abs(y)<140&&(!enabled||(contains(expected,x,y)!==inverted));
-async function read(){
- if(dev.gl){const raw=target.readPixels(),out=new Uint8Array(raw.length);for(let y=0;y<rh;y++)out.set(raw.subarray((rh-1-y)*rw*4,(rh-y)*rw*4),y*rw*4);return out;}
- const gpu=dev.nativeDevice,bpr=Math.ceil(rw*4/256)*256,buffer=gpu.createBuffer({size:bpr*rh,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
- try{const e=gpu.createCommandEncoder();e.copyTextureToBuffer({texture:target.getGFXTexture().gpuTexture.gpuTexture},{buffer,bytesPerRow:bpr,rowsPerImage:rh},{width:rw,height:rh,depthOrArrayLayers:1});gpu.queue.submit([e.finish()]);await buffer.mapAsync(GPUMapMode.READ);const raw=new Uint8Array(buffer.getMappedRange()),out=new Uint8Array(rw*rh*4);for(let y=0;y<rh;y++)out.set(raw.subarray(y*bpr,y*bpr+rw*4),y*rw*4);return out;}finally{buffer.destroy();}
+const circle = (r) =>
+    Array.from({ length: 64 }, (_, i) => [r * Math.cos((i * Math.PI) / 32), r * Math.sin((i * Math.PI) / 32)]);
+const arc = (r, a, b, n) =>
+    Array.from({ length: n + 1 }, (_, i) => [r * Math.cos(a + ((b - a) * i) / n), r * Math.sin(a + ((b - a) * i) / n)]);
+const polygons = {
+    circle: circle(100),
+    small: circle(55),
+    sector: [...arc(112, 0, Math.PI * 1.45, 48), ...arc(45, Math.PI * 1.45, 0, 48)],
+    empty: [],
+};
+let expected = [],
+    enabled = true,
+    inverted = false;
+function draw(key, opts = {}) {
+    expected = polygons[key];
+    enabled = opts.enabled !== false;
+    inverted = !!opts.inverted;
+    mask.enabled = enabled;
+    mask.inverted = inverted;
+    shape.clear();
+    if (expected.length) {
+        shape.moveTo(...expected[0]);
+        for (let i = 1; i < expected.length; i++) shape.lineTo(...expected[i]);
+        shape.close();
+        shape.fill();
+    }
+    return { position: panel.position.toString(), scale: panel.scale.toString() };
 }
-app.run(scene);const clock=cc.createStepClock({stepTimeoutMs:10000});clock.begin();
-const points=[[0,0],[75,0],[120,0],[90,25],[-80,40],[-70,-60],[0,90],[105,-55],[135,130]];
-async function inspect(key,opts){
- const transform=draw(key,opts);dev.nativeDevice?.pushErrorScope('validation');
- for(let i=0;i<3;i++)await clock.step(1/60);
- const px=await read();let interior=0,wrong=0,edge=0,edgeWrong=0,red=0,want=0,firstMismatch=null;
- for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){
-   const wx=(x+.5)*W/rw-W/2,wy=H/2-(y+.5)*H/rh,desired=intended(wx,wy),i=(y*rw+x)*4,actual=px[i]>150&&px[i]>px[i+1]*2;
-   red+=actual;want+=desired;
-   const boundary=Math.min(Math.abs(Math.abs(wx)-140),Math.abs(Math.abs(wy)-140),enabled?dist(expected,wx,wy):Infinity);
-   if(boundary<2.5/dpr){edge++;edgeWrong+=desired!==actual;}else{interior++;if(desired!==actual){wrong++;if(!firstMismatch)firstMismatch={wx,wy,rgba:Array.from(px.slice(i,i+4)),desired};}}
- }
- const hits=points.map(([x,y])=>{const p=main.worldToScreen(new cc.Vec3(x,y,0));return {x,y,want:intended(x,y),world:enabled?mask.isHit(new cc.Vec2(x,y)):intended(x,y),screen:child.getComponent(cc.UITransform).hitTest(new cc.Vec2(p.x,p.y))};});
- const glError=dev.gl?.getError()||0,validation=(await dev.nativeDevice?.popErrorScope())?.message||null,hitPass=hits.every(p=>p.want===p.world&&p.want===p.screen);
- const c=document.createElement('canvas');c.width=rw;c.height=rh;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px),rw,rh),0,0);
- window.maskFrames ||= {};window.maskFrames[key+(opts?.inverted?'-inverted':opts?.enabled===false?'-disabled':'')]=c.toDataURL('image/png').split(',')[1];
- return {key,opts:opts||{},transform,interior,wrong,edge,edgeWrong,red,want,firstMismatch,hits,glError,validation,canvas:[canvas.width,canvas.height],rt:[rw,rh],status:wrong===0&&hitPass&&!glError&&!validation?'PASS':'FAIL'};
+function contains(p, x, y) {
+    let hit = false;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+        const [ax, ay] = p[i],
+            [bx, by] = p[j];
+        if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) hit = !hit;
+    }
+    return hit;
 }
-window.maskProbe={inspect,draw,points,client(x,y){const p=main.worldToScreen(new cc.Vec3(x,y,0)),r=canvas.getBoundingClientRect();return {x:r.left+p.x*r.width/canvas.width,y:r.bottom-p.y*r.height/canvas.height};},logs(){const o=input.slice();input.length=0;return o;},async close(){clock.end();target.destroy();await app.close();}};
-await clock.step(1/60);window.maskReady=true;
+function dist(p, x, y) {
+    let best = Infinity;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+        const [ax, ay] = p[j],
+            [bx, by] = p[i],
+            dx = bx - ax,
+            dy = by - ay,
+            t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+        best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+    }
+    return best;
+}
+const intended = (x, y) =>
+    Math.abs(x) < 140 && Math.abs(y) < 140 && (!enabled || contains(expected, x, y) !== inverted);
+async function read() {
+    if (dev.gl) {
+        const raw = target.readPixels(),
+            out = new Uint8Array(raw.length);
+        for (let y = 0; y < rh; y++) out.set(raw.subarray((rh - 1 - y) * rw * 4, (rh - y) * rw * 4), y * rw * 4);
+        return out;
+    }
+    const gpu = dev.nativeDevice,
+        bpr = Math.ceil((rw * 4) / 256) * 256,
+        buffer = gpu.createBuffer({ size: bpr * rh, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+    try {
+        const e = gpu.createCommandEncoder();
+        e.copyTextureToBuffer(
+            { texture: target.getGFXTexture().gpuTexture.gpuTexture },
+            { buffer, bytesPerRow: bpr, rowsPerImage: rh },
+            { width: rw, height: rh, depthOrArrayLayers: 1 },
+        );
+        gpu.queue.submit([e.finish()]);
+        await buffer.mapAsync(GPUMapMode.READ);
+        const raw = new Uint8Array(buffer.getMappedRange()),
+            out = new Uint8Array(rw * rh * 4);
+        for (let y = 0; y < rh; y++) out.set(raw.subarray(y * bpr, y * bpr + rw * 4), y * rw * 4);
+        return out;
+    } finally {
+        buffer.destroy();
+    }
+}
+app.run(scene);
+const clock = cc.createStepClock({ stepTimeoutMs: 10000 });
+clock.begin();
+const points = [
+    [0, 0],
+    [75, 0],
+    [120, 0],
+    [90, 25],
+    [-80, 40],
+    [-70, -60],
+    [0, 90],
+    [105, -55],
+    [135, 130],
+];
+async function inspect(key, opts) {
+    const transform = draw(key, opts);
+    dev.nativeDevice?.pushErrorScope('validation');
+    for (let i = 0; i < 3; i++) await clock.step(1 / 60);
+    const px = await read();
+    let interior = 0,
+        wrong = 0,
+        edge = 0,
+        edgeWrong = 0,
+        red = 0,
+        want = 0,
+        firstMismatch = null;
+    for (let y = 0; y < rh; y++)
+        for (let x = 0; x < rw; x++) {
+            const wx = ((x + 0.5) * W) / rw - W / 2,
+                wy = H / 2 - ((y + 0.5) * H) / rh,
+                desired = intended(wx, wy),
+                i = (y * rw + x) * 4,
+                actual = px[i] > 150 && px[i] > px[i + 1] * 2;
+            red += actual;
+            want += desired;
+            const boundary = Math.min(
+                Math.abs(Math.abs(wx) - 140),
+                Math.abs(Math.abs(wy) - 140),
+                enabled ? dist(expected, wx, wy) : Infinity,
+            );
+            if (boundary < 2.5 / dpr) {
+                edge++;
+                edgeWrong += desired !== actual;
+            } else {
+                interior++;
+                if (desired !== actual) {
+                    wrong++;
+                    if (!firstMismatch) firstMismatch = { wx, wy, rgba: Array.from(px.slice(i, i + 4)), desired };
+                }
+            }
+        }
+    const hits = points.map(([x, y]) => {
+        const p = main.worldToScreen(new cc.Vec3(x, y, 0));
+        return {
+            x,
+            y,
+            want: intended(x, y),
+            world: enabled ? mask.isHit(new cc.Vec2(x, y)) : intended(x, y),
+            screen: child.getComponent(cc.UITransform).hitTest(new cc.Vec2(p.x, p.y)),
+        };
+    });
+    const glError = dev.gl?.getError() || 0,
+        validation = (await dev.nativeDevice?.popErrorScope())?.message || null,
+        hitPass = hits.every((p) => p.want === p.world && p.want === p.screen);
+    const c = document.createElement('canvas');
+    c.width = rw;
+    c.height = rh;
+    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px), rw, rh), 0, 0);
+    window.maskFrames ||= {};
+    window.maskFrames[key + (opts?.inverted ? '-inverted' : opts?.enabled === false ? '-disabled' : '')] = c
+        .toDataURL('image/png')
+        .split(',')[1];
+    return {
+        key,
+        opts: opts || {},
+        transform,
+        interior,
+        wrong,
+        edge,
+        edgeWrong,
+        red,
+        want,
+        firstMismatch,
+        hits,
+        glError,
+        validation,
+        canvas: [canvas.width, canvas.height],
+        rt: [rw, rh],
+        status: wrong === 0 && hitPass && !glError && !validation ? 'PASS' : 'FAIL',
+    };
+}
+window.maskProbe = {
+    inspect,
+    draw,
+    points,
+    client(x, y) {
+        const p = main.worldToScreen(new cc.Vec3(x, y, 0)),
+            r = canvas.getBoundingClientRect();
+        return { x: r.left + (p.x * r.width) / canvas.width, y: r.bottom - (p.y * r.height) / canvas.height };
+    },
+    logs() {
+        const o = input.slice();
+        input.length = 0;
+        return o;
+    },
+    async close() {
+        clock.end();
+        target.destroy();
+        await app.close();
+    },
+};
+await clock.step(1 / 60);
+window.maskReady = true;
