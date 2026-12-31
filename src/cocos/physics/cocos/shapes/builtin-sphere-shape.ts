@@ -58,6 +58,10 @@ export class BuiltinSphereShape extends BuiltinShape implements ISphereShape {
         this.updateRadius();
     }
 
+    getBoundingSphere (v: geometry.Sphere): void {
+        geometry.Sphere.copy(v, this.worldSphere);
+    }
+
     getAABB (v: geometry.AABB): void {
         this.worldSphere.getBoundary(tempMin, tempMax);
         geometry.AABB.fromPoints(v, tempMin, tempMax);

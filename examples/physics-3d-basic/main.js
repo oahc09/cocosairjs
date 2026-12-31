@@ -94,13 +94,9 @@
  *       （`physics-system.ts:265`），命中与否都被复用，所以 12) 才要求判返回值而不是判对象。
  *       本例构造的临时实例不登记进 `ownedAssets`：这段是 memoize 的，整页每种各一个、常驻，
  *       它们不是渲染资源，不参与 §25 资源生命周期合同的 release/reacquire 语义。
- * 15) `Collider.boundingSphere` 在 builtin 下恒为 `geometry.Sphere` 的构造默认值：getter 先建默认球，
- *     再在 `_shape` 存在时调 `_shape.getBoundingSphere(out)`（`collider.ts:196-200`），而
- *     `BuiltinShape.getBoundingSphere (v) { }` 与 `setMaterial` 是同一族空函数
- *     （`cocos/shapes/builtin-shape.ts:34`）⇒ 木箱已同步到 x=-2.2 之后读回仍是
- *     `crateSphereCenterX 0` / `crateSphereRadius 1`。与 6) 的 `worldBounds` 合起来看：
- *     **AABB 会被 `syncSceneToPhysics()` 更新、包围球没人写**，宽相位相关的代码不能拿
- *     `collider.boundingSphere` 当依据。
+ * 15) builtin 的盒、球和胶囊从已同步的世界形状填充 `Collider.boundingSphere`，
+ *     不再返回默认单位球。示例木箱边长 1.5，包围球半径为半对角线约 1.30；
+ *     点击把木箱从 y=0.75 移到 y=3.6，中心在同步之后才更新。
  *
  * 另外两条与「怎么写代码才不报错」有关的约束：
  * · 刚体/碰撞体的 `getGroup/setGroup/getMask/setMask/sleepThreshold/useCCD/apply 系列/getLinearVelocity`
@@ -695,6 +691,7 @@ function readback() {
         trimeshAabbhx: r2(trimeshBounds.halfExtents.x),
         crateSphereRadius: r2(crateSphere.radius),
         crateSphereCenterX: r2(crateSphere.center.x),
+        crateSphereCenterY: r2(crateSphere.center.y),
         ...filters,
         ...proof,
         ...triggers,
