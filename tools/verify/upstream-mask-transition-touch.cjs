@@ -14,7 +14,7 @@ async function main() {
             return res
                 .writeHead(200, { 'Content-Type': 'text/html' })
                 .end(
-                    '<meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0}#host{position:absolute;left:20px;top:30px;width:364px;height:384px}canvas{width:100%;height:100%;display:block}</style><div id="host"><canvas></canvas></div><script type="module" src="/fixture/probe.mjs"></script>',
+                    '<meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0}#host{position:absolute;left:20px;top:30px;width:364px;height:384px}canvas{width:364px!important;height:384px!important;display:block}</style><div id="host"><canvas></canvas></div><script type="module" src="/fixture/probe.mjs"></script>',
                 );
         if (p === '/favicon.ico') return res.writeHead(204).end();
         const f =
@@ -64,7 +64,7 @@ async function main() {
                     viewport: { width: 420, height: 450 },
                     deviceScaleFactor: 2,
                     hasTouch: true,
-                    isMobile: true,
+                    isMobile: false,
                 }),
                 errors = [],
                 external = [];
@@ -113,6 +113,7 @@ async function main() {
                     ...during,
                     status:
                         admitted &&
+                        during.state.inTransition &&
                         during.state.blocked > 0 &&
                         during.logs.map((l) => l.page + ':' + l.type).join(',') === 'A:touch-start,A:touch-cancel' &&
                         during.raw.some((e) => e.type === 'touchend' && e.trusted)
@@ -195,7 +196,15 @@ async function main() {
             assert.deepEqual(r.errors, []);
             assert.deepEqual(r.external, []);
             assert.equal(r.checks.length, 3);
-            for (const c of r.checks) assert.equal(c.status, 'PASS', JSON.stringify(c));
+            for (const c of r.checks) {
+                assert.equal(c.status, 'PASS', JSON.stringify(c));
+                const rect = c.state.rect;
+                assert.equal(rect.x, 20);
+                assert.equal(rect.y, 30);
+                assert.equal(rect.width, 364);
+                assert.equal(rect.height, 384);
+                assert.deepEqual(c.state.canvas, [728, 768]);
+            }
         }
     } finally {
         await browser?.close();

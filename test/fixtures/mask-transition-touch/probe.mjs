@@ -1,7 +1,13 @@
 import * as cc from '/build/cocosair.module.js';
 const backend = new URL(location.href).searchParams.get('backend'),
     canvas = document.querySelector('canvas');
-const app = await cc.createAirApp({ canvas, renderer: backend, pixelRatioCap: 2 });
+const app = await cc.createAirApp({
+    canvas,
+    renderer: backend,
+    pixelRatioCap: 2,
+    screenMode: 'container',
+    container: '#host',
+});
 const scene = new cc.Scene('EX04 real SceneStack contacts'),
     layer = cc.Layers.Enum.UI_2D;
 const camNode = new cc.Node('camera');
@@ -82,7 +88,7 @@ window.transitionProbe = {
         rect: canvas.getBoundingClientRect().toJSON(),
     }),
     begin() {
-        void stack.push(() => build('B'), 'B', { transitionMs: 700 });
+        void stack.push(() => build('B'), 'B', { transitionMs: 2000 });
         return stack.inTransition;
     },
     step,
