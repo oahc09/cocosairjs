@@ -29,6 +29,9 @@ async function main() {
         if (p.startsWith('/build/')) {
             base = sdk;
             f = path.resolve(base, p.slice(7));
+        } else if (p === '/examples/shared/asset-lifecycle.js') {
+            base = path.join(root, 'examples/shared');
+            f = path.join(base, 'asset-lifecycle.js');
         } else if (p.startsWith('/examples/' + id + '/')) {
             base = path.join(root, 'examples', id);
             f = path.resolve(base, p.slice(id.length + 11) || 'index.html');
@@ -111,7 +114,7 @@ async function main() {
                         ? r.continue()
                         : r.abort(),
                 );
-                await page.goto(origin + '/examples/' + id + '/index.html?backend=' + backend);
+                await page.goto(origin + '/examples/' + id + '/index.html?backend=' + backend + '&manual=1');
                 await page.waitForFunction(() => !!window.lab, undefined, { timeout: 30000 });
                 await page.locator('#mode').selectOption(mode);
                 if (n) await page.locator('#variants').selectOption(String(n));
@@ -163,6 +166,40 @@ async function main() {
                         row.compositor.allMatch = row.compositor.samples.every((p) => p.match);
                     }
                     if (out) fs.writeFileSync(path.join(out, name + '-frame.png'), frame);
+                    if (mode === 'cold' && (!n || n === 20)) {
+                        const held = await page.evaluate(() => window.__lifecycleHold());
+                        assert(held > 0, 'actual recipe owns resources');
+                        await page.locator('#lifecycle').click();
+                        row.lifecycle = await page.evaluate(() => window.__lifecycle());
+                        const l = row.lifecycle;
+                        assert.equal(l.schemaVersion, 'example-asset-lifecycle/1');
+                        assert.equal(l.held, held);
+                        assert.equal(l.runs, 1);
+                        assert(l.released && l.reloaded, JSON.stringify(l));
+                        assert.deepEqual(l.errors, []);
+                        assert.deepEqual(l.leaked, []);
+                        assert(l.observations.released.every((x) => x.released));
+                        assert(l.observations.reacquired.every((x) => x.valid && !x.released));
+                        for (const phase of ['release', 'reacquire']) {
+                            const p = l.settlement[phase];
+                            assert.equal(p.source, 'director-update-then-draw');
+                            assert.equal(p.cycles, 2);
+                            assert(p.completed && p.frames[1] > p.frames[0] && p.elapsedMs < 8000);
+                        }
+                        assert(l.settlement.reacquire.frames[0] > l.settlement.release.frames[1]);
+                        assert.equal(await page.evaluate(() => window.__lifecycleHold()), held);
+                        row.lifecycleFrame = await page.evaluate(() => window.lab.lifecycleFrame);
+                        assert.equal(
+                            row.lifecycleFrame.hash,
+                            backend === 'webgl2' ? row.result.first.nativeHash : row.result.first.hash,
+                        );
+                        const post = await locker.screenshot();
+                        assert.deepEqual(PNG.sync.read(post).data, png.data, 'lifecycle actual composited output');
+                        if (out) {
+                            fs.writeFileSync(path.join(out, name + '-lifecycle-frame.png'), post);
+                            await page.screenshot({ path: path.join(out, name + '-lifecycle.png'), fullPage: true });
+                        }
+                    }
                 }
                 if (out) await page.screenshot({ path: path.join(out, name + '.png'), fullPage: true });
                 await page.locator('#close').click();
@@ -211,12 +248,57 @@ async function main() {
                 await page.close();
             }
         }
+        // The Gallery's normal entry point owns a real initial cold recipe,
+        // rather than requiring the validator to fabricate a click before hold().
+        let autoplay;
+        if (!process.env.AIR_EX01_BACKEND || process.env.AIR_EX01_BACKEND === 'webgl2') {
+            const page = await browser.newPage({ viewport: { width: 920, height: 900 }, deviceScaleFactor: 1 });
+            try {
+                await page.route('**/*', (r) =>
+                    r
+                        .request()
+                        .url()
+                        .startsWith(origin + '/') || r.request().url().startsWith('data:')
+                        ? r.continue()
+                        : r.abort(),
+                );
+                await page.goto(origin + '/examples/' + id + '/index.html');
+                await page.waitForFunction(
+                    () => window.lab?.snapshot()?.status === 'SUBMITTED' && window.__lifecycleHold?.() > 0,
+                    null,
+                    { timeout: 90000 },
+                );
+                autoplay = await page.evaluate(() => ({
+                    held: window.__lifecycleHold(),
+                    status: window.lab.snapshot().status,
+                    n: window.lab.snapshot().n,
+                    nativeHash: window.lab.snapshot().first.nativeHash,
+                }));
+                assert.equal(autoplay.n, 20);
+                assert.equal(
+                    autoplay.nativeHash,
+                    rows.find((x) => x.backend === 'webgl2' && x.mode === 'cold' && x.n === 20).result.first.nativeHash,
+                );
+                const l = await page.evaluate(() => window.__lifecycle());
+                assert(l.released && l.reloaded && !l.errors.length);
+                autoplay.lifecycle = l;
+                if (out)
+                    await page.screenshot({ path: path.join(out, 'webgl2-autoplay-lifecycle.png'), fullPage: true });
+                await page.locator('#close').click();
+                await page.waitForFunction(() => !!window.lab.closed);
+                autoplay.closed = await page.evaluate(() => window.lab.closed);
+                assert.equal(autoplay.closed.final.status, 'released');
+            } finally {
+                await page.close();
+            }
+        }
         const report = {
             sourceCount: source.compared,
             sdkSha256: binding.bundleSha256,
             chromium: browser.version(),
             scope: 'software GPU WebGL2 and WebGPU',
             rows,
+            autoplay,
         };
         if (out) fs.writeFileSync(path.join(out, 'receipt.json'), JSON.stringify(report, null, 2) + '\n');
         for (const row of rows) {

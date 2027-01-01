@@ -91,6 +91,10 @@
     <a href="?backend=webgl2">WebGL2 · shader variants</a>
     /
     <a href="?backend=webgpu">WebGPU · asynchronous pipeline</a>
+    <p>
+        <a href="?backend=webgl2&manual=1">Configure WebGL2 recipe</a> /
+        <a href="?backend=webgpu&manual=1">Configure WebGPU recipe</a>
+    </p>
     <fieldset id="options">
         <label id="variants-label"
             >Variants
@@ -111,6 +115,7 @@
         >
         <button id="start">Run</button><button id="cancel" disabled>Cancel subscriber</button
         ><button id="release" disabled>Release hold</button><button id="reset">Reset / retry</button
+        ><button id="lifecycle" disabled>Release and rebuild resources</button
         ><button id="close" disabled>Retire</button>
     </fieldset>
     <div id="host"><canvas id="stage" width="600" height="360"></canvas><canvas id="preview"></canvas></div>
@@ -126,6 +131,9 @@
             caller.
         </li>
     </ol>
+    <script type="importmap">
+        { "imports": { "cocosair": "/build/cocosair.module.js" } }
+    </script>
     <script type="module">
         await import(
             new URL(location.href).searchParams.get('backend') === 'webgpu' ? './src/particles.js' : './src/variants.js'

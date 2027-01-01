@@ -1,4 +1,5 @@
 import * as cc from '/build/cocosair.module.js';
+import { installAssetLifecycle } from '../../shared/asset-lifecycle.js';
 const $ = (id) => document.getElementById(id),
     canvas = $('stage'),
     log = $('status');
@@ -7,7 +8,11 @@ const report = (text) => {
 };
 const bank = new cc.AssetBank(),
     resources = [],
+    variantNodes = [],
     restores = [];
+let activeResource,
+    activeURL,
+    originalRefs = 0;
 let gl,
     compileFailure = null,
     currentProgram,
@@ -101,6 +106,70 @@ void main(){
  cc_FragColor=vec4(mix(vec3(.035,.064,.09),c*(.66+.34*image),border),1.0);
 }`;
 }
+function buildVariants(resource, n, mode) {
+    const texture = new cc.Texture2D();
+    texture.image = resource;
+    resources.push(texture);
+    texture.setFilters(cc.Texture2D.Filter.NEAREST, cc.Texture2D.Filter.NEAREST);
+    const mesh = cc.utils.createMesh(
+        {
+            positions: [-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0],
+            uvs: [0, 0, 1, 0, 0, 1, 1, 1],
+            indices: [0, 1, 2, 2, 1, 3],
+        },
+        undefined,
+        { calculateBounds: true },
+    );
+    resources.push(mesh);
+    const flags = Array.from({ length: 8 }, (_, i) => 'FEATURE_' + i);
+    const effect = cc.createAirScreenEffect({
+        name: 'shader-loading-lab',
+        constants: ['grid'],
+        samplers: ['pattern'],
+        defines: flags,
+        body: makeBody(mode === 'fault'),
+    });
+    resources.push(effect);
+    const cols = n === 20 ? 5 : n === 100 ? 10 : 20,
+        rows = n / cols;
+    const before = counts(),
+        materials = [];
+    for (let i = 0; i < (mode === 'fault' ? 1 : n); i++) {
+        const mat = new cc.Material();
+        resources.push(mat);
+        mat.initialize({
+            effectAsset: effect,
+            defines: Object.fromEntries(flags.map((flag, j) => [flag, Boolean(i & (1 << j))])),
+        });
+        if (compileFailure) throw Error('NATIVE_SHADER_FAILED: ' + compileFailure);
+        mat.setProperty('grid', new cc.Vec4(i % cols, Math.floor(i / cols), cols, rows));
+        mat.setProperty('pattern', texture);
+        materials.push(mat);
+        const node = new cc.Node('Variant ' + i);
+        scene.addChild(node);
+        variantNodes.push(node);
+        const r = node.addComponent(cc.MeshRenderer);
+        r.mesh = mesh;
+        r.setSharedMaterial(mat, 0);
+    }
+    // Independent material with identical shader key. It draws the same tile and should
+    // not introduce a new native program. This is observed, not inferred from a counter.
+    const duplicate = new cc.Material();
+    resources.push(duplicate);
+    const preDuplicate = counts();
+    duplicate.initialize({ effectAsset: effect, defines: Object.fromEntries(flags.map((flag) => [flag, false])) });
+    duplicate.setProperty('grid', new cc.Vec4(0, 0, cols, rows));
+    duplicate.setProperty('pattern', texture);
+    const dn = new cc.Node('Same key');
+    scene.addChild(dn);
+    variantNodes.push(dn);
+    const dr = dn.addComponent(cc.MeshRenderer);
+    dr.mesh = mesh;
+    dr.setSharedMaterial(duplicate, 0);
+    const afterDuplicate = counts();
+    return { cols, rows, before, preDuplicate, afterDuplicate };
+}
+
 async function run() {
     if (busy || closed) return;
     busy = true;
@@ -172,10 +241,9 @@ async function run() {
             shared: aResult.value === bResult.value,
             refs: bank.refCount(url, 'png'),
         });
-        const texture = new cc.Texture2D();
-        texture.image = resource;
-        resources.push(texture);
-        texture.setFilters(cc.Texture2D.Filter.NEAREST, cc.Texture2D.Filter.NEAREST);
+        activeResource = resource;
+        activeURL = url;
+        originalRefs = bank.refCount(url, 'png');
         scene = new cc.Scene('Variant laboratory');
         const cn = new cc.Node('Variant camera');
         scene.addChild(cn);
@@ -186,60 +254,7 @@ async function run() {
         cam.orthoHeight = 1;
         cam.clearFlags = cc.Camera.ClearFlag.SOLID_COLOR;
         cam.clearColor = new cc.Color(0, 255, 0, 255);
-        const mesh = cc.utils.createMesh(
-            {
-                positions: [-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0],
-                uvs: [0, 0, 1, 0, 0, 1, 1, 1],
-                indices: [0, 1, 2, 2, 1, 3],
-            },
-            undefined,
-            { calculateBounds: true },
-        );
-        resources.push(mesh);
-        const flags = Array.from({ length: 8 }, (_, i) => 'FEATURE_' + i);
-        const effect = cc.createAirScreenEffect({
-            name: 'shader-loading-lab',
-            constants: ['grid'],
-            samplers: ['pattern'],
-            defines: flags,
-            body: makeBody(mode === 'fault'),
-        });
-        resources.push(effect);
-        const cols = n === 20 ? 5 : n === 100 ? 10 : 20,
-            rows = n / cols;
-        const before = counts(),
-            materials = [];
-        for (let i = 0; i < (mode === 'fault' ? 1 : n); i++) {
-            const mat = new cc.Material();
-            resources.push(mat);
-            mat.initialize({
-                effectAsset: effect,
-                defines: Object.fromEntries(flags.map((flag, j) => [flag, Boolean(i & (1 << j))])),
-            });
-            if (compileFailure) throw Error('NATIVE_SHADER_FAILED: ' + compileFailure);
-            mat.setProperty('grid', new cc.Vec4(i % cols, Math.floor(i / cols), cols, rows));
-            mat.setProperty('pattern', texture);
-            materials.push(mat);
-            const node = new cc.Node('Variant ' + i);
-            scene.addChild(node);
-            const r = node.addComponent(cc.MeshRenderer);
-            r.mesh = mesh;
-            r.setSharedMaterial(mat, 0);
-        }
-        // Independent material with identical shader key. It draws the same tile and should
-        // not introduce a new native program. This is observed, not inferred from a counter.
-        const duplicate = new cc.Material();
-        resources.push(duplicate);
-        const preDuplicate = counts();
-        duplicate.initialize({ effectAsset: effect, defines: Object.fromEntries(flags.map((flag) => [flag, false])) });
-        duplicate.setProperty('grid', new cc.Vec4(0, 0, cols, rows));
-        duplicate.setProperty('pattern', texture);
-        const dn = new cc.Node('Same key');
-        scene.addChild(dn);
-        const dr = dn.addComponent(cc.MeshRenderer);
-        dr.mesh = mesh;
-        dr.setSharedMaterial(duplicate, 0);
-        const afterDuplicate = counts();
+        const { cols, rows, before, preDuplicate, afterDuplicate } = buildVariants(resource, n, mode);
         stage('native variant materials initialized', { before, preDuplicate, afterDuplicate });
         cc.director.on(cc.Director.EVENT_AFTER_DRAW, captureFirst);
         drawCount = 0;
@@ -302,6 +317,7 @@ async function run() {
             stages,
         };
         stage(result.status + ' · ' + fields.programCount + ' linked programs / ' + n + ' checked tile centers');
+        if (result.status === 'SUBMITTED') $('lifecycle').disabled = false;
     } catch (e) {
         result = {
             mode,
@@ -320,12 +336,96 @@ async function run() {
         busy = false;
     }
 }
+// A successful recipe owns real assets. Healthy-device lifecycle is separate
+// from failed/timeout scenarios, whose zero-resource state is deliberately not a pass.
+function heldVariants() {
+    if (!activeResource || result?.status !== 'SUBMITTED' || closed) return [];
+    const source = activeResource,
+        url = activeURL;
+    return [
+        {
+            name: 'decoded pattern',
+            ref: source,
+            released: () => bank.refCount(url, 'png') === 0 && source.refCount === 0,
+        },
+        ...resources.map((ref, i) => ({ name: 'variant resource ' + i, ref })),
+        ...variantNodes.map((ref, i) => ({ name: 'variant node ' + i, ref })),
+    ];
+}
+installAssetLifecycle({
+    label: 'shader-loading-laboratory-webgl2',
+    hold: heldVariants,
+    release: () => {
+        for (const node of variantNodes) {
+            node.removeFromParent();
+            node.destroy();
+        }
+        for (const resource of [...resources].reverse()) resource.destroy();
+        variantNodes.length = resources.length = 0;
+        bank.releaseAll();
+    },
+    reacquire: async () => {
+        const assets = await Promise.all(
+            Array.from({ length: originalRefs }, () => bank.load(activeURL, { ext: 'png' })),
+        );
+        activeResource = assets[0];
+        buildVariants(activeResource, result.n, 'cold');
+        return heldVariants();
+    },
+});
+const actualLifecycle = window.__lifecycle;
+let lifecycleRun;
+window.__lifecycle = () => {
+    if (lifecycleRun) return lifecycleRun;
+    if (!heldVariants().length || busy) throw Error('A successful variant submission is required first');
+    lifecycleRun = (async () => {
+        clock.end();
+        try {
+            return await actualLifecycle();
+        } finally {
+            // The helper waited on actual normal engine cycles. Capture a
+            // separate fresh native frame only after settling has completed.
+            clock.begin();
+            let raw;
+            const read = () => {
+                raw = new Uint8Array(canvas.width * canvas.height * 4);
+                gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, raw);
+            };
+            cc.director.on(cc.Director.EVENT_AFTER_DRAW, read);
+            try {
+                await clock.step();
+            } finally {
+                cc.director.off(cc.Director.EVENT_AFTER_DRAW, read);
+            }
+            if (!raw) throw Error('S25 reacquired draw did not submit');
+            window.lab.lifecycleFrame = {
+                hash: Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', raw)), (v) =>
+                    v.toString(16).padStart(2, '0'),
+                ).join(''),
+                width: canvas.width,
+                height: canvas.height,
+            };
+        }
+    })();
+    return lifecycleRun;
+};
+$('lifecycle').onclick = async () => {
+    $('lifecycle').disabled = true;
+    try {
+        const r = await window.__lifecycle();
+        $('lifecycle').textContent =
+            r.released && r.reloaded && !r.errors.length ? 'Rebuilt ' + r.held + ' resources' : 'Lifecycle failed';
+    } catch (e) {
+        report(String(e));
+    }
+};
 $('start').onclick = () => void run();
 $('cancel').onclick = () => controller?.abort();
 $('release').onclick = () => releaseGate?.();
 $('reset').onclick = () => location.reload();
 async function close() {
     if (closed) return;
+    if (lifecycleRun) await lifecycleRun;
     closed = true;
     controller?.abort();
     releaseGate?.();
@@ -361,3 +461,7 @@ window.lab = {
     backend: 'webgl2',
 };
 report('Native WebGL2 ready. Start a cold recipe.');
+
+if (!new URL(location.href).searchParams.has('manual')) {
+    await run();
+}

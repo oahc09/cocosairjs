@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-01T01:16:03.571Z",
-  "revision": "ea92b5c",
+  "generatedAt": "2027-01-01T01:25:44.835Z",
+  "revision": "e7a0345",
   "examples": [
     {
       "dir": "afterlight",
@@ -3531,7 +3531,9 @@
           "visible-frame"
         ],
         "interaction": [],
-        "lifecycle": [],
+        "lifecycle": [
+          "resource-released"
+        ],
         "capability": []
       }
     },
@@ -16124,7 +16126,7 @@
         ]
       },
       "effect": {
-        "functional": "Selectable material parameters, lighting modes, deterministic reset",
+        "functional": "Selectable material parameters, lighting modes, deterministic reset; actual release and reacquisition of owned native glTF/renderer/transmission/environment resources through the shared lifecycle contract.",
         "visual": "Native rough metal, porcelain, clearcoat, brushed bronze, glTF sheen, thin-film oxide, POM relief and retroreflection; gated dispersion"
       },
       "api": {
@@ -16168,6 +16170,10 @@
           {
             "action": "Reset",
             "expected": "Initial native photograph reproduced"
+          },
+          {
+            "action": "Execute the resource lifecycle contract",
+            "expected": "Retire owned native resources and cache entries, observe two real director update/draw cycles, reacquire distinct live resources and preserve the actual material scene"
           }
         ]
       },
@@ -16188,7 +16194,9 @@
         "visual": [
           "visible-frame"
         ],
-        "lifecycle": [],
+        "lifecycle": [
+          "resource-released"
+        ],
         "capability": []
       }
     },
@@ -20588,7 +20596,9 @@
           "visible-frame"
         ],
         "interaction": [],
-        "lifecycle": [],
+        "lifecycle": [
+          "resource-released"
+        ],
         "capability": []
       }
     },
@@ -21147,7 +21157,9 @@
           "visible-frame"
         ],
         "interaction": [],
-        "lifecycle": [],
+        "lifecycle": [
+          "resource-released"
+        ],
         "capability": []
       }
     },
