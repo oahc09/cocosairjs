@@ -1,0 +1,7 @@
+# Final frozen U11 white-furnace and actual A/B witness
+
+2027-01-01; exact frozen Git commit 5c3e2a11ada02d72f4456473668c5d6bc2b6b12e, tree 3c3ca8d437a3870d6be5be467484af4382b3b706. Read-only rebuilt DEV ESM SHA256 247e53d73fdbedf2ff59d38476ef4a4ec1fa743c2e222338b99aca9a1198b78a; compiler source binding 1092/1092 exact, receipt SHA256 07259bb046accfd12636b3e393a9657dffec429505c3ceaf376e309d461cd2de. Fixture source hashes equal the actual frozen files. Natural process exit 0; no changes to frozen tracked engine or fixture files.
+
+Native Chromium158 SwiftShader WebGL2 and WebGPU, ordinary white global-cube IBL. Each backend 288 actual native RGBA16F samples: opt-in 48 dielectric +48 half-metal +48 pure conductor all measured exactly 1.0000. Existing legacy 144/144 preserved exact stored and linear output against baseline. Separate 4/4 direct-only controls on each backend exact with IBL option toggled; black cube, disabled IBL, unit Lambert and white restore pass. Zero errors and external requests. Native output/pre-output maximum discrepancy .0010414124. Each backend 18 actual AB witnesses: isotropic maximum absolute A/B/Ess errors .00745215/.00215975/.00733855; geometric-mean alpha anisotropy proxy .02545181/.00155488/.02610815. This is not full anisotropic/nonuniform environment convolution, layered/spectral or physical-performance acceptance.
+
+Raw gzip receipt decompresses to SHA256 cb1d2eb582bd166c272e9a5b8243c4c885c3727f6d87f3ce50aa87b03195c654. This separate evidence branch preserves the freeze's immutable starting tree; no engine updates.
