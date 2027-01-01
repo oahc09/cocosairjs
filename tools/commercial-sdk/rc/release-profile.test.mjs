@@ -9,6 +9,7 @@ import { required, readProfile, verifyFile, verifyInstallation } from '../cli/re
 test('candidate manifest pins normal contents, version and SDK identity independently of archive location', (t) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sdk-profile-'));
     t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+    const pkg = path.join(tmp, 'sdk');
     const raw = (p) => Buffer.from(p === 'package.json' ? '{"name":"cocosair.js","version":"1.0.1"}' : p);
     const row = (p) => ({ path: p, bytes: raw(p).length, sha256: digest(raw(p)) });
     const a = Buffer.from('local test fixture');
@@ -24,7 +25,7 @@ test('candidate manifest pins normal contents, version and SDK identity independ
         files: required.map(row),
     };
     for (const f of m.files) {
-        const p = path.join(tmp, f.path);
+        const p = path.join(pkg, f.path);
         fs.mkdirSync(path.dirname(p), { recursive: true });
         fs.writeFileSync(p, raw(f.path));
     }
@@ -35,19 +36,24 @@ test('candidate manifest pins normal contents, version and SDK identity independ
         return digest(bytes);
     };
     const reviewed = put(m);
-    verifyInstallation(tmp, readProfile(file, reviewed));
+    verifyInstallation(pkg, readProfile(file, reviewed));
     verifyFile(a, m.archive, 'archive');
     assert.throws(() => verifyFile(Buffer.concat([a, a]), m.archive, 'archive'), /bytes mismatch/);
-    fs.writeFileSync(path.join(tmp, 'LICENSE'), 'different');
-    assert.throws(() => verifyInstallation(tmp, m), /LICENSE/);
+    const stale = path.join(pkg, 'old-release.txt');
+    fs.writeFileSync(stale, 'stale');
+    assert.throws(() => verifyInstallation(pkg, m), /Unexpected installed SDK member: old-release.txt/);
+    fs.unlinkSync(stale);
+    fs.writeFileSync(path.join(pkg, 'LICENSE'), 'different');
+    assert.throws(() => verifyInstallation(pkg, m), /LICENSE/);
     let bad = { ...m, version: '2.0.0' };
     put(bad);
     assert.throws(() => readProfile(file, reviewed), /manifest digest/);
-    assert.throws(() => verifyInstallation(tmp, bad), /identity/);
+    assert.throws(() => verifyInstallation(pkg, bad), /identity/);
     for (bad of [
         { ...m, schema: 'wrong' },
         { ...m, hostABI: 'unknown' },
         { ...m, files: m.files.slice(1) },
+        { ...m, files: m.files.filter((f) => f.path !== 'build/npm/webgpu/twgsl.wasm') },
         { ...m, files: [...m.files, m.files[0]] },
     ]) {
         const pin = put(bad);

@@ -8,6 +8,20 @@ export const required = [
     'build/npm/cocosair.module.min.js',
     'build/cocosair.module.d.ts',
     'build/cocosair.legacy.d.ts',
+    'build/cocosair.math.d.ts',
+    'build/cocosair.math.legacy.d.ts',
+    'build/npm/cocosair.math.js',
+    'build/shader-preflight.d.ts',
+    'build/npm/shader-preflight.js',
+    'build/npm/webgpu/glslang.js',
+    'build/npm/webgpu/glslang.wasm',
+    'build/npm/webgpu/twgsl.js',
+    'build/npm/webgpu/twgsl.wasm',
+    'build/npm/webgpu/manifest.json',
+    'build/gltf-decoders/basis/basis_transcoder.wasm',
+    'build/gltf-decoders/draco/draco_decoder.wasm',
+    'build/npm/box2d3/air-box2d.wasm',
+    'docs/THIRD_PARTY_LICENSES.md',
     'LICENSE',
 ];
 const hash = /^[a-f0-9]{64}$/;
@@ -48,6 +62,17 @@ export function verifyFile(bytes, expected, label) {
 export function verifyInstallation(pkg, m) {
     const meta = JSON.parse(fs.readFileSync(path.join(pkg, 'package.json')));
     if (meta.name !== m.name || meta.version !== m.version) throw Error('SDK package identity mismatch');
+    // npm package payload only; caller passes its package root, not the surrounding installation.
+    const expected = new Set(m.files.map((f) => f.path));
+    const verifyEntries = (directory, prefix) => {
+        for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+            const relative = prefix + entry.name;
+            if (entry.isDirectory()) verifyEntries(path.join(directory, entry.name), relative + '/');
+            else if (!entry.isFile() || !expected.has(relative))
+                throw Error('Unexpected installed SDK member: ' + relative);
+        }
+    };
+    verifyEntries(pkg, '');
     for (const f of m.files) {
         const p = path.resolve(pkg, f.path);
         if (fs.realpathSync(p) !== path.join(fs.realpathSync(pkg), f.path) || !fs.lstatSync(p).isFile())
