@@ -42,6 +42,7 @@ import { UpdateFrequency } from '../../../../cocos/rendering/custom/types';
 import { Vec4 } from '../../../../cocos/core/math';
 import { check } from '../schema';
 import { airDirectGGXShader } from './direct-ggx';
+import { airSheenIBLShader } from './sheen-ibl';
 import { gltfEffect, UV_SLOTS } from './standard-effect';
 import { airVoxelProbeDiffuseShader } from './voxel-probe-diffuse';
 import { airRetroShader } from './retroreflection';
@@ -500,16 +501,32 @@ export function gltfPhysicalEffect(): EffectAsset {
             // cube IBL+ambient. Only the opt-in, non-probe/no-lightmap path
             // admits the clearcoat indirect energy partition below.
             const coatIndirectGuard = 'USE_AIR_CLEARCOAT && USE_AIR_IBL_MULTISCATTER && CC_USE_IBL && !CC_USE_REFLECTION_PROBE && !CC_USE_LIGHT_PROBE && !CC_USE_LIGHTMAP && !USE_AIR_VOXEL_PROBES';
+            // GLSL3/4 can index the compact numeric directional-energy grid.
+            // GLSL1 retains the previous direct-only cloth path.
+            const sheenIndirectGuard = 'USE_AIR_SHEEN && USE_AIR_IBL_MULTISCATTER && CC_USE_IBL && !CC_USE_REFLECTION_PROBE && !CC_USE_LIGHT_PROBE && !CC_USE_LIGHTMAP && !USE_AIR_VOXEL_PROBES';
             const coatIndirectAnchor = 'vec3 ambDiff = mix(cc_ambientSky.rgb, cc_ambientGround.rgb, fAmb);';
             if (!frag.includes(coatIndirectAnchor)) {
                 throw new Error(`physical effect: clearcoat indirect anchor missing in ${shader.name} [${language}]`);
             }
             frag = frag.replace(coatIndirectAnchor, [
-                '#if ' + coatIndirectGuard,
+                '#if (' + coatIndirectGuard + ')' + (language !== 'glsl1' ? ' || (' + sheenIndirectGuard + ')' : ''),
                 'vec3 airBeforeCoatIndirect=finalColor;',
                 '#endif',
                 coatIndirectAnchor,
             ].join(nl));
+            const sheenIBL = language === 'glsl1' ? '' : [
+                '#if ' + sheenIndirectGuard,
+                '{',
+                'vec3 airSheenTint=clamp(airSheenColorTex,vec3(0.0),vec3(1.0));',
+                'float airSheenStrength=max(airSheenTint.r,max(airSheenTint.g,airSheenTint.b));',
+                'if(airSheenStrength>0.0){',
+                'float airSheenE=airSheenDirectionalEnergy(abs(dot(N,V)),airSheenRoughTex);',
+                // Charlie directional energy plus conservative max-color layer
+                // transmittance, using the actual coarse environment.
+                'finalColor=airBeforeCoatIndirect+(finalColor-airBeforeCoatIndirect)*(1.0-airSheenStrength*airSheenE);',
+                'finalColor+=airIBLIrradiance*lightIntensity*s.occlusion*airSheenTint*airSheenE;',
+                '}','}','#endif',
+            ].join(nl);
             // Clearcoat IBL lobe: low-roughness environment reflection off the layer normal.
             const ccIBL = [
                 '#if USE_AIR_CLEARCOAT && CC_USE_IBL',
@@ -563,6 +580,7 @@ export function gltfPhysicalEffect(): EffectAsset {
             // D and height-correlated Smith V must use the identical axes.
             const anisoFn = [
                 airDirectGGXShader,
+                language === 'glsl1' ? '' : airSheenIBLShader,
                 '#if USE_AIR_ANISOTROPY',
                 'float airAnisoVisibility (float roughness, vec3 N, vec3 H, vec3 V, vec3 L) {',
                 'float anS = clamp(airAnisoStrength, 0.0, 1.0);',
@@ -740,7 +758,7 @@ export function gltfPhysicalEffect(): EffectAsset {
             }
             frag = frag.replace(
                 emissiveAnchor,
-                `${ccIBL}\n#if USE_AIR_CLEARCOAT\nfinalColor += s.emissive * (1.0 - clamp(airCCFactorTex, 0.0, 1.0) * (0.04 + 0.96 * pow(1.0 - max(dot(airCCNormal, V), 0.0), 5.0)));\n#else\n${emissiveAnchor}\n#endif`,
+                `${sheenIBL}\n${ccIBL}\n#if USE_AIR_CLEARCOAT\nfinalColor += s.emissive * (1.0 - clamp(airCCFactorTex, 0.0, 1.0) * (0.04 + 0.96 * pow(1.0 - max(dot(airCCNormal, V), 0.0), 5.0)));\n#else\n${emissiveAnchor}\n#endif`,
             );
             // Refractive transmission samples the offscreen scene color with a view-offset UV,
             // Beer-Lambert absorption for volume and RGB index-split for dispersion.
