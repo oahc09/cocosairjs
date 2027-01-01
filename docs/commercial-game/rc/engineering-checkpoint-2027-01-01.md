@@ -4,7 +4,7 @@
 
 | Work package | What was established | What remains |
 |---|---|---|
-| RC00 Baseline | Current main `c3ea6345`; ten work packages, 65 numbered items and 12 release gates tracked in [the work index](work-index-2027-01-01.json). | No independent acceptance; 22 partial + 5 partial/not signed + 38 not verified. None of the 12 gates is signed. |
+| RC00 Baseline | Current main `c3ea6345`; ten work packages, 65 numbered items and 12 release gates tracked in [the work index](work-index-2027-01-01.json). | No independent acceptance; 24 partial + 5 partial/not signed + 36 not verified. None of the 12 gates is signed. |
 | RC01 Repository | Production SDK from `c49c3f2b` built/packed/independently installed. Source map, TypeScript, formatting, WASM and package consumer checks passed. All 307 discovered Jest suites ran at fixed `c7ffa202` with unchanged project tests and release SDK. | 289 passed suites / 18 failed; 4,376 passed assertions / 295 failed; skipped or TODO: 0; 17 frozen titles not found. Details and root causes below. |
 | RC02 SDK, CLI and assets | SDK 710 installed files; real template and 3 source-bound consumers. Reproducible 371-file game packs. GLB, Meshopt, Draco and KTX2/Basis tested using release files. | All-format visual/size/performance matrix, multi-platform delivery and final candidate confirmation not finished. |
 | RC03 Windows | Static x64 PE packages for Rune Expedition, Star Tide Defense, Refraction Sanctum and newly created Crystal Trail. Current template can now go from Windows to Steam preparation without false identity mismatch. | Packaging on Linux is not a Windows launch, native GPU evidence or independent user input. |
@@ -38,3 +38,5 @@ The dedicated RC workflow is milestone-only, manually selectable for main; it ad
 Additional targeted regression: [Star Tide autosave controlled quota failure](star-tide-autosave-2027-01-01.json). The original 307-suite report is unchanged and remains red.
 
 Additional [three genuine Rune builds and slot isolation](rune-three-builds-2027-01-01.json) and [fixed-tick controlled timing](star-tide-fixed-tick-2027-01-01.json). No change to the full frozen Jest result or target platform acceptance.
+
+Additional [Rune local progression forward-version protection](rune-progression-2027-01-01.json), a normal reload with actual campaign save retained. Local idempotence is not Steam achievement/stat verification.
