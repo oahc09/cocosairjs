@@ -360,6 +360,10 @@ extraction provenance and is excluded from the default bundle.
 
 The Web PAL input sources (keyboard/mouse/touch) and the screen adapter resolve the game canvas once, at module-evaluation time, via `document.getElementById("GameCanvas")`. AIR adds an element-reference override read before that lookup: assigning `globalThis.__CC_CANVAS__ = <canvas>` **before importing the engine** binds input and screen adaptation to any canvas regardless of its DOM id, without renaming user DOM. Affected files: `src/pal/input/web/{keyboard,mouse,touch}-input.js` and `src/pal/screen-adapter/web/screen-adapter.js` (the adapter also keeps the `__CCDPR_CAP__` override above). The screen adapter now throws a specific import-time error when neither binding is available. `createAirApp` additionally rejects a conflicting `#GameCanvas`, leaves custom IDs unchanged, and defaults `tabIndex = 0` so PAL click/touch auto-focus can receive keyboard events. Regression locked by `tools/verify/canvas-binding.cjs` (classic / any-id-via-override / decoy-conflict / unbound-import modes).
 
+## Whole-path spline sampling
+
+`Spline.getPoint(t)` derives its segment index and local interpolation time from one scaled coordinate. This avoids transient jumps at interior knots (for example, halfway through a ten-segment Catmull–Rom tween) and leaves explicit segment sampling unchanged.
+
 ## 基线快照统计（2026-09-12）
 
 | 项                     | 值                                            |
