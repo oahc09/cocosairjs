@@ -4,7 +4,7 @@
 
 | Work package | What was established | What remains |
 |---|---|---|
-| RC00 Baseline | Current main `c3ea6345`; ten work packages, 65 numbered items and 12 release gates tracked in [the work index](work-index-2027-01-01.json). | No independent acceptance; 28 partial + 6 partial/not signed + 31 not verified. None of the 12 gates is signed. |
+| RC00 Baseline | Current main `c3ea6345`; ten work packages, 65 numbered items and 12 release gates tracked in [the work index](work-index-2027-01-01.json). | No independent acceptance; 29 partial + 6 partial/not signed + 30 not verified. None of the 12 gates is signed. |
 | RC01 Repository | Production SDK from `c49c3f2b` built/packed/independently installed. Source map, TypeScript, formatting, WASM and package consumer checks passed. All 307 discovered Jest suites ran at fixed `c7ffa202` with unchanged project tests and release SDK. | 289 passed suites / 18 failed; 4,376 passed assertions / 295 failed; skipped or TODO: 0; 17 frozen titles not found. Details and root causes below. |
 | RC02 SDK, CLI and assets | SDK 710 installed files; real template and 3 source-bound consumers. Reproducible 371-file game packs. GLB, Meshopt, Draco and KTX2/Basis tested using release files. | All-format visual/size/performance matrix, multi-platform delivery and final candidate confirmation not finished. |
 | RC03 Windows | Static x64 PE packages for Rune Expedition, Star Tide Defense, Refraction Sanctum and newly created Crystal Trail. Current template can now go from Windows to Steam preparation without false identity mismatch. | Packaging on Linux is not a Windows launch, native GPU evidence or independent user input. |
@@ -48,3 +48,5 @@ After original cloud recovery, [navigation drill](navigation-drill-2027-01-01.js
 Additional actual [sprite atlas, bitmap font and sound loader](atlas-font-audio-2027-01-01.json) and [trusted keyboard/menu remapping](tide-keyboard-2027-01-01.json). These are restored software-browser results, not physical-device acceptance.
 
 [Strict CLI asset formats and decoder limitation](cli-formats-strict-2027-01-01.json): explicit `.atlas/.fnt/.gltf/.ktx2` delivery and actual atlas/font/triangle glTF work under the existing policy. KTX2 bytes are correct, but the reviewed Basis decoder uses dynamic JavaScript evaluation and initialization is rejected by that policy; an upstream reviewed compatible build is still required. No execution policy change.
+
+[Packed production desktop host configuration](desktop-host-static-config-2027-01-01.json) explicitly disables devtools; existing sandbox/Node restrictions and policy remain. This is actual packed artifact/static verification only, not Windows launch or a signed host review.

@@ -43,7 +43,13 @@ app.whenReady()
         window = new BrowserWindow({
             width: 960,
             height: 720,
-            webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true },
+            webPreferences: {
+                sandbox: true,
+                contextIsolation: true,
+                nodeIntegration: false,
+                webSecurity: true,
+                devTools: false,
+            },
         });
         window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
         window.webContents.on('will-navigate', (e, url) => {

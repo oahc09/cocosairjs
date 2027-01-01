@@ -22,7 +22,7 @@ app.whenReady().then(async()=>{
   const id=parseRequestTarget(u.pathname),a=id&&mounted.get(u.pathname);if(!a)return new Response('',{status:404,headers});
   return new Response(request.method==='HEAD'?null:a.bytes,{headers:{...headers,'Content-Type':a.type,'Content-Length':String(a.bytes.length)}})
  });
- win=new BrowserWindow({width:1280,height:720,useContentSize:true,show:true,webPreferences:{offscreen:testMode&&process.platform!=='win32',sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,preload:path.join(root,'preload.cjs'),backgroundThrottling:false}});
+ win=new BrowserWindow({width:1280,height:720,useContentSize:true,show:true,webPreferences:{offscreen:testMode&&process.platform!=='win32',sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,devTools:testMode,preload:path.join(root,'preload.cjs'),backgroundThrottling:false}});
  win.webContents.setWindowOpenHandler(({url})=>{events.push({kind:'window-denied',url});return {action:'deny'}});
  win.webContents.on('will-navigate',(e,url)=>{if(url!==expected){events.push({kind:'navigation-denied',url});e.preventDefault()}});
  win.webContents.on('render-process-gone',(_e,d)=>events.push({kind:'renderer-gone',details:d}));
