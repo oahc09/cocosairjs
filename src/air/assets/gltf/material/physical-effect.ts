@@ -623,7 +623,13 @@ export function gltfPhysicalEffect(): EffectAsset {
                     '        return textureLod(cc_sceneColorTex, uv, lod).rgb;',
                     '    }',
                 ]),
-                language === 'glsl1' ? '    return texture2D(cc_sceneColorTex, uv).rgb;' : '    return texture(cc_sceneColorTex, uv).rgb;',
+                // WebGPU's translated WGSL may call this helper under a
+                // pixel-dependent transmission factor/dispersion branch. The
+                // basic scene-color target has only mip zero; explicit LOD
+                // avoids invalid implicit derivatives while GL2 and the
+                // roughness-selected mip branch retain their original behavior.
+                language === 'glsl4' ? '    return textureLod(cc_sceneColorTex, uv, 0.0).rgb;'
+                    : language === 'glsl1' ? '    return texture2D(cc_sceneColorTex, uv).rgb;' : '    return texture(cc_sceneColorTex, uv).rgb;',
                 '}',
                 '#endif',
             ].join(nl);

@@ -77,6 +77,28 @@ describe('glTF T6 transmission/volume/dispersion', () => {
         }
     });
 
+    test('the translated transmission fallback uses explicit base mip, leaving roughness mip and GL2 sampling intact', () => {
+        let translated = 0, webgl = 0;
+        for (const shader of gltfPhysicalEffect().shaders) {
+            for (const language of ['glsl3', 'glsl4'] as const) {
+                const fragment = shader[language]?.frag;
+                if (!fragment?.includes('vec3 airSampleTransmission(')) continue;
+                const sample = fragment.slice(fragment.indexOf('vec3 airSampleTransmission('), fragment.indexOf('#endif', fragment.indexOf('vec3 airSampleTransmission(')));
+                expect(sample).toContain('return textureLod(cc_sceneColorTex, uv, lod).rgb;');
+                if (language === 'glsl4') {
+                    translated++;
+                    expect(sample).toContain('return textureLod(cc_sceneColorTex, uv, 0.0).rgb;');
+                    expect(sample).not.toContain('return texture(cc_sceneColorTex, uv).rgb;');
+                } else {
+                    webgl++;
+                    expect(sample).toContain('return texture(cc_sceneColorTex, uv).rgb;');
+                }
+            }
+        }
+        expect(translated).toBeGreaterThan(0);
+        expect(webgl).toBeGreaterThan(0);
+    });
+
     test('report device-dependent while the pipeline is unarmed, supported when armed', () => {
         setTransmissionPipelineAvailable(false);
         expect(transmissionFactory(null as never).support!().status).toBe('device-dependent');

@@ -1,0 +1,76 @@
+  console.log
+    Cannot access game frame or container.
+
+      at warnID (src/cocos/core/platform/debug.ts:314:5)
+
+  console.info
+    DragonBones: 5.6.300
+    Website: http://dragonbones.com/
+    Source and Demo: https://github.com/DragonBones/
+
+      at new info (src/node_modules/@cocos/dragonbones-js/out/dragonBones.js:48:21)
+
+  console.time
+    Init Base: 1 ms
+
+      at src/cocos/game/game.ts:788:29
+
+  console.time
+    Init Infrastructure: 7 ms
+
+      at src/cocos/game/game.ts:841:29
+
+  console.time
+    Init SubSystem: 4 ms
+
+      at src/cocos/game/game.ts:890:29
+
+  console.time
+    Init Project: 3 ms
+
+      at src/cocos/game/game.ts:934:29
+
+  console.info
+    [Cocos AIR] v1.0.0 (r100) | Cocos Engine v4.0.0 | Build unbuilt #1
+
+      at src/air/bootstrap.ts:317:17
+
+FAIL test/smoke/smoke-20-gltf-transmission.test.ts
+  glTF T6 transmission/volume/dispersion
+    ✕ the translated transmission fallback uses explicit base mip, leaving roughness mip and GL2 sampling intact (36 ms)
+    ○ skipped validate enforces factor/distance/color ranges
+    ○ skipped defaults normalize per spec
+    ○ skipped transmission and volume shader factors are initialized before shading in each language
+    ○ skipped report device-dependent while the pipeline is unarmed, supported when armed
+    ○ skipped required transmission fails cleanly when the pipeline is unavailable; optional warns
+
+  ● glTF T6 transmission/volume/dispersion › the translated transmission fallback uses explicit base mip, leaving roughness mip and GL2 sampling intact
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "return textureLod(cc_sceneColorTex, uv, 0.0).rgb;"
+    Received string:    "vec3 airSampleTransmission(vec2 uv, float roughness, float ior) {
+        if (airTransmissionOptics.x >= 2.0) {
+            float maxLod = floor(log2(max(airSceneColorInfo.x, airSceneColorInfo.y)));
+            float lod = maxLod * clamp(roughness, 0.0, 1.0) * clamp(2.0 * (ior - 1.0), 0.0, 1.0);
+            return textureLod(cc_sceneColorTex, uv, lod).rgb;
+        }
+        return texture(cc_sceneColorTex, uv).rgb;
+    }
+    "
+
+      88 |                 if (language === 'glsl4') {
+      89 |                     translated++;
+    > 90 |                     expect(sample).toContain('return textureLod(cc_sceneColorTex, uv, 0.0).rgb;');
+         |                                    ^
+      91 |                     expect(sample).not.toContain('return texture(cc_sceneColorTex, uv).rgb;');
+      92 |                 } else {
+      93 |                     webgl++;
+
+      at Object.<anonymous> (test/smoke/smoke-20-gltf-transmission.test.ts:90:36)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 5 skipped, 6 total
+Snapshots:   0 total
+Time:        3.253 s
+Ran all test suites matching /test\/smoke\/smoke-20-gltf-transmission.test.ts/i with tests matching "translated transmission fallback".
