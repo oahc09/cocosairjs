@@ -52,6 +52,31 @@ try{
   const get=(p,x,y)=>Array.from(p.subarray((y*96+x)*4,(y*96+x)*4+4));
   const count=p=>{let n=0;for(let i=0;i<p.length;i+=4)if(p[i+1]>140&&p[i]<80&&p[i+2]<80)n++;return n;};
   const redCount=p=>{let n=0;for(let i=0;i<p.length;i+=4)if(p[i]>140&&p[i+1]<80&&p[i+2]<80)n++;return n;};
+  let lightDiagnostics=null;
+  if(custom&&point&&args.get('trace')==='1'){
+   const context=cc.director.root.pipeline._executor?._context,lightResource=context?.lightResource,culling=context?.culling;
+   const gl=app.canvas.getContext('webgl2'),light=scene.renderScene.pointLights[0],buffer=lightResource?.lightBuffer?.getGpuBuffer();
+   let nativeFloats=null;
+   if(buffer?.glBuffer&&lightResource.elementSize>=80){
+    const prior=gl.getParameter(gl.COPY_READ_BUFFER_BINDING),data=new Float32Array(20);
+    try{gl.bindBuffer(gl.COPY_READ_BUFFER,buffer.glBuffer);gl.getBufferSubData(gl.COPY_READ_BUFFER,0,data);nativeFloats=Array.from(data);}
+    finally{gl.bindBuffer(gl.COPY_READ_BUFFER,prior);}
+   }
+   lightDiagnostics={
+    hdr:cc.director.root.pipeline.pipelineSceneData.isHDR,
+    deviceAlignment:cc.director.root.device.capabilities.uboOffsetAlignment,
+    glAlignment:gl.getParameter(gl.UNIFORM_BUFFER_OFFSET_ALIGNMENT),
+    lightCount:lightResource?.lights.length||0, elementSize:lightResource?.elementSize,
+    binding:lightResource?.binding, cpuFloats:lightResource?.cpuBuffer?Array.from(lightResource.cpuBuffer.slice(0,20)):null,
+    nativeFloats, pos:light?.position&&[light.position.x,light.position.y,light.position.z], luminance:light?.luminance, range:light?.range, visibility:light?.visibility,
+    bounds:light?.aabb&&{center:[light.aabb.center.x,light.aabb.center.y,light.aabb.center.z],half:[light.aabb.halfExtents.x,light.aabb.halfExtents.y,light.aabb.halfExtents.z]},
+    models:renderers.map(r=>({node:r.node.name,layer:r.node.layer,bounds:r.model.worldBounds&&{center:[r.model.worldBounds.center.x,r.model.worldBounds.center.y,r.model.worldBounds.center.z],half:[r.model.worldBounds.halfExtents.x,r.model.worldBounds.halfExtents.y,r.model.worldBounds.halfExtents.z]},overlap:light?.aabb&&r.model.worldBounds&&cc.geometry.intersect.aabbWithAABB(light.aabb,r.model.worldBounds)})),
+    lightCullResults:culling?.lightBoundsCullingResults.map(r=>r.instances.map(m=>m.node.name)),
+    frustumResults:culling?.frustumCullingResults.map(r=>r.map(m=>m.node.name)),
+    queues:culling&&Array.from(culling.renderQueueIndex.entries(),([key,i])=>{const q=culling.renderQueues[i];return {key,flags:q.sceneFlags,camera:q.camera?.name,lightByteOffset:q.lightByteOffset,opaque:q.opaqueQueue.instances.length,blend:q.transparentQueue.instances.length};}),
+    passes:renderers.map(r=>r.sharedMaterials.map(m=>m.passes.map(p=>({phaseID:p.phaseID, blend:p.blendState.targets[0].blend, add:p.defines.CC_FORWARD_ADD||false}))))
+   };
+  }
   let lightOffSample=null;
   if(point){point.enabled=false;await step();lightOffSample=get(cap.sceneColor.readPixels(),28,48);point.enabled=true;await step();}
   const peerOn=peerRT.readPixels(),activeLayers=renderers.map(r=>({slots:r.sharedMaterials.length,layer:r.node.layer,modelFlags:r.model.visFlags,transmission:r.sharedMaterials.map(m=>m.passes[0].defines.USE_AIR_TRANSMISSION??false)}));
@@ -59,7 +84,7 @@ try{
   if(!peerOn||!peerOff)throw Error('peer readback absent');
   const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array(data))),b=>b.toString(16).padStart(2,'0')).join('');
   const roi=p=>{const result=[];for(let y=32;y<64;y++)for(let x=12;x<32;x++)result.push(...get(p,x,y));return result;};
-  rows.push({mixed,lightOffSample,renderers:activeLayers,peerVisibility:peer.visibility,peerOnGreen:count(peerOn),peerOffGreen:count(peerOff),peerOnOpaqueROI:await digest(roi(peerOn)),peerOffOpaqueROI:await digest(roi(peerOff)),captureHash:await digest(raw),captureGlassSample:get(raw,68,48),emptySample:get(raw,90,90),captureGreen:count(raw),mainGreen:count(main),captureRed:redCount(raw),mainRed:redCount(main),captureSample:get(raw,28,48),mainSample:get(main,28,48)});
+  rows.push({mixed,lightOffSample,lightDiagnostics,renderers:activeLayers,peerVisibility:peer.visibility,peerOnGreen:count(peerOn),peerOffGreen:count(peerOff),peerOnOpaqueROI:await digest(roi(peerOn)),peerOffOpaqueROI:await digest(roi(peerOff)),captureHash:await digest(raw),captureGlassSample:get(raw,68,48),emptySample:get(raw,90,90),captureGreen:count(raw),mainGreen:count(main),captureRed:redCount(raw),mainRed:redCount(main),captureSample:get(raw,28,48),mainSample:get(main,28,48)});
   (window.shots??={})[mixed?'mixed-capture':'separate-capture']=png(raw);window.shots[mixed?'mixed-main':'separate-main']=png(main);window.shots[mixed?'mixed-peer-on':'separate-peer-on']=png(peerOn);window.shots[mixed?'mixed-peer-off':'separate-peer-off']=png(peerOff);
   if(withLifecycle&&mixed){
    const r=renderers[0],initialLayer=r.node.layer,originalCapture=cap.sceneColor;
