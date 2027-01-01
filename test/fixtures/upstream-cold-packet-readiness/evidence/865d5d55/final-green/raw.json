@@ -1,0 +1,462 @@
+{
+  "chromium": "158.0.8127.0",
+  "sdkSha256": "865d5d55369adbe34b339f853637c02e9e197ecee568e9b74b38b04bf50856b7",
+  "sourceBinding": {
+    "compared": 1092,
+    "mismatches": [],
+    "matches": true,
+    "receiptSha256": "f6b1a9ec2be257284abcccb9f503919fed58cdc65f89563b6e504f20062258a8",
+    "origin": "compiler-map"
+  },
+  "fixtureHashes": {
+    "minimal-effect.json": "c7b4440c209012441a9d85d1c3b742de8f9cfc346a81dfe57e635c20d4b51dbc",
+    "probe.mjs": "e2e5ba35972c5dd0c1360b3f55871b04001c1fec260aca53de9cf560edc6db55"
+  },
+  "rows": [
+    {
+      "receipt": {
+        "rows": [
+          {
+            "label": "rgba8",
+            "format": 35,
+            "samples": 1,
+            "actual": [
+              1,
+              2,
+              1
+            ],
+            "nativeBinds": [
+              1,
+              2,
+              1
+            ],
+            "center": [
+              0.5019607843137255,
+              0,
+              0.5019607843137255,
+              1
+            ],
+            "outside": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "async": [
+              {
+                "phase": "prepare-rgba8",
+                "method": "async",
+                "name": "u02-cold-packet-material|clip-camera-material vertex",
+                "targets": [
+                  {
+                    "format": "rgba8unorm"
+                  }
+                ],
+                "samples": 1,
+                "cull": "none",
+                "depth": true,
+                "status": "resolved",
+                "pipeline": 1
+              },
+              {
+                "phase": "prepare-rgba8",
+                "method": "async",
+                "name": "u02-cold-packet-material|clip-camera-material vertex",
+                "targets": [
+                  {
+                    "format": "rgba8unorm",
+                    "blend": {
+                      "color": {
+                        "dstFactor": "one-minus-src-alpha",
+                        "operation": "add",
+                        "srcFactor": "src-alpha"
+                      },
+                      "alpha": {
+                        "dstFactor": "one-minus-src-alpha",
+                        "operation": "add",
+                        "srcFactor": "one"
+                      }
+                    }
+                  }
+                ],
+                "samples": 1,
+                "cull": "none",
+                "depth": false,
+                "status": "resolved",
+                "pipeline": 2
+              }
+            ]
+          },
+          {
+            "label": "rgba16f-msaa4",
+            "format": 41,
+            "samples": 4,
+            "actual": [
+              3,
+              4,
+              3
+            ],
+            "nativeBinds": [
+              3,
+              4,
+              3
+            ],
+            "center": [
+              0.5,
+              0,
+              0.5,
+              1
+            ],
+            "outside": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "async": [
+              {
+                "phase": "prepare-rgba16f-msaa4",
+                "method": "async",
+                "name": "u02-cold-packet-material|clip-camera-material vertex",
+                "targets": [
+                  {
+                    "format": "rgba16float"
+                  }
+                ],
+                "samples": 4,
+                "cull": "none",
+                "depth": true,
+                "status": "resolved",
+                "pipeline": 3
+              },
+              {
+                "phase": "prepare-rgba16f-msaa4",
+                "method": "async",
+                "name": "u02-cold-packet-material|clip-camera-material vertex",
+                "targets": [
+                  {
+                    "format": "rgba16float",
+                    "blend": {
+                      "color": {
+                        "dstFactor": "one-minus-src-alpha",
+                        "operation": "add",
+                        "srcFactor": "src-alpha"
+                      },
+                      "alpha": {
+                        "dstFactor": "one-minus-src-alpha",
+                        "operation": "add",
+                        "srcFactor": "one"
+                      }
+                    }
+                  }
+                ],
+                "samples": 4,
+                "cull": "none",
+                "depth": false,
+                "status": "resolved",
+                "pipeline": 4
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "label": "actual material contains opaque and BLEND passes",
+            "pass": true
+          },
+          {
+            "label": "actual material program variants",
+            "pass": true
+          },
+          {
+            "label": "actual requested native samples rgba8",
+            "pass": true
+          },
+          {
+            "label": "real unbound active camera resource rejected",
+            "pass": true
+          },
+          {
+            "label": "two distinct actual cold async material PSOs rgba8",
+            "pass": true
+          },
+          {
+            "label": "no native discovery material draw/sync compile before ready rgba8",
+            "pass": true
+          },
+          {
+            "label": "same concrete pass cache across sources; blend distinct rgba8",
+            "pass": true
+          },
+          {
+            "label": "first normal GFX cache lookup identical rgba8 0",
+            "pass": true
+          },
+          {
+            "label": "first normal GFX cache lookup identical rgba8 1",
+            "pass": true
+          },
+          {
+            "label": "first normal GFX cache lookup identical rgba8 2",
+            "pass": true
+          },
+          {
+            "label": "actual first draw validation rgba8 ",
+            "pass": true
+          },
+          {
+            "label": "zero selected native sync material creation on first draw rgba8",
+            "pass": true
+          },
+          {
+            "label": "first normal native setPipeline uses prepared pipeline rgba8",
+            "pass": true
+          },
+          {
+            "label": "three actual native draw calls rgba8",
+            "pass": true
+          },
+          {
+            "label": "native blend/back-winding/depth oracle rgba8 0.5019607843137255,0,0.5019607843137255,1",
+            "pass": true
+          },
+          {
+            "label": "native clear outside rgba8",
+            "pass": true
+          },
+          {
+            "label": "actual requested native samples rgba16f-msaa4",
+            "pass": true
+          },
+          {
+            "label": "two distinct actual cold async material PSOs rgba16f-msaa4",
+            "pass": true
+          },
+          {
+            "label": "no native discovery material draw/sync compile before ready rgba16f-msaa4",
+            "pass": true
+          },
+          {
+            "label": "same concrete pass cache across sources; blend distinct rgba16f-msaa4",
+            "pass": true
+          },
+          {
+            "label": "first normal GFX cache lookup identical rgba16f-msaa4 0",
+            "pass": true
+          },
+          {
+            "label": "first normal GFX cache lookup identical rgba16f-msaa4 1",
+            "pass": true
+          },
+          {
+            "label": "first normal GFX cache lookup identical rgba16f-msaa4 2",
+            "pass": true
+          },
+          {
+            "label": "actual first draw validation rgba16f-msaa4 ",
+            "pass": true
+          },
+          {
+            "label": "zero selected native sync material creation on first draw rgba16f-msaa4",
+            "pass": true
+          },
+          {
+            "label": "first normal native setPipeline uses prepared pipeline rgba16f-msaa4",
+            "pass": true
+          },
+          {
+            "label": "three actual native draw calls rgba16f-msaa4",
+            "pass": true
+          },
+          {
+            "label": "native blend/back-winding/depth oracle rgba16f-msaa4 0.5,0,0.5,1",
+            "pass": true
+          },
+          {
+            "label": "native clear outside rgba16f-msaa4",
+            "pass": true
+          },
+          {
+            "label": "no uncaptured native validation errors",
+            "pass": true
+          }
+        ],
+        "traces": [
+          {
+            "phase": "prepare-rgba8",
+            "method": "async",
+            "name": "u02-cold-packet-material|clip-camera-material vertex",
+            "targets": [
+              {
+                "format": "rgba8unorm"
+              }
+            ],
+            "samples": 1,
+            "cull": "none",
+            "depth": true,
+            "status": "resolved",
+            "pipeline": 1
+          },
+          {
+            "phase": "prepare-rgba8",
+            "method": "async",
+            "name": "u02-cold-packet-material|clip-camera-material vertex",
+            "targets": [
+              {
+                "format": "rgba8unorm",
+                "blend": {
+                  "color": {
+                    "dstFactor": "one-minus-src-alpha",
+                    "operation": "add",
+                    "srcFactor": "src-alpha"
+                  },
+                  "alpha": {
+                    "dstFactor": "one-minus-src-alpha",
+                    "operation": "add",
+                    "srcFactor": "one"
+                  }
+                }
+              }
+            ],
+            "samples": 1,
+            "cull": "none",
+            "depth": false,
+            "status": "resolved",
+            "pipeline": 2
+          },
+          {
+            "phase": "first-draw-rgba8",
+            "method": "native-set",
+            "pipeline": 1
+          },
+          {
+            "phase": "first-draw-rgba8",
+            "method": "draw"
+          },
+          {
+            "phase": "first-draw-rgba8",
+            "method": "native-set",
+            "pipeline": 2
+          },
+          {
+            "phase": "first-draw-rgba8",
+            "method": "draw"
+          },
+          {
+            "phase": "first-draw-rgba8",
+            "method": "native-set",
+            "pipeline": 1
+          },
+          {
+            "phase": "first-draw-rgba8",
+            "method": "draw"
+          },
+          {
+            "phase": "first-draw-rgba8",
+            "method": "submit"
+          },
+          {
+            "phase": "native-readback-rgba8",
+            "method": "submit"
+          },
+          {
+            "phase": "prepare-rgba16f-msaa4",
+            "method": "async",
+            "name": "u02-cold-packet-material|clip-camera-material vertex",
+            "targets": [
+              {
+                "format": "rgba16float"
+              }
+            ],
+            "samples": 4,
+            "cull": "none",
+            "depth": true,
+            "status": "resolved",
+            "pipeline": 3
+          },
+          {
+            "phase": "prepare-rgba16f-msaa4",
+            "method": "async",
+            "name": "u02-cold-packet-material|clip-camera-material vertex",
+            "targets": [
+              {
+                "format": "rgba16float",
+                "blend": {
+                  "color": {
+                    "dstFactor": "one-minus-src-alpha",
+                    "operation": "add",
+                    "srcFactor": "src-alpha"
+                  },
+                  "alpha": {
+                    "dstFactor": "one-minus-src-alpha",
+                    "operation": "add",
+                    "srcFactor": "one"
+                  }
+                }
+              }
+            ],
+            "samples": 4,
+            "cull": "none",
+            "depth": false,
+            "status": "resolved",
+            "pipeline": 4
+          },
+          {
+            "phase": "first-draw-rgba16f-msaa4",
+            "method": "native-set",
+            "pipeline": 3
+          },
+          {
+            "phase": "first-draw-rgba16f-msaa4",
+            "method": "draw"
+          },
+          {
+            "phase": "first-draw-rgba16f-msaa4",
+            "method": "native-set",
+            "pipeline": 4
+          },
+          {
+            "phase": "first-draw-rgba16f-msaa4",
+            "method": "draw"
+          },
+          {
+            "phase": "first-draw-rgba16f-msaa4",
+            "method": "native-set",
+            "pipeline": 3
+          },
+          {
+            "phase": "first-draw-rgba16f-msaa4",
+            "method": "draw"
+          },
+          {
+            "phase": "first-draw-rgba16f-msaa4",
+            "method": "submit"
+          },
+          {
+            "phase": "first-draw-rgba16f-msaa4",
+            "method": "submit"
+          },
+          {
+            "phase": "native-readback-rgba16f-msaa4",
+            "method": "submit"
+          }
+        ],
+        "validationErrors": [],
+        "scope": "actual first draw of explicit authored two-pass material, no automatic scene graph admission",
+        "closed": true
+      },
+      "images": [
+        {
+          "name": "rgba8.png",
+          "sha256": "79aa7abab1f345e3c0a57d87344794267cdf6bbf9065aea1338456ab227f534b"
+        },
+        {
+          "name": "rgba16f-msaa4.png",
+          "sha256": "4346e56ab8f43d2c3e8b45d0175d6e54a91167495ce337fb9af5270184339df8"
+        }
+      ],
+      "errors": [],
+      "external": []
+    }
+  ]
+}

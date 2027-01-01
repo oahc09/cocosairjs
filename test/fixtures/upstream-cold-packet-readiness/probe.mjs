@@ -107,6 +107,33 @@ const shader = seed.shaders[0],
     program = seed.name + '|clip-camera-material';
 shader.name = program;
 shader.hash = 0x3e121ef2;
+// The imported minimal JSON is the Legacy effect shape. Add the actual Custom
+// per-frequency descriptors (matching the authored native WGSL resources).
+const descriptor = (rate) => ({
+    rate,
+    blocks: [],
+    samplerTextures: [],
+    samplers: [],
+    textures: [],
+    buffers: [],
+    images: [],
+    subpassInputs: [],
+});
+shader.descriptors = [0, 1, 2, 3].map(descriptor);
+shader.descriptors[0].blocks.push({
+    name: 'CCLocal',
+    stageFlags: g.ShaderStageFlagBit.VERTEX,
+    defines: [],
+    members: [{ name: 'cc_matWorld', type: g.Type.MAT4, count: 1 }],
+});
+shader.descriptors[1].blocks.push(...shader.blocks);
+const realCameraBlock = effects
+    .flatMap((e) => e.shaders)
+    .flatMap((s) => s.descriptors?.[3]?.blocks || [])
+    .find((b) => b.name === 'CCCamera');
+if (!realCameraBlock) throw Error('Actual builtin camera descriptor metadata not found');
+shader.descriptors[3].blocks.push(realCameraBlock);
+
 // Actual shader actively reads real, authored camera and local uniform resources
 // and the regular Material tint property. Matrices are intentionally identity.
 shader.wgsl = {
