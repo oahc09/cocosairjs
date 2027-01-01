@@ -14,7 +14,7 @@ async function main(){
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  const uri='http://127.0.0.1:'+server.address().port;
- const cases=[['gl2-control',''],['webgpu-default','gpu=1'],['webgpu-opt','gpu=1'+(process.env.AIR_GPU_TX_OPT==='1'?'&opt=1':'')]];
+ const cases=process.env.AIR_GPU_TX_SCALE==='1'?[['gl2-scale10','count=10'],['webgpu-scale10','gpu=1&opt=1&count=10'],['gl2-scale100','count=100'],['webgpu-scale100','gpu=1&opt=1&count=100']]:process.env.AIR_GPU_TX_OPTICAL==='1'?[['gl2-optical','optical=1'],['webgpu-optical','gpu=1&opt=1&optical=1']]:[['gl2-control',''],['webgpu-default','gpu=1'],['webgpu-opt','gpu=1'+(process.env.AIR_GPU_TX_OPT==='1'?'&opt=1':'')]];
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-unsafe-webgpu','--enable-features=Vulkan','--use-vulkan=swiftshader']});
   const rows={};
@@ -29,8 +29,30 @@ async function main(){
   }
   console.log(JSON.stringify({chromium:browser.version(),sdkSha256:crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex'),sourceBinding,scope:cases.map(([name])=>name),rows},null,2));
   for(const [name,r] of Object.entries(rows)){
-   assert(!r.error,name+': '+r.error);assert.deepEqual(r.errors,[]);assert(r.receipt.custom);assert.equal(r.receipt.gpu,name!=='gl2-control');assert.equal(r.receipt.validation,null);
+   assert(!r.error,name+': '+r.error);assert.deepEqual(r.errors,[]);assert(r.receipt.custom);assert.equal(r.receipt.gpu,!name.startsWith('gl2'));assert.equal(r.receipt.validation,null);
    const x=r.receipt,by=Object.fromEntries(x.rows.map(v=>[v.name,v]));
+   if(x.count>1){
+    assert.equal(x.parseError,null,name+' required glass parsed');assert.equal(x.liveMaterials,x.count,name+' distinct real live materials');
+    assert(x.allBound&&x.externalRestored&&x.extraRestored,name+' shared texture and genuine retirement');
+    assert.equal(by['shared-scale'].captureHash,by['opaque-control-green'].captureHash,name+' all surfaces excluded from single capture');
+    assert.equal(x.measurements.length,8);
+    for(const m of x.measurements){
+     assert(m.drawCalls>x.count&&m.elapsedMs>0,name+' real observed draw calls and elapsed');
+     assert.equal(m.graph.filter(q=>q.label==='AirTransmissionCapture').length,1,name+' one actual capture camera graph per frame');
+    }
+    continue;
+   }
+   if(x.optical){
+    assert.equal(x.configError,null,name+' no config errors');assert.equal(x.parseError,null,name+' legally required volume/dispersion parsed');
+    assert(x.opticalMacros.USE_AIR_TRANSMISSION&&x.opticalMacros.USE_AIR_DISPERSION,name+' actual optical shader variants');
+    const baseline=by['volume-clear-no-disp'];
+    for(const [caseName,diff] of Object.entries(x.comparisons)){
+     assert(by[caseName].bound&&by[caseName].captureHash===baseline.captureHash,name+' same captured pattern '+caseName);
+     if(caseName.endsWith('restored'))assert.equal(diff.changed,0,name+' exact reset');
+     else {assert(diff.windowChanged>20&&diff.max>4,name+' actual local optical change '+caseName);assert.equal(diff.outsideChanged,0,name+' outside glass unchanged '+caseName);}
+    }
+    assert(x.terminalRestored,name+' external restore');continue;
+   }
    assert(by['opaque-control-green'].capture[1]>150&&by['opaque-control-green'].main[1]>150,name+' true opaque control');
    assert.equal(x.configError,null,name+' no configure errors');
    if(name==='webgpu-default'){assert.equal(x.parseError?.code,'GLTF_DEVICE_UNSUPPORTED',name+' unchanged explicit unsupported default');continue;}
