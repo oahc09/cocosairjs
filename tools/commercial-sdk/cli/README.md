@@ -31,3 +31,15 @@ Launch CrystalTrail.exe on an approved Windows x64 test machine. Cross-staging i
 Add `--release /path/to/sdk-release.json <reviewed-manifest-sha256>` to **each** `init`, `doctor`, `test`, `build`, `verify`, `profile`, `serve` or `windows` invocation above. Supply the actual release SDK tarball to `init`. The same explicit choice follows the app through installation, build and execution; omitting the option retains the pinned historical R12 behavior. `doctor` verifies installed members including declarations, license notices and decoder bytes, not only the root bundle. The SHA must come from a trusted handoff independent of the files being checked. A hash is not a publisher signature or rights sign-off.
 
 `test <project>` runs its real Node rules test process. `verify <output>` reads back each mounted file and binds the build receipt to the exact reviewed release (not just its engine JS). `profile <output>` emits JSON for package bytes, largest asset and local read/hash time; it is not GPU or gameplay profiling. Rebuild older unpinned current-candidate outputs before serving; the legacy R12 contract remains supported.
+
+### Cross-stage the three packaged games and prepare Steam templates (offline)
+Given an installed product folder produced by the SDK packer, an independently reviewed SDK manifest pin, and the official pinned Electron Windows x64 ZIP:
+
+```sh
+air-commercial windows-game rune-expedition-installed electron-v45.8.2-win32-x64.zip rune-win --release sdk-release.json "$SDK_PIN"
+# Independently retain the emitted stage receipt hash alongside version provenance.
+air-commercial steam-prepare rune-win "$STAGE_PIN" rune-steam-template --release sdk-release.json "$SDK_PIN"
+air-commercial steam-verify rune-win "$STAGE_PIN" rune-steam-template --release sdk-release.json "$SDK_PIN"
+```
+
+The installed Rune Expedition, Star Tide Defense and Refraction Sanctum payloads use the same desktop adapter with distinct product names (and therefore separate user-data locations). Run the commands on each separately. The two placeholder VDF files and launch/depot plan must be in a sibling directory, never mixed into shipped content. Every file is read back, including the native runtime, host modules, actual game resources and bundled notices. These commands neither contact Steam nor create upload-ready configuration. Windows execution, native save recovery, actual GPU/controller, rights, Steamworks and the private branch install/update/rollback are **not verified** by cross-packaging.

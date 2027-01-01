@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { digest, mountAssets, resourceResponse } from './host/local-resource-contract.mjs';
 
+import { stageGame, steamPreparation } from './desktop-stage.mjs';
 import { readProfile, verifyInstallation, verifyFile } from './release-profile.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 let sdkHash = 'd49d3ac22a927cdf92ce6b92913b188a372fb9be5e60a37c058bd705273cc072';
@@ -251,12 +252,26 @@ try {
         console.log('Build complete');
     } else if (cmd === 'serve' && a.length === 2 && /^\d+$/.test(a[1]) && Number(a[1]) <= 65535)
         serve(a[0], Number(a[1]));
-    else if (cmd === 'windows' && a.length === 3) {
+    else if (cmd === 'windows-game' && a.length === 3) {
+        let result;
+        atomic(a[2], (temporary) => {
+            result = stageGame(a[0], a[1], temporary, release, releasePin);
+        });
+        console.log(JSON.stringify(result));
+    } else if (cmd === 'steam-prepare' && a.length === 3) {
+        let result;
+        atomic(a[2], (temporary) => {
+            result = steamPreparation(a[0], a[1], temporary, release, releasePin, true);
+        });
+        console.log(JSON.stringify(result));
+    } else if (cmd === 'steam-verify' && a.length === 3) {
+        console.log(JSON.stringify(steamPreparation(a[0], a[1], a[2], release, releasePin, false)));
+    } else if (cmd === 'windows' && a.length === 3) {
         windows(...a);
         console.log('Static Windows package staged; not executed');
     } else
         throw Error(
-            'Usage: air-commercial init <new-project> <SDK.tgz> | doctor <project> | build <project> <new-output> | test <project> | verify <output> | profile <output> | serve <output> <port> | windows <output> <Electron.zip> <new-output>',
+            'Usage: air-commercial init <new-project> <SDK.tgz> | doctor <project> | build <project> <new-output> | test <project> | verify <output> | profile <output> | serve <output> <port> | windows <output> <Electron.zip> <new-output> | windows-game <installed-game> <Electron.zip> <new-stage> | steam-prepare|steam-verify <stage> <reviewed-stage-receipt-sha256> <sibling-preparation-directory>',
         );
 } catch (e) {
     console.error('air-commercial:', e.message);

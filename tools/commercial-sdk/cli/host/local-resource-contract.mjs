@@ -12,6 +12,7 @@ const mime = Object.freeze({
     '.json': 'application/json',
     '.wasm': 'application/wasm',
     '.png': 'image/png',
+    '.wav': 'audio/wav',
     '.glb': 'model/gltf-binary',
     '.bin': 'application/octet-stream',
 });
