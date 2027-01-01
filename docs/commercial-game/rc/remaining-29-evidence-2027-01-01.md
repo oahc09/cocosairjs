@@ -46,3 +46,5 @@ The engineering candidate is still a draft. **0/12 release gates are independent
 RC04-03 and RC06-B3 now have partial evidence ([current six-window software pressure witness](star-tide-pressure-current-2027-01-01.json)), not verification/sign-off. The 29-item table above remains a historic checkpoint; 27 are still not verified, and the newly partial two still require all listed target and business-quality predicates. No gate signed.
 
 RC06-A3 is now also partial after the [actual paired bilingual Rune campaign](rune-bilingual-current-2027-01-01.json); 26 of the historic 29 remain NOT_VERIFIED. Remaining work for A3 includes full-product art/accessibility and independent visual/audio review, not another identical guided traversal.
+
+RC04-01, RC04-02 and RC06-C3 now partial after a [real 3-theme chunk1/chunk5 A/B](refraction-ab-current-2027-01-01.json). 23 of the original 29 remain NOT_VERIFIED. These three require target GPU/quality review and full visual/performance criteria; software slow RAF timings remain recorded. This is not a historical pre-batching artifact or a pass on the physical gate.
