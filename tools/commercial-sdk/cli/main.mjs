@@ -11,6 +11,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 let sdkHash = 'd49d3ac22a927cdf92ce6b92913b188a372fb9be5e60a37c058bd705273cc072';
 let bundleHash = '753a479bec1a31fef4bc362f00a6d255ae63abca263ab318c3704c461f779b18';
 let release = null;
+let releasePin = null;
 const winHash = '995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3';
 const csp =
     "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; worker-src 'self' blob:; img-src 'self' data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
@@ -86,6 +87,39 @@ function loaded(dir) {
     if (engine?.sha256 !== bundleHash) throw Error('Built SDK identity mismatch');
     return { manifest, mounted };
 }
+function verifiedBuild(dir) {
+    const { manifest, mounted } = loaded(dir);
+    const r = JSON.parse(requireFile(path.join(dir, 'receipt.json'), 'build identity receipt'));
+    if (
+        r.bundleHash !== bundleHash ||
+        r.sdkHash !== sdkHash ||
+        r.assets !== mounted.count ||
+        r.bytes !== mounted.bytes ||
+        (release && (r.candidateCommit !== release.candidateCommit || r.releaseManifestSha256 !== releasePin)) ||
+        (!release && (r.candidateCommit !== undefined || r.releaseManifestSha256 !== undefined))
+    )
+        throw Error('Built release receipt mismatch; rebuild this output with the reviewed release');
+    return { manifest, mounted };
+}
+function reportBuild(dir, profile) {
+    const start = process.hrtime.bigint();
+    const { manifest, mounted } = verifiedBuild(dir);
+    const result = {
+        scope: 'verified local web package, not Windows or Steam acceptance',
+        sdkHash,
+        bundleHash,
+        releaseManifestSha256: releasePin,
+        candidateCommit: release?.candidateCommit ?? null,
+        assets: mounted.count,
+        resourceBytes: mounted.bytes,
+    };
+    if (profile) {
+        result.scope = 'local package read and digest profile only, not game FPS or target hardware performance';
+        result.readAndVerifyMs = Number(process.hrtime.bigint() - start) / 1e6;
+        result.largestAsset = manifest.reduce((a, b) => (a.size > b.size ? a : b)).id;
+    }
+    console.log(JSON.stringify(result));
+}
 function build(project, out) {
     const { pkg, bundle } = sdk(project);
     atomic(out, (stage) => {
@@ -107,14 +141,14 @@ function build(project, out) {
         json(path.join(stage, 'receipt.json'), {
             sdkHash,
             bundleHash,
-            ...(release && { candidateCommit: release.candidateCommit }),
+            ...(release && { candidateCommit: release.candidateCommit, releaseManifestSha256: releasePin }),
             assets: m.count,
             bytes: m.bytes,
         });
     });
 }
 function serve(dir, port) {
-    const { mounted } = loaded(dir);
+    const { mounted } = verifiedBuild(dir);
     const server = http.createServer((req, res) => {
         const host = '127.0.0.1:' + server.address().port;
         const r = resourceResponse(mounted, {
@@ -131,7 +165,7 @@ function serve(dir, port) {
     server.listen(port, '127.0.0.1', () => console.log('http://127.0.0.1:' + server.address().port + '/'));
 }
 function windows(dir, archive, out) {
-    const { manifest } = loaded(dir);
+    const { manifest } = verifiedBuild(dir);
     check(requireFile(archive, 'official Electron 45.8.2 Windows x64 ZIP'), winHash, 'Electron archive');
     atomic(out, (stage) => {
         const r = spawnSync('unzip', ['-q', path.resolve(archive), '-d', stage], { encoding: 'utf8' });
@@ -184,6 +218,7 @@ try {
             throw Error('Expected --release <manifest> <reviewed-sha256> as the final arguments');
         const [, manifest, pin] = a.splice(index, 3);
         release = readProfile(manifest, pin);
+        releasePin = pin;
         sdkHash = release.archive.sha256;
         bundleHash = release.files.find((f) => f.path === 'build/npm/cocosair.module.js').sha256;
     }
@@ -196,11 +231,21 @@ try {
             JSON.stringify({
                 sdkHash,
                 bundleHash,
-                ...(release && { candidateCommit: release.candidateCommit }),
+                ...(release && { candidateCommit: release.candidateCommit, releaseManifestSha256: releasePin }),
                 node: process.version,
                 ready: true,
             }),
         );
+    } else if (cmd === 'test' && a.length === 1) {
+        sdk(a[0]);
+        const result = spawnSync(process.execPath, ['--test', 'rules.test.mjs'], {
+            cwd: path.resolve(a[0]),
+            stdio: 'inherit',
+        });
+        if (result.status !== 0)
+            throw Error('Project tests did not pass: ' + (result.error?.message || result.signal || result.status));
+    } else if (['verify', 'profile'].includes(cmd) && a.length === 1) {
+        reportBuild(a[0], cmd === 'profile');
     } else if (cmd === 'build' && a.length === 2) {
         build(...a);
         console.log('Build complete');
@@ -211,7 +256,7 @@ try {
         console.log('Static Windows package staged; not executed');
     } else
         throw Error(
-            'Usage: air-commercial init <new-project> <SDK.tgz> | doctor <project> | build <project> <new-output> | serve <output> <port> | windows <output> <Electron.zip> <new-output>',
+            'Usage: air-commercial init <new-project> <SDK.tgz> | doctor <project> | build <project> <new-output> | test <project> | verify <output> | profile <output> | serve <output> <port> | windows <output> <Electron.zip> <new-output>',
         );
 } catch (e) {
     console.error('air-commercial:', e.message);
