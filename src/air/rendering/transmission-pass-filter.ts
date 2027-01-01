@@ -21,6 +21,8 @@
 */
 
 import type { Camera } from '../../cocos/render-scene/scene/camera';
+import type { DescriptorSet } from '../../cocos/gfx';
+import type { Pass } from '../../cocos/render-scene/core/pass';
 import type { SubModel } from '../../cocos/render-scene/scene/submodel';
 
 /**
@@ -71,4 +73,19 @@ export function hasAirTransmissionMainViewBinder(camera: Camera | null | undefin
 
 export function beginAirTransmissionMainView(camera: Camera | null): (() => void) | undefined {
     return camera ? mainViewBinders.get(camera)?.() : undefined;
+}
+
+// Only actual Custom scene recording enters this scope; shadow/probe and
+// camera graph construction never bind a private transmission descriptor.
+type ViewDescriptorResolver = (pass: Pass) => DescriptorSet;
+let activeViewDescriptor: ViewDescriptorResolver | undefined;
+
+export function beginAirTransmissionDescriptorScope(resolver: ViewDescriptorResolver): () => void {
+    const before = activeViewDescriptor;
+    activeViewDescriptor = resolver;
+    return () => { activeViewDescriptor = before; };
+}
+export function resolveAirTransmissionDrawDescriptor(pass: Pass): DescriptorSet {
+    return activeViewDescriptor && pass.defines.USE_AIR_TRANSMISSION
+        ? activeViewDescriptor(pass) : pass.descriptorSet;
 }

@@ -48,7 +48,9 @@ import { MeshRenderer } from '../../cocos/3d/framework/mesh-renderer';
 import { Vec4 } from '../../cocos/core/math';
 import { director } from '../../cocos/game/director';
 import type { WebGPUDevice } from '../../cocos/gfx/webgpu/webgpu-device';
-import { setAirTransmissionCaptureCamera, setAirTransmissionMainViewBinder } from './transmission-pass-filter';
+import { beginAirTransmissionDescriptorScope, setAirTransmissionCaptureCamera, setAirTransmissionMainViewBinder } from './transmission-pass-filter';
+import { AirTransmissionViewDescriptor } from './transmission-view-descriptor';
+import type { Pass } from '../../cocos/render-scene/core/pass';
 import { setTransmissionPipelineAvailable } from '../assets/gltf/material/transmission-capability';
 
 /** Reserved fast-path layer for wholly transmitting renderers. Mixed slots retain the original layer. */
@@ -56,6 +58,7 @@ export const TRANSMISSION_LAYER = 1 << 26;
 
 const active = new Set<AirTransmissionCapture>();
 const experimentalWebGPUViews = new WeakSet<AirTransmissionCapture>();
+const experimentalWebGPUMultiViews = new WeakSet<AirTransmissionCapture>();
 
 function captureDeviceCapable(capture: AirTransmissionCapture): boolean {
     if (webgl2Capable()) return true;
@@ -80,6 +83,9 @@ export interface AirTransmissionOptics {
     /** Experimental Custom WebGPU full-viewport, single native camera capture.
      * Deferred multi-view rebinding, projected optics and mip chains remain unsupported. */
     experimentalWebGPUSingleView?: boolean;
+    /** Experimental same-scene registered Custom WebGPU views with immutable
+     * per-view material descriptors; plain perspective, no projected/mip optics. */
+    experimentalWebGPUMultiView?: boolean;
 }
 interface TransmissionOwner {
     capture: AirTransmissionCapture;
@@ -132,13 +138,18 @@ export class AirTransmissionCapture extends Component {
     /** Configure before assigning mainCamera. Legacy optical behavior remains the default. */
     public configureOptics(options: AirTransmissionOptics): void {
         if (this._main || this._off) throw new Error('[AIR_E_TRANSMISSION_OPTICS] configure before assigning mainCamera');
-        if (!options || Object.keys(options).some((key) => !['projected', 'roughnessMipmaps', 'experimentalWebGPUSingleView'].includes(key))
+        if (!options || Object.keys(options).some((key) => !['projected', 'roughnessMipmaps', 'experimentalWebGPUSingleView', 'experimentalWebGPUMultiView'].includes(key))
             || Object.values(options).some((value) => typeof value !== 'boolean'))
             throw new Error('[AIR_E_TRANSMISSION_OPTICS] expected supported optical option booleans');
-        if (options.experimentalWebGPUSingleView && (options.projected || options.roughnessMipmaps)) {
+        if (options.experimentalWebGPUSingleView && options.experimentalWebGPUMultiView) {
+            throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] choose one experimental WebGPU view mode');
+        }
+        if ((options.experimentalWebGPUSingleView || options.experimentalWebGPUMultiView) && (options.projected || options.roughnessMipmaps)) {
             throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] experimental WebGPU does not support projected/mip optics');
         }
-        if (options.experimentalWebGPUSingleView) experimentalWebGPUViews.add(this);
+        if (options.experimentalWebGPUMultiView) experimentalWebGPUMultiViews.add(this);
+        else experimentalWebGPUMultiViews.delete(this);
+        if (options.experimentalWebGPUSingleView || options.experimentalWebGPUMultiView) experimentalWebGPUViews.add(this);
         else experimentalWebGPUViews.delete(this);
         this._optics = Number(options.projected ?? false) + 2 * Number(options.roughnessMipmaps ?? false);
     }
@@ -184,6 +195,7 @@ export class AirTransmissionCapture extends Component {
     private _h = 0;
     private _bound: MeshRenderer[] = [];
     private _prevVisibility: number | null = null;
+    private readonly _viewDescriptors = new Map<Pass, AirTransmissionViewDescriptor>();
 
     get sceneColor (): RenderTexture | null { return this._target?.renderTexture ?? this._rt; }
     /** Borrow the currently sampled native texture; mipmapped when requested. */
@@ -193,7 +205,8 @@ export class AirTransmissionCapture extends Component {
         for (const capture of active) {
             if (capture !== this && capture.enabledInHierarchy && capture.mainCamera
                 && capture.node.scene === this.node.scene && deviceManager.gfxDevice?.gfxAPI === API.WEBGPU
-                && (experimentalWebGPUViews.has(capture) || experimentalWebGPUViews.has(this))) {
+                && (experimentalWebGPUViews.has(capture) || experimentalWebGPUViews.has(this))
+                && !(experimentalWebGPUMultiViews.has(capture) && experimentalWebGPUMultiViews.has(this))) {
                 throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] deferred same-scene multiple captures are unsupported');
             }
             if (capture !== this && capture.enabledInHierarchy && capture.mainCamera === camera) {
@@ -207,11 +220,57 @@ export class AirTransmissionCapture extends Component {
             && !!capture.mainCamera && !!capture.sceneColor?.isValid);
     }
 
+    private _retireViewDescriptors(): void {
+        for (const descriptor of this._viewDescriptors.values()) descriptor.destroy();
+        this._viewDescriptors.clear();
+    }
+
+    private _beginDeferredMultiView(): (() => void) | undefined {
+        const target = this.sampledSceneColor;
+        const texture = target?.getGFXTexture();
+        const device = deviceManager.gfxDevice;
+        if (!target || !texture || !device || this._w <= 0 || this._h <= 0) {
+            throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] missing current native capture');
+        }
+        const live = new Set<Pass>();
+        for (const owner of this._activeSceneViews()) {
+            for (const renderer of owner._bound) {
+                if (!renderer.isValid || !renderer.enabledInHierarchy) continue;
+                const record = owned.get(renderer);
+                if (record?.capture !== owner) continue;
+                for (const state of record.slots.values()) {
+                    if (!state.material.isValid) continue;
+                    for (const pass of state.material.passes) if (pass.defines.USE_AIR_TRANSMISSION) {
+                        if (pass.defines.USE_INSTANCING) throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] instanced transmission is unsupported');
+                        live.add(pass);
+                    }
+                }
+            }
+        }
+        for (const [pass, descriptor] of this._viewDescriptors) {
+            if (!live.has(pass) || !descriptor.matches()) {
+                descriptor.destroy();
+                this._viewDescriptors.delete(pass);
+            }
+        }
+        return beginAirTransmissionDescriptorScope((pass) => {
+            if (!live.has(pass)) throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] unowned transmission draw');
+            let snapshot = this._viewDescriptors.get(pass);
+            if (!snapshot) {
+                snapshot = new AirTransmissionViewDescriptor(pass, device);
+                this._viewDescriptors.set(pass, snapshot);
+            }
+            return snapshot.update(director.getTotalFrames(), texture, device.getSampler(target.getSamplerInfo()), this._w, this._h);
+        });
+    }
+
     /** Scope the existing live material instances to the actual drawing camera.
      * GL's primary command buffer binds and draws immediately; never use this
      * mutable binding scheme for a deferred-submission backend such as WebGPU. */
     private _beginMainView(): (() => void) | undefined {
-        if (!webgl2Capable()) return undefined;
+        if (!webgl2Capable()) {
+            return experimentalWebGPUMultiViews.has(this) ? this._beginDeferredMultiView() : undefined;
+        }
         const views = this._activeSceneViews();
         if (views.length < 2 || !this.sampledSceneColor) return undefined;
         const info = new Vec4(this._w, this._h, 1 / Math.max(this._w, 1), 1 / Math.max(this._h, 1));
@@ -405,7 +464,7 @@ export class AirTransmissionCapture extends Component {
     private _rescan (main: Camera): void {
         const scene = this.node && this.node.scene;
         if (!scene) { return; }
-        const multiview = this._activeSceneViews().length > 1;
+        const multiview = experimentalWebGPUMultiViews.has(this) || this._activeSceneViews().length > 1;
         if (multiview) this._restoreMainVisibility(main);
         for (const renderer of scene.getComponentsInChildren(MeshRenderer)) {
             const node = renderer.node;
@@ -463,6 +522,7 @@ export class AirTransmissionCapture extends Component {
     }
 
     private _releaseBindings (restore: boolean): void {
+        this._retireViewDescriptors();
         for (const renderer of this._bound) { this._releaseRenderer(renderer, restore); }
         this._bound.length = 0;
     }
@@ -501,8 +561,14 @@ export class AirTransmissionCapture extends Component {
             // Shared material values are not safe across other deferred views.
             // Until immutable per-view descriptor snapshots are available, fail closed.
             const camera = main.camera;
+            const supportedPeer = (view: NonNullable<typeof camera>): boolean => {
+                if (!experimentalWebGPUMultiViews.has(this)) return false;
+                return [...active].some(capture => capture !== this && experimentalWebGPUMultiViews.has(capture)
+                    && capture.enabledInHierarchy && capture.node.scene === this.node.scene
+                    && (capture.mainCamera?.camera === view || capture._off?.camera === view));
+            };
             if (camera?.scene?.cameras.some((view) => view.enabled && view !== camera && view !== this._off?.camera
-                && (view.visibility & camera.visibility) !== 0)) {
+                && (view.visibility & camera.visibility) !== 0 && !supportedPeer(view))) {
                 throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] overlapping deferred camera is unsupported');
             }
         }
