@@ -46,6 +46,61 @@ async function main() {
             );
         if (!f.startsWith(base + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile())
             return res.writeHead(404).end();
+        if (process.env.AIR_G07_GRID_FIX && rel === customAssets + '/custom-effects.json') {
+            // Independent same-scene local intervention; not final SDK acceptance.
+            const original = fs.readFileSync(f), data = JSON.parse(original);
+            const hbao = data.find((d) => d.name === 'pipeline/post-process/hbao');
+            const hashes = [3465281292, 2628481242, 3381939462];
+            const replacements = [
+                ['#define g_AOResolution cc_screenSize.xy', '#define g_AOResolution vec2(textureSize(DepthTex, 0))'],
+                ['#define g_InvAOResolution cc_screenSize.zw', '#define g_InvAOResolution (1.0 / vec2(textureSize(DepthTex, 0)))'],
+                ['#define g_InvFullResolution cc_screenSize.zw', '#define g_InvFullResolution (1.0 / vec2(textureSize(DepthTex, 0)))'],
+            ];
+            const matched = hbao.shaders.filter((s) => hashes.includes(s.hash));
+            assert.equal(matched.length, 3);
+            for (const shader of matched) for (const [old, replacement] of replacements) {
+                assert.equal(shader.glsl4.frag.split(old).length, 2);
+                shader.glsl4.frag = shader.glsl4.frag.replace(old, replacement);
+            }
+            const changed = Buffer.from(JSON.stringify(data));
+            aoDepthDiagnostic = {scope:'local native depth grid shader change; not production SDK acceptance', input:sha(original), output:sha(changed), hashes, replacements};
+            res.writeHead(200, { 'Content-Type': 'application/json' }).end(changed);
+            return;
+        }
+        if (process.env.AIR_G07_GRID_PROBE && rel === customAssets + '/custom-effects.json') {
+            // Read actual fragment-visible cc_screenSize, not inferred graph
+            // sizes. Four constant vertical stripes encode little-endian
+            // width and height in R; blurX transports main AO probe unchanged,
+            // blurY separately encodes actual native textureSize(DepthTex).
+            const original = fs.readFileSync(f),
+                data = JSON.parse(original);
+            const effect = data.find((d) => d.name === 'pipeline/post-process/hbao');
+            const patch = (hash, old, replacement) => {
+                const shader = effect.shaders.find((s) => s.hash === hash);
+                assert(shader && shader.glsl4.frag.split(old).length === 2);
+                shader.glsl4.frag = shader.glsl4.frag.replace(old, replacement);
+            };
+            const mainOld = '  float ao = CalculateAO(v_uv);\n  fragColor = vec4(ao, ao, ao, 1.0);';
+            const blurXOld = '  float ao = BlurCore(v_uv, vec2(1.0, 0.0));\n  fragColor = vec4(ao, ao, ao, 1.0);';
+            const blurYOld = '  float ao = BlurCore(v_uv, vec2(0.0, 1.0));\n  fragColor = vec4(ao, ao, ao, 1.0);';
+            const encode = (dims) => `  ivec2 dims = ${dims};
+  int stripe = clamp(int(v_uv.x*4.0),0,3);
+  int value = stripe < 2 ? dims.x : dims.y;
+  float digit = float((stripe % 2 == 0) ? (value % 256) : (value / 256))/255.0;
+  fragColor=vec4(digit,digit,digit,1.0);`;
+            patch(3465281292, mainOld, encode('ivec2(cc_screenSize.xy)'));
+            patch(2628481242, blurXOld, '  fragColor=texture(AOTexNearest,v_uv);');
+            patch(3381939462, blurYOld, encode('textureSize(DepthTex,0)'));
+            const changed = Buffer.from(JSON.stringify(data));
+            aoDepthDiagnostic = {
+                scope: 'native GLSL4 grid uniform observation only; diagnostic images not quality acceptance',
+                input: sha(original),
+                output: sha(changed),
+                hashes: [3465281292, 2628481242, 3381939462],
+            };
+            res.writeHead(200, { 'Content-Type': 'application/json' }).end(changed);
+            return;
+        }
         if (process.env.AIR_HBAO_NATIVE_DEPTH && rel === customAssets + '/custom-effects.json') {
             // Explicit one-factor local diagnostic only, not a production effect override.
             const original = fs.readFileSync(f),
@@ -409,7 +464,12 @@ async function main() {
                 const initial = await step('initial', 3);
                 assert(initial.frames > 0);
                 assert.equal(initial.crafted, process.env.AIR_CRAFTED !== '0');
-                if (process.env.AIR_LOOKDEV_DIAG) {
+                if (process.env.AIR_G07_GRID_PROBE) {
+                    assert.equal(backend, 'webgpu');
+                    await step('native-100', 3);
+                    await step('native-67', 3, ['scale', 0.67]);
+                    await step('native-50', 3, ['scale', 0.5]);
+                } else if (process.env.AIR_LOOKDEV_DIAG) {
                     assert(backend === 'webgpu');
                     for (const mode of ['base', 'ao', 'light', 'combined']) {
                         await step('look-' + mode, 16, ['lookdev', mode]);

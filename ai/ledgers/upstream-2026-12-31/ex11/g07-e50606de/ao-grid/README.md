@@ -1,0 +1,15 @@
+# EX11 G07: native HBAO grid failure and bounded intervention
+
+Source-bound SDK e50606deda6e85c9d3f1f3a332291380a51be9ed563c90f36e67aac0bee0c6eb, compiler-map 1095 exact; each local diagnostic completed natural exit 0 and browser shutdown. Stock and candidate use the same fixed EX11 native 31-state sequence; the uniform probe uses three scale states and encodes actual GLSL4 fragment values in float readback. Its images are diagnostic encodings, not quality outputs. Source override is deliberately local HTTP only, never acceptance of a rebuilt production SDK. Raw receipts, all PNGs and 27 real float arrays archived in private Library libfile_fde3_f-9abb355eba8c81918ba3ab61e8731935_ed6c7e5d2b30819199f7ccaf30186847 (12,137,395 bytes, SHA256 e24fb96b75843d82d6d634528220dd2e343cf530d5860ff10dc797b5d38dea81). Individual SHA256 in fixed-grid-results.json.
+
+Actual shader visible `cc_screenSize` is 640x400 at all scales. Actual native depth dimensions at 100/67/50% are 640x400, 428x268, 320x200. Independent stock horizontal horizon model and native AO readback establish a scale-dependent false-occlusion error on the authored rear flat surface. Native inverse projection reconstructed the plane to p95 distances .000528/.001122/.000590 world units (surface z=-12.91), so geometry is not the source of the AO bias. Only GLSL4 HBAO calculation and first/second blur macros substitute `textureSize(DepthTex,0)` and its reciprocal, leaving combine, GL1/GL3, original source and depth reconstruction formulas unchanged.
+
+| Scale | Stock rear flat AO | Local candidate rear flat AO | Stock fixed core SSIM | Candidate fixed core SSIM |
+|---|---:|---:|---:|---:|
+|100%|.996882|.996882|1|1|
+|67%|.928017|.996925|.955993431064|.958875445850|
+|50%|.777346|.998298|.909095817283|.947445800608|
+
+Native 100% screenshot byte-identical. Nonwhite actual AO minima .411765/.372549/.482353 show retained occlusion, not AO removal. 50% **FAIL** relative to unchanged .95 threshold, fixed y65:390 x40:600, Gaussian11x11 sigma1.5 crop5. No change to reference, scene, threshold or ROI. Native 50% top core stripe y70–101 has SSIM .839545, with worst x141–397 along fine upper horizontal beams; bottommost stripes .983–.987. Actual 50% screenshot shows lost subpixel detail, not broad false AO. Source already has depth-sensitive Lanczos2, positive mixed-depth coverage and history depth rejection; no independently established second algorithmic defect, therefore no sharpening/feedback tuning to reach threshold. Retain experimental status and the remaining strict failure. Synthetic software WebGPU only; no physical performance or cross-browser claim.
+
+Production runtime candidate in src/air/builtin/hbao-native-grid.ts and hbao-pass.ts: exact frozen program hashes and declaration/anchor guards; registered EffectAsset variant only for WebGPU. Test actual frozen source, immutability, incompatible hash/anchor/binding/duplicate controls and existing camera-scale: 2 suites, 7/7 PASS. Production native same-source rebuild verification pending primary integration.

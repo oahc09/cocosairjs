@@ -34,7 +34,10 @@ import { HBAO } from '../components';
 import { Texture2D } from '../../../asset/assets/texture-2d';
 import { ImageAsset } from '../../../asset/assets/image-asset';
 import { DebugViewCompositeType, DebugViewSingleType } from '../../debug-view';
-import { ClearFlagBit, Format } from '../../../gfx';
+import { API, ClearFlagBit, deviceManager, Format } from '../../../gfx';
+import { EffectAsset } from '../../../asset/assets/effect-asset';
+import { Material } from '../../../asset/assets/material';
+import { airHbaoNativeGridEffect } from '../../../../air/builtin/hbao-native-grid';
 import { Scene } from '../../../scene-graph/scene';
 import { TextureFilter, PixelFormat, WrapMode } from '../../../asset/assets/asset-enum';
 
@@ -187,6 +190,21 @@ export class HBAOPass extends SettingPass {
     name = 'HBAOPass';
     effectName = 'pipeline/post-process/hbao';
     outputNames = ['hbaoRTName', 'hbaoBluredRTName'];
+
+    get material (): Material {
+        if (!this._material && !EDITOR && deviceManager.gfxDevice?.gfxAPI === API.WEBGPU) {
+            const stock = EffectAsset.get(this.effectName);
+            const effect = stock && airHbaoNativeGridEffect(stock);
+            if (effect) {
+                const mat = new Material();
+                mat._uuid = `${this.name}-${effect.name}-material`;
+                mat.initialize({ effectAsset: effect });
+                this._material = mat;
+            }
+        }
+        return super.material;
+    }
+
 
     checkEnable (camera: Camera): boolean {
         let enable = super.checkEnable(camera);
