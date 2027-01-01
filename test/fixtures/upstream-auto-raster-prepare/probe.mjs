@@ -109,7 +109,8 @@ let active = false,
     intervention,
     pipelineAtDraw,
     nextId = 0,
-    epoch = 0;
+    epoch = 0,
+    preGraphDrawCount = 0;
 const identities = new WeakMap();
 function id(obj) {
     if (!obj) return null;
@@ -163,6 +164,7 @@ proto.setPipeline = function (p) {
 };
 for (const method of ['draw', 'drawIndexed'])
     proto[method] = function (...args) {
+        if (epoch === 0) preGraphDrawCount++;
         trace(method, { id: id(pipelineAtDraw), prepared: prepared.has(pipelineAtDraw), args });
         return methods[method].apply(this, args);
     };
@@ -337,6 +339,7 @@ try {
         captures: images,
         validationErrors,
         clockPaused: cc.game.isPaused(),
+        preGraphDrawCount,
         modelPrograms: instances.map((inst) =>
             inst.root
                 .getComponentInChildren(cc.MeshRenderer)

@@ -1,0 +1,1366 @@
+{
+  "chromium": "158.0.8127.0",
+  "sdkSha256": "f808f75e3fbbbcbc04a0c328b4b7ee8d62034f9013f398dc3f243e4ff6c11ee1",
+  "sourceBinding": {
+    "compared": 1094,
+    "mismatches": [],
+    "matches": true,
+    "receiptSha256": "26882bff89fd5701329aebd18a88c2c73ad72a081af733b2f6c1124bff0e7e3f",
+    "origin": "compiler-map"
+  },
+  "fixtureHashes": {
+    "probe.mjs": "b37bcec4ed62c07c8c8fc876882fe1fb028442bb92f4c635128e25526cf85fa5"
+  },
+  "rows": [
+    {
+      "receipt": {
+        "mode": "cold",
+        "frameBefore": 0,
+        "rows": [
+          {
+            "label": "cold",
+            "graph": {
+              "vertices": 3,
+              "compiledValidity": [
+                false,
+                false,
+                false
+              ]
+            },
+            "receipt": {
+              "packetCount": 2,
+              "pipelineCount": 2,
+              "rendered": true
+            },
+            "busyError": "AIR_E_GRAPH_PREPARE_BUSY",
+            "before": 0,
+            "after": 0,
+            "events": [
+              {
+                "kind": "async-start",
+                "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1|AIR_GLTF_OPAQUE1 vertex",
+                "formats": [
+                  "rgba8unorm"
+                ]
+              },
+              {
+                "kind": "async-start",
+                "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|USE_ALPHA_TEST1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1 vertex",
+                "formats": [
+                  "rgba8unorm"
+                ]
+              },
+              {
+                "kind": "async-ready",
+                "id": 1
+              },
+              {
+                "kind": "async-ready",
+                "id": 2
+              },
+              {
+                "kind": "set-pipeline",
+                "id": 2,
+                "prepared": true
+              },
+              {
+                "kind": "drawIndexed",
+                "id": 2,
+                "prepared": true,
+                "args": [
+                  6,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "kind": "set-pipeline",
+                "id": 1,
+                "prepared": true
+              },
+              {
+                "kind": "drawIndexed",
+                "id": 1,
+                "prepared": true,
+                "args": [
+                  6,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "kind": "submit",
+                "count": 1
+              }
+            ],
+            "owner": {
+              "texture": 3,
+              "nativeTexture": 4,
+              "framebuffer": 5,
+              "renderPass": 6,
+              "passes": 1,
+              "textures": 2
+            },
+            "consumed": true,
+            "pixel": {
+              "hash": "79aafa6cb29bd0c60ed3c0a7e4ffe0760954172817401f4c33a3c5d5ed90babb",
+              "counts": {
+                "leftRed": 1242,
+                "rightGreen": 598,
+                "other": 0
+              }
+            }
+          },
+          {
+            "label": "warm-cancel",
+            "graph": {
+              "vertices": 3,
+              "compiledValidity": [
+                false,
+                false,
+                false
+              ]
+            },
+            "error": {
+              "code": "AIR_E_GRAPH_PREPARE_ABORTED",
+              "name": "Error",
+              "message": "AIR_E_GRAPH_PREPARE_ABORTED: cancelled",
+              "stack": "Error: AIR_E_GRAPH_PREPARE_ABORTED: cancelled\n    at preparedRasterError (http://127.0.0.1:33079/build/cocosair.module.js:136412:24)\n    at checkCurrent (http://127.0.0.1:33079/build/cocosair.module.js:138144:15)\n    at Executor.executePreparedRasterGraph (http://127.0.0.1:33079/build/cocosair.module.js:138191:7)\n    at async WebPipeline.executePreparedRasterGraph (http://127.0.0.1:33079/build/cocosair.module.js:140102:14)\n    at async tryGraph (http://127.0.0.1:33079/fixture/probe.mjs:234:19)\n    at async http://127.0.0.1:33079/fixture/probe.mjs:328:27"
+            },
+            "before": 0,
+            "after": 0,
+            "events": [],
+            "owner": {
+              "texture": 3,
+              "nativeTexture": 4,
+              "framebuffer": 5,
+              "renderPass": 6,
+              "passes": 1,
+              "textures": 2
+            },
+            "consumed": true,
+            "pixel": {
+              "hash": "79aafa6cb29bd0c60ed3c0a7e4ffe0760954172817401f4c33a3c5d5ed90babb",
+              "counts": {
+                "leftRed": 1242,
+                "rightGreen": 598,
+                "other": 0
+              }
+            }
+          },
+          {
+            "label": "warm-recover",
+            "graph": {
+              "vertices": 3,
+              "compiledValidity": [
+                false,
+                false,
+                false
+              ]
+            },
+            "receipt": {
+              "packetCount": 2,
+              "pipelineCount": 2,
+              "rendered": true
+            },
+            "before": 0,
+            "after": 0,
+            "events": [
+              {
+                "kind": "set-pipeline",
+                "id": 2,
+                "prepared": true
+              },
+              {
+                "kind": "drawIndexed",
+                "id": 2,
+                "prepared": true,
+                "args": [
+                  6,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "kind": "set-pipeline",
+                "id": 1,
+                "prepared": true
+              },
+              {
+                "kind": "drawIndexed",
+                "id": 1,
+                "prepared": true,
+                "args": [
+                  6,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "kind": "submit",
+                "count": 1
+              }
+            ],
+            "owner": {
+              "texture": 3,
+              "nativeTexture": 4,
+              "framebuffer": 5,
+              "renderPass": 6,
+              "passes": 1,
+              "textures": 2
+            },
+            "consumed": true,
+            "pixel": {
+              "hash": "79aafa6cb29bd0c60ed3c0a7e4ffe0760954172817401f4c33a3c5d5ed90babb",
+              "counts": {
+                "leftRed": 1242,
+                "rightGreen": 598,
+                "other": 0
+              }
+            }
+          }
+        ],
+        "validationErrors": [],
+        "clockPaused": true,
+        "preGraphDrawCount": 0,
+        "modelPrograms": [
+          [
+            [
+              "air-gltf-standard|air-gltf-template|standard-vs|standard-fs"
+            ]
+          ],
+          [
+            [
+              "air-gltf-standard|air-gltf-template|standard-vs|standard-fs"
+            ]
+          ]
+        ],
+        "closed": true
+      },
+      "diagnostics": [
+        {
+          "label": "cold",
+          "graph": {
+            "vertices": 3,
+            "compiledValidity": [
+              false,
+              false,
+              false
+            ]
+          },
+          "receipt": {
+            "packetCount": 2,
+            "pipelineCount": 2,
+            "rendered": true
+          },
+          "busyError": "AIR_E_GRAPH_PREPARE_BUSY",
+          "before": 0,
+          "after": 0,
+          "events": [
+            {
+              "kind": "async-start",
+              "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1|AIR_GLTF_OPAQUE1 vertex",
+              "formats": [
+                "rgba8unorm"
+              ]
+            },
+            {
+              "kind": "async-start",
+              "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|USE_ALPHA_TEST1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1 vertex",
+              "formats": [
+                "rgba8unorm"
+              ]
+            },
+            {
+              "kind": "async-ready",
+              "id": 1
+            },
+            {
+              "kind": "async-ready",
+              "id": 2
+            },
+            {
+              "kind": "set-pipeline",
+              "id": 2,
+              "prepared": true
+            },
+            {
+              "kind": "drawIndexed",
+              "id": 2,
+              "prepared": true,
+              "args": [
+                6,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "set-pipeline",
+              "id": 1,
+              "prepared": true
+            },
+            {
+              "kind": "drawIndexed",
+              "id": 1,
+              "prepared": true,
+              "args": [
+                6,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "submit",
+              "count": 1
+            }
+          ],
+          "owner": {
+            "texture": 3,
+            "nativeTexture": 4,
+            "framebuffer": 5,
+            "renderPass": 6,
+            "passes": 1,
+            "textures": 2
+          },
+          "consumed": true,
+          "pixel": {
+            "hash": "79aafa6cb29bd0c60ed3c0a7e4ffe0760954172817401f4c33a3c5d5ed90babb",
+            "counts": {
+              "leftRed": 1242,
+              "rightGreen": 598,
+              "other": 0
+            }
+          }
+        },
+        {
+          "label": "warm-cancel",
+          "graph": {
+            "vertices": 3,
+            "compiledValidity": [
+              false,
+              false,
+              false
+            ]
+          },
+          "error": {
+            "code": "AIR_E_GRAPH_PREPARE_ABORTED",
+            "name": "Error",
+            "message": "AIR_E_GRAPH_PREPARE_ABORTED: cancelled",
+            "stack": "Error: AIR_E_GRAPH_PREPARE_ABORTED: cancelled\n    at preparedRasterError (http://127.0.0.1:33079/build/cocosair.module.js:136412:24)\n    at checkCurrent (http://127.0.0.1:33079/build/cocosair.module.js:138144:15)\n    at Executor.executePreparedRasterGraph (http://127.0.0.1:33079/build/cocosair.module.js:138191:7)\n    at async WebPipeline.executePreparedRasterGraph (http://127.0.0.1:33079/build/cocosair.module.js:140102:14)\n    at async tryGraph (http://127.0.0.1:33079/fixture/probe.mjs:234:19)\n    at async http://127.0.0.1:33079/fixture/probe.mjs:328:27"
+          },
+          "before": 0,
+          "after": 0,
+          "events": [],
+          "owner": {
+            "texture": 3,
+            "nativeTexture": 4,
+            "framebuffer": 5,
+            "renderPass": 6,
+            "passes": 1,
+            "textures": 2
+          },
+          "consumed": true,
+          "pixel": {
+            "hash": "79aafa6cb29bd0c60ed3c0a7e4ffe0760954172817401f4c33a3c5d5ed90babb",
+            "counts": {
+              "leftRed": 1242,
+              "rightGreen": 598,
+              "other": 0
+            }
+          }
+        },
+        {
+          "label": "warm-recover",
+          "graph": {
+            "vertices": 3,
+            "compiledValidity": [
+              false,
+              false,
+              false
+            ]
+          },
+          "receipt": {
+            "packetCount": 2,
+            "pipelineCount": 2,
+            "rendered": true
+          },
+          "before": 0,
+          "after": 0,
+          "events": [
+            {
+              "kind": "set-pipeline",
+              "id": 2,
+              "prepared": true
+            },
+            {
+              "kind": "drawIndexed",
+              "id": 2,
+              "prepared": true,
+              "args": [
+                6,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "set-pipeline",
+              "id": 1,
+              "prepared": true
+            },
+            {
+              "kind": "drawIndexed",
+              "id": 1,
+              "prepared": true,
+              "args": [
+                6,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "submit",
+              "count": 1
+            }
+          ],
+          "owner": {
+            "texture": 3,
+            "nativeTexture": 4,
+            "framebuffer": 5,
+            "renderPass": 6,
+            "passes": 1,
+            "textures": 2
+          },
+          "consumed": true,
+          "pixel": {
+            "hash": "79aafa6cb29bd0c60ed3c0a7e4ffe0760954172817401f4c33a3c5d5ed90babb",
+            "counts": {
+              "leftRed": 1242,
+              "rightGreen": 598,
+              "other": 0
+            }
+          }
+        }
+      ],
+      "images": [
+        {
+          "name": "cold-cold.png",
+          "sha256": "638305a3b02331421bc80188b74e8ee0c0fbbc5010e93e2a783aed40d2522486"
+        },
+        {
+          "name": "cold-warm-cancel.png",
+          "sha256": "638305a3b02331421bc80188b74e8ee0c0fbbc5010e93e2a783aed40d2522486"
+        },
+        {
+          "name": "cold-warm-recover.png",
+          "sha256": "638305a3b02331421bc80188b74e8ee0c0fbbc5010e93e2a783aed40d2522486"
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "receipt": {
+        "mode": "cancel",
+        "frameBefore": 0,
+        "rows": [
+          {
+            "label": "cancel",
+            "graph": {
+              "vertices": 3,
+              "compiledValidity": [
+                false,
+                false,
+                false
+              ]
+            },
+            "error": {
+              "code": "AIR_E_GRAPH_PREPARE_ABORTED",
+              "name": "Error",
+              "message": "AIR_E_GRAPH_PREPARE_ABORTED: cancelled",
+              "stack": "Error: AIR_E_GRAPH_PREPARE_ABORTED: cancelled\n    at preparedRasterError (http://127.0.0.1:33079/build/cocosair.module.js:136412:24)\n    at checkCurrent (http://127.0.0.1:33079/build/cocosair.module.js:138144:15)\n    at Executor.executePreparedRasterGraph (http://127.0.0.1:33079/build/cocosair.module.js:138188:58)\n    at async WebPipeline.executePreparedRasterGraph (http://127.0.0.1:33079/build/cocosair.module.js:140102:14)\n    at async tryGraph (http://127.0.0.1:33079/fixture/probe.mjs:234:19)\n    at async http://127.0.0.1:33079/fixture/probe.mjs:317:9"
+            },
+            "busyError": "AIR_E_GRAPH_PREPARE_BUSY",
+            "before": 0,
+            "after": 0,
+            "events": [
+              {
+                "kind": "async-start",
+                "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1|AIR_GLTF_OPAQUE1 vertex",
+                "formats": [
+                  "rgba8unorm"
+                ]
+              }
+            ],
+            "owner": {
+              "texture": null,
+              "nativeTexture": null,
+              "framebuffer": null,
+              "renderPass": null,
+              "passes": 0,
+              "textures": 0
+            },
+            "consumed": true
+          },
+          {
+            "label": "retry",
+            "graph": {
+              "vertices": 3,
+              "compiledValidity": [
+                false,
+                false,
+                false
+              ]
+            },
+            "receipt": {
+              "packetCount": 2,
+              "pipelineCount": 2,
+              "rendered": true
+            },
+            "busyError": "AIR_E_GRAPH_PREPARE_BUSY",
+            "before": 0,
+            "after": 0,
+            "events": [
+              {
+                "kind": "async-start",
+                "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1|AIR_GLTF_OPAQUE1 vertex",
+                "formats": [
+                  "rgba8unorm"
+                ]
+              },
+              {
+                "kind": "async-start",
+                "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|USE_ALPHA_TEST1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1 vertex",
+                "formats": [
+                  "rgba8unorm"
+                ]
+              },
+              {
+                "kind": "async-ready",
+                "id": 1
+              },
+              {
+                "kind": "async-ready",
+                "id": 2
+              },
+              {
+                "kind": "set-pipeline",
+                "id": 1,
+                "prepared": true
+              },
+              {
+                "kind": "drawIndexed",
+                "id": 1,
+                "prepared": true,
+                "args": [
+                  6,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "kind": "set-pipeline",
+                "id": 2,
+                "prepared": true
+              },
+              {
+                "kind": "drawIndexed",
+                "id": 2,
+                "prepared": true,
+                "args": [
+                  6,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "kind": "submit",
+                "count": 1
+              }
+            ],
+            "owner": {
+              "texture": 3,
+              "nativeTexture": 4,
+              "framebuffer": 5,
+              "renderPass": 6,
+              "passes": 1,
+              "textures": 2
+            },
+            "consumed": true,
+            "pixel": {
+              "hash": "79aafa6cb29bd0c60ed3c0a7e4ffe0760954172817401f4c33a3c5d5ed90babb",
+              "counts": {
+                "leftRed": 1242,
+                "rightGreen": 598,
+                "other": 0
+              }
+            }
+          }
+        ],
+        "validationErrors": [],
+        "clockPaused": true,
+        "preGraphDrawCount": 0,
+        "modelPrograms": [
+          [
+            [
+              "air-gltf-standard|air-gltf-template|standard-vs|standard-fs"
+            ]
+          ],
+          [
+            [
+              "air-gltf-standard|air-gltf-template|standard-vs|standard-fs"
+            ]
+          ]
+        ],
+        "closed": true
+      },
+      "diagnostics": [
+        {
+          "label": "cancel",
+          "graph": {
+            "vertices": 3,
+            "compiledValidity": [
+              false,
+              false,
+              false
+            ]
+          },
+          "error": {
+            "code": "AIR_E_GRAPH_PREPARE_ABORTED",
+            "name": "Error",
+            "message": "AIR_E_GRAPH_PREPARE_ABORTED: cancelled",
+            "stack": "Error: AIR_E_GRAPH_PREPARE_ABORTED: cancelled\n    at preparedRasterError (http://127.0.0.1:33079/build/cocosair.module.js:136412:24)\n    at checkCurrent (http://127.0.0.1:33079/build/cocosair.module.js:138144:15)\n    at Executor.executePreparedRasterGraph (http://127.0.0.1:33079/build/cocosair.module.js:138188:58)\n    at async WebPipeline.executePreparedRasterGraph (http://127.0.0.1:33079/build/cocosair.module.js:140102:14)\n    at async tryGraph (http://127.0.0.1:33079/fixture/probe.mjs:234:19)\n    at async http://127.0.0.1:33079/fixture/probe.mjs:317:9"
+          },
+          "busyError": "AIR_E_GRAPH_PREPARE_BUSY",
+          "before": 0,
+          "after": 0,
+          "events": [
+            {
+              "kind": "async-start",
+              "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1|AIR_GLTF_OPAQUE1 vertex",
+              "formats": [
+                "rgba8unorm"
+              ]
+            }
+          ],
+          "owner": {
+            "texture": null,
+            "nativeTexture": null,
+            "framebuffer": null,
+            "renderPass": null,
+            "passes": 0,
+            "textures": 0
+          },
+          "consumed": true
+        },
+        {
+          "label": "retry",
+          "graph": {
+            "vertices": 3,
+            "compiledValidity": [
+              false,
+              false,
+              false
+            ]
+          },
+          "receipt": {
+            "packetCount": 2,
+            "pipelineCount": 2,
+            "rendered": true
+          },
+          "busyError": "AIR_E_GRAPH_PREPARE_BUSY",
+          "before": 0,
+          "after": 0,
+          "events": [
+            {
+              "kind": "async-start",
+              "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1|AIR_GLTF_OPAQUE1 vertex",
+              "formats": [
+                "rgba8unorm"
+              ]
+            },
+            {
+              "kind": "async-start",
+              "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|USE_ALPHA_TEST1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1 vertex",
+              "formats": [
+                "rgba8unorm"
+              ]
+            },
+            {
+              "kind": "async-ready",
+              "id": 1
+            },
+            {
+              "kind": "async-ready",
+              "id": 2
+            },
+            {
+              "kind": "set-pipeline",
+              "id": 1,
+              "prepared": true
+            },
+            {
+              "kind": "drawIndexed",
+              "id": 1,
+              "prepared": true,
+              "args": [
+                6,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "set-pipeline",
+              "id": 2,
+              "prepared": true
+            },
+            {
+              "kind": "drawIndexed",
+              "id": 2,
+              "prepared": true,
+              "args": [
+                6,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "submit",
+              "count": 1
+            }
+          ],
+          "owner": {
+            "texture": 3,
+            "nativeTexture": 4,
+            "framebuffer": 5,
+            "renderPass": 6,
+            "passes": 1,
+            "textures": 2
+          },
+          "consumed": true,
+          "pixel": {
+            "hash": "79aafa6cb29bd0c60ed3c0a7e4ffe0760954172817401f4c33a3c5d5ed90babb",
+            "counts": {
+              "leftRed": 1242,
+              "rightGreen": 598,
+              "other": 0
+            }
+          }
+        }
+      ],
+      "images": [
+        {
+          "name": "cancel-retry.png",
+          "sha256": "638305a3b02331421bc80188b74e8ee0c0fbbc5010e93e2a783aed40d2522486"
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "receipt": {
+        "mode": "stale",
+        "frameBefore": 0,
+        "rows": [
+          {
+            "label": "stale",
+            "graph": {
+              "vertices": 3,
+              "compiledValidity": [
+                false,
+                false,
+                false
+              ]
+            },
+            "error": {
+              "code": "AIR_E_GRAPH_PREPARE_STALE",
+              "name": "Error",
+              "message": "AIR_E_GRAPH_PREPARE_STALE: graph/camera/model changed while preparing",
+              "stack": "Error: AIR_E_GRAPH_PREPARE_STALE: graph/camera/model changed while preparing\n    at preparedRasterError (http://127.0.0.1:33079/build/cocosair.module.js:136412:24)\n    at Executor.executePreparedRasterGraph (http://127.0.0.1:33079/build/cocosair.module.js:138193:15)\n    at async WebPipeline.executePreparedRasterGraph (http://127.0.0.1:33079/build/cocosair.module.js:140102:14)\n    at async tryGraph (http://127.0.0.1:33079/fixture/probe.mjs:234:19)\n    at async http://127.0.0.1:33079/fixture/probe.mjs:320:9"
+            },
+            "busyError": "AIR_E_GRAPH_PREPARE_BUSY",
+            "before": 0,
+            "after": 0,
+            "events": [
+              {
+                "kind": "async-start",
+                "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1|AIR_GLTF_OPAQUE1 vertex",
+                "formats": [
+                  "rgba8unorm"
+                ]
+              },
+              {
+                "kind": "async-start",
+                "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|USE_ALPHA_TEST1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1 vertex",
+                "formats": [
+                  "rgba8unorm"
+                ]
+              },
+              {
+                "kind": "async-ready",
+                "id": 1
+              },
+              {
+                "kind": "async-ready",
+                "id": 2
+              }
+            ],
+            "owner": {
+              "texture": null,
+              "nativeTexture": null,
+              "framebuffer": null,
+              "renderPass": null,
+              "passes": 0,
+              "textures": 0
+            },
+            "consumed": true
+          },
+          {
+            "label": "retry",
+            "graph": {
+              "vertices": 3,
+              "compiledValidity": [
+                false,
+                false,
+                false
+              ]
+            },
+            "receipt": {
+              "packetCount": 2,
+              "pipelineCount": 2,
+              "rendered": true
+            },
+            "busyError": "AIR_E_GRAPH_PREPARE_BUSY",
+            "before": 0,
+            "after": 0,
+            "events": [
+              {
+                "kind": "set-pipeline",
+                "id": 2,
+                "prepared": true
+              },
+              {
+                "kind": "drawIndexed",
+                "id": 2,
+                "prepared": true,
+                "args": [
+                  6,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "kind": "set-pipeline",
+                "id": 1,
+                "prepared": true
+              },
+              {
+                "kind": "drawIndexed",
+                "id": 1,
+                "prepared": true,
+                "args": [
+                  6,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "kind": "submit",
+                "count": 1
+              }
+            ],
+            "owner": {
+              "texture": 3,
+              "nativeTexture": 4,
+              "framebuffer": 5,
+              "renderPass": 6,
+              "passes": 1,
+              "textures": 2
+            },
+            "consumed": true,
+            "pixel": {
+              "hash": "79aafa6cb29bd0c60ed3c0a7e4ffe0760954172817401f4c33a3c5d5ed90babb",
+              "counts": {
+                "leftRed": 1242,
+                "rightGreen": 598,
+                "other": 0
+              }
+            }
+          }
+        ],
+        "validationErrors": [],
+        "clockPaused": true,
+        "preGraphDrawCount": 0,
+        "modelPrograms": [
+          [
+            [
+              "air-gltf-standard|air-gltf-template|standard-vs|standard-fs"
+            ]
+          ],
+          [
+            [
+              "air-gltf-standard|air-gltf-template|standard-vs|standard-fs"
+            ]
+          ]
+        ],
+        "closed": true
+      },
+      "diagnostics": [
+        {
+          "label": "stale",
+          "graph": {
+            "vertices": 3,
+            "compiledValidity": [
+              false,
+              false,
+              false
+            ]
+          },
+          "error": {
+            "code": "AIR_E_GRAPH_PREPARE_STALE",
+            "name": "Error",
+            "message": "AIR_E_GRAPH_PREPARE_STALE: graph/camera/model changed while preparing",
+            "stack": "Error: AIR_E_GRAPH_PREPARE_STALE: graph/camera/model changed while preparing\n    at preparedRasterError (http://127.0.0.1:33079/build/cocosair.module.js:136412:24)\n    at Executor.executePreparedRasterGraph (http://127.0.0.1:33079/build/cocosair.module.js:138193:15)\n    at async WebPipeline.executePreparedRasterGraph (http://127.0.0.1:33079/build/cocosair.module.js:140102:14)\n    at async tryGraph (http://127.0.0.1:33079/fixture/probe.mjs:234:19)\n    at async http://127.0.0.1:33079/fixture/probe.mjs:320:9"
+          },
+          "busyError": "AIR_E_GRAPH_PREPARE_BUSY",
+          "before": 0,
+          "after": 0,
+          "events": [
+            {
+              "kind": "async-start",
+              "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1|AIR_GLTF_OPAQUE1 vertex",
+              "formats": [
+                "rgba8unorm"
+              ]
+            },
+            {
+              "kind": "async-start",
+              "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|USE_ALPHA_TEST1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1 vertex",
+              "formats": [
+                "rgba8unorm"
+              ]
+            },
+            {
+              "kind": "async-ready",
+              "id": 1
+            },
+            {
+              "kind": "async-ready",
+              "id": 2
+            }
+          ],
+          "owner": {
+            "texture": null,
+            "nativeTexture": null,
+            "framebuffer": null,
+            "renderPass": null,
+            "passes": 0,
+            "textures": 0
+          },
+          "consumed": true
+        },
+        {
+          "label": "retry",
+          "graph": {
+            "vertices": 3,
+            "compiledValidity": [
+              false,
+              false,
+              false
+            ]
+          },
+          "receipt": {
+            "packetCount": 2,
+            "pipelineCount": 2,
+            "rendered": true
+          },
+          "busyError": "AIR_E_GRAPH_PREPARE_BUSY",
+          "before": 0,
+          "after": 0,
+          "events": [
+            {
+              "kind": "set-pipeline",
+              "id": 2,
+              "prepared": true
+            },
+            {
+              "kind": "drawIndexed",
+              "id": 2,
+              "prepared": true,
+              "args": [
+                6,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "set-pipeline",
+              "id": 1,
+              "prepared": true
+            },
+            {
+              "kind": "drawIndexed",
+              "id": 1,
+              "prepared": true,
+              "args": [
+                6,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "submit",
+              "count": 1
+            }
+          ],
+          "owner": {
+            "texture": 3,
+            "nativeTexture": 4,
+            "framebuffer": 5,
+            "renderPass": 6,
+            "passes": 1,
+            "textures": 2
+          },
+          "consumed": true,
+          "pixel": {
+            "hash": "79aafa6cb29bd0c60ed3c0a7e4ffe0760954172817401f4c33a3c5d5ed90babb",
+            "counts": {
+              "leftRed": 1242,
+              "rightGreen": 598,
+              "other": 0
+            }
+          }
+        }
+      ],
+      "images": [
+        {
+          "name": "stale-retry.png",
+          "sha256": "638305a3b02331421bc80188b74e8ee0c0fbbc5010e93e2a783aed40d2522486"
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "receipt": {
+        "mode": "unsupported",
+        "frameBefore": 0,
+        "rows": [
+          {
+            "label": "unsupported",
+            "graph": {
+              "vertices": 4,
+              "compiledValidity": [
+                false,
+                false,
+                false,
+                false
+              ]
+            },
+            "error": {
+              "code": "AIR_E_GRAPH_PREPARE_UNSUPPORTED",
+              "name": "Error",
+              "message": "AIR_E_GRAPH_PREPARE_UNSUPPORTED: expected exactly one RasterPass, one Queue and one Scene",
+              "stack": "Error: AIR_E_GRAPH_PREPARE_UNSUPPORTED: expected exactly one RasterPass, one Queue and one Scene\n    at preparedRasterError (http://127.0.0.1:33079/build/cocosair.module.js:136412:24)\n    at unsupported (http://127.0.0.1:33079/build/cocosair.module.js:136418:11)\n    at validateSingleRasterRecipe (http://127.0.0.1:33079/build/cocosair.module.js:136420:22)\n    at WebPipeline.executePreparedRasterGraph (http://127.0.0.1:33079/build/cocosair.module.js:140094:22)\n    at tryGraph (http://127.0.0.1:33079/fixture/probe.mjs:225:26)\n    at http://127.0.0.1:33079/fixture/probe.mjs:313:15"
+            },
+            "before": 0,
+            "after": 0,
+            "events": [],
+            "owner": {
+              "texture": null,
+              "nativeTexture": null,
+              "framebuffer": null,
+              "renderPass": null,
+              "passes": 0,
+              "textures": 0
+            },
+            "consumed": true
+          },
+          {
+            "label": "retry",
+            "graph": {
+              "vertices": 3,
+              "compiledValidity": [
+                false,
+                false,
+                false
+              ]
+            },
+            "receipt": {
+              "packetCount": 2,
+              "pipelineCount": 2,
+              "rendered": true
+            },
+            "busyError": "AIR_E_GRAPH_PREPARE_BUSY",
+            "before": 0,
+            "after": 0,
+            "events": [
+              {
+                "kind": "async-start",
+                "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1|AIR_GLTF_OPAQUE1 vertex",
+                "formats": [
+                  "rgba8unorm"
+                ]
+              },
+              {
+                "kind": "async-start",
+                "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|USE_ALPHA_TEST1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1 vertex",
+                "formats": [
+                  "rgba8unorm"
+                ]
+              },
+              {
+                "kind": "async-ready",
+                "id": 1
+              },
+              {
+                "kind": "async-ready",
+                "id": 2
+              },
+              {
+                "kind": "set-pipeline",
+                "id": 1,
+                "prepared": true
+              },
+              {
+                "kind": "drawIndexed",
+                "id": 1,
+                "prepared": true,
+                "args": [
+                  6,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "kind": "set-pipeline",
+                "id": 2,
+                "prepared": true
+              },
+              {
+                "kind": "drawIndexed",
+                "id": 2,
+                "prepared": true,
+                "args": [
+                  6,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "kind": "submit",
+                "count": 1
+              }
+            ],
+            "owner": {
+              "texture": 3,
+              "nativeTexture": 4,
+              "framebuffer": 5,
+              "renderPass": 6,
+              "passes": 1,
+              "textures": 2
+            },
+            "consumed": true,
+            "pixel": {
+              "hash": "79aafa6cb29bd0c60ed3c0a7e4ffe0760954172817401f4c33a3c5d5ed90babb",
+              "counts": {
+                "leftRed": 1242,
+                "rightGreen": 598,
+                "other": 0
+              }
+            }
+          }
+        ],
+        "validationErrors": [],
+        "clockPaused": true,
+        "preGraphDrawCount": 0,
+        "modelPrograms": [
+          [
+            [
+              "air-gltf-standard|air-gltf-template|standard-vs|standard-fs"
+            ]
+          ],
+          [
+            [
+              "air-gltf-standard|air-gltf-template|standard-vs|standard-fs"
+            ]
+          ]
+        ],
+        "closed": true
+      },
+      "diagnostics": [
+        {
+          "label": "unsupported",
+          "graph": {
+            "vertices": 4,
+            "compiledValidity": [
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "error": {
+            "code": "AIR_E_GRAPH_PREPARE_UNSUPPORTED",
+            "name": "Error",
+            "message": "AIR_E_GRAPH_PREPARE_UNSUPPORTED: expected exactly one RasterPass, one Queue and one Scene",
+            "stack": "Error: AIR_E_GRAPH_PREPARE_UNSUPPORTED: expected exactly one RasterPass, one Queue and one Scene\n    at preparedRasterError (http://127.0.0.1:33079/build/cocosair.module.js:136412:24)\n    at unsupported (http://127.0.0.1:33079/build/cocosair.module.js:136418:11)\n    at validateSingleRasterRecipe (http://127.0.0.1:33079/build/cocosair.module.js:136420:22)\n    at WebPipeline.executePreparedRasterGraph (http://127.0.0.1:33079/build/cocosair.module.js:140094:22)\n    at tryGraph (http://127.0.0.1:33079/fixture/probe.mjs:225:26)\n    at http://127.0.0.1:33079/fixture/probe.mjs:313:15"
+          },
+          "before": 0,
+          "after": 0,
+          "events": [],
+          "owner": {
+            "texture": null,
+            "nativeTexture": null,
+            "framebuffer": null,
+            "renderPass": null,
+            "passes": 0,
+            "textures": 0
+          },
+          "consumed": true
+        },
+        {
+          "label": "retry",
+          "graph": {
+            "vertices": 3,
+            "compiledValidity": [
+              false,
+              false,
+              false
+            ]
+          },
+          "receipt": {
+            "packetCount": 2,
+            "pipelineCount": 2,
+            "rendered": true
+          },
+          "busyError": "AIR_E_GRAPH_PREPARE_BUSY",
+          "before": 0,
+          "after": 0,
+          "events": [
+            {
+              "kind": "async-start",
+              "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1|AIR_GLTF_OPAQUE1 vertex",
+              "formats": [
+                "rgba8unorm"
+              ]
+            },
+            {
+              "kind": "async-start",
+              "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|USE_TWOSIDE1|CC_USE_HDR1|USE_ALBEDO_MAP1|USE_ALPHA_TEST1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1 vertex",
+              "formats": [
+                "rgba8unorm"
+              ]
+            },
+            {
+              "kind": "async-ready",
+              "id": 1
+            },
+            {
+              "kind": "async-ready",
+              "id": 2
+            },
+            {
+              "kind": "set-pipeline",
+              "id": 1,
+              "prepared": true
+            },
+            {
+              "kind": "drawIndexed",
+              "id": 1,
+              "prepared": true,
+              "args": [
+                6,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "set-pipeline",
+              "id": 2,
+              "prepared": true
+            },
+            {
+              "kind": "drawIndexed",
+              "id": 2,
+              "prepared": true,
+              "args": [
+                6,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "submit",
+              "count": 1
+            }
+          ],
+          "owner": {
+            "texture": 3,
+            "nativeTexture": 4,
+            "framebuffer": 5,
+            "renderPass": 6,
+            "passes": 1,
+            "textures": 2
+          },
+          "consumed": true,
+          "pixel": {
+            "hash": "79aafa6cb29bd0c60ed3c0a7e4ffe0760954172817401f4c33a3c5d5ed90babb",
+            "counts": {
+              "leftRed": 1242,
+              "rightGreen": 598,
+              "other": 0
+            }
+          }
+        }
+      ],
+      "images": [
+        {
+          "name": "unsupported-retry.png",
+          "sha256": "638305a3b02331421bc80188b74e8ee0c0fbbc5010e93e2a783aed40d2522486"
+        }
+      ],
+      "errors": [],
+      "external": []
+    }
+  ]
+}

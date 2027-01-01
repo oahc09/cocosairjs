@@ -169,6 +169,11 @@ async function main() {
             assert.deepEqual(r.external, []);
             const result = r.receipt;
             assert(result.closed && result.clockPaused);
+            assert.equal(
+                result.preGraphDrawCount,
+                0,
+                'native draw occurred before explicit graph (discovery forbidden)',
+            );
             assert.deepEqual(result.validationErrors, []);
             assert.equal(result.rows.length, result.mode === 'cold' ? 3 : 2);
             const success = result.rows.filter((row) => row.receipt);

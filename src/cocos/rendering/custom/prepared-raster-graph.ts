@@ -2,7 +2,7 @@
  * one managed offscreen raster pass, one ordinary scene queue, no graph resource
  * reads/resolve/dispatch or runtime graph expansion. Unknown work is not ready. */
 import { Mat4 } from '../../core/math/mat4';
-import { LoadOp } from '../../gfx';
+import { Format, FormatInfos, LoadOp, SampleCount, StoreOp } from '../../gfx';
 import type { DescriptorSet, Framebuffer, InputAssembler, Shader } from '../../gfx';
 import type { Pass } from '../../render-scene/core/pass';
 import type { WebGPUFramebuffer } from '../../gfx/webgpu/webgpu-framebuffer';
@@ -10,9 +10,9 @@ import type { WebGPUInputAssembler } from '../../gfx/webgpu/webgpu-input-assembl
 import type { WebGPUTexture } from '../../gfx/webgpu/webgpu-texture';
 import type { WebGPUBuffer } from '../../gfx/webgpu/webgpu-buffer';
 import {
-    CullingFlags, RasterPass, RenderData, RenderGraph, RenderGraphValue, RenderQueue, ResourceGraph, SceneData,
+    CullingFlags, RasterPass, RenderData, RenderGraph, RenderGraphValue, RenderQueue, ResourceGraph, ResourceGraphValue, SceneData,
 } from './render-graph';
-import { AttachmentType, ResourceResidency, SceneFlags } from './types';
+import { AccessType, AttachmentType, ResourceDimension, ResourceFlags, ResourceResidency, SceneFlags } from './types';
 import type { RenderQueue as ActualRenderQueue } from './web-pipeline-types';
 
 export interface SingleRasterRecipe {
@@ -65,12 +65,25 @@ export function validateSingleRasterRecipe (rg: RenderGraph, resources: Resource
         if (view.attachmentType === AttachmentType.RENDER_TARGET) colors++;
         else if (view.attachmentType === AttachmentType.DEPTH_STENCIL) depths++;
         else unsupported('unknown attachment');
-        if (view.loadOp !== LoadOp.CLEAR) unsupported('cold graph requires explicit full attachment clear');
+        if (view.loadOp !== LoadOp.CLEAR || view.storeOp !== StoreOp.STORE || view.accessType !== AccessType.WRITE) {
+            unsupported('cold graph requires explicit full attachment clear and stored output');
+        }
         const id = resources.find(name);
-        if (id === resources.N || resources.getTraits(id).residency !== ResourceResidency.MANAGED) {
+        if (id === resources.N || !resources.h(ResourceGraphValue.Managed, id)
+            || resources.getTraits(id).residency !== ResourceResidency.MANAGED) {
             unsupported('non-managed/offscreen attachment');
         }
         const desc = resources.getDesc(id);
+        const isColor = view.attachmentType === AttachmentType.RENDER_TARGET;
+        const requiredUsage = isColor ? ResourceFlags.COLOR_ATTACHMENT : ResourceFlags.DEPTH_STENCIL_ATTACHMENT;
+        const permittedUsage = requiredUsage | ResourceFlags.SAMPLED | ResourceFlags.TRANSFER_SRC | ResourceFlags.TRANSFER_DST;
+        if (desc.dimension !== ResourceDimension.TEXTURE2D || desc.sampleCount !== SampleCount.X1
+            || desc.depthOrArraySize !== 1 || desc.mipLevels !== 1 || !Number.isInteger(desc.width) || desc.width <= 0
+            || !Number.isInteger(desc.height) || desc.height <= 0 || !(desc.flags & requiredUsage)
+            || (desc.flags & ~permittedUsage) || desc.format === Format.UNKNOWN || !FormatInfos[desc.format]
+            || Boolean(FormatInfos[desc.format].hasDepth) === isColor) {
+            unsupported('unknown or incompatible managed native attachment descriptor');
+        }
         if (pass.viewport.left !== 0 || pass.viewport.top !== 0
             || (pass.viewport.width !== 0 && pass.viewport.width !== desc.width)
             || (pass.viewport.height !== 0 && pass.viewport.height !== desc.height)) {
@@ -156,6 +169,7 @@ export function capturePreparedGraphStamp (rg: RenderGraph, resources: ResourceG
         stamp.push(name, id, view.slotName, view.slotName1, view.attachmentType, view.loadOp, view.storeOp, view.accessType,
             view.clearFlags, view.clearColor.x, view.clearColor.y, view.clearColor.z, view.clearColor.w,
             desc.format, desc.sampleCount, desc.width, desc.height, desc.depthOrArraySize, desc.mipLevels,
+            desc.dimension, desc.flags, desc.textureFlags, desc.viewType,
             resources.object(id));
     }
     const camera = r.scene.camera!;

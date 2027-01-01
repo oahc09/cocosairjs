@@ -1,10 +1,11 @@
 import { cclegacy } from '../../src/cocos/core';
 import { Mat4 } from '../../src/cocos/core/math/mat4';
 import { Node } from '../../src/cocos/scene-graph/node';
-import { Format, LoadOp, SamplerInfo } from '../../src/cocos/gfx';
+import { Format, LoadOp, SamplerInfo, SampleCount, StoreOp } from '../../src/cocos/gfx';
 import {
     CullingFlags,
     ManagedResource,
+    PersistentTexture,
     RasterPass,
     RasterView,
     RenderData,
@@ -18,7 +19,13 @@ import {
     ResourceTraits,
     SceneData,
 } from '../../src/cocos/rendering/custom/render-graph';
-import { AttachmentType, ResourceResidency, SceneFlags } from '../../src/cocos/rendering/custom/types';
+import {
+    AttachmentType,
+    ResourceDimension,
+    ResourceFlags,
+    ResourceResidency,
+    SceneFlags,
+} from '../../src/cocos/rendering/custom/types';
 import { RenderQueue as ActualQueue } from '../../src/cocos/rendering/custom/web-pipeline-types';
 import {
     capturePreparedGraphStamp,
@@ -32,7 +39,15 @@ function setup() {
     // Real engine graph objects: only camera/model and GPU ownership are CPU stand-ins.
     const graph = new RenderGraph();
     const resources = new ResourceGraph();
-    const desc = Object.assign(new ResourceDesc(), { width: 64, height: 64, format: Format.RGBA8 });
+    const desc = Object.assign(new ResourceDesc(), {
+        width: 64,
+        height: 64,
+        format: Format.RGBA8,
+        dimension: ResourceDimension.TEXTURE2D,
+        mipLevels: 1,
+        depthOrArraySize: 1,
+        flags: ResourceFlags.COLOR_ATTACHMENT,
+    });
     resources.addVertex(
         ResourceGraphValue.Managed,
         new ManagedResource(),
@@ -83,26 +98,54 @@ test('validates exact complete graph recipe, rejects actual extra node and forei
     expect(() => validateSingleRasterRecipe(f.graph, f.resources)).toThrow('AIR_E_GRAPH_PREPARE_UNSUPPORTED');
 });
 
-test.each(['partial-clear', 'load', 'unmanaged', 'subpass', 'msaa', 'custom', 'inactive'])(
-    'rejects unknown graph resource/operation before any packet: %s',
-    (kind) => {
-        const f = setup();
-        if (kind === 'partial-clear') f.pass.viewport.width = 32;
-        if (kind === 'load') f.pass.rasterViews.get('color')!.loadOp = LoadOp.LOAD;
-        if (kind === 'unmanaged') f.resources.getTraits(0).residency = ResourceResidency.EXTERNAL;
-        if (kind === 'subpass') f.pass.subpassGraph.x.push({} as never);
-        if (kind === 'msaa') f.pass.count = 4;
-        if (kind === 'custom') f.graph.getData(f.queue).custom = 'external';
-        if (kind === 'inactive') {
-            f.graph.setValid(f.sid, false);
-            // Only the opt-in terminal compiler can admit managed-only outputs;
-            // this structure check does not change the original validity bit.
-            expect(validateSingleRasterRecipe(f.graph, f.resources, true).sceneID).toBe(f.sid);
-            expect(f.graph.getValid(f.sid)).toBe(false);
-        }
-        expect(() => validateSingleRasterRecipe(f.graph, f.resources)).toThrow('AIR_E_GRAPH_PREPARE_UNSUPPORTED');
-    },
-);
+test.each([
+    'partial-clear',
+    'load',
+    'unmanaged',
+    'foreign-kind',
+    'subpass',
+    'msaa',
+    'custom',
+    'inactive',
+    'multisample-resource',
+    'wrong-resource-dimension',
+    'wrong-resource-usage',
+    'discard',
+])('rejects unknown graph resource/operation before any packet: %s', (kind) => {
+    const f = setup();
+    if (kind === 'partial-clear') f.pass.viewport.width = 32;
+    if (kind === 'load') f.pass.rasterViews.get('color')!.loadOp = LoadOp.LOAD;
+    if (kind === 'unmanaged') f.resources.getTraits(0).residency = ResourceResidency.EXTERNAL;
+    if (kind === 'foreign-kind') {
+        f.resources.addVertex(
+            ResourceGraphValue.PersistentTexture,
+            new PersistentTexture(),
+            'foreign',
+            f.desc,
+            new ResourceTraits(ResourceResidency.MANAGED),
+            new ResourceStates(),
+            new SamplerInfo(),
+        );
+        const view = f.pass.rasterViews.get('color')!;
+        f.pass.rasterViews.delete('color');
+        f.pass.rasterViews.set('foreign', view);
+    }
+    if (kind === 'subpass') f.pass.subpassGraph.x.push({} as never);
+    if (kind === 'msaa') f.pass.count = 4;
+    if (kind === 'multisample-resource') f.desc.sampleCount = SampleCount.X4;
+    if (kind === 'wrong-resource-dimension') f.desc.dimension = ResourceDimension.TEXTURE3D;
+    if (kind === 'wrong-resource-usage') f.desc.flags = ResourceFlags.STORAGE;
+    if (kind === 'discard') f.pass.rasterViews.get('color')!.storeOp = StoreOp.DISCARD;
+    if (kind === 'custom') f.graph.getData(f.queue).custom = 'external';
+    if (kind === 'inactive') {
+        f.graph.setValid(f.sid, false);
+        // Only the opt-in terminal compiler can admit managed-only outputs;
+        // this structure check does not change the original validity bit.
+        expect(validateSingleRasterRecipe(f.graph, f.resources, true).sceneID).toBe(f.sid);
+        expect(f.graph.getValid(f.sid)).toBe(false);
+    }
+    expect(() => validateSingleRasterRecipe(f.graph, f.resources)).toThrow('AIR_E_GRAPH_PREPARE_UNSUPPORTED');
+});
 
 test.each(['constants', 'target', 'camera', 'model', 'scene-membership'])(
     'graph stamp detects actual mutable graph/model input: %s',
