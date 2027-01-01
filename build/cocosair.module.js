@@ -13826,75 +13826,69 @@ const rayOBB = function () {
   };
 }();
 const rayCapsule = function () {
-  const v3_0 = v3();
-  const v3_1 = v3();
-  const v3_2 = v3();
-  const v3_3 = v3();
-  const v3_4 = v3();
-  const v3_5 = v3();
-  const v3_6 = v3();
-  const sphere_0 = new Sphere();
+  const axis = v3();
+  const direction = v3();
+  const offset = v3();
+  const crossD = v3();
+  const crossO = v3();
+  const sphere = new Sphere();
+  function capHit(origin, center, radiusSq, axialOrigin, axialDir) {
+    vec3Subtract$1(offset, center, origin);
+    const along = vec3Dot(offset, direction);
+    const delta = radiusSq - vec3Cross(crossO, offset, direction).lengthSqr();
+    if (delta < 0) {
+      return Infinity;
+    }
+    const span = Math.sqrt(delta);
+    const entry = along - span;
+    if (entry >= 0 && axialOrigin + entry * axialDir >= 0) {
+      return entry;
+    }
+    const exit = along + span;
+    return exit >= 0 && axialOrigin + exit * axialDir >= 0 ? exit : Infinity;
+  }
   return function (ray, capsule) {
-    const A = capsule.ellipseCenter0;
-    const B = capsule.ellipseCenter1;
-    const BA = vec3Subtract$1(v3_1, B, A);
-    if (BA.length() < EPSILON$3) {
-      sphere_0.radius = capsule.radius;
-      sphere_0.center.set(capsule.ellipseCenter0);
-      return intersect.raySphere(ray, sphere_0);
-    }
-    const O = ray.o;
-    const OA = vec3Subtract$1(v3_2, O, A);
-    const vRayNorm = Vec3.normalize(v3_0, ray.d);
-    const VxBA = vec3Cross(v3_3, vRayNorm, BA);
-    const a = VxBA.lengthSqr();
-    if (a === 0) {
-      sphere_0.radius = capsule.radius;
-      const BO = vec3Subtract$1(v3_4, B, O);
-      if (OA.lengthSqr() < BO.lengthSqr()) {
-        sphere_0.center.set(A);
-      } else {
-        sphere_0.center.set(B);
-      }
-      return intersect.raySphere(ray, sphere_0);
-    }
-    const OAxBA = vec3Cross(v3_4, OA, BA);
-    const ab2 = BA.lengthSqr();
-    const b = 2 * vec3Dot(VxBA, OAxBA);
-    const radiusSqr = capsule.radius * capsule.radius;
-    const c = OAxBA.lengthSqr() - radiusSqr * ab2;
-    const d = b * b - 4 * a * c;
-    if (d < 0) {
+    if (ray.d.lengthSqr() === 0) {
       return 0;
     }
-    const t = (-b - Math.sqrt(d)) / (2 * a);
-    if (t < 0) {
-      sphere_0.radius = capsule.radius;
-      const BO = vec3Subtract$1(v3_5, B, O);
-      if (OA.lengthSqr() < BO.lengthSqr()) {
-        sphere_0.center.set(capsule.ellipseCenter0);
-      } else {
-        sphere_0.center.set(capsule.ellipseCenter1);
-      }
-      return intersect.raySphere(ray, sphere_0);
-    } else {
-      const iPos = vec3ScaleAndAdd(v3_5, ray.o, vRayNorm, t);
-      const iPosLen = vec3Subtract$1(v3_6, iPos, A);
-      const tLimit = vec3Dot(iPosLen, BA) / ab2;
-      if (tLimit >= 0 && tLimit <= 1) {
-        return t;
-      } else if (tLimit < 0) {
-        sphere_0.radius = capsule.radius;
-        sphere_0.center.set(capsule.ellipseCenter0);
-        return intersect.raySphere(ray, sphere_0);
-      } else if (tLimit > 1) {
-        sphere_0.radius = capsule.radius;
-        sphere_0.center.set(capsule.ellipseCenter1);
-        return intersect.raySphere(ray, sphere_0);
-      } else {
+    const A = capsule.ellipseCenter0;
+    const B = capsule.ellipseCenter1;
+    vec3Subtract$1(axis, B, A);
+    const axisSq = axis.lengthSqr();
+    if (axisSq < EPSILON$3 * EPSILON$3) {
+      sphere.radius = capsule.radius;
+      sphere.center.set(A);
+      return intersect.raySphere(ray, sphere);
+    }
+    Vec3.normalize(direction, ray.d);
+    vec3Subtract$1(offset, ray.o, A);
+    const axialOrigin = vec3Dot(offset, axis);
+    const axialDir = vec3Dot(direction, axis);
+    const radiusSq = capsule.radius * capsule.radius;
+    const a = vec3Cross(crossD, direction, axis).lengthSqr();
+    let nearest = Infinity;
+    if (a > 0) {
+      vec3Cross(crossO, offset, axis);
+      const b = vec3Dot(crossD, crossO);
+      const c = crossO.lengthSqr() - radiusSq * axisSq;
+      const delta = b * b - a * c;
+      if (delta < 0) {
         return 0;
       }
+      const span = Math.sqrt(delta);
+      const entry = (-b - span) / a;
+      const entryAxis = axialOrigin + entry * axialDir;
+      if (entry >= 0 && entryAxis >= 0 && entryAxis <= axisSq) {
+        return entry;
+      }
+      const exit = (-b + span) / a;
+      const exitAxis = axialOrigin + exit * axialDir;
+      if (exit >= 0 && exitAxis >= 0 && exitAxis <= axisSq) {
+        nearest = exit;
+      }
     }
+    nearest = mathMin(nearest, capHit(ray.o, A, radiusSq, -axialOrigin, -axialDir), capHit(ray.o, B, radiusSq, axialOrigin - axisSq, axialDir));
+    return nearest < Infinity ? nearest : 0;
   };
 }();
 const linePlane = function () {
@@ -14497,6 +14491,7 @@ const capsuleWithCapsule = function () {
   const v3_3 = v3();
   const v3_4 = v3();
   const v3_5 = v3();
+  const pointSphere = new Sphere();
   return function capsuleWithCapsule(capsuleA, capsuleB) {
     const capsuleAEllipseCenter0 = capsuleA.ellipseCenter0;
     const capsuleAEllipseCenter1 = capsuleA.ellipseCenter1;
@@ -14508,6 +14503,12 @@ const capsuleWithCapsule = function () {
     const a = vec3Dot(u, u);
     const b = vec3Dot(u, v);
     const c = vec3Dot(v, v);
+    if (a === 0 || c === 0) {
+      const point = a === 0 ? capsuleA : capsuleB;
+      pointSphere.center.set(point.ellipseCenter0);
+      pointSphere.radius = point.radius;
+      return sphereCapsule(pointSphere, a === 0 ? capsuleB : capsuleA);
+    }
     const d = vec3Dot(u, w);
     const e = vec3Dot(v, w);
     const D = a * c - b * b;
@@ -18599,9 +18600,9 @@ class Spline {
       return v3();
     }
     if (index === SPLINE_WHOLE_INDEX) {
-      const deltaT = 1.0 / segments;
-      index = Math.floor(t / deltaT);
-      t = t % deltaT / deltaT;
+      const segmentTime = t * segments;
+      index = Math.floor(segmentTime);
+      t = segmentTime - index;
     }
     const knots = this._knots;
     if (index >= segments) {
@@ -147487,8 +147488,8 @@ function createSessionScope() {
 
 const AIR_VERSION = '1.0.0';
 const AIR_REVISION = 100;
-const AIR_BUILD_DATE = "202701012331";
-const AIR_BUILD_NUMBER = 331;
+const AIR_BUILD_DATE = "202701020017";
+const AIR_BUILD_NUMBER = 333;
 class AirAppImpl {
   get session() {
     return this._scope;
@@ -189559,7 +189560,6 @@ let AirTypewriter = (_dec$7 = ccclass$x('AirTypewriter'), _dec2$5 = requireCompo
     if (this.hideAppearancesOnSkip) target.clearCharacterAlphas();
     if (this._hiding) {
       var _this$onTextDisappear;
-      this._emitRange(this._index, 0);
       this._index = 0;
       target.maxVisibleCharacters = 0;
       this._hiding = false;
@@ -189567,7 +189567,14 @@ let AirTypewriter = (_dec$7 = ccclass$x('AirTypewriter'), _dec2$5 = requireCompo
       return;
     }
     if (!this._showing) return;
-    this._emitRange(this._index, count);
+    if (this.triggerEventsOnSkip) {
+      const revision = this._passRevision;
+      for (let i = this._index; i < count; i++) {
+        var _this$onCharacterVisi, _target$glyphAt$char, _target$glyphAt;
+        (_this$onCharacterVisi = this.onCharacterVisible) == null ? void 0 : _this$onCharacterVisi.call(this, (_target$glyphAt$char = (_target$glyphAt = target.glyphAt(i)) == null ? void 0 : _target$glyphAt.char) !== null && _target$glyphAt$char !== void 0 ? _target$glyphAt$char : '');
+        if (revision !== this._passRevision) return;
+      }
+    }
     this._index = count;
     target.maxVisibleCharacters = Infinity;
     this._showing = false;
@@ -189601,7 +189608,7 @@ let AirTypewriter = (_dec$7 = ccclass$x('AirTypewriter'), _dec2$5 = requireCompo
     }
   }
   _stepShow() {
-    var _target$glyphAt$char, _target$glyphAt, _this$onCharacterVisi;
+    var _target$glyphAt$char2, _target$glyphAt2, _this$onCharacterVisi2;
     const target = this.glyphText;
     const count = target.characterCount;
     if (this._index >= count) {
@@ -189609,9 +189616,9 @@ let AirTypewriter = (_dec$7 = ccclass$x('AirTypewriter'), _dec2$5 = requireCompo
       return;
     }
     target.maxVisibleCharacters = this._index + 1;
-    const grapheme = (_target$glyphAt$char = (_target$glyphAt = target.glyphAt(this._index)) == null ? void 0 : _target$glyphAt.char) !== null && _target$glyphAt$char !== void 0 ? _target$glyphAt$char : '';
+    const grapheme = (_target$glyphAt$char2 = (_target$glyphAt2 = target.glyphAt(this._index)) == null ? void 0 : _target$glyphAt2.char) !== null && _target$glyphAt$char2 !== void 0 ? _target$glyphAt$char2 : '';
     const revision = this._passRevision;
-    (_this$onCharacterVisi = this.onCharacterVisible) == null ? void 0 : _this$onCharacterVisi.call(this, grapheme);
+    (_this$onCharacterVisi2 = this.onCharacterVisible) == null ? void 0 : _this$onCharacterVisi2.call(this, grapheme);
     if (revision !== this._passRevision) return;
     this._index++;
     this._pendingWait = this._index >= count ? this.waitForLastCharacter : this._waitOf(target, this._index);
@@ -189633,14 +189640,6 @@ let AirTypewriter = (_dec$7 = ccclass$x('AirTypewriter'), _dec2$5 = requireCompo
     this._showing = false;
     target.maxVisibleCharacters = Infinity;
     (_this$onTextShowed2 = this.onTextShowed) == null ? void 0 : _this$onTextShowed2.call(this);
-  }
-  _emitRange(from, to) {
-    if (!this.triggerEventsOnSkip || to <= from) return;
-    const target = this.glyphText;
-    for (let i = from; i < to; i++) {
-      var _this$onCharacterVisi2, _target$glyphAt$char2, _target$glyphAt2;
-      (_this$onCharacterVisi2 = this.onCharacterVisible) == null ? void 0 : _this$onCharacterVisi2.call(this, (_target$glyphAt$char2 = (_target$glyphAt2 = target.glyphAt(i)) == null ? void 0 : _target$glyphAt2.char) !== null && _target$glyphAt$char2 !== void 0 ? _target$glyphAt$char2 : '');
-    }
   }
   _currentWait() {
     return this._hiding ? this._hideWait() : this._pendingWait;

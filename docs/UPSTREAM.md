@@ -360,6 +360,10 @@ extraction provenance and is excluded from the default bundle.
 
 The Web PAL input sources (keyboard/mouse/touch) and the screen adapter resolve the game canvas once, at module-evaluation time, via `document.getElementById("GameCanvas")`. AIR adds an element-reference override read before that lookup: assigning `globalThis.__CC_CANVAS__ = <canvas>` **before importing the engine** binds input and screen adaptation to any canvas regardless of its DOM id, without renaming user DOM. Affected files: `src/pal/input/web/{keyboard,mouse,touch}-input.js` and `src/pal/screen-adapter/web/screen-adapter.js` (the adapter also keeps the `__CCDPR_CAP__` override above). The screen adapter now throws a specific import-time error when neither binding is available. `createAirApp` additionally rejects a conflicting `#GameCanvas`, leaves custom IDs unchanged, and defaults `tabIndex = 0` so PAL click/touch auto-focus can receive keyboard events. Regression locked by `tools/verify/canvas-binding.cjs` (classic / any-id-via-override / decoy-conflict / unbound-import modes).
 
+## Whole-path spline sampling
+
+`Spline.getPoint(t)` derives its segment index and local interpolation time from one scaled coordinate. This avoids transient jumps at interior knots (for example, halfway through a ten-segment Catmull–Rom tween) and leaves explicit segment sampling unchanged.
+
 ## 基线快照统计（2026-09-12）
 
 | 项                     | 值                                            |
@@ -777,6 +781,14 @@ AIR uses absolute scale components for OBB half extents in both transforms and b
 2026-12-27 animation key insertion: `KeyframeCurve.addKeyFrame()` and `updateTime()` use the binary-search insertion position for intermediate keys. This keeps times sorted and preserves sampling for real, quaternion and legacy animation curves; duplicate-time policy is unchanged.
 
 2026-12-29 primitives: `wireframed()` and its legacy index-array helper now deduplicate triangle edges without truncating 32-bit vertex indices. First-visit orientation and order are unchanged. Regression: `test/smoke/wide-wireframe-indices.test.ts`.
+
+### Ray intersections with a capsule
+
+AIR checks the finite cylinder wall and the outward hemispheres. A ray starting inside can hit the forward exit; a sphere surface buried inside the capsule is not a hit. The builtin physics queries use this distance for picking and maximum-distance filtering. Regression: `test/smoke/ray-capsule-surface.test.ts`.
+
+### Capsule overlap with a zero-length center segment
+
+AIR routes a collapsed capsule center segment through the existing sphere-capsule test, regardless of operand order. Strict contact exclusion is preserved, and ordinary nonzero segments retain the original closest-line algorithm. Regression: `test/smoke/capsule-zero-height-overlap.test.ts`.
 
 ### Ray intersections on oriented box faces
 
