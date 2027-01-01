@@ -54,3 +54,5 @@ Additional actual [sprite atlas, bitmap font and sound loader](atlas-font-audio-
 A **separate new uninterrupted 20-minute Star Tide victory** was completed after the reset, not resumed or spliced. [Actual current-content continuous run and terminal reopen](continuous-star-tide-victory-2027-01-01.json) records the exact a906 input, 36,000 normal game ticks and 1,219.288 wall-clock seconds, three chiefs, actual same-profile reopen. The earlier interruption is retained as history. One navigator/one map/low software-browser playthrough does not complete the broader RC06-B2 role/map/defeat/native-device matrix.
 
 [Measured actual six-bus audio lifecycle](audio-mixer-2027-01-01.json) uses the supplied short project sample and real browser decoder/playhead, including voice limit and release, mute/fade/persistence. Physical listening and target audio remain unverified.
+
+[Remaining 29 item execution routes](remaining-29-evidence-2027-01-01.md) separate lightweight software-browser next steps from physical devices, external authorization, independent review, and the older still-red gates.
