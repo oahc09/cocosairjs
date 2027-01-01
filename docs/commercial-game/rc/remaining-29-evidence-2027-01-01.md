@@ -50,3 +50,5 @@ RC06-A3 is now also partial after the [actual paired bilingual Rune campaign](ru
 RC04-01, RC04-02 and RC06-C3 now partial after a [real 3-theme chunk1/chunk5 A/B](refraction-ab-current-2027-01-01.json). 23 of the original 29 remain NOT_VERIFIED. These three require target GPU/quality review and full visual/performance criteria; software slow RAF timings remain recorded. This is not a historical pre-batching artifact or a pass on the physical gate.
 
 RC04-05 is now partial with [native receiver-feedback animation in an exact newly installed package](sanctum-receiver-animation-2027-01-01.json). There are 22 still NOT_VERIFIED of the original 29. Further product animation coverage/independent evaluation and applicable advanced motion capabilities remain separate.
+
+RC04-06 is partial after [real four ordinary physics backend examples and actual Cannon sample visibility repair](physics-backend-samples-2027-01-01.json). 21 of the historic 29 remain NOT_VERIFIED. Distinct legacy/Box2D3 semantics and actual native Box3D/CCD/joint/device matrix remain open; no false all-backend coverage.

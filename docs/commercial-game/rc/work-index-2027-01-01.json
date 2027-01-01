@@ -162,7 +162,9 @@
     },
     {
       "id": "RC04-06",
-      "state": "NOT_VERIFIED"
+      "state": "PARTIAL",
+      "finding": "Real exact SDK four ordinary backend sample runs: legacy Box2D JS and Box2D3 WASM 490 fixed steps with sensor and filtering, Cannon actual stacking, builtin query/trigger no dynamic simulation. WASM differs from legacy listener/filters, backend label misleading because selector flags omit v3; do not claim equivalence. Fixed two Cannon sample sphere numeric API usages; actual both rendered meshes 0/3267 finite scalars→3267/3267 and visible two balls, identical physics metrics (apart from visual frames). Same actual regression old fails, new passes. Actual game rules, further joint/CCD/EX01/EX05 Box3D and target device matrix not accepted.",
+      "evidence": "physics-backend-samples-2027-01-01.json; tools/commercial-sdk/rc/verify-physics-collision-visual.cjs"
     },
     {
       "id": "RC04-07",
