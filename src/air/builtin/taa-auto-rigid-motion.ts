@@ -29,7 +29,7 @@ import type { WebGPUBuffer } from '../../cocos/gfx/webgpu/webgpu-buffer';
 import { MeshRenderer } from '../../cocos/3d/framework/mesh-renderer';
 import { MorphModel } from '../../cocos/3d/models/morph-model';
 import { SkinningModel } from '../../cocos/3d/models/skinning-model';
-import { UBOMorphEnum, UBOSkinning, UNIFORM_POSITION_MORPH_TEXTURE_BINDING } from '../../cocos/rendering/define';
+import { UBOMorphEnum, UBOSkinning, UNIFORM_POSITION_MORPH_TEXTURE_BINDING, UNIFORM_REALTIME_JOINT_TEXTURE_BINDING } from '../../cocos/rendering/define';
 import { Model } from '../../cocos/render-scene/scene/model';
 import type { Camera } from '../../cocos/render-scene/scene/camera';
 import type { Pass } from '../../cocos/render-scene/core/pass';
@@ -151,8 +151,51 @@ struct Palette { rows: array<vec4f, ${rows}> };
  if (id.x < ${rows}u) { snapshotPalette.rows[id.x] = sourcePalette.rows[id.x]; }
 }`;
 
-interface SkinPose {
-    readonly palette: GPUBuffer;
+// SkinningModel.RealTimeJointTexture uses one float texel per packed
+// matrix row, x=joint and y=row (256x3). The ordinary shader uses nearest
+// sampling. Bind that exact current texture; snapshot its actual rows after
+// raster into a native owned previous palette, never alias the live texture.
+const REALTIME_TEXTURE_JOINTS = 256;
+const REALTIME_TEXTURE_ROWS = REALTIME_TEXTURE_JOINTS * 3;
+const SKIN_TEXTURE_WGSL = WGSL + `
+struct Palette { rows: array<vec4f, ${REALTIME_TEXTURE_ROWS}> };
+@group(0) @binding(1) var currentPalette: texture_2d<f32>;
+@group(0) @binding(2) var<uniform> previousPalette: Palette;
+fn jointMatrix(joint: u32, prior: bool) -> mat4x4f {
+ var v1 = textureLoad(currentPalette,vec2i(i32(joint),0),0);
+ var v2 = textureLoad(currentPalette,vec2i(i32(joint),1),0);
+ var v3 = textureLoad(currentPalette,vec2i(i32(joint),2),0);
+ // A new or invalid history does not read uninitialised previous data;
+ // fragment validity still marks these pixels invalid.
+ if (prior && u.extentAndValidity.z >= 0.5) {
+  let offset = joint * 3u;
+  v1 = previousPalette.rows[offset];
+  v2 = previousPalette.rows[offset + 1u];
+  v3 = previousPalette.rows[offset + 2u];
+ }
+ return mat4x4f(vec4f(v1.xyz,0),vec4f(v2.xyz,0),vec4f(v3.xyz,0),vec4f(v1.w,v2.w,v3.w,1));
+}
+fn skinMatrix(joints: vec4u, weights: vec4f, prior: bool) -> mat4x4f {
+ return jointMatrix(joints.x,prior)*weights.x + jointMatrix(joints.y,prior)*weights.y
+      + jointMatrix(joints.z,prior)*weights.z + jointMatrix(joints.w,prior)*weights.w;
+}
+@vertex fn vsSkin(@location(0) p: vec3f, @location(1) joints: vec4u, @location(2) weights: vec4f) -> Varying {
+ var out: Varying;
+ out.pos = u.current * (skinMatrix(joints,weights,false)*vec4f(p,1));
+ out.prior = u.previous * (skinMatrix(joints,weights,true)*vec4f(p,1));
+ return out;
+}`;
+const SKIN_TEXTURE_SNAPSHOT_WGSL = `
+struct Palette { rows: array<vec4f, ${REALTIME_TEXTURE_ROWS}> };
+@group(0) @binding(0) var sourcePalette: texture_2d<f32>;
+@group(0) @binding(1) var<storage,read_write> snapshotPalette: Palette;
+@compute @workgroup_size(64) fn snapshot(@builtin(global_invocation_id) id: vec3u) {
+ if (id.x < ${REALTIME_TEXTURE_ROWS}u) {
+  snapshotPalette.rows[id.x] = textureLoad(sourcePalette,vec2i(i32(id.x/3u),i32(id.x%3u)),0);
+ }
+}`;
+
+interface SkinPoseBinding {
     readonly paletteOffset: number;
     readonly paletteSize: number;
     readonly jointOffset: number;
@@ -161,10 +204,14 @@ interface SkinPose {
     readonly indexBuffer?: GPUBuffer;
     readonly drawSignature: string;
 }
-interface PreviousSkinPose extends SkinPose { readonly snapshot: GPUBuffer; }
+type SkinPose = SkinPoseBinding & (
+    { readonly palette: GPUBuffer; readonly texture?: never } |
+    { readonly texture: GPUTexture; readonly palette?: never }
+);
+type PreviousSkinPose = SkinPose & { readonly snapshot: GPUBuffer; };
 export function matchesSkinMotionPose (previous: SkinPose | undefined, current: SkinPose | undefined): boolean {
     if (!previous || !current) return previous === current;
-    return previous.palette === current.palette && previous.paletteOffset === current.paletteOffset
+    return previous.palette === current.palette && previous.texture === current.texture && previous.paletteOffset === current.paletteOffset
         && previous.paletteSize === current.paletteSize && previous.jointOffset === current.jointOffset
         && previous.weightOffset === current.weightOffset && previous.vertexBuffer === current.vertexBuffer
         && previous.indexBuffer === current.indexBuffer && previous.drawSignature === current.drawSignature;
@@ -217,6 +264,10 @@ export class TAAAutoRigidMotion {
     private readonly morphBuffers: GPUBuffer[] = [];
     private skinModule: GPUShaderModule | undefined;
     private skinLayout: GPUBindGroupLayout | undefined;
+    private textureSkinModule: GPUShaderModule | undefined;
+    private textureSkinLayout: GPUBindGroupLayout | undefined;
+    private textureSkinSnapshotLayout: GPUBindGroupLayout | undefined;
+    private textureSkinSnapshotPipeline: GPUComputePipeline | undefined;
     private combinedModule: GPUShaderModule | undefined;
     private combinedLayout: GPUBindGroupLayout | undefined;
     private skinSnapshotPipeline: GPUComputePipeline | undefined;
@@ -248,6 +299,8 @@ export class TAAAutoRigidMotion {
         this.morphModule = undefined; this.morphLayout = undefined;
         this.skinModule = undefined; this.skinLayout = undefined;
         this.combinedModule = undefined; this.combinedLayout = undefined;
+        this.textureSkinModule = undefined; this.textureSkinLayout = undefined;
+        this.textureSkinSnapshotLayout = undefined; this.textureSkinSnapshotPipeline = undefined;
         this.skinSnapshotPipeline = undefined; this.skinSnapshotLayout = undefined; this.skinRows = 0;
         this.device = undefined; this.nativeDevice = undefined; this.pipelines.clear();
     }
@@ -325,9 +378,11 @@ export class TAAAutoRigidMotion {
                     const subIndex = sub.subMesh.subMeshIdx;
                     if (subIndex === undefined || sub.subMesh.mesh !== mesh) return undefined;
                     const patches = model.getMacroPatches(subIndex);
+                    const textureMode = !!patches?.some(p => p.name === 'CC_USE_REAL_TIME_JOINT_TEXTURE' && p.value);
                     if (!patches?.some(p => p.name === 'CC_USE_SKINNING' && p.value)
-                        || patches.some(p => (p.name === 'CC_USE_REAL_TIME_JOINT_TEXTURE' || p.name === 'CC_USE_BAKED_ANIMATION') && p.value)
-                        || (!!patches.some(p => p.name === 'CC_USE_MORPH' && p.value) !== isMorph)) return undefined;
+                        || patches.some(p => p.name === 'CC_USE_BAKED_ANIMATION' && p.value)
+                        || (!!patches.some(p => p.name === 'CC_USE_MORPH' && p.value) !== isMorph)
+                        || (textureMode && isMorph)) return undefined;
                     // The original input assembler is already joint-map
                     // remapped by SkinningModel. Only the actually confirmed
                     // uint32x4 / float32x4 interleaved layout is admitted.
@@ -340,15 +395,28 @@ export class TAAAutoRigidMotion {
                         || js.stride !== slot.stride || ws.stride !== slot.stride || js.offset % 4 || ws.offset % 4
                         || js.offset + 16 > slot.stride || ws.offset + 16 > slot.stride
                         || ia.vertexOffset !== 0 || ia.firstVertex !== 0) return undefined;
-                    const source = sub.descriptorSet.getBuffer(UBOSkinning.BINDING) as WebGPUBuffer | undefined;
-                    const nativePalette = source?.gpuBuffer;
-                    const palette = nativePalette?.gpuBuffer;
-                    if (!palette || !(palette.usage & GPUBufferUsage.UNIFORM) || !UBOSkinning.SIZE
-                        || nativePalette.size !== UBOSkinning.SIZE || nativePalette.gpuOffset + nativePalette.size > palette.size) return undefined;
                     const vb = native.gpuVertexBuffers[pos.stream], ib = native.gpuIndexBuffer;
-                    skin = { palette, paletteOffset:nativePalette.gpuOffset, paletteSize:nativePalette.size,
-                        jointOffset:js.offset, weightOffset:ws.offset, vertexBuffer:vb.gpuBuffer!, indexBuffer:ib?.gpuBuffer ?? undefined,
-                        drawSignature:`${vb.gpuOffset}/${vb.size}/${ib?.gpuOffset}/${ib?.size}/${native.gpuIndexType}/${slot.stride}/${slot.offset}/${ia.firstIndex}/${ia.indexCount}/${ia.vertexCount}` };
+                    const geometry = {jointOffset:js.offset,weightOffset:ws.offset,
+                        vertexBuffer:vb.gpuBuffer!,indexBuffer:ib?.gpuBuffer ?? undefined,
+                        drawSignature:`${vb.gpuOffset}/${vb.size}/${ib?.gpuOffset}/${ib?.size}/${native.gpuIndexType}/${slot.stride}/${slot.offset}/${ia.firstIndex}/${ia.indexCount}/${ia.vertexCount}`};
+                    if (textureMode) {
+                        const source = sub.descriptorSet.getTexture(UNIFORM_REALTIME_JOINT_TEXTURE_BINDING) as WebGPUTexture | undefined;
+                        const texture = source?.gpuTexture?.gpuTexture;
+                        // Only the native real-time FLOAT medium is supported;
+                        // packed bytes, baked frames and combined texture skin
+                        // need separately verified deformation contracts.
+                        if (!texture || source?.format !== Format.RGBA32F || texture.format !== 'rgba32float'
+                            || texture.dimension !== '2d' || texture.width !== REALTIME_TEXTURE_JOINTS
+                            || texture.height !== 3 || !(texture.usage & GPUTextureUsage.TEXTURE_BINDING)) return undefined;
+                        skin = {...geometry,texture,paletteOffset:0,paletteSize:REALTIME_TEXTURE_ROWS*16};
+                    } else {
+                        const source = sub.descriptorSet.getBuffer(UBOSkinning.BINDING) as WebGPUBuffer | undefined;
+                        const nativePalette = source?.gpuBuffer;
+                        const palette = nativePalette?.gpuBuffer;
+                        if (!palette || !(palette.usage & GPUBufferUsage.UNIFORM) || !UBOSkinning.SIZE
+                            || nativePalette.size !== UBOSkinning.SIZE || nativePalette.gpuOffset + nativePalette.size > palette.size) return undefined;
+                        skin = {...geometry,palette,paletteOffset:nativePalette.gpuOffset,paletteSize:nativePalette.size};
+                    }
                 }
                 if (draws.length >= MAX_DRAWS) return undefined;
                 draws.push({ model, ia, pass, stream: pos.stream, stride: slot.stride, offset: slot.offset, morph, skin });
@@ -362,16 +430,16 @@ export class TAAAutoRigidMotion {
         const depthCompare = draw.pass.depthStencilState.depthFunc === ComparisonFunc.LESS ? 'less' : 'less-equal';
         const cullMode = rs.cullMode === CullMode.NONE ? 'none' : rs.cullMode === CullMode.FRONT ? 'front' : 'back';
         const frontFace = rs.isFrontFaceCCW ? 'ccw' : 'cw';
-        const key = `${draw.skin && draw.morph ? 'combined' : draw.skin ? 'skin' : draw.morph ? 'morph' : 'rigid'}/${draw.stride}/${draw.offset}/${draw.skin?.jointOffset}/${draw.skin?.weightOffset}/${frontFace}/${cullMode}/${depthCompare}`;
+        const key = `${draw.skin?.texture ? 'texture-skin' : draw.skin && draw.morph ? 'combined' : draw.skin ? 'skin' : draw.morph ? 'morph' : 'rigid'}/${draw.stride}/${draw.offset}/${draw.skin?.jointOffset}/${draw.skin?.weightOffset}/${frontFace}/${cullMode}/${depthCompare}`;
         let pipeline = this.pipelines.get(key);
         if (!pipeline) {
             if (this.pipelines.size >= 64) this.pipelines.clear();
             const combined = !!(draw.skin && draw.morph);
-            const shader = combined ? this.combinedModule! : draw.skin ? this.skinModule! : draw.morph ? this.morphModule! : this.module!;
+            const shader = draw.skin?.texture ? this.textureSkinModule! : combined ? this.combinedModule! : draw.skin ? this.skinModule! : draw.morph ? this.morphModule! : this.module!;
             const attributes: GPUVertexAttribute[] = [{ shaderLocation: 0, format: 'float32x3', offset: draw.offset }];
             if (draw.skin) attributes.push({ shaderLocation: 1, format: 'uint32x4', offset: draw.skin.jointOffset },
                 { shaderLocation: 2, format: 'float32x4', offset: draw.skin.weightOffset });
-            pipeline = native.createRenderPipeline({ layout: native.createPipelineLayout({ bindGroupLayouts:[combined ? this.combinedLayout! : draw.skin ? this.skinLayout! : draw.morph ? this.morphLayout! : this.layout!] }),
+            pipeline = native.createRenderPipeline({ layout: native.createPipelineLayout({ bindGroupLayouts:[draw.skin?.texture ? this.textureSkinLayout! : combined ? this.combinedLayout! : draw.skin ? this.skinLayout! : draw.morph ? this.morphLayout! : this.layout!] }),
                 vertex: { module:shader,entryPoint:combined ? 'vsCombined' : draw.skin ? 'vsSkin' : draw.morph ? 'vsMorph' : 'vs',buffers:[{ arrayStride:draw.stride,attributes }] },
                 fragment: { module:shader,entryPoint:'fs',targets:[{ format:'rgba16float' }] },
                 primitive: { topology: 'triangle-list', frontFace, cullMode },
@@ -397,7 +465,7 @@ export class TAAAutoRigidMotion {
             this.reason = message; this.reset(); return undefined;
         }
         const rows = UBOSkinning.COUNT / 4;
-        if (draws.some(d => d.skin && (!rows || !Number.isInteger(rows)
+        if (draws.some(d => d.skin && ((!d.skin.texture && (!rows || !Number.isInteger(rows)))
             || d.skin.paletteOffset % native.limits.minUniformBufferOffsetAlignment
             || d.skin.paletteSize > native.limits.maxUniformBufferBindingSize
             || d.skin.paletteSize > native.limits.maxStorageBufferBindingSize))) {
@@ -418,7 +486,7 @@ export class TAAAutoRigidMotion {
                 { binding: 2, visibility: GPUShaderStage.VERTEX, buffer: { type: 'uniform' } },
             ] });
         }
-        if (draws.some(d => d.skin) && !this.skinModule) {
+        if (draws.some(d => d.skin && !d.skin.texture) && !this.skinModule) {
             this.skinRows = rows;
             this.skinModule = native.createShaderModule({ code:SKIN_WGSL(rows), label:'AIR skin per-pixel motion' });
             this.skinLayout = native.createBindGroupLayout({ entries:[
@@ -433,6 +501,21 @@ export class TAAAutoRigidMotion {
             const snapshotModule = native.createShaderModule({ code:SKIN_SNAPSHOT_WGSL(rows),label:'AIR real-time skin palette snapshot' });
             this.skinSnapshotPipeline = native.createComputePipeline({ layout:native.createPipelineLayout({bindGroupLayouts:[this.skinSnapshotLayout]}),
                 compute:{module:snapshotModule,entryPoint:'snapshot'} });
+        }
+        if (draws.some(d => d.skin?.texture) && !this.textureSkinModule) {
+            this.textureSkinModule = native.createShaderModule({code:SKIN_TEXTURE_WGSL,label:'AIR float joint texture per-pixel motion'});
+            this.textureSkinLayout = native.createBindGroupLayout({entries:[
+                {binding:0,visibility:GPUShaderStage.VERTEX|GPUShaderStage.FRAGMENT,buffer:{type:'uniform'}},
+                {binding:1,visibility:GPUShaderStage.VERTEX,texture:{sampleType:'unfilterable-float'}},
+                {binding:2,visibility:GPUShaderStage.VERTEX,buffer:{type:'uniform'}},
+            ]});
+            this.textureSkinSnapshotLayout = native.createBindGroupLayout({entries:[
+                {binding:0,visibility:GPUShaderStage.COMPUTE,texture:{sampleType:'unfilterable-float'}},
+                {binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
+            ]});
+            const module = native.createShaderModule({code:SKIN_TEXTURE_SNAPSHOT_WGSL,label:'AIR float joint texture palette snapshot'});
+            this.textureSkinSnapshotPipeline = native.createComputePipeline({layout:native.createPipelineLayout({bindGroupLayouts:[this.textureSkinSnapshotLayout]}),
+                compute:{module,entryPoint:'snapshot'}});
         }
         if (draws.some(d => d.skin && d.morph) && !this.combinedModule) {
             this.combinedModule = native.createShaderModule({code:COMBINED_WGSL(rows),label:'AIR combined morph and skin per-pixel motion'});
@@ -501,14 +584,15 @@ export class TAAAutoRigidMotion {
                 this.skinSnapshots.add(snapshot); liveSnapshots.add(snapshot);
                 const pose = {...k,snapshot};
                 next.get(model)!.skins.set(ia,pose); snapshotJobs.push(pose);
-                const paletteBinding = {buffer:k.palette,offset:k.paletteOffset,size:k.paletteSize};
-                // Invalid history still uses the actual current geometry, but
-                // the fragment writes invalid alpha, not a false vector.
+                const paletteBinding = k.texture ? k.texture.createView() : {buffer:k.palette,offset:k.paletteOffset,size:k.paletteSize};
+                // Texture shader explicitly uses current values on invalid
+                // history; its owned previous uniform never aliases the live
+                // texture. UBO invalid history can bind the current UBO.
                 deformationEntries.push({binding:1,resource:paletteBinding},
-                    {binding:2,resource:matched ? {buffer:snapshot,size:k.paletteSize} : paletteBinding});
+                    {binding:2,resource:k.texture || matched ? {buffer:snapshot,size:k.paletteSize} : paletteBinding});
             }
             if (draw.morph || draw.skin) {
-                raster.setBindGroup(0,native.createBindGroup({layout:draw.morph && draw.skin ? this.combinedLayout!
+                raster.setBindGroup(0,native.createBindGroup({layout:draw.skin?.texture ? this.textureSkinLayout! : draw.morph && draw.skin ? this.combinedLayout!
                     : draw.morph ? this.morphLayout! : this.skinLayout!,entries:deformationEntries}));
             } else raster.setBindGroup(0,this.bindGroups[i]);
             const gpuIA=ia.gpuInputAssembler, vb=gpuIA.gpuVertexBuffers[draw.stream];
@@ -521,13 +605,13 @@ export class TAAAutoRigidMotion {
         raster.end();
         if (snapshotJobs.length) {
             const copy = encoder.beginComputePass({label:'AIR capture actual current skin palette after motion raster'});
-            copy.setPipeline(this.skinSnapshotPipeline!);
             for (const pose of snapshotJobs) {
-                copy.setBindGroup(0,native.createBindGroup({layout:this.skinSnapshotLayout!,entries:[
-                    {binding:0,resource:{buffer:pose.palette,offset:pose.paletteOffset,size:pose.paletteSize}},
+                copy.setPipeline(pose.texture ? this.textureSkinSnapshotPipeline! : this.skinSnapshotPipeline!);
+                copy.setBindGroup(0,native.createBindGroup({layout:pose.texture ? this.textureSkinSnapshotLayout! : this.skinSnapshotLayout!,entries:[
+                    {binding:0,resource:pose.texture ? pose.texture.createView() : {buffer:pose.palette,offset:pose.paletteOffset,size:pose.paletteSize}},
                     {binding:1,resource:{buffer:pose.snapshot,size:pose.paletteSize}},
                 ]}));
-                copy.dispatchWorkgroups(Math.ceil(rows/64));
+                copy.dispatchWorkgroups(Math.ceil((pose.texture ? REALTIME_TEXTURE_ROWS : rows)/64));
             }
             copy.end();
         }
@@ -538,7 +622,8 @@ export class TAAAutoRigidMotion {
             snapshot.destroy(); this.skinSnapshots.delete(snapshot);
         }
         const hasMorph = draws.some(d => d.morph), hasSkin = snapshotJobs.length > 0;
-        this.reason = draws.some(d => d.skin && d.morph) ? 'native combined morph and skin raster'
+        this.reason = draws.some(d => d.skin?.texture) ? 'native texture skin raster'
+            : draws.some(d => d.skin && d.morph) ? 'native combined morph and skin raster'
             : hasSkin ? (hasMorph ? 'native skin and morph raster' : 'native skin raster')
                 : hasMorph ? 'native morph raster' : 'native rigid raster';
         return this.texture;
