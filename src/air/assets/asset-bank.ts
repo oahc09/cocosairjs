@@ -358,6 +358,9 @@ export class AssetBank {
                 onProgress?.(0, 1); // 两阶如实报告的第一阶
             } catch (cause) {
                 record.waiters.delete(waiter);
+                // Initial progress may have cancelled the other waiters before throwing.
+                // Retire this empty generation just as the last abort callback would.
+                if (!record.settled && record.waiters.size === 0) { this._deleteInFlight(record); }
                 this._detachAbort(waiter);
                 reject(new AirAssetError('AIR_E_PROGRESS_ERROR', `[AssetBank] onProgress threw: ${record.key}`, cause));
                 return;

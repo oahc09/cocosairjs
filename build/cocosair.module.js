@@ -147487,8 +147487,8 @@ function createSessionScope() {
 
 const AIR_VERSION = '1.0.0';
 const AIR_REVISION = 100;
-const AIR_BUILD_DATE = "202701012234";
-const AIR_BUILD_NUMBER = 329;
+const AIR_BUILD_DATE = "202701012331";
+const AIR_BUILD_NUMBER = 331;
 class AirAppImpl {
   get session() {
     return this._scope;
@@ -154918,6 +154918,9 @@ class AssetBank {
         onProgress == null ? void 0 : onProgress(0, 1);
       } catch (cause) {
         record.waiters.delete(waiter);
+        if (!record.settled && record.waiters.size === 0) {
+          this._deleteInFlight(record);
+        }
         this._detachAbort(waiter);
         reject(new AirAssetError('AIR_E_PROGRESS_ERROR', `[AssetBank] onProgress threw: ${record.key}`, cause));
         return;

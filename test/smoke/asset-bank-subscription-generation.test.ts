@@ -129,4 +129,65 @@ describe('AssetBank subscriber terminal states', () => {
         expect(asset.refCount).toBe(1);
         expect(deliveries).toHaveLength(1);
     });
+
+    test('abort plus initial-progress failure retires the empty generation before a new subscriber', async () => {
+        const controller = new AbortController();
+        const firstProgress: number[] = [];
+        const secondProgress: number[] = [];
+        const freshProgress: number[] = [];
+        const first = bank.load(url, {
+            signal: controller.signal,
+            onProgress: (n) => firstProgress.push(n),
+        });
+        const firstOutcome = first.catch((error) => error.code);
+        const second = bank.load(url, (n) => {
+            secondProgress.push(n);
+            if (n === 0) {
+                controller.abort();
+                throw new Error('ordinary progress callback failed');
+            }
+        });
+        const secondOutcome = second.catch((error) => error.code);
+        expect(await firstOutcome).toBe('AIR_E_ABORTED');
+        expect(await secondOutcome).toBe('AIR_E_PROGRESS_ERROR');
+        expect(bank.inFlightCount).toBe(0);
+
+        const fresh = bank.load(url, (n) => freshProgress.push(n));
+        expect(deliveries).toHaveLength(2);
+        const retired = new Asset();
+        retired.addRef();
+        try {
+            deliveries[0](null, retired);
+            expect(bank.size).toBe(0);
+            expect(bank.inFlightCount).toBe(1);
+            expect(retired.refCount).toBe(1);
+            const freshAsset = new Asset();
+            deliveries[1](null, freshAsset);
+            expect(await fresh).toBe(freshAsset);
+            expect(bank.refCount(url)).toBe(1);
+            expect(bank.inFlightCount).toBe(0);
+            expect(firstProgress).toEqual([0]);
+            expect(secondProgress).toEqual([0]);
+            expect(freshProgress).toEqual([0, 1]);
+        } finally {
+            retired.decRef(false);
+        }
+    });
+
+    test('initial-progress failure leaves an existing live peer and its shared generation intact', async () => {
+        const first = bank.load(url);
+        const failed = bank.load(url, () => {
+            throw new Error('ordinary progress callback failed');
+        });
+        expect(await failed.catch((error) => error.code)).toBe('AIR_E_PROGRESS_ERROR');
+        expect(bank.inFlightCount).toBe(1);
+        const fresh = bank.load(url);
+        expect(deliveries).toHaveLength(1);
+        const asset = new Asset();
+        deliveries[0](null, asset);
+        expect(await first).toBe(asset);
+        expect(await fresh).toBe(asset);
+        expect(bank.refCount(url)).toBe(2);
+        expect(bank.inFlightCount).toBe(0);
+    });
 });
