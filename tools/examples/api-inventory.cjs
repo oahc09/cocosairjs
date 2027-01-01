@@ -185,7 +185,7 @@ for (const binding of aliases) {
     const { alias, node } = binding;
     const target = resolveAliasTarget(binding, units);
     const original = target && units[target];
-    if (!original || (binding.selfModule && original.typeOnly)) continue;
+    if (!original || (binding.selfModule && (original.typeOnly || original.tier === 'internal'))) continue;
     if (binding.selfModule && !units[alias]) {
         // The canonical declaration remains responsible for coverage; the second
         // export name is not a distinct runtime operation.
@@ -194,7 +194,7 @@ for (const binding of aliases) {
         add(alias, original.kind, node);
     }
     for (const [name, member] of Object.entries(units)) {
-        if (!name.startsWith(`${target}.`)) continue;
+        if (!name.startsWith(`${target}.`) || (binding.selfModule && member.tier === 'internal')) continue;
         const aliasedName = alias + name.slice(target.length);
         if (units[aliasedName]) continue;
         units[aliasedName] = {

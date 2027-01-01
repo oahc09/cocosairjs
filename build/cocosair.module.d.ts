@@ -10596,7 +10596,7 @@ export class GLTFLoader {
 }
 export function registerGLTFLoader(): void;
 /** Sets process-wide fallback options; instance options take precedence over these. */
-export function configureGLTFLoaderDefaults(options: Omit<GLTFLoaderOptions, "experimentalTextureDeduplication" | "directGGXMultiscatter">): void;
+export function configureGLTFLoaderDefaults(options: Omit<GLTFLoaderOptions, "experimentalTextureDeduplication" | "directGGXMultiscatter" | "iblGGXMultiscatter">): void;
 /** Network policy only: does not control native Asset or parser caches. */
 export interface AirRequestPolicy {
     /** Browser scheduling hint; unsupported browsers use their normal scheduling. */
@@ -10616,6 +10616,11 @@ export interface GLTFLoaderOptions {
     experimentalTextureDeduplication?: boolean;
     /** Explicit direct-loader opt-in: primary directional light GGX multiple-scattering. Does not modify IBL or the native URL-only cache. */
     directGGXMultiscatter?: boolean;
+    /** Explicit direct-loader opt-in for ordinary global cube IBL GGX multiple scattering.
+     * Reuses diffuse irradiance when present, otherwise approximates it with the coarsest environment mip.
+     * Does not modify direct lighting, reflection-probe/planar sampling or the native URL-only cache.
+     */
+    iblGGXMultiscatter?: boolean;
     dracoDecoder?: GLTFDracoDecoder;
     meshoptDecoder?: GLTFMeshoptDecoder;
     ktx2Transcoder?: GLTFKTX2Transcoder;
