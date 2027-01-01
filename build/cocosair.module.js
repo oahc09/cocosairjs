@@ -13654,6 +13654,15 @@ class Sphere {
     a.getBoundary(_min$1, _max$1);
     this.mergePoint(_min$1);
     this.mergePoint(_max$1);
+    const {
+      x,
+      y,
+      z
+    } = this.center;
+    const dx = Math.max(Math.abs(_min$1.x - x), Math.abs(_max$1.x - x));
+    const dy = Math.max(Math.abs(_min$1.y - y), Math.abs(_max$1.y - y));
+    const dz = Math.max(Math.abs(_min$1.z - z), Math.abs(_max$1.z - z));
+    this.radius = Math.max(this.radius, Math.sqrt(dx * dx + dy * dy + dz * dz));
   }
 }
 
@@ -14382,30 +14391,56 @@ const sphereFrustum = function (sphere, frustum) {
 };
 const sphereFrustumAccurate = function () {
   const pt = v3();
-  const map = [1, -1, 1, -1, 1, -1];
+  const edge = v3();
+  const offset = v3();
+  const edges = [0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7];
   return function (sphere, frustum) {
-    for (let i = 0; i < 6; i++) {
-      const plane = frustum.planes[i];
-      const r = sphere.radius;
-      const c = sphere.center;
-      const n = plane.n;
-      const d = plane.d;
-      const dot = vec3Dot(n, c);
-      if (dot + r < d) return 0;else if (dot - r > d) {
+    const c = sphere.center;
+    const r2 = sphere.radius * sphere.radius;
+    const planes = frustum.planes;
+    let outside = 0;
+    for (let i = 0; i < 6; ++i) {
+      const p = planes[i];
+      const signed = vec3Dot(p.n, c) - p.d;
+      if (signed >= 0) {
         continue;
       }
-      vec3Add$2(pt, c, vec3MultiplyScalar$2(pt, n, r));
-      for (let j = 0; j < 6; j++) {
-        if (j === i || j === i + map[i]) {
-          continue;
-        }
-        const test = frustum.planes[j];
-        if (vec3Dot(test.n, pt) < test.d) {
-          return 0;
+      if (signed * signed > r2 * Vec3.lengthSqr(p.n)) {
+        return 0;
+      }
+      outside |= 1 << i;
+    }
+    if (!outside) {
+      return 1;
+    }
+    for (let i = 0; i < 6; ++i) {
+      if (!(outside & 1 << i)) {
+        continue;
+      }
+      pt_point_plane(pt, c, planes[i]);
+      let j = 0;
+      for (; j < 6; ++j) {
+        if (j !== i && vec3Dot(planes[j].n, pt) < planes[j].d) {
+          break;
         }
       }
+      if (j === 6) {
+        return 1;
+      }
     }
-    return 1;
+    const vertices = frustum.vertices;
+    for (let k = 0; k < edges.length; k += 2) {
+      const a = vertices[edges[k]];
+      vec3Subtract$1(edge, vertices[edges[k + 1]], a);
+      vec3Subtract$1(offset, c, a);
+      const length2 = Vec3.lengthSqr(edge);
+      const t = length2 > 0 ? mathMin(1, mathMax(0, vec3Dot(offset, edge) / length2)) : 0;
+      vec3ScaleAndAdd(pt, a, edge, t);
+      if (vec3SquaredDistance(c, pt) <= r2) {
+        return 1;
+      }
+    }
+    return 0;
   };
 }();
 const sphereWithSphere = function (sphere0, sphere1) {
@@ -15912,6 +15947,7 @@ class Frustum {
     vec3TransformMat4$2(out.vertices[6], _temp_v3$3, transform);
     vec3Set(_temp_v3$3, halfWidth, -halfHeight, -far);
     vec3TransformMat4$2(out.vertices[7], _temp_v3$3, transform);
+    out._firstRingIsFar = false;
     out.updatePlanes();
   }
   static createOrtho(out, width, height, near, far, transform) {
@@ -15939,6 +15975,7 @@ class Frustum {
     vec3TransformMat4$2(vertexes[6], _temp_v3$3, transform);
     _temp_v3$3.set(_farTemp.x, -_farTemp.y, -_farTemp.z);
     vec3TransformMat4$2(vertexes[7], _temp_v3$3, transform);
+    out._firstRingIsFar = false;
     out.updatePlanes();
   }
   static createFromAABB(out, aabb) {
@@ -15955,6 +15992,7 @@ class Frustum {
     vertices[5].set(vec3_min.x, vec3_max.y, -vec3_max.z);
     vertices[6].set(vec3_min.x, vec3_min.y, -vec3_max.z);
     vertices[7].set(vec3_max.x, vec3_min.y, -vec3_max.z);
+    out._firstRingIsFar = false;
     out.updatePlanes();
     return out;
   }
@@ -15969,6 +16007,7 @@ class Frustum {
   }
   static copy(out, f) {
     out._type = f.type;
+    out._firstRingIsFar = f instanceof Frustum && f._firstRingIsFar;
     for (let i = 0; i < 6; ++i) {
       Plane.copy(out.planes[i], f.planes[i]);
     }
@@ -15987,6 +16026,7 @@ class Frustum {
     this.planes = void 0;
     this.vertices = void 0;
     this._type = void 0;
+    this._firstRingIsFar = false;
     this._type = ShapeType.SHAPE_FRUSTUM;
     this.planes = new Array(6);
     for (let i = 0; i < 6; ++i) {
@@ -16017,6 +16057,7 @@ class Frustum {
       Vec3.multiplyScalar(pl.n, pl.n, invDist);
       pl.d *= invDist;
     }
+    this._firstRingIsFar = true;
     for (let i = 0; i < 8; i++) {
       vec3TransformMat4$2(this.vertices[i], _v[i], inv);
     }
@@ -16028,6 +16069,7 @@ class Frustum {
     this.updatePlanes();
   }
   zero() {
+    this._firstRingIsFar = false;
     for (let i = 0; i < 8; i++) {
       this.vertices[i].set(0.0, 0.0, 0.0);
     }
@@ -16042,8 +16084,14 @@ class Frustum {
     planeFromPoints(planes[1], vertices[3], vertices[4], vertices[7]);
     planeFromPoints(planes[2], vertices[6], vertices[3], vertices[7]);
     planeFromPoints(planes[3], vertices[0], vertices[5], vertices[4]);
-    planeFromPoints(planes[4], vertices[2], vertices[0], vertices[3]);
-    planeFromPoints(planes[5], vertices[7], vertices[5], vertices[6]);
+    planeFromPoints(planes[this._firstRingIsFar ? 5 : 4], vertices[2], vertices[0], vertices[3]);
+    planeFromPoints(planes[this._firstRingIsFar ? 4 : 5], vertices[7], vertices[5], vertices[6]);
+    if (Vec3.dot(planes[0].n, vertices[0]) < planes[0].d) {
+      for (const plane of planes) {
+        Vec3.negate(plane.n, plane.n);
+        plane.d = -plane.d;
+      }
+    }
   }
 }
 
@@ -147439,8 +147487,8 @@ function createSessionScope() {
 
 const AIR_VERSION = '1.0.0';
 const AIR_REVISION = 100;
-const AIR_BUILD_DATE = "202701011134";
-const AIR_BUILD_NUMBER = 327;
+const AIR_BUILD_DATE = "202701012234";
+const AIR_BUILD_NUMBER = 329;
 class AirAppImpl {
   get session() {
     return this._scope;
@@ -154763,6 +154811,10 @@ class AssetBank {
           settled = true;
           if (signal) {
             signal.removeEventListener('abort', onAbort);
+          }
+          if (this._entries.get(key) !== cached) {
+            reject(new AirAssetError('AIR_E_REVOKED', `[AssetBank] cached subscription revoked: ${key}`));
+            return;
           }
           try {
             onProgress == null ? void 0 : onProgress(1, 1);

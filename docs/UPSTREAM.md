@@ -1,5 +1,7 @@
 # UPSTREAM
 
+2027-01-01 frustum plane reconstruction: preserve matrix-created and shape-created vertex ring order while rebuilding inward-facing planes in left/right/bottom/top/near/far order. This fixes CPU culling after transforming a matrix-created frustum or reflecting a shape-created one. Regression: `test/smoke/frustum-plane-rebuild.test.ts`.
+
 2026-12-30 static mesh batching: `Mesh.merge` repacks each indexed primitive using its largest actual post-merge vertex reference (not the combined index count), avoids WebGL2 fixed-restart values, uses only uint16/uint32 on WebGPU, and records the aligned buffer offset. Regression: `test/smoke/static-mesh-batch-indices.test.ts`; WebGL2/WebGPU fixture: `test/fixtures/static-mesh-batch/index.html?vertices=257&backend=webgl2` (or `backend=webgpu`). No changes to `createMesh` input handling.
 
 2026-12-27 tapered primitive normals: cylinder side normals now use the radial change per unit height, including cones generated through the same path. End caps and equal-radius cylinders are unchanged. See `test/smoke/tapered-cylinder-normals.test.ts`.
@@ -796,3 +798,7 @@ writes, grouped by complete changed vertex elements and aligned triangle-index g
 Newly visible tails always upload; odd uint16 index tails use the existing implicit native
 padding path. The ordinary caller's full-stream behavior, buffer/layout generation and static
 merge are unchanged. This enables indexed Marching Cubes on the native dynamic Mesh.
+
+## Accurate sphere / frustum intersections
+
+The fast plane-only predicate is unchanged. For a finite convex frustum, the accurate query tests face projections and finite edge segments (including endpoints); it counts tangency as contact. Testing one point offset from the sphere center for each plane could reject a sphere that actually crossed a frustum edge. Regression: `test/smoke/sphere-frustum-accurate.test.ts`.

@@ -70,4 +70,63 @@ describe('AssetBank subscriber terminal states', () => {
         expect(received).toEqual([0]);
         expect(bank.refCount(url)).toBe(mode === 'abort' ? 1 : 0);
     });
+
+    test.each(['releaseAll', 'release-last'] as const)(
+        'cached completion never calls a retired progress subscriber before a same-key reload: %s',
+        async (mode) => {
+            const retiredAsset = new Asset();
+            retiredAsset.addRef(); // Independent external owner.
+            try {
+                const initial = bank.load(url);
+                deliveries[0](null, retiredAsset);
+                expect(await initial).toBe(retiredAsset);
+
+                const retiredProgress: number[] = [];
+                const stale = bank.load(url, (n) => retiredProgress.push(n));
+                const staleOutcome = stale.then(
+                    () => 'resolved',
+                    (error) => error.code,
+                );
+                // Retire the entry synchronously, before its cached delivery microtask.
+                if (mode === 'releaseAll') {
+                    expect(bank.releaseAll()).toBe(1);
+                } else {
+                    expect(bank.release(url)).toBe(false);
+                    expect(bank.release(url)).toBe(true);
+                }
+                const freshProgress: number[] = [];
+                const fresh = bank.load(url, (n) => freshProgress.push(n));
+                expect(deliveries).toHaveLength(2);
+                const freshAsset = new Asset();
+                deliveries[1](null, freshAsset);
+
+                expect(await staleOutcome).toBe('AIR_E_REVOKED');
+                expect(await fresh).toBe(freshAsset);
+                expect(retiredAsset.refCount).toBe(1);
+                expect(freshAsset.refCount).toBe(1);
+                expect(bank.refCount(url)).toBe(1);
+                expect(bank.inFlightCount).toBe(0);
+                expect(freshProgress).toEqual([0, 1]);
+                expect(retiredProgress).toEqual([]);
+            } finally {
+                retiredAsset.decRef(false);
+            }
+        },
+    );
+
+    test('releasing only another cached owner does not suppress the live cached completion', async () => {
+        const initial = bank.load(url);
+        const asset = new Asset();
+        deliveries[0](null, asset);
+        expect(await initial).toBe(asset);
+
+        const progress: number[] = [];
+        const live = bank.load(url, (n) => progress.push(n));
+        expect(bank.release(url)).toBe(false);
+        expect(await live).toBe(asset);
+        expect(progress).toEqual([1]);
+        expect(bank.refCount(url)).toBe(1);
+        expect(asset.refCount).toBe(1);
+        expect(deliveries).toHaveLength(1);
+    });
 });

@@ -234,6 +234,12 @@ export class AssetBank {
                     if (settled) { return; } // 微任务前已自取消：onAbort 已回退并拒绝
                     settled = true;
                     if (signal) { signal.removeEventListener('abort', onAbort); }
+                    // A synchronous release/reload can retire the captured entry before this
+                    // microtask starts. Never notify a subscriber of that old generation.
+                    if (this._entries.get(key) !== cached) {
+                        reject(new AirAssetError('AIR_E_REVOKED', `[AssetBank] cached subscription revoked: ${key}`));
+                        return;
+                    }
                     try {
                         onProgress?.(1, 1);
                     } catch (cause) {
