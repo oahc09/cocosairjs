@@ -31,3 +31,16 @@ npm run verify:test-inventory -- --retain-jest="$PWD/rc01-jest.json" -- --maxWor
 ```
 
 A missing report, existing destination, nonzero Jest exit, truncated JSON, or incomplete inventory is not accepted. Do not publish developer-machine raw logs without reviewing them for private paths. A green build prerequisite is not evidence that the full Examples campaign, physical GPU, Windows, Steam or independent release review passed.
+
+### Prepare the current SDK and three isolated game candidates (RC02)
+
+On a clean checkout of the chosen source revision, build the standard release outputs first (`npm run build:all`). For a one-shot, low-memory run set `AIR_BUILD_INCREMENTAL=0`: this disables keeping the default ESM Rollup cache, not features or source maps. Provide the actual path to npm's `npm-cli.js` on your machine.
+
+```sh
+node tools/commercial-sdk/rc/pack-sdk-release.mjs /output/sdk /absolute/path/to/npm-cli.js
+# After review, obtain the printed 64-hex manifest SHA over a trusted independent channel.
+npm run commercial:install -- --release /output/sdk/sdk-release.json "$PIN" /output/sdk/cocosair.js-1.0.0.tgz /output/games
+npm run commercial:pack -- /output/pack --release /output/sdk/sdk-release.json "$PIN" /output/games
+```
+
+Each destination must be new. The packer compares real development/minified source bindings and source-map-stripped npm files, creates a real offline npm package, reads it back through a clean npm installation, and compares every recorded package member against source bytes. The manifest records engine source SHA, tool versions, dependency lock digest, raw package hash, and per-file sizes/hashes. Candidate `generatedAt` and build stamps are metadata; archive byte reproducibility across builds is a separate check. Preparing game consumers never overwrites the tracked R12 game manifests or lockfiles. Installed games and independently mounted packages do not establish playthrough, Windows or Steam acceptance.

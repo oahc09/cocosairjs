@@ -45,6 +45,7 @@ jobs:
         id: build
         env:
           NODE_OPTIONS: --max-old-space-size=4096
+          AIR_BUILD_INCREMENTAL: "0"
         run: |
           set -euo pipefail
           npm run build:all

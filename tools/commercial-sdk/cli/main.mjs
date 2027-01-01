@@ -6,9 +6,11 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { digest, mountAssets, resourceResponse } from './host/local-resource-contract.mjs';
 
+import { readProfile, verifyInstallation, verifyFile } from './release-profile.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
-const sdkHash = 'd49d3ac22a927cdf92ce6b92913b188a372fb9be5e60a37c058bd705273cc072';
-const bundleHash = '753a479bec1a31fef4bc362f00a6d255ae63abca263ab318c3704c461f779b18';
+let sdkHash = 'd49d3ac22a927cdf92ce6b92913b188a372fb9be5e60a37c058bd705273cc072';
+let bundleHash = '753a479bec1a31fef4bc362f00a6d255ae63abca263ab318c3704c461f779b18';
+let release = null;
 const winHash = '995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3';
 const csp =
     "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; worker-src 'self' blob:; img-src 'self' data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
@@ -49,7 +51,9 @@ function sdk(project) {
             'installed SDK; run npm install --offline --ignore-scripts --no-audit --no-fund',
         ),
     );
-    if (meta.name !== 'cocosair.js' || meta.version !== '1.0.0') throw Error('Unexpected installed SDK identity');
+    if (release) verifyInstallation(pkg, release);
+    if (meta.name !== 'cocosair.js' || meta.version !== (release?.version ?? '1.0.0'))
+        throw Error('Unexpected installed SDK identity');
     const bundle = check(
         requireFile(path.join(pkg, 'build/npm/cocosair.module.js'), 'installed SDK bundle'),
         bundleHash,
@@ -58,7 +62,8 @@ function sdk(project) {
     return { pkg, bundle };
 }
 function init(project, archive) {
-    const sdkBytes = check(requireFile(archive, 'local R12 SDK tarball'), sdkHash, 'SDK archive');
+    const sdkBytes = check(requireFile(archive, 'local SDK tarball'), sdkHash, 'SDK archive');
+    if (release) verifyFile(sdkBytes, release.archive, 'archive');
     atomic(project, (stage) => {
         for (const name of ['index.html', 'game.mjs', 'rules.mjs', 'rules.test.mjs'])
             write(path.join(stage, name), requireFile(path.join(here, 'template', name), name));
@@ -99,7 +104,13 @@ function build(project, out) {
                 fs.cpSync(source, path.join(stage, 'sdk-licenses', id), { recursive: true, errorOnExist: true });
         }
         const m = loaded(stage).mounted;
-        json(path.join(stage, 'receipt.json'), { sdkHash, bundleHash, assets: m.count, bytes: m.bytes });
+        json(path.join(stage, 'receipt.json'), {
+            sdkHash,
+            bundleHash,
+            ...(release && { candidateCommit: release.candidateCommit }),
+            assets: m.count,
+            bytes: m.bytes,
+        });
     });
 }
 function serve(dir, port) {
@@ -166,12 +177,30 @@ function windows(dir, archive, out) {
 }
 try {
     const [cmd, ...a] = process.argv.slice(2);
+    // Keep historical R12 invocation byte-pinned. Never download or discover a replacement.
+    if (a.includes('--release')) {
+        const index = a.indexOf('--release');
+        if (index !== a.length - 3 || a.lastIndexOf('--release') !== index)
+            throw Error('Expected --release <manifest> <reviewed-sha256> as the final arguments');
+        const [, manifest, pin] = a.splice(index, 3);
+        release = readProfile(manifest, pin);
+        sdkHash = release.archive.sha256;
+        bundleHash = release.files.find((f) => f.path === 'build/npm/cocosair.module.js').sha256;
+    }
     if (cmd === 'init' && a.length === 2) {
         init(...a);
         console.log('Initialized. Run npm install --offline --ignore-scripts --no-audit --no-fund in project.');
     } else if (cmd === 'doctor' && a.length === 1) {
         sdk(a[0]);
-        console.log(JSON.stringify({ sdkHash, bundleHash, node: process.version, ready: true }));
+        console.log(
+            JSON.stringify({
+                sdkHash,
+                bundleHash,
+                ...(release && { candidateCommit: release.candidateCommit }),
+                node: process.version,
+                ready: true,
+            }),
+        );
     } else if (cmd === 'build' && a.length === 2) {
         build(...a);
         console.log('Build complete');

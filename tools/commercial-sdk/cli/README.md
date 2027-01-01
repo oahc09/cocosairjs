@@ -1,6 +1,6 @@
 # CocosAirJS Commercial CLI (internal T01 candidate)
 
-Separate offline npm tooling; it is not a default engine dependency or commercial-release approval. This initial CLI is deliberately pinned to the verified R12 SDK artifact. Node 22+, npm, the local R12 consumer tarball, a WebGL2 browser; Windows cross-staging additionally requires the exact official Electron 45.8.2 win32-x64 ZIP and unzip. No engine checkout is required.
+Separate offline npm tooling; it is not a default engine dependency or commercial-release approval. The legacy command remains pinned to R12. A current SDK instead requires an explicit release manifest and a separately reviewed digest; there is no version lookup or automatic fallback. Node 22+, npm, the local R12 consumer tarball, a WebGL2 browser; Windows cross-staging additionally requires the exact official Electron 45.8.2 win32-x64 ZIP and unzip. No engine checkout is required.
 
 In an empty directory with the two local tarballs:
 
@@ -25,3 +25,7 @@ Optional static Windows packaging (Linux with unzip):
 ```
 
 Launch CrystalTrail.exe on an approved Windows x64 test machine. Cross-staging is not proof of Windows execution, hardware acceleration, commercial SDK license closure or Steam acceptance. The app has a sandboxed renderer, manifest-only custom protocol and no Node bridge. LocalStorage is an illustrative same-origin save, not the production save-slot durability adapter. No rights clearance to distribute this internal test artifact.
+
+### Consume a current candidate
+
+Add `--release /path/to/sdk-release.json <reviewed-manifest-sha256>` to **each** `init`, `doctor`, `build`, `serve` or `windows` invocation above. Supply the actual release SDK tarball to `init`. The same explicit choice follows the app through installation, build and execution; omitting the option retains the pinned historical R12 behavior. `doctor` verifies installed members including declarations, license notices and decoder bytes, not only the root bundle. The SHA must come from a trusted handoff independent of the files being checked. A hash is not a publisher signature or rights sign-off.
