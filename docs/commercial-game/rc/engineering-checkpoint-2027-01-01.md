@@ -1,0 +1,36 @@
+# Commercial Game SDK: engineering checkpoint, 2027-01-01
+
+**Draft for review; v1.0-RC is NOT signed.** This is neither a release nor a Steam/Windows acceptance report. No credentials, platform uploads, deploys or merges are involved.
+
+| Work package | What was established | What remains |
+|---|---|---|
+| RC00 Baseline | Current main `c3ea6345`; ten work packages, 65 numbered items and 12 release gates tracked in [the work index](work-index-2027-01-01.json). | No independent acceptance; 18 partial + 5 partial/not signed + 42 not verified. None of the 12 gates is signed. |
+| RC01 Repository | Production SDK from `c49c3f2b` built/packed/independently installed. Source map, TypeScript, formatting, WASM and package consumer checks passed. All 307 discovered Jest suites ran at fixed `c7ffa202` with unchanged project tests and release SDK. | 289 passed suites / 18 failed; 4,376 passed assertions / 295 failed; skipped or TODO: 0; 17 frozen titles not found. Details and root causes below. |
+| RC02 SDK, CLI and assets | SDK 710 installed files; real template and 3 source-bound consumers. Reproducible 371-file game packs. GLB, Meshopt, Draco and KTX2/Basis tested using release files. | All-format visual/size/performance matrix, multi-platform delivery and final candidate confirmation not finished. |
+| RC03 Windows | Static x64 PE packages for Rune Expedition, Star Tide Defense, Refraction Sanctum and newly created Crystal Trail. Current template can now go from Windows to Steam preparation without false identity mismatch. | Packaging on Linux is not a Windows launch, native GPU evidence or independent user input. |
+| RC04 Runtime/performance | Real SDK browser and game-rule evidence; no performance threshold was relaxed. | Representative physical GPU/driver/performance/stress/AI/physics matrix not signed. |
+| RC05 Stability | Real reset/resume and consumer/browser lifecycle witnesses are scoped to their recorded scenarios. | Long soaks, power/restart, GPU-resource trends and platform save/rollback verification not signed. |
+| RC06 Games | Rune: 102 seeded full deterministic campaigns (60 wins / 42 defeats); Star: six role/map combinations with deterministic resume; Refraction: 18 shipped levels solved and replayed. Actual browsers rendered all three. | Not a human playtest, cross-device visual/performance review, or signed product decisions. |
+| RC07 Inventory/rights | 13 real SPDX 2.3 inventories: SDK, CLI, three Web games, four Windows stages and four sets of offline Steam templates. Eight desktop/Steam inventories independently rehashed over 581 entries including receipts. | `verify:licenses`: 1/18 FAIL; historic PAL redistribution grant is missing. Inventory is not a legal approval. |
+| RC08 Steam | Local prepare/verify compares launch/Depot template files against an externally pinned SDK/stage receipt; wrong stage/payload/configuration rejects. | No actual AppID, depot, Steam API call, upload, private-branch install/update/rollback, Steam client or Deck verification. `eligibleForUpload=false`. |
+| RC09 Sign-off | Reviewable evidence and explicit exceptions. | No independent sign-off. |
+
+## Why the test gate stays red
+
+The initial monolithic Jest run was killed after 1,278 s (exit 137, no complete JSON). **It did not pass.** On the fixed snapshot and same built SDK, 21 disjoint partitions covered the exact 307-file discovered set: nineteen × 16, two files, then the high-cost shader oracle alone (110/110, 138.367 s). All original partition JSON was retained. The [per-suite audit](frozen-test-audit-2027-01-01.json) contains all 18 failed suites, counts, 17 absent frozen titles, partition hashes and subsequent controls. Do not subtract follow-up passes from that original result.
+
+Separate true-input controls on the same snapshot:
+
+- Temp directory outside any Git repository: baseline 49/49; port-gap tooling 29/29. Supplying the actual pinned upstream made the file-map control pass, but strict smoke-30 was 40/41: there is no independent, current three-browser artifact bound to this release SDK.
+- With the existing qualified EX02/Box3D runtime archive supplied, the workspace-dependency suite passed 25/25. This does not qualify the historical runtime as the new SDK.
+- After restoring source files that matched their exact recorded hashes and the official MaterialX file, the 13 failed shader suites were rerun: 444 passed, 154 failed. Two historical fetch receipts remain unavailable (123 failures); the generated shader documentation rejects the SDK fingerprint of its recorded inventory (31 failures). The remaining three example-spec failures in the initial run include frozen status, line references and evidence-chain compliance. No receipts or titles were fabricated; no frozen thresholds or tests were removed.
+
+## Reproduce or inspect
+
+Use [the RC README](README.md) for source-build, offline install and product-audit commands and [the CLI README](../../../tools/commercial-sdk/cli/README.md) for desktop/Steam staging. Use a new output directory and trusted SHA pins; do not use a hash derived from unreviewed input as its own authority.
+
+- [Shipped Web and source-checked artifacts](offline-candidate-2027-01-01.json) · [game evidence](product-evidence-2027-01-01.json)
+- [Three desktop stages](desktop-staging-2027-01-01.json) · [new-template regression](template-windows-chain-2027-01-01.json) · [independent desktop/Steam SPDX checks](desktop-spdx-2027-01-01.json)
+- [GLB / Meshopt / Draco](asset-format-2027-01-01.json) · [KTX2 / Basis readback](ktx2-source-decode-2027-01-01.json) (Canvas2D byte comparison of decoded RGBA, **not** finished GPU-material rendering).
+
+The dedicated RC workflow is milestone-only, manually selectable for main; it adds no automatic PR job. Existing normal CI remains unchanged. No workflow was manually dispatched. The next release decision requires: restore legitimate historical evidence or requalify under a separate current campaign (never backdate), finish the new independent browser matrix, resolve the PAL grant and verify final deliverables on authorized target systems.
