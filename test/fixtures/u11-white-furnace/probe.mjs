@@ -149,7 +149,7 @@ async function frame() {
     return center();
 }
 let seq = 0;
-function rawVariant(original) {
+function rawVariant(original, observeAB = false) {
     // Diagnostic only: retain loaded effect, existing shaders, material properties and
     // shading functions verbatim; bypass only final CCFragOutput output transfer.
     const effect = new cc.EffectAsset(),
@@ -164,7 +164,18 @@ function rawVariant(original) {
         for (const language of ['glsl1', 'glsl3', 'glsl4']) {
             if (!sh[language]) continue;
             const orig = sh[language].frag;
-            sh[language].frag = orig.replace(/CCFragOutput\(color\)/g, 'color');
+            if (!observeAB) {
+                sh[language].frag = orig.replace(/CCFragOutput\(color\)/g, 'color');
+                continue;
+            }
+            const local = 'vec2 airIBLAB=airGGXDirectionalAB(abs(dot(N,V)),airIBLAlpha);';
+            if (!orig.includes(local)) continue;
+            const head = 'vec4 CCStandardShadingBase (StandardSurface s, vec4 shadowPos) {';
+            if (!orig.includes(head)) throw Error('AB source witness anchor missing');
+            sh[language].frag = orig
+                .replace(head, 'vec4 airABWitness=vec4(0.0);\n' + head)
+                .replace(local, local + '\nairABWitness=vec4(airIBLAB,airIBLAlpha,abs(dot(N,V)));')
+                .replace(/CCFragOutput\(color\)/g, 'airABWitness');
         }
         for (const pass of tech.passes) if (pass.program === old) pass.program = sh.name;
     }
@@ -190,9 +201,11 @@ function setCase(m, rough, metal) {
     m.setProperty('pbrParams', new cc.Vec4(1, rough, metal, 0.5));
 }
 const candidate = new URL(location.href).searchParams.has('ibl');
+const observeAB = new URL(location.href).searchParams.has('ab');
 const rows = [],
     controls = [],
-    calibration = [];
+    calibration = [],
+    abWitness = [];
 try {
     for (const ibl of candidate ? [false, true] : [false])
         for (const quality of [false, true])
@@ -313,6 +326,22 @@ try {
                     directOnly,
                 });
 
+                if (observeAB && ibl && !quality) {
+                    const witness = rawVariant(m, true);
+                    renderer.setSharedMaterial(witness, 0);
+                    for (const roughness of [0.2, 0.6, 1])
+                        for (const nv of [1, 0.6, 0.2]) {
+                            const az = 0;
+                            view(nv, az);
+                            setCase(witness, roughness, 1);
+                            const rgba = await frame();
+                            if (Math.abs(rgba[3] - nv) > 0.003)
+                                throw Error(
+                                    'AB witness actual view mismatch ' + JSON.stringify({ roughness, nv, rgba }),
+                                );
+                            abWitness.push({ roughness, nv, az, aniso, rgba });
+                        }
+                }
                 inst.dispose();
                 await clock.step();
             }
@@ -321,6 +350,7 @@ try {
         rows,
         calibration,
         controls,
+        abWitness,
         format: 'RGBA16F',
         directIlluminance: light.getComponent(cc.DirectionalLight).illuminance,
         ambientIlluminance: scene.globals.ambient.skyIllum,
@@ -331,7 +361,7 @@ try {
     };
 } catch (e) {
     window.furnaceFailure = String(e.stack || e);
-    window.furnacePartial = { rows, calibration, controls };
+    window.furnacePartial = { rows, calibration, controls, abWitness };
     throw e;
 } finally {
     for (const x of owned.reverse()) x.destroy();

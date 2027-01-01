@@ -12,6 +12,8 @@ const root = path.resolve(__dirname, '../..'),
     bundle = path.join(sdk, 'cocosair.module.js'),
     sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const candidate = process.env.AIR_TEST_IBL_COMPENSATION === '1';
+const abRequested = process.env.AIR_TEST_IBL_AB === '1';
+if (abRequested) assert(candidate, 'AB witness requires candidate mode');
 const binding = verifySourceBinding(path.resolve(process.env.AIR_BUILD_SOURCE_ROOT || root), bundle);
 assert(binding.matches, JSON.stringify(binding));
 const sources = JSON.parse(fs.readFileSync(bundle + '.sources.json')).sources;
@@ -117,7 +119,9 @@ async function main() {
                     : (run.external.push(r.request().url()), r.abort()),
             );
             try {
-                await page.goto(origin + '/?backend=' + backend + (candidate ? '&ibl=1' : ''));
+                await page.goto(
+                    origin + '/?backend=' + backend + (candidate ? '&ibl=1' : '') + (abRequested ? '&ab=1' : ''),
+                );
                 await page.waitForFunction(() => window.furnaceReady || window.furnaceFailure, undefined, {
                     timeout: 200000,
                 });
@@ -238,6 +242,30 @@ async function main() {
                             error: r.whiteError,
                         })),
                 };
+                if (abRequested) {
+                    assert.equal(run.abWitness.length, 18);
+                    for (const w of run.abWitness) {
+                        const ar = Math.max(w.roughness * w.roughness, 0.002);
+                        const expectedAlpha = w.aniso ? Math.sqrt((ar + (1 - ar) * 0.65 * 0.65) * ar) : ar;
+                        assert(Math.abs(expectedAlpha - w.rgba[2]) < 0.001);
+                        const oracle = integral(Math.sqrt(expectedAlpha), 0, 0, w.nv, 0),
+                            B = (oracle.singleSpec - 0.04 * oracle.ess) / 0.96,
+                            A = oracle.ess - B;
+                        w.reference = {
+                            A,
+                            B,
+                            Ess: oracle.ess,
+                            alpha: expectedAlpha,
+                            samples: oracle.samples,
+                            kind: w.aniso ? 'isotropic proxy of geometric mean alpha' : 'isotropic GGX',
+                        };
+                        w.error = {
+                            A: Math.abs(w.rgba[0] - A),
+                            B: Math.abs(w.rgba[1] - B),
+                            Ess: Math.abs(w.rgba[0] + w.rgba[1] - oracle.ess),
+                        };
+                    }
+                }
                 run.actualPass = true;
                 const targetRows = run.rows.filter((r) => r.ibl === candidate && (candidate || r.quality));
                 run.furnaceWithin5 = targetRows.filter((r) => r.metal === 1).every((r) => r.whiteError <= 0.05);
