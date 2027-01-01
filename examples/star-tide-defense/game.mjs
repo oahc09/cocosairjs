@@ -1,5 +1,5 @@
 import {createAirApp,Scene,Node,createUICanvas,labelNode,Label,Button,UITransform,Graphics,Color} from './node_modules/cocosair/build/npm/cocosair.module.js';
-import {StarTideDefense} from './rules/star-tide-defense.js';
+import {StarTideDefense,fixedTickElapsed,fixedTickReady} from './rules/star-tide-defense.js';
 import {STAR_TIDE_HZ,STAR_TIDE_DURATION,TIDE_WEAPONS,TIDE_PASSIVES,TIDE_ROLES,TIDE_MAPS,TIDE_ENEMIES,TIDE_BOSSES} from './rules/star-tide-content.js';
 import {createTideSound} from './sound.mjs';
 import {drawTideWorld} from './world-render.mjs';
@@ -23,7 +23,7 @@ const colors=new Map(),color=h=>{if(!colors.has(h))colors.set(h,new Color(...[1,
 const xy=(x,y)=>[x-W/2,H/2-y,0];
 let layer,worldG,hudG,hud={},screen='title',role=TIDE_ROLES[0].id,map=TIDE_MAPS[0].id,seed=20261223,model=null,state=null,epoch=0,lastClick=0,controls={},notice='',focusId=null,keyboard=false,frame=0,steps=0,renderCounts={enemies:0,shots:0,sparks:0,drops:0};
 let focusRing=null;
-let accum=0,lastTime=0,raf=0,lastHUD=-1,lastKills=0,lastHP=0,settingsReturn='title',pauseReason='',pointers=new Map(),drag=null,runStarts=0,lastSaved=-1,lastSaveAttempt=-1,saveError='',savedRead=false;
+let accum=0,lastTime=null,activeSince=performance.now(),raf=0,lastHUD=-1,lastKills=0,lastHP=0,settingsReturn='title',pauseReason='',pointers=new Map(),drag=null,runStarts=0,lastSaved=-1,lastSaveAttempt=-1,saveError='',savedRead=false;
 const mk=(parent,id)=>{const n=new Node(id);n.layer=ui.layer;parent.addChild(n);return n};
 function graphic(parent,id){const n=mk(parent,id);n.addComponent(UITransform).setContentSize(W,H);return n.addComponent(Graphics)}
 function panel(x,y,w,h,fill=C.panel,edge=C.edge,r=12,parent=layer){const n=mk(parent,'panel');n.setPosition(...xy(x+w/2,y+h/2));n.addComponent(UITransform).setContentSize(w,h);const g=n.addComponent(Graphics);g.fillColor=color(fill);g.roundRect(-w/2,-h/2,w,h,r);g.fill();if(edge){g.strokeColor=color(edge);g.lineWidth=1.5;g.roundRect(-w/2,-h/2,w,h,r);g.stroke()}return n}
@@ -36,7 +36,7 @@ function button(id,x,y,w,h,title,action,desc='',active=true){if(x<0||y<0||x+w>W|
  const invoke=()=>{if(epoch!==tag||performance.now()-lastClick<160)return;lastClick=performance.now();sound.gesture();sound.cue('choose','ui');try{action()}catch(e){notice=String(e.message||e);build()}};
  controls[id]={x:x+w/2,y:y+h/2,w,h,invoke};n.on(Button.EventType.CLICK,()=>{keyboard=false;drawFocus();invoke()});
 }
-function resetInput(){actionInput.setContext(screen==='game'?'game':'menu');pointers.clear();drag=null;accum=0}
+function resetInput(){actionInput.setContext(screen==='game'?'game':'menu');pointers.clear();drag=null;accum=0;activeSince=performance.now()}
 function persist(){if(!model)return true;const started=PERF?performance.now():0;lastSaveAttempt=state.tick;try{localStorage.setItem(saveKey,JSON.stringify(model.save()));lastSaved=state.tick;if(saveError&&notice===t('Save failed: ','保存失败：')+saveError)notice='';saveError='';return true}catch(e){saveError=String(e.message||e);notice=t('Save failed: ','保存失败：')+saveError;return false}finally{if(PERF)eventPerf('autosave',performance.now()-started)}}
 function stored(){try{const raw=localStorage.getItem(saveKey);savedRead=!!raw;if(!raw)return null;return StarTideDefense.restore(JSON.parse(raw))}catch(e){saveError=String(e.message||e);notice=t('Save unreadable: ','存档不可读：')+saveError;return null}}
 function resumeSaved(){const next=stored();if(!next){build();return}model=next;state=model.snapshot();role=state.role;map=state.map;seed=state.seed;lastSaved=state.tick;lastSaveAttempt=state.tick;lastHP=state.player.hp;lastKills=state.kills;notice='';setScreen(state.phase==='upgrade'?'upgrade':state.phase==='playing'?'game':'result')}
@@ -135,12 +135,12 @@ window.addEventListener('keydown',e=>{if(!e.isTrusted||e.repeat)return;if(e.code
 window.addEventListener('keyup',e=>{if(e.isTrusted)actionInput.onKeyUp(e.code)},{capture:true});
 window.addEventListener('blur',()=>{if(screen==='game'){pauseReason='blur';setScreen('pause')}else resetInput()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='game'){pauseReason='hidden';setScreen('pause')}});
-function update(now){try{pollActions();const raw=lastTime?now-lastTime:0,elapsed=Math.min(raw,250),foreground=screen==='game'&&!!model&&!document.hidden;lastTime=now;frame++;let sim=0,snapshot=0,draw=0,ticks=0,cap=false;if(screen==='game'&&model){accum+=elapsed;let n=0;while(accum>=DT&&n++<8){const input=readInput(),t0=PERF?performance.now():0;model.step(input);if(PERF)sim+=performance.now()-t0;steps++;ticks++;accum-=DT;const t1=PERF?performance.now():0;state=model.snapshot();if(PERF)snapshot+=performance.now()-t1;
+function update(now){try{pollActions();const raw=lastTime===null?0:Math.max(0,now-lastTime),foreground=screen==='game'&&!!model&&!document.hidden,elapsed=fixedTickElapsed(now,lastTime,activeSince,foreground);lastTime=now;frame++;let sim=0,snapshot=0,draw=0,ticks=0,cap=false;if(foreground){accum+=elapsed;let n=0;while(fixedTickReady(accum,DT)&&n++<8){const input=readInput(),t0=PERF?performance.now():0;model.step(input);if(PERF)sim+=performance.now()-t0;steps++;ticks++;accum=Math.max(0,accum-DT);const t1=PERF?performance.now():0;state=model.snapshot();if(PERF)snapshot+=performance.now()-t1;
  if(state.tick-lastSaveAttempt>=150)persist();
  if(state.kills!==lastKills){sound.cue('card');lastKills=state.kills}if(state.player.hp<lastHP)sound.cue('turn');lastHP=state.player.hp;
  if(state.phase==='upgrade'){sound.cue('reward');setScreen('upgrade');break}
  if(state.phase==='victory'||state.phase==='defeat'){sound.cue(state.phase);setScreen('result');break}}
- cap=accum>=DT;if(screen==='game'){const t2=PERF?performance.now():0;drawGame();if(PERF)draw=performance.now()-t2;}}if(PERF)remember(perfSamples,{raw,elapsed,discarded:raw-elapsed,foreground,ticks,cap,debt:accum,sim,snapshot,draw});raf=requestAnimationFrame(update)}catch(e){document.getElementById('fatal').textContent=String(e.stack||e);throw e}}
+ cap=fixedTickReady(accum,DT);if(screen==='game'){const t2=PERF?performance.now():0;drawGame();if(PERF)draw=performance.now()-t2;}}if(PERF)remember(perfSamples,{raw,elapsed,discarded:raw-elapsed,foreground,ticks,cap,debt:accum,sim,snapshot,draw});raf=requestAnimationFrame(update)}catch(e){document.getElementById('fatal').textContent=String(e.stack||e);throw e}}
 app.run(scene);build();raf=requestAnimationFrame(update);
 const countTree=n=>1+n.children.reduce((a,c)=>a+countTree(c),0);
 window.__tide={inspect:()=>({uiChildren:ui.children.length,screenNodes:countTree(layer),screen,epoch,focusId,inputBindings:actionInput.inspect(),controls:Object.fromEntries(Object.entries(controls).map(([id,c])=>[id,{x:c.x,y:c.y,w:c.w,h:c.h}])),state:state?structuredClone(state):null,input:readInput(),steps,frame,renderCounts,runStarts,locale,quality,pauseReason,lastSaved,saveError,savedRead,audio:sound.inspect(),framebuffer:[canvas.width,canvas.height]})};
