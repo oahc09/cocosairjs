@@ -73,7 +73,7 @@
       "id": "RC02-05",
       "state": "PARTIAL_NOT_SIGNED",
       "finding": "End-to-end GLB, Meshopt, Draco and KTX2/Basis witness; the other formats and production-device acceptance remain distinct.",
-      "evidence": "Official reviewed SDK, actual WebGL2 software browser: plain GLB 29,497 changed pixels vs empty; Meshopt and Draco 19,403 each with measured real decoder calls, correctly rejected missing required providers. Optional Meshopt without provider used legal fallback. Material formats/atlas/font/audio and production device still not fully covered. Independent 32×32 authored four-color PNG, Khronos 4.4.2 UASTC encoding and verification, SDK Basis WASM decoding: 1,280 B -> 4,096 RGBA bytes, every channel matches authored source; browser Canvas2D readback, not GPU material or physical-device performance."
+      "evidence": "Official reviewed SDK, actual WebGL2 software browser: plain GLB 29,497 changed pixels vs empty; Meshopt and Draco 19,403 each with measured real decoder calls, correctly rejected missing required providers. Optional Meshopt without provider used legal fallback. Material formats/atlas/font/audio and production device still not fully covered. Independent 32×32 authored four-color PNG, Khronos 4.4.2 UASTC encoding and verification, SDK Basis WASM decoding: 1,280 B -> 4,096 RGBA bytes, every channel matches authored source; browser Canvas2D readback, not GPU material or physical-device performance. Restored SDK exact 151 software WebGL2 native loadAtlas 32×16 2 regions (independent red5290/green5291 pixels), loadBitmapFont single-page original technical AB (1455 white glyph pixels), AudioService loads actual supplied 11068B sample duration0.249977s, active voice1 then0. Malformed bounds, multipage font and invalid audio all reject. All planned format classes now have actual sample witnesses; KTX2 final GPU material, device-specific audio, performance/visual release acceptance remain separate."
     },
     {
       "id": "RC02-06",
@@ -113,7 +113,8 @@
     },
     {
       "id": "RC03-06",
-      "state": "NOT_VERIFIED"
+      "state": "PARTIAL",
+      "finding": "Actual current Star Tide browser trusted keyboard/UI: arrow movement, paused tick3 unchanged after400ms, context neutral upon pause/resume, dash Space→ShiftLeft through UI and persisted on true page reload, no page errors. Not physical controller, replug/rumble or full native/device matrix."
     },
     {
       "id": "RC03-07",
