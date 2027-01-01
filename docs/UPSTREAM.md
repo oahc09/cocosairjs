@@ -782,6 +782,10 @@ AIR uses absolute scale components for OBB half extents in both transforms and b
 
 AIR checks the finite cylinder wall and the outward hemispheres. A ray starting inside can hit the forward exit; a sphere surface buried inside the capsule is not a hit. The builtin physics queries use this distance for picking and maximum-distance filtering. Regression: `test/smoke/ray-capsule-surface.test.ts`.
 
+### Capsule overlap with a zero-length center segment
+
+AIR routes a collapsed capsule center segment through the existing sphere-capsule test, regardless of operand order. Strict contact exclusion is preserved, and ordinary nonzero segments retain the original closest-line algorithm. Regression: `test/smoke/capsule-zero-height-overlap.test.ts`.
+
 ### Ray intersections on oriented box faces
 
 For a ray parallel to an OBB slab, the origin must lie between its two faces, inclusive. A parallel slab does not shorten the hit interval; a stationary ray has no forward hit. Regression: `test/smoke/ray-obb-parallel.test.ts`.
