@@ -1,5 +1,7 @@
 import * as cc from '/build/cocosair.module.js';
-const backend = new URL(location.href).searchParams.get('backend') || 'webgpu';
+const query = new URL(location.href).searchParams;
+const backend = query.get('backend') || 'webgpu';
+const panoramaOnly = query.get('panoramaOnly') === '1';
 const app = await cc.createAirApp({ canvas: document.querySelector('canvas'), renderer: backend });
 const dev = cc.director.root.device,
     scene = new cc.Scene('Independent cloth sheen IBL furnace'),
@@ -112,19 +114,21 @@ scene.globals.skybox.envLightingType = 1;
 scene.globals.ambient.skyIllum = 1;
 scene.globals.ambient.skyColor = new cc.Vec4(1, 1, 1, 1);
 scene.globals.ambient.groundAlbedo = new cc.Vec4(1, 1, 1, 1);
-function documentFor(coat) {
+function documentFor(coat, alphaMode = 'OPAQUE') {
  const doc=JSON.parse(JSON.stringify(fixture));
  delete doc.materials[0].normalTexture;delete doc.materials[0].extensions;
  delete doc.textures;delete doc.images;delete doc.samplers;delete doc.extensionsUsed;delete doc.extensionsRequired;
- doc.materials[0].pbrMetallicRoughness={baseColorFactor:[1,1,1,1],metallicFactor:1,roughnessFactor:.6};
+ doc.materials[0].alphaMode=alphaMode;
+ const alpha=alphaMode==='BLEND'?.5:alphaMode==='MASK'?.75:1;
+ doc.materials[0].pbrMetallicRoughness={baseColorFactor:[1,1,1,alpha],metallicFactor:1,roughnessFactor:.6};
  const name='KHR_materials_sheen';doc.extensionsUsed=[name];doc.extensionsRequired=[name];doc.materials[0].extensions={[name]:{sheenColorFactor:[.8,.25,.1],sheenRoughnessFactor:.6}};
  if(coat){const layer='KHR_materials_clearcoat';doc.extensionsUsed.push(layer);doc.extensionsRequired.push(layer);doc.materials[0].extensions[layer]={clearcoatFactor:1,clearcoatRoughnessFactor:.6};}
  return JSON.stringify(doc);
 }
-const owned=[];
-async function nativeVariant(ibl,coat){
+const owned=[], environmentHandles=[];
+async function nativeVariant(ibl,coat,alphaMode){
  const loader=new cc.GLTFLoader({...(ibl?{iblGGXMultiscatter:true}:{})});
- const asset=await loader.parseAsync(documentFor(coat));owned.push(asset);const inst=asset.instantiate();scene.addChild(inst.root);
+ const asset=await loader.parseAsync(documentFor(coat,alphaMode));owned.push(asset);const inst=asset.instantiate();scene.addChild(inst.root);
  return {inst,renderer:inst.root.getComponentInChildren(cc.MeshRenderer),m:asset.materials[0]};
 }
 async function frame() {
@@ -206,11 +210,53 @@ async function pixelsPNG(){
 }
 const rows=[],controls=[],shots={};
 const err=(a,b)=>Math.max(...a.slice(0,3).map((v,i)=>Math.abs(v-b[i])));
-function set(m,base,sheen,rough,coat){
- setCase(m,.6,0);m.setProperty('albedo',new cc.Vec4(base,base,base,1));m.setProperty('airSheen',new cc.Vec4(sheen*.8,sheen*.25,sheen*.1,rough));
+function set(m,base,sheen,rough,coat,alpha=1){
+ setCase(m,.6,0);m.setProperty('albedo',new cc.Vec4(base,base,base,alpha));m.setProperty('airSheen',new cc.Vec4(sheen*.8,sheen*.25,sheen*.1,rough));
  if(coat!==null){const old=m.getProperty('airClearcoat');m.setProperty('airClearcoat',new cc.Vec4(coat,.6,old.z,old.w));}
 }
 try{
+ if(panoramaOnly){
+  // Existing public 2:1 linear equirectangular input -> native explicit
+  // RGBe cubemap/mip resource. This is NOT a direct sampler2D environment.
+  const constant = {width:32,height:16,radiance:new Float32Array(32*16*3).fill(1)};
+  const directional = {...constant,radiance:new Float32Array(32*16*3)};
+  for(let y=0;y<16;y++)for(let x=0;x<32;x++){
+   const phi=((x+.5)/32-.5)*Math.PI*2,theta=((y+.5)/16)*Math.PI;
+   const dir=[Math.cos(phi)*Math.sin(theta),Math.cos(theta),Math.sin(phi)*Math.sin(theta)];
+   const i=(y*32+x)*3;
+   directional.radiance[i]=.15+.8*Math.max(0,dir[0]);
+   directional.radiance[i+1]=.12+.75*Math.max(0,dir[1]);
+   directional.radiance[i+2]=.08+.9*Math.max(0,dir[2]);
+  }
+  for(const [name,input] of [['white',constant],['directional',directional]]){
+   const data=await cc.prefilterAirEnvironment(input,{source:'authored-panorama-'+name,faceSize:8,samples:64});
+   const resource=cc.createAirPrefilteredEnvironment(data);
+   environmentHandles.push({name,resource,mips:data.faces.length,
+    byteLengths:data.faces.map(f=>Object.values(f).map(v=>v.length))});
+  }
+  for(const ibl of [false,true])for(const coatEnabled of [false,true])for(const alphaMode of ['OPAQUE','MASK','BLEND']){
+   const {inst,renderer,m}=await nativeVariant(ibl,coatEnabled,alphaMode);
+   const alpha=alphaMode==='BLEND'?.5:alphaMode==='MASK'?.75:1;
+   const actualPass=m.passes[0],blend=actualPass.blendState.targets[0].blend;
+   if(blend!==(alphaMode==='BLEND'))throw Error('actual glTF alpha mode state mismatch');
+   for(const [env,tex] of [['cube-white',white],...environmentHandles.map(h=>['panorama-'+h.name,h.resource.texture])]){
+    scene.globals.skybox.envmap=tex;
+    for(const sheen of [0,1]){
+     view(.6,0);set(m,.25,sheen,.4,coatEnabled?1:null,alpha);
+     renderer.setSharedMaterial(m,0);const stored=await frame();
+     if(stored.some(v=>!Number.isFinite(v)))throw Error('native panorama color non-finite');
+     rows.push({ibl,coatEnabled,alphaMode,alpha,blend,env,sheen,stored});
+     if(ibl&&sheen===1&&coatEnabled&&alphaMode!=='MASK'){
+      shots[env+'-'+alphaMode]=await pixelsPNG();
+     }
+    }
+   }
+   inst.dispose();await clock.step();
+  }
+  scene.globals.skybox.envmap=white;
+  const environments=environmentHandles.map(h=>({name:h.name,mips:h.mips,byteLengths:h.byteLengths,contract:h.resource.contract,format:h.resource.texture.getGFXTexture().format,isRGBE:h.resource.texture.isRGBE}));
+  window.furnaceResult={backend,rows,controls,shots,environments};
+ }else{
  for(const ibl of [false,true])for(const coatEnabled of [false,true]){
   const {inst,renderer,m}=await nativeVariant(ibl,coatEnabled),raw=rawVariant(m);
   if(!m.passes[0].defines.USE_AIR_SHEEN)throw Error('real sheen variant absent');
@@ -231,6 +277,7 @@ try{
   inst.dispose();await clock.step();
  }
  window.furnaceResult={backend,rows,controls,shots};
+ }
 }catch(e){window.furnaceFailure=String(e.stack||e);window.furnacePartial={rows,controls,shots};throw e;}
-finally{for(const x of owned.reverse())x.destroy();camera.targetTexture=null;target.destroy();scene.globals.skybox.envmap=null;cubes.forEach(c=>c.destroy());images.forEach(i=>i.destroy());clock.end();await app.close();}
+finally{for(const x of owned.reverse())x.destroy();camera.targetTexture=null;target.destroy();scene.globals.skybox.envmap=null;environmentHandles.forEach(h=>h.resource.dispose());cubes.forEach(c=>c.destroy());images.forEach(i=>i.destroy());clock.end();await app.close();}
 window.furnaceReady=true;

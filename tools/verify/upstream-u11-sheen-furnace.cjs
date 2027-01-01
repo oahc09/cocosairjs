@@ -14,6 +14,8 @@ const server=http.createServer((q,r)=>{
  r.writeHead(200,{'Content-Type':f.endsWith('.gltf')?'application/json':f.endsWith('.wasm')?'application/wasm':'text/javascript'});fs.createReadStream(f).pipe(r);
 });
 const out=process.argv[2]||'u11-sheen-furnace-receipt.json';
+const panoramaOnly=process.env.AIR_TEST_PANORAMA==='1';
+if(panoramaOnly)report.scope='Existing public equirectangular Float32 RGB to RGBE native cubemap, actual glTF sheen and clearcoat with OPAQUE/MASK/BLEND, software GPU only; not direct 2D environment sampling.';
 const eq=(a,b)=>a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<.001);
 async function main(){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
@@ -26,7 +28,7 @@ async function main(){
    page.on('pageerror',e=>run.errors.push(e.message));page.on('console',m=>{if(m.type()==='error')run.errors.push(m.text());});
    await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():(run.external.push(r.request().url()),r.abort()));
    try{
-    await page.goto(origin+'/?backend='+backend);await page.waitForFunction(()=>window.furnaceReady||window.furnaceFailure,undefined,{timeout:120000});
+    await page.goto(origin+'/?backend='+backend+(panoramaOnly?'&panoramaOnly=1':''));await page.waitForFunction(()=>window.furnaceReady||window.furnaceFailure,undefined,{timeout:120000});
     Object.assign(run,await page.evaluate(()=>window.furnaceResult||window.furnacePartial));
     run.failure=await page.evaluate(()=>window.furnaceFailure||null);
     if(run.shots&&process.env.AIR_ARTIFACT_DIR){
@@ -38,6 +40,30 @@ async function main(){
   }
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 
+ if(panoramaOnly){
+  report.completed=report.runs.every(r=>!r.failure&&!r.errors.length&&!r.external.length&&r.rows?.length===72);
+  report.failures=[];
+  for(const r of report.runs){
+   if(r.failure||r.errors.length||r.external.length||r.rows?.length!==72){report.failures.push({backend:r.backend,kind:'runtime',failure:r.failure,errors:r.errors,count:r.rows?.length});continue;}
+   if(r.environments?.length!==2||r.environments.some(e=>!e.isRGBE||e.mips!==4||e.contract.distribution!=='ggx'))report.failures.push({backend:r.backend,kind:'real-environment-contract',environments:r.environments});
+   const sameVariant=(a,b)=>a.ibl===b.ibl&&a.coatEnabled===b.coatEnabled&&a.alphaMode===b.alphaMode&&a.sheen===b.sheen;
+   for(const v of r.rows.filter(x=>x.env==='panorama-white')){
+    const control=r.rows.find(x=>x.env==='cube-white'&&sameVariant(v,x));
+    const colored=r.rows.find(x=>x.env==='panorama-directional'&&sameVariant(v,x));
+    const abs=v.stored.slice(0,3).map((c,i)=>Math.abs(c-control.stored[i]));
+    const directionDiff=colored.stored.slice(0,3).map((c,i)=>Math.abs(c-v.stored[i]));
+    if(Math.max(...abs)>.01||Math.max(...v.stored.slice(0,3))<.03||Math.max(...directionDiff)<.02)report.failures.push({backend:r.backend,kind:'native-panorama-control',row:v,control,colored,abs,directionDiff});
+    if(v.alphaMode==='BLEND'||v.alphaMode==='MASK'){
+     const opaque=r.rows.find(x=>x.env===v.env&&x.ibl===v.ibl&&x.coatEnabled===v.coatEnabled&&x.sheen===v.sheen&&x.alphaMode==='OPAQUE');
+     const expectedFactor=v.alphaMode==='BLEND'?.5:1;
+     const diff=v.stored.slice(0,3).map((c,i)=>Math.abs(c-opaque.stored[i]*expectedFactor));
+     if(Math.max(...diff)>.01)report.failures.push({backend:r.backend,kind:'native-alpha-depth-state',row:v,opaque,diff});
+    }
+   }
+  }
+  report.acceptance=report.completed&&!report.failures.length;
+  fs.writeFileSync(out,JSON.stringify(report,null,2));console.log(JSON.stringify({completed:report.completed,acceptance:report.acceptance,failures:report.failures.length,preview:report.failures.slice(0,6),runs:report.runs.map(r=>({backend:r.backend,rows:r.rows?.length,errors:r.errors,failure:r.failure}))},null,2));process.exitCode=report.acceptance?0:2;return;
+ }
  report.completed=report.runs.every(r=>!r.failure&&!r.errors.length&&!r.external.length&&r.rows?.length===144);
  report.failures=[];
  const { energy }=require('../../test/fixtures/u11-sheen-furnace/oracle.cjs'),cache=new Map();
