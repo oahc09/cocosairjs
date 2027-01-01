@@ -241,7 +241,8 @@
     {
       "id": "RC07-01",
       "state": "PARTIAL",
-      "finding": "Five SPDX2.3 actual inventories: SDK710, CLI11, Rune69, Star65, Refraction82. Official v2.3.1 schema + independent file-by-file SHA check. No Windows/Steam artifacts, no rights signoff."
+      "finding": "Thirteen SPDX 2.3 inventories. SDK 710, packaged CLI 12, three Web games 69/65/82 files. Four Windows inventories: 144/140/157/128 files including the stage receipt; matching Steam template inventories 3 each. Eight additional documents / 581 entries independently validated with the pinned official schema, exact file sets and SHA-1/SHA-256. Includes an extra new-project control, four offline local staging folders only, no Steam depot or legal grant.",
+      "evidence": "desktop-spdx-2027-01-01.json; incorrect reviewed stage SHA is rejected before output."
     },
     {
       "id": "RC07-02",
@@ -352,5 +353,5 @@
       "state": "NOT_SIGNED"
     }
   ],
-  "scope": "Partial development checkpoint, not release/independent signoff. No Windows, Deck, Steam, representative real-hardware soak or human approvals."
+  "scope": "Partial engineering candidate; NOT signed. Windows PE packing and offline Steam templates are not Windows execution or Steam acceptance. No Deck, representative hardware soak or human approvals."
 }
