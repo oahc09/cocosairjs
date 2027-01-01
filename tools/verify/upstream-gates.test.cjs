@@ -374,3 +374,25 @@ test('checked-in preparation binds the actual public inputs and protected refere
     assert.equal(old.cocosArtifactSha256, current.cocosArtifactSha256);
     assert.notEqual(old.cocosKnowledgeSha256, current.cocosKnowledgeSha256);
 });
+
+test('candidate freeze binds canonical metadata, packaged WebGPU types and compiler provenance; missing required artifact rejects', (t) => {
+    const canonical = [
+        'build/metadata/math-build.json',
+        'build/metadata/spark.module.meta.json',
+        'build/cocosair.webgpu.d.ts',
+        'build/cocosair.module.js.sources.json',
+        'build/cocosair.module.min.js.sources.json',
+    ];
+    assert.equal(requiredArtifacts.includes('build/math-build.json'), false);
+    assert.equal(requiredArtifacts.includes('build/spark.module.meta.json'), false);
+    assert.ok(canonical.every((name) => requiredArtifacts.includes(name)));
+    const f = fixture(t);
+    for (const artifact of canonical) {
+        const artifactPath = path.join(f.base, artifact);
+        assert.ok(f.snapshot.artifactEntries[artifact], artifact);
+        const actual = fs.readFileSync(artifactPath);
+        fs.unlinkSync(artifactPath);
+        assert.throws(() => createSnapshot(f.base, manifest), /ENOENT|no such file/i);
+        fs.writeFileSync(artifactPath, actual);
+    }
+});
