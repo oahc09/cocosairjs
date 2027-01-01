@@ -114,6 +114,32 @@ fn skinMatrix(joints: vec4u, weights: vec4f, prior: bool) -> mat4x4f {
  out.prior = u.previous * (skinMatrix(joints, weights, true) * vec4f(p,1));
  return out;
 }`;
+// Composition is deliberately morph -> skin, matching the engine
+// common-vs vertex input path and glTF POSITION morph-before-skin contract.
+// The exact same previous weight snapshot and owned previous GPU joint
+// palette are used independently; combining current with previous is invalid.
+const COMBINED_WGSL = (rows: number): string => SKIN_WGSL(rows) + `
+struct MorphUniforms {
+ currentWeights: array<vec4f, 15>, previousWeights: array<vec4f, 15>,
+ params: vec4u,
+};
+@group(0) @binding(3) var deltas: texture_2d<f32>;
+@group(0) @binding(4) var<uniform> morph: MorphUniforms;
+@vertex fn vsCombined(@location(0) p: vec3f, @location(1) joints: vec4u, @location(2) weights: vec4f,
+ @builtin(vertex_index) vertex: u32) -> Varying {
+ var current = vec3f(0); var previous = vec3f(0);
+ let width = textureDimensions(deltas,0).x;
+ for (var targetIndex = 0u; targetIndex < morph.params.x; targetIndex += 1u) {
+  let i = targetIndex * morph.params.y + vertex;
+  let d = textureLoad(deltas,vec2i(i32(i % width),i32(i / width)),0).xyz;
+  current += d * morph.currentWeights[targetIndex / 4u][targetIndex % 4u];
+  previous += d * morph.previousWeights[targetIndex / 4u][targetIndex % 4u];
+ }
+ var out: Varying;
+ out.pos = u.current * (skinMatrix(joints,weights,false) * vec4f(p + current,1));
+ out.prior = u.previous * (skinMatrix(joints,weights,true) * vec4f(p + previous,1));
+ return out;
+}`;
 // Real-time skin UBO is not COPY_SRC. Read it as a uniform in a tiny compute
 // pass *after* the raster and store its exact rows for the next submission.
 // The snapshot has UNIFORM|STORAGE usage; no change to ordinary skin resources.
@@ -160,6 +186,11 @@ export function matchesMorphMotionPose (previous: MorphPose | undefined, current
         && previous.drawSignature === current.drawSignature;
 }
 
+export function matchesDeformationMotionPose (previousMorph: MorphPose | undefined, currentMorph: MorphPose | undefined,
+    previousSkin: SkinPose | undefined, currentSkin: SkinPose | undefined): boolean {
+    return matchesMorphMotionPose(previousMorph,currentMorph) && matchesSkinMotionPose(previousSkin,currentSkin);
+}
+
 interface Draw {
     readonly model: Model;
     readonly ia: WebGPUInputAssembler;
@@ -186,6 +217,8 @@ export class TAAAutoRigidMotion {
     private readonly morphBuffers: GPUBuffer[] = [];
     private skinModule: GPUShaderModule | undefined;
     private skinLayout: GPUBindGroupLayout | undefined;
+    private combinedModule: GPUShaderModule | undefined;
+    private combinedLayout: GPUBindGroupLayout | undefined;
     private skinSnapshotPipeline: GPUComputePipeline | undefined;
     private skinSnapshotLayout: GPUBindGroupLayout | undefined;
     private readonly skinSnapshots = new Set<GPUBuffer>();
@@ -214,6 +247,7 @@ export class TAAAutoRigidMotion {
         this.module = undefined; this.layout = undefined;
         this.morphModule = undefined; this.morphLayout = undefined;
         this.skinModule = undefined; this.skinLayout = undefined;
+        this.combinedModule = undefined; this.combinedLayout = undefined;
         this.skinSnapshotPipeline = undefined; this.skinSnapshotLayout = undefined; this.skinRows = 0;
         this.device = undefined; this.nativeDevice = undefined; this.pipelines.clear();
     }
@@ -225,10 +259,11 @@ export class TAAAutoRigidMotion {
             if (!model.enabled || !model.node || (((camera.visibility & model.node.layer) !== model.node.layer) && !(camera.visibility & model.visFlags))) continue;
             const renderer = model.node.getComponent(MeshRenderer);
             const mesh = renderer?.mesh;
-            const isMorph = Object.getPrototypeOf(model) === MorphModel.prototype;
+            const morphModel = Object.getPrototypeOf(model) === MorphModel.prototype;
             const isSkin = Object.getPrototypeOf(model) === SkinningModel.prototype;
-            if ((!isMorph && !isSkin && Object.getPrototypeOf(model) !== Model.prototype) || !mesh || mesh.struct.dynamic
-                || (!!mesh.struct.morph !== isMorph)) return undefined;
+            const isMorph = !!mesh?.struct.morph;
+            if ((!morphModel && !isSkin && Object.getPrototypeOf(model) !== Model.prototype) || !mesh || mesh.struct.dynamic
+                || (morphModel && !isMorph) || (isMorph && !morphModel && !isSkin)) return undefined;
             for (const sub of model.subModels) {
                 const pass = sub.passes[0];
                 const ia = sub.inputAssembler as WebGPUInputAssembler;
@@ -256,8 +291,9 @@ export class TAAAutoRigidMotion {
                     if (subIndex === undefined || sub.subMesh.mesh !== mesh) return undefined;
                     const target = mesh.struct.morph!.subMeshMorphs[subIndex];
                     const patches = model.getMacroPatches(subIndex);
-                    // Do not conflate CPU-precomputed, packed-byte, skinned,
-                    // or unknown deformation with native target textures.
+                    // Do not conflate CPU-precomputed, packed-byte or
+                    // unknown deformation with native target textures.
+                    // Combined skin has to pass the independent checks below.
                     if (!target || !patches?.some(p => p.name === 'CC_MORPH_TARGET_USE_TEXTURE' && p.value)
                         || patches.some(p => p.name === 'CC_MORPH_PRECOMPUTED' && p.value)
                         || !target.attributes.includes(AttributeName.ATTR_POSITION)
@@ -290,8 +326,8 @@ export class TAAAutoRigidMotion {
                     if (subIndex === undefined || sub.subMesh.mesh !== mesh) return undefined;
                     const patches = model.getMacroPatches(subIndex);
                     if (!patches?.some(p => p.name === 'CC_USE_SKINNING' && p.value)
-                        || patches.some(p => (p.name === 'CC_USE_REAL_TIME_JOINT_TEXTURE' || p.name === 'CC_USE_BAKED_ANIMATION'
-                            || p.name === 'CC_USE_MORPH') && p.value)) return undefined;
+                        || patches.some(p => (p.name === 'CC_USE_REAL_TIME_JOINT_TEXTURE' || p.name === 'CC_USE_BAKED_ANIMATION') && p.value)
+                        || (!!patches.some(p => p.name === 'CC_USE_MORPH' && p.value) !== isMorph)) return undefined;
                     // The original input assembler is already joint-map
                     // remapped by SkinningModel. Only the actually confirmed
                     // uint32x4 / float32x4 interleaved layout is admitted.
@@ -326,16 +362,17 @@ export class TAAAutoRigidMotion {
         const depthCompare = draw.pass.depthStencilState.depthFunc === ComparisonFunc.LESS ? 'less' : 'less-equal';
         const cullMode = rs.cullMode === CullMode.NONE ? 'none' : rs.cullMode === CullMode.FRONT ? 'front' : 'back';
         const frontFace = rs.isFrontFaceCCW ? 'ccw' : 'cw';
-        const key = `${draw.skin ? 'skin' : draw.morph ? 'morph' : 'rigid'}/${draw.stride}/${draw.offset}/${draw.skin?.jointOffset}/${draw.skin?.weightOffset}/${frontFace}/${cullMode}/${depthCompare}`;
+        const key = `${draw.skin && draw.morph ? 'combined' : draw.skin ? 'skin' : draw.morph ? 'morph' : 'rigid'}/${draw.stride}/${draw.offset}/${draw.skin?.jointOffset}/${draw.skin?.weightOffset}/${frontFace}/${cullMode}/${depthCompare}`;
         let pipeline = this.pipelines.get(key);
         if (!pipeline) {
             if (this.pipelines.size >= 64) this.pipelines.clear();
-            const shader = draw.skin ? this.skinModule! : draw.morph ? this.morphModule! : this.module!;
+            const combined = !!(draw.skin && draw.morph);
+            const shader = combined ? this.combinedModule! : draw.skin ? this.skinModule! : draw.morph ? this.morphModule! : this.module!;
             const attributes: GPUVertexAttribute[] = [{ shaderLocation: 0, format: 'float32x3', offset: draw.offset }];
             if (draw.skin) attributes.push({ shaderLocation: 1, format: 'uint32x4', offset: draw.skin.jointOffset },
                 { shaderLocation: 2, format: 'float32x4', offset: draw.skin.weightOffset });
-            pipeline = native.createRenderPipeline({ layout: native.createPipelineLayout({ bindGroupLayouts:[draw.skin ? this.skinLayout! : draw.morph ? this.morphLayout! : this.layout!] }),
-                vertex: { module:shader,entryPoint:draw.skin ? 'vsSkin' : draw.morph ? 'vsMorph' : 'vs',buffers:[{ arrayStride:draw.stride,attributes }] },
+            pipeline = native.createRenderPipeline({ layout: native.createPipelineLayout({ bindGroupLayouts:[combined ? this.combinedLayout! : draw.skin ? this.skinLayout! : draw.morph ? this.morphLayout! : this.layout!] }),
+                vertex: { module:shader,entryPoint:combined ? 'vsCombined' : draw.skin ? 'vsSkin' : draw.morph ? 'vsMorph' : 'vs',buffers:[{ arrayStride:draw.stride,attributes }] },
                 fragment: { module:shader,entryPoint:'fs',targets:[{ format:'rgba16float' }] },
                 primitive: { topology: 'triangle-list', frontFace, cullMode },
                 depthStencil: { format: 'depth24plus', depthWriteEnabled: true, depthCompare } });
@@ -397,6 +434,16 @@ export class TAAAutoRigidMotion {
             this.skinSnapshotPipeline = native.createComputePipeline({ layout:native.createPipelineLayout({bindGroupLayouts:[this.skinSnapshotLayout]}),
                 compute:{module:snapshotModule,entryPoint:'snapshot'} });
         }
+        if (draws.some(d => d.skin && d.morph) && !this.combinedModule) {
+            this.combinedModule = native.createShaderModule({code:COMBINED_WGSL(rows),label:'AIR combined morph and skin per-pixel motion'});
+            this.combinedLayout = native.createBindGroupLayout({entries:[
+                {binding:0,visibility:GPUShaderStage.VERTEX|GPUShaderStage.FRAGMENT,buffer:{type:'uniform'}},
+                {binding:1,visibility:GPUShaderStage.VERTEX,buffer:{type:'uniform'}},
+                {binding:2,visibility:GPUShaderStage.VERTEX,buffer:{type:'uniform'}},
+                {binding:3,visibility:GPUShaderStage.VERTEX,texture:{sampleType:'unfilterable-float'}},
+                {binding:4,visibility:GPUShaderStage.VERTEX,buffer:{type:'uniform'}},
+            ]});
+        }
         if (!this.texture || this.width !== width || this.height !== height) {
             this.texture?.destroy(); this.depth?.destroy();
             this.texture = device.createTexture(new TextureInfo(TextureType.TEX2D, TextureUsageBit.COLOR_ATTACHMENT|TextureUsageBit.SAMPLED|TextureUsageBit.TRANSFER_SRC, Format.RGBA16F, width, height));
@@ -419,8 +466,8 @@ export class TAAAutoRigidMotion {
             const priorMorph = prior?.morphs.get(ia);
             const priorSkin = prior?.skins.get(ia);
             const matched = valid && !!prior && inputs.length === prior.inputs.length
-                && inputs.every((input,j) => input === prior.inputs[j]) && matchesMorphMotionPose(priorMorph, draw.morph)
-                && matchesSkinMotionPose(priorSkin, draw.skin);
+                && inputs.every((input,j) => input === prior.inputs[j])
+                && matchesDeformationMotionPose(priorMorph,draw.morph,priorSkin,draw.skin);
             if (!next.has(model)) next.set(model,{ world: world.clone(),inputs,morphs:new Map(),skins:new Map() });
             if (draw.morph) next.get(model)!.morphs.set(ia, draw.morph);
             Mat4.multiply(currentMVP,camera.matViewProj,world);
@@ -433,6 +480,7 @@ export class TAAAutoRigidMotion {
             }
             native.queue.writeBuffer(this.buffers[i],0,uniform);
             raster.setPipeline(this.pipeline(native,draw));
+            const deformationEntries: GPUBindGroupEntry[] = [{binding:0,resource:{buffer:this.buffers[i]}}];
             if (draw.morph) {
                 const m = draw.morph;
                 // 60 current + 60 previous f32 weights followed by four u32
@@ -443,12 +491,10 @@ export class TAAAutoRigidMotion {
                 new Uint32Array(data.buffer).set([m.weights.length,m.vertices,0,0],120);
                 this.morphBuffers[i] ??= native.createBuffer({ size:data.byteLength,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST });
                 native.queue.writeBuffer(this.morphBuffers[i],0,data);
-                raster.setBindGroup(0,native.createBindGroup({ layout:this.morphLayout!,entries:[
-                    { binding:0,resource:{buffer:this.buffers[i]} },
-                    { binding:1,resource:m.texture.createView() },
-                    { binding:2,resource:{buffer:this.morphBuffers[i]} },
-                ] }));
-            } else if (draw.skin) {
+                deformationEntries.push({binding:draw.skin ? 3 : 1,resource:m.texture.createView()},
+                    {binding:draw.skin ? 4 : 2,resource:{buffer:this.morphBuffers[i]}});
+            }
+            if (draw.skin) {
                 const k = draw.skin;
                 const snapshot = matched ? priorSkin!.snapshot
                     : native.createBuffer({size:k.paletteSize,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.STORAGE});
@@ -456,13 +502,14 @@ export class TAAAutoRigidMotion {
                 const pose = {...k,snapshot};
                 next.get(model)!.skins.set(ia,pose); snapshotJobs.push(pose);
                 const paletteBinding = {buffer:k.palette,offset:k.paletteOffset,size:k.paletteSize};
-                raster.setBindGroup(0,native.createBindGroup({layout:this.skinLayout!,entries:[
-                    {binding:0,resource:{buffer:this.buffers[i]}},
-                    {binding:1,resource:paletteBinding},
-                    // Invalid history still uses the actual current geometry,
-                    // but the fragment writes invalid alpha, not a false vector.
-                    {binding:2,resource:matched ? {buffer:snapshot,size:k.paletteSize} : paletteBinding},
-                ]}));
+                // Invalid history still uses the actual current geometry, but
+                // the fragment writes invalid alpha, not a false vector.
+                deformationEntries.push({binding:1,resource:paletteBinding},
+                    {binding:2,resource:matched ? {buffer:snapshot,size:k.paletteSize} : paletteBinding});
+            }
+            if (draw.morph || draw.skin) {
+                raster.setBindGroup(0,native.createBindGroup({layout:draw.morph && draw.skin ? this.combinedLayout!
+                    : draw.morph ? this.morphLayout! : this.skinLayout!,entries:deformationEntries}));
             } else raster.setBindGroup(0,this.bindGroups[i]);
             const gpuIA=ia.gpuInputAssembler, vb=gpuIA.gpuVertexBuffers[draw.stream];
             raster.setVertexBuffer(0,vb.gpuBuffer!,vb.gpuOffset);
@@ -491,8 +538,9 @@ export class TAAAutoRigidMotion {
             snapshot.destroy(); this.skinSnapshots.delete(snapshot);
         }
         const hasMorph = draws.some(d => d.morph), hasSkin = snapshotJobs.length > 0;
-        this.reason = hasSkin ? (hasMorph ? 'native skin and morph raster' : 'native skin raster')
-            : hasMorph ? 'native morph raster' : 'native rigid raster';
+        this.reason = draws.some(d => d.skin && d.morph) ? 'native combined morph and skin raster'
+            : hasSkin ? (hasMorph ? 'native skin and morph raster' : 'native skin raster')
+                : hasMorph ? 'native morph raster' : 'native rigid raster';
         return this.texture;
     }
 }
