@@ -1,4 +1,4 @@
-import { createAirGaussianKernel, AirMarchingCubes, makeAirVolumeAtlasLayout, airVolumeTransmittance, createAirVoxelProbeBaker, createAirVolumetricParticleField, AirTransmissionCapture, postProcess, Mask, MaskComponent, Graphics, GraphicsComponent, Canvas, CanvasComponent, type AirApp } from 'cocosair.js';
+import { createAirGaussianKernel, AirMarchingCubes, makeAirVolumeAtlasLayout, airVolumeTransmittance, createAirVoxelProbeBaker, createAirVolumetricParticleField, AirTransmissionCapture, postProcess, Mask, MaskComponent, Graphics, GraphicsComponent, Canvas, CanvasComponent, GLTFLoader, configureGLTFLoaderDefaults, type AirApp } from 'cocosair.js';
 const kernel = createAirGaussianKernel({ sigma: 4, radius: 10, filter: 'linear', mode: 'paired' });
 const taps: number = kernel.taps.length;
 const surface = new AirMarchingCubes({ resolution: 2 }).extract(new Float32Array(8), 0);
@@ -50,3 +50,11 @@ const lineWidth: number = graphics.lineWidth;
 // @ts-expect-error the aliased member remains typed
 const badLineWidth: string = alternateGraphics.lineWidth;
 void [canonicalMask, alternateGraphics, canvasAlias, lineWidth, badLineWidth];
+
+const iblOnly = new GLTFLoader({ iblGGXMultiscatter: true, directGGXMultiscatter: false });
+const directOnly = new GLTFLoader({ directGGXMultiscatter: true, iblGGXMultiscatter: false });
+// @ts-expect-error new quality flag is a boolean, not an arbitrary string
+new GLTFLoader({ iblGGXMultiscatter: 'true' });
+// @ts-expect-error per-material quality experiment must not enter the URL-only native cache
+configureGLTFLoaderDefaults({ iblGGXMultiscatter: true });
+void [iblOnly, directOnly];
