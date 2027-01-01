@@ -3,6 +3,7 @@ const fs = require('node:fs'),
     http = require('node:http'),
     crypto = require('node:crypto'),
     assert = require('node:assert/strict');
+const { prepareCustomPipelineWorkspace, relative: customAssets } = require('./upstream-custom-pipeline-workspace.cjs');
 const { chromium } = require('playwright'),
     { verifySourceBinding } = require('../build/source-binding.cjs');
 const root = path.resolve(__dirname, '../..'),
@@ -13,6 +14,7 @@ const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 async function main() {
     const binding = verifySourceBinding(root, path.join(sdk, 'cocosair.module.js'));
     assert(binding.matches, JSON.stringify(binding));
+    const stage = prepareCustomPipelineWorkspace(root, example.slice(9));
     const types = {
         '.js': 'application/javascript',
         '.mjs': 'application/javascript',
@@ -26,19 +28,16 @@ async function main() {
     const server = http.createServer((req, res) => {
         const url = new URL(req.url, 'http://localhost'),
             rel = decodeURIComponent(url.pathname).replace(/^\//, '');
-        const allowed =
-            rel.startsWith(example + '/') ||
-            rel.startsWith('vendor/builtin-source/generated/') ||
-            rel.startsWith('build/');
+        const allowed = rel.startsWith(example + '/') || rel.startsWith(customAssets + '/') || rel.startsWith('build/');
         if (!allowed) return res.writeHead(404).end();
-        const base = rel.startsWith('build/') ? sdk : root,
+        const base = rel.startsWith('build/') ? sdk : stage.serveRoot,
             f = path.resolve(
                 base,
                 rel.startsWith('build/') ? rel.slice(6) : rel.endsWith('/') ? rel + 'index.html' : rel,
             );
         if (!f.startsWith(base + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile())
             return res.writeHead(404).end();
-        if (process.env.AIR_HBAO_NATIVE_DEPTH && rel === 'vendor/builtin-source/generated/custom-effects.json') {
+        if (process.env.AIR_HBAO_NATIVE_DEPTH && rel === customAssets + '/custom-effects.json') {
             // Explicit one-factor local diagnostic only, not a production effect override.
             const original = fs.readFileSync(f),
                 data = JSON.parse(original);
@@ -67,7 +66,12 @@ async function main() {
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     const origin = 'http://127.0.0.1:' + server.address().port;
     let browser;
-    const result = { sdkSha256: sha(fs.readFileSync(path.join(sdk, 'cocosair.module.js'))), binding, rows: [] };
+    const result = {
+        sdkSha256: sha(fs.readFileSync(path.join(sdk, 'cocosair.module.js'))),
+        binding,
+        workspace: stage.receipt,
+        rows: [],
+    };
     try {
         browser = await chromium.launch({
             headless: true,

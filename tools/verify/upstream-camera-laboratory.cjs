@@ -4,6 +4,7 @@ const fs = require('node:fs'),
     crypto = require('node:crypto'),
     assert = require('node:assert/strict');
 const { PNG } = require('pngjs');
+const { prepareCustomPipelineWorkspace, relative: customAssets } = require('./upstream-custom-pipeline-workspace.cjs');
 const { chromium } = require('playwright'),
     { verifySourceBinding } = require('../build/source-binding.cjs');
 const root = path.resolve(__dirname, '../..'),
@@ -15,6 +16,7 @@ async function main() {
     const bundle = path.join(sdk, 'cocosair.module.js'),
         binding = verifySourceBinding(root, bundle);
     assert(binding.matches, JSON.stringify(binding));
+    const stage = prepareCustomPipelineWorkspace(root, example.slice(9));
     const types = {
         '.js': 'application/javascript',
         '.json': 'application/json',
@@ -24,9 +26,9 @@ async function main() {
     };
     const server = http.createServer((req, res) => {
         const rel = new URL(req.url, 'http://localhost').pathname.slice(1);
-        if (![example + '/', 'vendor/builtin-source/generated/', 'build/'].some((p) => rel.startsWith(p)))
+        if (![example + '/', customAssets + '/', 'build/'].some((p) => rel.startsWith(p)))
             return res.writeHead(404).end();
-        const base = rel.startsWith('build/') ? sdk : root,
+        const base = rel.startsWith('build/') ? sdk : stage.serveRoot,
             f = path.resolve(
                 base,
                 rel.startsWith('build/') ? rel.slice(6) : rel.endsWith('/') ? rel + 'index.html' : rel,
@@ -41,6 +43,7 @@ async function main() {
     const result = {
         sdkSha256: sha(fs.readFileSync(bundle)),
         binding,
+        workspace: stage.receipt,
         rows: [],
         files: Object.fromEntries(
             [
@@ -48,8 +51,8 @@ async function main() {
                 example + '/src/main.js',
                 example + '/example.json',
                 'tools/verify/upstream-camera-laboratory.cjs',
-                'vendor/builtin-source/generated/custom-effects.json',
-                'vendor/builtin-source/generated/custom-layout.bin',
+                customAssets + '/custom-effects.json',
+                customAssets + '/custom-layout.bin',
             ].map((p) => [p, sha(fs.readFileSync(path.join(root, p)))]),
         ),
     };

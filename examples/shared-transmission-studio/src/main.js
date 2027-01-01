@@ -15,12 +15,12 @@ if (backend !== 'webgl2') {
     window.studio = { unsupported: true, backend };
 } else {
     if (custom) {
-        const effects = await (await fetch('/vendor/builtin-source/generated/custom-effects.json')).json();
+        const effects = await (await fetch(new URL('../../shared/custom-pipeline/custom-effects.json', import.meta.url))).json();
         cc.settings.overrideSettings('rendering', 'customPipeline', true);
         cc.settings.overrideSettings(
             'rendering',
             'effectSettingsPath',
-            '/vendor/builtin-source/generated/custom-layout.bin',
+            new URL('../../shared/custom-pipeline/custom-layout.bin', import.meta.url).href,
         );
         cc.macro.CUSTOM_PIPELINE_NAME = 'Custom';
         registration = () => {

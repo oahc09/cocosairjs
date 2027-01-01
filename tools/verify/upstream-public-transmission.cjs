@@ -4,6 +4,7 @@ const fs = require('node:fs'),
     crypto = require('node:crypto'),
     assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+const { prepareCustomPipelineWorkspace, relative: customAssets } = require('./upstream-custom-pipeline-workspace.cjs');
 const root = path.resolve(__dirname, '../..'),
     sdk = path.resolve(process.env.AIR_SDK_DIR || path.join(root, 'build')),
     out = process.env.AIR_SCREENSHOTS,
@@ -25,6 +26,7 @@ async function main() {
             e.sha256,
             e.path,
         );
+    const stage = prepareCustomPipelineWorkspace(root, id);
     if (out) fs.mkdirSync(out, { recursive: true });
     const server = http.createServer((req, res) => {
         const p = new URL(req.url, 'http://localhost').pathname;
@@ -34,15 +36,12 @@ async function main() {
             base = sdk;
             f = path.resolve(base, p.slice(7));
         } else if (p.startsWith('/examples/' + id + '/')) {
-            base = path.join(root, 'examples', id);
+            base = path.join(stage.serveRoot, 'examples', id);
             f = path.resolve(base, p.slice(id.length + 11) || 'index.html');
         } else if (
-            [
-                '/vendor/builtin-source/generated/custom-effects.json',
-                '/vendor/builtin-source/generated/custom-layout.bin',
-            ].includes(p)
+            ['/' + customAssets + '/custom-effects.json', '/' + customAssets + '/custom-layout.bin'].includes(p)
         ) {
-            base = path.join(root, 'vendor/builtin-source/generated');
+            base = path.join(stage.serveRoot, customAssets);
             f = path.join(base, path.basename(p));
         }
         if (!f || !f.startsWith(base + path.sep) || !fs.statSync(f, { throwIfNoEntry: false })?.isFile())
@@ -171,6 +170,7 @@ async function main() {
         await page.close();
         const report = {
             sourceCount: source.compared,
+            workspace: stage.receipt,
             sdkSha256: binding.bundleSha256,
             chromium: browser.version(),
             softwareGPU: process.env.SOFTWARE_GPU === '1',

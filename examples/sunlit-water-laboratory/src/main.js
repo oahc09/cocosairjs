@@ -23,13 +23,13 @@ const $ = (id) => document.getElementById(id),
 if (isTest) document.body.dataset.test = 'on';
 const renderer = args.get('renderer') === 'webgl2' || !navigator.gpu ? 'webgl2' : 'webgpu';
 const effects = await (
-    await fetch(new URL('../../../vendor/builtin-source/generated/custom-effects.json', import.meta.url))
+    await fetch(new URL('../../shared/custom-pipeline/custom-effects.json', import.meta.url))
 ).json();
 cc.settings.overrideSettings('rendering', 'customPipeline', true);
 cc.settings.overrideSettings(
     'rendering',
     'effectSettingsPath',
-    new URL('../../../vendor/builtin-source/generated/custom-layout.bin', import.meta.url).href,
+    new URL('../../shared/custom-pipeline/custom-layout.bin', import.meta.url).href,
 );
 cc.macro.CUSTOM_PIPELINE_NAME = 'Custom';
 const register = () => {
