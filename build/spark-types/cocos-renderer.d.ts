@@ -324,6 +324,8 @@ interface MaterialEntry {
     fs: string;
 }
 interface GeometryEntry {
+    program: WebGLProgram;
+    cache: Map<WebGLProgram, GeometryEntry>;
     signature: string;
     attrs: Attribute[];
     buffers: Buffer[];

@@ -1,3 +1,4 @@
+/*! Spark redistribution notices: ./spark-notices/docs/licenses/spark-actual-build/REVIEW.md */
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 var __export = (target, all2) => {
@@ -4940,6 +4941,13 @@ var _CocosRenderer = class _CocosRenderer {
     if (!p) return;
     this._liveMaterials.delete(p);
     for (const v of p.psos.values()) this._destroy(v);
+    for (const e of this._liveGeometries) {
+      if (e.program !== p.program) continue;
+      this._liveGeometries.delete(e);
+      e.cache.delete(p.program);
+      this._destroy(e.ia);
+      for (const buffer of e.buffers) this._destroy(buffer);
+    }
     for (const v of [p.ds, p.pl, p.layout, p.shader]) this._destroy(v);
     this._materials.delete(m);
     this.info.programs = this.info.programs.filter((r) => r.program !== p.program);
@@ -5085,7 +5093,7 @@ var _CocosRenderer = class _CocosRenderer {
     }
     const ia = this._own(this.device.createInputAssembler(new g.InputAssemblerInfo(attrs, buffers, index)));
     if (index) buffers.push(index);
-    e = { signature, attrs, buffers, ia };
+    e = { program: p.program, cache: byProgram, signature, attrs, buffers, ia };
     byProgram.set(p.program, e);
     this._liveGeometries.add(e);
     return e;
@@ -5500,49 +5508,46 @@ var _CocosRenderer = class _CocosRenderer {
         )
       )
     );
-    const native = staging.getGpuBuffer().glBuffer;
-    const oldRead = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING), oldDraw = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING), oldPack = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING), oldAlign = gl.getParameter(gl.PACK_ALIGNMENT);
     let fence = null;
     try {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, gpu.glFramebuffer);
-      const framebufferStatus = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
-      if (framebufferStatus !== gl.FRAMEBUFFER_COMPLETE)
-        throw new Error(
-          "Incomplete native Spark readback framebuffer " + JSON.stringify({
-            status: framebufferStatus,
-            width: target.width,
-            height: target.height,
-            layer,
-            textureIndex,
-            colors: gpu.gpuColorViews.map((v) => ({
-              w: v.gpuTexture.width,
-              h: v.gpuTexture.height,
-              format: v.format,
-              baseLayer: v.baseLayer
-            })),
-            depth: gpu.gpuDepthStencilView?.gpuTexture
-          })
-        );
-      gl.readBuffer(gl.COLOR_ATTACHMENT0 + textureIndex);
-      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, native);
-      gl.pixelStorei(gl.PACK_ALIGNMENT, 1);
-      gl.readPixels(x2, y, w, h, tex.gpuTexture.glFormat, tex.gpuTexture.glType, 0);
-      fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-      gl.flush();
-    } finally {
-      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, oldPack);
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, oldRead);
-      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, oldDraw);
-      this.device.getStateCache().glReadFramebuffer = oldRead;
-      this.device.getStateCache().glFramebuffer = oldDraw;
-      gl.pixelStorei(gl.PACK_ALIGNMENT, oldAlign);
-    }
-    if (!fence) {
-      this._destroy(staging);
-      throw new Error("Cocos GPU readback fence creation failed");
-    }
-    const sync = fence;
-    try {
+      const native = staging.getGpuBuffer().glBuffer;
+      const oldRead = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING), oldDraw = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING), oldPack = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING), oldAlign = gl.getParameter(gl.PACK_ALIGNMENT);
+      try {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, gpu.glFramebuffer);
+        const framebufferStatus = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+        if (framebufferStatus !== gl.FRAMEBUFFER_COMPLETE)
+          throw new Error(
+            "Incomplete native Spark readback framebuffer " + JSON.stringify({
+              status: framebufferStatus,
+              width: target.width,
+              height: target.height,
+              layer,
+              textureIndex,
+              colors: gpu.gpuColorViews.map((v) => ({
+                w: v.gpuTexture.width,
+                h: v.gpuTexture.height,
+                format: v.format,
+                baseLayer: v.baseLayer
+              })),
+              depth: gpu.gpuDepthStencilView?.gpuTexture
+            })
+          );
+        gl.readBuffer(gl.COLOR_ATTACHMENT0 + textureIndex);
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, native);
+        gl.pixelStorei(gl.PACK_ALIGNMENT, 1);
+        gl.readPixels(x2, y, w, h, tex.gpuTexture.glFormat, tex.gpuTexture.glType, 0);
+        fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();
+      } finally {
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, oldPack);
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, oldRead);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, oldDraw);
+        this.device.getStateCache().glReadFramebuffer = oldRead;
+        this.device.getStateCache().glFramebuffer = oldDraw;
+        gl.pixelStorei(gl.PACK_ALIGNMENT, oldAlign);
+      }
+      if (!fence) throw new Error("Cocos GPU readback fence creation failed");
+      const sync = fence;
       await new Promise((resolve, reject) => {
         const poll = /* @__PURE__ */ __name(() => {
           if (this._disposed || gl.isContextLost())
@@ -5555,13 +5560,19 @@ var _CocosRenderer = class _CocosRenderer {
         poll();
       });
       const previous = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING);
-      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, native);
-      gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, buffer);
-      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, previous);
+      try {
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, native);
+        gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, buffer);
+      } finally {
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, previous);
+      }
       return buffer;
     } finally {
-      gl.deleteSync(sync);
-      this._destroy(staging);
+      try {
+        if (fence) gl.deleteSync(fence);
+      } finally {
+        if (this._owned.has(staging)) this._destroy(staging);
+      }
     }
   }
   setAnimationLoop(callback) {
@@ -24275,6 +24286,98 @@ var _SparkPortals = (_a249 = class {
 __name2(_SparkPortals, "SparkPortals");
 var SparkPortals = _SparkPortals;
 
+// src/air/spark/mip-splatting.ts
+var SPARK_MIP_DEFAULTS = Object.freeze({
+  trainingMode: "unknown",
+  blurAmount: 0.3,
+  preBlurAmount: 0
+});
+var SPARK_DEPTH_POLICY = Object.freeze({
+  depthTest: true,
+  depthWrite: false,
+  reverseZ: false,
+  sortMetric: "radial"
+});
+var assertAmount = /* @__PURE__ */ __name((name, value) => {
+  if (!Number.isFinite(value) || value < 0) {
+    throw new Error(`Spark mip-splatting: ${name} must be a finite number >= 0, got ${value}`);
+  }
+}, "assertAmount");
+function sparkBlurAmountForSigma(sigmaCssPixels, devicePixelRatio = 1) {
+  assertAmount("sigmaCssPixels", sigmaCssPixels);
+  if (!Number.isFinite(devicePixelRatio) || devicePixelRatio <= 0) {
+    throw new Error(`Spark mip-splatting: devicePixelRatio must be > 0, got ${devicePixelRatio}`);
+  }
+  const sigmaDevice = sigmaCssPixels * devicePixelRatio;
+  return sigmaDevice * sigmaDevice;
+}
+__name(sparkBlurAmountForSigma, "sparkBlurAmountForSigma");
+function resolveSparkMipSplatting(options = {}) {
+  const trainingMode = options.trainingMode ?? "unknown";
+  if (!["antialiased", "standard", "unknown"].includes(trainingMode)) {
+    throw new Error(`Spark mip-splatting: unknown trainingMode ${String(trainingMode)}`);
+  }
+  if (options.blurAmount !== void 0 && options.sigmaCssPixels !== void 0) {
+    throw new Error("Spark mip-splatting: pass blurAmount or sigmaCssPixels, not both");
+  }
+  const blurAmount = options.sigmaCssPixels !== void 0 ? sparkBlurAmountForSigma(options.sigmaCssPixels, options.devicePixelRatio ?? 1) : options.blurAmount ?? SPARK_MIP_DEFAULTS.blurAmount;
+  assertAmount("blurAmount", blurAmount);
+  const preBlurAmount = options.preBlurAmount ?? (trainingMode === "standard" ? blurAmount : 0);
+  assertAmount("preBlurAmount", preBlurAmount);
+  return { trainingMode, blurAmount, preBlurAmount };
+}
+__name(resolveSparkMipSplatting, "resolveSparkMipSplatting");
+function validateSparkMipOptions(sparkOptions) {
+  for (const key of ["blurAmount", "preBlurAmount"]) {
+    const value = sparkOptions[key];
+    if (value !== void 0) {
+      if (typeof value !== "number") {
+        throw new Error(`Spark mip-splatting: ${key} must be a number, got ${typeof value}`);
+      }
+      assertAmount(key, value);
+    }
+  }
+  for (const key of ["reverseZ", "reverseDepth"]) {
+    if (sparkOptions[key]) {
+      throw new Error(
+        `Spark mip-splatting: ${key} is not supported (no Reverse-Z projection/clear/compare chain); splats use depthTest=true, depthWrite=false with radial sorting`
+      );
+    }
+  }
+}
+__name(validateSparkMipOptions, "validateSparkMipOptions");
+function applySparkCovarianceLowPass(cov, blurAmount, preBlurAmount = 0) {
+  assertAmount("blurAmount", blurAmount);
+  assertAmount("preBlurAmount", preBlurAmount);
+  for (const [name, value] of Object.entries(cov)) {
+    if (!Number.isFinite(value)) {
+      throw new Error(`Spark mip-splatting: covariance ${name} must be finite, got ${value}`);
+    }
+  }
+  let { a, d } = cov;
+  const { b } = cov;
+  a += preBlurAmount;
+  d += preBlurAmount;
+  const detOrig = Math.max(0, a * d - b * b);
+  a += blurAmount;
+  d += blurAmount;
+  const det = Math.max(0, a * d - b * b);
+  const alphaScale = det > 0 ? Math.sqrt(detOrig / det) : 0;
+  const eigenAvg = 0.5 * (a + d);
+  const eigenDelta = Math.sqrt(Math.max(0, eigenAvg * eigenAvg - det));
+  return {
+    a,
+    b,
+    d,
+    detOrig,
+    det,
+    alphaScale,
+    eigen1: eigenAvg + eigenDelta,
+    eigen2: Math.max(0, eigenAvg - eigenDelta)
+  };
+}
+__name(applySparkCovarianceLowPass, "applySparkCovarianceLowPass");
+
 // src/air/spark/cocos-spark-layer.ts
 var overlaps = /* @__PURE__ */ __name((a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y, "overlaps");
 var _CocosSparkLayer = class _CocosSparkLayer {
@@ -24311,6 +24414,7 @@ var _CocosSparkLayer = class _CocosSparkLayer {
     this.renderer = new CocosRenderer(cc, app, canvas);
     this.renderer.autoClear = false;
     this.renderer.ownsApp = false;
+    validateSparkMipOptions(sparkOptions);
     this.spark = new SparkRenderer({ renderer: this.renderer, ...sparkOptions });
     this.scene.add(this.spark);
     this._onRender = () => this.render();
@@ -24515,8 +24619,14 @@ export {
   CocosRenderer,
   CocosSparkLayer,
   PMREMGenerator,
+  SPARK_DEPTH_POLICY,
+  SPARK_MIP_DEFAULTS,
+  applySparkCovarianceLowPass,
   pmremLayout,
+  resolveSparkMipSplatting,
+  sparkBlurAmountForSigma,
   spark_math_exports as sparkMath,
-  spark_runtime_exports as sparkRuntime
+  spark_runtime_exports as sparkRuntime,
+  validateSparkMipOptions
 };
 //# sourceMappingURL=spark.module.js.map

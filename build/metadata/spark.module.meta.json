@@ -85,7 +85,7 @@
       "format": "esm"
     },
     "src/air/spark/cocos-renderer.ts": {
-      "bytes": 97441,
+      "bytes": 98488,
       "imports": [
         {
           "path": "src/air/spark/engine.ts",
@@ -246,8 +246,19 @@
       ],
       "format": "esm"
     },
+    "src/air/spark/mip-splatting.ts": {
+      "bytes": 8454,
+      "imports": [
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
     "src/air/spark/cocos-spark-layer.ts": {
-      "bytes": 15152,
+      "bytes": 15258,
       "imports": [
         {
           "path": "src/air/spark/cocos-renderer.ts",
@@ -270,6 +281,11 @@
           "original": "./generated/spark-runtime"
         },
         {
+          "path": "src/air/spark/mip-splatting.ts",
+          "kind": "import-statement",
+          "original": "./mip-splatting"
+        },
+        {
           "path": "<runtime>",
           "kind": "import-statement",
           "external": true
@@ -278,7 +294,7 @@
       "format": "esm"
     },
     "src/exports/spark.ts": {
-      "bytes": 524,
+      "bytes": 921,
       "imports": [
         {
           "path": "src/air/spark/cocos-renderer.ts",
@@ -289,6 +305,11 @@
           "path": "src/air/spark/cocos-spark-layer.ts",
           "kind": "import-statement",
           "original": "../air/spark/cocos-spark-layer"
+        },
+        {
+          "path": "src/air/spark/mip-splatting.ts",
+          "kind": "import-statement",
+          "original": "../air/spark/mip-splatting"
         },
         {
           "path": "src/air/spark/pmrem.ts",
@@ -314,7 +335,7 @@
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 1822956
+      "bytes": 1837227
     },
     "build/spark.module.js": {
       "imports": [
@@ -339,9 +360,15 @@
         "CocosRenderer",
         "CocosSparkLayer",
         "PMREMGenerator",
+        "SPARK_DEPTH_POLICY",
+        "SPARK_MIP_DEFAULTS",
+        "applySparkCovarianceLowPass",
         "pmremLayout",
+        "resolveSparkMipSplatting",
+        "sparkBlurAmountForSigma",
         "sparkMath",
-        "sparkRuntime"
+        "sparkRuntime",
+        "validateSparkMipOptions"
       ],
       "entryPoint": "src/exports/spark.ts",
       "inputs": {
@@ -358,7 +385,7 @@
           "bytesInOutput": 16565
         },
         "src/air/spark/cocos-renderer.ts": {
-          "bytesInOutput": 59595
+          "bytesInOutput": 60047
         },
         "src/exports/spark.ts": {
           "bytesInOutput": 0
@@ -366,11 +393,14 @@
         "src/air/spark/generated/spark-runtime.js": {
           "bytesInOutput": 2786005
         },
+        "src/air/spark/mip-splatting.ts": {
+          "bytesInOutput": 3521
+        },
         "src/air/spark/cocos-spark-layer.ts": {
-          "bytesInOutput": 9519
+          "bytesInOutput": 9562
         }
       },
-      "bytes": 2976017
+      "bytes": 2980321
     }
   }
 }
