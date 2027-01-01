@@ -21,3 +21,6 @@ AIR_SDK_DIR=/path/to/source-bound-sdk CHROME_BIN=/path/to/chromium SOFTWARE_GPU=
 ```
 
 此证据仅是 SwiftShader 上实际 native WebGL2 Legacy/Custom 的 unlit 场景、资源状态以及 draw call/有效相机记录，不是物理 GPU P95 或全任务书最终验收，不是 ray-traced 镜面。Custom 普通点光源黑色独立缺口尚未解决；WebGPU deferred scene-color transmission 没有伪降级。正式示例保持 draft；全局注册、最终同 SHA 验收由主执行者集成。截图内 UI 文案及读取像素仅属于本案例。
+
+## S25 正式场景资源循环（634c9708）
+增加官方共享 `installAssetLifecycle`、非消费型真实 hold 和用户“Release and rebuild glass”按钮。在不关闭 App/不丢失设备的情况下，实际禁用并解绑两捕获 owner，确认外部纹理参数恢复，再注销两个真正 RenderTexture；摘除旧 panel/mixed root 并销毁真实私有材质、GLTF资产、外部纹理。在正常游戏更新绘制钟上由官方 helper 实测 release 帧42,43／reacquire44,45，各2周期；重建当前共享 glass recipe 后 35/35 实际资源有效（旧24个对象失效和11个私有材质pass真实退场，leaked/errors空），原双相机主图/捕获四个SHA256均与 Reset 后逐字节一致。两原生 Legacy/Custom 路径 14个实UI状态/管线（原13+健康生命周期），最后Retire 6个被替换/注销capture RT全失效、scene无效。保持明确WebGPU后端能力边界。真实原始截图及完整schema receipt见 `evidence/s25-634c9708/`；source-bound 8ebc781f13ddcd7961d9992a6a4409b90de976ea06abcac3e7327feb66162291，1092/1092，Chromium158 SwiftShader，自然exit0。官方合规审计本例S25无finding；不以历史Gallery或物理设备验收冒充通过。

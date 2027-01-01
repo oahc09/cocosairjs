@@ -16,9 +16,7 @@
     "createStepClock",
     "AirTransmissionCapture"
   ],
-  "capabilities": [
-    "rendering"
-  ],
+  "capabilities": ["rendering"],
   "benchmarkRefs": [],
   "recipeRefs": [],
   "learning": {
@@ -30,16 +28,8 @@
     ]
   },
   "api": {
-    "primary": [
-      "createAirApp",
-      "GLTFLoader"
-    ],
-    "supporting": [
-      "TextureCube",
-      "Material.setProperty",
-      "createStepClock",
-      "AirTransmissionCapture"
-    ],
+    "primary": ["createAirApp", "GLTFLoader"],
+    "supporting": ["TextureCube", "Material.setProperty", "createStepClock", "AirTransmissionCapture"],
     "claims": [
       "createAirApp",
       "GLTFLoader",
@@ -52,38 +42,38 @@
       {
         "api": "createAirApp",
         "source": "src/main.js",
-        "sourceLocation": "L7",
+        "sourceLocation": "L8",
         "validator": "visible-frame"
       },
       {
         "api": "GLTFLoader",
         "source": "src/main.js",
-        "sourceLocation": "L93",
+        "sourceLocation": "L111",
         "validator": "visible-frame"
       },
       {
         "api": "TextureCube",
         "source": "src/main.js",
-        "sourceLocation": "L46",
+        "sourceLocation": "L48",
         "validator": "visible-frame"
       },
       {
         "api": "Material.setProperty",
         "source": "src/main.js",
-        "sourceLocation": "L170",
+        "sourceLocation": "L165",
         "validator": "visible-frame"
       },
       {
         "api": "createStepClock",
         "source": "src/main.js",
-        "sourceLocation": "L83",
+        "sourceLocation": "L89",
         "validator": "visible-frame"
       },
       {
         "api": "AirTransmissionCapture",
         "source": "src/main.js",
         "validator": "visible-frame",
-        "sourceLocation": "L89"
+        "sourceLocation": "L107"
       }
     ],
     "forbiddenShortcut": [
@@ -92,13 +82,11 @@
     ]
   },
   "effect": {
-    "functional": "Selectable material parameters, lighting modes, deterministic reset",
+    "functional": "Selectable material parameters, lighting modes, deterministic reset; actual release and reacquisition of owned native glTF/renderer/transmission/environment resources through the shared lifecycle contract.",
     "visual": "Native rough metal, porcelain, clearcoat, brushed bronze, glTF sheen, thin-film oxide, POM relief and retroreflection; gated dispersion"
   },
   "ready": {
-    "validators": [
-      "scene-ready"
-    ]
+    "validators": ["scene-ready"]
   },
   "assets": [],
   "license": {
@@ -106,11 +94,7 @@
   },
   "scene": {
     "expectedGraph": {
-      "nodes": [
-        "Atlas camera",
-        "Independent directional",
-        "Independent fill"
-      ]
+      "nodes": ["Atlas camera", "Independent directional", "Independent fill"]
     }
   },
   "interaction": {
@@ -122,22 +106,18 @@
       {
         "action": "Reset",
         "expected": "Initial native photograph reproduced"
+      },
+      {
+        "action": "Execute the resource lifecycle contract",
+        "expected": "Retire owned native resources and cache entries, observe two real director update/draw cycles, reacquire distinct live resources and preserve the actual material scene"
       }
     ]
   },
   "validation": {
-    "functional": [
-      "scene-ready",
-      "node-exists",
-      "no-runtime-error"
-    ],
-    "interaction": [
-      "frame-diff"
-    ],
-    "visual": [
-      "visible-frame"
-    ],
-    "lifecycle": [],
+    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
+    "interaction": ["frame-diff"],
+    "visual": ["visible-frame"],
+    "lifecycle": ["resource-released"],
     "capability": []
   },
   "coverage": {

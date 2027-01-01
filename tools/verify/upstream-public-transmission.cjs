@@ -38,6 +38,9 @@ async function main() {
         } else if (p.startsWith('/examples/' + id + '/')) {
             base = path.join(stage.serveRoot, 'examples', id);
             f = path.resolve(base, p.slice(id.length + 11) || 'index.html');
+        } else if (p === '/examples/shared/asset-lifecycle.js') {
+            base = path.join(stage.serveRoot, 'examples/shared');
+            f = path.join(base, 'asset-lifecycle.js');
         } else if (
             ['/' + customAssets + '/custom-effects.json', '/' + customAssets + '/custom-layout.bin'].includes(p)
         ) {
@@ -155,10 +158,31 @@ async function main() {
                 await snap('off-100');
                 await page.locator('#reset').click();
                 await snap('reset');
+                const held = await page.evaluate(() => window.__lifecycleHold());
+                assert(held >= 25);
+                await page.locator('#lifecycle').click();
+                const lifecycle = await page.evaluate(() => window.__lifecycle());
+                assert.equal(lifecycle.schemaVersion, 'example-asset-lifecycle/1');
+                assert.equal(lifecycle.held, held);
+                assert.equal(lifecycle.runs, 1);
+                assert(lifecycle.released && lifecycle.reloaded, JSON.stringify(lifecycle));
+                assert.deepEqual(lifecycle.leaked, []);
+                assert.deepEqual(lifecycle.errors, []);
+                assert(lifecycle.observations.released.every((x) => x.released));
+                assert(lifecycle.observations.reacquired.every((x) => x.valid && !x.released));
+                for (const phase of ['release', 'reacquire']) {
+                    const p = lifecycle.settlement[phase];
+                    assert.equal(p.source, 'director-update-then-draw');
+                    assert.equal(p.cycles, 2);
+                    assert(p.completed && p.frames[1] > p.frames[0] && p.elapsedMs < 8000);
+                }
+                assert(lifecycle.settlement.reacquire.frames[0] > lifecycle.settlement.release.frames[1]);
+                assert.equal(await page.evaluate(() => window.__lifecycleHold()), held);
+                await snap('lifecycle-reloaded');
                 await page.locator('#close').click();
                 await page.waitForFunction(() => !!window.studio.closed);
                 const closed = await page.evaluate(() => window.studio.closed);
-                rows.push({ pipeline, receipts, closed, errors });
+                rows.push({ pipeline, receipts, lifecycle, closed, errors });
             } finally {
                 await page.close();
             }
@@ -217,7 +241,7 @@ async function main() {
                 }
             }
             for (const k of ['single-A', 'single-B', 'single-B-100']) assert.equal(r[k].captureCameras, 1);
-            for (const k of ['dual-restored', 'duplicate', 'reset'])
+            for (const k of ['dual-restored', 'duplicate', 'reset', 'lifecycle-reloaded'])
                 for (const v of ['a', 'b'])
                     for (const h of ['mainHash', 'captureHash'])
                         assert.equal(r[k][v][h], r['dual-10'][v][h], pipeline + ' exact ' + k + ' ' + v + ' ' + h);
@@ -249,7 +273,7 @@ async function main() {
             assert.equal(r['off-100'].a.captureExtent, null);
             assert.equal(r['off-100'].b.captureExtent, null);
             assert(r['off-100'].retired.every(Boolean));
-            assert(closed.restoration && closed.retired && closed.retiredCount === 4 && !closed.remainingSceneValid);
+            assert(closed.restoration && closed.retired && closed.retiredCount === 6 && !closed.remainingSceneValid);
         }
         console.log('PASS: native Legacy and Custom EX10 studio; explicit deferred WebGPU unsupported');
     } finally {

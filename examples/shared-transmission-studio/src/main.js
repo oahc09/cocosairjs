@@ -1,4 +1,5 @@
 import * as cc from '/build/cocosair.module.js';
+import { installAssetLifecycle } from '../../shared/asset-lifecycle.js';
 
 const $ = (id) => document.getElementById(id),
     args = new URL(location.href).searchParams;
@@ -15,7 +16,9 @@ if (backend !== 'webgl2') {
     window.studio = { unsupported: true, backend };
 } else {
     if (custom) {
-        const effects = await (await fetch(new URL('../../shared/custom-pipeline/custom-effects.json', import.meta.url))).json();
+        const effects = await (
+            await fetch(new URL('../../shared/custom-pipeline/custom-effects.json', import.meta.url))
+        ).json();
         cc.settings.overrideSettings('rendering', 'customPipeline', true);
         cc.settings.overrideSettings(
             'rendering',
@@ -227,25 +230,29 @@ if (backend !== 'webgl2') {
             scene: 0,
         });
     }
-    const asset = await new cc.GLTFLoader().parseAsync(gltf(false), location.href),
-        mixedAsset = await new cc.GLTFLoader().parseAsync(gltf(true), location.href);
-    const templateOptics = JSON.stringify(asset.materials[0].getProperty('airTransmission'));
-    const templateTexture = asset.materials[0].getProperty('cc_sceneColorTex');
-    const external = new cc.Texture2D();
-    external.reset({ width: 1, height: 1, format: cc.Texture2D.PixelFormat.RGBA8888 });
-    external.uploadData(new Uint8Array([181, 17, 73, 255]));
-    const mixed = mixedAsset.instantiate();
-    scene.addChild(mixed.root);
-    const mixedR = mixed.root.getComponentsInChildren(cc.MeshRenderer)[0];
-    mixedR.visibility = 0;
-    const mixedGlass = mixedR.getMaterialInstance(4);
+    let asset, mixedAsset, external, mixed, mixedR, mixedGlass, templateOptics, templateTexture;
     const originalOptics = new cc.Vec4(0, 0.8, 1.2, 1.4);
+    async function acquireGlass() {
+        asset = await new cc.GLTFLoader().parseAsync(gltf(false), location.href);
+        mixedAsset = await new cc.GLTFLoader().parseAsync(gltf(true), location.href);
+        templateOptics = JSON.stringify(asset.materials[0].getProperty('airTransmission'));
+        templateTexture = asset.materials[0].getProperty('cc_sceneColorTex');
+        external = new cc.Texture2D();
+        external.reset({ width: 1, height: 1, format: cc.Texture2D.PixelFormat.RGBA8888 });
+        external.uploadData(new Uint8Array([181, 17, 73, 255]));
+        mixed = mixedAsset.instantiate();
+        scene.addChild(mixed.root);
+        mixedR = mixed.root.getComponentsInChildren(cc.MeshRenderer)[0];
+        mixedR.visibility = 0;
+        mixedGlass = mixedR.getMaterialInstance(4);
+        track(mixedGlass);
+    }
     function track(mat) {
         mat.setProperty('cc_sceneColorTex', external);
         mat.setProperty('airSceneColorInfo', new cc.Vec4(1, 1, 1, 1));
         mat.setProperty('airTransmissionOptics', originalOptics);
     }
-    track(mixedGlass);
+    await acquireGlass();
     function enabled(cap, on) {
         cap.enabled = on;
     }
@@ -501,6 +508,111 @@ if (backend !== 'webgl2') {
         };
         report('Retired native scene; external binding restored before destroying every owner.');
     }
+    // §25 retires the actual shareable glass resources and capture targets on
+    // a healthy device while the backdrop/cameras remain available for settling.
+    function heldGlass() {
+        if (!asset?.isValid || closed) return [];
+        const oldAsset = asset,
+            oldMixedAsset = mixedAsset;
+        const owned = [
+            { name: 'shared glTF asset', ref: oldAsset, released: () => !oldAsset.isValid && oldAsset.refCount === 0 },
+            {
+                name: 'mixed glTF asset',
+                ref: oldMixedAsset,
+                released: () => !oldMixedAsset.isValid && oldMixedAsset.refCount === 0,
+            },
+            { name: 'external texture', ref: external },
+            { name: 'mixed root', ref: mixed.root },
+        ];
+        for (const [name, cap] of [
+            ['A scene color', ca],
+            ['B scene color', cb],
+        ])
+            if (cap.sceneColor?.isValid) owned.push({ name, ref: cap.sceneColor });
+        for (const [i, item] of extras.entries()) owned.push({ name: 'panel root ' + i, ref: item.instance.root });
+        for (const [name, src] of [
+            ['panel', oldAsset],
+            ['mixed', oldMixedAsset],
+        ]) {
+            for (const [i, ref] of src.meshes.entries()) owned.push({ name: name + ' mesh ' + i, ref });
+            for (const [i, ref] of src.materials.entries()) owned.push({ name: name + ' material ' + i, ref });
+        }
+        for (const [i, ref] of materialInstances.concat(mixedGlass).entries())
+            owned.push({ name: 'private glass material ' + i, ref, released: () => ref.passes.length === 0 });
+        return owned;
+    }
+    installAssetLifecycle({
+        label: 'shared-transmission-studio',
+        hold: heldGlass,
+        release: () => {
+            enabled(ca, false);
+            enabled(cb, false);
+            // Both capture owners restore borrowed binding state before the real
+            // main-camera teardown destroys its render texture.
+            const restored = materialInstances
+                .concat(mixedGlass)
+                .every(
+                    (mat) =>
+                        mat.getProperty('cc_sceneColorTex') === external &&
+                        vector(mat.getProperty('airSceneColorInfo')).every((v) => v === 1),
+                );
+            if (!restored) throw Error('External glass binding did not restore before retirement');
+            for (const cap of [ca, cb]) {
+                if (cap.sceneColor) retiredTargets.push(cap.sceneColor);
+                cap.mainCamera = null;
+            }
+            for (const item of extras) item.instance.root.removeFromParent();
+            mixed.root.removeFromParent();
+            for (const ref of materialInstances.concat(mixedGlass)) ref.destroy();
+            for (const item of extras) item.instance.dispose();
+            mixed.dispose();
+            asset.destroy();
+            mixedAsset.destroy();
+            external.destroy();
+            extras.length = materialInstances.length = 0;
+        },
+        reacquire: async () => {
+            ca.mainCamera = currentA.camera;
+            cb.mainCamera = b.camera;
+            // Transmission asset loading requires an armed capture; preserve
+            // the user's enabled choices after the real source is reloaded.
+            enabled(ca, true);
+            await acquireGlass();
+            populate(Number($('count').value));
+            applyOptics();
+            return heldGlass();
+        },
+    });
+    const realLifecycle = window.__lifecycle;
+    let lifecycleRun;
+    window.__lifecycle = () => {
+        if (lifecycleRun) return lifecycleRun;
+        lifecycleRun = queue.then(async () => {
+            if (closed) throw Error('Scene already retired');
+            clock.end();
+            try {
+                return await realLifecycle();
+            } finally {
+                clock.begin();
+                await refresh();
+            }
+        });
+        queue = lifecycleRun;
+        return lifecycleRun;
+    };
+    $('lifecycle').onclick = async () => {
+        $('lifecycle').disabled = true;
+        try {
+            const receipt = await window.__lifecycle();
+            $('lifecycle').textContent =
+                receipt.released && receipt.reloaded && !receipt.errors.length
+                    ? 'Rebuilt ' + receipt.held + ' resources'
+                    : 'Lifecycle failed';
+        } catch (error) {
+            window.studioError = String(error);
+            report(String(error));
+        }
+    };
     $('close').onclick = () => schedule(dispose);
     addEventListener(
         'pagehide',

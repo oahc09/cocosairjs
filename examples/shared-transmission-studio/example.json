@@ -17,10 +17,7 @@
     "RenderTexture.readPixels",
     "Material.setProperty"
   ],
-  "capabilities": [
-    "gltf",
-    "rendering"
-  ],
+  "capabilities": ["gltf", "rendering"],
   "learning": {
     "goal": "Compare two independent native scene-color captures through shared glTF glass",
     "points": [
@@ -34,17 +31,8 @@
     "visual": "Two colored optical test patterns and four actual WebGL2 render-target previews distinguish glass from the opaque capture. WebGPU deferred transmission is explicitly unsupported."
   },
   "api": {
-    "primary": [
-      "AirTransmissionCapture",
-      "AirTransmissionCapture.mainCamera",
-      "Renderer.getMaterialInstance"
-    ],
-    "supporting": [
-      "GLTFLoader",
-      "GLTFAsset.instantiate",
-      "RenderTexture.readPixels",
-      "Material.setProperty"
-    ],
+    "primary": ["AirTransmissionCapture", "AirTransmissionCapture.mainCamera", "Renderer.getMaterialInstance"],
+    "supporting": ["GLTFLoader", "GLTFAsset.instantiate", "RenderTexture.readPixels", "Material.setProperty"],
     "claims": [
       "AirTransmissionCapture",
       "AirTransmissionCapture.mainCamera",
@@ -62,74 +50,61 @@
       {
         "api": "AirTransmissionCapture",
         "source": "src/main.js",
-        "sourceLocation": "L119",
+        "sourceLocation": "L122",
         "validator": "scene-ready"
       },
       {
         "api": "AirTransmissionCapture.mainCamera",
         "source": "src/main.js",
-        "sourceLocation": "L120",
+        "sourceLocation": "L123",
         "validator": "scene-ready"
       },
       {
         "api": "GLTFLoader",
         "source": "src/main.js",
-        "sourceLocation": "L230",
+        "sourceLocation": "L236",
         "validator": "scene-ready"
       },
       {
         "api": "GLTFAsset.instantiate",
         "source": "src/main.js",
-        "sourceLocation": "L237",
+        "sourceLocation": "L243",
         "validator": "scene-ready"
       },
       {
         "api": "Renderer.getMaterialInstance",
         "source": "src/main.js",
-        "sourceLocation": "L241",
+        "sourceLocation": "L247",
         "validator": "scene-ready"
       },
       {
         "api": "RenderTexture.readPixels",
         "source": "src/main.js",
-        "sourceLocation": "L296",
+        "sourceLocation": "L303",
         "validator": "scene-ready"
       },
       {
         "api": "Material.setProperty",
         "source": "src/main.js",
-        "sourceLocation": "L84",
+        "sourceLocation": "L87",
         "validator": "scene-ready"
       }
     ]
   },
   "validation": {
-    "functional": [
-      "scene-ready",
-      "node-exists",
-      "no-runtime-error"
-    ],
-    "visual": [
-      "visible-frame"
-    ],
+    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
+    "visual": ["visible-frame"],
     "interaction": [],
-    "lifecycle": [],
+    "lifecycle": ["resource-released"],
     "capability": []
   },
   "ready": {
-    "validators": [
-      "scene-ready"
-    ]
+    "validators": ["scene-ready"]
   },
   "assets": [],
   "scene": {
     "expectedGraph": {
-      "nodes": [
-        "Jade main camera",
-        "Ultramarine main camera",
-        "Jade capture",
-        "Ultramarine capture"
-      ]
+      "nodes": ["Jade main camera", "Ultramarine main camera", "Jade capture", "Ultramarine capture"]
     }
   },
   "interaction": {

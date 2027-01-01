@@ -81,6 +81,7 @@ async function main() {
             ],
         });
     report.browser = browser.version();
+    report.sharedLifecycleSha256 = sha(fs.readFileSync(path.join(root, 'examples/shared/asset-lifecycle.js')));
     report.exampleInputs = Object.fromEntries(
         ['physical-material-laboratory'].flatMap((id) =>
             ['index.html', 'example.json', 'style.css', 'src/main.js', 'src/model.js'].map((f) => {
@@ -206,11 +207,62 @@ async function main() {
                 await page.click('#reset');
                 await frame('reset');
                 assert.equal(cmp('initial', 'reset').pixels, 0, 'deterministic reset');
+                // Deliberately edit a nondefault state before the real Gallery-compatible lifecycle contract.
+                await select('sample', '3');
+                await range('rough', '0.45');
+                await range('strength', '0.6');
+                const liveBefore = await frame('lifecycle-before');
+                const beforeLifecycle = await page.evaluate(() => ({
+                    hold: window.__lifecycleHold(),
+                    ...window.__materialLab.lifecycleInfo(),
+                }));
+                assert(beforeLifecycle.hold > 25);
+                assert.equal(beforeLifecycle.hold, beforeLifecycle.live);
+                assert(beforeLifecycle.active);
+                const lifecycle = await page.evaluate(() => window.__lifecycle());
+                run.lifecycle = { before: beforeLifecycle, report: lifecycle };
+                assert.equal(lifecycle.schemaVersion, 'example-asset-lifecycle/1');
+                assert.equal(lifecycle.held, beforeLifecycle.hold);
+                assert(lifecycle.released && lifecycle.reloaded);
+                assert.deepEqual(lifecycle.leaked, []);
+                assert.deepEqual(lifecycle.errors, []);
+                for (const phase of ['release', 'reacquire']) {
+                    const proof = lifecycle.settlement[phase];
+                    assert(proof.completed && proof.cycles === 2 && proof.frames[1] > proof.frames[0]);
+                    assert.equal(proof.source, 'director-update-then-draw');
+                }
+                const afterLifecycle = await page.evaluate(() => ({
+                    hold: window.__lifecycleHold(),
+                    ...window.__materialLab.lifecycleInfo(),
+                }));
+                run.lifecycle.after = afterLifecycle;
+                assert(afterLifecycle.active && afterLifecycle.generation === beforeLifecycle.generation + 1);
+                assert.equal(afterLifecycle.hold, beforeLifecycle.hold);
+                const retired = afterLifecycle.retirement;
+                assert(retired.captureDetached && retired.environmentDetached && retired.rootInactive);
+                assert.equal(retired.released, retired.count);
+                assert.deepEqual(retired.identityOverlap, []);
+                assert.deepEqual(retired.staleCache, []);
+                assert.equal(retired.retainedOldReferences, 0);
+                const reloaded = await frame('lifecycle-reloaded');
+                assert.deepEqual(reloaded.materials, liveBefore.materials);
+                assert.equal(cmp('lifecycle-before', 'lifecycle-reloaded').pixels, 0);
+                const again = await page.evaluate(() => window.__lifecycle());
+                assert.deepEqual(again, lifecycle);
+                await page.click('#reset');
+                await frame('post-lifecycle-reset');
+                assert.equal(cmp('initial', 'post-lifecycle-reset').pixels, 0);
                 await page.setViewportSize({ width: 550, height: 500 });
                 await page.waitForTimeout(300);
                 await frame('resize');
                 assert.notDeepEqual(run.frames.at(-1).dimensions, run.frames[0].dimensions);
                 assert.equal(await page.evaluate((k) => window[k].dispose(), api), true);
+                assert.equal(await page.evaluate(() => window.__lifecycleHold()), 0);
+                const terminal = await page.evaluate(() => window.__materialLab.lifecycleInfo());
+                run.lifecycle.terminal = terminal;
+                assert.equal(terminal.retirement.retainedOldReferences, 0);
+                assert.equal(terminal.live, 0);
+                assert.equal(terminal.retirement.released, terminal.retirement.count);
                 assert(run.frames.every((f) => f.state.error === 0));
                 assert.deepEqual(run.errors, []);
                 assert.deepEqual(run.external, []);
