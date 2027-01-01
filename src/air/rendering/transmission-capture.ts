@@ -47,6 +47,7 @@ import { Material } from '../../cocos/asset/assets/material';
 import { MeshRenderer } from '../../cocos/3d/framework/mesh-renderer';
 import { Vec4 } from '../../cocos/core/math';
 import { director } from '../../cocos/game/director';
+import type { WebGPUDevice } from '../../cocos/gfx/webgpu/webgpu-device';
 import { setAirTransmissionCaptureCamera, setAirTransmissionMainViewBinder } from './transmission-pass-filter';
 import { setTransmissionPipelineAvailable } from '../assets/gltf/material/transmission-capability';
 
@@ -61,6 +62,7 @@ function captureDeviceCapable(capture: AirTransmissionCapture): boolean {
     const device = deviceManager.gfxDevice;
     const required = FormatFeatureBit.RENDER_TARGET | FormatFeatureBit.SAMPLED_TEXTURE;
     return experimentalWebGPUViews.has(capture) && device?.gfxAPI === API.WEBGPU
+        && !(device as WebGPUDevice).isLost && !!(device as WebGPUDevice).nativeDevice
         && !!director.root?.usesCustomPipeline && (device.getFormatFeatures(Format.RGBA8) & required) === required;
 }
 
@@ -317,7 +319,14 @@ export class AirTransmissionCapture extends Component {
         }
         if (!this._off) this._ensure();
         if (!this._off || !this._rt) return;
-        this._assertOpticsCamera(main);
+        try {
+            this._assertOpticsCamera(main);
+        } catch (error) {
+            // A newly introduced overlapping view must not keep the old mutable
+            // texture bound on a deferred backend even if the host catches errors.
+            if (experimentalWebGPUViews.has(this)) this.enabled = false;
+            throw error;
+        }
         this._registerMainView();
         setAirTransmissionCaptureCamera(this._off.camera, true);
         // Reclassify before binding, so newly adopted or reparented live consumers

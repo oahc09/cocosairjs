@@ -59,6 +59,19 @@ try{
   colorMaterial.setProperty('mainColor',new cc.Color(12,44,224,255));await step();await grab('glass-blue');
   target.resize(112,80);await step();await grab('glass-blue-resized');
   capture.enabled=false;await step();receipt.externalRestored=live.getProperty('cc_sceneColorTex')===external;capture.enabled=true;await step();await grab('green-restored-blue');
+  if(gpu&&args.get('opt')==='1'){
+   const n=new cc.Node('candidate overlapping deferred camera');scene.addChild(n);
+   n.setPosition(0,0,5);n.lookAt(cc.Vec3.ZERO);const c=n.addComponent(cc.Camera);
+   c.projection=cc.Camera.ProjectionType.PERSPECTIVE;c.visibility=camera.visibility;
+   const before=capture.sceneColor;
+   try{capture.mainCamera=c;}catch(e){receipt.overlapRejected=String(e);}
+   c.enabled=false;
+   const n2=new cc.Node('second capture attempt');scene.addChild(n2);
+   const second=n2.addComponent(cc.AirTransmissionCapture);
+   try{second.mainCamera=c;}catch(e){receipt.secondCaptureRejected=String(e);}
+   receipt.originalPreserved=capture.mainCamera===camera&&capture.sceneColor===before&&before.isValid;
+   n2.destroy();n.destroy();await step();await grab('single-view-preserved');
+  }
   capture.enabled=false;receipt.terminalRestored=live.getProperty('cc_sceneColorTex')===external;
  }
  if(gpu)receipt.validation=(await gpu.popErrorScope())?.message??null;

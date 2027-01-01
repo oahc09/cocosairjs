@@ -14,7 +14,7 @@ async function main(){
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  const uri='http://127.0.0.1:'+server.address().port;
- const cases=[['gl2-control',''],['webgpu-opt','gpu=1'+(process.env.AIR_GPU_TX_OPT==='1'?'&opt=1':'')]];
+ const cases=[['gl2-control',''],['webgpu-default','gpu=1'],['webgpu-opt','gpu=1'+(process.env.AIR_GPU_TX_OPT==='1'?'&opt=1':'')]];
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-unsafe-webgpu','--enable-features=Vulkan','--use-vulkan=swiftshader']});
   const rows={};
@@ -29,16 +29,23 @@ async function main(){
   }
   console.log(JSON.stringify({chromium:browser.version(),sdkSha256:crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex'),sourceBinding,scope:cases.map(([name])=>name),rows},null,2));
   for(const [name,r] of Object.entries(rows)){
-   assert(!r.error,name+': '+r.error);assert.deepEqual(r.errors,[]);assert(r.receipt.custom);assert.equal(r.receipt.gpu,name==='webgpu-opt');assert.equal(r.receipt.validation,null);
+   assert(!r.error,name+': '+r.error);assert.deepEqual(r.errors,[]);assert(r.receipt.custom);assert.equal(r.receipt.gpu,name!=='gl2-control');assert.equal(r.receipt.validation,null);
    const x=r.receipt,by=Object.fromEntries(x.rows.map(v=>[v.name,v]));
    assert(by['opaque-control-green'].capture[1]>150&&by['opaque-control-green'].main[1]>150,name+' true opaque control');
    assert.equal(x.configError,null,name+' no configure errors');
+   if(name==='webgpu-default'){assert.equal(x.parseError?.code,'GLTF_DEVICE_UNSUPPORTED',name+' unchanged explicit unsupported default');continue;}
    assert.equal(x.parseError,null,name+' required glass parsed');
    for(const name of ['glass-green','glass-blue','glass-blue-resized','green-restored-blue'])assert(by[name].bound,name+' actual texture identity');
    assert(by['glass-green'].main[1]>by['glass-green'].main[2]+40,name+' actual transmitted green');
    assert(by['glass-blue'].main[2]>by['glass-blue'].main[1]+40,name+' actual transmitted blue');
    assert.deepEqual(by['glass-green'].captureHash,by['opaque-control-green'].captureHash,name+' no recursive glass capture');
    assert.deepEqual(by['glass-blue-resized'].size,[112,80]);assert(x.externalRestored&&x.terminalRestored,name+' external texture restored');
+   if(name==='webgpu-opt'){
+    assert(x.overlapRejected?.includes('overlapping deferred camera'),name+' second camera rejected');
+    assert(x.secondCaptureRejected?.includes('multiple captures'),name+' simultaneous capture rejected');
+    assert(x.originalPreserved,name+' original capture identity preserved');
+    assert.equal(by['single-view-preserved'].mainHash,by['green-restored-blue'].mainHash,name+' original optical appearance preserved');
+   }
   }
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 }
