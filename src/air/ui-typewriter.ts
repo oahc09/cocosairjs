@@ -169,7 +169,6 @@ export class AirTypewriter extends Component {
         const count = target.characterCount;
         if (this.hideAppearancesOnSkip) target.clearCharacterAlphas();
         if (this._hiding) {
-            this._emitRange(this._index, 0);
             this._index = 0;
             target.maxVisibleCharacters = 0;
             this._hiding = false;
@@ -177,7 +176,14 @@ export class AirTypewriter extends Component {
             return;
         }
         if (!this._showing) return;
-        this._emitRange(this._index, count);
+        if (this.triggerEventsOnSkip) {
+            const revision = this._passRevision;
+            for (let i = this._index; i < count; i++) {
+                this.onCharacterVisible?.(target.glyphAt(i)?.char ?? '');
+                // A dialogue callback can replace this pass. Do not reveal or finish its successor.
+                if (revision !== this._passRevision) return;
+            }
+        }
         this._index = count;
         target.maxVisibleCharacters = Infinity;
         this._showing = false;
@@ -254,12 +260,6 @@ export class AirTypewriter extends Component {
         this._showing = false;
         target.maxVisibleCharacters = Infinity;
         this.onTextShowed?.();
-    }
-
-    private _emitRange (from: number, to: number): void {
-        if (!this.triggerEventsOnSkip || to <= from) return;
-        const target = this.glyphText;
-        for (let i = from; i < to; i++) this.onCharacterVisible?.(target.glyphAt(i)?.char ?? '');
     }
 
     private _currentWait (): number {
