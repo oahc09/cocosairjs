@@ -701,7 +701,18 @@ export interface BasicMultisampleRenderPassBuilder extends BasicRenderPassBuilde
  * 资源在注册后，不能更改驻留属性。
  * 用户可以每帧构建一个render graph，然后交由管线执行。
  */
+/** Result of the explicitly supported concrete single-raster graph admission.
+ * It is not a complete-scene arbitrary graph or hardware-presentation receipt. */
+export interface PreparedRasterGraphResult {
+    readonly packetCount: number;
+    readonly pipelineCount: number;
+    readonly rendered: true;
+}
+
 export interface BasicPipeline extends PipelineRuntime {
+    /** Opt in with a paused game and already built supported offscreen graph.
+     * Unknown graph paths reject rather than drawing before readiness. */
+    executePreparedRasterGraph? (signal?: AbortSignal, timeoutMs?: number): Promise<PreparedRasterGraphResult>;
     readonly type: PipelineType;
     readonly capabilities: PipelineCapabilities;
     /**

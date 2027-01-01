@@ -2,7 +2,7 @@
   "meta": {
     "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a, V1.2 G0 冻结于 fffd9a514a bump)",
     "note": "Air Path 与 Upstream Path 一致(前缀 src/)；modified 文件另行标注 reason；upstreamPath=null 表示该行为 Air 原创文件或上游产物（仓库内无对应源文件），必须 modified:true 并在 reason 说明出处",
-    "modifiedCount": 372,
+    "modifiedCount": 374,
     "pal": {
       "revision": "9f0e30acb31f6d670f2c0bf818d61039846a2860",
       "license": "MIT",
@@ -5622,7 +5622,7 @@
       "upstreamPath": "cocos/rendering/custom/executor.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "AIR U12: scope shared transmission material bindings to actual WebGL2 Custom main-view scene draw; restore immediately, leave shadow/probe/ordinary draw paths unchanged."
+      "reason": "AIR U12: scope shared transmission material bindings to actual WebGL2 Custom main-view scene draw; restore immediately, leave shadow/probe/ordinary draw paths unchanged. AIR U02: explicit pre-record single managed offscreen raster graph, collect actual culling queue/descriptor packets, await exact native PSOs, check scene/resource/owner identities and only record/submit same ready pass; retain normal sync path."
     },
     {
       "airPath": "src/cocos/rendering/custom/framework.ts",
@@ -5663,8 +5663,15 @@
       "airPath": "src/cocos/rendering/custom/pipeline.ts",
       "upstreamPath": "cocos/rendering/custom/pipeline.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
-      "modified": false,
-      "reason": "extraction copy"
+      "modified": true,
+      "reason": "AIR U02: optional browser single-raster graph readiness public interface, native implementations unaffected."
+    },
+    {
+      "airPath": "src/cocos/rendering/custom/prepared-raster-graph.ts",
+      "upstreamPath": null,
+      "baseline": "AIR U02 own implementation",
+      "modified": true,
+      "reason": "Actual single-raster graph topology/resource admission, runtime packet enumeration and immutable identity snapshots for scoped native WebGPU preparation."
     },
     {
       "airPath": "src/cocos/rendering/custom/private.ts",
@@ -5720,7 +5727,7 @@
       "upstreamPath": "cocos/rendering/custom/web-pipeline.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "AIR U07: borrow completed persistent TAAU depth textures with explicit resource and format checks. AIR U10: scoped last-submitted stock camera graph depth borrow for native volume composition."
+      "reason": "AIR U07: borrow completed persistent TAAU depth textures with explicit resource and format checks. AIR U10: scoped last-submitted stock camera graph depth borrow for native volume composition. AIR U02: opt-in paused WebGPU explicit managed terminal graph preparation and real shader/pipeline admission; preserve regular pipeline lifecycle."
     },
     {
       "airPath": "src/cocos/rendering/custom/web-program-library.ts",

@@ -35,6 +35,8 @@ import { Model, Camera, PCFType, ProbeType, DirectionalLight, PointLight, Ranged
 import { Light, LightType } from '../../render-scene/scene/light';
 import { DescriptorSetData, LayoutGraphData } from './layout-graph';
 import { Executor } from './executor';
+import type { PreparedRasterGraphResult } from './pipeline';
+import { validateSingleRasterRecipe, preparedRasterError } from './prepared-raster-graph';
 import { RenderWindow } from '../../render-scene/core/render-window';
 import { MacroRecord, RenderScene } from '../../render-scene';
 import { GlobalDSManager } from '../global-descriptor-set-manager';
@@ -1470,6 +1472,7 @@ export class WebPipeline extends WebSetter implements BasicPipeline {
         }
     }
     beginSetup (): void {
+        if (this._executingPreparedRaster) throw new Error('AIR_E_GRAPH_PREPARE_BUSY');
         if (!this._renderGraph) {
             this._renderGraph = new RenderGraph();
             this._data = this._renderGraph.globalRenderData;
@@ -1691,6 +1694,7 @@ export class WebPipeline extends WebSetter implements BasicPipeline {
     }
 
     execute (): void {
+        if (this._executingPreparedRaster) throw new Error('AIR_E_GRAPH_PREPARE_BUSY');
         if (!this._renderGraph) {
             throw new Error('Cannot run without creating rendergraph');
         }
@@ -1707,6 +1711,36 @@ export class WebPipeline extends WebSetter implements BasicPipeline {
         this._executor.resize(this.width, this.height);
         this._executor.execute(this._renderGraph);
     }
+    private _executingPreparedRaster = false;
+    /** Explicit render-only path for a graph already built via begin/endSetup.
+     * Does not start the game, advance a Director frame, or alter ordinary render(). */
+    public async executePreparedRasterGraph (signal?: AbortSignal, timeoutMs?: number): Promise<PreparedRasterGraphResult> {
+        if (this._executingPreparedRaster) throw new Error('AIR_E_GRAPH_PREPARE_BUSY');
+        if (!this._renderGraph) throw new Error('AIR_E_GRAPH_PREPARE_UNSUPPORTED: build graph before preparing');
+        this._executingPreparedRaster = true;
+        try {
+            if (this._device.gfxAPI !== API.WEBGPU || !cclegacy.game.isPaused()) {
+                throw preparedRasterError('requires paused WebGPU render-only use');
+            }
+            // The normal compiler starts from external/persistent outputs and
+            // deliberately culls a managed-only terminal in DEBUG. This opt-in
+            // call declares that one fully validated offscreen output as a sink.
+            const recipe = validateSingleRasterRecipe(this._renderGraph, this._resourceGraph, true);
+            for (const id of [recipe.rasterID, recipe.queueID, recipe.sceneID]) this._renderGraph.setValid(id, true);
+            resetPassMGState();
+            genHashValue(recipe.pass);
+            if (!this._executor) {
+                this._executor = new Executor(this, this._device, this._resourceGraph, this.layoutGraph, this.width, this.height);
+            }
+            this._executor.resize(this.width, this.height);
+            return await this._executor.executePreparedRasterGraph(this._renderGraph, signal, timeoutMs);
+        } finally {
+            // Consume the explicit graph on either outcome. A retry rebuilds
+            // its actual render data/resources rather than reusing stale setup.
+            try { this.endFrame(); } finally { this._executingPreparedRaster = false; }
+        }
+    }
+
     protected _applySize (cameras: Camera[]): void {
         let newWidth = this._width;
         let newHeight = this._height;

@@ -64,6 +64,11 @@ export function setAirTransmissionMainViewBinder(camera: Camera | null | undefin
     else mainViewBinders.delete(camera);
 }
 
+/** @internal Prepared graph recipes cannot include late main-view rebinding. */
+export function hasAirTransmissionMainViewBinder(camera: Camera | null | undefined): boolean {
+    return !!camera && mainViewBinders.has(camera);
+}
+
 export function beginAirTransmissionMainView(camera: Camera | null): (() => void) | undefined {
     return camera ? mainViewBinders.get(camera)?.() : undefined;
 }
