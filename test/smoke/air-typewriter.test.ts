@@ -269,6 +269,52 @@ describe('AirTypewriter', () => {
         node.destroy();
     });
 
+    test.each(['animated', 'instant', 'hide'])('skip events may replace the current dialogue pass: %s', (mode) => {
+        const { node, glyph, writer, tick } = rig('abc');
+        const events: string[] = [];
+        writer.waitForNormalChars = 0.125;
+        writer.triggerEventsOnSkip = true;
+        writer.onTextShowed = () => void events.push('done');
+        writer.onTextDisappeared = () => void events.push('hidden');
+        writer.onCharacterVisible = (ch) => {
+            events.push(ch);
+            if (ch !== 'a') return;
+            if (mode === 'hide') writer.hideText();
+            else {
+                writer.useTypewriter = mode !== 'instant';
+                writer.showText('XY');
+            }
+        };
+        writer.showText();
+        writer.skip();
+        expect(events).toEqual(['a']);
+        if (mode === 'hide') {
+            expect(writer.isHidingText).toBe(true);
+            tick(0);
+            expect(events).toEqual(['a', 'hidden']);
+            expect(glyph.maxVisibleCharacters).toBe(0);
+        } else if (mode === 'animated') {
+            expect([writer.isShowingText, writer.visibleCharacterCount, glyph.maxVisibleCharacters]).toEqual([
+                true,
+                0,
+                0,
+            ]);
+            tick(0.125);
+            expect(events).toEqual(['a', 'X']);
+            tick(0.125);
+            expect(events).toEqual(['a', 'X', 'Y', 'done']);
+        } else {
+            expect([writer.isShowingText, writer.visibleCharacterCount, glyph.maxVisibleCharacters]).toEqual([
+                false,
+                2,
+                Infinity,
+            ]);
+            tick(1);
+            expect(events).toEqual(['a']);
+        }
+        node.destroy();
+    });
+
     test('showText replaces the string and restarts from nothing visible', () => {
         const { node, glyph, writer } = rig('abc');
         writer.waitForNormalChars = 0.05;
