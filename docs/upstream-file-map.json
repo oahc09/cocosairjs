@@ -3004,7 +3004,7 @@
       "upstreamPath": "cocos/core/geometry/intersect.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "AIR shares a closed-slab ray test for primitive and mesh picking. Parallel axes on a face cannot produce NaN, and a stationary ray has no hit. AIR: rayOBB treats a parallel closed slab as unconstrained instead of introducing an artificial direction."
+      "reason": "AIR shares a closed-slab ray test for primitive and mesh picking. Parallel axes on a face cannot produce NaN, and a stationary ray has no hit. AIR: rayOBB treats a parallel closed slab as unconstrained instead of introducing an artificial direction. Accurate sphere/frustum intersection checks the finite face, edge, and vertex regions instead of testing an offset point on each plane."
     },
     {
       "airPath": "src/cocos/core/geometry/line.ts",
