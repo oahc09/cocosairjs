@@ -131,8 +131,8 @@ function documentFor(aniso) {
     return JSON.stringify(doc);
 }
 const owned = [];
-async function nativeVariant(quality, aniso) {
-    const loader = new cc.GLTFLoader({ directGGXMultiscatter: quality });
+async function nativeVariant(quality, aniso, ibl) {
+    const loader = new cc.GLTFLoader({ directGGXMultiscatter: quality, ...(ibl ? { iblGGXMultiscatter: true } : {}) });
     const asset = await loader.parseAsync(documentFor(aniso));
     owned.push(asset);
     const inst = asset.instantiate();
@@ -189,99 +189,133 @@ function view(nv, az) {
 function setCase(m, rough, metal) {
     m.setProperty('pbrParams', new cc.Vec4(1, rough, metal, 0.5));
 }
+const candidate = new URL(location.href).searchParams.has('ibl');
 const rows = [],
     controls = [],
     calibration = [];
 try {
-    for (const quality of [false, true])
-        for (const aniso of [false, true]) {
-            const { inst, renderer, m } = await nativeVariant(quality, aniso);
-            const raw = rawVariant(m);
-            const set = (r, k) => {
-                setCase(m, r, k);
-                setCase(raw, r, k);
-            };
-            scene.globals.ambient.skyIllum = 0;
-            m.setProperty('emissive', new cc.Vec4(0.25, 0.5, 0.75, 1));
-            raw.setProperty('emissive', new cc.Vec4(0.25, 0.5, 0.75, 1));
-            view(1, 0);
-            renderer.setSharedMaterial(m, 0);
-            const stored = await frame();
-            renderer.setSharedMaterial(raw, 0);
-            const linear = await frame();
-            const err = (x, y) => Math.max(...x.slice(0, 3).map((v, i) => Math.abs(v - y[i]))),
-                ref = [0.25, 0.5, 0.75];
-            const linearError = err(stored, ref),
-                srgbError = err(stored.map(srgbDecode), ref);
-            // Legacy gamma.chunk implements sqrt, not the IEC sRGB transfer.
-            const gamma2Error = err(
-                stored.map((v) => v * v),
-                ref,
-            );
-            const transfer = linearError < gamma2Error ? 'linear' : 'legacy-gamma2';
-            calibration.push({ quality, aniso, stored, linear, transfer, linearError, srgbError, gamma2Error });
-            if (Math.min(linearError, gamma2Error) > 0.004 || err(linear, ref) > 0.004)
-                throw Error(
-                    'Independent emissive output transfer calibration failed ' + JSON.stringify(calibration.at(-1)),
+    for (const ibl of candidate ? [false, true] : [false])
+        for (const quality of [false, true])
+            for (const aniso of [false, true]) {
+                const { inst, renderer, m } = await nativeVariant(quality, aniso, ibl);
+                const raw = rawVariant(m);
+                const set = (r, k) => {
+                    setCase(m, r, k);
+                    setCase(raw, r, k);
+                };
+                scene.globals.ambient.skyIllum = 0;
+                m.setProperty('emissive', new cc.Vec4(0.25, 0.5, 0.75, 1));
+                raw.setProperty('emissive', new cc.Vec4(0.25, 0.5, 0.75, 1));
+                view(1, 0);
+                renderer.setSharedMaterial(m, 0);
+                const stored = await frame();
+                renderer.setSharedMaterial(raw, 0);
+                const linear = await frame();
+                const err = (x, y) => Math.max(...x.slice(0, 3).map((v, i) => Math.abs(v - y[i]))),
+                    ref = [0.25, 0.5, 0.75];
+                const linearError = err(stored, ref),
+                    srgbError = err(stored.map(srgbDecode), ref);
+                // Legacy gamma.chunk implements sqrt, not the IEC sRGB transfer.
+                const gamma2Error = err(
+                    stored.map((v) => v * v),
+                    ref,
                 );
-            m.setProperty('emissive', new cc.Vec4(0, 0, 0, 1));
-            raw.setProperty('emissive', new cc.Vec4(0, 0, 0, 1));
-            scene.globals.ambient.skyIllum = 1;
-            for (const rough of [0.2, 0.6, 1])
-                for (const metal of [0, 0.5, 1])
-                    for (const nv of [1, 0.6, 0.2])
-                        for (const az of aniso && nv !== 1 ? [0, 90] : [0]) {
-                            set(rough, metal);
-                            view(nv, az);
-                            renderer.setSharedMaterial(m, 0);
-                            const native = await frame();
-                            renderer.setSharedMaterial(raw, 0);
-                            const linear = await frame();
-                            const decoded = native.slice(0, 3).map((x) => (transfer === 'legacy-gamma2' ? x * x : x));
-                            const pairError = err(decoded, linear);
-                            if (pairError > 0.008 || linear[3] < 0.99 || linear.some((x) => !Number.isFinite(x)))
-                                throw Error(
-                                    'native/linear witness mismatch ' +
-                                        JSON.stringify({ rough, metal, nv, az, native, linear, pairError }),
-                                );
-                            rows.push({
-                                quality,
-                                aniso,
-                                roughness: rough,
-                                metal,
-                                nv,
-                                az,
-                                anisotropy: aniso ? 0.65 : 0,
-                                stored: native,
-                                linear,
-                                pairError,
-                                defines: {
-                                    quality: m.passes[0].defines.USE_AIR_DIRECT_MULTISCATTER === true,
-                                    aniso: m.passes[0].defines.USE_AIR_ANISOTROPY === true,
-                                },
-                            });
-                        }
-            view(0.6, 0);
-            set(0.6, 1);
-            renderer.setSharedMaterial(raw, 0);
-            scene.globals.skybox.envmap = black;
-            const blackEnv = await frame();
-            scene.globals.skybox.envmap = white;
-            const whiteEnv = await frame();
-            scene.globals.skybox.envLightingType = 0;
-            const disabled = await frame();
-            scene.globals.skybox.envLightingType = 1;
-            const restored = await frame();
-            set(0.6, 0);
-            scene.globals.skybox.envLightingType = 0;
-            const diffuseOnly = await frame();
-            scene.globals.skybox.envLightingType = 1;
-            const dielectricWhite = await frame();
-            controls.push({ quality, aniso, blackEnv, whiteEnv, disabled, restored, diffuseOnly, dielectricWhite });
+                const transfer = linearError < gamma2Error ? 'linear' : 'legacy-gamma2';
+                calibration.push({
+                    ibl,
+                    quality,
+                    aniso,
+                    stored,
+                    linear,
+                    transfer,
+                    linearError,
+                    srgbError,
+                    gamma2Error,
+                });
+                if (Math.min(linearError, gamma2Error) > 0.004 || err(linear, ref) > 0.004)
+                    throw Error(
+                        'Independent emissive output transfer calibration failed ' + JSON.stringify(calibration.at(-1)),
+                    );
+                m.setProperty('emissive', new cc.Vec4(0, 0, 0, 1));
+                raw.setProperty('emissive', new cc.Vec4(0, 0, 0, 1));
+                scene.globals.ambient.skyIllum = 1;
+                for (const rough of [0.2, 0.6, 1])
+                    for (const metal of [0, 0.5, 1])
+                        for (const nv of [1, 0.6, 0.2])
+                            for (const az of aniso && nv !== 1 ? [0, 90] : [0]) {
+                                set(rough, metal);
+                                view(nv, az);
+                                renderer.setSharedMaterial(m, 0);
+                                const native = await frame();
+                                renderer.setSharedMaterial(raw, 0);
+                                const linear = await frame();
+                                const decoded = native
+                                    .slice(0, 3)
+                                    .map((x) => (transfer === 'legacy-gamma2' ? x * x : x));
+                                const pairError = err(decoded, linear);
+                                if (pairError > 0.008 || linear[3] < 0.99 || linear.some((x) => !Number.isFinite(x)))
+                                    throw Error(
+                                        'native/linear witness mismatch ' +
+                                            JSON.stringify({ rough, metal, nv, az, native, linear, pairError }),
+                                    );
+                                rows.push({
+                                    ibl,
+                                    quality,
+                                    aniso,
+                                    roughness: rough,
+                                    metal,
+                                    nv,
+                                    az,
+                                    anisotropy: aniso ? 0.65 : 0,
+                                    stored: native,
+                                    linear,
+                                    pairError,
+                                    defines: {
+                                        quality: m.passes[0].defines.USE_AIR_DIRECT_MULTISCATTER === true,
+                                        aniso: m.passes[0].defines.USE_AIR_ANISOTROPY === true,
+                                        ibl: m.passes[0].defines.USE_AIR_IBL_MULTISCATTER === true,
+                                    },
+                                });
+                            }
+                view(0.6, 0);
+                set(0.6, 1);
+                renderer.setSharedMaterial(raw, 0);
+                scene.globals.skybox.envmap = black;
+                const blackEnv = await frame();
+                scene.globals.skybox.envmap = white;
+                const whiteEnv = await frame();
+                scene.globals.skybox.envLightingType = 0;
+                const disabled = await frame();
+                scene.globals.skybox.envLightingType = 1;
+                const restored = await frame();
+                set(0.6, 0);
+                scene.globals.skybox.envLightingType = 0;
+                const diffuseOnly = await frame();
+                scene.globals.skybox.envLightingType = 1;
+                const dielectricWhite = await frame();
+                // Independent direct-light control: no environment illumination, compare IBL option off/on at same direct option.
+                set(0.6, 1);
+                scene.globals.ambient.skyIllum = 0;
+                light.getComponent(cc.DirectionalLight).illuminance = 1;
+                const directOnly = await frame();
+                light.getComponent(cc.DirectionalLight).illuminance = 0;
+                scene.globals.ambient.skyIllum = 1;
+                controls.push({
+                    ibl,
+                    quality,
+                    aniso,
+                    blackEnv,
+                    whiteEnv,
+                    disabled,
+                    restored,
+                    diffuseOnly,
+                    dielectricWhite,
+                    directOnly,
+                });
 
-            inst.dispose();
-            await clock.step();
-        }
+                inst.dispose();
+                await clock.step();
+            }
     window.furnaceResult = {
         backend,
         rows,

@@ -11,11 +11,17 @@ const root = path.resolve(__dirname, '../..'),
     sdk = path.resolve(process.env.AIR_SDK_DIR || path.join(root, 'build')),
     bundle = path.join(sdk, 'cocosair.module.js'),
     sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
+const candidate = process.env.AIR_TEST_IBL_COMPENSATION === '1';
 const binding = verifySourceBinding(path.resolve(process.env.AIR_BUILD_SOURCE_ROOT || root), bundle);
 assert(binding.matches, JSON.stringify(binding));
 const sources = JSON.parse(fs.readFileSync(bundle + '.sources.json')).sources;
 assert.deepEqual(
-    sources.filter((e) => !e.path.startsWith('src/') || sha(fs.readFileSync(path.join(root, e.path))) !== e.sha256),
+    sources.filter(
+        (e) =>
+            !e.path.startsWith('src/') ||
+            sha(fs.readFileSync(path.join(path.resolve(process.env.AIR_CANDIDATE_SOURCE_ROOT || root), e.path))) !==
+                e.sha256,
+    ),
     [],
 );
 const out = process.argv[2] || 'u11-white-furnace-receipt.json';
@@ -24,6 +30,10 @@ const report = {
     acceptance: false,
     binding,
     worktreeSourceMatches: sources.length,
+    candidate,
+    candidateSourceRoot: process.env.AIR_CANDIDATE_SOURCE_ROOT
+        ? 'explicit compiler-matched candidate source tree'
+        : 'fixture worktree',
     bundleSha256: sha(fs.readFileSync(bundle)),
     scope: 'Actual uniform-white native cube IBL without directional or point irradiance, independently calibrated linear RGBA16F. Software GPU, no physical performance or spectral certification. White metal target for all-orders scattering is 1 ± 5%; default single-scatter path is separately measured, not silently changed. Opt-in directGGXMultiscatter is not an IBL option.',
     runs: [],
@@ -107,7 +117,7 @@ async function main() {
                     : (run.external.push(r.request().url()), r.abort()),
             );
             try {
-                await page.goto(origin + '/?backend=' + backend);
+                await page.goto(origin + '/?backend=' + backend + (candidate ? '&ibl=1' : ''));
                 await page.waitForFunction(() => window.furnaceReady || window.furnaceFailure, undefined, {
                     timeout: 200000,
                 });
@@ -142,9 +152,57 @@ async function main() {
                 }
                 const quality = run.rows.filter((r) => r.quality),
                     defaults = run.rows.filter((r) => !r.quality);
+                const old = require('../../test/fixtures/u11-white-furnace/evidence/white-furnace-red.json').runs.find(
+                    (r) => r.backend === backend,
+                );
+                const sameCase = (a, b) =>
+                    a.roughness === b.roughness &&
+                    a.metal === b.metal &&
+                    a.anisotropy === b.anisotropy &&
+                    a.nv === b.nv &&
+                    a.az === b.az;
+                run.legacyExact = run.rows
+                    .filter((r) => !r.ibl)
+                    .every((r) => {
+                        const base = old.rows.find((x) => x.quality === r.quality && sameCase(x, r));
+                        return (
+                            base &&
+                            JSON.stringify(base.stored) === JSON.stringify(r.stored) &&
+                            JSON.stringify(base.linear) === JSON.stringify(r.linear)
+                        );
+                    });
+                assert(run.legacyExact, 'opt-out legacy output changed');
+                assert(
+                    run.rows.every(
+                        (r) =>
+                            r.defines.ibl === r.ibl && r.defines.quality === r.quality && r.defines.aniso === r.aniso,
+                    ),
+                    'loader define did not select actual variant',
+                );
+                if (candidate) {
+                    run.directIsolation = run.controls
+                        .filter((r) => r.ibl)
+                        .map((r) => {
+                            const base = run.controls.find(
+                                (x) => !x.ibl && x.quality === r.quality && x.aniso === r.aniso,
+                            );
+                            return {
+                                quality: r.quality,
+                                aniso: r.aniso,
+                                before: base.directOnly,
+                                after: r.directOnly,
+                                exact: JSON.stringify(base.directOnly) === JSON.stringify(r.directOnly),
+                            };
+                        });
+                    assert(
+                        run.directIsolation.every((r) => r.exact),
+                        'IBL opt-in altered direct-only response',
+                    );
+                }
                 run.directOptionIBLChanges = quality.map((r) => {
                     const d = defaults.find(
                         (x) =>
+                            x.ibl === r.ibl &&
                             x.roughness === r.roughness &&
                             x.metal === r.metal &&
                             x.anisotropy === r.anisotropy &&
@@ -152,13 +210,13 @@ async function main() {
                             x.az === r.az,
                     );
                     return {
-                        case: [r.roughness, r.metal, r.anisotropy, r.nv, r.az],
+                        case: [r.ibl, r.roughness, r.metal, r.anisotropy, r.nv, r.az],
                         delta: Math.max(...r.linear.slice(0, 3).map((x, i) => Math.abs(x - d.linear[i]))),
                     };
                 });
                 run.whiteMetal = {
                     default: defaults
-                        .filter((r) => r.metal === 1)
+                        .filter((r) => r.metal === 1 && !r.ibl)
                         .map((r) => ({
                             rough: r.roughness,
                             aniso: r.anisotropy,
@@ -169,7 +227,7 @@ async function main() {
                             error: r.whiteError,
                         })),
                     explicitDirect: quality
-                        .filter((r) => r.metal === 1)
+                        .filter((r) => r.metal === 1 && !r.ibl)
                         .map((r) => ({
                             rough: r.roughness,
                             aniso: r.anisotropy,
@@ -181,7 +239,24 @@ async function main() {
                         })),
                 };
                 run.actualPass = true;
-                run.furnaceWithin5 = quality.filter((r) => r.metal === 1).every((r) => r.whiteError <= 0.05);
+                const targetRows = run.rows.filter((r) => r.ibl === candidate && (candidate || r.quality));
+                run.furnaceWithin5 = targetRows.filter((r) => r.metal === 1).every((r) => r.whiteError <= 0.05);
+                // For all white base materials, energy cannot exceed incident unit radiance.
+                // In this authored lossless white-base matrix the compensated candidate also targets unity for partial and dielectric materials.
+                run.energyUpperPass = targetRows.every((r) => r.measured <= 1.05);
+                run.allWhiteMaterialWithin5 = targetRows.every((r) => Math.abs(r.measured - 1) <= 0.05);
+                run.targetSummary = {
+                    count: targetRows.length,
+                    whiteMetal: targetRows
+                        .filter((r) => r.metal === 1)
+                        .map((r) => ({
+                            case: [r.quality, r.roughness, r.anisotropy, r.nv, r.az],
+                            value: r.measured,
+                            error: r.whiteError,
+                        })),
+                    maxEnergy: Math.max(...targetRows.map((r) => r.measured)),
+                };
+                if (candidate) assert(targetRows.length === 144, 'candidate opt-in matrix missing');
                 console.error(backend, 'measured', run.rows.length, 'white-furnace <=5%', run.furnaceWithin5);
             } catch (e) {
                 run.failure = String(e.stack || e);
@@ -191,7 +266,9 @@ async function main() {
             }
         }
         report.completed = true;
-        report.acceptance = report.runs.every((r) => r.furnaceWithin5);
+        report.acceptance = report.runs.every(
+            (r) => r.furnaceWithin5 && (!candidate || (r.energyUpperPass && r.allWhiteMaterialWithin5)),
+        );
         if (!report.acceptance) process.exitCode = 2; // a real measured RED, different from harness failure.
     } finally {
         await browser.close();
