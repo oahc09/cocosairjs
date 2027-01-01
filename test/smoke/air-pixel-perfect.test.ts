@@ -348,6 +348,76 @@ describe('AirPixelPerfect', () => {
         expect(isPixelAligned(nested.grid!, bench.worldPosition.x, bench.worldPosition.y)).toBe(true);
     });
 
+    describe('live camera routing for a reusable HUD', () => {
+        function lens(name: string, scale: number): Camera {
+            const camera = new Node(name).addComponent(Camera);
+            camera.projection = Camera.ProjectionType.ORTHO;
+            camera.orthoHeight = screen.windowSize.height / (2 * scale);
+            camera.orthoWidth = screen.windowSize.width / (2 * scale);
+            return camera;
+        }
+
+        test('a reparented HUD samples and updates the new camera, not the previous layer', () => {
+            const a = lens('inventory', 2);
+            const b = lens('pause-overlay', 4);
+            const hud = makeUiNode('hud', 10, 10);
+            a.node.addChild(hud);
+            const pixel = hud.addComponent(AirPixelPerfect);
+            expect(pixel.peekGrid()!.scaleY).toBeCloseTo(2);
+            b.node.addChild(hud);
+            expect(pixel.peekGrid()!.scaleY).toBeCloseTo(4);
+            pixel.pixelRatioOverride = 3;
+            pixel.snapNow();
+            expect(appliedScale(b)).toBeCloseTo(3);
+            expect(appliedScale(a)).toBeCloseTo(2);
+        });
+
+        test('a HUD follows its Canvas camera replacement and detects its removal', () => {
+            const root = new Node('canvas');
+            const canvas = root.addComponent(Canvas);
+            const a = lens('inventory', 2);
+            const b = lens('pause-overlay', 4);
+            const hud = makeUiNode('hud', 10, 10);
+            root.addChild(hud);
+            const pixel = hud.addComponent(AirPixelPerfect);
+            canvas.cameraComponent = a;
+            a.orthoHeight = screen.windowSize.height / 4; // Canvas assignment resets the orthographic size.
+            expect(pixel.peekGrid()!.scaleY).toBeCloseTo(2);
+            canvas.cameraComponent = b;
+            b.orthoHeight = screen.windowSize.height / 8;
+            expect(pixel.peekGrid()!.scaleY).toBeCloseTo(4);
+            canvas.cameraComponent = null;
+            expect(pixel.peekGrid()).toBeNull();
+        });
+
+        test('an explicit camera stays pinned until cleared, even when it was also auto-discovered', () => {
+            const a = lens('inventory', 2);
+            const b = lens('pause-overlay', 4);
+            const hud = makeUiNode('hud', 10, 10);
+            a.node.addChild(hud);
+            const pixel = hud.addComponent(AirPixelPerfect);
+            expect(pixel.peekGrid()!.scaleY).toBeCloseTo(2);
+            pixel.camera = a;
+            b.node.addChild(hud);
+            expect(pixel.peekGrid()!.scaleY).toBeCloseTo(2);
+            pixel.camera = null;
+            expect(pixel.peekGrid()!.scaleY).toBeCloseTo(4);
+        });
+
+        test('a detached HUD with no override does not mutate its former camera', () => {
+            const a = lens('inventory', 2);
+            const hud = makeUiNode('hud', 10, 10);
+            a.node.addChild(hud);
+            const pixel = hud.addComponent(AirPixelPerfect);
+            expect(pixel.peekGrid()!.scaleY).toBeCloseTo(2);
+            hud.removeFromParent();
+            pixel.pixelRatioOverride = 3;
+            expect(pixel.snapNow()).toBe(false);
+            expect(pixel.peekGrid()).toBeNull();
+            expect(appliedScale(a)).toBeCloseTo(2);
+        });
+    });
+
     test('snapPosition off keeps the layout and still locks the camera', () => {
         const { root, camera, component } = layer(2);
         component.snapPosition = false;

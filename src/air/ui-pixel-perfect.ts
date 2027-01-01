@@ -316,7 +316,14 @@ export class AirPixelPerfect extends Component {
     rounding: AirPixelRounding = 'nearest';
 
     /** @en Camera to drive; otherwise take this node's `Canvas` camera or its own `Camera`. @zh 要驱动的相机；留空则取本节点 `Canvas` 的相机或本节点自身的 `Camera`。 */
-    camera: Camera | null = null;
+    get camera (): Camera | null { return this._explicitCamera ?? this._discoveredCamera; }
+    set camera (value: Camera | null) {
+        this._explicitCamera = value;
+        this._discoveredCamera = null;
+    }
+
+    private _explicitCamera: Camera | null = null;
+    private _discoveredCamera: Camera | null = null;
 
     /** @en Snap once per `BEFORE_DRAW`. @zh 是否每帧 `BEFORE_DRAW` 吸附一次。 */
     autoSnap = true;
@@ -433,14 +440,16 @@ export class AirPixelPerfect extends Component {
      *  再按 Unity `GetComponentInParent` 的方式向上找父链——嵌套层（画布内的吸附布局组）无需手动接线。
      */
     private _resolveCamera (): Camera | null {
-        if (this.camera) return this.camera;
+        if (this._explicitCamera) return this._explicitCamera;
+        // A discovered camera is observable, not an override: the HUD or its Canvas can be rebound.
+        this._discoveredCamera = null;
         let node: Node | null = this.node;
         while (node) {
             const canvas = node.getComponent(Canvas);
             const found = canvas ? canvas.cameraComponent : node.getComponent(Camera);
             if (found) {
-                this.camera = found;
-                return this.camera;
+                this._discoveredCamera = found;
+                return found;
             }
             node = node.parent;
         }
