@@ -26,6 +26,9 @@ export function validateAssetId(id) {
                 /^[A-Za-z0-9_.-]+$/.test(s) && s !== '.' && s !== '..' && !s.endsWith('.') && !windowsReserved.test(s),
         );
 }
+export function supportedAssetId(id) {
+    return validateAssetId(id) && Object.hasOwn(mime, path.extname(id).toLowerCase());
+}
 export function parseRequestTarget(raw) {
     // Inspect original request target before URL normalization, not parsed pathname.
     if (typeof raw !== 'string' || !raw.startsWith('/') || raw.startsWith('//') || /[?#\\%\x00-\x20\x7f]/.test(raw))

@@ -33,6 +33,7 @@ Add `--release /path/to/sdk-release.json <reviewed-manifest-sha256>` to **each**
 `test <project>` runs its real Node rules test process. `verify <output>` reads back each mounted file and binds the build receipt to the exact reviewed release (not just its engine JS). `profile <output>` emits JSON for package bytes, largest asset and local read/hash time; it is not GPU or gameplay profiling. Rebuild older unpinned current-candidate outputs before serving; the legacy R12 contract remains supported.
 
 ### Cross-stage the three packaged games and prepare Steam templates (offline)
+
 Given an installed product folder produced by the SDK packer, an independently reviewed SDK manifest pin, and the official pinned Electron Windows x64 ZIP:
 
 ```sh
@@ -43,3 +44,19 @@ air-commercial steam-verify rune-win "$STAGE_PIN" rune-steam-template --release 
 ```
 
 The installed Rune Expedition, Star Tide Defense and Refraction Sanctum payloads use the same desktop adapter with distinct product names (and therefore separate user-data locations). Run the commands on each separately. The two placeholder VDF files and launch/depot plan must be in a sibling directory, never mixed into shipped content. Every file is read back, including the native runtime, host modules, actual game resources and bundled notices. These commands neither contact Steam nor create upload-ready configuration. Windows execution, native save recovery, actual GPU/controller, rights, Steamworks and the private branch install/update/rollback are **not verified** by cross-packaging.
+
+### Add assets to a generated game
+
+Place your extra files under `assets/` and declare them in the generated `air-assets.json`:
+
+```json
+{
+  "schema": "air-project-assets-v1",
+  "assets": [
+    { "id": "assets/theme.css", "dependencies": ["assets/icon.png"] },
+    { "id": "assets/icon.png", "dependencies": [] }
+  ]
+}
+```
+
+Use ordinary relative imports and URLs in your game. The builder includes explicitly declared files and their content hashes in stable order. Missing files, unsupported extensions and invalid dependency declarations fail during `doctor` and `build`; the existing immutable resource mount verifies the resulting bytes. The list is a packaging contract, not an automatic parser of arbitrary JavaScript/CSS imports; declare all files used. Entry points remain `index.html`, `game.mjs`, and `rules.mjs`. Older projects without the optional inventory use their original entry points. Existing file/bundle limits apply; this does not add new file format decoders or certify GPU/Windows execution.

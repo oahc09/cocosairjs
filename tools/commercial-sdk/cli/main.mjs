@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { digest, mountAssets, resourceResponse } from './host/local-resource-contract.mjs';
 
+import { projectFiles, descriptor } from './project-assets.mjs';
 import { stageGame, steamPreparation, writeStageReceipt } from './desktop-stage.mjs';
 import { readProfile, verifyInstallation, verifyFile } from './release-profile.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -69,6 +70,7 @@ function init(project, archive) {
     atomic(project, (stage) => {
         for (const name of ['index.html', 'game.mjs', 'rules.mjs', 'rules.test.mjs'])
             write(path.join(stage, name), requireFile(path.join(here, 'template', name), name));
+        json(path.join(stage, descriptor), { schema: 'air-project-assets-v1', assets: [] });
         write(path.join(stage, 'vendor/sdk.tgz'), sdkBytes);
         json(path.join(stage, 'package.json'), {
             name: 'crystal-trail',
@@ -123,13 +125,14 @@ function reportBuild(dir, profile) {
 }
 function build(project, out) {
     const { pkg, bundle } = sdk(project);
+    const files = projectFiles(project);
     atomic(out, (stage) => {
         const manifest = [];
         const emit = (id, bytes) => {
             write(path.join(stage, 'resources', id), bytes);
             manifest.push({ id, size: bytes.length, sha256: digest(bytes) });
         };
-        for (const id of ['index.html', 'game.mjs', 'rules.mjs']) emit(id, requireFile(path.join(project, id), id));
+        for (const [id, bytes] of files) emit(id, bytes);
         emit('engine/cocosair.module.js', bundle);
         json(path.join(stage, 'manifest.json'), manifest);
         // Preserve SDK licensing files without claiming redistribution clearance.
@@ -230,12 +233,14 @@ try {
         console.log('Initialized. Run npm install --offline --ignore-scripts --no-audit --no-fund in project.');
     } else if (cmd === 'doctor' && a.length === 1) {
         sdk(a[0]);
+        const projectAssetCount = projectFiles(a[0]).size;
         console.log(
             JSON.stringify({
                 sdkHash,
                 bundleHash,
                 ...(release && { candidateCommit: release.candidateCommit, releaseManifestSha256: releasePin }),
                 node: process.version,
+                projectAssetCount,
                 ready: true,
             }),
         );
