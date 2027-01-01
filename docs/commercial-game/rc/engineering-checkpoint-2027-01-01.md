@@ -4,7 +4,7 @@
 
 | Work package | What was established | What remains |
 |---|---|---|
-| RC00 Baseline | Current main `c3ea6345`; ten work packages, 65 numbered items and 12 release gates tracked in [the work index](work-index-2027-01-01.json). | No independent acceptance; 24 partial + 6 partial/not signed + 35 not verified. None of the 12 gates is signed. |
+| RC00 Baseline | Current main `c3ea6345`; ten work packages, 65 numbered items and 12 release gates tracked in [the work index](work-index-2027-01-01.json). | No independent acceptance; 27 partial + 6 partial/not signed + 32 not verified. None of the 12 gates is signed. |
 | RC01 Repository | Production SDK from `c49c3f2b` built/packed/independently installed. Source map, TypeScript, formatting, WASM and package consumer checks passed. All 307 discovered Jest suites ran at fixed `c7ffa202` with unchanged project tests and release SDK. | 289 passed suites / 18 failed; 4,376 passed assertions / 295 failed; skipped or TODO: 0; 17 frozen titles not found. Details and root causes below. |
 | RC02 SDK, CLI and assets | SDK 710 installed files; real template and 3 source-bound consumers. Reproducible 371-file game packs. GLB, Meshopt, Draco and KTX2/Basis tested using release files. | All-format visual/size/performance matrix, multi-platform delivery and final candidate confirmation not finished. |
 | RC03 Windows | Static x64 PE packages for Rune Expedition, Star Tide Defense, Refraction Sanctum and newly created Crystal Trail. Current template can now go from Windows to Steam preparation without false identity mismatch. | Packaging on Linux is not a Windows launch, native GPU evidence or independent user input. |
@@ -42,3 +42,5 @@ Additional [three genuine Rune builds and slot isolation](rune-three-builds-2027
 Additional [Rune local progression forward-version protection](rune-progression-2027-01-01.json), a normal reload with actual campaign save retained. Local idempotence is not Steam achievement/stat verification.
 
 The continuous 20-minute Star Tide attempt was interrupted by the cloud reset after the last observed upgrade at tick12825 (host elapsed434.703 s). See [interruption record](continuous-star-tide-interruption-2027-01-01.json). Raw local receipts were not recovered; this is not an accepted complete campaign.
+
+After original cloud recovery, [navigation drill](navigation-drill-2027-01-01.json), [Refraction whole guided UI](sanctum-guided-ui-2027-01-01.json), [puzzle minimum move/depth](sanctum-depth-2027-01-01.json), and [actual asset provenance register](asset-register-2027-01-01.json) were measured against the rebuilt-from-pinned-release a906 snapshot. The 162.786-second guided traversal and 75 minimum steps show a depth risk; there is no independent first-time human duration evidence, so the 60–90 minute gate remains open. Source/asset claims are not approved legal grants.
