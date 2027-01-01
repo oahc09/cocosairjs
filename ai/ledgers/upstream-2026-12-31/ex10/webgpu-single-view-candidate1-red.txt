@@ -1,0 +1,41 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ "Error while parsing WGSL: :450:27 error: 'textureSample' must only be called from uniform control flow\n" +
++   '  let x_298 : vec4<f32> = textureSample(cc_sceneColorTex, cc_sceneColorTex_sampler, x_297);\n' +
++   '                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n' +
++   '\n' +
++   ":711:29 note: called by 'airSampleTransmission_vf2_f1_f1_' from 'CCStandardShadingBase_struct_StandardSurface_vf4_vf3_vf3_vf3_vf4_f1_f1_f1_f1_f11_vf4_'\n" +
++   '    let x_660 : vec3<f32> = airSampleTransmission_vf2_f1_f1_(&(param_18), &(param_19), &(param_20));\n' +
++   '                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n' +
++   '\n' +
++   ':619:3 note: control flow depends on possibly non-uniform value\n' +
++   '  if ((x_487 > 0.0f)) {\n' +
++   '  ^^\n' +
++   '\n' +
++   ":616:21 note: reading from module-scope private variable 'airTrFactorTex' may result in a non-uniform value\n" +
++   '  let x_485 : f32 = airTrFactorTex;\n' +
++   '                    ^^^^^^^^^^^^^^\n' +
++   '\n' +
++   '\n' +
++   ' - While calling [Device].CreateShaderModule([ShaderModuleDescriptor ""air-gltf-physical|air-gltf-template|standard-vs|standard-fs|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|CC_USE_HDR1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_OPAQUE1|USE_AIR_TRANSMISSION1 fragment""]).\n'
+- null
+
+    at main (/workspace/scratch/62d43a81bbde/upstream-u15-active/tools/verify/upstream-transmission-webgpu-single-view.cjs:32:150) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: "Error while parsing WGSL: :450:27 error: 'textureSample' must only be called from uniform control flow\n" +
+    '  let x_298 : vec4<f32> = textureSample(cc_sceneColorTex, cc_sceneColorTex_sampler, x_297);\n' +
+    '                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n' +
+    '\n' +
+    ":711:29 note: called by 'airSampleTransmission_vf2_f1_f1_' from 'CCStandardShadingBase_struct_StandardSurface_vf4_vf3_vf3_vf3_vf4_f1_f1_f1_f1_f11_vf4_'\n" +
+    '    let x_660 : vec3<f32> = airSampleTransmission_vf2_f1_f1_(&(param_18), &(param_19), &(param_20));\n' +
+    '                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n' +
+    '\n' +
+    ':619:3 note: control flow depends on possibly non-uniform value\n' +
+    '  if ((x_487 > 0.0f)) {\n' +
+    '...',
+  expected: null,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
