@@ -95,7 +95,7 @@ const asset = await new m.GLTFLoader().parseAsync(makeGLB(kind)),
     instance = asset.instantiate();
 scene.addChild(instance.root);
 const render = instance.root.getComponentsInChildren(m.MeshRenderer)[0];
-const joint = kind === 'skin' ? instance.root.getChildByName('Base joint')?.getChildByName('Moving joint') : null;
+const joint = kind === 'skin' ? instance.root.getChildByName('Base joint__1')?.getChildByName('Moving joint__2') : null;
 if (kind === 'skin' && !joint) throw Error('Actual skin joint not found');
 if (!render) throw Error('Actual glTF renderer missing');
 function pose(w) {
@@ -246,6 +246,7 @@ async function step(label, w, geometry) {
         label,
         w,
         rendererModel: render.model.constructor.name,
+        modelPatches: render.model.getMacroPatches(0),
         hasMorph: !!render.mesh.struct.morph,
         skin: kind === 'skin',
         weight: kind === 'morph' ? render.getWeight(0, 0) : null,

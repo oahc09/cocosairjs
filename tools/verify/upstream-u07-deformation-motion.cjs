@@ -41,7 +41,7 @@ const server = http.createServer((q, r) => {
     const p = new URL(q.url, 'http://localhost').pathname;
     if (p === '/') {
         r.writeHead(200, { 'Content-Type': 'text/html' }).end(
-            '<!doctype html><link rel="icon" href="data:,"><div id="GameDiv"><div id="Cocos3dGameContainer"><canvas id="GameCanvas" width="384" height="256"></canvas></div></div><script type="module" src="/fixture.mjs"></script>',
+            '<!doctype html><link rel="icon" href="data:,"><div id="GameDiv"><div id="Cocos3dGameContainer"><canvas id="GameCanvas" width="384" height="256"></canvas></div></div><script type="module">import("/fixture.mjs").catch(e=>{window.deformationError=String(e.stack||e);window.deformationResult??={rows:[],masks:[],shots:{}};})</script>',
         );
         return;
     }
