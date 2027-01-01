@@ -1,0 +1,309 @@
+import * as m from '/build/cocosair.module.js';
+import { positions, delta, makeGLB, analyticVertices } from '/geometry.mjs';
+const kind = new URL(location.href).searchParams.get('kind') || 'morph',
+    W = 96,
+    H = 96;
+const effects = await (await fetch('/vendor/custom-effects.json')).json();
+m.settings.overrideSettings('rendering', 'customPipeline', true);
+m.settings.overrideSettings('rendering', 'effectSettingsPath', '/vendor/custom-layout.bin');
+m.macro.CUSTOM_PIPELINE_NAME = 'Custom';
+const register = () => {
+    for (const data of effects) Object.assign(new m.EffectAsset(), data).onLoaded();
+};
+m.game.onPreProjectInitDelegate.add(register);
+let app;
+try {
+    app = await m.createAirApp({ canvas: '#GameCanvas', renderer: 'webgpu', pixelRatioCap: 1 });
+} finally {
+    m.game.onPreProjectInitDelegate.remove(register);
+}
+const root = m.director.root,
+    dev = root.device.nativeDevice;
+if (!dev || !root.usesCustomPipeline) throw Error('native Custom/WebGPU unavailable');
+const scene = new m.Scene('Deforming motion actual fixture'),
+    node = new m.Node('Temporal camera');
+scene.addChild(node);
+node.setPosition(0, 0, 5);
+node.lookAt(m.Vec3.ZERO);
+const c = node.addComponent(m.Camera);
+Object.assign(c, {
+    projection: m.Camera.ProjectionType.ORTHO,
+    orthoHeight: 1,
+    near: 0.1,
+    far: 20,
+    visibility: m.Layers.Enum.DEFAULT,
+    clearFlags: m.Camera.ClearFlag.SOLID_COLOR,
+    clearColor: new m.Color(0, 0, 0, 255),
+});
+const main = new m.RenderTexture();
+main.reset({ width: W, height: H });
+c.targetTexture = main;
+c.usePostProcess = true;
+const pp = node.addComponent(m.postProcess.PostProcess);
+pp.global = true;
+pp.shadingScale = 1;
+c.postProcess = pp;
+const taa = node.addComponent(m.postProcess.TAA);
+taa.temporalUpscale = true;
+taa.reconstructionFilter = 'lanczos2';
+taa.sampleScale = 0;
+taa.feedback = 0.9;
+taa.autoRigidMotion = true;
+const builder = m.rendering.getCustomPipeline('Custom'),
+    oldRender = builder.renderCamera;
+let draws = [];
+builder.renderCamera = function (cam, pipeline) {
+    if (cam !== c.camera) return oldRender.call(this, cam, pipeline);
+    const add = pipeline.addRenderPass,
+        restore = [];
+    pipeline.addRenderPass = function (w, h, layout, ...r) {
+        const p = add.call(this, w, h, layout, ...r),
+            aq = p.addQueue;
+        p.addQueue = function (...args) {
+            const q = aq.call(this, ...args),
+                quad = q.addCameraQuad;
+            restore.push(() => (q.addCameraQuad = quad));
+            q.addCameraQuad = function (cam, mat, ...rest) {
+                if (p.name?.startsWith('CameraTAAUResolve')) {
+                    const v = mat.getProperty('airTemporalOptions'),
+                        f = mat.getProperty('taaParams1');
+                    draws.push({
+                        pass: p.name,
+                        mode: v.z,
+                        feedback: f.z,
+                        motionBound: !!mat.getProperty('airObjectMotionTex'),
+                    });
+                }
+                return quad.call(this, cam, mat, ...rest);
+            };
+            return q;
+        };
+        restore.push(() => (p.addQueue = aq));
+        return p;
+    };
+    try {
+        return oldRender.call(this, cam, pipeline);
+    } finally {
+        for (const undo of restore.reverse()) undo();
+        pipeline.addRenderPass = add;
+    }
+};
+app.run(scene);
+const clock = m.createStepClock({ stepTimeoutMs: 10000 });
+clock.begin();
+const asset = await new m.GLTFLoader().parseAsync(makeGLB(kind)),
+    instance = asset.instantiate();
+scene.addChild(instance.root);
+const render = instance.root.getComponentsInChildren(m.MeshRenderer)[0];
+const joint = kind === 'skin' ? instance.root.getChildByName('Base joint')?.getChildByName('Moving joint') : null;
+if (kind === 'skin' && !joint) throw Error('Actual skin joint not found');
+if (!render) throw Error('Actual glTF renderer missing');
+function pose(w) {
+    if (kind === 'morph') render.setWeight(w, 0, 0);
+    else joint.setPosition(0.45 * w, 0.25 * w, 0);
+}
+const ca = new m.gfx.ColorAttachment();
+ca.format = m.gfx.Format.RGBA16F;
+const da = new m.gfx.DepthStencilAttachment();
+da.format = m.gfx.Format.DEPTH_STENCIL;
+const motion = new m.RenderTexture();
+motion.initialize({ width: W, height: H, passInfo: new m.gfx.RenderPassInfo([ca], da) });
+const shader = dev.createShaderModule({
+    code: `
+struct Out{@builtin(position) position:vec4f,@location(0) previous:vec4f,@location(1) depth:f32};
+@vertex fn vertex(@location(0) curr:vec4f,@location(1) prev:vec4f,@location(2) depth:f32)->Out{
+ var a:Out;a.position=curr;a.previous=prev;a.depth=depth;return a;
+}
+@fragment fn frag(in:Out)->@location(0)vec4f{
+ let prior=in.previous.xy/in.previous.w*vec2f(.5,-.5)+vec2f(.5);
+ let now=in.position.xy/vec2f(96,96);
+ return vec4f(prior-now,in.depth,1.);
+}`,
+});
+const pipeline = dev.createRenderPipeline({
+    layout: 'auto',
+    vertex: {
+        module: shader,
+        entryPoint: 'vertex',
+        buffers: [
+            {
+                arrayStride: 36,
+                attributes: [
+                    { shaderLocation: 0, format: 'float32x4', offset: 0 },
+                    { shaderLocation: 1, format: 'float32x4', offset: 16 },
+                    { shaderLocation: 2, format: 'float32', offset: 32 },
+                ],
+            },
+        ],
+    },
+    fragment: { module: shader, entryPoint: 'frag', targets: [{ format: 'rgba16float' }] },
+    primitive: { topology: 'triangle-list' },
+});
+const vb = dev.createBuffer({ size: 108, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+function clip(world, mat) {
+    const v = new m.Vec4(world[0], world[1], world[2], 1);
+    m.Vec4.transformMat4(v, v, mat);
+    return [v.x, v.y, v.z, v.w];
+}
+function transformVertices(w, mat) {
+    const data = analyticVertices(w);
+    return [0, 1, 2].map((i) => clip(data.slice(i * 3, i * 3 + 3), mat));
+}
+function authored(previousWeight, currentWeight, priorVP, nowVP, priorView) {
+    const a = transformVertices(currentWeight, nowVP),
+        b = transformVertices(previousWeight, priorVP),
+        xyz = analyticVertices(previousWeight),
+        d = [0, 1, 2].map((i) => Math.abs(clip(xyz.slice(i * 3, i * 3 + 3), priorView)[2]));
+    const data = new Float32Array(a.flatMap((v, i) => [...v, ...b[i], d[i]]));
+    dev.queue.writeBuffer(vb, 0, data);
+    const encoder = dev.createCommandEncoder(),
+        pass = encoder.beginRenderPass({
+            colorAttachments: [
+                {
+                    view: motion.getGFXTexture().gpuTexture.gpuTexture.createView(),
+                    loadOp: 'clear',
+                    storeOp: 'store',
+                    clearValue: { r: 0, g: 0, b: 0, a: 0 },
+                },
+            ],
+        });
+    pass.setPipeline(pipeline);
+    pass.setVertexBuffer(0, vb);
+    pass.draw(3);
+    pass.end();
+    dev.queue.submit([encoder.finish()]);
+    return { currentClip: a, previousClip: b, previousDepth: d };
+}
+function half(h) {
+    const s = h & 32768 ? -1 : 1,
+        e = (h >> 10) & 31,
+        v = h & 1023;
+    return s * (e === 0 ? v * 2 ** -24 : e === 31 ? (v ? NaN : Infinity) : (1 + v / 1024) * 2 ** (e - 15));
+}
+async function read(rt, isHalf = false) {
+    const bytesPP = isHalf ? 8 : 4,
+        bpr = Math.ceil((W * bytesPP) / 256) * 256,
+        buffer = dev.createBuffer({ size: bpr * H, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+    try {
+        const enc = dev.createCommandEncoder();
+        enc.copyTextureToBuffer(
+            { texture: rt.getGFXTexture().gpuTexture.gpuTexture },
+            { buffer, bytesPerRow: bpr, rowsPerImage: H },
+            [W, H, 1],
+        );
+        dev.queue.submit([enc.finish()]);
+        await buffer.mapAsync(GPUMapMode.READ);
+        const raw = new Uint8Array(buffer.getMappedRange()),
+            out = isHalf ? new Float32Array(W * H * 4) : new Uint8Array(W * H * 4);
+        for (let y = 0; y < H; y++) {
+            const row = raw.subarray(y * bpr, y * bpr + W * bytesPP);
+            out.set(
+                isHalf ? Array.from(new Uint16Array(row.buffer, row.byteOffset, row.byteLength / 2), half) : row,
+                y * W * 4,
+            );
+        }
+        return Array.from(out);
+    } finally {
+        buffer.destroy();
+    }
+}
+const hash = async (bytes) =>
+    Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(bytes))), (b) =>
+        b.toString(16).padStart(2, '0'),
+    ).join('');
+function png(raw) {
+    const cv = document.createElement('canvas');
+    cv.width = W;
+    cv.height = H;
+    const ctx = cv.getContext('2d'),
+        im = ctx.createImageData(W, H);
+    im.data.set(raw);
+    ctx.putImageData(im, 0, 0);
+    return cv.toDataURL('image/png');
+}
+function evidence(raw) {
+    const mask = [];
+    for (let i = 0; i < W * H; i++) mask.push(raw[i * 4 + 1] > 100 ? 1 : 0);
+    return mask;
+}
+const rows = [],
+    shots = {};
+let masks = [];
+async function step(label, w, geometry) {
+    draws = [];
+    await clock.step();
+    await dev.queue.onSubmittedWorkDone();
+    const raw = await read(main),
+        mask = evidence(raw);
+    masks.push(mask);
+    shots[label] = png(raw);
+    const status = builder
+        .getCameraPasses(c.camera)
+        .find((p) => p.name === 'TAAPass')
+        ?.getTemporalUpscaleStatus?.(c.camera);
+    const n = render.node.worldMatrix;
+    rows.push({
+        label,
+        w,
+        rendererModel: render.model.constructor.name,
+        hasMorph: !!render.mesh.struct.morph,
+        skin: kind === 'skin',
+        weight: kind === 'morph' ? render.getWeight(0, 0) : null,
+        joint: joint ? [joint.worldPosition.x, joint.worldPosition.y, joint.worldPosition.z] : null,
+        world: Array.from(m.Mat4.toArray([], n)),
+        status,
+        draws: JSON.parse(JSON.stringify(draws)),
+        rawSha256: await hash(raw),
+        maskCount: mask.reduce((a, b) => a + b, 0),
+        ...(geometry ? { geometry, authored: await read(motion, true) } : {}),
+    });
+    return rows.at(-1);
+}
+try {
+    dev.pushErrorScope('validation');
+    pose(0);
+    await step('auto-rest', 0);
+    const priorVP = c.camera.matViewProj.clone(),
+        priorView = c.camera.matView.clone();
+    pose(1);
+    await step('auto-deformed', 1);
+    // The same visible deformed mesh is unsupported in auto mode. An independently
+    // rasterized authored texture can be consumed; this is NOT an automatic fix.
+    taa.motionVectorTexture = motion;
+    taa.resetHistory();
+    pose(0);
+    authored(0, 0, priorVP, priorVP, priorView);
+    await step('authored-rest', 0);
+    const pv = c.camera.matViewProj.clone(),
+        view = c.camera.matView.clone();
+    pose(1);
+    const geom = authored(0, 1, pv, pv, view);
+    await step('authored-deformed', 1, geom);
+    taa.motionVectorTexture = null;
+    render.node.active = false;
+    await step('hidden-control', 1);
+    const e = await dev.popErrorScope();
+    window.deformationResult = {
+        kind,
+        rows,
+        masks,
+        shots,
+        validation: e?.message ?? null,
+        positions,
+        delta,
+        dimensions: [W, H],
+    };
+} catch (e) {
+    window.deformationError = String(e.stack || e);
+    window.deformationResult = { kind, rows, masks, shots };
+} finally {
+    builder.renderCamera = oldRender;
+    taa.motionVectorTexture = null;
+    instance.dispose();
+    asset.destroy();
+    motion.destroy();
+    vb.destroy();
+    clock.end();
+    await app.close();
+}
+window.deformationReady = true;
