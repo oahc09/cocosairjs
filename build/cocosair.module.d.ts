@@ -25980,6 +25980,14 @@ export class InstancedBuffer {
 export class PipelineStateManager {
     static getOrCreatePipelineState(device: gfx.Device, pass: renderer.Pass, shader: gfx.Shader, renderPass: gfx.RenderPass, ia: gfx.InputAssembler): gfx.PipelineState;
     /**
+     * Explicit opt-in preparation for a concrete, known offscreen WebGPU draw packet.
+     * Supply the actual framebuffer and the global/local descriptor sets that the
+     * ordinary queue will bind. The material bindings are the real Pass descriptor
+     * set, not an independently assembled placeholder. Unknown/dynamic graph
+     * coverage is not implied. This operation does not render or submit a frame.
+     */
+    static prepareRenderPipelineStateAsync(device: gfx.Device, pass: renderer.Pass, shader: gfx.Shader, framebuffer: gfx.Framebuffer, ia: gfx.InputAssembler, globalSet: gfx.DescriptorSet, localSet: gfx.DescriptorSet, signal?: AbortSignal): Promise<gfx.PipelineState>;
+    /**
      * @en Get or create a compute pipeline state.
      * A compute pipeline only depends on the shader variant and the pipeline layout,
      * both carried by the pass. Keep pass.hash and shader.typedID as independent
@@ -62003,6 +62011,12 @@ export interface AirTransmissionOptics {
     projected?: boolean;
     /** Opt in to a same-frame, roughness-selected filterable scene color mip chain. */
     roughnessMipmaps?: boolean;
+    /** Experimental Custom WebGPU full-viewport, single native camera capture.
+     * Deferred multi-view rebinding, projected optics and mip chains remain unsupported. */
+    experimentalWebGPUSingleView?: boolean;
+    /** Experimental same-scene registered Custom WebGPU views with immutable
+     * per-view material descriptors; plain perspective, no projected/mip optics. */
+    experimentalWebGPUMultiView?: boolean;
 }
 /**
  * Add to a node in the scene (one per main camera) and assign `mainCamera` before enabling.
@@ -65277,7 +65291,17 @@ export namespace rendering {
      * 资源在注册后，不能更改驻留属性。
      * 用户可以每帧构建一个render graph，然后交由管线执行。
      */
+    /** Result of the explicitly supported concrete single-raster graph admission.
+     * It is not a complete-scene arbitrary graph or hardware-presentation receipt. */
+    export interface PreparedRasterGraphResult {
+        readonly packetCount: number;
+        readonly pipelineCount: number;
+        readonly rendered: true;
+    }
     export interface BasicPipeline extends PipelineRuntime {
+        /** Opt in with a paused game and already built supported offscreen graph.
+         * Unknown graph paths reject rather than drawing before readiness. */
+        executePreparedRasterGraph?(signal?: AbortSignal, timeoutMs?: number): Promise<PreparedRasterGraphResult>;
         readonly type: PipelineType;
         readonly capabilities: PipelineCapabilities;
         /**

@@ -45,3 +45,20 @@ test.each(['hash', 'anchor', 'binding', 'duplicate'])('reject incompatible stock
     expect(deriveHbaoNativeGridShaders(effect)).toBeNull();
     expect(JSON.stringify(effect)).toBe(before);
 });
+
+// Actual Custom ProgramLibrary runtime observation, b9bd9276 WebGPU:
+// upstream descriptor set 1 / binding 1 became native set 0 / binding 3;
+// the exact stock shader hash and three macro anchors remained unchanged.
+test('the true registered Custom program remap retains the native grid fix', () => {
+    const effect = stock();
+    for (const shader of effect.shaders) {
+        shader.glsl4.frag = shader.glsl4.frag.replace(
+            'layout(set = 1, binding = 1) uniform sampler2D DepthTex;',
+            'layout(set = 0, binding = 3) uniform  sampler2D DepthTex;',
+        );
+    }
+    const shaders = deriveHbaoNativeGridShaders(effect);
+    expect(shaders).not.toBeNull();
+    expect(shaders![0].glsl4.frag).toContain('layout(set = 0, binding = 3) uniform  sampler2D DepthTex;');
+    expect(shaders![0].glsl4.frag).toContain('vec2(textureSize(DepthTex, 0))');
+});

@@ -464,7 +464,17 @@ async function main() {
                 const initial = await step('initial', 3);
                 assert(initial.frames > 0);
                 assert.equal(initial.crafted, process.env.AIR_CRAFTED !== '0');
-                if (process.env.AIR_G07_GRID_PROBE) {
+                if (process.env.AIR_G07_VARIANT_PROBE) {
+                    assert.equal(backend, 'webgpu');
+                    row.variantProbe = await page.evaluate(async () => {
+                        const cc = await import('/build/cocosair.module.js');
+                        const pass = cc.rendering.getCustomPipeline('Custom').pipelines.get('forward').find((p) => p.name === 'HBAOPass');
+                        const stock = cc.EffectAsset.get('pipeline/post-process/hbao');
+                        const variant = cc.EffectAsset.get('air-hbao-native-grid');
+                        const info = (effect) => effect && ({name:effect.name, shaders:effect.shaders.map(s=>({name:s.name,hash:s.hash,depthDecl:s.glsl4?.frag.split('\n').find(l=>l.includes('sampler2D DepthTex;')),anchors:s.glsl4?.frag.split('\n').filter(l=>l.startsWith('#define g_AOResolution')||l.startsWith('#define g_InvAOResolution')||l.startsWith('#define g_InvFullResolution'))})),programs:effect.techniques.flatMap(t=>t.passes.map(p=>p.program))});
+                        return {device:cc.director.root.device.gfxAPI,enum:cc.gfx.API.WEBGPU,deviceManager:cc.gfx.deviceManager?.gfxDevice?.gfxAPI,passGetter:Object.getOwnPropertyDescriptor(Object.getPrototypeOf(pass),'material')?.get?.toString(), material:info(pass.material.effectAsset), stock:info(stock),variant:info(variant),passPrograms:pass.material.passes.map(p=>p.program)};
+                    });
+                } else if (process.env.AIR_G07_GRID_PROBE) {
                     assert.equal(backend, 'webgpu');
                     await step('native-100', 3);
                     await step('native-67', 3, ['scale', 0.67]);
