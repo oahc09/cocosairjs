@@ -20,6 +20,7 @@
  THE SOFTWARE.
 */
 
+import type { Material, MaterialPropertyFull } from '../../cocos/asset/assets/material';
 import type { Camera } from '../../cocos/render-scene/scene/camera';
 import type { DescriptorSet } from '../../cocos/gfx';
 import type { Pass } from '../../cocos/render-scene/core/pass';
@@ -88,4 +89,58 @@ export function beginAirTransmissionDescriptorScope(resolver: ViewDescriptorReso
 export function resolveAirTransmissionDrawDescriptor(pass: Pass): DescriptorSet {
     return activeViewDescriptor && pass.defines.USE_AIR_TRANSMISSION
         ? activeViewDescriptor(pass) : pass.descriptorSet;
+}
+
+// The renderer needs to expose the live binding through Material.getProperty,
+// but a camera-owned temporary binding is not an authored material property.
+// Capture the originals per native propertyIndex and substitute them only when
+// copying the exact borrowed value. This also covers MaterialInstance.copy,
+// whose parent may currently be a live transmitting renderer.
+type TransmissionProperty = 'cc_sceneColorTex' | 'airSceneColorInfo' | 'airTransmissionOptics';
+type CopyValue = MaterialPropertyFull | MaterialPropertyFull[];
+interface RuntimeTransmissionProperty {
+    readonly authored: Map<number, CopyValue>;
+    borrowed: CopyValue;
+}
+const runtimeTransmissionProperties = new WeakMap<Material, Map<TransmissionProperty, RuntimeTransmissionProperty>>();
+
+/** @internal Capture-only write; ordinary user setProperty calls are unchanged. */
+export function setAirTransmissionRuntimeProperty(material: Material, property: TransmissionProperty, value: CopyValue): void {
+    let entries = runtimeTransmissionProperties.get(material);
+    let entry = entries?.get(property);
+    if (!entry) {
+        const authored = new Map<number, CopyValue>();
+        material.passes.forEach((pass, i) => {
+            authored.set(pass.propertyIndex, material.getProperty(property, i) as CopyValue);
+        });
+        entry = { authored, borrowed: value };
+    }
+    material.setProperty(property, value);
+    entry.borrowed = value;
+    if (!entries) runtimeTransmissionProperties.set(material, entries = new Map());
+    entries.set(property, entry);
+}
+
+/** @internal Substitute author values only in a newly copied property row.
+ * Explicitly changed properties which no longer equal the borrowed value
+ * must keep ordinary Material.copy semantics. Null resets the default
+ * (including inherited bindings of a MaterialInstance). */
+export function restoreAirTransmissionCopiedProperties(
+    source: Material,
+    propertyIndex: number,
+    copied: Record<string, CopyValue>,
+): void {
+    const entries = runtimeTransmissionProperties.get(source);
+    if (!entries) return;
+    for (const [property, entry] of entries) {
+        if (Object.prototype.hasOwnProperty.call(copied, property) && copied[property] === entry.borrowed
+            && entry.authored.has(propertyIndex)) {
+            copied[property] = entry.authored.get(propertyIndex)!;
+        }
+    }
+}
+
+/** @internal Release the capture's copy provenance when its bindings retire. */
+export function clearAirTransmissionRuntimeProperties(material: Material): void {
+    runtimeTransmissionProperties.delete(material);
 }

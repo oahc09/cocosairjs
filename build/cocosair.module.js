@@ -34106,6 +34106,75 @@ function renderProfiler(device, renderPass, cmdBuff, profiler, camera) {
   cmdBuff.draw(inputAssembler);
 }
 
+const sceneColorCameras = new WeakSet();
+function setAirTransmissionCaptureCamera(camera, active) {
+  if (!camera) return;
+  if (active) sceneColorCameras.add(camera);else sceneColorCameras.delete(camera);
+}
+function isAirTransmissionCaptureCamera(camera) {
+  return sceneColorCameras.has(camera);
+}
+function excludeAirTransmissionCaptureSubModel(subModel) {
+  var _passes$, _passes$$blendState$t;
+  const passes = subModel.passes;
+  return !!((_passes$ = passes[0]) != null && (_passes$$blendState$t = _passes$.blendState.targets[0]) != null && _passes$$blendState$t.blend) || passes.some(pass => !!pass.defines.USE_AIR_TRANSMISSION);
+}
+const mainViewBinders = new WeakMap();
+function setAirTransmissionMainViewBinder(camera, binder) {
+  if (!camera) return;
+  if (binder) mainViewBinders.set(camera, binder);else mainViewBinders.delete(camera);
+}
+function hasAirTransmissionMainViewBinder(camera) {
+  return !!camera && mainViewBinders.has(camera);
+}
+function beginAirTransmissionMainView(camera) {
+  var _mainViewBinders$get;
+  return camera ? (_mainViewBinders$get = mainViewBinders.get(camera)) == null ? void 0 : _mainViewBinders$get() : undefined;
+}
+let activeViewDescriptor;
+function beginAirTransmissionDescriptorScope(resolver) {
+  const before = activeViewDescriptor;
+  activeViewDescriptor = resolver;
+  return () => {
+    activeViewDescriptor = before;
+  };
+}
+function resolveAirTransmissionDrawDescriptor(pass) {
+  return activeViewDescriptor && pass.defines.USE_AIR_TRANSMISSION ? activeViewDescriptor(pass) : pass.descriptorSet;
+}
+const runtimeTransmissionProperties = new WeakMap();
+function setAirTransmissionRuntimeProperty(material, property, value) {
+  var _entries;
+  let entries = runtimeTransmissionProperties.get(material);
+  let entry = (_entries = entries) == null ? void 0 : _entries.get(property);
+  if (!entry) {
+    const authored = new Map();
+    material.passes.forEach((pass, i) => {
+      authored.set(pass.propertyIndex, material.getProperty(property, i));
+    });
+    entry = {
+      authored,
+      borrowed: value
+    };
+  }
+  material.setProperty(property, value);
+  entry.borrowed = value;
+  if (!entries) runtimeTransmissionProperties.set(material, entries = new Map());
+  entries.set(property, entry);
+}
+function restoreAirTransmissionCopiedProperties(source, propertyIndex, copied) {
+  const entries = runtimeTransmissionProperties.get(source);
+  if (!entries) return;
+  for (const [property, entry] of entries) {
+    if (Object.prototype.hasOwnProperty.call(copied, property) && copied[property] === entry.borrowed && entry.authored.has(propertyIndex)) {
+      copied[property] = entry.authored.get(propertyIndex);
+    }
+  }
+}
+function clearAirTransmissionRuntimeProperties(material) {
+  runtimeTransmissionProperties.delete(material);
+}
+
 var _dec$3d, _dec2$2q, _class$3e, _class2$2A, _initializer$2w, _initializer2$24, _initializer3$1y, _initializer4$1j, _initializer5$13;
 let Material = (_dec$3d = ccclass$x('cc.Material'), _dec2$2q = type$b(EffectAsset), _dec$3d(_class$3e = (_class2$2A = class Material extends Asset {
   static getHash(material) {
@@ -34262,6 +34331,7 @@ let Material = (_dec$3d = ccclass$x('cc.Material'), _dec2$2q = type$b(EffectAsse
       this._props[i] = {
         ...mat._props[i]
       };
+      if (mat !== this) restoreAirTransmissionCopiedProperties(mat, i, this._props[i]);
     }
     this._defines.length = mat._defines.length;
     for (let i = 0; i < mat._defines.length; i++) {
@@ -134249,43 +134319,6 @@ function genHashValue(pass) {
   processPassMG(pass);
 }
 
-const sceneColorCameras = new WeakSet();
-function setAirTransmissionCaptureCamera(camera, active) {
-  if (!camera) return;
-  if (active) sceneColorCameras.add(camera);else sceneColorCameras.delete(camera);
-}
-function isAirTransmissionCaptureCamera(camera) {
-  return sceneColorCameras.has(camera);
-}
-function excludeAirTransmissionCaptureSubModel(subModel) {
-  var _passes$, _passes$$blendState$t;
-  const passes = subModel.passes;
-  return !!((_passes$ = passes[0]) != null && (_passes$$blendState$t = _passes$.blendState.targets[0]) != null && _passes$$blendState$t.blend) || passes.some(pass => !!pass.defines.USE_AIR_TRANSMISSION);
-}
-const mainViewBinders = new WeakMap();
-function setAirTransmissionMainViewBinder(camera, binder) {
-  if (!camera) return;
-  if (binder) mainViewBinders.set(camera, binder);else mainViewBinders.delete(camera);
-}
-function hasAirTransmissionMainViewBinder(camera) {
-  return !!camera && mainViewBinders.has(camera);
-}
-function beginAirTransmissionMainView(camera) {
-  var _mainViewBinders$get;
-  return camera ? (_mainViewBinders$get = mainViewBinders.get(camera)) == null ? void 0 : _mainViewBinders$get() : undefined;
-}
-let activeViewDescriptor;
-function beginAirTransmissionDescriptorScope(resolver) {
-  const before = activeViewDescriptor;
-  activeViewDescriptor = resolver;
-  return () => {
-    activeViewDescriptor = before;
-  };
-}
-function resolveAirTransmissionDrawDescriptor(pass) {
-  return activeViewDescriptor && pass.defines.USE_AIR_TRANSMISSION ? activeViewDescriptor(pass) : pass.descriptorSet;
-}
-
 const _uboVec$1 = new Vec4();
 const _uboVec3 = new Vec3();
 const _uboCol = new Color$1();
@@ -147488,8 +147521,8 @@ function createSessionScope() {
 
 const AIR_VERSION = '1.0.0';
 const AIR_REVISION = 100;
-const AIR_BUILD_DATE = "202701020033";
-const AIR_BUILD_NUMBER = 335;
+const AIR_BUILD_DATE = "202701020137";
+const AIR_BUILD_NUMBER = 337;
 class AirAppImpl {
   get session() {
     return this._scope;
@@ -178067,15 +178100,15 @@ let AirTransmissionCapture = (_dec$l = ccclass$x('air.AirTransmissionCapture'), 
               for (const pass of material.passes) pass.update();
             };
             restores.push(() => {
-              material.setProperty('cc_sceneColorTex', previousTexture);
-              material.setProperty('airSceneColorInfo', previousInfo);
-              material.setProperty('airTransmissionOptics', previousOptics !== null && previousOptics !== void 0 ? previousOptics : new Vec4(0, 1, 1, 1));
+              setAirTransmissionRuntimeProperty(material, 'cc_sceneColorTex', previousTexture);
+              setAirTransmissionRuntimeProperty(material, 'airSceneColorInfo', previousInfo);
+              setAirTransmissionRuntimeProperty(material, 'airTransmissionOptics', previousOptics !== null && previousOptics !== void 0 ? previousOptics : new Vec4(0, 1, 1, 1));
               flush();
             });
-            material.setProperty('cc_sceneColorTex', this.sampledSceneColor);
-            material.setProperty('airSceneColorInfo', info);
+            setAirTransmissionRuntimeProperty(material, 'cc_sceneColorTex', this.sampledSceneColor);
+            setAirTransmissionRuntimeProperty(material, 'airSceneColorInfo', info);
             const scale = renderer.node.worldScale;
-            material.setProperty('airTransmissionOptics', this._optics ? new Vec4(this._optics, Math.abs(scale.x), Math.abs(scale.y), Math.abs(scale.z)) : (_state$optics = state.optics) !== null && _state$optics !== void 0 ? _state$optics : new Vec4(0, 1, 1, 1));
+            setAirTransmissionRuntimeProperty(material, 'airTransmissionOptics', this._optics ? new Vec4(this._optics, Math.abs(scale.x), Math.abs(scale.y), Math.abs(scale.z)) : (_state$optics = state.optics) !== null && _state$optics !== void 0 ? _state$optics : new Vec4(0, 1, 1, 1));
             flush();
           }
         }
@@ -178209,12 +178242,12 @@ let AirTransmissionCapture = (_dec$l = ccclass$x('air.AirTransmissionCapture'), 
             optics: material.getProperty('airTransmissionOptics')
           });
         }
-        material.setProperty('cc_sceneColorTex', this.sampledSceneColor);
+        setAirTransmissionRuntimeProperty(material, 'cc_sceneColorTex', this.sampledSceneColor);
         if (this._optics) {
           const scale = renderer.node.worldScale;
-          material.setProperty('airTransmissionOptics', new Vec4(this._optics, Math.abs(scale.x), Math.abs(scale.y), Math.abs(scale.z)));
+          setAirTransmissionRuntimeProperty(material, 'airTransmissionOptics', new Vec4(this._optics, Math.abs(scale.x), Math.abs(scale.y), Math.abs(scale.z)));
         }
-        material.setProperty('airSceneColorInfo', info);
+        setAirTransmissionRuntimeProperty(material, 'airSceneColorInfo', info);
       }
     }
     this._bound = this._bound.filter(renderer => {
@@ -178277,6 +178310,7 @@ let AirTransmissionCapture = (_dec$l = ccclass$x('air.AirTransmissionCapture'), 
   }
   _restoreSlot(state) {
     var _state$sceneColor, _state$sceneInfo;
+    clearAirTransmissionRuntimeProperties(state.material);
     if (!state.material.isValid) {
       return;
     }

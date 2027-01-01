@@ -48,7 +48,7 @@ import { MeshRenderer } from '../../cocos/3d/framework/mesh-renderer';
 import { Vec4 } from '../../cocos/core/math';
 import { director } from '../../cocos/game/director';
 import type { WebGPUDevice } from '../../cocos/gfx/webgpu/webgpu-device';
-import { beginAirTransmissionDescriptorScope, setAirTransmissionCaptureCamera, setAirTransmissionMainViewBinder } from './transmission-pass-filter';
+import { beginAirTransmissionDescriptorScope, setAirTransmissionCaptureCamera, setAirTransmissionMainViewBinder, setAirTransmissionRuntimeProperty, clearAirTransmissionRuntimeProperties } from './transmission-pass-filter';
 import { AirTransmissionViewDescriptor } from './transmission-view-descriptor';
 import type { Pass } from '../../cocos/render-scene/core/pass';
 import { setTransmissionPipelineAvailable } from '../assets/gltf/material/transmission-capability';
@@ -300,15 +300,15 @@ export class AirTransmissionCapture extends Component {
                         const previousOptics = material.getProperty('airTransmissionOptics');
                         const flush = () => { for (const pass of material.passes) pass.update(); };
                         restores.push(() => {
-                            material.setProperty('cc_sceneColorTex', previousTexture as never);
-                            material.setProperty('airSceneColorInfo', previousInfo as never);
-                            material.setProperty('airTransmissionOptics', (previousOptics ?? new Vec4(0, 1, 1, 1)) as never);
+                            setAirTransmissionRuntimeProperty(material, 'cc_sceneColorTex', previousTexture as never);
+                            setAirTransmissionRuntimeProperty(material, 'airSceneColorInfo', previousInfo as never);
+                            setAirTransmissionRuntimeProperty(material, 'airTransmissionOptics', (previousOptics ?? new Vec4(0, 1, 1, 1)) as never);
                             flush();
                         });
-                        material.setProperty('cc_sceneColorTex', this.sampledSceneColor);
-                        material.setProperty('airSceneColorInfo', info);
+                        setAirTransmissionRuntimeProperty(material, 'cc_sceneColorTex', this.sampledSceneColor);
+                        setAirTransmissionRuntimeProperty(material, 'airSceneColorInfo', info);
                         const scale = renderer.node.worldScale;
-                        material.setProperty('airTransmissionOptics', (this._optics
+                        setAirTransmissionRuntimeProperty(material, 'airTransmissionOptics', (this._optics
                             ? new Vec4(this._optics, Math.abs(scale.x), Math.abs(scale.y), Math.abs(scale.z))
                             : state.optics ?? new Vec4(0, 1, 1, 1)) as never);
                         flush();
@@ -449,13 +449,13 @@ export class AirTransmissionCapture extends Component {
                         optics: material.getProperty('airTransmissionOptics'),
                     });
                 }
-                material.setProperty('cc_sceneColorTex', this.sampledSceneColor);
+                setAirTransmissionRuntimeProperty(material, 'cc_sceneColorTex', this.sampledSceneColor);
                 if (this._optics) {
                     const scale = renderer.node.worldScale;
-                    material.setProperty('airTransmissionOptics',
+                    setAirTransmissionRuntimeProperty(material, 'airTransmissionOptics',
                         new Vec4(this._optics, Math.abs(scale.x), Math.abs(scale.y), Math.abs(scale.z)));
                 }
-                material.setProperty('airSceneColorInfo', info);
+                setAirTransmissionRuntimeProperty(material, 'airSceneColorInfo', info);
             }
         }
         this._bound = this._bound.filter((renderer) => renderer.isValid && owned.get(renderer)?.capture === this);
@@ -512,6 +512,7 @@ export class AirTransmissionCapture extends Component {
     }
 
     private _restoreSlot (state: TransmissionSlotState): void {
+        clearAirTransmissionRuntimeProperties(state.material);
         if (!state.material.isValid) { return; }
         const texture = state.sceneColor ?? builtinResMgr.get('default-texture');
         state.material.setProperty('cc_sceneColorTex', texture as never);

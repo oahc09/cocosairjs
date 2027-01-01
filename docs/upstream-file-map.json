@@ -2458,7 +2458,7 @@
       "upstreamPath": "cocos/asset/assets/material.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "CB-02 validate all uniform target passes before writes to prevent partial NaN state pollution. CB-07 guard first Pass creation when renderer device is not ready; preserve delayed empty initialization. Validate prepared per-pass uniform snapshots including native scalar sRGB conversion before any mutation; preserve raw retained props and native array semantics; avoid shared conversion scratch alias."
+      "reason": "CB-02 validate all uniform target passes before writes to prevent partial NaN state pollution. CB-07 guard first Pass creation when renderer device is not ready; preserve delayed empty initialization. Validate prepared per-pass uniform snapshots including native scalar sRGB conversion before any mutation; preserve raw retained props and native array semantics; avoid shared conversion scratch alias. U12 material copying preserves per-pass authored values instead of promoting temporary camera-owned transmission binding overrides, leaving ordinary copy/explicit edits unchanged."
     },
     {
       "airPath": "src/cocos/asset/assets/render-texture.ts",

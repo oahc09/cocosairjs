@@ -34,6 +34,7 @@ import { propertyTypeError } from '../../core/platform/property-validation';
 import { SRGBToLinear } from '../../rendering/pipeline-funcs';
 import { Renderer } from '../../misc/renderer';
 import type { Root } from '../../root';
+import { restoreAirTransmissionCopiedProperties } from '../../../air/rendering/transmission-pass-filter';
 
 /**
  * @en The basic infos for material initialization.
@@ -384,6 +385,7 @@ export class Material extends Asset {
         this._props.length = mat._props.length;
         for (let i = 0; i < mat._props.length; i++) {
             this._props[i] = { ...mat._props[i] };
+            if (mat !== this) restoreAirTransmissionCopiedProperties(mat, i, this._props[i]);
         }
         this._defines.length = mat._defines.length;
         for (let i = 0; i < mat._defines.length; i++) {
