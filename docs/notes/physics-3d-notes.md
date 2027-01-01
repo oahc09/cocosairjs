@@ -117,17 +117,17 @@ builtin 的 `step()` 本来就不积分，关掉 autoSimulation 会连帧内 sce
 `castCrateOnly*` 0 条（点击后木箱已在半空）、`castMiss*`/`castTooFar*`/`castNear*` 未命中族
 （未命中时 `distance` 与法线读回 `-1`，是本例的「未命中哨兵」而非引擎值）。
 
-## 6. 两个尺寸陷阱：世界形状与组件记账、网格与碰撞体都不自动对齐
+## 6. 尺寸合同：世界胶囊初始化与网格构造签名
 
-- **`CapsuleCollider.height` 在 `onLoad` 之前设置不会传进 builtin 形状**：`BuiltinCapsuleShape.onLoad`
-  只回读 `radius` 与 `direction`（`builtin-capsule-shape.ts:75-79`），`halfHeight` 停在构造默认 0.5。
-  实测组件侧 `capsuleHeight 1.6`、`capsuleRadius 0.4`、`capsuleCylinderHeight 0.8`、`capsuleDirection 1`，
-  世界侧 `capsuleShapeHalfHeight 0.5`、`capsuleShapeRadius 0.4`、`capsuleShapeTotalHeight 1.8`
-  ⇒ 世界胶囊实高 1.8，而 `capsuleAabbhy 0.9`（= 1.8/2）。
+- **当前行为（#112 已修复）**：`BuiltinCapsuleShape.onLoad` 同步 `radius`、`direction` 和
+  `cylinderHeight`；圆柱高为总高减去两端半球直径。实测组件侧 `capsuleHeight 1.6`、
+  `capsuleRadius 0.4`、`capsuleCylinderHeight 0.8`、`capsuleDirection 1`，
+  世界侧 `capsuleShapeHalfHeight 0.4`、`capsuleShapeRadius 0.4`、`capsuleShapeTotalHeight 1.6`，
+  `capsuleAabbhy 0.8`。历史 bug 修复前分别是 0.5、1.8、0.9，不再属于正确合同。
 - **`primitives` 三个入口签名不对称**：`box(opts)` 收对象、`sphere(radius)` 收半径、
   `capsule(radiusTop, radiusBottom, height)` 收三个位置参数且 `height` 是含两端球的总高
   （`src/cocos/primitive/capsule.ts:52-53`）。照 `sphere` 的习惯写 `capsule(0.4, 1.6)` 会得到
-  `torsoHeight = 0` 的退化碗状体且不报错 ⇒ 本例写 `capsule(0.4, 0.4, 1.6)`，网格高 1.6 与碰撞体 1.8 不重合是**事实**。
+  `torsoHeight = 0` 的退化碗状体且不报错 ⇒ 本例写 `capsule(0.4, 0.4, 1.6)`，网格高 1.6 与当前正确碰撞体总高 1.6 一致。
 - 视觉是否正确只能靠网格 min/max 回读判定（`*_MeshMax.x` 一类）：`groundMeshMax 4.5/0.15/3`、
   `crateMeshMax 0.75³`、`ballMeshMax 0.7³`、`capsuleMeshMax 0.4/0.8/0.4`、`capsuleMeshMin -0.4/-0.8/-0.4`、
   `trimeshMeshMax 0.68/0.18/0.68`。
