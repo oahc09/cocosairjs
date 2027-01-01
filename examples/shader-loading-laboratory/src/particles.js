@@ -1,4 +1,4 @@
-import * as cc from '/build/cocosair.module.js';
+import * as cc from 'cocosair';
 import { installAssetLifecycle } from '../../shared/asset-lifecycle.js';
 const $ = (id) => document.getElementById(id),
     canvas = $('stage'),

@@ -1,4 +1,4 @@
-import * as cc from '/build/cocosair.module.js';
+import * as cc from 'cocosair';
 import { MeshoptDecoder } from '/build/gltf-decoders/meshopt/meshopt_decoder.mjs';
 import { authoredGLTF } from './morph.js';
 import { installAssetLifecycle } from '../../shared/asset-lifecycle.js';
