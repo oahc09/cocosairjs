@@ -71,6 +71,9 @@ function game(dir, release) {
         g.assets.filter((a) => a.id === 'sdk-engine' && a.sha256 === g.sdkSha256).length !== 1
     )
         throw Error('Incomplete game resources');
+    const resourceInventory = inventory(path.join(dir, 'resources'));
+    if (resourceInventory.length !== lookup.size || resourceInventory.some((f) => !lookup.has(f.id)))
+        throw Error('Unlisted game resource');
     const checks = new Map();
     for (const n of g.notices) {
         const rel = n.path.slice('sdk-licenses/'.length),
@@ -135,12 +138,17 @@ export function stageGame(input, zip, dir, release, pin) {
     put(path.join(a, 'package.json'), { name: g.game, version: release.version, main: 'main.mjs', type: 'module' });
     put(path.join(a, 'manifest.json'), manifest);
     mountAssets(path.join(a, 'resources'), manifest);
+    return writeStageReceipt(dir, g.game, release, pin, count);
+}
+export function writeStageReceipt(dir, game, release, pin, count) {
+    if (!Object.hasOwn(names, game)) throw Error('Unknown game');
+    const launch = names[game] + '.exe';
     const inv = inventory(dir);
     const rc = {
         schema: 'air-desktop-static-v1',
         scope: 'Static x64 PE, not Windows execution, rights or Steam acceptance.',
         eligibleForUpload: false,
-        game: g.game,
+        game,
         launch,
         runtimeSha256: runtimePin,
         sdkCommit: release.candidateCommit,
@@ -151,7 +159,7 @@ export function stageGame(input, zip, dir, release, pin) {
     };
     put(path.join(dir, 'stage-receipt.json'), rc);
     return {
-        game: g.game,
+        game,
         launch,
         assets: count,
         files: inv.length,

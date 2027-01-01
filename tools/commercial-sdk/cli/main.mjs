@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { digest, mountAssets, resourceResponse } from './host/local-resource-contract.mjs';
 
-import { stageGame, steamPreparation } from './desktop-stage.mjs';
+import { stageGame, steamPreparation, writeStageReceipt } from './desktop-stage.mjs';
 import { readProfile, verifyInstallation, verifyFile } from './release-profile.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 let sdkHash = 'd49d3ac22a927cdf92ce6b92913b188a372fb9be5e60a37c058bd705273cc072';
@@ -200,14 +200,16 @@ function windows(dir, archive, out) {
         });
         fs.rmSync(path.join(stage, 'resources/default_app.asar'), { force: true });
         loaded(app);
-        json(path.join(stage, 'stage-receipt.json'), {
-            scope: 'STATIC Windows PE32+ x64 staging; not executed, not approved for distribution',
-            launch: 'CrystalTrail.exe',
-            winHash,
-            sdkHash,
-            bundleHash,
-            assets: manifest.length,
-        });
+        if (release) writeStageReceipt(stage, 'crystal-trail', release, releasePin, manifest.length);
+        else
+            json(path.join(stage, 'stage-receipt.json'), {
+                scope: 'STATIC Windows PE32+ x64 staging; not executed, not approved for distribution',
+                launch: 'CrystalTrail.exe',
+                winHash,
+                sdkHash,
+                bundleHash,
+                assets: manifest.length,
+            });
     });
 }
 try {
