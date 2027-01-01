@@ -128,6 +128,33 @@ run(
         await drain();
         const end = bands(await shots('reset'));
         assert.deepEqual(end, before);
+        const held = await page.evaluate(() => window.__lifecycleHold());
+        assert(held >= 13, 'concrete resources owned before release');
+        const originBefore = (await ready()).timeOrigin;
+        await page.click('#lifecycle');
+        const lifecycle = await page.evaluate(() => window.__lifecycle());
+        assert.equal(lifecycle.schemaVersion, 'example-asset-lifecycle/1');
+        assert.equal(lifecycle.held, held);
+        assert.equal(lifecycle.runs, 1);
+        assert.equal(lifecycle.released, true, JSON.stringify(lifecycle));
+        assert.equal(lifecycle.reloaded, true, JSON.stringify(lifecycle));
+        assert.deepEqual(lifecycle.leaked, []);
+        assert.deepEqual(lifecycle.errors, []);
+        for (const phase of ['release', 'reacquire']) {
+            const p = lifecycle.settlement[phase];
+            assert.equal(p.source, 'director-update-then-draw');
+            assert.equal(p.completed, true);
+            assert.equal(p.cycles, 2);
+            assert(p.frames[1] > p.frames[0]);
+            assert(p.elapsedMs < 8000);
+        }
+        assert(lifecycle.settlement.reacquire.frames[0] > lifecycle.settlement.release.frames[1]);
+        assert(lifecycle.observations.released.every((x) => x.released));
+        assert(lifecycle.observations.reacquired.every((x) => x.valid && !x.released));
+        assert.equal(await page.evaluate(() => window.__lifecycleHold()), held);
+        assert.equal((await ready()).timeOrigin, originBefore, 'healthy S25 cycle remains in same document');
+        const lifecycleFrame = bands(await shots('lifecycle-reloaded'));
+        assert.deepEqual(lifecycleFrame, before, 'same recipe re-rendered after healthy release');
         const cleanup = await page.evaluate(() => window.meshBench.close());
         assert.equal(cleanup.status, 'released');
         return {
@@ -138,10 +165,15 @@ run(
             northDelta: north[2].y - before[2].y,
             restoration: recovered.restored,
             recoveredHashes: after.map((x) => x.hash),
+            lifecycle,
+            lifecycleFrame,
             cleanup,
         };
     },
-    { '/build/gltf-decoders/meshopt/meshopt_decoder.mjs': 'build/gltf-decoders/meshopt/meshopt_decoder.mjs' },
+    {
+        '/build/gltf-decoders/meshopt/meshopt_decoder.mjs': 'build/gltf-decoders/meshopt/meshopt_decoder.mjs',
+        '/examples/shared/asset-lifecycle.js': 'examples/shared/asset-lifecycle.js',
+    },
 ).catch((e) => {
     console.error(e);
     process.exitCode = 1;

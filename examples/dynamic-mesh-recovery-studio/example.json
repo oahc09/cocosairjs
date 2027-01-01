@@ -31,25 +31,25 @@
       {
         "api": "utils.MeshUtils.createDynamicMesh",
         "source": "src/main.js",
-        "sourceLocation": "L84",
+        "sourceLocation": "L79",
         "validator": "scene-ready"
       },
       {
         "api": "GLTFLoader",
         "source": "src/main.js",
-        "sourceLocation": "L105",
+        "sourceLocation": "L109",
         "validator": "scene-ready"
       },
       {
         "api": "createMeshoptDecoder",
         "source": "src/main.js",
-        "sourceLocation": "L105",
+        "sourceLocation": "L109",
         "validator": "scene-ready"
       },
       {
         "api": "MeshRenderer.setWeights",
         "source": "src/main.js",
-        "sourceLocation": "L134",
+        "sourceLocation": "L141",
         "validator": "scene-ready"
       }
     ]
@@ -58,7 +58,7 @@
     "functional": ["scene-ready", "node-exists", "no-runtime-error"],
     "visual": ["visible-frame"],
     "interaction": [],
-    "lifecycle": [],
+    "lifecycle": ["resource-released"],
     "capability": []
   },
   "ready": {

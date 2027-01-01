@@ -62,7 +62,7 @@ async function main() {
     });
     report.chromium = browser.version();
     try {
-        for (const id of targets) {
+        for (const id of targets.filter((id) => !process.env.AIR_S25_TARGET || id === process.env.AIR_S25_TARGET)) {
             const stage = prepareCustomPipelineWorkspace(root, id);
             const prefix = 'examples/' + id + '/';
             const server = http.createServer((req, res) => {
@@ -87,7 +87,9 @@ async function main() {
             await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
             const origin = 'http://127.0.0.1:' + server.address().port;
             try {
-                for (const backend of ['webgl2', 'webgpu']) {
+                for (const backend of ['webgl2', 'webgpu'].filter(
+                    (id) => !process.env.AIR_S25_BACKEND || id === process.env.AIR_S25_BACKEND,
+                )) {
                     const page = await browser.newPage({ viewport: { width: 640, height: 400 }, deviceScaleFactor: 1 });
                     const row = { id, backend, workspace: stage.receipt, errors: [], failedRequests: [], pictures: [] };
                     report.rows.push(row);
@@ -134,7 +136,18 @@ async function main() {
                             if (camera) lab.set('shape', 1);
                             else await lab.set('pose', 1);
                         }, camera);
-                        await new Promise((r) => setTimeout(r, 400));
+                        async function settleVisible() {
+                            const frames = Number(process.env.AIR_S25_SETTLE_FRAMES || 0);
+                            if (!camera && backend === 'webgpu' && frames > 0) {
+                                const start = await page.evaluate(() => window.__airSunlit.state().frames);
+                                await page.waitForFunction(
+                                    (n) => window.__airSunlit.state().frames >= n,
+                                    start + frames,
+                                    { timeout: 120000 },
+                                );
+                            } else await new Promise((r) => setTimeout(r, 400));
+                        }
+                        await settleVisible();
                         const readState = camera
                             ? () => window.__cameraLaboratory.receipt()
                             : () => window.__airSunlit.state();
@@ -153,7 +166,7 @@ async function main() {
                         assert.equal(repeat.runs, 2);
                         assert.deepEqual(repeat.observations, row.contract.observations);
                         assert.deepEqual(repeat.settlement, row.contract.settlement);
-                        await new Promise((r) => setTimeout(r, 400));
+                        await settleVisible();
                         row.after = await page.evaluate(readState);
                         assert.equal(camera ? row.after.shape : row.after.pose, 1);
                         if (camera) assert.deepEqual(row.after.forward, [1, 1]);
@@ -163,6 +176,14 @@ async function main() {
                             row.pictures.every((p) => p.litRatio > 0.01 && p.colors > 20),
                             JSON.stringify(row.pictures),
                         );
+                        if (camera || backend === 'webgl2')
+                            assert.equal(row.pictures[0].sha256, row.pictures[1].sha256);
+                        if (!camera && backend === 'webgpu') {
+                            assert.equal(row.before.giProgress?.ready, true);
+                            assert.deepEqual(row.after.giProgress, row.before.giProgress);
+                            assert.equal(row.after.temporal.active, row.before.temporal.active);
+                            assert.equal(row.after.time, row.before.time);
+                        }
                         row.nativeErrors = await page.evaluate(() => window.__lifeNativeErrors);
                         assert.deepEqual(row.nativeErrors, []);
                         await page.evaluate(
