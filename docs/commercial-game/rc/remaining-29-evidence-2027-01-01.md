@@ -44,3 +44,5 @@ The engineering candidate is still a draft. **0/12 release gates are independent
 ## Follow-up witness at f6b80613
 
 RC04-03 and RC06-B3 now have partial evidence ([current six-window software pressure witness](star-tide-pressure-current-2027-01-01.json)), not verification/sign-off. The 29-item table above remains a historic checkpoint; 27 are still not verified, and the newly partial two still require all listed target and business-quality predicates. No gate signed.
+
+RC06-A3 is now also partial after the [actual paired bilingual Rune campaign](rune-bilingual-current-2027-01-01.json); 26 of the historic 29 remain NOT_VERIFIED. Remaining work for A3 includes full-product art/accessibility and independent visual/audio review, not another identical guided traversal.
