@@ -13,23 +13,47 @@ const scene=new cc.Scene('Independent native WebGPU transmission views');
 const gpu=cc.director.root.device.nativeDevice;if(!gpu)throw Error('native gpu absent');
 
 // Observe only actual native API identities; forward every call verbatim.
-const nativeIDs=new WeakMap(),viewOwners=new WeakMap(),groupEntries=new WeakMap(),encoderGroups=new WeakMap();
-let nextID=1,drawBindings=[],destroyedBuffers=new Set(),seenPrivateBuffers=new Set();
+
+const nativeIDs=new WeakMap(),viewOwners=new WeakMap(),groupEntries=new WeakMap();
+let nextID=1,drawBindings=[],projectedBindings=[],nativeDrawGroups=new Set(),destroyedBuffers=new Set(),seenPrivateBuffers=new Set(),nativeSetCalls=0;
 const id=o=>{if(!o)return null;if(!nativeIDs.has(o))nativeIDs.set(o,nextID++);return nativeIDs.get(o);};
 const nativeCreateView=GPUTexture.prototype.createView;
 GPUTexture.prototype.createView=function(...a){const v=nativeCreateView.apply(this,a);viewOwners.set(v,id(this));return v;};
 const nativeGroup=GPUDevice.prototype.createBindGroup;
-GPUDevice.prototype.createBindGroup=function(info){const group=nativeGroup.call(this,info);groupEntries.set(group,info.entries.map(e=>({binding:e.binding,texture:viewOwners.get(e.resource)||null,buffer:e.resource?.buffer?id(e.resource.buffer):null})));return group;};
-const nativeSet=GPURenderPassEncoder.prototype.setBindGroup,nativeDraw=GPURenderPassEncoder.prototype.draw,nativeDrawIndexed=GPURenderPassEncoder.prototype.drawIndexed;
-GPURenderPassEncoder.prototype.setBindGroup=function(i,g,...a){if(i===1)encoderGroups.set(this,g);return nativeSet.call(this,i,g,...a);};
-function observeDraw(enc){const group=encoderGroups.get(enc),entries=groupEntries.get(group);if(entries)drawBindings.push({group:id(group),entries});}
-GPURenderPassEncoder.prototype.draw=function(...a){observeDraw(this);return nativeDraw.apply(this,a);};
-GPURenderPassEncoder.prototype.drawIndexed=function(...a){observeDraw(this);return nativeDrawIndexed.apply(this,a);};
+GPUDevice.prototype.createBindGroup=function(info){const entries=Array.from(info.entries),group=nativeGroup.call(this,{...info,entries});groupEntries.set(group,entries.map(e=>({binding:e.binding,texture:viewOwners.get(e.resource)||null,buffer:e.resource?.buffer?id(e.resource.buffer):null})));return group;};
+// Observe render-pass instances returned by the actual native begin, including
+// the exact bind group subsequently used on an indexed or non-indexed draw.
+const nativeBegin=GPUCommandEncoder.prototype.beginRenderPass;
+GPUCommandEncoder.prototype.beginRenderPass=function(...args){
+ const enc=nativeBegin.apply(this,args),set=enc.setBindGroup,draw=enc.draw,idx=enc.drawIndexed;
+ let materialGroup=null;
+ enc.setBindGroup=function(i,g,...a){if(i===1){materialGroup=g;nativeSetCalls++;}return set.call(this,i,g,...a);};
+ function record(){if(materialGroup){const group=id(materialGroup);nativeDrawGroups.add(group);drawBindings.push({group,entries:groupEntries.get(materialGroup)||[]});}}
+ enc.draw=function(...a){record();return draw.apply(this,a);};
+ enc.drawIndexed=function(...a){record();return idx.apply(this,a);};
+ return enc;
+};
+// The actual engine command buffer exposes the projected descriptors selected
+// for this draw after binding; corroborate the native group ID even where a
+// native view object's ownership metadata was assembled before observation.
+const gfxCommand=cc.director.root.device.commandBuffer,gfxDraw=gfxCommand.draw;
+gfxCommand.draw=function(...a){
+ const result=gfxDraw.apply(this,a);
+ const projected=this._preparedDescriptorSets?.[1];
+ if(projected?.gpuDescriptorSet?.bindGroup){
+  const group=id(projected.gpuDescriptorSet.bindGroup);
+  const entries=projected.layout.bindings.map(b=>({binding:b.binding,
+   texture:id(projected.getTexture(b.binding)?.gpuTexture?.gpuTexture),
+   buffer:id(projected.getBuffer(b.binding)?.gpuBuffer?.gpuBuffer)}));
+  projectedBindings.push({group,entries});
+ }
+ return result;
+};
 const nativeDestroy=GPUBuffer.prototype.destroy;
 GPUBuffer.prototype.destroy=function(...a){destroyedBuffers.add(id(this));return nativeDestroy.apply(this,a);};
 function restoreObservation(){
  GPUTexture.prototype.createView=nativeCreateView;GPUDevice.prototype.createBindGroup=nativeGroup;
- GPURenderPassEncoder.prototype.setBindGroup=nativeSet;GPURenderPassEncoder.prototype.draw=nativeDraw;GPURenderPassEncoder.prototype.drawIndexed=nativeDrawIndexed;
+ GPUCommandEncoder.prototype.beginRenderPass=nativeBegin;gfxCommand.draw=gfxDraw;
  GPUBuffer.prototype.destroy=nativeDestroy;
 }
 
@@ -66,7 +90,28 @@ async function read(t){
 const digest=async raw=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),b=>b.toString(16).padStart(2,'0')).join('');
 function center(raw,w,h){return Array.from(raw.subarray((Math.floor(h/2)*w+Math.floor(w/2))*4,(Math.floor(h/2)*w+Math.floor(w/2))*4+4));}
 function png(raw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d'),im=ctx.createImageData(w,h);for(let y=0;y<h;y++)im.data.set(raw.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);ctx.putImageData(im,0,0);return c.toDataURL('image/png');}
-const receipt={old,disjoint,count,rows,validation:null,limitation:null,restored:null};
+const receipt={old,disjoint,count,rows,validation:null,limitation:null,restored:null,measurements:[]};
+const builder=cc.rendering.getCustomPipeline('Custom'),originalRenderCamera=builder.renderCamera;
+let graphObservations=[];
+if(count>1)builder.renderCamera=function(c,pipeline,...rest){
+ let passes=0;const add=pipeline.addRenderPass;
+ pipeline.addRenderPass=function(...args){passes++;return add.apply(this,args);};
+ try{return originalRenderCamera.call(this,c,pipeline,...rest);}finally{pipeline.addRenderPass=add;graphObservations.push({label:c.name,passes});}
+};
+async function measure(name,views){
+ if(count<=1)return;
+ for(let i=0;i<5;i++)await clock.step();
+ const samples=[];
+ for(let i=0;i<8;i++){
+  graphObservations=[];const start=performance.now();await clock.step();
+  const drawCalls=cc.director.root.device.numDrawCalls;
+  for(const [v,c] of views){await read(v.rt);await read(c.sceneColor);}
+  samples.push({elapsedMs:performance.now()-start,drawCalls,graph:graphObservations});
+ }
+ receipt.measurements.push({name,samples,scope:'5 warmup / 8 observed software frame+both targets readback; not hardware GPU timing'});
+ receipt.timestampQueryAvailable=gpu.features.has('timestamp-query');
+}
+
 async function grab(name,v,cap){
  const w=v.rt.width,h=v.rt.height,m=await read(v.rt),t=cap.sceneColor,c=t?await read(t):null;
  if(!t||!c)throw Error('missing actual capture '+name);
@@ -78,7 +123,10 @@ async function grab(name,v,cap){
  const captureID=id(t.getGFXTexture().gpuTexture.gpuTexture);
  if(materials.length){
   const binding=materials[0].passes[0].getBinding('airSceneColorInfo');
-  const used=drawBindings.filter(d=>d.entries.some(e=>e.texture===captureID));
+  const used=projectedBindings.filter(d=>nativeDrawGroups.has(d.group)&&d.entries.some(e=>e.texture===captureID));
+  data.nativeObserver={nativeSetCalls,nativeDraws:drawBindings.length,projectedDraws:projectedBindings.length,
+   rawViewMatches:drawBindings.filter(d=>d.entries.some(e=>e.texture===captureID)).length,
+   projectedMatches:used.length};
   data.nativeCapture=captureID;
   data.nativeMaterialGroups=[...new Set(used.map(d=>d.group))];
   data.nativeUniformBuffers=[...new Set(used.flatMap(d=>d.entries.filter(e=>e.binding===binding&&e.buffer).map(e=>e.buffer)))];
@@ -107,14 +155,14 @@ try{
   const x=((i-1)%cols/(cols-1)-.5)*4.2,y=(Math.floor((i-1)/cols)/(cols-1)-.5)*3.7;
   addGlass(disjoint?((i%2)?A_LAYER:B_LAYER):MASK,x,y,Math.min(.35,1.65/cols));
  }
- await step();await grab('A-alone',a,ca);
+ await step();await grab('A-alone',a,ca);await measure('single-A',[[a,ca]]);
  a.c.enabled=false;ca.enabled=false;cb.enabled=true;b.c.enabled=true;await step();await grab('B-alone',b,cb);
  b.c.enabled=false;cb.enabled=false;ca.enabled=true;a.c.enabled=true;await step();
  const before=ca.sceneColor;
  try{cb.enabled=true;b.c.enabled=true;}catch(e){receipt.limitation=String(e);cb.enabled=false;b.c.enabled=false;}
  receipt.originalPreserved=ca.sceneColor===before&&before.isValid;
  if(!receipt.limitation){
-  drawBindings=[];await step();await grab('dual-A',a,ca);await grab('dual-B',b,cb);receipt.activeBindings=actualBindings();
+  drawBindings=[];projectedBindings=[];nativeDrawGroups.clear();await step();await grab('dual-A',a,ca);await grab('dual-B',b,cb);await measure('dual-A-B',[[a,ca],[b,cb]]);receipt.activeBindings=actualBindings();
   // Same registered camera cannot be assigned twice.
   try{cb.mainCamera=a.c;}catch(e){receipt.duplicate=String(e);}
   await step();await grab('duplicate-A',a,ca);await grab('duplicate-B',b,cb);
@@ -141,4 +189,4 @@ try{
  receipt.validation=(await gpu.popErrorScope())?.message??null;
  window.taauReceipt=receipt;
 }catch(e){receipt.error=e.stack||String(e);window.taauReceipt=receipt;window.taauError=receipt.error;}
-finally{clock.end();ca.enabled=false;cb.enabled=false;for(const i of instances)i.dispose();asset?.destroy();for(const e of external)e.destroy();a.c.targetTexture=null;b.c.targetTexture=null;a.rt.destroy();b.rt.destroy();await app.close();restoreObservation();}
+finally{clock.end();ca.enabled=false;cb.enabled=false;for(const i of instances)i.dispose();asset?.destroy();for(const e of external)e.destroy();a.c.targetTexture=null;b.c.targetTexture=null;a.rt.destroy();b.rt.destroy();await app.close();builder.renderCamera=originalRenderCamera;restoreObservation();}

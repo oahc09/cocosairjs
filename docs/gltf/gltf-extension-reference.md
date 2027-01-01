@@ -93,6 +93,7 @@ metadata+告警。同一 light def 多节点=独立组件。相机仅保留描�
 | specular | `specularFactor` 标量 [0,2] + `specularColorFactor` **≥0（规范允许 HDR>1）**；vec4 草案兼容 | **仅介电 BRDF**：F0 = 0.08·specularIntensity·factor·**texture.a**（alpha 通道，无 2×），金属不受影响；介电漫反射按 (1−F0) 衰减（能量守恒，金属项不重复加权） | 纹理槽 6/7 binding 15/16 |
 | clearcoat | factor/roughness [0,1]、scale [0,1]；R/G/XYZ | 独立 GGX 层 F0=0.04+Schlick（direct 主光 + emissive 吸收 + IBL 仅启用时） | 无切线时规范基近似；主光单光源近似 |
 | anisotropy | strength [0,1]、rotation rad；方向纹 **RG→[−1,1] 方向、B 不重映射 [0,1] 逐纹素强度（×strength）** | Kulla-Conty 替换基底 GGX 可见项（强度取宏×纹素乘积）；rotation 存 cos/sin | 同上切线近似 |
+| sheen | color [0,1] RGB sRGB 纹理；roughness [0,1] / A 数据通道 | Charlie 分布 / Neubelt 可见性布料层；普通 global cube 可显式选用方向能量近似 | 不宣称通用 OpenPBR fuzz、精确 Charlie 环境预滤化或所有 layered 组合 |
 | iridescence | factor [0,1]、有限 ior ≥1（默认1.3，无规范上限）、厚度 nm min≤max；强度R/厚度G线性通道 | 逐波长非相干 Airy F0（680/550/450nm）替换介电基底 F0 | 缺厚度纹理时厚度=max，与 volume 无关 |
 | EXT_bump | bumpTexture 必填 R、factor ≥0 | 屏幕导数解 UV Jacobian → 法线扰动 | 有 normalTexture 时告警跳过；WebGL1 依赖 derivatives 扩展 |
 | transmission | factor [0,1]；R 通道 | 两相机 scene-color 折射（UV 偏移） | 需 `AirTransmissionCapture` 先于解析启用，否则按 required/optional 报 unsupported/fallback |
@@ -105,8 +106,17 @@ metadata+告警。同一 light def 多节点=独立组件。相机仅保留描�
 
     capture.configureOptics({ experimentalWebGPUSingleView: true })
 
-先配置再赋主相机、激活并解析 glTF。默认仍按 device-dependent 处理；实验不包含同场景多视图、
-重叠相机、投影折射或 mip 链。详见[运行时透射边界及真实验收](gltf-runtime.md)。
+先配置再赋主相机、激活并解析 glTF。默认仍按 device-dependent 处理；原单视图模式继续拒绝
+同场景另一捕获/重叠相机。另一个显式实验选项 `experimentalWebGPUMultiView: true`
+仅接纳已注册的同场景基础全视口透视捕获；按主相机分离实际材质 descriptor 与 uniform buffer，
+不改变原 PSO，其他未注册重叠相机、instancing、投影折射或 mip 链明确不支持。
+详见[运行时透射边界及真实验收](gltf-runtime.md)。
+
+普通 global cube 可在独立 `new GLTFLoader({ iblGGXMultiscatter: true })` 启用间接能量补偿。
+现有直接光路径另由 `directGGXMultiscatter` 控制，默认均保持历史行为。已验证普通金属/介电/半金属、
+clearcoat 和 sheen 分层；sheen 采用 Charlie/Neubelt 方向积分表（N·V/roughness .1–1，其外夹取），
+借用粗略环境辐照度而非精确方向卷积。真实2:1线性环境输入可通过 `prefilterAirEnvironment`
+生成 RGBE GGX cube；不是直接 sampler2D IBL。probe/lightmap/voxel 和全部复杂层叠/物理 GPU 不宣称覆盖。
 **T5/T6 材质统一限制**：透射排序按透明队列 BACK_TO_FRONT，相交玻璃体次序不保证；折射为当前帧
 scene color 默认单采样（无逐物体递归）；可选的投影折射与粗糙透射 mip 见[液滴光学能力](../guides/liquid-optics.md)。
 

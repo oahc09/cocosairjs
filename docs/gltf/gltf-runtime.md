@@ -169,6 +169,25 @@ dispersion、IOR 的 26 对共同状态完整 RGBA 像素一致；同一材质�
 验证入口：tools/verify/upstream-transmission-webgpu-single-view.cjs（AIR_GPU_TX_OPT=1；
 AIR_GPU_TX_OPTICAL=1；AIR_GPU_TX_SCALE=1）。
 
+**实验性 Custom WebGPU 多视图（独立 opt-in，单视图选项不变）**
+
+    firstCapture.configureOptics({ experimentalWebGPUMultiView: true });
+    secondCapture.configureOptics({ experimentalWebGPUMultiView: true });
+    // 分别在激活前赋唯一的 full-viewport perspective 主相机，再解析所需 glTF。
+
+同一场景兼容的捕获相机共享实际材质所有权记录，但在 Custom 主视图真实绘制时，各 view
+连接各自捕获纹理与独立的材质 uniform buffer/descriptor，原 PSO、材质模板与普通绘制保持不变。
+只允许已注册的兼容视图重叠；普通未注册相机不得与有效透射视图重叠，退出其中一个 capture 时
+如该主相机仍与其他有效透射相机重叠，必须同时禁用该主相机或改为独立可见层。
+单视图和多视图选择互斥；未明确开启 WebGPU 实验仍拒绝 required 文件。多视图不支持投影折射、
+roughness mip 链、instancing 及未注册的重叠相机；关闭/销毁恢复外部材质，私有绑定随 view 退休。
+
+真实 Chromium 软件 WebGPU 两场景（共享可见层与不相交可见层）各15状态：96×96 /128×80
+独立绿/蓝捕获，双视图画面与各自单视图完整 RGBA 相同，resize 仅 B 到144×88、另一视图
+保持原像素，实际 duplicate 诊断、重叠普通相机 failclosed、恢复、外部纹理/info/optics 原值保留。
+实际 native bind group / GPUBuffer 与 capture texture 不共享，每场景6/6 已观测私有 GPU buffers 退休。
+验证入口：`tools/verify/upstream-transmission-webgpu-multiview.cjs`。不是物理 GPU 正式签收。
+
 `KHR_texture_basisu`（KTX2）通过注入的 BasisU 转码器工作：`new GLTFLoader({ ktx2Transcoder })`
 或 `setKTX2Transcoder(createKTX2Transcoder(() => BASIS({ locateFile })))`。转码器（`build/gltf-decoders/basis/`，
 Apache-2.0，不进主 bundle）内部处理 zstd 超压缩与 ETC1S/UASTC 容器；loader 依据设备

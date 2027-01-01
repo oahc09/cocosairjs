@@ -55,6 +55,18 @@ async function main(){
    assert(x.unregisteredOverlap?.includes('overlapping deferred camera')&&x.failClosed,name+' unregistered camera overlap refuses and restores');
    assert(x.restored.every(m=>m.external&&m.info.join('/')==='1/1/1/1'&&m.optics.join('/')==='0/0.800000011920929/1.2000000476837158/1.399999976158142'||m.external&&m.info.join('/')==='1/1/1/1'&&Math.abs(m.optics[1]-.8)<1e-5&&Math.abs(m.optics[2]-1.2)<1e-5&&Math.abs(m.optics[3]-1.4)<1e-5),name+' external material state restored');
    assert.equal(x.materialCount,scale?x.count:(x.disjoint?2:1));
+   if(scale){
+    assert.equal(x.measurements.length,2,name+' actual two mode measurements');
+    for(const m of x.measurements){
+     assert.equal(m.samples.length,8);const expected=m.name==='single-A'?1:2;
+     for(const frame of m.samples){
+      const captureGraphs=frame.graph.filter(c=>c.label==='AirTransmissionCapture');
+      assert.equal(captureGraphs.length,expected,name+' capture camera graph count independent of materials');
+      assert(captureGraphs.every(c=>c.passes===2)&&frame.drawCalls>x.count&&frame.elapsedMs>0,name+' actual capture passes and native frame counter');
+     }
+    }
+   }
+
   }
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 }

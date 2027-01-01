@@ -1,4 +1,4 @@
-import { createAirGaussianKernel, AirMarchingCubes, makeAirVolumeAtlasLayout, airVolumeTransmittance, createAirVoxelProbeBaker, createAirVolumetricParticleField, AirTransmissionCapture, postProcess, Mask, MaskComponent, Graphics, GraphicsComponent, Canvas, CanvasComponent, GLTFLoader, configureGLTFLoaderDefaults, type AirApp } from 'cocosair.js';
+import { createAirGaussianKernel, AirMarchingCubes, makeAirVolumeAtlasLayout, airVolumeTransmittance, createAirVoxelProbeBaker, createAirVolumetricParticleField, AirTransmissionCapture, postProcess, Mask, MaskComponent, Graphics, GraphicsComponent, Canvas, CanvasComponent, GLTFLoader, configureGLTFLoaderDefaults, rendering, PipelineStateManager, type AirTransmissionOptics, type AirApp } from 'cocosair.js';
 const kernel = createAirGaussianKernel({ sigma: 4, radius: 10, filter: 'linear', mode: 'paired' });
 const taps: number = kernel.taps.length;
 const surface = new AirMarchingCubes({ resolution: 2 }).extract(new Float32Array(8), 0);
@@ -58,3 +58,25 @@ new GLTFLoader({ iblGGXMultiscatter: 'true' });
 // @ts-expect-error per-material quality experiment must not enter the URL-only native cache
 configureGLTFLoaderDefaults({ iblGGXMultiscatter: true });
 void [iblOnly, directOnly];
+
+const viewOptions: AirTransmissionOptics = { experimentalWebGPUMultiView: true };
+capture.configureOptics(viewOptions);
+// @ts-expect-error WebGPU multi-view optics is an explicit boolean opt-in.
+capture.configureOptics({ experimentalWebGPUMultiView: 'true' });
+type NativePrepare = typeof PipelineStateManager.prepareRenderPipelineStateAsync;
+declare const prepareNative: NativePrepare;
+const nativePrepare: NativePrepare = prepareNative;
+async function preparedGraph(pipeline: ReturnType<typeof rendering.createCustomPipeline>, signal: AbortSignal) {
+    // Only the admitted Custom WebGPU single-raster graph supports this optional API.
+    if (!pipeline.executePreparedRasterGraph) return;
+    const result = await pipeline.executePreparedRasterGraph(signal, 15000);
+    const packets: number = result.packetCount;
+    const pipelines: number = result.pipelineCount;
+    const rendered: true = result.rendered;
+    // @ts-expect-error preparation is not an arbitrary task or signal string.
+    pipeline.executePreparedRasterGraph('bad signal');
+    // @ts-expect-error count cannot become any/string.
+    const invalidPackets: string = result.packetCount;
+    return { packets, pipelines, rendered, invalidPackets };
+}
+void [nativePrepare, preparedGraph];
