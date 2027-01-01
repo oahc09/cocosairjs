@@ -37,7 +37,8 @@ export const airDirectGGXShader = [
     // GGX A/B fit rather than dividing the final rendered result by its brightness.
     // Single-scatter energy and the lost-energy series share the same A/B.
     'void airIBLMultipleScatter(vec2 ab,vec3 f0,vec3 f90,out vec3 single,out vec3 multiple){',
-    'float ess=clamp(ab.x+ab.y,0.0,1.0);float ems=1.0-ess;',
+    'ab/=max(ab.x+ab.y,1.0);',
+    'float ess=ab.x+ab.y;float ems=1.0-ess;',
     'single=f0*ab.x+f90*ab.y;',
     'vec3 favg=f0+(f90-f0)*(1.0/21.0);',
     'multiple=single*favg*ems/max(vec3(1.0)-favg*ems,vec3(1e-5));',

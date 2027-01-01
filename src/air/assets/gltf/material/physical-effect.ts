@@ -412,7 +412,7 @@ export function gltfPhysicalEffect(): EffectAsset {
                 `vec3 diffuse = s.albedo.rgb * (1.0 - s.metallic);`,
                 `vec3 specular = mix(airDielectric, s.albedo.rgb, s.metallic);`,
             ].join('\n');
-            frag = frag.replace(specularMix, airSpec + '\n#if USE_AIR_IBL_MULTISCATTER && CC_USE_IBL && !CC_USE_REFLECTION_PROBE\nvec3 airIBLF0 = specular;\n#endif');
+            frag = frag.replace(specularMix, airSpec);
             // KHR_materials_specular energy conservation: dielectric diffuse is attenuated by
             // the view-angle Fresnel (Schlick from F0); grazing angles keep less diffuse. The
             // code goes after BRDFApprox where NV is already on the stack.
@@ -642,9 +642,14 @@ export function gltfPhysicalEffect(): EffectAsset {
                 'if(airAnisoStrength>0.0){float at=mix(airIBLAlpha,1.0,airAnisoStrength*airAnisoStrength);airIBLAlpha=sqrt(at*airIBLAlpha);}',
                 '#endif',
                 'vec2 airIBLAB=airGGXDirectionalAB(abs(dot(N,V)),airIBLAlpha);',
-                'vec3 airIBLF90=mix(vec3(airSpecularWeight),vec3(1.0),s.metallic);',
-                'vec3 airIBLSingle,airIBLMultiple;',
-                'airIBLMultipleScatter(airIBLAB,airIBLF0,airIBLF90,airIBLSingle,airIBLMultiple);',
+                // A glTF metallic blend interpolates two BSDF lobes; the
+                // multiple-scattering series is nonlinear in F0, so evaluate the
+                // dielectric and conductor first, then mix their energies.
+                'vec3 airIBLDielectricSingle,airIBLDielectricMultiple,airIBLMetalSingle,airIBLMetalMultiple;',
+                'airIBLMultipleScatter(airIBLAB,airDielectric,vec3(airSpecularWeight),airIBLDielectricSingle,airIBLDielectricMultiple);',
+                'airIBLMultipleScatter(airIBLAB,clamp(s.albedo.rgb,0.0,1.0),vec3(1.0),airIBLMetalSingle,airIBLMetalMultiple);',
+                'vec3 airIBLSingle=mix(airIBLDielectricSingle,airIBLMetalSingle,s.metallic);',
+                'vec3 airIBLMultiple=mix(airIBLDielectricMultiple,airIBLMetalMultiple,s.metallic);',
                 // Mip-coarsened environment is explicitly an approximation when
                 // the application does not provide the true diffuse irradiance cube.
                 '#if CC_USE_DIFFUSEMAP && !CC_USE_LIGHT_PROBE',
@@ -662,7 +667,7 @@ export function gltfPhysicalEffect(): EffectAsset {
                 // Recompute ambient diffuse with the reflected energy removed.
                 // This comes after direct/lightmap use of diffuse and avoids
                 // attenuating the same Fresnel fraction a second time.
-                'diffuse=s.albedo.rgb*(1.0-s.metallic)*(vec3(1.0)-clamp(airIBLSingle+airIBLMultiple,0.0,1.0));',
+                'diffuse=s.albedo.rgb*(1.0-s.metallic)*(vec3(1.0)-clamp(airIBLDielectricSingle+airIBLDielectricMultiple,0.0,1.0));',
                 '#else',
                 iblContribution,
                 '#endif',
