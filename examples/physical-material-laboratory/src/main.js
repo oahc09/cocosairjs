@@ -503,6 +503,7 @@ window.__lifecycle = () => {
             await tail;
             clock.end();
             const report = await sharedLifecycle();
+            sealRetirement();
             return report;
         } finally {
             clock.begin();
@@ -513,8 +514,28 @@ window.__lifecycle = () => {
     })();
     return lifecycleFlight;
 };
+function sealRetirement() {
+    if (!lastRetirement || !lastRetirement.held) return;
+    const current = ownedResources();
+    const { held, ...base } = lastRetirement;
+    lastRetirement = {
+        ...base,
+        released: held.filter((e) => (e.released ? e.released() : !cc.isValid(e.ref))).length,
+        count: held.length,
+        identityOverlap: current.filter((e) => held.some((old) => old.ref === e.ref)).map((e) => e.name),
+        staleCache: held
+            .filter((e) => e.ref.uuid && cc.assetManager.assets.get(e.ref.uuid) === e.ref)
+            .map((e) => e.name),
+        // Keep only observations after the two real settlement cycles; don't
+        // keep the retired JS resource graph reachable just for diagnostics.
+    };
+}
 function lifecycleInfo() {
     const current = ownedResources();
+    const retirement =
+        lastRetirement && !lastRetirement.held
+            ? { ...lastRetirement, retainedOldReferences: lastRetirement.held?.length ?? 0 }
+            : null;
     return {
         generation,
         live: current.length,
@@ -522,22 +543,7 @@ function lifecycleInfo() {
         cached: current
             .filter((e) => e.ref.uuid && cc.assetManager.assets.get(e.ref.uuid) === e.ref)
             .map((e) => e.name),
-        retirement: lastRetirement
-            ? {
-                  generation: lastRetirement.generation,
-                  captureDetached: lastRetirement.captureDetached,
-                  environmentDetached: lastRetirement.environmentDetached,
-                  rootInactive: lastRetirement.rootInactive,
-                  released: lastRetirement.held.filter((e) => (e.released ? e.released() : !cc.isValid(e.ref))).length,
-                  count: lastRetirement.held.length,
-                  identityOverlap: current
-                      .filter((e) => lastRetirement.held.some((old) => old.ref === e.ref))
-                      .map((e) => e.name),
-                  staleCache: lastRetirement.held
-                      .filter((e) => e.ref.uuid && cc.assetManager.assets.get(e.ref.uuid) === e.ref)
-                      .map((e) => e.name),
-              }
-            : null,
+        retirement,
     };
 }
 async function dispose() {
@@ -553,6 +559,7 @@ async function dispose() {
         // GLTF descendants and assets; the Gallery contract above uses real pacer.
         await clock.step();
         await clock.step();
+        sealRetirement();
         clock.end();
         await app.close();
         return true;

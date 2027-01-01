@@ -243,6 +243,7 @@ async function main() {
                 assert.equal(retired.released, retired.count);
                 assert.deepEqual(retired.identityOverlap, []);
                 assert.deepEqual(retired.staleCache, []);
+                assert.equal(retired.retainedOldReferences, 0);
                 const reloaded = await frame('lifecycle-reloaded');
                 assert.deepEqual(reloaded.materials, liveBefore.materials);
                 assert.equal(cmp('lifecycle-before', 'lifecycle-reloaded').pixels, 0);
@@ -257,6 +258,11 @@ async function main() {
                 assert.notDeepEqual(run.frames.at(-1).dimensions, run.frames[0].dimensions);
                 assert.equal(await page.evaluate((k) => window[k].dispose(), api), true);
                 assert.equal(await page.evaluate(() => window.__lifecycleHold()), 0);
+                const terminal = await page.evaluate(() => window.__materialLab.lifecycleInfo());
+                run.lifecycle.terminal = terminal;
+                assert.equal(terminal.retirement.retainedOldReferences, 0);
+                assert.equal(terminal.live, 0);
+                assert.equal(terminal.retirement.released, terminal.retirement.count);
                 assert(run.frames.every((f) => f.state.error === 0));
                 assert.deepEqual(run.errors, []);
                 assert.deepEqual(run.external, []);
