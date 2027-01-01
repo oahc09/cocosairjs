@@ -21,3 +21,13 @@ Success means the mapping is internally consistent and the bytes of the historic
 - Freeze new budgets, devices and reviewer identities **before** collecting corresponding acceptance results. X01/X02 are later scope, never inferred as PASS.
 
 Final release requires engineering **and** platform evidence plus review-ready store materials. See each gate's exact performance, duration, platform and gameplay conditions in the matrix. Do not substitute this structural check for one of those gates.
+
+### RC01 execution on the candidate
+
+The commercial RC01 workflow is an explicit milestone run from `main`, not a per-push or PR job. Its receipt binds the checkout to the event SHA. It builds the actual SDK (including npm package inputs and declarations) and Spark before running the inventory against those generated files. To retain the original Jest JSON locally, including on a failed suite, choose a **new absolute path** in a directory you control:
+
+```sh
+npm run verify:test-inventory -- --retain-jest="$PWD/rc01-jest.json" -- --maxWorkers=2
+```
+
+A missing report, existing destination, nonzero Jest exit, truncated JSON, or incomplete inventory is not accepted. Do not publish developer-machine raw logs without reviewing them for private paths. A green build prerequisite is not evidence that the full Examples campaign, physical GPU, Windows, Steam or independent release review passed.
