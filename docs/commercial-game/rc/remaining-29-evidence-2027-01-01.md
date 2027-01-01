@@ -40,3 +40,7 @@ The engineering candidate is still a draft. **0/12 release gates are independent
 2. Retain the original 307-suite failure, 17 unobserved frozen titles, current independent three-browser deficit, shader history receipts, SDK fingerprint and historic PAL grant. Fix or requalify with real current evidence; do not manufacture historic receipts.
 3. The true Star Tide one-role/one-map uninterrupted 20-minute victory is separate from the broader 2-map×3-role/defeat/native-device gate. The 18-puzzle guided pass and 75 minimum steps do not sign the 60–90 minute independent human target.
 4. Require actual target platform evidence, long-run and independent sign-off for final commercial RC. Local offline stage and static Windows PE files always remain distinctly labeled.
+
+## Follow-up witness at f6b80613
+
+RC04-03 and RC06-B3 now have partial evidence ([current six-window software pressure witness](star-tide-pressure-current-2027-01-01.json)), not verification/sign-off. The 29-item table above remains a historic checkpoint; 27 are still not verified, and the newly partial two still require all listed target and business-quality predicates. No gate signed.
