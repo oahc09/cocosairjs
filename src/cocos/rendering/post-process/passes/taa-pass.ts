@@ -409,7 +409,7 @@ export class TAAPass extends SettingPass {
                 state.autoRigidMotion ??= new TAAAutoRigidMotion();
                 automatic = state.autoRigidMotion.prepare(ppl.device as WebGPUDevice, camera, state.width, state.height, state.valid,
                     state.previous, state.previousProjInv, state.offset, state.previousOffset);
-                state.autoRigidMotionReason = automatic ? 'native rigid raster' : state.autoRigidMotion.reason;
+                state.autoRigidMotionReason = state.autoRigidMotion.reason;
             } else state.autoRigidMotionReason = 'native WebGPU rigid raster required';
             // An unsupported producer is not a trustworthy history input.
             if (!automatic) state.valid = false;
