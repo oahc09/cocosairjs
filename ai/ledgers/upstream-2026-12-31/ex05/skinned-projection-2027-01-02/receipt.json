@@ -1,0 +1,57 @@
+{
+  "schema": "air-u06-skin-shadow-projection/1",
+  "sourceCommit": "da4940be779a072b11468adcf79b8e5d939f7625",
+  "sourceTree": "5f8aafab4880b6611ee7f72b076794ddda6e634a",
+  "sdkCounter": 336,
+  "sdkDevSHA256": "7b41f91aa3f35010ef99b563aab011b6d26737858a9dc3f1aea80359d2f77be7",
+  "sdkBuildAndSourceReceipt": "../../engineering-checkpoint-2027-01-02.json",
+  "backend": "webgl2",
+  "browserVersion": "151.0.7922.34",
+  "chromeSHA256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f",
+  "chromiumSandbox": true,
+  "physicalGPU": false,
+  "actualVendorHashes": {
+    "custom-effects.json": "1e55d0cb9538c0ce5321030536c689cd5e1322dcde3c0f3e61c46520304d041a",
+    "custom-layout.bin": "85fc7cdc491f6b0aefb5e8528ad60826d3de515433fbc774720d4a5ed8a644ad"
+  },
+  "scope": "U06/G06 new scoped verification, not a source fix. Actual glTF two-joint skin, moving right vertices 0.25/0.125/0.2, alpha OPAQUE/MASK, actual camera vs aligned or nonaligned fixed-area orthographic light (1.8,0,2.4), rest/deform/reset, actual native Color/Depth/Shadow attachment diagnostics. Pixel independent oracle evaluates barycentric UV and projection; no change to 1px threshold. No general CSM, many-joint deformation, outline, WebGPU or physical GPU claim. No full G06 signoff.",
+  "observed": {
+    "pass": 12,
+    "fail": 0,
+    "nativeFrames": 36,
+    "independentAllFramesPixelMismatch": 0,
+    "outside1": 0,
+    "resetPNGByteExact": 12,
+    "negativeControls": {
+      "stalePose": {
+        "changed": 694,
+        "outside1": 534
+      },
+      "wrongLightProjection": {
+        "changed": 1598,
+        "outside1": 1408
+      },
+      "ignoredCutout": {
+        "changed": 3584,
+        "outside1": 3520
+      }
+    },
+    "pageErrors": 0,
+    "appReleased": true
+  },
+  "files": {
+    "probe.mjs": "860b38f3a616c90698d10ad2c134a67fbd813fdc65e1831b344f33125f03d78e",
+    "runner.py": "631fa79342611e1890175220a038adb1c85963abe5467723172deebf4336ed2b",
+    "actual-first.json": "79fca5e46dd173ba88add10d8ee2c912804c125c5d58beb33acd2e6461a73972",
+    "index.html": "d809967c92fb91c1605564c5d47a12d1c91454f8aef63bf292d9e3c682adf8b8",
+    "independent-oracle.py": "34eda1f3d5abd36416200e5297b40eb5bc24202ac519dc855a8c75715ce262e3",
+    "independent-oracle.json": "a99143aaee8d0b462f77804e8a3763d606f431e63e38a05dfe4183a9a1706ade",
+    "native-images.tar.gz": "f6e05627e9ba2b3c2cf6a0cc734664726f11f35484f41c687d7f389691d5dfcc"
+  },
+  "replay": {
+    "native": "python runner.py <repo checkout at da4940be with original build and generated vendor> <official Chrome binary> <fresh absolute output JSON>",
+    "independent": "python independent-oracle.py <native-images directory> <native result JSON> <fresh output JSON>"
+  },
+  "formalGateStatus": "NOT_RUN",
+  "notes": "Evidence append only; original source/artifacts and all prior formal gates unchanged. This actual slice did not require source change."
+}
