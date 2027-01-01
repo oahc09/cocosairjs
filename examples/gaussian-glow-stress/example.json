@@ -8,15 +8,8 @@
   "status": "draft",
   "specStatus": "draft",
   "requiresDevTools": false,
-  "apiClaims": [
-    "createAirApp",
-    "createAirPostProcess",
-    "createAirScreenEffect",
-    "createStepClock"
-  ],
-  "capabilities": [
-    "rendering"
-  ],
+  "apiClaims": ["createAirApp", "createAirPostProcess", "createAirScreenEffect", "createStepClock"],
+  "capabilities": ["rendering"],
   "benchmarkRefs": [],
   "recipeRefs": [],
   "learning": {
@@ -28,20 +21,9 @@
     ]
   },
   "api": {
-    "primary": [
-      "createAirApp",
-      "createAirPostProcess"
-    ],
-    "supporting": [
-      "createAirScreenEffect",
-      "createStepClock"
-    ],
-    "claims": [
-      "createAirApp",
-      "createAirPostProcess",
-      "createAirScreenEffect",
-      "createStepClock"
-    ],
+    "primary": ["createAirApp", "createAirPostProcess"],
+    "supporting": ["createAirScreenEffect", "createStepClock"],
+    "claims": ["createAirApp", "createAirPostProcess", "createAirScreenEffect", "createStepClock"],
     "evidence": [
       {
         "api": "createAirApp",
@@ -78,9 +60,7 @@
     "visual": "Linear HDR beacon stress instrument: original bloom, exact Gaussian and paired local ROI."
   },
   "ready": {
-    "validators": [
-      "scene-ready"
-    ]
+    "validators": ["scene-ready"]
   },
   "assets": [],
   "license": {
@@ -88,10 +68,7 @@
   },
   "scene": {
     "expectedGraph": {
-      "nodes": [
-        "Observatory camera",
-        "Beacon field"
-      ]
+      "nodes": ["Observatory camera", "Beacon field"]
     }
   },
   "interaction": {
@@ -111,17 +88,9 @@
     ]
   },
   "validation": {
-    "functional": [
-      "scene-ready",
-      "node-exists",
-      "no-runtime-error"
-    ],
-    "interaction": [
-      "frame-diff"
-    ],
-    "visual": [
-      "visible-frame"
-    ],
+    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
+    "interaction": ["frame-diff"],
+    "visual": ["visible-frame"],
     "lifecycle": [],
     "capability": []
   },

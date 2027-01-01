@@ -19,9 +19,7 @@
     "Label",
     "utils.createMesh"
   ],
-  "capabilities": [
-    "rendering"
-  ],
+  "capabilities": ["rendering"],
   "learning": {
     "goal": "Verify real per-camera depth and AO ownership in a single interactive composed application.",
     "points": [
@@ -35,19 +33,8 @@
     "visual": "Two live camera panels with warm geometry, masked green plane, optional actual linear depth visualization and upright native labels."
   },
   "api": {
-    "primary": [
-      "postProcess.HBAO",
-      "postProcess.BasePass",
-      "RenderTexture"
-    ],
-    "supporting": [
-      "createAirApp",
-      "rendering.getCustomPipeline",
-      "GLTFLoader",
-      "Camera",
-      "Label",
-      "utils.createMesh"
-    ],
+    "primary": ["postProcess.HBAO", "postProcess.BasePass", "RenderTexture"],
+    "supporting": ["createAirApp", "rendering.getCustomPipeline", "GLTFLoader", "Camera", "Label", "utils.createMesh"],
     "claims": [
       "createAirApp",
       "RenderTexture",
@@ -123,24 +110,14 @@
     ]
   },
   "validation": {
-    "functional": [
-      "scene-ready",
-      "node-exists",
-      "no-runtime-error"
-    ],
-    "visual": [
-      "visible-frame"
-    ],
+    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
+    "visual": ["visible-frame"],
     "interaction": [],
-    "lifecycle": [
-      "resource-released"
-    ],
+    "lifecycle": ["resource-released"],
     "capability": []
   },
   "ready": {
-    "validators": [
-      "scene-ready"
-    ]
+    "validators": ["scene-ready"]
   },
   "assets": [],
   "scene": {

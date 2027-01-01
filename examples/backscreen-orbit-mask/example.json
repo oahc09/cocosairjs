@@ -8,41 +8,21 @@
   "requiresDevTools": false,
   "title": "Transit • Back-screen interactive mask",
   "category": "rendering",
-  "apiClaims": [
-    "Mask",
-    "SceneStack",
-    "Graphics"
-  ],
-  "capabilities": [
-    "rendering"
-  ],
+  "apiClaims": ["Mask", "SceneStack", "Graphics"],
+  "capabilities": ["rendering"],
   "learning": {
     "goal": "Explore native stencil clipping and input handoff on a small back display.",
-    "points": [
-      "Hit boundaries agree with visible shapes",
-      "An incoming page must not consume the old page’s gesture."
-    ]
+    "points": ["Hit boundaries agree with visible shapes", "An incoming page must not consume the old page’s gesture."]
   },
   "effect": {
     "functional": "Seed, sector sweep, ring, disk, nested clip, scene switch and deterministic reset.",
     "visual": "Native procedurally drawn skies are cut by the chosen stencil; the desk controls are ordinary HTML."
   },
   "api": {
-    "primary": [
-      "Mask",
-      "SceneStack",
-      "Graphics"
-    ],
+    "primary": ["Mask", "SceneStack", "Graphics"],
     "supporting": [],
-    "claims": [
-      "Mask",
-      "SceneStack",
-      "Graphics"
-    ],
-    "forbiddenShortcut": [
-      "No CSS clipping for scene geometry",
-      "No synthetic input dispatch directly to a scene node"
-    ],
+    "claims": ["Mask", "SceneStack", "Graphics"],
+    "forbiddenShortcut": ["No CSS clipping for scene geometry", "No synthetic input dispatch directly to a scene node"],
     "evidence": [
       {
         "api": "Mask",
@@ -65,32 +45,19 @@
     ]
   },
   "validation": {
-    "functional": [
-      "scene-ready",
-      "node-exists",
-      "no-runtime-error"
-    ],
-    "visual": [
-      "visible-frame"
-    ],
+    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
+    "visual": ["visible-frame"],
     "interaction": [],
     "lifecycle": [],
     "capability": []
   },
   "ready": {
-    "validators": [
-      "scene-ready"
-    ]
+    "validators": ["scene-ready"]
   },
   "assets": [],
   "scene": {
     "expectedGraph": {
-      "nodes": [
-        "Orbit camera",
-        "Outer aperture",
-        "Inner window",
-        "Sky painting"
-      ]
+      "nodes": ["Orbit camera", "Outer aperture", "Inner window", "Sky painting"]
     }
   },
   "interaction": {

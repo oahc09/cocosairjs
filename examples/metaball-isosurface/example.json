@@ -8,15 +8,8 @@
   "status": "draft",
   "specStatus": "draft",
   "requiresDevTools": false,
-  "apiClaims": [
-    "createAirApp",
-    "AirMarchingMesh",
-    "MeshRenderer",
-    "createStepClock"
-  ],
-  "capabilities": [
-    "rendering"
-  ],
+  "apiClaims": ["createAirApp", "AirMarchingMesh", "MeshRenderer", "createStepClock"],
+  "capabilities": ["rendering"],
   "benchmarkRefs": [],
   "recipeRefs": [],
   "learning": {
@@ -28,20 +21,9 @@
     ]
   },
   "api": {
-    "primary": [
-      "createAirApp",
-      "AirMarchingMesh"
-    ],
-    "supporting": [
-      "MeshRenderer",
-      "createStepClock"
-    ],
-    "claims": [
-      "createAirApp",
-      "AirMarchingMesh",
-      "MeshRenderer",
-      "createStepClock"
-    ],
+    "primary": ["createAirApp", "AirMarchingMesh"],
+    "supporting": ["MeshRenderer", "createStepClock"],
+    "claims": ["createAirApp", "AirMarchingMesh", "MeshRenderer", "createStepClock"],
     "evidence": [
       {
         "api": "createAirApp",
@@ -78,9 +60,7 @@
     "visual": "Ten merging metaballs and a soft-liquid alternative on an owned native indexed mesh."
   },
   "ready": {
-    "validators": [
-      "scene-ready"
-    ]
+    "validators": ["scene-ready"]
   },
   "assets": [],
   "license": {
@@ -88,11 +68,7 @@
   },
   "scene": {
     "expectedGraph": {
-      "nodes": [
-        "Surface camera",
-        "Ten-source native indexed surface",
-        "Graphite plinth"
-      ]
+      "nodes": ["Surface camera", "Ten-source native indexed surface", "Graphite plinth"]
     }
   },
   "interaction": {
@@ -112,17 +88,9 @@
     ]
   },
   "validation": {
-    "functional": [
-      "scene-ready",
-      "node-exists",
-      "no-runtime-error"
-    ],
-    "interaction": [
-      "frame-diff"
-    ],
-    "visual": [
-      "visible-frame"
-    ],
+    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
+    "interaction": ["frame-diff"],
+    "visual": ["visible-frame"],
     "lifecycle": [],
     "capability": []
   },
