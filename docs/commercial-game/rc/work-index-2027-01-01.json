@@ -70,8 +70,8 @@
     {
       "id": "RC02-05",
       "state": "PARTIAL_NOT_SIGNED",
-      "finding": "Pack member validation for advertised decoders only; not a successful end-to-end conversion matrix.",
-      "evidence": "Official reviewed SDK, actual WebGL2 software browser: plain GLB 29,497 changed pixels vs empty; Meshopt and Draco 19,403 each with measured real decoder calls, correctly rejected missing required providers. Optional Meshopt without provider used legal fallback. Material formats/atlas/font/audio and production device still not fully covered."
+      "finding": "End-to-end GLB, Meshopt, Draco and KTX2/Basis witness; the other formats and production-device acceptance remain distinct.",
+      "evidence": "Official reviewed SDK, actual WebGL2 software browser: plain GLB 29,497 changed pixels vs empty; Meshopt and Draco 19,403 each with measured real decoder calls, correctly rejected missing required providers. Optional Meshopt without provider used legal fallback. Material formats/atlas/font/audio and production device still not fully covered. Independent 32×32 authored four-color PNG, Khronos 4.4.2 UASTC encoding and verification, SDK Basis WASM decoding: 1,280 B -> 4,096 RGBA bytes, every channel matches authored source; browser Canvas2D readback, not GPU material or physical-device performance."
     },
     {
       "id": "RC02-06",
