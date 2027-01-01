@@ -107,6 +107,10 @@ const files = new Map([
 ]);
 (async () => {
     fs.mkdirSync(output);
+    const emitted = path.join(output, 'authored-inputs');
+    fs.mkdirSync(emitted);
+    for (const name of ['atlas.png', 'font.png', 'atlas.atlas', 'font.fnt'])
+        fs.writeFileSync(path.join(emitted, name), files.get('/' + name)[0], { flag: 'wx' });
     const server = createServer((req, res) => {
         const f = files.get(req.url);
         if (!f) {

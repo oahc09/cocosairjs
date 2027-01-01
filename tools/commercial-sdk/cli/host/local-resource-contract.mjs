@@ -14,6 +14,10 @@ const mime = Object.freeze({
     '.png': 'image/png',
     '.wav': 'audio/wav',
     '.glb': 'model/gltf-binary',
+    '.gltf': 'model/gltf+json',
+    '.atlas': 'text/plain;charset=utf-8',
+    '.fnt': 'text/plain;charset=utf-8',
+    '.ktx2': 'image/ktx2',
     '.bin': 'application/octet-stream',
 });
 const windowsReserved = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;

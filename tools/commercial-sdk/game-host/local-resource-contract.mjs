@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {lstatSync,readFileSync,realpathSync} from 'node:fs';
 import path from 'node:path';
 export const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
-const mime=Object.freeze({'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.mjs':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.json':'application/json','.wasm':'application/wasm','.png':'image/png','.wav':'audio/wav','.glb':'model/gltf-binary','.bin':'application/octet-stream'});
+const mime=Object.freeze({'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.mjs':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.json':'application/json','.wasm':'application/wasm','.png':'image/png','.wav':'audio/wav','.glb':'model/gltf-binary','.gltf':'model/gltf+json','.atlas':'text/plain;charset=utf-8','.fnt':'text/plain;charset=utf-8','.ktx2':'image/ktx2','.bin':'application/octet-stream'});
 const windowsReserved=/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
 export function validateAssetId(id){
  if(typeof id!=='string'||id.length===0||id.length>1024)return false;
