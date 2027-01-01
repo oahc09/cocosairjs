@@ -5916,7 +5916,7 @@
       "upstreamPath": "cocos/rendering/pipeline-state-manager.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "AIR: keep graphics pass/render-pass/input-layout/shader and compute pass/shader cache keys in independent numeric maps instead of lossy XOR; preserve cache clear and pipeline ownership"
+      "reason": "AIR: keep graphics pass/render-pass/input-layout/shader and compute pass/shader cache keys in independent numeric maps instead of lossy XOR; preserve cache clear and pipeline ownership. U02 explicit cold offscreen WebGPU draw packet preparation uses the same ordered cache; reject missing active bindings and stale attachment/resolve/IA/resource identities rather than report unknown graph readiness"
     },
     {
       "airPath": "src/cocos/rendering/pipeline-ubo.ts",
