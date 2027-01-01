@@ -105,8 +105,11 @@ async function measure(name,views){
  for(let i=0;i<8;i++){
   graphObservations=[];const start=performance.now();await clock.step();
   const drawCalls=cc.director.root.device.numDrawCalls;
+  // Freeze this one observed frame before subsequent scene operations append
+  // to the observer's live array. The first raw run is retained separately.
+  const frameGraph=graphObservations.slice();
   for(const [v,c] of views){await read(v.rt);await read(c.sceneColor);}
-  samples.push({elapsedMs:performance.now()-start,drawCalls,graph:graphObservations});
+  samples.push({elapsedMs:performance.now()-start,drawCalls,graph:frameGraph});
  }
  receipt.measurements.push({name,samples,scope:'5 warmup / 8 observed software frame+both targets readback; not hardware GPU timing'});
  receipt.timestampQueryAvailable=gpu.features.has('timestamp-query');
