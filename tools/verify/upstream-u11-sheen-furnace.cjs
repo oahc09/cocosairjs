@@ -1,0 +1,71 @@
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto'),assert=require('node:assert/strict'),{chromium}=require('playwright');
+const root=path.resolve(__dirname,'../..'),fixture=path.join(root,'test/fixtures/u11-sheen-furnace'),sdk=path.resolve(process.env.AIR_SDK_DIR||path.join(root,'build'));
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex'),bundle=path.join(sdk,'cocosair.module.js');
+const binding=require('../build/source-binding.cjs').verifySourceBinding(root,bundle);assert(binding.matches,JSON.stringify(binding));
+const report={completed:false,acceptance:false,binding,bundleSha256:sha(fs.readFileSync(bundle)),scope:'Native glTF sheen cloth lobe under ordinary global uniform cube IBL and clearcoat combo; actual RGBA16F output, independent Charlie directional integration, opt-in/default/control. Software GPU only.',runs:[],fixtureHashes:Object.fromEntries(['probe.mjs','plane.gltf','oracle.cjs'].map(n=>[n,sha(fs.readFileSync(path.join(fixture,n)))]))};
+const server=http.createServer((q,r)=>{
+ const p=new URL(q.url,'http://localhost').pathname;
+ if(p==='/')return r.writeHead(200,{'Content-Type':'text/html'}).end('<canvas width="65" height="65"></canvas><script type="module" src="/fixture/probe.mjs"></script>');
+ if(p==='/favicon.ico')return r.writeHead(204).end();
+ const base=p.startsWith('/build/')?sdk:p.startsWith('/fixture/')?fixture:null;
+ if(!base)return r.writeHead(404).end();
+ const f=path.resolve(base,p.slice(base===sdk?7:9));
+ if(!f.startsWith(base+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return r.writeHead(404).end();
+ r.writeHead(200,{'Content-Type':f.endsWith('.gltf')?'application/json':f.endsWith('.wasm')?'application/wasm':'text/javascript'});fs.createReadStream(f).pipe(r);
+});
+const out=process.argv[2]||'u11-sheen-furnace-receipt.json';
+const eq=(a,b)=>a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<.001);
+async function main(){
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
+ let browser;
+ try{
+  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-webgpu-adapter=swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface','--enable-unsafe-webgpu']});
+  report.browser=browser.version();
+  for(const backend of ['webgl2','webgpu']){
+   const page=await browser.newPage({viewport:{width:65,height:65},deviceScaleFactor:1}),run={backend,errors:[],external:[]};report.runs.push(run);
+   page.on('pageerror',e=>run.errors.push(e.message));page.on('console',m=>{if(m.type()==='error')run.errors.push(m.text());});
+   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():(run.external.push(r.request().url()),r.abort()));
+   try{
+    await page.goto(origin+'/?backend='+backend);await page.waitForFunction(()=>window.furnaceReady||window.furnaceFailure,undefined,{timeout:120000});
+    Object.assign(run,await page.evaluate(()=>window.furnaceResult||window.furnacePartial));
+    run.failure=await page.evaluate(()=>window.furnaceFailure||null);
+    if(run.shots&&process.env.AIR_ARTIFACT_DIR){
+     fs.mkdirSync(process.env.AIR_ARTIFACT_DIR,{recursive:true});run.shotSha={};
+     for(const [name,img] of Object.entries(run.shots)){const bytes=Buffer.from(img.split(',')[1],'base64');run.shotSha[name]=sha(bytes);fs.writeFileSync(path.join(process.env.AIR_ARTIFACT_DIR,backend+'-'+name+'.png'),bytes);}
+    }
+    delete run.shots;
+   }catch(e){run.failure=String(e.stack||e);}finally{await page.close();}
+  }
+ }finally{await browser?.close();await new Promise(r=>server.close(r));}
+
+ report.completed=report.runs.every(r=>!r.failure&&!r.errors.length&&!r.external.length&&r.rows?.length===144);
+ report.failures=[];
+ const { energy }=require('../../test/fixtures/u11-sheen-furnace/oracle.cjs'),cache=new Map();
+ for(const r of report.runs){
+  if(r.failure||r.errors.length||r.external.length||r.rows?.length!==144){report.failures.push({backend:r.backend,kind:'runtime',failure:r.failure,errors:r.errors,count:r.rows?.length});continue;}
+  for(const v of r.rows.filter(v=>v.ibl&&!v.coatEnabled&&v.sheen===1)){
+   const before=r.rows.find(x=>x.ibl===v.ibl&&x.coatEnabled===v.coatEnabled&&x.base===v.base&&x.nv===v.nv&&x.rough===v.rough&&x.sheen===0),key=[v.rough,v.nv].join('/');
+   if(!cache.has(key))cache.set(key,energy(v.rough,v.nv));
+   const E=cache.get(key),expected=before.linear.slice(0,3).map((x,i)=>x*(1-.8*E)+[.8,.25,.1][i]*E);
+   const abs=v.linear.slice(0,3).map((x,i)=>Math.abs(x-expected[i]));v.independent={E,samples:262144,expected,abs};
+   if(Math.max(...abs)>.02)report.failures.push({backend:r.backend,kind:'sheen-layer-ibl',base:v.base,nv:v.nv,rough:v.rough,actual:v.linear,expected,abs});
+  }
+  for(const v of r.rows.filter(v=>v.ibl&&v.base===1)){
+   if(v.linear.some((x,i)=>i<3&&(x>1.05||x<0)))report.failures.push({backend:r.backend,kind:'white-upper',row:v});
+  }
+  for(const c of r.controls){
+   if(c.env==='black'&&c.linear.slice(0,3).some(v=>Math.abs(v)>.002))report.failures.push({backend:r.backend,kind:'black',control:c});
+   if(c.env==='direct-only'&&c.ibl){const old=r.controls.find(x=>!x.ibl&&x.coatEnabled===c.coatEnabled&&x.env===c.env&&x.sheen===c.sheen);if(!eq(old.linear,c.linear))report.failures.push({backend:r.backend,kind:'direct-only',control:c,reference:old});}
+  }
+ }
+ if(process.env.AIR_LAYER_REFERENCE_RED){
+  const before=JSON.parse(fs.readFileSync(process.env.AIR_LAYER_REFERENCE_RED));
+  for(const r of report.runs)if(r.rows){
+   const old=before.runs.find(x=>x.backend===r.backend);
+   for(const row of r.rows.filter(x=>!x.ibl)){const b=old.rows.find(x=>!x.ibl&&x.coatEnabled===row.coatEnabled&&x.base===row.base&&x.nv===row.nv&&x.rough===row.rough&&x.sheen===row.sheen);if(!b||!eq(b.linear,row.linear)||!eq(b.stored,row.stored))report.failures.push({backend:r.backend,kind:'default-regression',before:b,after:row});}
+  }
+ }
+ report.acceptance=report.completed&&!report.failures.length;
+ fs.writeFileSync(out,JSON.stringify(report,null,2));console.log(JSON.stringify({completed:report.completed,acceptance:report.acceptance,failures:report.failures.length,preview:report.failures.slice(0,8),runs:report.runs.map(r=>({backend:r.backend,rows:r.rows?.length,errors:r.errors,failure:r.failure}))},null,2));process.exitCode=report.acceptance?0:2;
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});

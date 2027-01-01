@@ -13,6 +13,7 @@ const server=http.createServer((q,r)=>{
  if(!f.startsWith(base+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return r.writeHead(404).end();
  r.writeHead(200,{'Content-Type':f.endsWith('.gltf')?'application/json':f.endsWith('.wasm')?'application/wasm':'text/javascript'});fs.createReadStream(f).pipe(r);
 });
+const witnessOnly=process.env.AIR_LAYER_WITNESS_ONLY==='1';
 const out=process.argv[2]||'u11-clearcoat-furnace-receipt.json';
 const eq=(a,b)=>a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<.001);
 async function main(){
@@ -26,7 +27,7 @@ async function main(){
    page.on('pageerror',e=>run.errors.push(e.message));page.on('console',m=>{if(m.type()==='error')run.errors.push(m.text());});
    await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():(run.external.push(r.request().url()),r.abort()));
    try{
-    await page.goto(origin+'/?backend='+backend);await page.waitForFunction(()=>window.furnaceReady||window.furnaceFailure,undefined,{timeout:120000});
+    await page.goto(origin+'/?backend='+backend+(witnessOnly?'&coatWitness=1':''));await page.waitForFunction(()=>window.furnaceReady||window.furnaceFailure,undefined,{timeout:120000});
     Object.assign(run,await page.evaluate(()=>window.furnaceResult||window.furnacePartial));
     run.failure=await page.evaluate(()=>window.furnaceFailure||null);
     if(run.shots&&process.env.AIR_ARTIFACT_DIR){
@@ -37,6 +38,21 @@ async function main(){
    }catch(e){run.failure=String(e.stack||e);}finally{await page.close();}
   }
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
+ if(witnessOnly){
+  const { integral }=require('../../test/fixtures/u11-white-furnace/oracle.cjs'),cache=new Map();
+  report.scope='Actual native coat A/B and directional energy shader witness, independent deterministic GGX quadrature.';
+  report.completed=report.runs.every(r=>!r.failure&&!r.errors.length&&!r.external.length&&r.witnesses?.length===6);
+  report.failures=[];
+  for(const r of report.runs)for(const w of r.witnesses||[]){
+   const key=[w.nv,w.rough].join('/');if(!cache.has(key))cache.set(key,integral(w.rough,0,0,w.nv,0));const q=cache.get(key);
+   const B=(q.singleSpec-.04*q.ess)/.96,A=q.ess-B,favg=.04+.96/21,ms=q.singleSpec*favg*(1-q.ess)/(1-favg*(1-q.ess));
+   w.reference=[A,B,q.singleSpec+ms,w.nv];w.samples=q.samples;
+   w.errors=w.rgba.map((v,i)=>Math.abs(v-w.reference[i]));
+   if(w.errors.slice(0,3).some(e=>e>.02)||w.errors[3]>.003)report.failures.push({backend:r.backend,witness:w});
+  }
+  report.acceptance=report.completed&&!report.failures.length;
+  fs.writeFileSync(out,JSON.stringify(report,null,2));console.log(JSON.stringify({complete:report.completed,acceptance:report.acceptance,runs:report.runs,failures:report.failures},null,2));process.exitCode=report.acceptance?0:2;return;
+ }
  report.completed=report.runs.every(r=>!r.failure&&r.rows?.length===84&&r.comparisons?.length===12);
  report.failures=[];
  for(const r of report.runs){

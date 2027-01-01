@@ -153,13 +153,13 @@ function rawVariant(original, observeAB = false) {
                 sh[language].frag = orig.replace(/CCFragOutput\(color\)/g, 'color');
                 continue;
             }
-            const local = 'vec2 airIBLAB=airGGXDirectionalAB(abs(dot(N,V)),airIBLAlpha);';
+            const local = 'vec3 airCoatReflectance=clamp(airCoatSingle+airCoatMultiple,0.0,1.0);';
             if (!orig.includes(local)) continue;
             const head = 'vec4 CCStandardShadingBase (StandardSurface s, vec4 shadowPos) {';
             if (!orig.includes(head)) throw Error('AB source witness anchor missing');
             sh[language].frag = orig
                 .replace(head, 'vec4 airABWitness=vec4(0.0);\n' + head)
-                .replace(local, local + '\nairABWitness=vec4(airIBLAB,airIBLAlpha,abs(dot(N,V)));')
+                .replace(local, local + '\nairABWitness=vec4(airCoatAB,airCoatReflectance.r,ccNV);')
                 .replace(/CCFragOutput\(color\)/g, 'airABWitness');
         }
         for (const pass of tech.passes) if (pass.program === old) pass.program = sh.name;
@@ -211,6 +211,14 @@ async function pixelsPNG(){
  ctx.putImageData(im,0,0);return c.toDataURL('image/png');
 }
 try{
+ if(new URL(location.href).searchParams.has('coatWitness')){
+  const {inst,renderer,m}=await nativeVariant(true,true),witness=rawVariant(m,true),witnesses=[];
+  renderer.setSharedMaterial(witness,0);
+  for(const nv of [1,.2])for(const rough of [.2,.6,1]){
+   view(nv,0);setCase(witness,.6,1);setCoat(witness,1,rough);const rgba=await frame();witnesses.push({nv,rough,rgba});
+  }
+  inst.dispose();await clock.step();window.furnaceResult={backend,witnesses};
+ }else{
  for(const ibl of [false,true]){
   const {inst,renderer,m}=await nativeVariant(ibl,true),raw=rawVariant(m);
   if(!m.passes[0].defines.USE_AIR_CLEARCOAT)throw Error('actual clearcoat variant absent');
@@ -256,6 +264,7 @@ try{
   inst.dispose();await clock.step();
  }
  window.furnaceResult={backend,rows,controls,calibration,comparisons,shots,whiteFaces:6,format:'RGBA16F',directIlluminance:light.getComponent(cc.DirectionalLight).illuminance,ambientIlluminance:scene.globals.ambient.skyIllum};
+ }
 }catch(e){window.furnaceFailure=String(e.stack||e);window.furnacePartial={rows,controls,calibration,comparisons,shots};throw e;}
 finally{for(const x of owned.reverse())x.destroy();camera.targetTexture=null;target.destroy();scene.globals.skybox.envmap=null;
  cubes.forEach(c=>c.destroy());images.forEach(i=>i.destroy());clock.end();await app.close();}
