@@ -903,7 +903,8 @@ export class LightResource {
         cmdBuffer.updateBuffer(
             this.lightBuffer,
             this.cpuBuffer,
-            (this.lights.length * this.elementSize) / Float32Array.BYTES_PER_ELEMENT,
+            // The command buffer takes bytes, not float elements.
+            this.lights.length * this.elementSize,
         );
     }
 }

@@ -780,7 +780,9 @@ export function SetLightUBO (
     }
 
     if (bHDR) {
-        buffer[index] = luminanceHDR * exposure * kLightMeterScale;
+        // Ranged directional lights carry illuminance (lux), matching the main
+        // directional and legacy forward paths, not punctual luminance.
+        buffer[index] = luminanceHDR * exposure * (light?.type === LightType.RANGED_DIRECTIONAL ? 1 : kLightMeterScale);
     } else {
         buffer[index] = luminanceLDR;
     }
