@@ -496,6 +496,20 @@ export function gltfPhysicalEffect(): EffectAsset {
                 throw new Error(`physical effect: '${ccAnchor}' missing in ${shader.name} [${language}]`);
             }
             frag = frag.replace(ccAnchor, `${sheenDirect}\n#if USE_AIR_CLEARCOAT\n${ccDirect}\n#endif\n${ccAnchor}`);
+            // Keep prior direct/baked lighting separate from ordinary global
+            // cube IBL+ambient. Only the opt-in, non-probe/no-lightmap path
+            // admits the clearcoat indirect energy partition below.
+            const coatIndirectGuard = 'USE_AIR_CLEARCOAT && USE_AIR_IBL_MULTISCATTER && CC_USE_IBL && !CC_USE_REFLECTION_PROBE && !CC_USE_LIGHT_PROBE && !CC_USE_LIGHTMAP && !USE_AIR_VOXEL_PROBES';
+            const coatIndirectAnchor = 'vec3 ambDiff = mix(cc_ambientSky.rgb, cc_ambientGround.rgb, fAmb);';
+            if (!frag.includes(coatIndirectAnchor)) {
+                throw new Error(`physical effect: clearcoat indirect anchor missing in ${shader.name} [${language}]`);
+            }
+            frag = frag.replace(coatIndirectAnchor, [
+                '#if ' + coatIndirectGuard,
+                'vec3 airBeforeCoatIndirect=finalColor;',
+                '#endif',
+                coatIndirectAnchor,
+            ].join(nl));
             // Clearcoat IBL lobe: low-roughness environment reflection off the layer normal.
             const ccIBL = [
                 '#if USE_AIR_CLEARCOAT && CC_USE_IBL',
@@ -510,8 +524,38 @@ export function gltfPhysicalEffect(): EffectAsset {
                 '#else',
                 'vec3 ccEnv = SRGBToLinear(ccEnv4.rgb);',
                 '#endif',
+                '#if ' + coatIndirectGuard,
+                'if(ccF>0.0){',
+                // First-order layer energy partition using the dielectric
+                // coat's own directional single/multiple scatter estimate.
+                // It does not divide or clamp the final rendered radiance.
+                'vec2 airCoatAB=airGGXDirectionalAB(ccNV,max(ccRough*ccRough,0.002));',
+                'vec3 airCoatSingle,airCoatMultiple;',
+                'airIBLMultipleScatter(airCoatAB,vec3(0.04),vec3(1.0),airCoatSingle,airCoatMultiple);',
+                'vec3 airCoatReflectance=clamp(airCoatSingle+airCoatMultiple,0.0,1.0);',
+                'vec3 airCoatNormalDir=RotationVecFromAxisY(airCCNormal,cc_surfaceTransform.z,cc_surfaceTransform.w);',
+                '#if CC_USE_DIFFUSEMAP',
+                'vec4 airCoatDiffuse4=fragTextureLod(cc_diffuseMap,airCoatNormalDir,0.0);',
+                '#if CC_USE_DIFFUSEMAP == IBL_RGBE',
+                'vec3 airCoatIrradiance=unpackRGBE(airCoatDiffuse4);',
+                '#else',
+                'vec3 airCoatIrradiance=SRGBToLinear(airCoatDiffuse4.rgb);',
+                '#endif',
+                '#else',
+                'vec4 airCoatDiffuse4=fragTextureLod(cc_environment,airCoatNormalDir,max(cc_ambientGround.w-1.0,0.0));',
+                '#if CC_USE_IBL == 2',
+                'vec3 airCoatIrradiance=unpackRGBE(airCoatDiffuse4);',
+                '#else',
+                'vec3 airCoatIrradiance=SRGBToLinear(airCoatDiffuse4.rgb);',
+                '#endif',
+                '#endif',
+                'finalColor=airBeforeCoatIndirect+(finalColor-airBeforeCoatIndirect)*(vec3(1.0)-ccF*airCoatReflectance);',
+                'finalColor+=(ccEnv*airCoatSingle+airCoatIrradiance*airCoatMultiple)*cc_ambientSky.w*ccF*s.occlusion;',
+                '}',
+                '#else',
                 'float ccFres = 0.04 + 0.96 * pow(1.0 - ccNV, 5.0);',
                 'finalColor += ccEnv * cc_ambientSky.w * ccF * ccFres;',
+                '#endif',
                 '}',
                 '#endif',
             ].join(nl);
