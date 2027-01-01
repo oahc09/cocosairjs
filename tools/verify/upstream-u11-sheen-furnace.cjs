@@ -51,13 +51,19 @@ async function main(){
     const control=r.rows.find(x=>x.env==='cube-white'&&sameVariant(v,x));
     const colored=r.rows.find(x=>x.env==='panorama-directional'&&sameVariant(v,x));
     const abs=v.stored.slice(0,3).map((c,i)=>Math.abs(c-control.stored[i]));
-    const directionDiff=colored.stored.slice(0,3).map((c,i)=>Math.abs(c-v.stored[i]));
+    // Test directional response in the same pre-alpha source-color units
+    // as OPAQUE. The actual blend-on-black is independently checked against
+    // its opaque control below, including the directional environment.
+    const sourceContribution=v.alphaMode==='BLEND'?v.alpha:1;
+    const directionDiff=colored.stored.slice(0,3).map((c,i)=>Math.abs(c-v.stored[i])/sourceContribution);
     if(Math.max(...abs)>.01||Math.max(...v.stored.slice(0,3))<.03||Math.max(...directionDiff)<.02)report.failures.push({backend:r.backend,kind:'native-panorama-control',row:v,control,colored,abs,directionDiff});
     if(v.alphaMode==='BLEND'||v.alphaMode==='MASK'){
      const opaque=r.rows.find(x=>x.env===v.env&&x.ibl===v.ibl&&x.coatEnabled===v.coatEnabled&&x.sheen===v.sheen&&x.alphaMode==='OPAQUE');
      const expectedFactor=v.alphaMode==='BLEND'?.5:1;
      const diff=v.stored.slice(0,3).map((c,i)=>Math.abs(c-opaque.stored[i]*expectedFactor));
-     if(Math.max(...diff)>.01)report.failures.push({backend:r.backend,kind:'native-alpha-depth-state',row:v,opaque,diff});
+     const coloredOpaque=r.rows.find(x=>x.env===colored.env&&x.ibl===v.ibl&&x.coatEnabled===v.coatEnabled&&x.sheen===v.sheen&&x.alphaMode==='OPAQUE');
+     const coloredDiff=colored.stored.slice(0,3).map((c,i)=>Math.abs(c-coloredOpaque.stored[i]*expectedFactor));
+     if(Math.max(...diff)>.01||Math.max(...coloredDiff)>.01)report.failures.push({backend:r.backend,kind:'native-alpha-depth-state',row:v,opaque,diff,colored,coloredOpaque,coloredDiff});
     }
    }
   }
