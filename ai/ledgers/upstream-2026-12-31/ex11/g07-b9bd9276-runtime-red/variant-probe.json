@@ -1,0 +1,115 @@
+{
+  "device": 8,
+  "enum": 8,
+  "deviceManager": 8,
+  "passGetter": "get material() {\n    var _deviceManager$gfxDev;\n    if (!this._material && !EDITOR && ((_deviceManager$gfxDev = deviceManager.gfxDevice) == null ? void 0 : _deviceManager$gfxDev.gfxAPI) === API.WEBGPU) {\n      const stock = EffectAsset.get(this.effectName);\n      const effect = stock && airHbaoNativeGridEffect(stock);\n      if (effect) {\n        const mat = new Material();\n        mat._uuid = `${this.name}-${effect.name}-material`;\n        mat.initialize({\n          effectAsset: effect\n        });\n        this._material = mat;\n      }\n    }\n    return super.material;\n  }",
+  "material": {
+    "name": "pipeline/post-process/hbao",
+    "shaders": [
+      {
+        "name": "pipeline/post-process/hbao|hbao-vs|hbao-fs",
+        "hash": 3465281292,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution cc_screenSize.xy",
+          "#define g_InvAOResolution cc_screenSize.zw",
+          "#define g_InvFullResolution cc_screenSize.zw"
+        ]
+      },
+      {
+        "name": "pipeline/post-process/hbao|hbao-vs|blurx-fs",
+        "hash": 2628481242,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution cc_screenSize.xy",
+          "#define g_InvAOResolution cc_screenSize.zw",
+          "#define g_InvFullResolution cc_screenSize.zw"
+        ]
+      },
+      {
+        "name": "pipeline/post-process/hbao|hbao-vs|blury-fs",
+        "hash": 3381939462,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution cc_screenSize.xy",
+          "#define g_InvAOResolution cc_screenSize.zw",
+          "#define g_InvFullResolution cc_screenSize.zw"
+        ]
+      },
+      {
+        "name": "pipeline/post-process/hbao|hbao-vs|combine-fs",
+        "hash": 3703032938,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution cc_screenSize.xy",
+          "#define g_InvAOResolution cc_screenSize.zw",
+          "#define g_InvFullResolution cc_screenSize.zw"
+        ]
+      }
+    ],
+    "programs": [
+      "pipeline/post-process/hbao|hbao-vs|hbao-fs",
+      "pipeline/post-process/hbao|hbao-vs|blurx-fs",
+      "pipeline/post-process/hbao|hbao-vs|blury-fs",
+      "pipeline/post-process/hbao|hbao-vs|combine-fs"
+    ]
+  },
+  "stock": {
+    "name": "pipeline/post-process/hbao",
+    "shaders": [
+      {
+        "name": "pipeline/post-process/hbao|hbao-vs|hbao-fs",
+        "hash": 3465281292,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution cc_screenSize.xy",
+          "#define g_InvAOResolution cc_screenSize.zw",
+          "#define g_InvFullResolution cc_screenSize.zw"
+        ]
+      },
+      {
+        "name": "pipeline/post-process/hbao|hbao-vs|blurx-fs",
+        "hash": 2628481242,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution cc_screenSize.xy",
+          "#define g_InvAOResolution cc_screenSize.zw",
+          "#define g_InvFullResolution cc_screenSize.zw"
+        ]
+      },
+      {
+        "name": "pipeline/post-process/hbao|hbao-vs|blury-fs",
+        "hash": 3381939462,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution cc_screenSize.xy",
+          "#define g_InvAOResolution cc_screenSize.zw",
+          "#define g_InvFullResolution cc_screenSize.zw"
+        ]
+      },
+      {
+        "name": "pipeline/post-process/hbao|hbao-vs|combine-fs",
+        "hash": 3703032938,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution cc_screenSize.xy",
+          "#define g_InvAOResolution cc_screenSize.zw",
+          "#define g_InvFullResolution cc_screenSize.zw"
+        ]
+      }
+    ],
+    "programs": [
+      "pipeline/post-process/hbao|hbao-vs|hbao-fs",
+      "pipeline/post-process/hbao|hbao-vs|blurx-fs",
+      "pipeline/post-process/hbao|hbao-vs|blury-fs",
+      "pipeline/post-process/hbao|hbao-vs|combine-fs"
+    ]
+  },
+  "variant": null,
+  "passPrograms": [
+    "pipeline/post-process/hbao|hbao-vs|hbao-fs",
+    "pipeline/post-process/hbao|hbao-vs|blurx-fs",
+    "pipeline/post-process/hbao|hbao-vs|blury-fs",
+    "pipeline/post-process/hbao|hbao-vs|combine-fs"
+  ]
+}

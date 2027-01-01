@@ -47,7 +47,12 @@ export function deriveHbaoNativeGridShaders (stock: EffectAsset): EffectAsset.IS
         const original = shaders.find((shader) => shader.name === `${STOCK}|hbao-vs|${suffix}` && shader.hash === hash);
         if (!original) return null;
         if (suffix !== 'combine-fs') {
-            if (!original.glsl4?.frag.includes('layout(set = 1, binding = 1) uniform sampler2D DepthTex;')) return null;
+            // Custom ProgramLibrary remaps graph bindings on registration. The
+            // frozen name/hash/anchors are unchanged, but the numeric set and
+            // binding are now drawn from the actual phase layout. Accept exactly
+            // one named combined sampler declaration rather than frozen numbers.
+            const depthSampler = /layout\(set\s*=\s*\d+,\s*binding\s*=\s*\d+\)\s*uniform\s+sampler2D\s+DepthTex;/g;
+            if ((original.glsl4?.frag.match(depthSampler) || []).length !== 1) return null;
             for (const [old, replacement] of ANCHORS) {
                 if (original.glsl4.frag.split(old).length !== 2) return null;
                 original.glsl4.frag = original.glsl4.frag.replace(old, replacement);
