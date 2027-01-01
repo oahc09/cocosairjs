@@ -80,6 +80,19 @@ describe('glTF T5.2 anisotropy', () => {
         }
     });
 
+    test('derived anisotropy reflects a direction-dependent global environment without changing zero strength or probe routes', () => {
+        const shader = gltfPhysicalEffect().shaders.find((x) => x.name.includes('standard-fs'))!;
+        for (const language of ['glsl1', 'glsl3', 'glsl4'] as const) {
+            const stage = (shader as unknown as Record<string, { frag: string } | undefined>)[language];
+            if (!stage) { continue; }
+            expect(stage.frag).toContain('#if USE_AIR_ANISOTROPY && !CC_USE_REFLECTION_PROBE');
+            expect(stage.frag).toContain('if(airAnisoStrength>0.0)');
+            expect(stage.frag).toContain('V-airAnisoB*dot(V,airAnisoB)');
+            expect(stage.frag).toContain('if(airAnisoBentLength2>1e-8)');
+            expect(stage.frag).toContain('fragTextureLod(cc_environment,airAnisoReflection,');
+        }
+    });
+
     test('loader end to end applies anisotropy and stable-codes invalid bodies', async () => {
         const f = fixture();
         f.json.meshes![0].primitives[0].material = 0;

@@ -435,6 +435,31 @@ export function gltfPhysicalEffect(): EffectAsset {
                 // Insert before closing CC_USE_IBL but outside the non-probe branch only
                 // when no probe route is active. Preserve identical ordinary shader code.
                 return before + [
+                    // KHR_materials_anisotropy (Khronos README blob 5adb68e1):
+                    // project V onto the plane normal to the rotated bitangent, then
+                    // bend the normal and reflection toward the center of the anisotropic lobe.
+                    // A single PMREM sample is an approximation, not a directional convolution.
+                    // Leave zero strength, degenerate grazing projection and probe paths unchanged.
+                    '#if USE_AIR_ANISOTROPY && !CC_USE_REFLECTION_PROBE',
+                    'if(airAnisoStrength>0.0){',
+                    'vec3 airAnisoBentV=V-airAnisoB*dot(V,airAnisoB);',
+                    'float airAnisoBentLength2=dot(airAnisoBentV,airAnisoBentV);',
+                    'if(airAnisoBentLength2>1e-8){',
+                    'float airAnisoRough=clamp(s.roughness,0.0,1.0);',
+                    'float airAnisoBend=1.0-clamp(airAnisoStrength,0.0,1.0)*(1.0-airAnisoRough);',
+                    'airAnisoBend*=airAnisoBend; airAnisoBend*=airAnisoBend;',
+                    'vec3 airAnisoBentN=normalize(mix(normalize(airAnisoBentV),N,airAnisoBend));',
+                    'vec3 airAnisoReflection=normalize(mix(reflect(-V,airAnisoBentN),airAnisoBentN,airAnisoRough*airAnisoRough));',
+                    'airAnisoReflection=RotationVecFromAxisY(airAnisoReflection,cc_surfaceTransform.z,cc_surfaceTransform.w);',
+                    'vec4 airAnisoEnv=fragTextureLod(cc_environment,airAnisoReflection,airAnisoRough*(cc_ambientGround.w-1.0));',
+                    '#if CC_USE_IBL == 2',
+                    'env=unpackRGBE(airAnisoEnv);',
+                    '#else',
+                    'env=SRGBToLinear(airAnisoEnv.rgb);',
+                    '#endif',
+                    '}',
+                    '}',
+                    '#endif',
                     '#if USE_AIR_RETROREFLECTION && !CC_USE_REFLECTION_PROBE',
                     'if(airRetroWeight>0.0){vec3 rr=RotationVecFromAxisY(V.xyz,cc_surfaceTransform.z,cc_surfaceTransform.w);',
                     'vec4 retroEnv=fragTextureLod(cc_environment,rr,s.roughness*(cc_ambientGround.w-1.0));',
