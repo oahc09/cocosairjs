@@ -273,80 +273,64 @@ const rayOBB = (function (): (ray: Ray, obb: OBB) => number {
  * @returns @zh 如果没有相交，返回 0 ，否则返回非 0。 @en zero if no intersection, otherwise returns a non-zero value.
  */
 const rayCapsule = (function (): (ray: Ray, capsule: Capsule) => number {
-    const v3_0 = v3();
-    const v3_1 = v3();
-    const v3_2 = v3();
-    const v3_3 = v3();
-    const v3_4 = v3();
-    const v3_5 = v3();
-    const v3_6 = v3();
-    const sphere_0 = new Sphere();
+    const axis = v3();
+    const direction = v3();
+    const offset = v3();
+    const crossD = v3();
+    const crossO = v3();
+    const sphere = new Sphere();
+
+    // A full endpoint sphere includes a surface buried inside the capsule. Only
+    // admit roots on its outward hemisphere, including the shared rim.
+    function capHit (origin: Vec3, center: Vec3, radiusSq: number, axialOrigin: number, axialDir: number): number {
+        vec3Subtract(offset, center, origin);
+        const along = vec3Dot(offset, direction);
+        const delta = radiusSq - vec3Cross(crossO, offset, direction).lengthSqr();
+        if (delta < 0) { return Infinity; }
+        const span = Math.sqrt(delta);
+        const entry = along - span;
+        if (entry >= 0 && axialOrigin + entry * axialDir >= 0) { return entry; }
+        const exit = along + span;
+        return exit >= 0 && axialOrigin + exit * axialDir >= 0 ? exit : Infinity;
+    }
+
     return function (ray: Ray, capsule: Capsule): number {
+        if (ray.d.lengthSqr() === 0) { return 0; }
         const A = capsule.ellipseCenter0;
         const B = capsule.ellipseCenter1;
-        const BA = vec3Subtract(v3_1, B, A);
-        if (BA.length() < EPSILON) {
-            // deduce to sphere
-            sphere_0.radius = capsule.radius;
-            sphere_0.center.set(capsule.ellipseCenter0);
-            return intersect.raySphere(ray, sphere_0);
+        vec3Subtract(axis, B, A);
+        const axisSq = axis.lengthSqr();
+        if (axisSq < EPSILON * EPSILON) {
+            sphere.radius = capsule.radius;
+            sphere.center.set(A);
+            return intersect.raySphere(ray, sphere);
         }
 
-        const O = ray.o;
-        const OA = vec3Subtract(v3_2, O, A);
-        const vRayNorm = Vec3.normalize(v3_0, ray.d);
-        const VxBA = vec3Cross(v3_3, vRayNorm, BA);
-        const a = VxBA.lengthSqr();
-        if (a === 0) {
-            sphere_0.radius = capsule.radius;
-            const BO = vec3Subtract(v3_4, B, O);
-            if (OA.lengthSqr() < BO.lengthSqr()) {
-                sphere_0.center.set(A);
-            } else {
-                sphere_0.center.set(B);
-            }
-            return intersect.raySphere(ray, sphere_0);
+        Vec3.normalize(direction, ray.d);
+        vec3Subtract(offset, ray.o, A);
+        const axialOrigin = vec3Dot(offset, axis);
+        const axialDir = vec3Dot(direction, axis);
+        const radiusSq = capsule.radius * capsule.radius;
+        const a = vec3Cross(crossD, direction, axis).lengthSqr();
+        let nearest = Infinity;
+        if (a > 0) {
+            vec3Cross(crossO, offset, axis);
+            const b = vec3Dot(crossD, crossO);
+            const c = crossO.lengthSqr() - radiusSq * axisSq;
+            const delta = b * b - a * c;
+            if (delta < 0) { return 0; } // The entire capsule lies within the infinite cylinder.
+            const span = Math.sqrt(delta);
+            const entry = (-b - span) / a;
+            const entryAxis = axialOrigin + entry * axialDir;
+            if (entry >= 0 && entryAxis >= 0 && entryAxis <= axisSq) { return entry; }
+            const exit = (-b + span) / a;
+            const exitAxis = axialOrigin + exit * axialDir;
+            if (exit >= 0 && exitAxis >= 0 && exitAxis <= axisSq) { nearest = exit; }
         }
 
-        const OAxBA = vec3Cross(v3_4, OA, BA);
-        const ab2 = BA.lengthSqr();
-        const b = 2 * vec3Dot(VxBA, OAxBA);
-        const radiusSqr = capsule.radius * capsule.radius;
-        const c = OAxBA.lengthSqr() - (radiusSqr * ab2);
-        const d = b * b - 4 * a * c;
-
-        if (d < 0) { return 0; }
-
-        const t = (-b - Math.sqrt(d)) / (2 * a);
-        if (t < 0) {
-            sphere_0.radius = capsule.radius;
-            const BO = vec3Subtract(v3_5, B, O);
-            if (OA.lengthSqr() < BO.lengthSqr()) {
-                sphere_0.center.set(capsule.ellipseCenter0);
-            } else {
-                sphere_0.center.set(capsule.ellipseCenter1);
-            }
-            return intersect.raySphere(ray, sphere_0);
-        } else {
-            // Limit intersection between the bounds of the cylinder's end caps.
-            const iPos = vec3ScaleAndAdd(v3_5, ray.o, vRayNorm, t);
-            const iPosLen = vec3Subtract(v3_6, iPos, A);
-            const tLimit = vec3Dot(iPosLen, BA) / ab2;
-
-            if (tLimit >= 0 && tLimit <= 1) {
-                return t;
-            } else if (tLimit < 0) {
-                sphere_0.radius = capsule.radius;
-                sphere_0.center.set(capsule.ellipseCenter0);
-                return intersect.raySphere(ray, sphere_0);
-            } else if (tLimit > 1) {
-                sphere_0.radius = capsule.radius;
-                sphere_0.center.set(capsule.ellipseCenter1);
-                return intersect.raySphere(ray, sphere_0);
-            } else {
-                return 0;
-            }
-        }
+        nearest = mathMin(nearest, capHit(ray.o, A, radiusSq, -axialOrigin, -axialDir),
+            capHit(ray.o, B, radiusSq, axialOrigin - axisSq, axialDir));
+        return nearest < Infinity ? nearest : 0;
     };
 }());
 
@@ -1073,28 +1057,48 @@ const sphereFrustum = function (sphere: Sphere, frustum: Frustum): number {
  */
 const sphereFrustumAccurate = (function (): (sphere: Sphere, frustum: Frustum) => number {
     const pt = v3();
-    const map = [1, -1, 1, -1, 1, -1];
+    const edge = v3();
+    const offset = v3();
+    // Two four-corner rings and their four connecting edges (Frustum.vertices).
+    const edges = [0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7];
     return function (sphere: Sphere, frustum: Frustum): number {
-        for (let i = 0; i < 6; i++) {
-            const plane = frustum.planes[i];
-            const r = sphere.radius;
-            const c = sphere.center;
-            const n = plane.n;
-            const d = plane.d;
-            const dot = vec3Dot(n, c);
-            // frustum plane normal points to the inside
-            if (dot + r < d) return 0; // completely outside
-            else if (dot - r > d) { continue; }
-            // in case of false positives
-            // has false negatives, still working on it
-            vec3Add(pt, c, vec3MultiplyScalar(pt, n, r));
-            for (let j = 0; j < 6; j++) {
-                if (j === i || j === i + map[i]) { continue; }
-                const test = frustum.planes[j];
-                if (vec3Dot(test.n, pt) < test.d) { return 0; }
-            }
+        const c = sphere.center;
+        const r2 = sphere.radius * sphere.radius;
+        const planes = frustum.planes;
+        let outside = 0;
+        for (let i = 0; i < 6; ++i) {
+            const p = planes[i];
+            const signed = vec3Dot(p.n, c) - p.d;
+            if (signed >= 0) { continue; }
+            if (signed * signed > r2 * Vec3.lengthSqr(p.n)) { return 0; }
+            outside |= 1 << i;
         }
-        return 1;
+        if (!outside) { return 1; }
+
+        // A closest point on a finite convex frustum lies on a face interior,
+        // an edge, or a vertex. First try orthogonal projections onto visible faces.
+        for (let i = 0; i < 6; ++i) {
+            if (!(outside & (1 << i))) { continue; }
+            distance.pt_point_plane(pt, c, planes[i]);
+            let j = 0;
+            for (; j < 6; ++j) {
+                if (j !== i && vec3Dot(planes[j].n, pt) < planes[j].d) { break; }
+            }
+            if (j === 6) { return 1; }
+        }
+
+        // Clamping to finite segments also covers both endpoints. No per-query allocations.
+        const vertices = frustum.vertices;
+        for (let k = 0; k < edges.length; k += 2) {
+            const a = vertices[edges[k]];
+            vec3Subtract(edge, vertices[edges[k + 1]], a);
+            vec3Subtract(offset, c, a);
+            const length2 = Vec3.lengthSqr(edge);
+            const t = length2 > 0 ? mathMin(1, mathMax(0, vec3Dot(offset, edge) / length2)) : 0;
+            vec3ScaleAndAdd(pt, a, edge, t);
+            if (vec3SquaredDistance(c, pt) <= r2) { return 1; }
+        }
+        return 0;
     };
 }());
 

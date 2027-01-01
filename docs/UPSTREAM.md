@@ -1,5 +1,7 @@
 # UPSTREAM
 
+2027-01-01 frustum plane reconstruction: preserve matrix-created and shape-created vertex ring order while rebuilding inward-facing planes in left/right/bottom/top/near/far order. This fixes CPU culling after transforming a matrix-created frustum or reflecting a shape-created one. Regression: `test/smoke/frustum-plane-rebuild.test.ts`.
+
 2026-12-30 static mesh batching: `Mesh.merge` repacks each indexed primitive using its largest actual post-merge vertex reference (not the combined index count), avoids WebGL2 fixed-restart values, uses only uint16/uint32 on WebGPU, and records the aligned buffer offset. Regression: `test/smoke/static-mesh-batch-indices.test.ts`; WebGL2/WebGPU fixture: `test/fixtures/static-mesh-batch/index.html?vertices=257&backend=webgl2` (or `backend=webgpu`). No changes to `createMesh` input handling.
 
 2026-12-27 tapered primitive normals: cylinder side normals now use the radial change per unit height, including cones generated through the same path. End caps and equal-radius cylinders are unchanged. See `test/smoke/tapered-cylinder-normals.test.ts`.
@@ -776,6 +778,10 @@ AIR uses absolute scale components for OBB half extents in both transforms and b
 
 2026-12-29 primitives: `wireframed()` and its legacy index-array helper now deduplicate triangle edges without truncating 32-bit vertex indices. First-visit orientation and order are unchanged. Regression: `test/smoke/wide-wireframe-indices.test.ts`.
 
+### Ray intersections with a capsule
+
+AIR checks the finite cylinder wall and the outward hemispheres. A ray starting inside can hit the forward exit; a sphere surface buried inside the capsule is not a hit. The builtin physics queries use this distance for picking and maximum-distance filtering. Regression: `test/smoke/ray-capsule-surface.test.ts`.
+
 ### Capsule overlap with a zero-length center segment
 
 AIR routes a collapsed capsule center segment through the existing sphere-capsule test, regardless of operand order. Strict contact exclusion is preserved, and ordinary nonzero segments retain the original closest-line algorithm. Regression: `test/smoke/capsule-zero-height-overlap.test.ts`.
@@ -791,3 +797,7 @@ index 65535 in a 32-bit element buffer: in a 16-bit WebGL2 indexed draw it is th
 primitive-restart token, so a triangle referencing that vertex disappears without a GL error.
 The width is chosen by the indices used, not by the total vertex count. Indices up to 65534
 remain 16-bit; dynamic geometry with explicit index widths is unchanged.
+
+## Accurate sphere / frustum intersections
+
+The fast plane-only predicate is unchanged. For a finite convex frustum, the accurate query tests face projections and finite edge segments (including endpoints); it counts tangency as contact. Testing one point offset from the sphere center for each plane could reject a sphere that actually crossed a frustum edge. Regression: `test/smoke/sphere-frustum-accurate.test.ts`.
