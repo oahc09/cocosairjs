@@ -4,7 +4,7 @@
 
 | Work package | What was established | What remains |
 |---|---|---|
-| RC00 Baseline | Current main `c3ea6345`; ten work packages, 65 numbered items and 12 release gates tracked in [the work index](work-index-2027-01-01.json). | No independent acceptance; 29 partial + 6 partial/not signed + 30 not verified. None of the 12 gates is signed. |
+| RC00 Baseline | Current main `c3ea6345`; ten work packages, 65 numbered items and 12 release gates tracked in [the work index](work-index-2027-01-01.json). | No independent acceptance; 30 partial + 6 partial/not signed + 29 not verified. None of the 12 gates is signed. |
 | RC01 Repository | Production SDK from `c49c3f2b` built/packed/independently installed. Source map, TypeScript, formatting, WASM and package consumer checks passed. All 307 discovered Jest suites ran at fixed `c7ffa202` with unchanged project tests and release SDK. | 289 passed suites / 18 failed; 4,376 passed assertions / 295 failed; skipped or TODO: 0; 17 frozen titles not found. Details and root causes below. |
 | RC02 SDK, CLI and assets | SDK 710 installed files; real template and 3 source-bound consumers. Reproducible 371-file game packs. GLB, Meshopt, Draco and KTX2/Basis tested using release files. | All-format visual/size/performance matrix, multi-platform delivery and final candidate confirmation not finished. |
 | RC03 Windows | Static x64 PE packages for Rune Expedition, Star Tide Defense, Refraction Sanctum and newly created Crystal Trail. Current template can now go from Windows to Steam preparation without false identity mismatch. | Packaging on Linux is not a Windows launch, native GPU evidence or independent user input. |
@@ -52,3 +52,5 @@ Additional actual [sprite atlas, bitmap font and sound loader](atlas-font-audio-
 [Packed production desktop host configuration](desktop-host-static-config-2027-01-01.json) explicitly disables devtools; existing sandbox/Node restrictions and policy remain. This is actual packed artifact/static verification only, not Windows launch or a signed host review.
 
 A **separate new uninterrupted 20-minute Star Tide victory** was completed after the reset, not resumed or spliced. [Actual current-content continuous run and terminal reopen](continuous-star-tide-victory-2027-01-01.json) records the exact a906 input, 36,000 normal game ticks and 1,219.288 wall-clock seconds, three chiefs, actual same-profile reopen. The earlier interruption is retained as history. One navigator/one map/low software-browser playthrough does not complete the broader RC06-B2 role/map/defeat/native-device matrix.
+
+[Measured actual six-bus audio lifecycle](audio-mixer-2027-01-01.json) uses the supplied short project sample and real browser decoder/playhead, including voice limit and release, mute/fade/persistence. Physical listening and target audio remain unverified.
