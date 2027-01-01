@@ -309,5 +309,13 @@ export class Sphere {
 
         this.mergePoint(_min);
         this.mergePoint(_max);
+
+        // The diagonal merge retains the old sphere. Its shifted center can be
+        // farthest from a mixed min/max corner, not either diagonal endpoint.
+        const { x, y, z } = this.center;
+        const dx = Math.max(Math.abs(_min.x - x), Math.abs(_max.x - x));
+        const dy = Math.max(Math.abs(_min.y - y), Math.abs(_max.y - y));
+        const dz = Math.max(Math.abs(_min.z - z), Math.abs(_max.z - z));
+        this.radius = Math.max(this.radius, Math.sqrt(dx * dx + dy * dy + dz * dz));
     }
 }
