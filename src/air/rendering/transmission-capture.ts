@@ -29,7 +29,7 @@
  * transmission meshes sampling that scene color with a normal/ior refracted offset, with
  * Beer-Lambert absorption from KHR_materials_volume and RGB channel dispersion.
  *
- * The capability is armed only while a capture is enabled on a WebGL2 device; while unarmed the
+ * The capability is armed for a WebGL2 capture or the explicit single-view WebGPU experiment; while unarmed the
  * three extensions report `device-dependent`, so a required file fails cleanly instead of
  * rendering an opaque surface and pretending to support transmission (project + Khronos rule).
  */
@@ -38,7 +38,7 @@ import { Component } from '../../cocos/scene-graph/component';
 import { Node } from '../../cocos/scene-graph/node';
 import { Layers } from '../../cocos/scene-graph/layers';
 import { Camera } from '../../cocos/misc/camera-component';
-import { API, deviceManager } from '../../cocos/gfx';
+import { API, deviceManager, Format, FormatFeatureBit } from '../../cocos/gfx';
 import { builtinResMgr } from '../../cocos/asset/asset-manager/builtin-res-mgr';
 import { TextureBase } from '../../cocos/asset/assets/texture-base';
 import { AirRenderTarget, createAirRenderTarget } from './render-target';
@@ -46,6 +46,7 @@ import { RenderTexture } from '../../cocos/asset/assets/render-texture';
 import { Material } from '../../cocos/asset/assets/material';
 import { MeshRenderer } from '../../cocos/3d/framework/mesh-renderer';
 import { Vec4 } from '../../cocos/core/math';
+import { director } from '../../cocos/game/director';
 import { setAirTransmissionCaptureCamera, setAirTransmissionMainViewBinder } from './transmission-pass-filter';
 import { setTransmissionPipelineAvailable } from '../assets/gltf/material/transmission-capability';
 
@@ -53,9 +54,18 @@ import { setTransmissionPipelineAvailable } from '../assets/gltf/material/transm
 export const TRANSMISSION_LAYER = 1 << 26;
 
 const active = new Set<AirTransmissionCapture>();
+const experimentalWebGPUViews = new WeakSet<AirTransmissionCapture>();
+
+function captureDeviceCapable(capture: AirTransmissionCapture): boolean {
+    if (webgl2Capable()) return true;
+    const device = deviceManager.gfxDevice;
+    const required = FormatFeatureBit.RENDER_TARGET | FormatFeatureBit.SAMPLED_TEXTURE;
+    return experimentalWebGPUViews.has(capture) && device?.gfxAPI === API.WEBGPU
+        && !!director.root?.usesCustomPipeline && (device.getFormatFeatures(Format.RGBA8) & required) === required;
+}
 
 function refreshTransmissionCapability (): void {
-    const armed = webgl2Capable() && [...active].some((capture) => capture.enabledInHierarchy
+    const armed = [...active].some((capture) => captureDeviceCapable(capture) && capture.enabledInHierarchy
         && !!capture.mainCamera && !!capture.sceneColor?.isValid);
     setTransmissionPipelineAvailable(armed, armed ? 'scene-color capture active' : 'no active transmission capture');
 }
@@ -65,6 +75,9 @@ export interface AirTransmissionOptics {
     projected?: boolean;
     /** Opt in to a same-frame, roughness-selected filterable scene color mip chain. */
     roughnessMipmaps?: boolean;
+    /** Experimental Custom WebGPU full-viewport, single native camera capture.
+     * Deferred multi-view rebinding, projected optics and mip chains remain unsupported. */
+    experimentalWebGPUSingleView?: boolean;
 }
 interface TransmissionOwner {
     capture: AirTransmissionCapture;
@@ -117,9 +130,14 @@ export class AirTransmissionCapture extends Component {
     /** Configure before assigning mainCamera. Legacy optical behavior remains the default. */
     public configureOptics(options: AirTransmissionOptics): void {
         if (this._main || this._off) throw new Error('[AIR_E_TRANSMISSION_OPTICS] configure before assigning mainCamera');
-        if (!options || Object.keys(options).some((key) => !['projected', 'roughnessMipmaps'].includes(key))
+        if (!options || Object.keys(options).some((key) => !['projected', 'roughnessMipmaps', 'experimentalWebGPUSingleView'].includes(key))
             || Object.values(options).some((value) => typeof value !== 'boolean'))
-            throw new Error('[AIR_E_TRANSMISSION_OPTICS] expected projected/roughnessMipmaps booleans');
+            throw new Error('[AIR_E_TRANSMISSION_OPTICS] expected supported optical option booleans');
+        if (options.experimentalWebGPUSingleView && (options.projected || options.roughnessMipmaps)) {
+            throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] experimental WebGPU does not support projected/mip optics');
+        }
+        if (options.experimentalWebGPUSingleView) experimentalWebGPUViews.add(this);
+        else experimentalWebGPUViews.delete(this);
         this._optics = Number(options.projected ?? false) + 2 * Number(options.roughnessMipmaps ?? false);
     }
 
@@ -171,6 +189,11 @@ export class AirTransmissionCapture extends Component {
 
     private _assertUniqueMain(camera: Camera): void {
         for (const capture of active) {
+            if (capture !== this && capture.enabledInHierarchy && capture.mainCamera
+                && capture.node.scene === this.node.scene && deviceManager.gfxDevice?.gfxAPI === API.WEBGPU
+                && (experimentalWebGPUViews.has(capture) || experimentalWebGPUViews.has(this))) {
+                throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] deferred same-scene multiple captures are unsupported');
+            }
             if (capture !== this && capture.enabledInHierarchy && capture.mainCamera === camera) {
                 throw new Error('AirTransmissionCapture: only one capture per main camera is supported');
             }
@@ -460,6 +483,20 @@ export class AirTransmissionCapture extends Component {
     }
 
     private _assertOpticsCamera(main: Camera): void {
+        if (experimentalWebGPUViews.has(this)) {
+            const { x, y, width, height } = main.rect;
+            if (!captureDeviceCapable(this) || deviceManager.gfxDevice?.gfxAPI !== API.WEBGPU
+                || main.projection !== Camera.ProjectionType.PERSPECTIVE || x !== 0 || y !== 0 || width !== 1 || height !== 1) {
+                throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] experimental capture needs a full-viewport Custom WebGPU perspective camera');
+            }
+            // Shared material values are not safe across other deferred views.
+            // Until immutable per-view descriptor snapshots are available, fail closed.
+            const camera = main.camera;
+            if (camera?.scene?.cameras.some((view) => view.enabled && view !== camera && view !== this._off?.camera
+                && (view.visibility & camera.visibility) !== 0)) {
+                throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] overlapping deferred camera is unsupported');
+            }
+        }
         if (!this._optics) return;
         const { x, y, width, height } = main.rect;
         if (!webgl2Capable() || main.projection !== Camera.ProjectionType.PERSPECTIVE
@@ -495,7 +532,7 @@ export class AirTransmissionCapture extends Component {
         setAirTransmissionCaptureCamera(off.camera, this.enabledInHierarchy);
         // Arm immediately once the offscreen target exists; material builders read the
         // capability at parse time (before any lateUpdate has run).
-        if (webgl2Capable()) { setTransmissionPipelineAvailable(true, 'scene-color capture active'); }
+        if (captureDeviceCapable(this)) { setTransmissionPipelineAvailable(true, 'scene-color capture active'); }
     }
 
     private _teardown (): void {
