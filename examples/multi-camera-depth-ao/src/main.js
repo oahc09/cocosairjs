@@ -1,11 +1,10 @@
 import * as cc from 'cocosair';
+import { installAssetLifecycle } from '../../shared/asset-lifecycle.js';
 const args = new URLSearchParams(location.search),
     test = args.has('step'),
     backend = args.get('renderer') === 'webgpu' ? 'webgpu' : 'webgl2';
 if (test) document.body.dataset.test = 'on';
-const raw = await (
-    await fetch(new URL('../../shared/custom-pipeline/custom-effects.json', import.meta.url))
-).json();
+const raw = await (await fetch(new URL('../../shared/custom-pipeline/custom-effects.json', import.meta.url))).json();
 cc.settings.overrideSettings('rendering', 'customPipeline', true);
 cc.settings.overrideSettings(
     'rendering',
@@ -170,11 +169,42 @@ function cutoutDoc() {
         scene: 0,
     });
 }
-const asset = await new cc.GLTFLoader().parseAsync(cutoutDoc()),
+let asset, cutout;
+function ownedCutout() {
+    if (!asset || !cutout) return [];
+    const entries = [
+        { name: 'Cutout glTF asset', ref: asset },
+        { name: 'Cutout scene root', ref: cutout.root },
+    ];
+    for (const [kind, list] of Object.entries({
+        mesh: asset.meshes,
+        material: asset.materials,
+        texture: asset.textures,
+    }))
+        [...new Set(list)].forEach((ref, i) => entries.push({ name: 'Cutout ' + kind + ' ' + i, ref }));
+    return entries;
+}
+async function acquireCutout() {
+    asset = await new cc.GLTFLoader().parseAsync(cutoutDoc());
     cutout = asset.instantiate();
-scene.addChild(cutout.root);
-cutout.root.setPosition(0, 0, -2);
-cutout.root.walk((n) => (n.layer = B));
+    scene.addChild(cutout.root);
+    cutout.root.setPosition(0, 0, -2);
+    cutout.root.walk((n) => (n.layer = B));
+    cutout.root.setRotationFromEuler(0, state.shape * 25, 0);
+    return ownedCutout();
+}
+function releaseCutout() {
+    cutout?.dispose();
+    asset?.destroy();
+    cutout = asset = null;
+}
+await acquireCutout();
+installAssetLifecycle({
+    label: 'multi-camera-depth-ao',
+    hold: ownedCutout,
+    release: releaseCutout,
+    reacquire: acquireCutout,
+});
 b.c.usePostProcess = false; // User-authored explicit pass also works with stock default route.
 const template = raw.find((x) => x.name === 'pipeline/post-process/hbao');
 const depthEffect = new cc.EffectAsset();
@@ -377,7 +407,7 @@ function apply() {
     if (state.depthB) requests.add(b.c.camera);
     a.c.priority = state.reverse ? -9 : -10;
     b.c.priority = state.reverse ? -10 : -9;
-    cutout.root.setRotationFromEuler(0, state.shape * 25, 0);
+    cutout?.root.setRotationFromEuler(0, state.shape * 25, 0);
     for (const k of ['ao', 'depthA', 'depthB', 'reverse']) $(k).setAttribute('aria-pressed', String(state[k]));
     captionA.getComponent(cc.Label).string =
         'A  ·  ' + (state.depthA ? 'depth request' : state.ao ? 'contact AO' : 'color only');
@@ -428,8 +458,7 @@ async function close() {
     window.removeEventListener('resize', layout);
     clock?.end();
     await root.device.nativeDevice?.queue.onSubmittedWorkDone();
-    cutout.dispose();
-    asset.destroy();
+    releaseCutout();
     for (const t of targets) t.destroy();
     for (const m of meshes) m.destroy();
     for (const m of materials) m.destroy();

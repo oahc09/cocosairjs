@@ -26,7 +26,11 @@ async function main() {
     };
     const server = http.createServer((req, res) => {
         const rel = new URL(req.url, 'http://localhost').pathname.slice(1);
-        if (![example + '/', customAssets + '/', 'build/'].some((p) => rel.startsWith(p)))
+        if (
+            ![example + '/', customAssets + '/', 'examples/shared/asset-lifecycle.js', 'build/'].some((p) =>
+                rel.startsWith(p),
+            )
+        )
             return res.writeHead(404).end();
         const base = rel.startsWith('build/') ? sdk : stage.serveRoot,
             f = path.resolve(

@@ -28,7 +28,11 @@ async function main() {
     const server = http.createServer((req, res) => {
         const url = new URL(req.url, 'http://localhost'),
             rel = decodeURIComponent(url.pathname).replace(/^\//, '');
-        const allowed = rel.startsWith(example + '/') || rel.startsWith(customAssets + '/') || rel.startsWith('build/');
+        const allowed =
+            rel.startsWith(example + '/') ||
+            rel.startsWith(customAssets + '/') ||
+            rel === 'examples/shared/asset-lifecycle.js' ||
+            rel.startsWith('build/');
         if (!allowed) return res.writeHead(404).end();
         const base = rel.startsWith('build/') ? sdk : stage.serveRoot,
             f = path.resolve(

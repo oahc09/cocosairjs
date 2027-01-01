@@ -1,4 +1,5 @@
 import * as cc from 'cocosair';
+import { installAssetLifecycle } from '../../shared/asset-lifecycle.js';
 import {
     layout,
     makeHallGLB,
@@ -213,9 +214,6 @@ const initialLook = args.get('look') || (state.crafted ? 'combined' : 'base');
 lookdev(initialLook);
 const authored = layout();
 const model = state.crafted ? await makeCraftedHallGLB(authored) : makeHallGLB(cc.primitives.box(), authored);
-asset = await new cc.GLTFLoader({ directGGXMultiscatter: true }).parseAsync(model);
-instance = asset.instantiate();
-scene.addChild(instance.root);
 const byName = new Map(authored.map((row, index) => [row.name + '__' + index, row])),
     pbrRenderers = [];
 function walk(node) {
@@ -227,20 +225,74 @@ function walk(node) {
             // Large planar floor receivers need not cast onto themselves. They still receive
             // actual shadows from the roof, columns and furniture, avoiding the observed self-shadow moire.
             const floorReceiver = data.name.endsWith('deck') || data.name === 'Front walkway';
-            r.shadowCastingMode = floorReceiver
-                ? cc.MeshRenderer.ShadowCastingMode.OFF
-                : cc.MeshRenderer.ShadowCastingMode.ON;
+            r.shadowCastingMode =
+                floorReceiver && !state.deckSelfShadow
+                    ? cc.MeshRenderer.ShadowCastingMode.OFF
+                    : cc.MeshRenderer.ShadowCastingMode.ON;
             r.receiveShadow = true;
             pbrRenderers.push({ r, data, node });
         }
     }
     for (const child of node.children) walk(child);
 }
-walk(instance.root);
-if (pbrRenderers.length !== authored.length)
-    throw Error('authored glTF actual node count ' + pbrRenderers.length + ' / ' + authored.length);
-const mover = pbrRenderers.find((v) => v.data.name === 'Moving inspection float');
-if (!taa.trackRigidMotion(mover.r)) throw Error('moving inspection object not admitted');
+let mover;
+function ownedHall() {
+    if (!asset || !instance) return [];
+    const entries = [
+        { name: 'Hall glTF asset', ref: asset },
+        { name: 'Hall scene root', ref: instance.root },
+    ];
+    for (const [kind, list] of Object.entries({
+        mesh: asset.meshes,
+        material: asset.materials,
+        texture: asset.textures,
+    }))
+        [...new Set(list)].forEach((ref, i) => entries.push({ name: 'Hall ' + kind + ' ' + i, ref }));
+    return entries;
+}
+function attachHallGI() {
+    if (!baker) return;
+    // Actual renderer-owned glTF PBR instance bindings; never attach shared asset materials.
+    for (const { r, data } of pbrRenderers)
+        if (data.layer === ABOVE && data.bake && data.material !== 5)
+            detachGI.push(baker.attachMaterial(r.getMaterialInstance(0), 0.65));
+}
+async function acquireHall() {
+    asset = await new cc.GLTFLoader({ directGGXMultiscatter: true }).parseAsync(model);
+    instance = asset.instantiate();
+    scene.addChild(instance.root);
+    walk(instance.root);
+    if (pbrRenderers.length !== authored.length)
+        throw Error('authored glTF actual node count ' + pbrRenderers.length + ' / ' + authored.length);
+    mover = pbrRenderers.find((v) => v.data.name === 'Moving inspection float');
+    if (!taa.trackRigidMotion(mover.r)) throw Error('moving inspection object not admitted');
+    attachHallGI();
+    return ownedHall();
+}
+function releaseHall() {
+    if (mover) taa.untrackRigidMotion(mover.r);
+    mover = null;
+    for (const off of detachGI.splice(0)) off();
+    pbrRenderers.length = 0;
+    instance?.dispose();
+    asset?.destroy();
+    instance = asset = null;
+}
+await acquireHall();
+installAssetLifecycle({
+    label: 'sunlit-water-laboratory',
+    hold: ownedHall,
+    release: () => {
+        releaseHall();
+        taa.resetHistory();
+    },
+    reacquire: async () => {
+        const held = await acquireHall();
+        waveState();
+        taa.resetHistory();
+        return held;
+    },
+});
 const effectDefs = await Promise.all(
     ['water', 'caustic', 'floor'].map(async (id) => [
         id,
@@ -357,6 +409,7 @@ function waveState() {
     mats.water.setProperty('channels', new cc.Vec4(+state.reflection, +state.refraction, 0, 0));
     mats.water.setProperty('optics', new cc.Vec4(0.033, 1.0, 0, native ? 1 : 0));
     mats.floor.setProperty('settings', new cc.Vec4(+state.caustics, native ? 1 : 0, 0, 0));
+    if (!mover) return;
     mover.node.setPosition(
         mover.data.p[0] + Math.sin(state.time * 0.68) * 0.46,
         mover.data.p[1] + Math.sin(state.time * 1.9) * 0.03,
@@ -416,10 +469,7 @@ updateCamera();
 waveState();
 if (native) {
     baker = await cc.createAirVoxelProbeBaker(app);
-    // Actual renderer-owned glTF PBR instance bindings; never attach shared asset materials.
-    for (const { r, data } of pbrRenderers)
-        if (data.layer === ABOVE && data.bake && data.material !== 5)
-            detachGI.push(baker.attachMaterial(r.getMaterialInstance(0), 0.65));
+    attachHallGI();
     await baker.start(voxelInput(authored));
     while (!baker.progress.ready) await baker.advance(6);
     volumeOutput = native.createTexture({
@@ -813,12 +863,10 @@ async function close() {
     await resizePromise;
     if (native) await native.queue.onSubmittedWorkDone();
     field?.dispose();
-    for (const off of detachGI) off();
+    releaseHall();
     baker?.dispose();
     volumeOutput?.destroy();
     presentBuffer?.destroy();
-    instance?.dispose();
-    asset?.destroy();
     for (const n of resources.nodes) n.destroy();
     for (const m of resources.meshes) m.destroy();
     for (const m of resources.materials) m.destroy();

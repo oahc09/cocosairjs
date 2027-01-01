@@ -17,7 +17,9 @@
     "postProcess.TAA",
     "utils.createMesh"
   ],
-  "capabilities": ["rendering"],
+  "capabilities": [
+    "rendering"
+  ],
   "learning": {
     "goal": "Original indoor bath architecture combining actual physical glTF, static voxel irradiance, mirrored camera and native low-resolution scene temporal reconstruction.",
     "points": [
@@ -31,8 +33,17 @@
     "visual": "Original metric-beveled limestone/brass atrium, native glTF original mineral/normal textures, true oblique planar reflections, additive focused caustics and contact AO. 100% native default; 67% scoped software quality target passed; 50% remains experimental and explicitly labeled."
   },
   "api": {
-    "primary": ["createAirVoxelProbeBaker", "postProcess.TAA", "createAirVolumetricParticleField"],
-    "supporting": ["createAirApp", "GLTFLoader", "getAirVolumetricOpaqueAttachments", "utils.createMesh"],
+    "primary": [
+      "createAirVoxelProbeBaker",
+      "postProcess.TAA",
+      "createAirVolumetricParticleField"
+    ],
+    "supporting": [
+      "createAirApp",
+      "GLTFLoader",
+      "getAirVolumetricOpaqueAttachments",
+      "utils.createMesh"
+    ],
     "claims": [
       "createAirApp",
       "GLTFLoader",
@@ -46,43 +57,43 @@
       {
         "api": "createAirApp",
         "source": "src/main.js",
-        "sourceLocation": "L41",
+        "sourceLocation": "L42",
         "validator": "scene-ready"
       },
       {
         "api": "GLTFLoader",
         "source": "src/main.js",
-        "sourceLocation": "L216",
+        "sourceLocation": "L261",
         "validator": "scene-ready"
       },
       {
         "api": "createAirVoxelProbeBaker",
         "source": "src/main.js",
-        "sourceLocation": "L418",
+        "sourceLocation": "L471",
         "validator": "scene-ready"
       },
       {
         "api": "createAirVolumetricParticleField",
         "source": "src/main.js",
-        "sourceLocation": "L430",
+        "sourceLocation": "L480",
         "validator": "scene-ready"
       },
       {
         "api": "getAirVolumetricOpaqueAttachments",
         "source": "src/main.js",
-        "sourceLocation": "L543",
+        "sourceLocation": "L593",
         "validator": "scene-ready"
       },
       {
         "api": "postProcess.TAA",
         "source": "src/main.js",
-        "sourceLocation": "L164",
+        "sourceLocation": "L165",
         "validator": "scene-ready"
       },
       {
         "api": "utils.createMesh",
         "source": "src/main.js",
-        "sourceLocation": "L286",
+        "sourceLocation": "L338",
         "validator": "scene-ready"
       }
     ],
@@ -94,14 +105,24 @@
     ]
   },
   "validation": {
-    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
-    "visual": ["visible-frame"],
+    "functional": [
+      "scene-ready",
+      "node-exists",
+      "no-runtime-error"
+    ],
+    "visual": [
+      "visible-frame"
+    ],
     "interaction": [],
-    "lifecycle": [],
+    "lifecycle": [
+      "resource-released"
+    ],
     "capability": []
   },
   "ready": {
-    "validators": ["scene-ready"]
+    "validators": [
+      "scene-ready"
+    ]
   },
   "assets": [],
   "scene": {
