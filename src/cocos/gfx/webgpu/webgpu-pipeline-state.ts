@@ -62,6 +62,51 @@ const WebPUPrimitives: GPUPrimitiveTopology[] = [
     'triangle-strip',    // no quad
 ];
 
+type RenderIdentity = {
+    state: IWebGPUGPUPipelineState;
+    device: GPUDevice;
+    layout: GPUPipelineLayout | GPUAutoLayoutMode;
+    vertex: GPUShaderModule;
+    fragment: GPUShaderModule | undefined;
+    shape: string;
+};
+type Preparation = {
+    identity: RenderIdentity;
+    subscribers: Set<(value?: GPURenderPipeline, error?: unknown) => void>;
+    stop: (error: unknown) => void;
+};
+type DeviceLoss = { lost: boolean; waiters: Set<() => void> };
+const preparationLoss = new WeakMap<GPUDevice, DeviceLoss>();
+
+function deviceLoss (device: GPUDevice): DeviceLoss {
+    let record = preparationLoss.get(device);
+    if (!record) {
+        record = { lost: false, waiters: new Set() };
+        preparationLoss.set(device, record);
+        const loss = record;
+        const notify = (): void => {
+            loss.lost = true;
+            for (const waiter of loss.waiters) waiter();
+            loss.waiters.clear();
+        };
+        void device.lost.then(notify, notify);
+    }
+    return record;
+}
+
+function preparationError (code: string): Error {
+    return Object.assign(new Error(code), { code });
+}
+
+function abortedPreparation (): Error {
+    return Object.assign(preparationError('AIR_E_PIPELINE_PREPARE_ABORTED'), { name: 'AbortError' });
+}
+
+function sameIdentity (a: RenderIdentity | undefined, b: RenderIdentity): boolean {
+    return !!a && a.state === b.state && a.device === b.device && a.layout === b.layout
+        && a.vertex === b.vertex && a.fragment === b.fragment && a.shape === b.shape;
+}
+
 export class WebGPUPipelineState extends PipelineState {
     get gpuPipelineState (): IWebGPUGPUPipelineState {
         return this._gpuPipelineState!;
@@ -70,6 +115,17 @@ export class WebGPUPipelineState extends PipelineState {
     private _gpuPipelineState: IWebGPUGPUPipelineState | null = null;
     private _projectedSets: WebGPUDescriptorSet[] = [];
     private _shaderSetLayouts: WebGPUDescriptorSetLayout[] = [];
+    private _preparation?: Preparation;
+    private _nativeIdentity?: RenderIdentity;
+    private _nativeAsyncReady = false;
+    private _preparationEnabled = false;
+    private _ownerDevice?: GPUDevice | null;
+
+    private _invalidatePreparation (): void {
+        this._preparation?.stop(preparationError('AIR_E_PIPELINE_PREPARE_STALE'));
+        this._nativeIdentity = undefined;
+        this._nativeAsyncReady = false;
+    }
     public prepareDescriptorSet (set: number, source?: DescriptorSet): WebGPUDescriptorSet {
         const device = WebGPUDeviceManager.instance;
         const owner = this._pipelineLayout as WebGPUPipelineLayout;
@@ -95,6 +151,7 @@ export class WebGPUPipelineState extends PipelineState {
             this._projectedSets[set]?.destroy(); delete this._projectedSets[set];
             if (previous !== this._shaderSetLayouts[set]) previous.destroy();
             this._gpuPipelineState!.pipelineState!.layout = owner.fetchPipelineLayout();
+            this._invalidatePreparation();
             this._gpuPipelineState!.nativePipeline = undefined;
         }
         let target = this._projectedSets[set];
@@ -112,10 +169,13 @@ export class WebGPUPipelineState extends PipelineState {
 
     private _locations: Map<string, number> = new Map<string, number>();
     public initialize (info: Readonly<PipelineStateInfo>): void {
+        this._invalidatePreparation();
+        this._preparationEnabled = false;
         this._primitive = info.primitive;
         this._shader = info.shader;
         const shader = info.shader as WebGPUShader;
         const device = WebGPUDeviceManager.instance;
+        this._ownerDevice = device.nativeDevice;
         const setLayouts: WebGPUDescriptorSetLayout[] = [];
         for (let set = 0; set < 3; set++) {
             const bindings: DescriptorSetLayoutBinding[] = [];
@@ -344,27 +404,22 @@ export class WebGPUPipelineState extends PipelineState {
 
     public updatePipelineLayout (): void {
         if (this._gpuPipelineState && this._gpuPipelineState.pipelineState) {
-            this._gpuPipelineState.pipelineState.layout = (this._pipelineLayout as WebGPUPipelineLayout).gpuPipelineLayout!.nativePipelineLayout;
+            const state = this._gpuPipelineState.pipelineState;
+            const layout = (this._pipelineLayout as WebGPUPipelineLayout).gpuPipelineLayout!.nativePipelineLayout;
+            if (state.layout !== layout) {
+                this._invalidatePreparation();
+                // Legacy callers retain their historical behavior; opt-in entries must not
+                // survive a change in native pipeline layout.
+                if (this._preparationEnabled) this._gpuPipelineState.nativePipeline = undefined;
+                state.layout = layout;
+            }
         }
     }
 
-    public prepare (ia: IWebGPUGPUInputAssembler, forceUpdate: boolean = false): void {
-        if (this._gpuPipelineState!.nativePipeline && !forceUpdate) {
-            return;
-        }
-        const webgpuDevice = (WebGPUDeviceManager.instance);
-        const nativeDevice = webgpuDevice.nativeDevice;
-
-        const pipelineState = this._gpuPipelineState!.pipelineState!;
-        // Compute pipeline: no vertex attributes, no multisample
-        if ('compute' in pipelineState) {
-            const nativePipeline = nativeDevice?.createComputePipeline(
-                pipelineState,
-            );
-            this._gpuPipelineState!.nativePipeline = nativePipeline;
-            return;
-        }
-
+    // Exact descriptor construction shared by the synchronous draw and opt-in preparation.
+    // Never pass the mutable cached descriptor to an asynchronous driver operation.
+    private _renderDescriptor (ia: IWebGPUGPUInputAssembler): GPURenderPipelineDescriptor {
+        const pipelineState = this._gpuPipelineState!.pipelineState! as GPURenderPipelineDescriptor;
         // Render pipeline
         const gpuShader = this.shader;
         const shaderAttrs = gpuShader.attributes;
@@ -420,13 +475,190 @@ export class WebGPUPipelineState extends PipelineState {
             }
         }
 
-        pipelineState.vertex.buffers = vertexAttrs;
-        pipelineState.multisample = { count: ia.samples };
-        const nativePipeline = nativeDevice?.createRenderPipeline(pipelineState);
-        this._gpuPipelineState!.nativePipeline = nativePipeline;
+        return {
+            ...pipelineState,
+            vertex: { ...pipelineState.vertex, buffers: vertexAttrs },
+            primitive: pipelineState.primitive && { ...pipelineState.primitive },
+            fragment: pipelineState.fragment && {
+                ...pipelineState.fragment,
+                targets: Array.from(pipelineState.fragment.targets, (target) => target && ({
+                    ...target,
+                    blend: target.blend && { color: { ...target.blend.color }, alpha: { ...target.blend.alpha } },
+                })),
+            },
+            depthStencil: pipelineState.depthStencil && {
+                ...pipelineState.depthStencil,
+                stencilFront: pipelineState.depthStencil.stencilFront && { ...pipelineState.depthStencil.stencilFront },
+                stencilBack: pipelineState.depthStencil.stencilBack && { ...pipelineState.depthStencil.stencilBack },
+            },
+            multisample: { count: ia.samples },
+        };
+    }
+
+    private _identity (device: GPUDevice, descriptor: GPURenderPipelineDescriptor): RenderIdentity {
+        // Native modules/layout are identity objects; the rest is the actual serializable
+        // descriptor, not an IA pointer or an unordered/hash-only approximation.
+        return {
+            state: this._gpuPipelineState!,
+            device,
+            layout: descriptor.layout,
+            vertex: descriptor.vertex.module,
+            fragment: descriptor.fragment?.module,
+            shape: JSON.stringify({
+                ...descriptor, layout: undefined,
+                vertex: { ...descriptor.vertex, module: undefined },
+                fragment: descriptor.fragment && { ...descriptor.fragment, module: undefined },
+            }),
+        };
+    }
+
+    public prepare (ia: IWebGPUGPUInputAssembler, forceUpdate: boolean = false): void {
+        const state = this._gpuPipelineState!;
+        // Preserve the existing warm synchronous path for callers that never opt in.
+        if (state.nativePipeline && !forceUpdate && !this._preparationEnabled) return;
+        const manager = WebGPUDeviceManager.instance;
+        const nativeDevice = manager.nativeDevice;
+        if (this._preparationEnabled && (!nativeDevice || nativeDevice !== this._ownerDevice || manager.isLost || deviceLoss(nativeDevice).lost)) {
+            this._invalidatePreparation();
+            state.nativePipeline = undefined;
+            throw preparationError('AIR_E_PIPELINE_PREPARE_DEVICE');
+        }
+        const pipelineState = state.pipelineState!;
+        if ('compute' in pipelineState) {
+            if (state.nativePipeline && !forceUpdate) return;
+            state.nativePipeline = nativeDevice?.createComputePipeline(pipelineState);
+            return;
+        }
+        const descriptor = this._renderDescriptor(ia);
+        const key = this._preparationEnabled && nativeDevice ? this._identity(nativeDevice, descriptor) : undefined;
+        if (state.nativePipeline && !forceUpdate && key && sameIdentity(this._nativeIdentity, key)) return;
+        // The normal draw remains synchronous and independent of a pending opt-in
+        // task. An interrupted preparation must not later overwrite this draw's slot.
+        this._invalidatePreparation();
+        state.pipelineState = descriptor;
+        state.nativePipeline = nativeDevice?.createRenderPipeline(descriptor);
+        this._nativeIdentity = key;
+    }
+
+    /**
+     * Opt in to actual asynchronous driver preparation for one concrete render PSO.
+     * The caller supplies the same IA (including its actual framebuffer sample count)
+     * and all three descriptor sources that normal bindStates will use. No draw,
+     * queue submission or simulated readiness is performed. This is NOT a scene or
+     * shader-worker service, and does not admit a first frame on its own.
+     */
+    public async prepareAsync (
+        ia: IWebGPUGPUInputAssembler,
+        descriptorSets: readonly (DescriptorSet | undefined)[],
+        signal?: AbortSignal,
+    ): Promise<GPURenderPipeline> {
+        if (signal?.aborted) throw abortedPreparation();
+        const manager = WebGPUDeviceManager.instance;
+        const device = manager.nativeDevice;
+        const state = this._gpuPipelineState;
+        if (!state?.pipelineState || 'compute' in state.pipelineState || !ia
+            || (ia.samples !== 1 && ia.samples !== 4) || descriptorSets.length !== 3) {
+            throw preparationError('AIR_E_PIPELINE_PREPARE_DESCRIPTOR');
+        }
+        if (!device || device !== this._ownerDevice || manager.isLost || deviceLoss(device).lost) {
+            this._invalidatePreparation();
+            state.nativePipeline = undefined;
+            throw preparationError('AIR_E_PIPELINE_PREPARE_DEVICE');
+        }
+        const loss = deviceLoss(device);
+        // Use the normal projection path, including texture sample-type-dependent
+        // layout changes. Callers must supply the effective bindings of this draw.
+        for (let set = 0; set < 3; set++) this.prepareDescriptorSet(set, descriptorSets[set]);
+        const descriptor = this._renderDescriptor(ia);
+        const identity = this._identity(device, descriptor);
+        this._preparationEnabled = true;
+        if (this._nativeAsyncReady && state.nativePipeline && sameIdentity(this._nativeIdentity, identity)) {
+            await Promise.resolve();
+            if (signal?.aborted) throw abortedPreparation();
+            if (loss.lost || manager.isLost) throw preparationError('AIR_E_PIPELINE_PREPARE_DEVICE');
+            if (this._gpuPipelineState !== state || WebGPUDeviceManager.instance.nativeDevice !== device
+                || !this._nativeAsyncReady || !sameIdentity(this._nativeIdentity, identity)
+                || !sameIdentity(identity, this._identity(device, this._renderDescriptor(ia)))) {
+                throw preparationError('AIR_E_PIPELINE_PREPARE_STALE');
+            }
+            return state.nativePipeline as GPURenderPipeline;
+        }
+        let job = this._preparation;
+        if (!job || !sameIdentity(job.identity, identity)) {
+            job?.stop(preparationError('AIR_E_PIPELINE_PREPARE_STALE'));
+            const subscribers = new Set<(value?: GPURenderPipeline, error?: unknown) => void>();
+            const current: Preparation = {
+                identity, subscribers,
+                stop: (error): void => finish(undefined, error),
+            };
+            const onLost = (): void => {
+                if (this._gpuPipelineState === state) {
+                    state.nativePipeline = undefined;
+                    this._nativeIdentity = undefined;
+                    this._nativeAsyncReady = false;
+                }
+                finish(undefined, preparationError('AIR_E_PIPELINE_PREPARE_DEVICE'));
+            };
+            const finish = (value?: GPURenderPipeline, error?: unknown): void => {
+                if (this._preparation !== current) return;
+                this._preparation = undefined;
+                loss.waiters.delete(onLost);
+                for (const subscriber of subscribers) subscriber(value, error);
+                subscribers.clear();
+            };
+            this._preparation = job = current;
+            loss.waiters.add(onLost);
+            // Schedule after registering job and subscribers; consume late native failure
+            // even when every subscriber cancelled or the owning state was destroyed.
+            void Promise.resolve().then(async () => {
+                if (this._preparation !== current) return;
+                try {
+                    const pipeline = await device.createRenderPipelineAsync(descriptor);
+                    if (this._preparation !== current) return;
+                    if (loss.lost || manager.isLost || WebGPUDeviceManager.instance.nativeDevice !== device) {
+                        finish(undefined, preparationError('AIR_E_PIPELINE_PREPARE_DEVICE'));
+                        return;
+                    }
+                    if (this._gpuPipelineState !== state || state.pipelineState?.layout !== identity.layout
+                        || !sameIdentity(identity, this._identity(device, this._renderDescriptor(ia)))) {
+                        finish(undefined, preparationError('AIR_E_PIPELINE_PREPARE_STALE'));
+                        return;
+                    }
+                    // The only publication point. Normal prepare() uses this same slot.
+                    state.pipelineState = descriptor;
+                    state.nativePipeline = pipeline;
+                    this._nativeIdentity = identity;
+                    this._nativeAsyncReady = true;
+                    finish(pipeline);
+                } catch (error) {
+                    finish(undefined, error);
+                }
+            });
+        }
+        const current = job;
+        return new Promise<GPURenderPipeline>((resolve, reject) => {
+            const settle = (value?: GPURenderPipeline, error?: unknown): void => {
+                current.subscribers.delete(settle);
+                signal?.removeEventListener('abort', onAbort);
+                if (value) resolve(value); else reject(error);
+            };
+            const onAbort = (): void => {
+                const error = abortedPreparation();
+                settle(undefined, error);
+                // The driver may still finish (WebGPU has no cancellation primitive).
+                // With no subscribers, however, this job no longer owns publication.
+                // A same-key newcomer gets a fresh native request; do not clear an
+                // independently validated existing pipeline in the shared slot.
+                if (current.subscribers.size === 0) current.stop(error);
+            };
+            current.subscribers.add(settle);
+            signal?.addEventListener('abort', onAbort, { once: true });
+            if (signal?.aborted) onAbort();
+        });
     }
 
     public destroy (): void {
+        this._invalidatePreparation();
         for (const set of this._projectedSets) set?.destroy();
         this._projectedSets.length = 0;
         for (const layout of new Set([...(this._pipelineLayout?.setLayouts || []), ...this._shaderSetLayouts])) layout.destroy();

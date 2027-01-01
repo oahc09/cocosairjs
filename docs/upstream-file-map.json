@@ -8653,7 +8653,7 @@
       "upstreamPath": "cocos/gfx/webgpu/webgpu-pipeline-state.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.34 (commit 557b06f7e636572a15a426eb8c2387f40b92798a)",
       "modified": true,
-      "reason": "AIR: per-shader stage-visible layouts and projected descriptor sets avoid exceeding device limits ; completion: native MIN/MAX blending instead of ADD substitution; adapt texture sample layouts to actual depth/unfilterable resources; reject simultaneous RGB constant-color and constant-alpha factors that WebGPU cannot represent; shader reflection shares the native sampler binding offset; WA-03: reflect the final WGSL entry return interface to suppress unwritten MRT targets, disable integer blending and honor shared versus independent blend targets"
+      "reason": "AIR: per-shader stage-visible layouts and projected descriptor sets avoid exceeding device limits ; completion: native MIN/MAX blending instead of ADD substitution; adapt texture sample layouts to actual depth/unfilterable resources; reject simultaneous RGB constant-color and constant-alpha factors that WebGPU cannot represent; shader reflection shares the native sampler binding offset; WA-03: reflect the final WGSL entry return interface to suppress unwritten MRT targets, disable integer blending and honor shared versus independent blend targets. U02 opt-in concrete render PSO async preparation shares exact descriptor and normal draw native cache; reject stale/device-lost or all-cancelled subscribers, preserve ordinary lazy behavior"
     },
     {
       "airPath": "src/cocos/gfx/webgpu/webgpu-queue.ts",

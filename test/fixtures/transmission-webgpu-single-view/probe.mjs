@@ -58,6 +58,10 @@ try{
   await step();await grab('glass-green');
   colorMaterial.setProperty('mainColor',new cc.Color(12,44,224,255));await step();await grab('glass-blue');
   target.resize(112,80);await step();await grab('glass-blue-resized');
+  live.recompileShaders({ USE_AIR_TRANSMISSION:false });await step();await grab('same-material-now-opaque');
+  receipt.opaqueTransmitting=live.passes.some(p=>p.defines.USE_AIR_TRANSMISSION);
+  receipt.opaqueExternalRestored=live.getProperty('cc_sceneColorTex')===external;
+  live.recompileShaders({ USE_AIR_TRANSMISSION:true });await step();await grab('same-material-glass-again');
   capture.enabled=false;await step();receipt.externalRestored=live.getProperty('cc_sceneColorTex')===external;capture.enabled=true;await step();await grab('green-restored-blue');
   if(gpu&&args.get('opt')==='1'){
    const n=new cc.Node('candidate overlapping deferred camera');scene.addChild(n);

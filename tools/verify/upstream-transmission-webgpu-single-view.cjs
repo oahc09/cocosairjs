@@ -35,11 +35,16 @@ async function main(){
    assert.equal(x.configError,null,name+' no configure errors');
    if(name==='webgpu-default'){assert.equal(x.parseError?.code,'GLTF_DEVICE_UNSUPPORTED',name+' unchanged explicit unsupported default');continue;}
    assert.equal(x.parseError,null,name+' required glass parsed');
-   for(const name of ['glass-green','glass-blue','glass-blue-resized','green-restored-blue'])assert(by[name].bound,name+' actual texture identity');
+   for(const name of ['glass-green','glass-blue','glass-blue-resized','same-material-glass-again','green-restored-blue'])assert(by[name].bound,name+' actual texture identity');
    assert(by['glass-green'].main[1]>by['glass-green'].main[2]+40,name+' actual transmitted green');
    assert(by['glass-blue'].main[2]>by['glass-blue'].main[1]+40,name+' actual transmitted blue');
    assert.deepEqual(by['glass-green'].captureHash,by['opaque-control-green'].captureHash,name+' no recursive glass capture');
-   assert.deepEqual(by['glass-blue-resized'].size,[112,80]);assert(x.externalRestored&&x.terminalRestored,name+' external texture restored');
+   assert.deepEqual(by['glass-blue-resized'].size,[112,80]);
+   assert.equal(x.opaqueTransmitting,false,name+' actual optical macro disabled');
+   assert(x.opaqueExternalRestored&&!by['same-material-now-opaque'].bound,name+' opaque releases borrowed texture');
+   assert.notEqual(by['same-material-now-opaque'].captureHash,by['glass-blue-resized'].captureHash,name+' opaque enters capture');
+   assert.equal(by['same-material-glass-again'].captureHash,by['glass-blue-resized'].captureHash,name+' rearmed glass excluded again');
+   assert.equal(by['same-material-glass-again'].mainHash,by['glass-blue-resized'].mainHash,name+' rearmed optical appearance');assert(x.externalRestored&&x.terminalRestored,name+' external texture restored');
    if(name==='webgpu-opt'){
     assert(x.overlapRejected?.includes('overlapping deferred camera'),name+' second camera rejected');
     assert(x.secondCaptureRejected?.includes('multiple captures'),name+' simultaneous capture rejected');
