@@ -9,13 +9,17 @@ if(custom){
 let app;try{app=await cc.createAirApp({canvas:'#GameCanvas',renderer:'webgl2',pixelRatioCap:1});}finally{if(register)cc.game.onPreProjectInitDelegate.remove(register);}
 if(cc.director.root.usesCustomPipeline!==custom)throw Error('wrong pipeline');
 const scene=new cc.Scene('Transmission mixed slot');
-let point;
+let point, extraPoint;
 if(withLight){
  const lightNode=new cc.Node('actual punctual additive light');scene.addChild(lightNode);lightNode.setPosition(0,0,1.8);
  if(lightKind==='directional'){lightNode.lookAt(cc.Vec3.ZERO);point=lightNode.addComponent(cc.DirectionalLight);point.illuminance=10000;}
  else if(lightKind==='ranged'){lightNode.setScale(10,10,10);lightNode.lookAt(cc.Vec3.ZERO);point=lightNode.addComponent(cc.RangedDirectionalLight);point.illuminance=10000;}
  else if(lightKind==='spot'){lightNode.lookAt(cc.Vec3.ZERO);point=lightNode.addComponent(cc.SpotLight);point.range=8;point.spotAngle=90;point.luminousFlux=3000;}
  else {point=lightNode.addComponent(lightKind==='sphere'?cc.SphereLight:cc.PointLight);point.range=8;point.luminousFlux=3000;}
+ if(args.get('multi')==='1'){
+  const n=new cc.Node('second independent light');scene.addChild(n);n.setPosition(.3,.5,1.8);
+  extraPoint=n.addComponent(cc.PointLight);extraPoint.range=8;extraPoint.luminousFlux=1500;
+ }
  scene.globals.ambient.skyIllum=0;scene.globals.ambient.skyColor=new cc.Vec4(0,0,0,1);scene.globals.ambient.groundAlbedo=new cc.Vec4(0,0,0,1);
 }
 const camNode=new cc.Node('main');scene.addChild(camNode);camNode.setPosition(0,0,5);camNode.lookAt(cc.Vec3.ZERO);
@@ -63,10 +67,12 @@ try{
   if(custom&&point&&lightKind!=='directional'&&args.get('trace')==='1'){
    const context=cc.director.root.pipeline._executor?._context,lightResource=context?.lightResource,culling=context?.culling;
    const gl=app.canvas.getContext('webgl2'),light=({sphere:scene.renderScene.sphereLights,spot:scene.renderScene.spotLights,ranged:scene.renderScene.rangedDirLights}[lightKind]||scene.renderScene.pointLights)[0],buffer=lightResource?.lightBuffer?.getGpuBuffer();
-   let nativeFloats=null;
+   let nativeFloats=null, nativeRows=null;
    if(buffer?.glBuffer&&lightResource.elementSize>=80){
     const prior=gl.getParameter(gl.COPY_READ_BUFFER_BINDING),data=new Float32Array(20);
-    try{gl.bindBuffer(gl.COPY_READ_BUFFER,buffer.glBuffer);gl.getBufferSubData(gl.COPY_READ_BUFFER,0,data);nativeFloats=Array.from(data);}
+    try{gl.bindBuffer(gl.COPY_READ_BUFFER,buffer.glBuffer);gl.getBufferSubData(gl.COPY_READ_BUFFER,0,data);nativeFloats=Array.from(data);nativeRows=lightResource.lights.map((_,i)=>{
+      const row=new Float32Array(20);gl.getBufferSubData(gl.COPY_READ_BUFFER,i*lightResource.elementSize,row);return Array.from(row);
+    });}
     finally{gl.bindBuffer(gl.COPY_READ_BUFFER,prior);}
    }
    lightDiagnostics={
@@ -75,7 +81,7 @@ try{
     glAlignment:gl.getParameter(gl.UNIFORM_BUFFER_OFFSET_ALIGNMENT),
     lightCount:lightResource?.lights.length||0, elementSize:lightResource?.elementSize,
     binding:lightResource?.binding, cpuFloats:lightResource?.cpuBuffer?Array.from(lightResource.cpuBuffer.slice(0,20)):null,
-    nativeFloats, pos:light?.position&&[light.position.x,light.position.y,light.position.z], luminance:light?.luminance, range:light?.range, visibility:light?.visibility,
+    nativeFloats, nativeRows, cpuRows:lightResource?.lights.map((_,i)=>Array.from(lightResource.cpuBuffer.slice(i*lightResource.elementSize/4,i*lightResource.elementSize/4+20))), pos:light?.position&&[light.position.x,light.position.y,light.position.z], luminance:light?.luminance, range:light?.range, visibility:light?.visibility,
     bounds:light?.aabb&&{center:[light.aabb.center.x,light.aabb.center.y,light.aabb.center.z],half:[light.aabb.halfExtents.x,light.aabb.halfExtents.y,light.aabb.halfExtents.z]},
     models:renderers.map(r=>({node:r.node.name,layer:r.node.layer,bounds:r.model.worldBounds&&{center:[r.model.worldBounds.center.x,r.model.worldBounds.center.y,r.model.worldBounds.center.z],half:[r.model.worldBounds.halfExtents.x,r.model.worldBounds.halfExtents.y,r.model.worldBounds.halfExtents.z]},overlap:light?.aabb&&r.model.worldBounds&&cc.geometry.intersect.aabbWithAABB(light.aabb,r.model.worldBounds)})),
     lightCullResults:culling?.lightBoundsCullingResults.map(r=>r.instances.map(m=>m.node.name)),
@@ -88,15 +94,17 @@ try{
   if(point&&lightKind!=='directional'&&args.get('bounds')==='1'){
    const range=point.range,scale=point.node.scale.clone();
    if(lightKind==='ranged')point.node.setScale(.1,.1,.1);else point.range=.2;
+   if(extraPoint)extraPoint.range=.2;
    await step();lightOutsideSample=get(cap.sceneColor.readPixels(),28,48);
    if(custom){
     const c=cc.director.root.pipeline._executor?._context?.culling;
     outsideCull=c&&Array.from(c.renderQueueIndex.entries(),([key,i])=>{const q=c.renderQueues[i];return {key,phase:Number(key.split('-').at(-1)),draws:q.opaqueQueue.instances.length+q.transparentQueue.instances.length};});
    }
    if(lightKind==='ranged')point.node.setScale(scale);else point.range=range;
+   if(extraPoint)extraPoint.range=8;
    await step();
   }
-  if(point){point.enabled=false;await step();lightOffSample=get(cap.sceneColor.readPixels(),28,48);point.enabled=true;await step();}
+  if(point){point.enabled=false;if(extraPoint)extraPoint.enabled=false;await step();lightOffSample=get(cap.sceneColor.readPixels(),28,48);point.enabled=true;if(extraPoint)extraPoint.enabled=true;await step();}
   const peerOn=peerRT.readPixels(),activeLayers=renderers.map(r=>({slots:r.sharedMaterials.length,layer:r.node.layer,modelFlags:r.model.visFlags,transmission:r.sharedMaterials.map(m=>m.passes[0].defines.USE_AIR_TRANSMISSION??false)}));
   cap.enabled=false;await step();const peerOff=peerRT.readPixels();cap.enabled=true;await step();
   if(!peerOn||!peerOff)throw Error('peer readback absent');

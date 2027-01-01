@@ -14,7 +14,7 @@ async function main(){
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  const uri='http://127.0.0.1:'+server.address().port;
- const allCases=process.env.AIR_U12_LIGHT_VARIANTS==='1'?['1','sphere','spot','ranged','directional'].flatMap(kind=>[['legacy-'+kind,'light='+kind+'&bounds=1'],['custom-'+kind,'pipeline=custom&light='+kind+'&bounds=1']]):process.env.AIR_U12_EXTRA==='1'?[['legacy-light','light=1'],['custom-light','pipeline=custom&light=1'],['legacy-lifecycle','lifecycle=1'],['custom-lifecycle','pipeline=custom&lifecycle=1']]:[['legacy',''],['custom','pipeline=custom'],['legacy-blend','transparent=1'],['custom-blend','pipeline=custom&transparent=1']];
+ const allCases=process.env.AIR_U12_LIGHT_VARIANTS==='1'?[...['1','sphere','spot','ranged','directional'].flatMap(kind=>[['legacy-'+kind,'light='+kind+'&bounds=1'],['custom-'+kind,'pipeline=custom&light='+kind+'&bounds=1']]),['legacy-multi','light=1&bounds=1&multi=1'],['custom-multi','pipeline=custom&light=1&bounds=1&multi=1']]:process.env.AIR_U12_EXTRA==='1'?[['legacy-light','light=1'],['custom-light','pipeline=custom&light=1'],['legacy-lifecycle','lifecycle=1'],['custom-lifecycle','pipeline=custom&lifecycle=1']]:[['legacy',''],['custom','pipeline=custom'],['legacy-blend','transparent=1'],['custom-blend','pipeline=custom&transparent=1']];
  const requested=process.env.AIR_U12_CASES?.split(',');const cases=requested?allCases.filter(([name])=>requested.includes(name)):allCases;assert(cases.length&&(!requested||cases.length===requested.length),'unknown/empty explicit scope');
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
@@ -39,6 +39,8 @@ async function main(){
         if(f.lightDiagnostics){
           const d=f.lightDiagnostics;assert(d.lightCount>0,name+': real light resource');
           assert.deepEqual(d.cpuFloats,d.nativeFloats,name+': native light UBO exact');
+          assert.deepEqual(d.cpuRows,d.nativeRows,name+': every aligned native light UBO record exact');
+          if(name==='custom-multi'){assert.equal(d.nativeRows.length,2,name+': actual two aligned light records');assert.notDeepEqual(d.nativeRows[0],d.nativeRows[1],name+': distinct native lights');}
           assert(d.lightCullResults.length>0&&d.lightCullResults.every(q=>q.length>0),name+': per-camera light candidates');
           for(const q of d.lightCullResults)assert(q.every(model=>!model.startsWith('outside-camera-')),name+': camera-frustum rejects offscreen native models');
           if(f.outsideCull)assert(f.outsideCull.filter(q=>q.phase===3).every(q=>q.draws===0),name+': finite bounds reject additive queues');
