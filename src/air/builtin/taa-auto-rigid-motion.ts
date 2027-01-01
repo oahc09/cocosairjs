@@ -70,11 +70,11 @@ struct MorphUniforms {
 @vertex fn vsMorph(@location(0) p: vec3f, @builtin(vertex_index) vertex: u32) -> Varying {
  var current = vec3f(0); var previous = vec3f(0);
  let width = textureDimensions(deltas, 0).x;
- for (var target = 0u; target < morph.params.x; target += 1u) {
-  let i = target * morph.params.y + vertex;
+ for (var targetIndex = 0u; targetIndex < morph.params.x; targetIndex += 1u) {
+  let i = targetIndex * morph.params.y + vertex;
   let d = textureLoad(deltas, vec2i(i32(i % width), i32(i / width)), 0).xyz;
-  current += d * morph.currentWeights[target / 4u][target % 4u];
-  previous += d * morph.previousWeights[target / 4u][target % 4u];
+  current += d * morph.currentWeights[targetIndex / 4u][targetIndex % 4u];
+  previous += d * morph.previousWeights[targetIndex / 4u][targetIndex % 4u];
  }
  var out: Varying;
  out.pos = u.current * vec4f(p + current, 1);
