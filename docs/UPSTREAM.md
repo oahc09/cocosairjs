@@ -1,5 +1,7 @@
 # UPSTREAM
 
+2027-01-02 legacy particle curves: sample each Hermite segment with the left key’s outgoing tangent and the right key’s incoming tangent, matching the authored envelope and the public particle `CurveRange.evaluate` result. Symmetric ramps and keyframe insertion behavior are unchanged. Regression: `test/smoke/animation-curve-asymmetric-tangents.test.ts`.
+
 2027-01-01 frustum plane reconstruction: preserve matrix-created and shape-created vertex ring order while rebuilding inward-facing planes in left/right/bottom/top/near/far order. This fixes CPU culling after transforming a matrix-created frustum or reflecting a shape-created one. Regression: `test/smoke/frustum-plane-rebuild.test.ts`.
 
 2026-12-30 static mesh batching: `Mesh.merge` repacks each indexed primitive using its largest actual post-merge vertex reference (not the combined index count), avoids WebGL2 fixed-restart values, uses only uint16/uint32 on WebGPU, and records the aligned buffer offset. Regression: `test/smoke/static-mesh-batch-indices.test.ts`; WebGL2/WebGPU fixture: `test/fixtures/static-mesh-batch/index.html?vertices=257&backend=webgl2` (or `backend=webgpu`). No changes to `createMesh` input handling.
