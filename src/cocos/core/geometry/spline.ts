@@ -308,10 +308,11 @@ export class Spline {
         }
 
         if (index === SPLINE_WHOLE_INDEX) {
-            const deltaT = 1.0 / segments;
-
-            index = Math.floor(t / deltaT);
-            t     = (t % deltaT) / deltaT;
+            // Use one scaled coordinate: independent division and remainder can
+            // select a segment but incorrectly sample its far end at a knot.
+            const segmentTime = t * segments;
+            index = Math.floor(segmentTime);
+            t = segmentTime - index;
         }
 
         const knots = this._knots;
