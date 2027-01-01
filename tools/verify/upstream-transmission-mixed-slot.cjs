@@ -14,7 +14,7 @@ async function main(){
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  const uri='http://127.0.0.1:'+server.address().port;
- const allCases=process.env.AIR_U12_EXTRA==='1'?[['legacy-light','light=1'],['custom-light','pipeline=custom&light=1'],['legacy-lifecycle','lifecycle=1'],['custom-lifecycle','pipeline=custom&lifecycle=1']]:[['legacy',''],['custom','pipeline=custom'],['legacy-blend','transparent=1'],['custom-blend','pipeline=custom&transparent=1']];
+ const allCases=process.env.AIR_U12_LIGHT_VARIANTS==='1'?['1','sphere','spot','ranged'].flatMap(kind=>[['legacy-'+kind,'light='+kind],['custom-'+kind,'pipeline=custom&light='+kind]]):process.env.AIR_U12_EXTRA==='1'?[['legacy-light','light=1'],['custom-light','pipeline=custom&light=1'],['legacy-lifecycle','lifecycle=1'],['custom-lifecycle','pipeline=custom&lifecycle=1']]:[['legacy',''],['custom','pipeline=custom'],['legacy-blend','transparent=1'],['custom-blend','pipeline=custom&transparent=1']];
  const requested=process.env.AIR_U12_CASES?.split(',');const cases=requested?allCases.filter(([name])=>requested.includes(name)):allCases;assert(cases.length&&(!requested||cases.length===requested.length),'unknown/empty explicit scope');
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});

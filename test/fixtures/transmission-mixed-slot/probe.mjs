@@ -1,5 +1,5 @@
 import * as cc from '/build/cocosair.module.js';
-const args=new URL(location.href).searchParams,custom=args.get('pipeline')==='custom',withBlend=args.get('transparent')==='1',withLight=args.get('light')==='1',withLifecycle=args.get('lifecycle')==='1';
+const args=new URL(location.href).searchParams,custom=args.get('pipeline')==='custom',withBlend=args.get('transparent')==='1',lightKind=args.get('light')||'',withLight=['1','sphere','spot','ranged'].includes(lightKind),withLifecycle=args.get('lifecycle')==='1';
 let register;
 if(custom){
  const effects=await(await fetch('/vendor/custom-effects.json')).json();cc.settings.overrideSettings('rendering','customPipeline',true);
@@ -12,7 +12,9 @@ const scene=new cc.Scene('Transmission mixed slot');
 let point;
 if(withLight){
  const lightNode=new cc.Node('actual punctual additive light');scene.addChild(lightNode);lightNode.setPosition(0,0,1.8);
- point=lightNode.addComponent(cc.PointLight);point.range=8;point.luminousFlux=3000;
+ if(lightKind==='ranged'){lightNode.setScale(10,10,10);lightNode.lookAt(cc.Vec3.ZERO);point=lightNode.addComponent(cc.RangedDirectionalLight);point.illuminance=10000;}
+ else if(lightKind==='spot'){lightNode.lookAt(cc.Vec3.ZERO);point=lightNode.addComponent(cc.SpotLight);point.range=8;point.spotAngle=90;point.luminousFlux=3000;}
+ else {point=lightNode.addComponent(lightKind==='sphere'?cc.SphereLight:cc.PointLight);point.range=8;point.luminousFlux=3000;}
  scene.globals.ambient.skyIllum=0;scene.globals.ambient.skyColor=new cc.Vec4(0,0,0,1);scene.globals.ambient.groundAlbedo=new cc.Vec4(0,0,0,1);
 }
 const camNode=new cc.Node('main');scene.addChild(camNode);camNode.setPosition(0,0,5);camNode.lookAt(cc.Vec3.ZERO);
@@ -55,7 +57,7 @@ try{
   let lightDiagnostics=null;
   if(custom&&point&&args.get('trace')==='1'){
    const context=cc.director.root.pipeline._executor?._context,lightResource=context?.lightResource,culling=context?.culling;
-   const gl=app.canvas.getContext('webgl2'),light=scene.renderScene.pointLights[0],buffer=lightResource?.lightBuffer?.getGpuBuffer();
+   const gl=app.canvas.getContext('webgl2'),light=({sphere:scene.renderScene.sphereLights,spot:scene.renderScene.spotLights,ranged:scene.renderScene.rangedDirLights}[lightKind]||scene.renderScene.pointLights)[0],buffer=lightResource?.lightBuffer?.getGpuBuffer();
    let nativeFloats=null;
    if(buffer?.glBuffer&&lightResource.elementSize>=80){
     const prior=gl.getParameter(gl.COPY_READ_BUFFER_BINDING),data=new Float32Array(20);
