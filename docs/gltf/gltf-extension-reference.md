@@ -101,7 +101,12 @@ metadata+告警。同一 light def 多节点=独立组件。相机仅保留描�
 
 **T6 透射管线**：scene color 绑定目标是 renderer 的**渲染材质实例**
 （`renderer.getMaterialInstance(0)`，非共享模板材质）；renderer 归属由 capture 所有权表管理
-（多 capture 不互相覆写；destroy/disable 释放引用）。
+（WebGL2 多捕获采用相机局部绑定；destroy/disable 释放引用）。Custom WebGPU 的基础单视图为显式实验能力：
+
+    capture.configureOptics({ experimentalWebGPUSingleView: true })
+
+先配置再赋主相机、激活并解析 glTF。默认仍按 device-dependent 处理；实验不包含同场景多视图、
+重叠相机、投影折射或 mip 链。详见[运行时透射边界及真实验收](gltf-runtime.md)。
 **T5/T6 材质统一限制**：透射排序按透明队列 BACK_TO_FRONT，相交玻璃体次序不保证；折射为当前帧
 scene color 默认单采样（无逐物体递归）；可选的投影折射与粗糙透射 mip 见[液滴光学能力](../guides/liquid-optics.md)。
 
