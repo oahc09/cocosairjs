@@ -50,3 +50,34 @@ semantics and depth. Start actual morph GPU path; establish valid skin rendering
 before skin motion. Preserve explicit authored priority, rigid/default behavior,
 and fail-closed reset/cut/resize/device-loss/topology boundaries. CPU projection
 of bounds is not an equivalent implementation.
+
+## Exact independent non-temporal native skin reproduction
+
+Run `AIR_BUILD_SOURCE_ROOT=<compiler source root> AIR_SDK_DIR=<built-sdk> CHROME_BIN=<chromium> node tools/verify/upstream-u07-deformation-plain-control.cjs`.
+This is a separate fixture using exactly the same authored GLB, with temporal
+rendering disabled, and passive native descriptor / shader observations. It
+does not alter any shader or attribute or intercept validation. Aggregate exits
+1 at the actual skin render failure; ordinary morph passes (1572 → 1945 pixels).
+Skin still has no pixels and real pipeline validation at location 18.
+
+The failed native descriptor explicitly binds float32x2 offset 80 location 18
+(stride 88). Actual shader metadata includes a_texCoord1 at location 18.
+The real compiler-generated WGSL entry instead declares only locations 4, 5,
+0, 1, 3, 2. Crucially its first parameter is
+`@location(4) @interpolate(flat) a_joints_param : vec4<u32>`.
+No location 18 declaration exists in that native vertex module.
+
+The existing `filterTranslatedWebGPUAttributes` in
+`src/cocos/gfx/webgpu/webgpu-shader.ts:45–71` returns original metadata if
+`@location(n)` is not followed directly by an identifier and colon. The actual
+Tint decorated integer joint parameter violates that parser assumption, so the
+entire original attribute list is retained. The otherwise inactive location 18
+then reaches WebGPU's native device (maxVertexAttributes 16). This is a
+separate skin pipeline issue, reproduced without U07 post-processing.
+A proper fix handles WGSL attribute decorators and nested parentheses /
+top-level comma parsing, remains conservative on unrecognized interfaces,
+and retains all actual active inputs. It must not suppress GPU validation,
+blindly delete real UV inputs, or compact shader locations unconditionally.
+The regression can use this same original authored GLB. The raw native
+descriptor, compiled vertex entry, shader metadata and four PNGs are in
+`evidence/plain-frozen634c`. No fix or automatic skin motion is claimed here.
