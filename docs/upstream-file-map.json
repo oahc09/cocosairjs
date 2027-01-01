@@ -5685,7 +5685,7 @@
       "upstreamPath": "cocos/rendering/custom/scene-culling.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "AIR U12: camera-local opaque scene-color capture classification, filtering transmitting or blended submodels at actual draw-queue admission while retaining normal camera behavior."
+      "reason": "AIR U12: camera-local opaque scene-color capture classification, filtering transmitting or blended submodels at actual draw-queue admission while retaining normal camera behavior. Restore camera-frustum candidates for ordinary point, sphere and ranged directional LightInfo scenes before their existing per-light bounds culling."
     },
     {
       "airPath": "src/cocos/rendering/custom/serialization.ts",

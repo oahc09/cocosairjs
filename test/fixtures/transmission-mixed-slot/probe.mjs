@@ -1,5 +1,5 @@
 import * as cc from '/build/cocosair.module.js';
-const args=new URL(location.href).searchParams,custom=args.get('pipeline')==='custom',withBlend=args.get('transparent')==='1',lightKind=args.get('light')||'',withLight=['1','sphere','spot','ranged'].includes(lightKind),withLifecycle=args.get('lifecycle')==='1';
+const args=new URL(location.href).searchParams,custom=args.get('pipeline')==='custom',withBlend=args.get('transparent')==='1',lightKind=args.get('light')||'',withLight=['1','sphere','spot','ranged','directional'].includes(lightKind),withLifecycle=args.get('lifecycle')==='1';
 let register;
 if(custom){
  const effects=await(await fetch('/vendor/custom-effects.json')).json();cc.settings.overrideSettings('rendering','customPipeline',true);
@@ -12,7 +12,8 @@ const scene=new cc.Scene('Transmission mixed slot');
 let point;
 if(withLight){
  const lightNode=new cc.Node('actual punctual additive light');scene.addChild(lightNode);lightNode.setPosition(0,0,1.8);
- if(lightKind==='ranged'){lightNode.setScale(10,10,10);lightNode.lookAt(cc.Vec3.ZERO);point=lightNode.addComponent(cc.RangedDirectionalLight);point.illuminance=10000;}
+ if(lightKind==='directional'){lightNode.lookAt(cc.Vec3.ZERO);point=lightNode.addComponent(cc.DirectionalLight);point.illuminance=10000;}
+ else if(lightKind==='ranged'){lightNode.setScale(10,10,10);lightNode.lookAt(cc.Vec3.ZERO);point=lightNode.addComponent(cc.RangedDirectionalLight);point.illuminance=10000;}
  else if(lightKind==='spot'){lightNode.lookAt(cc.Vec3.ZERO);point=lightNode.addComponent(cc.SpotLight);point.range=8;point.spotAngle=90;point.luminousFlux=3000;}
  else {point=lightNode.addComponent(lightKind==='sphere'?cc.SphereLight:cc.PointLight);point.range=8;point.luminousFlux=3000;}
  scene.globals.ambient.skyIllum=0;scene.globals.ambient.skyColor=new cc.Vec4(0,0,0,1);scene.globals.ambient.groundAlbedo=new cc.Vec4(0,0,0,1);
@@ -35,14 +36,18 @@ function authoredDocument(mixed){return {asset:{version:'2.0'},extensionsUsed:['
 app.run(scene);const clock=cc.createStepClock({stepTimeoutMs:10000});clock.begin();
 const rows=[],assets=[],lifecycle=[];let external;const origMainVisibility=cam.visibility;const step=async()=>{await clock.step();await clock.step();await clock.step();};
 function png(raw){const w=96,h=96,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d'),img=ctx.createImageData(w,h);for(let y=0;y<h;y++)img.data.set(raw.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);ctx.putImageData(img,0,0);return c.toDataURL('image/png');}
-let old;
+let old, offscreen;
 try{
  for(const mixed of [false,true]){
-  old?.dispose();await step();
+  old?.dispose();offscreen?.dispose();offscreen=null;await step();
   const asset=await new cc.GLTFLoader().parseAsync(JSON.stringify(authoredDocument(mixed)),location.href);assets.push(asset);
   const instance=asset.instantiate();old=instance;scene.addChild(instance.root);
   const renderers=instance.root.getComponentsInChildren(cc.MeshRenderer);
   for(const renderer of renderers)renderer.visibility=0;
+  if(point&&args.get('bounds')==='1'){
+   offscreen=asset.instantiate();scene.addChild(offscreen.root);offscreen.root.setPosition(6,0,0);
+   offscreen.root.getComponentsInChildren(cc.MeshRenderer).forEach((r,i)=>{r.visibility=0;r.node.name='outside-camera-'+i;});
+  }
   let liveGlass;
   if(withLifecycle&&mixed){
    external=new cc.Texture2D();external.reset({width:1,height:1,format:cc.Texture2D.PixelFormat.RGBA8888});external.uploadData(new Uint8Array([13,91,212,255]));
@@ -55,7 +60,7 @@ try{
   const count=p=>{let n=0;for(let i=0;i<p.length;i+=4)if(p[i+1]>140&&p[i]<80&&p[i+2]<80)n++;return n;};
   const redCount=p=>{let n=0;for(let i=0;i<p.length;i+=4)if(p[i]>140&&p[i+1]<80&&p[i+2]<80)n++;return n;};
   let lightDiagnostics=null;
-  if(custom&&point&&args.get('trace')==='1'){
+  if(custom&&point&&lightKind!=='directional'&&args.get('trace')==='1'){
    const context=cc.director.root.pipeline._executor?._context,lightResource=context?.lightResource,culling=context?.culling;
    const gl=app.canvas.getContext('webgl2'),light=({sphere:scene.renderScene.sphereLights,spot:scene.renderScene.spotLights,ranged:scene.renderScene.rangedDirLights}[lightKind]||scene.renderScene.pointLights)[0],buffer=lightResource?.lightBuffer?.getGpuBuffer();
    let nativeFloats=null;
@@ -79,14 +84,25 @@ try{
     passes:renderers.map(r=>r.sharedMaterials.map(m=>m.passes.map(p=>({phaseID:p.phaseID, blend:p.blendState.targets[0].blend, add:p.defines.CC_FORWARD_ADD||false}))))
    };
   }
-  let lightOffSample=null;
+  let lightOffSample=null, lightOutsideSample=null, outsideCull=null;
+  if(point&&lightKind!=='directional'&&args.get('bounds')==='1'){
+   const range=point.range,scale=point.node.scale.clone();
+   if(lightKind==='ranged')point.node.setScale(.1,.1,.1);else point.range=.2;
+   await step();lightOutsideSample=get(cap.sceneColor.readPixels(),28,48);
+   if(custom){
+    const c=cc.director.root.pipeline._executor?._context?.culling;
+    outsideCull=c&&Array.from(c.renderQueueIndex.entries(),([key,i])=>{const q=c.renderQueues[i];return {key,phase:Number(key.split('-').at(-1)),draws:q.opaqueQueue.instances.length+q.transparentQueue.instances.length};});
+   }
+   if(lightKind==='ranged')point.node.setScale(scale);else point.range=range;
+   await step();
+  }
   if(point){point.enabled=false;await step();lightOffSample=get(cap.sceneColor.readPixels(),28,48);point.enabled=true;await step();}
   const peerOn=peerRT.readPixels(),activeLayers=renderers.map(r=>({slots:r.sharedMaterials.length,layer:r.node.layer,modelFlags:r.model.visFlags,transmission:r.sharedMaterials.map(m=>m.passes[0].defines.USE_AIR_TRANSMISSION??false)}));
   cap.enabled=false;await step();const peerOff=peerRT.readPixels();cap.enabled=true;await step();
   if(!peerOn||!peerOff)throw Error('peer readback absent');
   const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array(data))),b=>b.toString(16).padStart(2,'0')).join('');
   const roi=p=>{const result=[];for(let y=32;y<64;y++)for(let x=12;x<32;x++)result.push(...get(p,x,y));return result;};
-  rows.push({mixed,lightOffSample,lightDiagnostics,renderers:activeLayers,peerVisibility:peer.visibility,peerOnGreen:count(peerOn),peerOffGreen:count(peerOff),peerOnOpaqueROI:await digest(roi(peerOn)),peerOffOpaqueROI:await digest(roi(peerOff)),captureHash:await digest(raw),captureGlassSample:get(raw,68,48),emptySample:get(raw,90,90),captureGreen:count(raw),mainGreen:count(main),captureRed:redCount(raw),mainRed:redCount(main),captureSample:get(raw,28,48),mainSample:get(main,28,48)});
+  rows.push({mixed,lightOffSample,lightOutsideSample,outsideCull,lightDiagnostics,renderers:activeLayers,peerVisibility:peer.visibility,peerOnGreen:count(peerOn),peerOffGreen:count(peerOff),peerOnOpaqueROI:await digest(roi(peerOn)),peerOffOpaqueROI:await digest(roi(peerOff)),captureHash:await digest(raw),captureGlassSample:get(raw,68,48),emptySample:get(raw,90,90),captureGreen:count(raw),mainGreen:count(main),captureRed:redCount(raw),mainRed:redCount(main),captureSample:get(raw,28,48),mainSample:get(main,28,48)});
   (window.shots??={})[mixed?'mixed-capture':'separate-capture']=png(raw);window.shots[mixed?'mixed-main':'separate-main']=png(main);window.shots[mixed?'mixed-peer-on':'separate-peer-on']=png(peerOn);window.shots[mixed?'mixed-peer-off':'separate-peer-off']=png(peerOff);
   if(withLifecycle&&mixed){
    const r=renderers[0],initialLayer=r.node.layer,originalCapture=cap.sceneColor;
@@ -113,4 +129,4 @@ try{
   }
  }
  window.taauReceipt={rows,lifecycle,custom,withBlend,withLight,withLifecycle,origMainVisibility,peerOrthographic:cc.Camera.ProjectionType.ORTHO,webgl:!!app.canvas.getContext('webgl2')};
-}catch(e){window.taauError=e.stack||String(e);}finally{clock.end();old?.dispose();for(const a of assets)a.destroy();external?.destroy();await app.close();}
+}catch(e){window.taauError=e.stack||String(e);}finally{clock.end();offscreen?.dispose();old?.dispose();for(const a of assets)a.destroy();external?.destroy();await app.close();}

@@ -552,6 +552,15 @@ export class SceneCulling {
                         sceneCulling(scene, camera!, frustum, castShadow, null, models);
                     }
                         break;
+                    case LightType.POINT:
+                    case LightType.SPHERE:
+                    case LightType.RANGED_DIRECTIONAL:
+                        // Ordinary additive LightInfo scenes still need camera-visible candidates.
+                        // Their finite light bounds are applied by batchLightBoundsCulling.
+                        if (!castShadow && sceneData.shadingLight === light && (sceneData.cullingFlags & CullingFlags.LIGHT_BOUNDS)) {
+                            sceneCulling(scene, camera!, camera!.frustum, false, null, models);
+                        }
+                        break;
                     default:
                     }
                 } else {
