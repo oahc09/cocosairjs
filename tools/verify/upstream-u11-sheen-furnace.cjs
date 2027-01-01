@@ -53,6 +53,14 @@ async function main(){
   for(const v of r.rows.filter(v=>v.ibl&&v.base===1)){
    if(v.linear.some((x,i)=>i<3&&(x>1.05||x<0)))report.failures.push({backend:r.backend,kind:'white-upper',row:v});
   }
+  // Colored non-uniform cube must produce an actual changed RGB cloth
+  // contribution, not a white-normalization fix or a bypass of IBL.
+  for(const coatEnabled of [false,true]){
+   const before=r.controls.find(x=>x.ibl&&x.coatEnabled===coatEnabled&&x.env==='colored'&&x.sheen===0);
+   const after=r.controls.find(x=>x.ibl&&x.coatEnabled===coatEnabled&&x.env==='colored'&&x.sheen===1);
+   const diff=after.linear.slice(0,3).map((x,i)=>x-before.linear[i]);
+   if(Math.max(...diff.map(Math.abs))<.005||Math.max(...after.linear.slice(0,3))-Math.min(...after.linear.slice(0,3))<.005)report.failures.push({backend:r.backend,kind:'colored-ibl-sheen',coatEnabled,before,after,diff});
+  }
   for(const c of r.controls){
    if(c.env==='black'&&c.linear.slice(0,3).some(v=>Math.abs(v)>.002))report.failures.push({backend:r.backend,kind:'black',control:c});
    if(c.env==='direct-only'&&c.ibl){const old=r.controls.find(x=>!x.ibl&&x.coatEnabled===c.coatEnabled&&x.env===c.env&&x.sheen===c.sheen);if(!eq(old.linear,c.linear))report.failures.push({backend:r.backend,kind:'direct-only',control:c,reference:old});}
