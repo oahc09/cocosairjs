@@ -11,6 +11,28 @@ let app;try{app=await cc.createAirApp({canvas:'#GameCanvas',renderer:'webgpu',pi
 if(cc.director.root.usesCustomPipeline!==custom)throw Error('wrong pipeline');
 const scene=new cc.Scene('Independent native WebGPU transmission views');
 const gpu=cc.director.root.device.nativeDevice;if(!gpu)throw Error('native gpu absent');
+
+// Observe only actual native API identities; forward every call verbatim.
+const nativeIDs=new WeakMap(),viewOwners=new WeakMap(),groupEntries=new WeakMap(),encoderGroups=new WeakMap();
+let nextID=1,drawBindings=[],destroyedBuffers=new Set(),seenPrivateBuffers=new Set();
+const id=o=>{if(!o)return null;if(!nativeIDs.has(o))nativeIDs.set(o,nextID++);return nativeIDs.get(o);};
+const nativeCreateView=GPUTexture.prototype.createView;
+GPUTexture.prototype.createView=function(...a){const v=nativeCreateView.apply(this,a);viewOwners.set(v,id(this));return v;};
+const nativeGroup=GPUDevice.prototype.createBindGroup;
+GPUDevice.prototype.createBindGroup=function(info){const group=nativeGroup.call(this,info);groupEntries.set(group,info.entries.map(e=>({binding:e.binding,texture:viewOwners.get(e.resource)||null,buffer:e.resource?.buffer?id(e.resource.buffer):null})));return group;};
+const nativeSet=GPURenderPassEncoder.prototype.setBindGroup,nativeDraw=GPURenderPassEncoder.prototype.draw,nativeDrawIndexed=GPURenderPassEncoder.prototype.drawIndexed;
+GPURenderPassEncoder.prototype.setBindGroup=function(i,g,...a){if(i===1)encoderGroups.set(this,g);return nativeSet.call(this,i,g,...a);};
+function observeDraw(enc){const group=encoderGroups.get(enc),entries=groupEntries.get(group);if(entries)drawBindings.push({group:id(group),entries});}
+GPURenderPassEncoder.prototype.draw=function(...a){observeDraw(this);return nativeDraw.apply(this,a);};
+GPURenderPassEncoder.prototype.drawIndexed=function(...a){observeDraw(this);return nativeDrawIndexed.apply(this,a);};
+const nativeDestroy=GPUBuffer.prototype.destroy;
+GPUBuffer.prototype.destroy=function(...a){destroyedBuffers.add(id(this));return nativeDestroy.apply(this,a);};
+function restoreObservation(){
+ GPUTexture.prototype.createView=nativeCreateView;GPUDevice.prototype.createBindGroup=nativeGroup;
+ GPURenderPassEncoder.prototype.setBindGroup=nativeSet;GPURenderPassEncoder.prototype.draw=nativeDraw;GPURenderPassEncoder.prototype.drawIndexed=nativeDrawIndexed;
+ GPUBuffer.prototype.destroy=nativeDestroy;
+}
+
 const A_LAYER=1<<11,B_LAYER=1<<12,MASK=cc.Layers.Enum.DEFAULT;
 function makeCamera(name,x,layer,w,h,priority){
  const n=new cc.Node(name);scene.addChild(n);n.setPosition(x,0,5);n.lookAt(new cc.Vec3(x,0,0));
@@ -51,6 +73,17 @@ async function grab(name,v,cap){
  const data={name,extent:[w,h],main:center(m,w,h),mainHash:await digest(m),capture:center(c,t.width,t.height),captureHash:await digest(c),captureExtent:[t.width,t.height],visibility:v.c.visibility};
  let difference=0;if(m.length===c.length)for(let i=0;i<m.length;i+=4)if(Math.abs(m[i]-c[i])+Math.abs(m[i+1]-c[i+1])+Math.abs(m[i+2]-c[i+2])>20)difference++;
  data.glassPixelsDifferentFromCapture=difference;
+ // Confirm the capture's real native texture is sampled from an actual
+ // material bind group and record that group's actual native uniform buffer.
+ const captureID=id(t.getGFXTexture().gpuTexture.gpuTexture);
+ if(materials.length){
+  const binding=materials[0].passes[0].getBinding('airSceneColorInfo');
+  const used=drawBindings.filter(d=>d.entries.some(e=>e.texture===captureID));
+  data.nativeCapture=captureID;
+  data.nativeMaterialGroups=[...new Set(used.map(d=>d.group))];
+  data.nativeUniformBuffers=[...new Set(used.flatMap(d=>d.entries.filter(e=>e.binding===binding&&e.buffer).map(e=>e.buffer)))];
+  for(const value of data.nativeUniformBuffers)seenPrivateBuffers.add(value);
+ }
  rows.push(data);(window.shots??={})[name+'-main']=png(m,w,h);window.shots[name+'-capture']=png(c,t.width,t.height);
 }
 const actualBindings=()=>materials.map((m,i)=>{const p=m.getProperty('cc_sceneColorTex'),v=m.getProperty('airSceneColorInfo'),o=m.getProperty('airTransmissionOptics');return {external:p===external[i],a:p===ca.sampledSceneColor,b:p===cb.sampledSceneColor,info:[v.x,v.y,v.z,v.w],optics:[o.x,o.y,o.z,o.w],layer:instances[i].root.getComponentsInChildren(cc.MeshRenderer)[0].node.layer};});
@@ -81,7 +114,7 @@ try{
  try{cb.enabled=true;b.c.enabled=true;}catch(e){receipt.limitation=String(e);cb.enabled=false;b.c.enabled=false;}
  receipt.originalPreserved=ca.sceneColor===before&&before.isValid;
  if(!receipt.limitation){
-  await step();await grab('dual-A',a,ca);await grab('dual-B',b,cb);receipt.activeBindings=actualBindings();
+  drawBindings=[];await step();await grab('dual-A',a,ca);await grab('dual-B',b,cb);receipt.activeBindings=actualBindings();
   // Same registered camera cannot be assigned twice.
   try{cb.mainCamera=a.c;}catch(e){receipt.duplicate=String(e);}
   await step();await grab('duplicate-A',a,ca);await grab('duplicate-B',b,cb);
@@ -100,9 +133,12 @@ try{
   await step();await grab('A-after-peer',a,ca);await grab('B-after-peer',b,cb);
   a.c.enabled=false;b.c.enabled=false;ca.enabled=false;cb.enabled=false;await step();
   receipt.restored=actualBindings();
+  await gpu.queue.onSubmittedWorkDone();
+  receipt.privateBufferRetirement={observed:[...seenPrivateBuffers],destroyed:[...seenPrivateBuffers].filter(id=>destroyedBuffers.has(id))};
+
   receipt.materialCount=materials.length;
  }
  receipt.validation=(await gpu.popErrorScope())?.message??null;
  window.taauReceipt=receipt;
 }catch(e){receipt.error=e.stack||String(e);window.taauReceipt=receipt;window.taauError=receipt.error;}
-finally{clock.end();ca.enabled=false;cb.enabled=false;for(const i of instances)i.dispose();asset?.destroy();for(const e of external)e.destroy();a.c.targetTexture=null;b.c.targetTexture=null;a.rt.destroy();b.rt.destroy();await app.close();}
+finally{clock.end();ca.enabled=false;cb.enabled=false;for(const i of instances)i.dispose();asset?.destroy();for(const e of external)e.destroy();a.c.targetTexture=null;b.c.targetTexture=null;a.rt.destroy();b.rt.destroy();await app.close();restoreObservation();}

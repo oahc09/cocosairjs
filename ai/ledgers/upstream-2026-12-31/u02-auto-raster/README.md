@@ -48,3 +48,22 @@ managed terminal, no graph reads/subpass/instancing/probe/shadow/transmission/
 complex graph expansion; unknown work is explicitly unsupported, not ready.
 Previous concrete packet MSAA/BLEND coverage is distinct and does not imply
 automatic multi-pass graph readiness or end-to-end startup service.
+
+## Final guard-inclusive same-source rerun (2027-01-01)
+
+The independent managed-attachment admission patch `cfc228062f2e92ceaa2389c1c26320c963cbe1f1`
+rejects foreign resource kind even when its trait incorrectly claims MANAGED,
+illegal dimension/usage, multisample attachment and discard-only terminal.
+Focused and adjacent CPU suites 48/48; full TypeScript exit 0. Its actual
+guard-inclusive SDK has SHA-256
+`a7be95c88912e5d581186d078ca8d111188950b5fc7636b17f444e1b9ee6d4e3`,
+compiler map 1095/1095 exact, receipt
+`9c5f4663f285b70f5c801a9f354c6bfc119c4192e43e11c9a9f2861533d257d0`.
+Primary source HEAD `16db114`; the exact fixture hash is
+`b37bcec4ed62c07c8c8fc876882fe1fb028442bb92f4c635128e25526cf85fa5`.
+The complete four-page, nine-attempt native test reran naturally with exit 0
+and Chromium 158.0.8127.0. All six new PNGs were directly compared to their
+old-test counterparts; every pair is byte-identical. No pre-graph draw in any
+page; no validation/page/external errors, all four pages closed. This rerun
+does not widen the admitted graph scope. Original and final raw receipts,
+real screenshots and unmodified exit files are preserved separately.

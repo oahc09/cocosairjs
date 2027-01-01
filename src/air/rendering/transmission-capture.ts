@@ -162,8 +162,16 @@ export class AirTransmissionCapture extends Component {
         if (value) {
             this._assertCameraScene(value);
             if (this.enabledInHierarchy) {
-                this._assertOpticsCamera(value);
-                this._assertUniqueMain(value);
+                // A registered duplicate main is a more precise ownership
+                // error than the secondary overlap guard. Keep the existing
+                // single-view/default diagnostic ordering unchanged.
+                if (experimentalWebGPUMultiViews.has(this)) {
+                    this._assertUniqueMain(value);
+                    this._assertOpticsCamera(value);
+                } else {
+                    this._assertOpticsCamera(value);
+                    this._assertUniqueMain(value);
+                }
             }
         }
         const previous = this._main;

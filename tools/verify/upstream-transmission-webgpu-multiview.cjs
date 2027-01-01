@@ -46,6 +46,10 @@ async function main(){
     assert.equal(by[a].mainHash,by[b].mainHash,name+' actual same-state main '+a);
     assert.equal(by[a].captureHash,by[b].captureHash,name+' actual same-state capture '+a);
    }
+   const a=by['dual-A'],b=by['dual-B'];
+   assert(a.nativeCapture!==b.nativeCapture&&a.nativeMaterialGroups.length&&b.nativeMaterialGroups.length,name+' actual distinct material bind groups/capture textures');
+   assert(a.nativeUniformBuffers.length&&b.nativeUniformBuffers.length&&a.nativeUniformBuffers.every(v=>!b.nativeUniformBuffers.includes(v)),name+' actual unique camera-local GPU buffers');
+   assert(x.privateBufferRetirement.observed.length&&x.privateBufferRetirement.observed.every(v=>x.privateBufferRetirement.destroyed.includes(v)),name+' actual retired private native buffers');
    assert.deepEqual(by['resize-B'].captureExtent,[144,88]);
    assert(by['resize-B'].main[2]>by['resize-B'].main[1]+40);
    assert(x.unregisteredOverlap?.includes('overlapping deferred camera')&&x.failClosed,name+' unregistered camera overlap refuses and restores');
