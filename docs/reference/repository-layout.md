@@ -4,18 +4,19 @@
 
 ## 文件归属
 
-| 内容                 | 位置                                             | 维护约定                                                            |
-| -------------------- | ------------------------------------------------ | ------------------------------------------------------------------- |
-| AIR 自有运行时代码   | `src/air/`                                       | 按资产、渲染、引导和工具职责分层。                                  |
-| 上游引擎和平台适配   | `src/cocos/`、`src/pal/`、`src/exports/`         | 保留上游路径与命名；修改遵守映射登记。                              |
-| 可运行示例           | `examples/<id>/`                                 | 保留稳定 ID、规格和资源来源。共享教学代码放 `examples/shared/`。    |
-| 手册及教学示例       | `docs/manual/`、`docs/manual/examples/`          | 正文与源码同步；已有主题路径保持稳定。                              |
-| 指南、参考与专题调查 | `docs/guides/`、`docs/reference/`、`docs/notes/` | 现行操作说明与历史调查结论明确区分。                                |
-| 运行证据             | `docs/evidence/`                                 | 由对应运行器维护；不通过手改时间或指纹让旧证据看起来最新。          |
-| 开发与验证工具       | `tools/<purpose>/`                               | 构建、分析、生成、验证、调试按实际行为归属。                        |
-| 测试输入             | `test/fixtures/`、`tools/benchmark/fixtures/`    | 空文件、异常资产与固定案例编号可能是必要负控。                      |
-| 计划与记录           | `ai/plans/`、`ai/ledgers/`、`ai/prompts/`        | 索引按主题组织，状态以文档记录时点解读。                            |
-| 发布与本地构建资产   | `build/`                                         | 已跟踪 bundle、声明、decoder 与被忽略的缓存/静态 Gallery 分别维护。 |
+| 内容                 | 位置                                                            | 维护约定                                                                                                                                              |
+| -------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AIR 自有运行时代码   | `src/air/`                                                      | 按资产、渲染、`ui/`、`input/`、`audio/` 等职责分层；`app.ts`、`bootstrap*.ts`、`app-config.ts`、`index.ts` 留在根目录。                               |
+| 上游引擎和平台适配   | `src/cocos/`、`src/pal/`、`src/exports/`                        | 保留上游路径与命名；修改遵守映射登记。                                                                                                                |
+| 可运行示例           | `examples/<id>/`                                                | 保留稳定 ID、规格和资源来源。共享教学代码放 `examples/shared/`。                                                                                      |
+| 手册及教学示例       | `docs/manual/`、`docs/manual/examples/`                         | 正文与源码同步；已有主题路径保持稳定。                                                                                                                |
+| 指南、参考与专题调查 | `docs/guides/`、`docs/reference/`、`docs/notes/`                | 现行操作说明与历史调查结论明确区分。                                                                                                                  |
+| 运行证据             | `docs/evidence/`                                                | 由对应运行器维护；不通过手改时间或指纹让旧证据看起来最新。已移出 Git 的历史文件登记在 `docs/evidence/ARCHIVED.json`，可按其中的 `sourceCommit` 取回。 |
+| 开发与验证工具       | `tools/<purpose>/`                                              | 构建、分析、生成、验证、调试按实际行为归属。专题验证放 `tools/verify/<topic>/`，共用库与全仓门禁留在 `tools/verify/` 根目录。                         |
+| Jest 测试            | `test/unit/`、`test/contract/`、`test/evidence/`、`test/smoke/` | 依次为模块行为、API/GFX 合同、证据工具与验收、编号冒烟。新测试按此归类，目录只放一层。                                                                |
+| 测试输入             | `test/fixtures/`、`tools/benchmark/fixtures/`                   | 空文件、异常资产与固定案例编号可能是必要负控。                                                                                                        |
+| 计划与记录           | `ai/plans/`、`ai/ledgers/`、`ai/prompts/`                       | 索引按主题组织，状态以文档记录时点解读。                                                                                                              |
+| 发布与本地构建资产   | `build/`                                                        | 已跟踪 bundle、声明、decoder 与被忽略的缓存/静态 Gallery 分别维护。                                                                                   |
 
 ## 命名规则
 
