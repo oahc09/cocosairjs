@@ -1,0 +1,58 @@
+// ../../../tmp/v11-example-CKvcts/examples/hello-cube/src/main.ts
+import {
+  Layers,
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  MeshRenderer,
+  builtinResMgr,
+  utils,
+  primitives,
+  Vec3,
+  Color
+} from "cocosair";
+
+// ../../../tmp/v11-example-CKvcts/examples/hello-cube/src/components/Rotator.ts
+import { Component } from "cocosair";
+var Rotator = class extends Component {
+  speed = 45;
+  update(dt) {
+    this.node.setRotationFromEuler(0, this.node.eulerAngles.y + dt * this.speed, 0);
+  }
+};
+
+// ../../../tmp/v11-example-CKvcts/examples/hello-cube/src/main.ts
+var canvas = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas });
+var scene = new Scene("hello-cube");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 2, 6));
+cameraNode.lookAt(new Vec3(0, 0, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(30, 40, 60, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 10, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var cubeNode = new Node("Cube");
+cubeNode.layer = Layers.Enum.DEFAULT;
+scene.addChild(cubeNode);
+var meshRenderer = cubeNode.addComponent(MeshRenderer);
+meshRenderer.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+meshRenderer.material = builtinResMgr.get("builtin-standard-material");
+cubeNode.addComponent(Rotator);
+window.__airApp = app;
+app.run(scene);
+console.log("[hello-cube] running on cocosair");

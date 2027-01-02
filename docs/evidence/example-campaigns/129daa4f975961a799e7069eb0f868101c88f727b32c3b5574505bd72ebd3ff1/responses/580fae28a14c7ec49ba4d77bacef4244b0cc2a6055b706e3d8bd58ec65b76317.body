@@ -1,0 +1,212 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// ../../../tmp/v11-example-ogteyt/examples/math-color-models/src/instance-contract.ts
+var instance_contract_exports = {};
+__export(instance_contract_exports, {
+  verifyColorInstanceContract: () => verifyColorInstanceContract
+});
+import { Color } from "cocosair";
+function verifyColorInstanceContract() {
+  const probe2 = { ready: false, ok: false, checks: [] };
+  window.__trialProbe = probe2;
+  const near = (actual, expected) => Math.abs(actual - expected) <= 1;
+  const check = (name, ok, detail = "") => probe2.checks.push({ name, ok, detail });
+  try {
+    const original = new Color(12, 34, 56, 78);
+    const clone = original.clone();
+    check("clone", clone !== original && clone.equals(original));
+    check("equals", new Color(12, 34, 56, 78).equals(original) && !new Color(12, 34, 56, 79).equals(original));
+    const midpoint = new Color(0, 0, 0, 255).lerp(new Color(100, 120, 140, 255), 0.5);
+    check(
+      "lerp",
+      near(midpoint.r, 50) && near(midpoint.g, 60) && near(midpoint.b, 70),
+      `${midpoint.r},${midpoint.g},${midpoint.b}`
+    );
+    const parsed = new Color().fromHEX("#336699");
+    check(
+      "fromHEX",
+      parsed.r === 51 && parsed.g === 102 && parsed.b === 153,
+      `${parsed.r},${parsed.g},${parsed.b}`
+    );
+    const setTarget = new Color();
+    check(
+      "set",
+      setTarget.set(12, 34, 56, 78) === setTarget && setTarget.r === 12 && setTarget.g === 34 && setTarget.b === 56 && setTarget.a === 78
+    );
+    const multiplied = new Color(12, 34, 56, 78).multiply(Color.WHITE);
+    check(
+      "multiply",
+      multiplied.r === 12 && multiplied.g === 34 && multiplied.b === 56,
+      `${multiplied.r},${multiplied.g},${multiplied.b}`
+    );
+    probe2.ok = probe2.checks.every((entry) => entry.ok);
+  } catch (error) {
+    probe2.checks.push({ name: "unexpected-error", ok: false, detail: String(error) });
+  } finally {
+    probe2.ready = true;
+  }
+}
+var init_instance_contract = __esm({
+  "../../../tmp/v11-example-ogteyt/examples/math-color-models/src/instance-contract.ts"() {
+  }
+});
+
+// ../../../tmp/v11-example-ogteyt/examples/math-color-models/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  MeshRenderer,
+  Material,
+  Layers,
+  Color as Color2,
+  Vec3,
+  Vec2,
+  utils,
+  primitives
+} from "cocosair";
+import * as cocosairNS from "cocosair";
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("wave-math-color-models");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 2.2, 6.2));
+cameraNode.lookAt(new Vec3(0, 0.6, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color2(28, 36, 52, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var cube = new Node("Cube");
+cube.layer = Layers.Enum.DEFAULT;
+scene.addChild(cube);
+cube.setPosition(new Vec3(0, 0.6, 0));
+var cubeRenderer = cube.addComponent(MeshRenderer);
+cubeRenderer.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+var cubeMaterial = new Material();
+cubeMaterial.initialize({ effectName: "builtin-standard" });
+cubeMaterial.setProperty("mainColor", new Color2(250, 160, 160));
+cubeRenderer.material = cubeMaterial;
+var probe = {};
+probe.ctorHook = Vec2.prototype.hasOwnProperty("constructor");
+function T(name, fn) {
+  try {
+    probe[name] = fn();
+  } catch (e) {
+    probe[name] = "threw";
+  }
+}
+var c = new Color2();
+var o = new Color2();
+T("fromHSV0", () => {
+  try {
+    c.fromHSV(0, 1, 1);
+    return c.r + "," + c.g + "," + c.b;
+  } catch (e) {
+    return "threw";
+  }
+});
+T("toHSV", () => {
+  try {
+    var hsv = c.toHSV();
+    return hsv ? "obj" : "null";
+  } catch (e) {
+    return "threw";
+  }
+});
+T("hsvProps", () => {
+  try {
+    var h = c.h, s = c.s, v = c.v;
+    return typeof h + typeof s + typeof v;
+  } catch (e) {
+    return "threw";
+  }
+});
+T("lerp", () => {
+  Color2.lerp(o, new Color2(0, 0, 0, 255), new Color2(255, 255, 255, 255), 0.5);
+  return o.r;
+});
+T("multiply", () => {
+  try {
+    Color2.multiply(o, new Color2(255, 255, 255, 255), new Color2(128, 128, 128, 255));
+    return o.r;
+  } catch (e) {
+    return "threw";
+  }
+});
+T("setRT", () => Color2.set(o, 1, 2, 3, 4).b);
+T("equals", () => Color2.equals(o, o.clone()));
+T("toString", () => typeof o.toString());
+T("getModifiableProperties", () => {
+  try {
+    var p = Color2.getModifiableProperties ? Color2.getModifiableProperties(c) : c.getModifiableProperties();
+    return typeof p;
+  } catch (e) {
+    return "threw";
+  }
+});
+T("covColor.WHITE", () => Color2.WHITE.r);
+T("covColor.GRAY", () => Color2.GRAY.g);
+T("covColor.BLACK", () => Color2.BLACK.b);
+T("covColor.TRANSPARENT", () => Color2.TRANSPARENT.a);
+T("covColor.RED", () => Color2.RED.r);
+T("covColor.GREEN", () => Color2.GREEN.g);
+T("covColor.BLUE", () => Color2.BLUE.b);
+T("covColor.CYAN", () => Color2.CYAN.g);
+T("covColor.MAGENTA", () => Color2.MAGENTA.r);
+T("covColor.YELLOW", () => Color2.YELLOW.r);
+T("covColor.clone", () => Color2.clone(c).r);
+T("covColor.copy", () => Color2.copy(o, c).r);
+T("covColor.add", () => Color2.add(o, c, new Color2(1, 2, 3, 4)).r);
+T("covColor.subtract", () => Color2.subtract(o, c, new Color2(1, 2, 3, 4)).g);
+T("covColor.divide", () => Color2.divide(o, c, new Color2(1, 2, 3, 4)).b);
+T("covColor.scale", () => Color2.scale(o, c, 0.5).a);
+var covColorArray = new Float32Array(4);
+T("covColor.toArray", () => Color2.toArray(covColorArray, c)[0]);
+T("covColor.fromArray", () => Color2.fromArray(covColorArray, o).r);
+T("covColor.fromUint32", () => Color2.fromUint32(o, 305419896).r);
+T("covColor.strictEquals", () => Color2.strictEquals(o, o.clone()));
+T("covColor.hex", () => Color2.hex(c));
+T("covColor.r", () => c.r);
+T("covColor.g", () => c.g);
+T("covColor.b", () => c.b);
+T("covColor.a", () => c.a);
+T("covColor.x", () => c.x);
+T("covColor.y", () => c.y);
+T("covColor.z", () => c.z);
+T("covColor.w", () => c.w);
+T("covColor.constructor", () => new Color2(5, 6, 7, 8).a);
+for (const [key, value] of Object.entries(probe)) {
+  if (key.startsWith("covColor.") && value === "threw") throw new Error(`Color coverage probe failed: ${key}`);
+}
+probe.topic = "math-color-models";
+window.__probe = async () => probe;
+app.run(scene);
+void Promise.resolve().then(() => (init_instance_contract(), instance_contract_exports)).then(({ verifyColorInstanceContract: verifyColorInstanceContract2 }) => verifyColorInstanceContract2());
+console.log("[math-color-models] running");

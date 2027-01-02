@@ -1,0 +1,191 @@
+// ../../../tmp/v11-example-GQdqaY/examples/gltf-catalog/main.js
+var $ = (id) => document.getElementById(id);
+var catalog = await (await fetch("./catalog.json")).json();
+var modelList = $("model-list");
+var air = $("air-preview");
+var reference = $("reference-preview");
+var selected;
+var comparing = false;
+var request = 0;
+var timeout;
+var tags = { core: "\u6838\u5FC3", extension: "\u6269\u5C55", testing: "\u6D4B\u8BD5", showcase: "\u5C55\u793A", pbrtest: "PBR" };
+var currentURL = new URL(location.href);
+var sourceURL = (model, variant) => `${catalog.assetRoot}${encodeURIComponent(model.name)}/${encodeURIComponent(variant)}/${model.variants[variant].split("/").map(encodeURIComponent).join("/")}`;
+var defaultVariant = (model) => catalog.local[model.name]?.variant || (model.variants["glTF-Binary"] ? "glTF-Binary" : model.variants.glTF ? "glTF" : Object.keys(model.variants)[0]);
+$("total-count").textContent = catalog.models.length;
+$("catalog-source").href = catalog.source;
+$("snapshot-date").textContent = `SNAPSHOT ${catalog.generatedAt.slice(0, 10)} \xB7 ${catalog.revision.slice(0, 8)}`;
+$("filter").querySelector("[value=local]").textContent = `\u672C\u5730\u5DF2\u6838\u9A8C \xB7 ${Object.keys(catalog.local).length}`;
+function renderList() {
+  const search = $("search").value.trim().toLowerCase();
+  const filter = $("filter").value;
+  const models = catalog.models.filter((model) => {
+    const matches = !search || [model.name, model.label, ...model.tags || [], ...(model.tags || []).map((tag) => tags[tag] || "")].join(" ").toLowerCase().includes(search);
+    return matches && (filter === "all" || (filter === "local" ? !!catalog.local[model.name] : model.tags?.includes(filter)));
+  });
+  $("result-count").textContent = `${models.length} / ${catalog.models.length} \u4E2A\u6A21\u578B`;
+  $("empty").hidden = models.length > 0;
+  const fragment = document.createDocumentFragment();
+  for (const model of models) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "model-row";
+    button.dataset.model = model.name;
+    button.setAttribute("aria-current", String(selected?.name === model.name));
+    button.setAttribute("aria-label", model.label || model.name);
+    const thumb = document.createElement("span");
+    thumb.className = "thumb";
+    thumb.textContent = model.name.slice(0, 2).toUpperCase();
+    if (model.screenshot) {
+      const image = document.createElement("img");
+      image.alt = "";
+      image.referrerPolicy = "no-referrer";
+      image.dataset.src = `${catalog.assetRoot}${encodeURIComponent(model.name)}/${model.screenshot.split("/").map(encodeURIComponent).join("/")}`;
+      image.addEventListener("error", () => image.remove(), { once: true });
+      thumb.append(image);
+    }
+    const copy = document.createElement("span");
+    copy.className = "model-copy";
+    const title = document.createElement("strong");
+    title.textContent = model.label || model.name;
+    const formats = document.createElement("small");
+    if (catalog.local[model.name]) {
+      const local = document.createElement("span");
+      local.className = "local-label";
+      local.textContent = "\u25CF LOCAL";
+      formats.append(local);
+    }
+    formats.append(
+      `${Object.keys(model.variants).length} FORMATS${model.tags?.includes("extension") ? " \xB7 EXT" : ""}`
+    );
+    copy.append(title, formats);
+    button.append(thumb, copy);
+    button.addEventListener("click", () => {
+      selectModel(model);
+      loadRowThumb(model);
+    });
+    fragment.append(button);
+  }
+  modelList.replaceChildren(fragment);
+  window.__bootReady = { catalogPage: true, entries: catalog.models.length };
+}
+function loadRowThumb(model) {
+  const row = modelList.querySelector(`button[data-model="${CSS.escape(model.name)}"]`);
+  const img = row && row.querySelector("img[data-src]");
+  if (img) {
+    img.src = img.dataset.src;
+    img.removeAttribute("data-src");
+  }
+}
+function updateLinks() {
+  const variant = $("variant").value;
+  const url = sourceURL(selected, variant);
+  const viewer = `https://github.khronos.org/glTF-Sample-Viewer-Release/?model=${encodeURIComponent(url)}`;
+  $("official-link").href = viewer;
+  $("reference-external").href = viewer;
+  $("asset-link").href = url;
+  $("model-source").href = `https://github.com/KhronosGroup/glTF-Sample-Assets/tree/${catalog.revision}/Models/${encodeURIComponent(selected.name)}`;
+  return { url, viewer };
+}
+function loadPreview() {
+  const { url, viewer } = updateLinks();
+  const local = catalog.local[selected.name];
+  const usesLocal = local?.variant === $("variant").value;
+  const asset = usesLocal ? new URL(local.url, location.href).href : url;
+  const id = String(++request);
+  const query = new URLSearchParams({
+    embed: "1",
+    url: asset,
+    model: selected.variants[$("variant").value],
+    label: selected.label || selected.name,
+    request: id
+  });
+  $("air-state").textContent = "LOADING";
+  $("load-status").removeAttribute("data-error");
+  $("retry").hidden = true;
+  $("load-status").textContent = usesLocal ? "\u6B63\u5728\u52A0\u8F7D\u4E0E\u5B98\u65B9\u7248\u672C\u9010\u5B57\u8282\u6838\u5BF9\u8FC7\u7684\u672C\u5730\u526F\u672C\u2026" : "\u6B63\u5728\u6309\u9700\u4E0B\u8F7D\u5B98\u65B9\u6A21\u578B\u3002\u6587\u4EF6\u5927\u5C0F\u548C\u6269\u5C55\u652F\u6301\u60C5\u51B5\u53EF\u80FD\u5F71\u54CD\u52A0\u8F7D\u3002";
+  $("model-description").textContent = `${selected.name} \xB7 ${(selected.tags || []).map((tag) => tags[tag] || tag).join(" / ")} \xB7 ${usesLocal ? "\u672C\u5730\u5DF2\u6838\u9A8C" : "\u8FDC\u7A0B\u6587\u4EF6\uFF0C\u5C1A\u672A\u9A8C\u8BC1"}`;
+  air.src = `../gltf-viewer/?${query}`;
+  clearTimeout(timeout);
+  timeout = setTimeout(() => {
+    $("air-state").textContent = "WAITING";
+    $("load-status").textContent = "\u52A0\u8F7D\u5C1A\u672A\u5B8C\u6210\uFF0C\u53EF\u80FD\u53D7\u6A21\u578B\u4F53\u79EF\u6216\u7F51\u7EDC\u5F71\u54CD\u3002\u53EF\u4EE5\u91CD\u8BD5\uFF0C\u6216\u6253\u5F00\u5B98\u65B9 Viewer \u5BF9\u7167\u3002";
+    $("retry").hidden = false;
+  }, 45e3);
+  if (comparing) loadReference(viewer);
+  currentURL.searchParams.set("model", selected.name);
+  currentURL.searchParams.set("variant", $("variant").value);
+  history.replaceState(null, "", currentURL);
+}
+function loadReference(url) {
+  $("reference-placeholder").hidden = false;
+  reference.src = url;
+}
+function selectModel(model, variant) {
+  selected = model;
+  $("model-title").textContent = model.label || model.name;
+  $("variant").replaceChildren(
+    ...Object.keys(model.variants).map(
+      (name) => new Option(name === "glTF-Binary" ? "GLB \xB7 glTF-Binary" : name, name)
+    )
+  );
+  $("variant").value = model.variants[variant] ? variant : defaultVariant(model);
+  $("variant").disabled = false;
+  $("compare").disabled = false;
+  $("reset-camera").disabled = false;
+  for (const row of modelList.children) row.setAttribute("aria-current", String(row.dataset.model === model.name));
+  modelList.querySelector("[aria-current=true]")?.scrollIntoView({ block: "nearest" });
+  loadPreview();
+}
+window.addEventListener("message", (event) => {
+  if (event.origin !== location.origin || event.source !== air.contentWindow || event.data?.type !== "gltf-viewer:status" || event.data.request !== String(request))
+    return;
+  const { state, message } = event.data;
+  if (state !== "loading") clearTimeout(timeout);
+  $("air-state").textContent = state === "loaded" ? "READY" : state === "error" ? "ERROR" : "LOADING";
+  $("load-status").textContent = message;
+  $("load-status").toggleAttribute("data-error", state === "error");
+  $("retry").hidden = state !== "error";
+});
+reference.addEventListener("load", () => {
+  $("reference-placeholder").hidden = true;
+});
+$("search").addEventListener("input", renderList);
+$("filter").addEventListener("change", renderList);
+$("variant").addEventListener("change", loadPreview);
+$("retry").addEventListener("click", loadPreview);
+$("reset-camera").addEventListener(
+  "click",
+  () => air.contentWindow.postMessage({ type: "gltf-viewer:reset" }, location.origin)
+);
+$("compare").addEventListener("click", () => {
+  comparing = !comparing;
+  $("compare").setAttribute("aria-pressed", String(comparing));
+  $("compare").textContent = comparing ? "\u5173\u95ED\u5B98\u65B9\u5BF9\u7167" : "\u5F00\u542F\u5B98\u65B9\u5BF9\u7167";
+  $("stages").classList.toggle("comparing", comparing);
+  $("reference-stage").hidden = !comparing;
+  reference.src = "about:blank";
+  if (comparing) loadReference(updateLinks().viewer);
+});
+renderList();
+selectModel(
+  catalog.models.find((model) => model.name === currentURL.searchParams.get("model")) || catalog.models.find((model) => model.name === "BoxTextured") || catalog.models[0],
+  currentURL.searchParams.get("variant")
+);
+try {
+  const capabilities = await (await fetch("./capabilities.json")).json();
+  const levelLabel = { "browser-evidence": "\u771F\u673A\u8BC1\u636E", smoke: "\u65E0\u5934\u6D4B\u8BD5", cataloged: "\u672A\u9A8C\u8BC1" };
+  const statusLabel = {
+    supported: "\u652F\u6301",
+    "decoder-required": "\u9700\u89E3\u7801\u5668",
+    "device-dependent": "\u89C6\u8BBE\u5907",
+    fallback: "\u56DE\u9000",
+    unsupported: "\u4E0D\u652F\u6301"
+  };
+  $("capability-rows").innerHTML = capabilities.extensions.map(
+    (entry) => `<p class='capability'><b>${entry.name}</b> \xB7 ${statusLabel[entry.status] ?? entry.status}` + (entry.reason ? `\uFF08${entry.reason}\uFF09` : "") + ` \xB7 \u9A8C\u8BC1\uFF1A${levelLabel[entry.verified.level] ?? entry.verified.level}` + (entry.verified.smoke ? ` \xB7 ${entry.verified.smoke}` : "") + (entry.verified.decoder ? ` \xB7 decoder ${entry.verified.decoder}` : "") + (entry.officialComparison ? ` \xB7 \u5B98\u65B9\u5BF9\u7167 ${entry.officialComparison.model}${entry.officialComparison.available ? "" : "\uFF08\u76EE\u5F55\u672A\u6536\u5F55\uFF09"}\uFF08${entry.officialComparison.comparison}\uFF09` : "") + `</p>`
+  ).join("");
+  $("capability-meta").textContent = `${capabilities.extensions.length} \u9879 \xB7 catalog revision ${capabilities.catalogRevision.slice(0, 8)} \xB7 \u751F\u6210\u4E8E ${capabilities.generatedAt.slice(0, 10)} \xB7 \u7A33\u5B9A\u9519\u8BEF\u7801 ${capabilities.errorCodes.length} \u4E2A \xB7 \u89E3\u7801\u5668\u6E05\u5355 ${capabilities.decoderManifest}`;
+} catch (error) {
+  $("capability-rows").textContent = "capabilities.json \u4E0D\u53EF\u7528\uFF1A" + error.message;
+}

@@ -20,9 +20,13 @@
     "visual": "就绪后红色原生标记可见；失败截图保持失败。"
   },
   "api": {
-    "primary": ["createAirApp"],
+    "primary": [
+      "createAirApp"
+    ],
     "supporting": [],
-    "claims": ["createAirApp"],
+    "claims": [
+      "createAirApp"
+    ],
     "forbiddenShortcut": [
       "windowSize应用补丁",
       "协议返回当作resize已观察",
@@ -38,11 +42,17 @@
       }
     ]
   },
-  "capabilities": ["rendering", "input"],
+  "capabilities": [
+    "rendering",
+    "input"
+  ],
   "assets": [],
   "scene": {
     "expectedGraph": {
-      "nodes": ["container-marker", "camera"]
+      "nodes": [
+        "container-marker",
+        "camera"
+      ]
     }
   },
   "interaction": {
@@ -59,13 +69,24 @@
     ]
   },
   "ready": {
-    "validators": ["scene-ready"]
+    "validators": [
+      "scene-ready"
+    ]
   },
   "validation": {
-    "functional": ["node-exists", "no-runtime-error"],
-    "interaction": ["frame-diff"],
-    "visual": ["visible-frame"],
-    "lifecycle": ["resource-released"],
+    "functional": [
+      "node-exists",
+      "no-runtime-error"
+    ],
+    "interaction": [
+      "frame-diff"
+    ],
+    "visual": [
+      "visible-frame"
+    ],
+    "lifecycle": [
+      "resource-released"
+    ],
     "capability": []
   },
   "coverage": {
@@ -81,8 +102,8 @@
   },
   "promotion": {
     "spec": "1fb0b5ce03ce",
-    "source": "e792651857e71998",
-    "candidate": "0a6c249084b50f2f",
+    "source": "1d242cf2c3a2f7d5",
+    "candidate": "e274d2d6a0ff997a",
     "verified": 1,
     "attested": 0,
     "units": 1

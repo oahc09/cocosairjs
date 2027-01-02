@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const childProcess = require('child_process');
+const { BOX_DIR, BOX_PREFIX, mountedInputs } = require('./example-workspace.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const SCHEMAS = Object.freeze({
@@ -144,6 +145,11 @@ function collectInputs(repo = REPO) {
         walk(repo, rel, files);
     }
     for (const rel of INPUT_TREES) walk(repo, rel, files);
+    if (process.env.BOX3D_RUNTIME && fs.existsSync(path.join(repo, BOX_PREFIX, 'runtime-route.cjs'))) {
+        for (const [name, bytes] of mountedInputs(repo, BOX_DIR)) {
+            files.set(name, { path: name, bytes: bytes.length, sha256: sha256(bytes), mounted: true });
+        }
+    }
     for (const rel of [...OPTIONAL_TREES, ...OPTIONAL_FILES]) {
         if (fs.existsSync(path.join(repo, rel))) walk(repo, rel, files);
     }
@@ -835,6 +841,7 @@ function checkResult(result, entry, freeze, repo) {
         if (rows.length > 1) invariant(row.query === mode.query, `${entry.id}: mode query/order mismatch`);
         checkValidators(row, mode, rows.length > 1, specs[index]);
         const specialized = require('./example-specialized-probes.cjs');
+        specialized.checkInteraction(entry.id, row.interactionEvidence);
         const probeCheck = specialized.validateProbe(row.probeContracts, {
             id: entry.id,
             mode: mode.id,
@@ -940,7 +947,33 @@ function checkNetwork(row, entry, freeze, reportFile, options) {
         }
     }
     invariant(sourcePaths.has(`examples/${entry.dir}/index.html`), `${entry.id}: missing document response`);
-    if (!entry.shell)
+    if (entry.dir === BOX_DIR) {
+        const required = [
+            'identity.json',
+            'runtime/cocosair.module.js',
+            'runtime/physics/box3d/st/manifest.json',
+            'runtime/physics/box3d/st/box3d-st.mjs',
+            'runtime/physics/box3d/st/box3d-st.wasm',
+        ];
+        invariant(!sourcePaths.has('build/cocosair.module.js'), 'EX02 loaded a second engine');
+        for (const name of required) {
+            const file = BOX_PREFIX + name;
+            const input = freeze.inputs.find((item) => item.path === file);
+            invariant(
+                input &&
+                    sourcePaths.has(file) &&
+                    row.networkAssets.some(
+                        (response) =>
+                            response.source?.path === file &&
+                            response.path === '/' + file &&
+                            response.status === 200 &&
+                            response.sha256 === input.sha256 &&
+                            response.bytes === input.bytes,
+                    ),
+                `${entry.id}: missing or changed mounted response ${name}`,
+            );
+        }
+    } else if (!entry.shell)
         invariant(sourcePaths.has('build/cocosair.module.js'), `${entry.id}: missing main runtime response`);
     if (entry.id === 'spark-splats')
         invariant(sourcePaths.has('build/spark.module.js'), `${entry.id}: missing Spark runtime response`);

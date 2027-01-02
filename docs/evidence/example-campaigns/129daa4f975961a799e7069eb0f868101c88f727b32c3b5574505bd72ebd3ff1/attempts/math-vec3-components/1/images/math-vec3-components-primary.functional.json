@@ -1,0 +1,595 @@
+{
+  "schemaVersion": "example-functional-result/2",
+  "id": "math-vec3-components",
+  "mode": "primary",
+  "completed": true,
+  "result": "PASS",
+  "measuredAt": "2027-01-01T13:58:25.838Z",
+  "output": {
+    "id": "math-vec3-components",
+    "result": "PASS",
+    "specFingerprint": "09efb0d2382c",
+    "sourceFingerprint": "ba28a0e1f5ed04ad",
+    "candidateFingerprint": "e274d2d6a0ff997a",
+    "instrumentation": {
+      "name": "cocosair.traced.js",
+      "exports": 747,
+      "unitCount": 22,
+      "bytes": 69966,
+      "hash": "4273d651d76bed89",
+      "notes": [
+        "Material.initialize: no own descriptor on static",
+        "Material.setProperty: no own descriptor on static",
+        "Node.addChild: no own descriptor on static",
+        "Node.addComponent: no own descriptor on static",
+        "Node.setPosition: no own descriptor on static",
+        "Node.setRotationFromEuler: no own descriptor on static",
+        "math.Vec3.x: no own descriptor on static",
+        "math.Vec3.x: no own descriptor on prototype",
+        "math.Vec3.y: no own descriptor on static",
+        "math.Vec3.y: no own descriptor on prototype",
+        "math.Vec3.z: no own descriptor on static",
+        "math.Vec3.z: no own descriptor on prototype"
+      ],
+      "observed": 22,
+      "total": 22
+    },
+    "apiProof": [
+      {
+        "api": "Camera",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 10,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Color",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "DirectionalLight",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 8,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Layers",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 2,
+        "via": "read",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 6,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material.initialize",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 26,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material.setProperty",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "MeshRenderer",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 22,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 16,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.addChild",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.addComponent",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.setPosition",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.setRotationFromEuler",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Scene",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "createAirApp",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "math.Vec3",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 6,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "alias:Vec3",
+        "observedVia": "Vec3",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "math.Vec3.constructor",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 6,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "alias:Vec3",
+        "observedVia": "Vec3",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "math.Vec3.x",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 10,
+        "via": "read",
+        "mechanism": "instance-data-property",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "math.Vec3.y",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 10,
+        "via": "read",
+        "mechanism": "instance-data-property",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "math.Vec3.z",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 10,
+        "via": "read",
+        "mechanism": "instance-data-property",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "primitives.box",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "frozen-namespace-member",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "utils.createMesh",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "frozen-namespace-member",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "expectationGaps": {
+      "transform-equals": {
+        "compared": 0,
+        "graph": 3,
+        "missing": [
+          "Main Camera",
+          "Main Light",
+          "Cube"
+        ]
+      },
+      "material-property": {
+        "compared": 0,
+        "graph": 3,
+        "missing": [
+          "Main Camera",
+          "Main Light",
+          "Cube"
+        ]
+      },
+      "asset-loaded": {
+        "paths": 0,
+        "specAssets": 0,
+        "kinds": 0
+      }
+    },
+    "specDimensions": {
+      "ready": [
+        "scene-ready"
+      ],
+      "functional": [
+        "node-exists",
+        "no-runtime-error"
+      ],
+      "interaction": [],
+      "visual": [
+        "visible-frame"
+      ],
+      "lifecycle": [],
+      "capability": []
+    },
+    "validatorResults": [
+      {
+        "validatorId": "scene-ready",
+        "state": "PASS",
+        "detail": "sceneId=scene-1 nodeCount=4"
+      },
+      {
+        "validatorId": "node-exists",
+        "state": "PASS",
+        "detail": "3 expected nodes present"
+      },
+      {
+        "validatorId": "no-runtime-error",
+        "state": "PASS",
+        "detail": "clean"
+      },
+      {
+        "validatorId": "visible-frame",
+        "state": "PASS",
+        "detail": "litRatio=1.0000"
+      }
+    ],
+    "scenarioProbe": null,
+    "probeContracts": null,
+    "lifecycleReport": null,
+    "networkAssetsScope": "recorded-server-responses",
+    "networkAssets": [
+      {
+        "path": "/examples/math-vec3-components/index.html",
+        "status": 200,
+        "bytes": 1197,
+        "observation": "server-response",
+        "sha256": "1562f5858c190f1309359d7a4c152afd52113cea833591db052cc13388b9afe2",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": {
+            "path": "examples/math-vec3-components/index.html",
+            "sha256": "6798b3a6c5d19eb4a1b2d4adb4f10c12752413c8ad5f9c3cf44682d95afddbee"
+          }
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/1562f5858c190f1309359d7a4c152afd52113cea833591db052cc13388b9afe2.body",
+          "bytes": 1197,
+          "sha256": "1562f5858c190f1309359d7a4c152afd52113cea833591db052cc13388b9afe2"
+        }
+      },
+      {
+        "path": "/examples/math-vec3-components/src/main.ts",
+        "status": 200,
+        "bytes": 2134,
+        "observation": "server-response",
+        "sha256": "58a17bb733564296f4f1e07dcddf1670bc96cf9f4c783c31e1b4bd4881ec63f6",
+        "source": {
+          "path": "examples/math-vec3-components/src/main.ts",
+          "sha256": "feae5b96170692c958bfcf4de61d886780d7d1dce432d81394d5a68a120a88ef",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/58a17bb733564296f4f1e07dcddf1670bc96cf9f4c783c31e1b4bd4881ec63f6.body",
+          "bytes": 2134,
+          "sha256": "58a17bb733564296f4f1e07dcddf1670bc96cf9f4c783c31e1b4bd4881ec63f6"
+        }
+      },
+      {
+        "path": "/__bench-prelude.js",
+        "status": 200,
+        "bytes": 1930,
+        "observation": "server-response",
+        "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+          "bytes": 1930,
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+        }
+      },
+      {
+        "path": "/examples/math-vec3-components/cocosair.traced.js",
+        "status": 200,
+        "bytes": 71032,
+        "observation": "server-response",
+        "sha256": "4273d651d76bed8975d2a36a75cf1ea148ed1fedc1a85a1bb33378978a071769",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": null
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/4273d651d76bed8975d2a36a75cf1ea148ed1fedc1a85a1bb33378978a071769.body",
+          "bytes": 71032,
+          "sha256": "4273d651d76bed8975d2a36a75cf1ea148ed1fedc1a85a1bb33378978a071769"
+        }
+      },
+      {
+        "path": "/build/cocosair.module.js",
+        "status": 200,
+        "bytes": 9578780,
+        "observation": "server-response",
+        "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+        "source": {
+          "path": "build/cocosair.module.js",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "kind": "repository-build"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+          "bytes": 9578780,
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+        }
+      },
+      {
+        "path": "/__debug/agent-session.js",
+        "status": 200,
+        "bytes": 178870,
+        "observation": "server-response",
+        "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+          "bytes": 178870,
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+        }
+      }
+    ],
+    "artifact": {
+      "path": "../gallery-main-1798807533369-run2/attempts/math-vec3-components/1/images/math-vec3-components.png",
+      "bytes": 5691,
+      "hash": "80d5ecdf0f1df0ad"
+    },
+    "assetDigests": [],
+    "nodeCount": 0,
+    "errors": []
+  }
+}

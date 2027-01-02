@@ -45,7 +45,11 @@
     "visual": "深蓝背景中有中央立方体和四个边角标记；按钮切换透视/正交，竖屏正交保留完整 6×4 范围。"
   },
   "api": {
-    "primary": ["Camera.worldToScreen", "Camera.screenToWorld", "Camera.screenPointToRay"],
+    "primary": [
+      "Camera.worldToScreen",
+      "Camera.screenToWorld",
+      "Camera.screenPointToRay"
+    ],
     "supporting": [
       "createAirApp",
       "Scene",
@@ -85,154 +89,167 @@
       "Camera.screenToWorld",
       "Camera.screenPointToRay"
     ],
-    "forbiddenShortcut": ["不得以 console 断言替代 __probe readback；readback 值必须确定性可比对。"],
+    "forbiddenShortcut": [
+      "不得以 console 断言替代 __probe readback；readback 值必须确定性可比对。"
+    ],
     "evidence": [
       {
         "api": "createAirApp",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L28"
+        "sourceLocation": "L29"
       },
       {
         "api": "Scene",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L30"
+        "sourceLocation": "L31"
       },
       {
         "api": "Node",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L31"
+        "sourceLocation": "L32"
       },
       {
         "api": "Node.addChild",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L32"
+        "sourceLocation": "L33"
       },
       {
         "api": "Node.addComponent",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L35"
+        "sourceLocation": "L36"
       },
       {
         "api": "Node.setPosition",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L33"
+        "sourceLocation": "L34"
       },
       {
         "api": "Node.setRotationFromEuler",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L47"
+        "sourceLocation": "L48"
       },
       {
         "api": "Camera",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L35"
+        "sourceLocation": "L36"
       },
       {
         "api": "DirectionalLight",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L48"
+        "sourceLocation": "L49"
       },
       {
         "api": "Layers",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L42"
+        "sourceLocation": "L43"
       },
       {
         "api": "Color",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L41"
+        "sourceLocation": "L42"
       },
       {
         "api": "math.Vec3",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L33"
+        "sourceLocation": "L34"
       },
       {
         "api": "MeshRenderer",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L54"
+        "sourceLocation": "L55"
       },
       {
         "api": "Material",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L56"
+        "sourceLocation": "L57"
       },
       {
         "api": "Material.initialize",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L57"
+        "sourceLocation": "L58"
       },
       {
         "api": "Material.setProperty",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L58"
+        "sourceLocation": "L59"
       },
       {
         "api": "utils.createMesh",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L55"
+        "sourceLocation": "L56"
       },
       {
         "api": "primitives.box",
         "source": "src/main.ts",
         "validator": "scene-ready",
-        "sourceLocation": "L55"
+        "sourceLocation": "L56"
       },
       {
         "api": "Camera.worldToScreen",
         "source": "src/main.ts",
         "validator": "no-runtime-error",
-        "sourceLocation": "L116"
+        "sourceLocation": "L117"
       },
       {
         "api": "Camera.screenToWorld",
         "source": "src/main.ts",
         "validator": "no-runtime-error",
-        "sourceLocation": "L122"
+        "sourceLocation": "L123"
       },
       {
         "api": "Camera.screenPointToRay",
         "source": "src/main.ts",
         "validator": "no-runtime-error",
-        "sourceLocation": "L123"
+        "sourceLocation": "L124"
       }
     ]
   },
   "assets": [],
   "scene": {
     "expectedGraph": {
-      "nodes": ["Main Camera", "Main Light", "Cube"]
+      "nodes": [
+        "Main Camera",
+        "Main Light",
+        "Cube"
+      ]
     }
   },
   "interaction": {
     "steps": []
   },
   "validation": {
-    "functional": ["node-exists", "no-runtime-error"],
+    "functional": [
+      "node-exists",
+      "no-runtime-error"
+    ],
     "lifecycle": [],
     "interaction": [],
-    "visual": ["visible-frame"],
+    "visual": [
+      "visible-frame"
+    ],
     "capability": []
   },
   "ready": {
-    "validators": ["scene-ready"]
+    "validators": [
+      "scene-ready"
+    ]
   },
   "coverage": {
     "benchmarkRefs": [],
@@ -244,9 +261,9 @@
   },
   "specStatus": "frozen",
   "promotion": {
-    "spec": "7c8ed23455ae",
-    "source": "8ff725b365aaae2f",
-    "candidate": "0a6c249084b50f2f",
+    "spec": "b3ce59826536",
+    "source": "cae1df58b4c99718",
+    "candidate": "e274d2d6a0ff997a",
     "verified": 21,
     "attested": 0,
     "units": 21

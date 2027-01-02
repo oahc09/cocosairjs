@@ -1,0 +1,180 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// ../../../tmp/v11-example-0zuNWE/examples/math-quat-applied/src/instance-contract.ts
+var instance_contract_exports = {};
+__export(instance_contract_exports, {
+  verifyQuatInstanceContract: () => verifyQuatInstanceContract
+});
+import { Quat } from "cocosair";
+function verifyQuatInstanceContract() {
+  const probe2 = { ready: false, ok: false, checks: [] };
+  window.__trialProbe = probe2;
+  const near = (actual, expected) => Math.abs(actual - expected) < 1e-5;
+  const check = (name, ok, detail = "") => probe2.checks.push({ name, ok, detail });
+  try {
+    const original = new Quat(0, 0, 0.6, 0.8);
+    const clone = original.clone();
+    check("clone", clone !== original && near(clone.z, 0.6) && near(clone.w, 0.8));
+    const setTarget = new Quat();
+    check("set", setTarget.set(0, 0, 0.6, 0.8) === setTarget && near(setTarget.z, 0.6) && near(setTarget.w, 0.8));
+    check("equals", new Quat(0, 0, 0.6, 0.8).equals(new Quat(0, 0, 0.6, 0.8)));
+    check(
+      "strictEquals",
+      new Quat(0, 0, 0.6, 0.8).strictEquals(new Quat(0, 0, 0.6, 0.8)) && !new Quat(0, 0, 0.6, 0.8).strictEquals(new Quat(0, 0, 0.8, 0.6))
+    );
+    const destination = new Quat(0, 0, 1, 0);
+    const linear = new Quat(0, 0, 0, 1).lerp(destination, 0.5);
+    check("lerp", linear.z > 0 && linear.z < 1 && linear.w > 0 && linear.w < 1, `${linear.z},${linear.w}`);
+    const spherical = new Quat(0, 0, 0, 1).slerp(destination, 0.5);
+    check(
+      "slerp",
+      near(spherical.z, spherical.w) && near(spherical.z ** 2 + spherical.w ** 2, 1),
+      `${spherical.z},${spherical.w}`
+    );
+    check("lengthSqr", near(new Quat(0, 0, 0.6, 0.8).lengthSqr(), 1));
+    probe2.ok = probe2.checks.every((entry) => entry.ok);
+  } catch (error) {
+    probe2.checks.push({ name: "unexpected-error", ok: false, detail: String(error) });
+  } finally {
+    probe2.ready = true;
+  }
+}
+var init_instance_contract = __esm({
+  "../../../tmp/v11-example-0zuNWE/examples/math-quat-applied/src/instance-contract.ts"() {
+  }
+});
+
+// ../../../tmp/v11-example-0zuNWE/examples/math-quat-applied/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  MeshRenderer,
+  Material,
+  Layers,
+  Color,
+  Vec3,
+  Vec2,
+  utils,
+  primitives,
+  Quat as Quat2,
+  Mat3
+} from "cocosair";
+import * as cocosairNS from "cocosair";
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("wave-math-quat-applied");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 2.2, 6.2));
+cameraNode.lookAt(new Vec3(0, 0.6, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(28, 36, 52, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var cube = new Node("Cube");
+cube.layer = Layers.Enum.DEFAULT;
+scene.addChild(cube);
+cube.setPosition(new Vec3(0, 0.6, 0));
+var cubeRenderer = cube.addComponent(MeshRenderer);
+cubeRenderer.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+var cubeMaterial = new Material();
+cubeMaterial.initialize({ effectName: "builtin-standard" });
+cubeMaterial.setProperty("mainColor", new Color(170, 220, 240));
+cubeRenderer.material = cubeMaterial;
+var probe = {};
+probe.ctorHook = Vec2.prototype.hasOwnProperty("constructor");
+function T(name, fn) {
+  try {
+    probe[name] = fn();
+  } catch (e) {
+    probe[name] = "threw";
+  }
+}
+var q = new Quat2(0, 0, 0.3826834, 0.9238795);
+var o = new Quat2();
+T("slerpEnd", () => {
+  Quat2.slerp(o, q, q, 0.37);
+  return Math.round(o.z * 1e6) === Math.round(q.z * 1e6);
+});
+T("angleSym", () => {
+  var ab = Math.round(Quat2.angle(q, new Quat2()) * 1e3);
+  var ba = Math.round(Quat2.angle(new Quat2(), q) * 1e3);
+  return ab === ba;
+});
+T("unitLen", () => Math.round(Math.sqrt(Quat2.lengthSqr(q)) * 1e4) / 1e4);
+T("instanceLen", () => Math.round(q.length() * 1e4) / 1e4);
+T("lerpMid", () => {
+  Quat2.lerp(o, new Quat2(), new Quat2(), 0.5);
+  return o.w;
+});
+var covQuatA = new Quat2(0, 0, 0.3826834, 0.9238795);
+var covQuatB = new Quat2(0, 0.258819, 0, 0.965926);
+var covQuatC = new Quat2(0.258819, 0, 0, 0.965926);
+var covQuatOut = new Quat2();
+var covQuatAxis = new Vec3(0, 1, 0);
+var covQuatAxisOut = new Vec3();
+var covQuatMat3 = new Mat3();
+var covQuatArray = new Float32Array(4);
+T("covQuat.IDENTITY", () => Quat2.IDENTITY.w);
+T("covQuat.clone", () => Quat2.clone(covQuatA).w);
+T("covQuat.copy", () => Quat2.copy(covQuatOut, covQuatA).w);
+T("covQuat.identity", () => Quat2.identity(covQuatOut).w);
+T("covQuat.rotationTo", () => Quat2.rotationTo(covQuatOut, new Vec3(1, 0, 0), new Vec3(0, 1, 0)).z);
+T("covQuat.getAxisAngle", () => Quat2.getAxisAngle(covQuatAxisOut, covQuatA));
+T("covQuat.multiply", () => Quat2.multiply(covQuatOut, covQuatA, covQuatB).w);
+T("covQuat.multiplyScalar", () => Quat2.multiplyScalar(covQuatOut, covQuatA, 0.5).w);
+T("covQuat.scaleAndAdd", () => Quat2.scaleAndAdd(covQuatOut, covQuatA, covQuatB, 0.25).w);
+T("covQuat.rotateX", () => Quat2.rotateX(covQuatOut, covQuatA, 0.1).w);
+T("covQuat.rotateY", () => Quat2.rotateY(covQuatOut, covQuatA, 0.1).w);
+T("covQuat.rotateZ", () => Quat2.rotateZ(covQuatOut, covQuatA, 0.1).w);
+T("covQuat.rotateAround", () => Quat2.rotateAround(covQuatOut, covQuatA, covQuatAxis, 0.1).w);
+T("covQuat.rotateAroundLocal", () => Quat2.rotateAroundLocal(covQuatOut, covQuatA, covQuatAxis, 0.1).w);
+T("covQuat.calculateW", () => Quat2.calculateW(covQuatOut, new Quat2(0.1, 0.2, 0.3, 0)).w);
+T("covQuat.dot", () => Quat2.dot(covQuatA, covQuatB));
+T("covQuat.sqlerp", () => Quat2.sqlerp(covQuatOut, new Quat2(), covQuatA, covQuatB, covQuatC, 0.5).w);
+T("covQuat.invert", () => Quat2.invert(covQuatOut, covQuatA).w);
+T("covQuat.conjugate", () => Quat2.conjugate(covQuatOut, covQuatA).z);
+T("covQuat.len", () => Quat2.len(covQuatA));
+T("covQuat.normalize", () => Quat2.normalize(covQuatOut, covQuatA).w);
+T("covQuat.fromAxes", () => Quat2.fromAxes(covQuatOut, new Vec3(1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, 1)).w);
+T("covQuat.fromViewUp", () => Quat2.fromViewUp(covQuatOut, new Vec3(0, 0, -1), new Vec3(0, 1, 0)).w);
+T("covQuat.fromAxisAngle", () => Quat2.fromAxisAngle(covQuatOut, covQuatAxis, 0.25).w);
+T("covQuat.fromMat3", () => Quat2.fromMat3(covQuatOut, covQuatMat3).w);
+T("covQuat.fromEuler", () => Quat2.fromEuler(covQuatOut, 10, 20, 30).w);
+T("covQuat.fromAngleZ", () => Quat2.fromAngleZ(covQuatOut, 0.25).w);
+T("covQuat.toArray", () => Quat2.toArray(covQuatArray, covQuatA)[3]);
+for (const [key, value] of Object.entries(probe)) {
+  if (key.startsWith("covQuat.") && value === "threw") throw new Error(`Quat coverage probe failed: ${key}`);
+}
+probe.topic = "math-quat-applied";
+window.__probe = async () => probe;
+app.run(scene);
+void Promise.resolve().then(() => (init_instance_contract(), instance_contract_exports)).then(({ verifyQuatInstanceContract: verifyQuatInstanceContract2 }) => verifyQuatInstanceContract2());
+console.log("[math-quat-applied] running");

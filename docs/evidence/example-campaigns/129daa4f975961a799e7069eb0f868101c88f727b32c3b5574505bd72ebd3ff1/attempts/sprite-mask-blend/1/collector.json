@@ -1,0 +1,431 @@
+{
+  "schema": "cocos-air.example-evidence-worker/v1",
+  "measuredAt": "2027-01-01T14:12:13.053Z",
+  "runner": "tools/verify/example-spec-browser.cjs",
+  "browser": "chromium",
+  "mode": "spec-driven-v4-supervised-attempt",
+  "instrumentation": "per-api-execution-trace (cocosair.traced.js via importmap)",
+  "candidateFingerprint": "e274d2d6a0ff997a",
+  "apiProofTotals": {
+    "verified": 4,
+    "attested": 0,
+    "unproven": 0
+  },
+  "total": 1,
+  "pass": 1,
+  "fail": 0,
+  "partial": true,
+  "completed": false,
+  "scopePassed": true,
+  "subset": [
+    "sprite-mask-blend"
+  ],
+  "runPass": 1,
+  "runTotal": 1,
+  "results": [
+    {
+      "id": "sprite-mask-blend",
+      "result": "PASS",
+      "specFingerprint": "89466a671182",
+      "sourceFingerprint": "73db288ad023a86a",
+      "candidateFingerprint": "e274d2d6a0ff997a",
+      "instrumentation": {
+        "name": "cocosair.traced.js",
+        "exports": 747,
+        "unitCount": 4,
+        "bytes": 68434,
+        "hash": "1c7420486684dc17",
+        "notes": [],
+        "observed": 4,
+        "total": 4
+      },
+      "apiProof": [
+        {
+          "api": "ParticleSystem2D",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 2,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "attachAirSpriteMask",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 3,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "createAirTextureSprite",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "createAirUIBlendScope",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "expectationGaps": {
+        "transform-equals": {
+          "compared": 0,
+          "graph": 2,
+          "missing": [
+            "Masked sprite",
+            "Particles"
+          ]
+        },
+        "material-property": {
+          "compared": 0,
+          "graph": 2,
+          "missing": [
+            "Masked sprite",
+            "Particles"
+          ]
+        },
+        "asset-loaded": {
+          "paths": 0,
+          "specAssets": 0,
+          "kinds": 0
+        }
+      },
+      "specDimensions": {
+        "ready": [
+          "scene-ready"
+        ],
+        "functional": [
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "interaction": [
+          "frame-diff"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "lifecycle": [
+          "resource-released"
+        ],
+        "capability": []
+      },
+      "validatorResults": [
+        {
+          "validatorId": "scene-ready",
+          "state": "PASS",
+          "detail": "sceneId=scene-1 nodeCount=5"
+        },
+        {
+          "validatorId": "node-exists",
+          "state": "PASS",
+          "detail": "2 expected nodes present"
+        },
+        {
+          "validatorId": "no-runtime-error",
+          "state": "PASS",
+          "detail": "clean"
+        },
+        {
+          "validatorId": "visible-frame",
+          "state": "PASS",
+          "detail": "litRatio=1.0000"
+        },
+        {
+          "validatorId": "interaction:button-click",
+          "state": "PASS",
+          "detail": "点击「Alpha 阈值」已执行 lit=1.0000 differs=true",
+          "stepIndex": 0
+        },
+        {
+          "validatorId": "interaction:frame-diff",
+          "state": "PASS",
+          "detail": "canvas state changed after real input"
+        },
+        {
+          "validatorId": "resource-released",
+          "state": "PASS",
+          "detail": "held=3 leaked=0 reloaded=true litRatio=1.0000 assetUnits=5"
+        },
+        {
+          "validatorId": "post-close-no-runtime-error",
+          "state": "PASS",
+          "detail": "0 runtime errors through physical close"
+        }
+      ],
+      "scenarioProbe": null,
+      "probeContracts": null,
+      "lifecycleReport": {
+        "schemaVersion": "example-asset-lifecycle/1",
+        "label": "sprite-mask-blend",
+        "held": 3,
+        "released": true,
+        "leaked": [],
+        "reloaded": true,
+        "errors": [],
+        "runs": 1,
+        "settlement": {
+          "release": {
+            "source": "director-update-then-draw",
+            "frames": [
+              296,
+              297
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 50.40000000037253
+          },
+          "reacquire": {
+            "source": "director-update-then-draw",
+            "frames": [
+              300,
+              301
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 33.5
+          }
+        },
+        "observations": {
+          "released": [
+            {
+              "name": "white-texture",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "mask-texture",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "masked-sprite-node",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            }
+          ],
+          "reacquired": [
+            {
+              "name": "white-texture",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "mask-texture",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": null
+            },
+            {
+              "name": "masked-sprite-node",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            }
+          ]
+        }
+      },
+      "networkAssetsScope": "recorded-server-responses",
+      "networkAssets": [
+        {
+          "path": "/examples/sprite-mask-blend/index.html",
+          "status": 200,
+          "bytes": 1805,
+          "observation": "server-response",
+          "sha256": "a8c4459d9b19e333da1f947574d9d017d63022b3a59a6825560fa5055cbae133",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": {
+              "path": "examples/sprite-mask-blend/index.html",
+              "sha256": "aa17fb86c45374fc35cfe3981b8debd46de9a9e66d639bdb0caa55a1dcb42435"
+            }
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/a8c4459d9b19e333da1f947574d9d017d63022b3a59a6825560fa5055cbae133.body",
+            "bytes": 1805,
+            "sha256": "a8c4459d9b19e333da1f947574d9d017d63022b3a59a6825560fa5055cbae133"
+          }
+        },
+        {
+          "path": "/examples/sprite-mask-blend/src/main.ts",
+          "status": 200,
+          "bytes": 15123,
+          "observation": "server-response",
+          "sha256": "0a2b31227c93d768995a2780a323c9f76f0d4c6c8b913779043806bd5d336915",
+          "source": {
+            "path": "examples/sprite-mask-blend/src/main.ts",
+            "sha256": "30883c448afe37351294975b6555f48c4aa10f578327ed32684b13b1c91ee628",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/0a2b31227c93d768995a2780a323c9f76f0d4c6c8b913779043806bd5d336915.body",
+            "bytes": 15123,
+            "sha256": "0a2b31227c93d768995a2780a323c9f76f0d4c6c8b913779043806bd5d336915"
+          }
+        },
+        {
+          "path": "/examples/shared/capability-lab.css",
+          "status": 200,
+          "bytes": 2417,
+          "observation": "server-response",
+          "sha256": "a7646e3d52af1958e8bf0494136306d230858cdd87d4f18637f9f36c934f54a6",
+          "source": {
+            "path": "examples/shared/capability-lab.css",
+            "sha256": "a7646e3d52af1958e8bf0494136306d230858cdd87d4f18637f9f36c934f54a6",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/a7646e3d52af1958e8bf0494136306d230858cdd87d4f18637f9f36c934f54a6.body",
+            "bytes": 2417,
+            "sha256": "a7646e3d52af1958e8bf0494136306d230858cdd87d4f18637f9f36c934f54a6"
+          }
+        },
+        {
+          "path": "/__bench-prelude.js",
+          "status": 200,
+          "bytes": 1930,
+          "observation": "server-response",
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+            "bytes": 1930,
+            "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+          }
+        },
+        {
+          "path": "/examples/sprite-mask-blend/cocosair.traced.js",
+          "status": 200,
+          "bytes": 69500,
+          "observation": "server-response",
+          "sha256": "1c7420486684dc1781de50aaaba5bab5fffce0426732b03e1d66066b236711de",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": null
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/1c7420486684dc1781de50aaaba5bab5fffce0426732b03e1d66066b236711de.body",
+            "bytes": 69500,
+            "sha256": "1c7420486684dc1781de50aaaba5bab5fffce0426732b03e1d66066b236711de"
+          }
+        },
+        {
+          "path": "/build/cocosair.module.js",
+          "status": 200,
+          "bytes": 9578780,
+          "observation": "server-response",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "source": {
+            "path": "build/cocosair.module.js",
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+            "kind": "repository-build"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+            "bytes": 9578780,
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+          }
+        },
+        {
+          "path": "/__debug/agent-session.js",
+          "status": 200,
+          "bytes": 178870,
+          "observation": "server-response",
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+            "bytes": 178870,
+            "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+          }
+        }
+      ],
+      "artifact": {
+        "path": "../gallery-main-1798807533369-run2/attempts/sprite-mask-blend/1/images/sprite-mask-blend.png",
+        "bytes": 3099,
+        "hash": "489f856a0ab1a12a"
+      },
+      "assetDigests": [],
+      "nodeCount": 0,
+      "errors": [],
+      "closure": {
+        "schemaVersion": "example-close-result/2",
+        "result": "CLOSED"
+      },
+      "functionalResult": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/sprite-mask-blend/1/images/sprite-mask-blend-primary.functional.json",
+        "bytes": 11779,
+        "sha256": "3d6c5a3743d97459d8e5e43a21fa0c3e00e1cd81acb96abff3a3067a4c98e30d",
+        "completed": true,
+        "result": "PASS"
+      }
+    }
+  ]
+}

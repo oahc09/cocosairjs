@@ -1,0 +1,467 @@
+// ../../../tmp/v11-example-709aJO/examples/model-character-interaction/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  Animation,
+  AnimationClip,
+  SkinnedMeshRenderer,
+  Material,
+  Layers,
+  Vec3,
+  Color,
+  GLTFLoader,
+  input,
+  Input,
+  isValid as isValid2,
+  geometry
+} from "cocosair";
+
+// ../../../tmp/v11-example-709aJO/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-709aJO/examples/model-character-interaction/src/main.ts
+var probe = {
+  id: "model-character-interaction",
+  ready: false,
+  ok: false,
+  clickPhaseDone: false,
+  checks: [],
+  state: {}
+};
+window.__trialProbe = probe;
+function pcheck(name, ok, detail) {
+  probe.checks.push({ name, ok: !!ok, detail });
+  if (!ok) {
+    throw new Error("[model-character-interaction] assertion failed: " + name + " \u2014 " + detail);
+  }
+}
+var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+var scene;
+var camera;
+var asset = null;
+var instanceA = null;
+var instanceB = null;
+var matANormal;
+var matAHighlight;
+var matBNormal;
+var clipName = "";
+var sel = { selected: null, clicks: 0, isolatedViolations: 0 };
+function materialWith(r, g, b) {
+  const material = new Material();
+  material.initialize({ effectName: "builtin-standard" });
+  material.setProperty("mainColor", new Color(r, g, b, 255));
+  return material;
+}
+function applyMaterial(instance, material) {
+  instance.root.walk((node) => {
+    const skin = node.getComponent ? node.getComponent(SkinnedMeshRenderer) : null;
+    if (skin) {
+      skin.setSharedMaterial(material, 0);
+    }
+  });
+}
+function skinMaterialsOf(instance) {
+  const list = [];
+  instance.root.walk((node) => {
+    const skin = node.getComponent ? node.getComponent(SkinnedMeshRenderer) : null;
+    if (skin) {
+      list.push(skin.getSharedMaterial(0));
+    }
+  });
+  return list;
+}
+function aabbOfA() {
+  return new geometry.AABB(0.5, 0.5, 0, 1.1, 1.1, 1.1);
+}
+function aabbOfB() {
+  return new geometry.AABB(2.9, 0.5, 0, 1.1, 1.1, 1.1);
+}
+function onTouchStart(event) {
+  const loc = event.getLocation();
+  const ray = camera.screenPointToRay(loc.x, loc.y, new geometry.Ray());
+  sel.clicks++;
+  const hitA = instanceA && isValid2(instanceA.root) ? geometry.intersect.rayAABB(ray, aabbOfA()) : 0;
+  const hitB = instanceB && isValid2(instanceB.root) ? geometry.intersect.rayAABB(ray, aabbOfB()) : 0;
+  const before = instanceB && isValid2(instanceB.root) ? skinMaterialsOf(instanceB) : null;
+  if (hitA > 0 && (hitB <= 0 || hitA <= hitB)) {
+    sel.selected = "CharA";
+    applyMaterial(instanceA, matAHighlight);
+  } else if (hitB > 0) {
+    sel.selected = "CharB";
+    if (instanceB && isValid2(instanceB.root)) {
+      applyMaterial(instanceB, matAHighlight);
+    }
+  } else {
+    sel.selected = null;
+    applyMaterial(instanceA, matANormal);
+  }
+  if (sel.selected === "CharA" && before) {
+    const after = skinMaterialsOf(instanceB);
+    if (before.length !== after.length || before.some((m, i) => m !== after[i])) {
+      sel.isolatedViolations++;
+    }
+  }
+  if (!probe.clickPhaseDone) {
+    probe.clickPhaseDone = true;
+    pcheck(
+      "click-selects-charA",
+      sel.selected === "CharA",
+      "selected=" + sel.selected + " hitA=" + hitA + " hitB=" + hitB
+    );
+    pcheck("material-feedback-isolated", sel.isolatedViolations === 0, "violations=" + sel.isolatedViolations);
+  }
+  renderPanel();
+}
+var panel = document.createElement("div");
+panel.style.cssText = "position:fixed;left:10px;top:8px;color:#9cd;font:13px monospace;z-index:10";
+document.body.appendChild(panel);
+function renderPanel() {
+  panel.textContent = "selected: " + (sel.selected || "-") + " \xB7 clicks " + sel.clicks + (instanceB && isValid2(instanceB.root) ? " \xB7 B alive" : " \xB7 B disposed") + " \u2014 click a character";
+}
+async function acquireA() {
+  if (!asset || !isValid2(asset)) {
+    const jsonText = await (await fetch("./assets/SimpleSkin.gltf")).text();
+    asset = await new GLTFLoader().parseAsync(jsonText, "./assets/");
+  }
+  instanceA = asset.instantiate();
+  instanceA.root.name = "CharA";
+  instanceA.root.setPosition(new Vec3(0, 0, 0));
+  scene.addChild(instanceA.root);
+  applyMaterial(instanceA, matANormal);
+  const animDirect = instanceA.root.getComponent(Animation);
+  const animNested = instanceA.root.getComponentInChildren(Animation);
+  const animation = animDirect || animNested;
+  if (animation && animation.clips.length > 0) {
+    animation.clips.forEach((clip) => {
+      clip.wrapMode = AnimationClip.WrapMode.Loop;
+    });
+    clipName = animation.clips[0].name;
+    animation.play(clipName);
+  }
+}
+async function main() {
+  const app = await createAirApp({ canvas: "#GameCanvas" });
+  window.__airApp = app;
+  scene = new Scene("model-character-interaction");
+  const cameraNode = new Node("Main Camera");
+  scene.addChild(cameraNode);
+  cameraNode.setPosition(new Vec3(0.5, 1.2, 4.5));
+  cameraNode.lookAt(new Vec3(0.5, 0.5, 0));
+  camera = cameraNode.addComponent(Camera);
+  camera.projection = Camera.ProjectionType.PERSPECTIVE;
+  camera.fov = 60;
+  camera.near = 0.1;
+  camera.far = 100;
+  camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  camera.clearColor = new Color(30, 40, 60, 255);
+  camera.visibility = Layers.Enum.DEFAULT;
+  camera.priority = 0;
+  const lightNode = new Node("Main Light");
+  scene.addChild(lightNode);
+  lightNode.setPosition(new Vec3(0, 8, 0));
+  lightNode.setRotationFromEuler(-45, -30, 0);
+  const light = lightNode.addComponent(DirectionalLight);
+  light.illuminance = 6e4;
+  matANormal = materialWith(220, 220, 228);
+  matAHighlight = materialWith(255, 170, 60);
+  matBNormal = materialWith(120, 190, 235);
+  app.run(scene);
+  const jsonText = await (await fetch("./assets/SimpleSkin.gltf")).text();
+  asset = await new GLTFLoader().parseAsync(jsonText, "./assets/");
+  probe.state.assetFace = {
+    animations: (asset.animations || []).length,
+    meshes: (asset.meshes || []).length,
+    materials: (asset.materials || []).length,
+    textures: (asset.textures || []).length,
+    skeletons: (asset.skeletons || []).length,
+    images: (asset.images || []).length,
+    sceneNames: (asset.sceneNames || []).slice(0, 4),
+    owned: typeof asset.owned
+  };
+  instanceA = asset.instantiate();
+  instanceA.root.name = "CharA";
+  instanceA.root.setPosition(new Vec3(0, 0, 0));
+  scene.addChild(instanceA.root);
+  applyMaterial(instanceA, matANormal);
+  instanceB = asset.instantiate();
+  instanceB.root.name = "CharB";
+  instanceB.root.setPosition(new Vec3(2.4, 0, 0));
+  scene.addChild(instanceB.root);
+  applyMaterial(instanceB, matBNormal);
+  const animADirect = instanceA.root.getComponent(Animation);
+  const animANested = instanceA.root.getComponentInChildren(Animation);
+  const animBDirect = instanceB.root.getComponent(Animation);
+  const animBNested = instanceB.root.getComponentInChildren(Animation);
+  const animA = animADirect || animANested;
+  const animB = animBDirect || animBNested;
+  pcheck(
+    "two-instances-animated",
+    !!animA && !!animB && animA !== animB && animA.clips.length > 0,
+    "animA=" + !!animA + " animB=" + !!animB
+  );
+  animA.clips.forEach((clip) => {
+    clip.wrapMode = AnimationClip.WrapMode.Loop;
+  });
+  animB.clips.forEach((clip) => {
+    clip.wrapMode = AnimationClip.WrapMode.Loop;
+  });
+  pcheck(
+    "clip-wrap-mode-readback",
+    [...animA.clips, ...animB.clips].every((clip) => clip.wrapMode === AnimationClip.WrapMode.Loop),
+    "both instances use Loop wrap mode"
+  );
+  clipName = animA.clips[0].name;
+  animA.play(clipName);
+  animB.play(clipName);
+  const stateB = animB.getState(clipName);
+  stateB.speed = 2;
+  for (let i = 0; i < 160 && animA.getState(clipName).time < 0.1; i++) {
+    await sleep(50);
+  }
+  const tA0 = animA.getState(clipName).time;
+  pcheck("animation-clock-started", tA0 > 0, "tA=" + tA0.toFixed(3) + "\uFF088s \u5185\u52A8\u753B\u65F6\u949F\u672A\u8D77\u6B65\uFF09");
+  await sleep(600);
+  const tA1 = animA.getState(clipName).time - tA0;
+  const tB1 = stateB.time;
+  pcheck(
+    "independent-animation-clocks",
+    tA1 > 0.3 && tB1 > tA1 * 1.4,
+    "tA=" + tA1.toFixed(3) + " tB=" + tB1.toFixed(3) + " ratio=" + (tB1 / Math.max(tA1, 1e-6)).toFixed(2)
+  );
+  animB.pause();
+  const tPaused = stateB.time;
+  await sleep(320);
+  const tStill = stateB.time;
+  pcheck(
+    "pause-freezes-time",
+    Math.abs(tStill - tPaused) < 0.02,
+    "paused=" + tPaused.toFixed(3) + " after320ms=" + tStill.toFixed(3)
+  );
+  animB.resume();
+  await sleep(320);
+  const tResumed = stateB.time;
+  pcheck(
+    "resume-advances-time",
+    tResumed > tStill + 0.05,
+    "still=" + tStill.toFixed(3) + " resumed=" + tResumed.toFixed(3)
+  );
+  input.on(Input.EventType.TOUCH_START, onTouchStart);
+  const tA2 = animA.getState(clipName).time;
+  const disposedRoot = instanceB.root;
+  instanceB.dispose();
+  instanceB = null;
+  await sleep(400);
+  pcheck("instanceB-disposed", !isValid2(disposedRoot), "isValid(CharB root)=" + isValid2(disposedRoot));
+  const tA3 = animA.getState(clipName).time;
+  pcheck(
+    "charA-unaffected-by-B-release",
+    tA3 > tA2 && isValid2(instanceA.root),
+    "tA " + tA2.toFixed(3) + " \u2192 " + tA3.toFixed(3)
+  );
+  renderPanel();
+  installAssetLifecycle({
+    label: "model-character-interaction",
+    hold: () => {
+      const held = [];
+      if (asset) {
+        held.push({ name: "GLTFAsset(SimpleSkin)", ref: asset });
+      }
+      if (instanceA) {
+        held.push({ name: "instanceA.root", ref: instanceA.root });
+      }
+      held.push({ name: "Material(normal)", ref: matANormal });
+      held.push({ name: "Material(highlight)", ref: matAHighlight });
+      return held;
+    },
+    release: () => {
+      input.off(Input.EventType.TOUCH_START, onTouchStart);
+      if (instanceA) {
+        instanceA.dispose();
+        instanceA = null;
+      }
+      matANormal.destroy();
+      matAHighlight.destroy();
+      matBNormal.destroy();
+      if (asset) {
+        asset.destroy();
+        asset = null;
+      }
+    },
+    reacquire: async () => {
+      matANormal = materialWith(220, 220, 228);
+      matAHighlight = materialWith(255, 170, 60);
+      matBNormal = materialWith(120, 190, 235);
+      await acquireA();
+      input.on(Input.EventType.TOUCH_START, onTouchStart);
+      sel.selected = null;
+      return [
+        { name: "GLTFAsset(SimpleSkin)", ref: asset },
+        { name: "instanceA.root", ref: instanceA.root },
+        { name: "Material(normal)", ref: matANormal }
+      ];
+    }
+  });
+  probe.state.timeline = {
+    clipName,
+    tA: animA.getState(clipName).time,
+    tB: tResumed,
+    charBValid: isValid2(disposedRoot),
+    charAValid: isValid2(instanceA.root),
+    clicks: sel.clicks
+  };
+  probe.ready = true;
+  probe.ok = probe.checks.every((c) => c.ok);
+}
+main().catch((e) => {
+  probe.ready = true;
+  probe.ok = false;
+  probe.state.fatal = String(e && e.message || e);
+  throw e;
+});

@@ -1,5 +1,14 @@
 // Fixed-tick gameplay recipe for the W4 survivor benchmark, independent of renderer.
 import { STAR_TIDE_HZ, STAR_TIDE_DURATION, TIDE_WEAPONS, TIDE_PASSIVES, TIDE_ROLES, TIDE_MAPS, TIDE_ENEMIES, TIDE_BOSSES } from './star-tide-content';
+// A frame may straddle a pause/resume transition: do not simulate the part spent in the menu.
+export function fixedTickElapsed(now, previousFrame, activeSince, foreground) {
+    if (!foreground || previousFrame === null) return 0;
+    return Math.min(250, Math.max(0, now - Math.max(previousFrame, activeSince)));
+}
+// Clock timestamps are floating-point milliseconds. Treat sub-nanosecond rounding as the same boundary.
+export function fixedTickReady(debt, step=1000/STAR_TIDE_HZ) {
+    return debt + 1e-7 >= step;
+}
 const copy = (v) => JSON.parse(JSON.stringify(v));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const dist2 = (ax, ay, bx, by) => (ax - bx) ** 2 + (ay - by) ** 2;

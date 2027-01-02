@@ -35,8 +35,10 @@ export interface AirDOMOverlayBinding {
 }
 export interface AirDOMOverlay {
     readonly root: HTMLDivElement;
+    /** Block new canvas pointer hits, including outside attached controls. */
+    setInputMode(mode: 'interactive' | 'modal' | 'passthrough'): void;
     /** Element is borrowed and restored to its original DOM position on detach. */
-    attach(element: HTMLElement, node: Node, camera: Camera, options?: { width?: number; height?: number; anchor?: readonly [number, number] }): AirDOMOverlayBinding;
+    attach(element: HTMLElement, node: Node, camera: Camera, options?: { width?: number; height?: number; anchor?: readonly [number, number]; fixedPixels?: boolean }): AirDOMOverlayBinding;
     update(): void;
     dispose(): void;
 }
@@ -49,10 +51,20 @@ export function createAirDOMOverlay(options: AirDOMOverlayOptions): AirDOMOverla
     Object.assign(root.style, { position: 'fixed', left: '0', top: '0', width: '0', height: '0', pointerEvents: 'none', zIndex: '1' });
     (options.host ?? doc.body).appendChild(root);
     let disposed = false;
+    let mode: 'interactive' | 'modal' | 'passthrough' = 'interactive';
     const bindings = new Set<AirDOMOverlayBinding>(), elements = new Set<HTMLElement>();
     const alive = (): void => { if (disposed) throw new Error('AIR_E_DOM_OVERLAY_DISPOSED'); };
     return {
         root,
+        setInputMode(next) {
+            alive();
+            if (!['interactive', 'modal', 'passthrough'].includes(next)) throw new Error('AIR_E_DOM_OVERLAY_MODE');
+            mode = next;
+            root.toggleAttribute('inert', mode === 'passthrough');
+            root.style.pointerEvents = mode === 'modal' ? 'auto' : 'none';
+            root.style.width = root.style.height = mode === 'modal' ? '100%' : '0';
+            for (const child of Array.from(root.children)) (child as HTMLElement).style.pointerEvents = mode === 'passthrough' ? 'none' : 'auto';
+        },
         attach(element, node, camera, config = {}) {
             alive();
             if (elements.has(element) || element === canvas || element === root || element.contains(root)) throw new Error('AIR_E_DOM_OVERLAY_ELEMENT');
@@ -61,7 +73,7 @@ export function createAirDOMOverlay(options: AirDOMOverlayOptions): AirDOMOverla
                 || (config.width ?? 1) <= 0 || (config.height ?? 1) <= 0) throw new Error('AIR_E_DOM_OVERLAY_SIZE');
             const parent = element.parentNode, next = element.nextSibling, style = element.getAttribute('style');
             const wrapper = doc.createElement('div');
-            Object.assign(wrapper.style, { position: 'absolute', pointerEvents: 'auto', transformOrigin: '0 0' });
+            Object.assign(wrapper.style, { position: 'absolute', pointerEvents: mode === 'passthrough' ? 'none' : 'auto', transformOrigin: '0 0' });
             root.appendChild(wrapper); wrapper.appendChild(element); elements.add(element);
             if (config.width !== undefined) element.style.width = `${config.width}px`;
             if (config.height !== undefined) element.style.height = `${config.height}px`;
@@ -71,14 +83,26 @@ export function createAirDOMOverlay(options: AirDOMOverlayOptions): AirDOMOverla
                 update() {
                     if (detached) return;
                     if (!node.isValid || !node.activeInHierarchy || !camera.enabledInHierarchy) { wrapper.style.display = 'none'; return; }
+                    wrapper.style.display = '';
                     const m = node.worldMatrix, bounds = canvas.getBoundingClientRect();
+                    const screenWidth = camera.camera?.width ?? canvas.width;
+                    const screenHeight = camera.camera?.height ?? canvas.height;
                     const width = config.width ?? element.offsetWidth, height = config.height ?? element.offsetHeight;
                     const project = (out: Vec3, x: number, y: number): void => {
                         Vec3.transformMat4(out, new Vec3(x, y, 0), m); camera.worldToScreen(out, out);
-                        out.x = bounds.left + out.x * bounds.width / canvas.width;
-                        out.y = bounds.top + (canvas.height - out.y) * bounds.height / canvas.height;
+                        out.x = bounds.left + out.x * bounds.width / screenWidth;
+                        out.y = bounds.top + (screenHeight - out.y) * bounds.height / screenHeight;
                     };
-                    if (!canvas.width || !canvas.height || !width || !height) { wrapper.style.display = 'none'; return; }
+                    if (!screenWidth || !screenHeight || !width || !height || !bounds.width || !bounds.height) { wrapper.style.display = 'none'; return; }
+                    if (config.fixedPixels) {
+                        const viewport = camera.rect;
+                        camera.worldToScreen(node.worldPosition, a);
+                        const x = a.x / screenWidth, y = a.y / screenHeight;
+                        wrapper.style.display = a.z < 0 || a.z > 1 || x < viewport.x || x > viewport.x + viewport.width ||
+                            y < viewport.y || y > viewport.y + viewport.height ? 'none' : '';
+                        wrapper.style.transform = `translate(${bounds.left + x * bounds.width - ax * width}px,${bounds.top + (1 - y) * bounds.height - (1 - ay) * height}px)`;
+                        return;
+                    }
                     // CSS top-left corresponds to the native node's top-left (Y up).
                     project(a, -ax * width, (1 - ay) * height);
                     project(b, (1 - ax) * width, (1 - ay) * height);

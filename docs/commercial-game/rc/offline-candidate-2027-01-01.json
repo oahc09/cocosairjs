@@ -1,0 +1,82 @@
+{
+  "schema": "cocosair-commercial-rc-stage/v1",
+  "date": "2027-01-01",
+  "base": "c3ea63458b3e88642f5f7499f3ec490e303dfab8",
+  "candidate": "c49c3f2bfd48f1fbddadd564569c2ea75762a4f5",
+  "status": "IN_PROGRESS_NOT_RELEASE_ACCEPTANCE",
+  "sourceMapRegression": {
+    "cleanBefore": 1,
+    "rebuiltAfter": 1
+  },
+  "jest": {
+    "discovered": 307,
+    "frozen": 201,
+    "additional": 106,
+    "fullVerdict": "PENDING_AT_CHECKPOINT"
+  },
+  "independentOfflineConsumer": {
+    "source": "c49c3f2bfd48f1fbddadd564569c2ea75762a4f5",
+    "archive": "cocosair.js-1.0.0.tgz",
+    "manifest": "sdk-release.json",
+    "manifestSha256": "6e8148b12917f00c0b1bf83911eef5e0c73e3d66faa5dde1544e9eb50e97e51f",
+    "verifiedInstalledFiles": 710,
+    "scope": "offline SDK package only; not a release signature",
+    "archiveSha256": "e8878cf87a2338c25d1dbbe7b42ff665b0eafd528e3f731a1d109b649b2e6e3a"
+  },
+  "gameChecks": [
+    {
+      "game": "rune-expedition",
+      "exactInstalledAssets": 20,
+      "exactBytes": 10138473,
+      "sdkManifestVerified": 20,
+      "realInputExit": true,
+      "external": [],
+      "errors": []
+    },
+    {
+      "game": "star-tide-defense",
+      "exactInstalledAssets": 16,
+      "exactBytes": 10103980,
+      "sdkManifestVerified": 16,
+      "realInputExit": true,
+      "external": [],
+      "errors": []
+    },
+    {
+      "game": "refraction-sanctum",
+      "exactInstalledAssets": 33,
+      "exactBytes": 10111677,
+      "sdkManifestVerified": 33,
+      "realInputExit": true,
+      "external": [],
+      "errors": []
+    }
+  ],
+  "platform": "Linux / Chrome for Testing 159 / SwiftShader / chromiumSandbox=true, not physical GPU, Windows, Steam, full gameplay or independent reviewer",
+  "notRun": [
+    "physical Windows hardware, offline title playthrough",
+    "Deck",
+    "Steam private branch install, update and rollback",
+    "8-hour x3 soak",
+    "independent RC09 signoff"
+  ],
+  "packReproducibility": {
+    "identicalFiles": 371,
+    "differentFiles": 0
+  },
+  "packDelta": {
+    "input": "refraction-sanctum/assets/levels/a1.json: en label only in disposable copy",
+    "identicalPacks": 9,
+    "changedPacks": [
+      "refraction-sanctum/packs/levels.airpack.gz"
+    ],
+    "oldBytes": 1634,
+    "newBytes": 1649,
+    "oldSha256": "a4aeff2148a28b1f9c2e8715d6b98abc075cb93f43094f4ca03c75c1959044a6",
+    "newSha256": "1bd1b8eec1a9e68334426b4ea97bc8a0b4915f11065fc18bfa6c1dc803ce6b0b"
+  },
+  "profileRegression": {
+    "baseline": "A reviewed manifest missing an advertised WebGPU WASM file was accepted; an installed package with one unlisted obsolete file was also accepted.",
+    "candidate": "Both are now rejected. Three independent npm installations passed full set equality and per-file digest checks (710 files each)."
+  }
+}

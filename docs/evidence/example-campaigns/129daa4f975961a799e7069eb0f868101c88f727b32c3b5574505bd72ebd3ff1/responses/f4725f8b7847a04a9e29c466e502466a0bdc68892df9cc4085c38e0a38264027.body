@@ -1,0 +1,187 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// ../../../tmp/v11-example-HxIFqz/examples/math-vec3-arithmetic/src/instance-contract.ts
+var instance_contract_exports = {};
+__export(instance_contract_exports, {
+  verifyVec3InstanceContract: () => verifyVec3InstanceContract
+});
+import { Mat4, Vec3 } from "cocosair";
+function verifyVec3InstanceContract() {
+  const probe2 = { ready: false, ok: false, checks: [] };
+  window.__trialProbe = probe2;
+  const near = (actual, expected) => Math.abs(actual - expected) < 1e-5;
+  const check = (name, ok, detail = "") => probe2.checks.push({ name, ok, detail });
+  try {
+    const original = new Vec3(2, 3, 4);
+    const clone = original.clone();
+    check("clone", clone !== original && near(clone.x, 2) && near(clone.y, 3) && near(clone.z, 4));
+    const setTarget = new Vec3();
+    check(
+      "set",
+      setTarget.set(2, 3, 4) === setTarget && near(setTarget.x, 2) && near(setTarget.y, 3) && near(setTarget.z, 4)
+    );
+    check("equals", new Vec3(1, 2, 3).equals(new Vec3(1, 2, 3)));
+    check(
+      "strictEquals",
+      new Vec3(1, 2, 3).strictEquals(new Vec3(1, 2, 3)) && !new Vec3(1, 2, 3).strictEquals(new Vec3(1, 2, 4))
+    );
+    const lerped = new Vec3(0, 0, 0).lerp(new Vec3(10, 20, 30), 0.5);
+    check("lerp", near(lerped.x, 5) && near(lerped.y, 10) && near(lerped.z, 15));
+    const added = new Vec3(1, 2, 3).add(new Vec3(4, 5, 6));
+    check("add", near(added.x, 5) && near(added.y, 7) && near(added.z, 9));
+    const subtracted = new Vec3(5, 7, 9).subtract(new Vec3(4, 5, 6));
+    check("subtract", near(subtracted.x, 1) && near(subtracted.y, 2) && near(subtracted.z, 3));
+    const scaled = new Vec3(2, 3, 4).multiplyScalar(2);
+    check("multiplyScalar", near(scaled.x, 4) && near(scaled.y, 6) && near(scaled.z, 8));
+    const multiplied = new Vec3(2, 3, 4).multiply(new Vec3(5, 6, 7));
+    check("multiply", near(multiplied.x, 10) && near(multiplied.y, 18) && near(multiplied.z, 28));
+    const divided = new Vec3(10, 18, 28).divide(new Vec3(5, 6, 7));
+    check("divide", near(divided.x, 2) && near(divided.y, 3) && near(divided.z, 4));
+    check("dot", near(new Vec3(1, 2, 3).dot(new Vec3(4, 5, 6)), 32));
+    const crossed = new Vec3(1, 0, 0).cross(new Vec3(0, 1, 0));
+    check("cross", near(crossed.x, 0) && near(crossed.y, 0) && near(crossed.z, 1));
+    check("lengthSqr", near(new Vec3(1, 2, 2).lengthSqr(), 9));
+    const normalized = new Vec3(0, 3, 4).normalize();
+    check("normalize", near(normalized.x, 0) && near(normalized.y, 0.6) && near(normalized.z, 0.8));
+    const matrix = new Mat4();
+    matrix.m12 = 5;
+    matrix.m13 = 6;
+    matrix.m14 = 7;
+    const transformed = new Vec3(1, 2, 3).transformMat4(matrix);
+    check(
+      "transformMat4",
+      near(transformed.x, 6) && near(transformed.y, 8) && near(transformed.z, 10),
+      `${transformed.x},${transformed.y},${transformed.z}`
+    );
+    probe2.ok = probe2.checks.every((entry) => entry.ok);
+  } catch (error) {
+    probe2.checks.push({ name: "unexpected-error", ok: false, detail: String(error) });
+  } finally {
+    probe2.ready = true;
+  }
+}
+var init_instance_contract = __esm({
+  "../../../tmp/v11-example-HxIFqz/examples/math-vec3-arithmetic/src/instance-contract.ts"() {
+  }
+});
+
+// ../../../tmp/v11-example-HxIFqz/examples/math-vec3-arithmetic/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  MeshRenderer,
+  Material,
+  Layers,
+  Color,
+  Vec3 as Vec32,
+  Vec2,
+  utils,
+  primitives
+} from "cocosair";
+import * as cocosairNS from "cocosair";
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("wave-math-vec3-arithmetic");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec32(0, 2.2, 6.2));
+cameraNode.lookAt(new Vec32(0, 0.6, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(28, 36, 52, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec32(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var cube = new Node("Cube");
+cube.layer = Layers.Enum.DEFAULT;
+scene.addChild(cube);
+cube.setPosition(new Vec32(0, 0.6, 0));
+var cubeRenderer = cube.addComponent(MeshRenderer);
+cubeRenderer.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+var cubeMaterial = new Material();
+cubeMaterial.initialize({ effectName: "builtin-standard" });
+cubeMaterial.setProperty("mainColor", new Color(214, 148, 96));
+cubeRenderer.material = cubeMaterial;
+var probe = {};
+probe.ctorHook = Vec2.prototype.hasOwnProperty("constructor");
+function T(name, fn) {
+  try {
+    probe[name] = fn();
+  } catch (e) {
+    probe[name] = "threw";
+  }
+}
+var a = new Vec32(1, 2, 3);
+var b = new Vec32(4, 5, 6);
+var o = new Vec32();
+T("add", () => {
+  Vec32.add(o, a, b);
+  return o.x + "," + o.y + "," + o.z;
+});
+T("add3f", () => {
+  o.set(1, 2, 3).add3f(4, 5, 6);
+  return o.z;
+});
+T("sub", () => {
+  Vec32.subtract(o, b, a);
+  return o.x + "," + o.y + "," + o.z;
+});
+T("sub3f", () => {
+  o.set(4, 5, 6).subtract3f(1, 2, 3);
+  return o.x;
+});
+T("mul", () => {
+  Vec32.multiply(o, a, b);
+  return o.x + "," + o.z;
+});
+T("mul3f", () => {
+  o.set(1, 2, 3).multiply3f(4, 5, 6);
+  return o.y;
+});
+T("mulS", () => {
+  Vec32.multiplyScalar(o, a, 2);
+  return o.x + "," + o.z;
+});
+T("div", () => {
+  Vec32.divide(o, b, a);
+  return Math.round(o.z * 100) / 100;
+});
+T("div3f", () => {
+  o.set(8, 10, 12).divide3f(2, 5, 6);
+  return o.x + "," + o.y + "," + o.z;
+});
+T("neg", () => {
+  o.set(a.x, a.y, a.z).negative();
+  return o.x + "," + o.z;
+});
+T("setRT", () => Vec32.set(o, 7, 8, 9).z);
+probe.topic = "math-vec3-arithmetic";
+window.__probe = async () => probe;
+app.run(scene);
+void Promise.resolve().then(() => (init_instance_contract(), instance_contract_exports)).then(({ verifyVec3InstanceContract: verifyVec3InstanceContract2 }) => verifyVec3InstanceContract2());
+console.log("[math-vec3-arithmetic] running");

@@ -1,0 +1,623 @@
+{
+  "schemaVersion": "example-functional-result/2",
+  "id": "shader-laser-card",
+  "mode": "primary",
+  "completed": true,
+  "result": "PASS",
+  "measuredAt": "2027-01-01T14:10:04.369Z",
+  "output": {
+    "id": "shader-laser-card",
+    "result": "PASS",
+    "specFingerprint": "77f871a9a0e2",
+    "sourceFingerprint": "a161f758b3a1cc88",
+    "candidateFingerprint": "e274d2d6a0ff997a",
+    "instrumentation": {
+      "name": "cocosair.traced.js",
+      "exports": 747,
+      "unitCount": 10,
+      "bytes": 68911,
+      "hash": "13737d955e3e3096",
+      "notes": [
+        "Material.initialize: no own descriptor on static",
+        "Material.setProperty: no own descriptor on static"
+      ],
+      "observed": 10,
+      "total": 10
+    },
+    "apiProof": [
+      {
+        "api": "Camera",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 26,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "EffectAsset",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 6,
+        "reads": 3,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material.initialize",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 31,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material.setProperty",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2832,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "MeshRenderer",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 6,
+        "reads": 68,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 9,
+        "reads": 42,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "createAirApp",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "createAirRenderTarget",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 4,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "createStepClock",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "utils.createMesh",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "frozen-namespace-member",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "expectationGaps": {
+      "transform-equals": {
+        "compared": 0,
+        "graph": 6,
+        "missing": [
+          "holo-camera",
+          "emboss-camera",
+          "main-camera",
+          "c01-holo-1",
+          "c01-emboss-1",
+          "c01-sparkle-1"
+        ]
+      },
+      "material-property": {
+        "compared": 0,
+        "graph": 6,
+        "missing": [
+          "holo-camera",
+          "emboss-camera",
+          "main-camera",
+          "c01-holo-1",
+          "c01-emboss-1",
+          "c01-sparkle-1"
+        ]
+      },
+      "asset-loaded": {
+        "paths": 0,
+        "specAssets": 0,
+        "kinds": 0
+      }
+    },
+    "specDimensions": {
+      "ready": [
+        "scene-ready"
+      ],
+      "functional": [
+        "node-exists",
+        "no-runtime-error"
+      ],
+      "interaction": [
+        "frame-diff"
+      ],
+      "visual": [
+        "visible-frame"
+      ],
+      "lifecycle": [
+        "resource-released"
+      ],
+      "capability": []
+    },
+    "validatorResults": [
+      {
+        "validatorId": "scene-ready",
+        "state": "PASS",
+        "detail": "sceneId=scene-1 nodeCount=7"
+      },
+      {
+        "validatorId": "node-exists",
+        "state": "PASS",
+        "detail": "6 expected nodes present"
+      },
+      {
+        "validatorId": "no-runtime-error",
+        "state": "PASS",
+        "detail": "clean"
+      },
+      {
+        "validatorId": "visible-frame",
+        "state": "PASS",
+        "detail": "litRatio=1.0000"
+      },
+      {
+        "validatorId": "interaction:probe",
+        "state": "PASS",
+        "detail": "执行「__laser.step」executed",
+        "stepIndex": 2
+      },
+      {
+        "validatorId": "interaction:probe",
+        "state": "PASS",
+        "detail": "执行「__laser.resumePacer」executed → undefined",
+        "stepIndex": 3
+      },
+      {
+        "validatorId": "interaction:frame-diff",
+        "state": "PASS",
+        "detail": "canvas state changed after real input"
+      },
+      {
+        "validatorId": "resource-released",
+        "state": "PASS",
+        "detail": "held=7 leaked=0 reloaded=true litRatio=1.0000 assetUnits=11"
+      }
+    ],
+    "scenarioProbe": null,
+    "probeContracts": null,
+    "lifecycleReport": {
+      "schemaVersion": "example-asset-lifecycle/1",
+      "label": "shader-laser-card",
+      "held": 7,
+      "released": true,
+      "leaked": [],
+      "reloaded": true,
+      "errors": [],
+      "runs": 1,
+      "settlement": {
+        "release": {
+          "source": "director-update-then-draw",
+          "frames": [
+            346,
+            347
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 30.100000000093132
+        },
+        "reacquire": {
+          "source": "director-update-then-draw",
+          "frames": [
+            362,
+            363
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 42.39999999990687
+        }
+      },
+      "observations": {
+        "released": [
+          {
+            "name": "laser-mesh",
+            "valid": false,
+            "predicate": true,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "laser-holo-material",
+            "valid": false,
+            "predicate": true,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "laser-emboss-material",
+            "valid": false,
+            "predicate": true,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "laser-sparkle-material",
+            "valid": false,
+            "predicate": true,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "laser-holo-effect",
+            "valid": false,
+            "predicate": true,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "laser-emboss-effect",
+            "valid": false,
+            "predicate": true,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "laser-sparkle-effect",
+            "valid": false,
+            "predicate": true,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          }
+        ],
+        "reacquired": [
+          {
+            "name": "laser-mesh",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 1,
+            "passCount": null
+          },
+          {
+            "name": "laser-holo-material",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 1,
+            "passCount": 1
+          },
+          {
+            "name": "laser-emboss-material",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 1,
+            "passCount": 1
+          },
+          {
+            "name": "laser-sparkle-material",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 1,
+            "passCount": 1
+          },
+          {
+            "name": "laser-holo-effect",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 1,
+            "passCount": null
+          },
+          {
+            "name": "laser-emboss-effect",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 1,
+            "passCount": null
+          },
+          {
+            "name": "laser-sparkle-effect",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 1,
+            "passCount": null
+          }
+        ]
+      },
+      "retirement": [
+        {
+          "name": "laser-mesh",
+          "before": 1,
+          "after": 0,
+          "validAfterSettle": false
+        },
+        {
+          "name": "laser-holo-material",
+          "before": 1,
+          "after": 0,
+          "validAfterSettle": false
+        },
+        {
+          "name": "laser-emboss-material",
+          "before": 1,
+          "after": 0,
+          "validAfterSettle": false
+        },
+        {
+          "name": "laser-sparkle-material",
+          "before": 1,
+          "after": 0,
+          "validAfterSettle": false
+        },
+        {
+          "name": "laser-holo-effect",
+          "before": 1,
+          "after": 0,
+          "validAfterSettle": false
+        },
+        {
+          "name": "laser-emboss-effect",
+          "before": 1,
+          "after": 0,
+          "validAfterSettle": false
+        },
+        {
+          "name": "laser-sparkle-effect",
+          "before": 1,
+          "after": 0,
+          "validAfterSettle": false
+        }
+      ]
+    },
+    "networkAssetsScope": "recorded-server-responses",
+    "networkAssets": [
+      {
+        "path": "/examples/shader-laser-card/index.html",
+        "status": 200,
+        "bytes": 2007,
+        "observation": "server-response",
+        "sha256": "dbd0e6d5d2ff3fddb621afb6a85ed62d5aae1ca4191485999210a3f7dc02ac80",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": {
+            "path": "examples/shader-laser-card/index.html",
+            "sha256": "6823245c55ea43dd2afc1f916b50bdb476df4843b9e128578ccee4746d5e90ad"
+          }
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/dbd0e6d5d2ff3fddb621afb6a85ed62d5aae1ca4191485999210a3f7dc02ac80.body",
+          "bytes": 2007,
+          "sha256": "dbd0e6d5d2ff3fddb621afb6a85ed62d5aae1ca4191485999210a3f7dc02ac80"
+        }
+      },
+      {
+        "path": "/examples/shader-laser-card/src/main.ts",
+        "status": 200,
+        "bytes": 91867,
+        "observation": "server-response",
+        "sha256": "802c05778087c3a9e691e56573602a87592fc824c6b97562742a057ecbb31730",
+        "source": {
+          "path": "examples/shader-laser-card/src/main.ts",
+          "sha256": "f9e7a22e96e7b747ebd0d9f6214fde3ad1321758aabd327a17e30c024e5a0a2c",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/802c05778087c3a9e691e56573602a87592fc824c6b97562742a057ecbb31730.body",
+          "bytes": 91867,
+          "sha256": "802c05778087c3a9e691e56573602a87592fc824c6b97562742a057ecbb31730"
+        }
+      },
+      {
+        "path": "/__bench-prelude.js",
+        "status": 200,
+        "bytes": 1930,
+        "observation": "server-response",
+        "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+          "bytes": 1930,
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+        }
+      },
+      {
+        "path": "/examples/shader-laser-card/cocosair.traced.js",
+        "status": 200,
+        "bytes": 69977,
+        "observation": "server-response",
+        "sha256": "13737d955e3e30965a0462eb858871bf0225bdb00689853a88216a26b2244276",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": null
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/13737d955e3e30965a0462eb858871bf0225bdb00689853a88216a26b2244276.body",
+          "bytes": 69977,
+          "sha256": "13737d955e3e30965a0462eb858871bf0225bdb00689853a88216a26b2244276"
+        }
+      },
+      {
+        "path": "/build/cocosair.module.js",
+        "status": 200,
+        "bytes": 9578780,
+        "observation": "server-response",
+        "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+        "source": {
+          "path": "build/cocosair.module.js",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "kind": "repository-build"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+          "bytes": 9578780,
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+        }
+      },
+      {
+        "path": "/examples/shader-laser-card/parameters.json",
+        "status": 200,
+        "bytes": 5241,
+        "observation": "server-response",
+        "sha256": "989e66d8bfcbe6e4d08f705d887dc50d47f4017181288e6600f9ec233456f034",
+        "source": {
+          "path": "examples/shader-laser-card/parameters.json",
+          "sha256": "989e66d8bfcbe6e4d08f705d887dc50d47f4017181288e6600f9ec233456f034",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/989e66d8bfcbe6e4d08f705d887dc50d47f4017181288e6600f9ec233456f034.body",
+          "bytes": 5241,
+          "sha256": "989e66d8bfcbe6e4d08f705d887dc50d47f4017181288e6600f9ec233456f034"
+        }
+      },
+      {
+        "path": "/__debug/agent-session.js",
+        "status": 200,
+        "bytes": 178870,
+        "observation": "server-response",
+        "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+          "bytes": 178870,
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+        }
+      }
+    ],
+    "artifact": {
+      "path": "../gallery-main-1798807533369-run2/attempts/shader-laser-card/1/images/shader-laser-card.png",
+      "bytes": 85882,
+      "hash": "53b9da09e6e6f5bf"
+    },
+    "assetDigests": [],
+    "nodeCount": 0,
+    "errors": []
+  }
+}

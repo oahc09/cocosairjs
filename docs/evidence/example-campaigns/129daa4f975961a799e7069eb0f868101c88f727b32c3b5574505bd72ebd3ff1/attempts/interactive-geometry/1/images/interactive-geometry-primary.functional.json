@@ -1,0 +1,401 @@
+{
+  "schemaVersion": "example-functional-result/2",
+  "id": "interactive-geometry",
+  "mode": "primary",
+  "completed": true,
+  "result": "FAIL",
+  "measuredAt": "2027-01-01T13:33:40.238Z",
+  "output": {
+    "id": "interactive-geometry",
+    "result": "FAIL",
+    "specFingerprint": "6a4291275fd7",
+    "sourceFingerprint": "854aaa160176ca24",
+    "candidateFingerprint": "e274d2d6a0ff997a",
+    "query": "",
+    "instrumentation": {
+      "name": "cocosair.traced.js",
+      "exports": 747,
+      "unitCount": 4,
+      "bytes": 68735,
+      "hash": "9795642b7859e86b",
+      "notes": [
+        "Camera.screenPointToRay: no own descriptor on static",
+        "Mesh.updateSubMesh: no own descriptor on static",
+        "MeshRenderer.onGeometryChanged: no own descriptor on static"
+      ],
+      "observed": 3,
+      "total": 4
+    },
+    "apiProof": [
+      {
+        "api": "Camera.screenPointToRay",
+        "proof": "unproven",
+        "state": "not-observed",
+        "calls": 0,
+        "reads": 0,
+        "via": null,
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.updateSubMesh",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 230,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "MeshRenderer.onGeometryChanged",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 456,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "utils.MeshUtils.createDynamicMesh",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "static",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "expectationGaps": {
+      "transform-equals": {
+        "compared": 0,
+        "graph": 2,
+        "missing": [
+          "static-quad",
+          "dynamic-quad"
+        ]
+      },
+      "material-property": {
+        "compared": 0,
+        "graph": 2,
+        "missing": [
+          "static-quad",
+          "dynamic-quad"
+        ]
+      },
+      "asset-loaded": {
+        "paths": 0,
+        "specAssets": 0,
+        "kinds": 0
+      }
+    },
+    "specDimensions": {
+      "ready": [
+        "scene-ready"
+      ],
+      "functional": [
+        "node-exists",
+        "no-runtime-error"
+      ],
+      "interaction": [
+        "frame-diff"
+      ],
+      "visual": [
+        "visible-frame"
+      ],
+      "lifecycle": [
+        "resource-released"
+      ],
+      "capability": []
+    },
+    "validatorResults": [
+      {
+        "validatorId": "scene-ready",
+        "state": "PASS",
+        "detail": "sceneId=scene-1 nodeCount=4"
+      },
+      {
+        "validatorId": "node-exists",
+        "state": "PASS",
+        "detail": "2 expected nodes present"
+      },
+      {
+        "validatorId": "no-runtime-error",
+        "state": "PASS",
+        "detail": "clean"
+      },
+      {
+        "validatorId": "visible-frame",
+        "state": "PASS",
+        "detail": "litRatio=1.0000"
+      },
+      {
+        "validatorId": "interaction:frame-diff",
+        "state": "PASS",
+        "detail": "canvas state changed after real input"
+      },
+      {
+        "validatorId": "resource-released",
+        "state": "PASS",
+        "detail": "held=4 leaked=0 reloaded=true litRatio=1.0000 assetUnits=8"
+      },
+      {
+        "validatorId": "api-executed",
+        "state": "FAIL",
+        "detail": "1/4 claimed APIs never executed: Camera.screenPointToRay"
+      }
+    ],
+    "scenarioProbe": null,
+    "probeContracts": null,
+    "lifecycleReport": {
+      "schemaVersion": "example-asset-lifecycle/1",
+      "label": "interactive-geometry",
+      "held": 4,
+      "released": true,
+      "leaked": [],
+      "reloaded": true,
+      "errors": [],
+      "runs": 1,
+      "settlement": {
+        "release": {
+          "source": "director-update-then-draw",
+          "frames": [
+            224,
+            225
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 21
+        },
+        "reacquire": {
+          "source": "director-update-then-draw",
+          "frames": [
+            227,
+            228
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 49.59999999997672
+        }
+      },
+      "observations": {
+        "released": [
+          {
+            "name": "geo-mesh-0",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "geo-mesh-1",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "geo-material-2",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "geo-material-3",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          }
+        ],
+        "reacquired": [
+          {
+            "name": "geo-mesh-0",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 1,
+            "passCount": null
+          },
+          {
+            "name": "geo-mesh-1",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 1,
+            "passCount": null
+          },
+          {
+            "name": "geo-material-2",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 1,
+            "passCount": 3
+          },
+          {
+            "name": "geo-material-3",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 1,
+            "passCount": 3
+          }
+        ]
+      }
+    },
+    "networkAssetsScope": "recorded-server-responses",
+    "networkAssets": [
+      {
+        "path": "/examples/interactive-geometry/index.html",
+        "status": 200,
+        "bytes": 2423,
+        "observation": "server-response",
+        "sha256": "83d60eb37e9c49dec330c7692e1dc69257db93bd917b8d785eeacb4d20c27586",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": {
+            "path": "examples/interactive-geometry/index.html",
+            "sha256": "082d676df9d36ce77bb5053af78e10f704ddb72ee2d9747612039a1a73e020aa"
+          }
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/83d60eb37e9c49dec330c7692e1dc69257db93bd917b8d785eeacb4d20c27586.body",
+          "bytes": 2423,
+          "sha256": "83d60eb37e9c49dec330c7692e1dc69257db93bd917b8d785eeacb4d20c27586"
+        }
+      },
+      {
+        "path": "/examples/interactive-geometry/src/main.ts",
+        "status": 200,
+        "bytes": 55290,
+        "observation": "server-response",
+        "sha256": "49ecabbf5efec78bf59ed855000185702d507e9cf9c4725c3c0aafbce016b55b",
+        "source": {
+          "path": "examples/interactive-geometry/src/main.ts",
+          "sha256": "40bb64e384a946f481c7726a5a20dc327e61ae6cceafd64760cd4e5e8de9dabf",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/49ecabbf5efec78bf59ed855000185702d507e9cf9c4725c3c0aafbce016b55b.body",
+          "bytes": 55290,
+          "sha256": "49ecabbf5efec78bf59ed855000185702d507e9cf9c4725c3c0aafbce016b55b"
+        }
+      },
+      {
+        "path": "/__bench-prelude.js",
+        "status": 200,
+        "bytes": 1930,
+        "observation": "server-response",
+        "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+          "bytes": 1930,
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+        }
+      },
+      {
+        "path": "/examples/interactive-geometry/cocosair.traced.js",
+        "status": 200,
+        "bytes": 69801,
+        "observation": "server-response",
+        "sha256": "9795642b7859e86bd1c1dd98a57dcdadeafa3f96a20c0ae92079534ccec489be",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": null
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/9795642b7859e86bd1c1dd98a57dcdadeafa3f96a20c0ae92079534ccec489be.body",
+          "bytes": 69801,
+          "sha256": "9795642b7859e86bd1c1dd98a57dcdadeafa3f96a20c0ae92079534ccec489be"
+        }
+      },
+      {
+        "path": "/build/cocosair.module.js",
+        "status": 200,
+        "bytes": 9578780,
+        "observation": "server-response",
+        "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+        "source": {
+          "path": "build/cocosair.module.js",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "kind": "repository-build"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+          "bytes": 9578780,
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+        }
+      },
+      {
+        "path": "/__debug/agent-session.js",
+        "status": 200,
+        "bytes": 178870,
+        "observation": "server-response",
+        "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+          "bytes": 178870,
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+        }
+      }
+    ],
+    "artifact": {
+      "path": "../gallery-main-1798807533369-run2/attempts/interactive-geometry/1/images/interactive-geometry.png",
+      "bytes": 10980,
+      "hash": "c3ce8ae5c6b7aa35"
+    },
+    "assetDigests": [],
+    "nodeCount": 0,
+    "errors": [
+      "api-executed: 1/4 claimed APIs never executed: Camera.screenPointToRay"
+    ]
+  }
+}

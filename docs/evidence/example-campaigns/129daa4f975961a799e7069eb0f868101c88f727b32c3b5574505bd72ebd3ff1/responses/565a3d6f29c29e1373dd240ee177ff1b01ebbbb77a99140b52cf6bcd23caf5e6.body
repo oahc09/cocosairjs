@@ -1,0 +1,209 @@
+// ../../../tmp/v11-example-EZu9br/examples/orbit-controls/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  MeshRenderer,
+  Material,
+  Color,
+  Component,
+  Layers,
+  Vec2,
+  Vec3,
+  Vec4,
+  Input,
+  input,
+  view,
+  utils,
+  primitives
+} from "cocosair";
+
+// ../../../tmp/v11-example-EZu9br/examples/orbit-controls/src/orbit-state.ts
+var OrbitState = class {
+  theta = 0.55;
+  phi = 1.1;
+  radius = 7;
+  minRadius = 2;
+  maxRadius = 20;
+  /** Exponential decay in seconds^-1; half-life = ln(2) / damping. */
+  damping = 8;
+  thetaVelocity = 0;
+  phiVelocity = 0;
+  dragging = false;
+  begin() {
+    this.dragging = true;
+    this.thetaVelocity = this.phiVelocity = 0;
+  }
+  /** Deltas are fractions of viewport height, positive Y points upwards. */
+  drag(dx, dy, seconds) {
+    if (!this.dragging || !Number.isFinite(dx + dy + seconds) || seconds <= 0) return;
+    const thetaDelta = -dx * Math.PI * 2;
+    const phiDelta = dy * Math.PI * 2;
+    this.theta += thetaDelta;
+    this.phi += phiDelta;
+    const alpha = 1 - Math.exp(-20 * seconds);
+    this.thetaVelocity += (thetaDelta / seconds - this.thetaVelocity) * alpha;
+    this.phiVelocity += (phiDelta / seconds - this.phiVelocity) * alpha;
+    this.clampPolar();
+  }
+  end(cancel = false) {
+    this.dragging = false;
+    if (cancel) this.thetaVelocity = this.phiVelocity = 0;
+  }
+  /** getScrollY is inverted DOM deltaY multiplied by five, not device pixels. */
+  wheel(scrollY) {
+    if (!Number.isFinite(scrollY)) return;
+    this.radius = Math.max(this.minRadius, Math.min(this.maxRadius, this.radius * Math.exp(-scrollY * 2e-4)));
+  }
+  update(seconds) {
+    if (this.dragging || !Number.isFinite(seconds) || seconds <= 0) return;
+    const decay = Math.exp(-this.damping * seconds);
+    const integral = this.damping > 0 ? (1 - decay) / this.damping : seconds;
+    this.theta += this.thetaVelocity * integral;
+    this.phi += this.phiVelocity * integral;
+    this.thetaVelocity *= decay;
+    this.phiVelocity *= decay;
+    this.clampPolar();
+  }
+  position() {
+    const ring = this.radius * Math.sin(this.phi);
+    return { x: ring * Math.sin(this.theta), y: this.radius * Math.cos(this.phi), z: ring * Math.cos(this.theta) };
+  }
+  clampPolar() {
+    const clamped = Math.max(0.05, Math.min(Math.PI - 0.05, this.phi));
+    if (clamped !== this.phi) this.phiVelocity = 0;
+    this.phi = clamped;
+  }
+};
+
+// ../../../tmp/v11-example-EZu9br/examples/orbit-controls/src/main.ts
+var canvas = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas });
+var scene = new Scene("orbit-controls");
+scene.globals.ambient.skyColor = new Vec4(0.4, 0.47, 0.59, 1);
+var cameraNode = new Node("Orbit Camera");
+scene.addChild(cameraNode);
+var camera = cameraNode.addComponent(Camera);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.near = 0.1;
+camera.far = 100;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(22, 29, 43, 255);
+var lightNode = new Node("Directional Light");
+scene.addChild(lightNode);
+lightNode.setRotationFromEuler(-55, -35, 0);
+lightNode.addComponent(DirectionalLight).illuminance = 5e4;
+for (let index = 0; index < 5; index++) {
+  const node = new Node(`Marker ${index}`);
+  scene.addChild(node);
+  node.setPosition((index - 2) * 1.25, index % 2 ? 0.35 : -0.1, 0);
+  const renderer = node.addComponent(MeshRenderer);
+  renderer.mesh = utils.createMesh(
+    index === 2 ? primitives.sphere(0.65) : primitives.box({ width: 0.7, height: 0.7, length: 0.7 })
+  );
+  const material = new Material();
+  material.initialize({ effectName: "builtin-standard" });
+  material.setProperty("albedo", index % 2 ? new Color(210, 150, 80, 255) : new Color(85, 155, 210, 255));
+  renderer.material = material;
+}
+var orbit = new OrbitState();
+var current = new Vec2();
+var previous = new Vec2();
+var target = new Vec3();
+var activeTouch = null;
+var previousTime = 0;
+var drags = 0;
+var wheels = 0;
+var capturedDOMWheels = 0;
+var bubbledDOMWheels = 0;
+var updates = 0;
+var elapsed = 0;
+function start(event) {
+  if (activeTouch !== null) return;
+  activeTouch = event.getID();
+  if (activeTouch === null) return;
+  event.getUILocation(previous);
+  previousTime = performance.now();
+  orbit.begin();
+}
+function move(event) {
+  if (activeTouch === null || event.getID() !== activeTouch) return;
+  event.getUILocation(current);
+  const now = performance.now();
+  const seconds = Math.max(1e-3, (now - previousTime) / 1e3);
+  const height = Math.max(1, view.getVisibleSize().height);
+  orbit.drag((current.x - previous.x) / height, (current.y - previous.y) / height, seconds);
+  previous.set(current);
+  previousTime = now;
+  drags++;
+}
+function end(event) {
+  if (activeTouch === null || event.getID() !== activeTouch) return;
+  activeTouch = null;
+  orbit.end(event.type === Input.EventType.TOUCH_CANCEL || performance.now() - previousTime > 100);
+}
+function wheel(event) {
+  orbit.wheel(event.getScrollY());
+  wheels++;
+}
+function domCapture(event) {
+  if (event.target === canvas) capturedDOMWheels++;
+}
+function domBubble(event) {
+  if (event.target === canvas) bubbledDOMWheels++;
+}
+var OrbitController = class extends Component {
+  onEnable() {
+    input.on(Input.EventType.TOUCH_START, start);
+    input.on(Input.EventType.TOUCH_MOVE, move);
+    input.on(Input.EventType.TOUCH_END, end);
+    input.on(Input.EventType.TOUCH_CANCEL, end);
+    input.on(Input.EventType.MOUSE_WHEEL, wheel);
+    window.addEventListener("wheel", domCapture, { capture: true });
+    window.addEventListener("wheel", domBubble);
+  }
+  onDisable() {
+    input.off(Input.EventType.TOUCH_START, start);
+    input.off(Input.EventType.TOUCH_MOVE, move);
+    input.off(Input.EventType.TOUCH_END, end);
+    input.off(Input.EventType.TOUCH_CANCEL, end);
+    input.off(Input.EventType.MOUSE_WHEEL, wheel);
+    window.removeEventListener("wheel", domCapture, true);
+    window.removeEventListener("wheel", domBubble);
+    orbit.end(true);
+    activeTouch = null;
+  }
+  update(dt) {
+    updates++;
+    elapsed += dt;
+    orbit.update(dt);
+    const position = orbit.position();
+    cameraNode.setPosition(position.x, position.y, position.z);
+    cameraNode.lookAt(target);
+    document.querySelector("#status").textContent = `drag ${drags} \xB7 wheel ${wheels} \xB7 radius ${orbit.radius.toFixed(2)} \xB7 angular speed ${Math.hypot(orbit.thetaVelocity, orbit.phiVelocity).toFixed(3)}`;
+  }
+};
+cameraNode.addComponent(OrbitController);
+var initial = orbit.position();
+cameraNode.setPosition(initial.x, initial.y, initial.z);
+cameraNode.lookAt(target);
+window.__airApp = app;
+window.__orbitProbe = () => ({
+  ready: !!camera.camera,
+  theta: orbit.theta,
+  phi: orbit.phi,
+  radius: orbit.radius,
+  thetaVelocity: orbit.thetaVelocity,
+  phiVelocity: orbit.phiVelocity,
+  damping: orbit.damping,
+  dragging: orbit.dragging,
+  drags,
+  wheels,
+  capturedDOMWheels,
+  bubbledDOMWheels,
+  updates,
+  elapsed
+});
+app.run(scene);

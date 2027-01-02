@@ -368,7 +368,10 @@ function auditExample(dir, spec, ctx) {
                 // 存在 + 非零字节不够，必须绑定证据记录的 bytes 与内容哈希（审计 R7f）。
                 const png = fs.readFileSync(pngAbs);
                 const actualBytes = png.length;
-                const actualHash = crypto.createHash('sha256').update(png).digest('hex').slice(0, 16);
+                // The supervised campaign stores full SHA-256. The separate DevTools
+                // collector records a 16-character digest. Never infer length from the claim.
+                const digest = crypto.createHash('sha256').update(png).digest('hex');
+                const actualHash = spec.requiresDevTools ? digest.slice(0, 16) : digest;
                 if (actualBytes !== art.bytes) {
                     add(
                         'S11-SCREENSHOT',

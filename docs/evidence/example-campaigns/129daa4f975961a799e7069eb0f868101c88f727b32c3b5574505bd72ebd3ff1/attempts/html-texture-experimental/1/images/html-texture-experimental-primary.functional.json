@@ -1,0 +1,347 @@
+{
+  "schemaVersion": "example-functional-result/2",
+  "id": "html-texture-experimental",
+  "mode": "primary",
+  "completed": true,
+  "result": "PASS",
+  "measuredAt": "2027-01-01T13:47:40.380Z",
+  "output": {
+    "id": "html-texture-experimental",
+    "result": "PASS",
+    "specFingerprint": "4ba396ace187",
+    "sourceFingerprint": "8d5d5eca794dd23a",
+    "candidateFingerprint": "e274d2d6a0ff997a",
+    "instrumentation": {
+      "name": "cocosair.traced.js",
+      "exports": 747,
+      "unitCount": 2,
+      "bytes": 68172,
+      "hash": "0c78df1c0485a2be",
+      "notes": [],
+      "observed": 2,
+      "total": 2
+    },
+    "apiProof": [
+      {
+        "api": "Texture2D",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 4,
+        "reads": 4,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "createAirTextureSprite",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "expectationGaps": {
+      "transform-equals": {
+        "compared": 0,
+        "graph": 1,
+        "missing": [
+          "HTML texture surface"
+        ]
+      },
+      "material-property": {
+        "compared": 0,
+        "graph": 1,
+        "missing": [
+          "HTML texture surface"
+        ]
+      },
+      "asset-loaded": {
+        "paths": 0,
+        "specAssets": 0,
+        "kinds": 0
+      }
+    },
+    "specDimensions": {
+      "ready": [
+        "scene-ready"
+      ],
+      "functional": [
+        "node-exists",
+        "no-runtime-error"
+      ],
+      "interaction": [],
+      "visual": [
+        "visible-frame"
+      ],
+      "lifecycle": [
+        "resource-released"
+      ],
+      "capability": []
+    },
+    "validatorResults": [
+      {
+        "validatorId": "scene-ready",
+        "state": "PASS",
+        "detail": "sceneId=scene-1 nodeCount=4"
+      },
+      {
+        "validatorId": "node-exists",
+        "state": "PASS",
+        "detail": "1 expected nodes present"
+      },
+      {
+        "validatorId": "no-runtime-error",
+        "state": "PASS",
+        "detail": "clean"
+      },
+      {
+        "validatorId": "visible-frame",
+        "state": "PASS",
+        "detail": "litRatio=1.0000"
+      },
+      {
+        "validatorId": "resource-released",
+        "state": "PASS",
+        "detail": "held=3 leaked=0 reloaded=true litRatio=1.0000 assetUnits=4"
+      }
+    ],
+    "scenarioProbe": null,
+    "probeContracts": null,
+    "lifecycleReport": {
+      "schemaVersion": "example-asset-lifecycle/1",
+      "label": "html-texture-experimental",
+      "held": 3,
+      "released": true,
+      "leaked": [],
+      "reloaded": true,
+      "errors": [],
+      "runs": 1,
+      "settlement": {
+        "release": {
+          "source": "director-update-then-draw",
+          "frames": [
+            131,
+            132
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 33.300000000046566
+        },
+        "reacquire": {
+          "source": "director-update-then-draw",
+          "frames": [
+            135,
+            136
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 33.20000000006985
+        }
+      },
+      "observations": {
+        "released": [
+          {
+            "name": "placeholder-texture",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "html-texture",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "html-sprite-node",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": null,
+            "passCount": null
+          }
+        ],
+        "reacquired": [
+          {
+            "name": "placeholder-texture",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "html-texture",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "html-sprite-node",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": null,
+            "passCount": null
+          }
+        ]
+      }
+    },
+    "networkAssetsScope": "recorded-server-responses",
+    "networkAssets": [
+      {
+        "path": "/examples/html-texture-experimental/index.html",
+        "status": 200,
+        "bytes": 1634,
+        "observation": "server-response",
+        "sha256": "da59d0ebff6c03220bbb8778b3d05a6a0373f7445ce642e00078cdeaf40e6378",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": {
+            "path": "examples/html-texture-experimental/index.html",
+            "sha256": "9fec0b52908c791ec0f044115688b62c8983734369f0b464fd187398656a7ef8"
+          }
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/da59d0ebff6c03220bbb8778b3d05a6a0373f7445ce642e00078cdeaf40e6378.body",
+          "bytes": 1634,
+          "sha256": "da59d0ebff6c03220bbb8778b3d05a6a0373f7445ce642e00078cdeaf40e6378"
+        }
+      },
+      {
+        "path": "/examples/html-texture-experimental/src/main.ts",
+        "status": 200,
+        "bytes": 16278,
+        "observation": "server-response",
+        "sha256": "6c7f74d0ea0b757bff11d6f164e97fecc75fc6ecb47774ff9ecc4f70e6837e61",
+        "source": {
+          "path": "examples/html-texture-experimental/src/main.ts",
+          "sha256": "0bd41cd4e66747a80ea5bae032366af2b5ab92d95a8f413287b6a5f8a415f118",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/6c7f74d0ea0b757bff11d6f164e97fecc75fc6ecb47774ff9ecc4f70e6837e61.body",
+          "bytes": 16278,
+          "sha256": "6c7f74d0ea0b757bff11d6f164e97fecc75fc6ecb47774ff9ecc4f70e6837e61"
+        }
+      },
+      {
+        "path": "/examples/shared/capability-lab.css",
+        "status": 200,
+        "bytes": 2417,
+        "observation": "server-response",
+        "sha256": "a7646e3d52af1958e8bf0494136306d230858cdd87d4f18637f9f36c934f54a6",
+        "source": {
+          "path": "examples/shared/capability-lab.css",
+          "sha256": "a7646e3d52af1958e8bf0494136306d230858cdd87d4f18637f9f36c934f54a6",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/a7646e3d52af1958e8bf0494136306d230858cdd87d4f18637f9f36c934f54a6.body",
+          "bytes": 2417,
+          "sha256": "a7646e3d52af1958e8bf0494136306d230858cdd87d4f18637f9f36c934f54a6"
+        }
+      },
+      {
+        "path": "/__bench-prelude.js",
+        "status": 200,
+        "bytes": 1930,
+        "observation": "server-response",
+        "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+          "bytes": 1930,
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+        }
+      },
+      {
+        "path": "/examples/html-texture-experimental/cocosair.traced.js",
+        "status": 200,
+        "bytes": 69238,
+        "observation": "server-response",
+        "sha256": "0c78df1c0485a2bebdee0e3fe6e5bf2487bb8c6d3bc9902e59479d26673e3838",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": null
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/0c78df1c0485a2bebdee0e3fe6e5bf2487bb8c6d3bc9902e59479d26673e3838.body",
+          "bytes": 69238,
+          "sha256": "0c78df1c0485a2bebdee0e3fe6e5bf2487bb8c6d3bc9902e59479d26673e3838"
+        }
+      },
+      {
+        "path": "/build/cocosair.module.js",
+        "status": 200,
+        "bytes": 9578780,
+        "observation": "server-response",
+        "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+        "source": {
+          "path": "build/cocosair.module.js",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "kind": "repository-build"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+          "bytes": 9578780,
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+        }
+      },
+      {
+        "path": "/__debug/agent-session.js",
+        "status": 200,
+        "bytes": 178870,
+        "observation": "server-response",
+        "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+          "bytes": 178870,
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+        }
+      }
+    ],
+    "artifact": {
+      "path": "../gallery-main-1798807533369-run2/attempts/html-texture-experimental/1/images/html-texture-experimental.png",
+      "bytes": 3140,
+      "hash": "67acaaf7a0785580"
+    },
+    "assetDigests": [],
+    "nodeCount": 0,
+    "errors": []
+  }
+}

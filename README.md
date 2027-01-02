@@ -334,6 +334,9 @@ cocosair.js/
 - [图集加载](docs/manual/atlas-loading.md) · [位图字体](docs/manual/bitmap-font-loading.md) · [SDK 生命周期配方](docs/manual/sdk-lifecycle-recipes.md)
 - [Bone-2D 播放器（刚性贴片首阶段）](docs/guides/bone2d-runtime.md)
 - [Code First 入门](docs/guides/code-first.md) — 启动与画布约定
+- [场景分辨率、离屏渲染与动画诊断](docs/guides/code-first-rendering.md) — 分辨率切换、渲染图、蒙皮实例与 CPU/GPU 采样
+- [动画批处理](docs/guides/animation-batching.md) · [Shader 热更新与画面回归](docs/guides/shader-workflow.md) · [Unity 迁移与分包](docs/guides/unity-migration.md)
+- [水下光学与深度后处理](docs/guides/aquarium.md) · [GPU 粒子](tools/recipes/gpu-field/README.md) · [WebGPU 波场](tools/recipes/wave-field/README.md)
 - [资源加载](docs/guides/asset-loading.md) · [骨骼工具](docs/guides/skinned-model.md) · [开发循环](docs/guides/engine-development.md)
 - [运行时资源检查](docs/guides/runtime-inspection.md) · [Agent 调试会话](docs/guides/agent-development.md)
 - [glTF / GLB 加载](docs/gltf/gltf-runtime.md) · [扩展参考](docs/gltf/gltf-extension-reference.md) · [解码器部署](docs/gltf/gltf-decoder-deployment.md)

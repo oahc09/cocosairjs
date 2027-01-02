@@ -157,6 +157,7 @@ export interface AirPostProcessInfo {
     }>;
 }
 export interface AirPostProcess {
+    readonly resolutionScale: number;
     /** Owned linear HDR capture. Readback is diagnostic; do not dispose it separately. */
     readonly source: AirRenderTarget;
     /** Read-only diagnostic for the last opt-in Gaussian glow (linear premultiplied RGBA). */
@@ -164,6 +165,8 @@ export interface AirPostProcess {
     readonly enabled: boolean;
     readonly info: Readonly<AirPostProcessInfo>;
     setOptions(options: AirPostProcessSettings): void;
+    /** Applied at the next capture, leaving the presentation canvas at full density. */
+    setResolutionScale(scale: number): void;
     setEnabled(enabled: boolean): void;
     dispose(): void;
 }
@@ -179,8 +182,11 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
     const { levels = 5, resolutionScale = 1, samples = 1, gaussianGlow, ...runtime } = options;
     let settings = normalizePostSettings(runtime);
     if (!Number.isInteger(levels) || levels < 1 || levels > 8) postProcessError('levels must be an integer in [1,8]');
-    if (!Number.isFinite(resolutionScale) || resolutionScale <= 0 || resolutionScale > 1)
-        postProcessError('resolutionScale must be in (0,1]');
+    const checkScale = (scale: number) => {
+        if (!Number.isFinite(scale) || scale <= 0 || scale > 1) postProcessError('resolutionScale must be in (0,1]');
+        return scale;
+    };
+    let captureScale = checkScale(resolutionScale);
     if (![1, 2, 4, 8].includes(samples)) postProcessError('samples must be 1,2,4 or 8');
     if (!(camera instanceof Camera) || !camera.isValid || !camera.node)
         postProcessError('camera must be a valid camera component');
@@ -336,7 +342,7 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
     const sync = () => {
         const window = outputWindow();
         if (!window || !window.width || !window.height) postProcessError('output window is unavailable');
-        source!.resize(window.width, window.height);
+        source!.resize(window.width, window.height, captureScale);
         if (source!.info.width !== chainWidth || source!.info.height !== chainHeight) rebuild();
     };
     const beforeRender = () => {
@@ -397,7 +403,7 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
                 camera.camera.matViewProj,
                 bounds,
                 !previousTarget &&
-                    resolutionScale === 1 &&
+                    captureScale === 1 &&
                     r.x === 0 &&
                     r.y === 0 &&
                     r.width === 1 &&
@@ -577,6 +583,9 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
     }
     const handle: AirPostProcess = {
         source,
+        get resolutionScale() {
+            return captureScale;
+        },
         readGaussianGlow() {
             assertAlive();
             if (!gaussianRendered || !enabled) postProcessError('no rendered Gaussian glow is available');
@@ -613,6 +622,10 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
                     lensFlare: Object.freeze({ ...settings.lensFlare }),
                 }),
             });
+        },
+        setResolutionScale(scale) {
+            assertAlive();
+            captureScale = checkScale(scale);
         },
         setOptions(next) {
             assertAlive();

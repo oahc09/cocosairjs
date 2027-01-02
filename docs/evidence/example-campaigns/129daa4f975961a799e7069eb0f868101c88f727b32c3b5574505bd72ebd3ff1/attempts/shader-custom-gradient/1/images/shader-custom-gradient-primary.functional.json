@@ -1,0 +1,986 @@
+{
+  "schemaVersion": "example-functional-result/2",
+  "id": "shader-custom-gradient",
+  "mode": "primary",
+  "completed": true,
+  "result": "PASS",
+  "measuredAt": "2027-01-01T14:07:53.655Z",
+  "output": {
+    "id": "shader-custom-gradient",
+    "result": "PASS",
+    "specFingerprint": "b433fdcd5f3f",
+    "sourceFingerprint": "97e6541ef655741b",
+    "candidateFingerprint": "e274d2d6a0ff997a",
+    "instrumentation": {
+      "name": "cocosair.traced.js",
+      "exports": 747,
+      "unitCount": 33,
+      "bytes": 71101,
+      "hash": "62fbc92233e63a8e",
+      "notes": [
+        "EffectAsset.combinations: no own descriptor on static",
+        "EffectAsset.combinations: no own descriptor on prototype",
+        "EffectAsset.destroy: no own descriptor on static",
+        "EffectAsset.hideInEditor: no own descriptor on static",
+        "EffectAsset.hideInEditor: no own descriptor on prototype",
+        "EffectAsset.initDefault: no own descriptor on static",
+        "EffectAsset.onLoaded: no own descriptor on static",
+        "EffectAsset.shaders: no own descriptor on static",
+        "EffectAsset.shaders: no own descriptor on prototype",
+        "EffectAsset.techniques: no own descriptor on static",
+        "EffectAsset.techniques: no own descriptor on prototype",
+        "Material.initialize: no own descriptor on static",
+        "Material.setProperty: no own descriptor on static",
+        "Node.addChild: no own descriptor on static",
+        "Node.setPosition: no own descriptor on static",
+        "Node.setRotationFromEuler: no own descriptor on static"
+      ],
+      "observed": 33,
+      "total": 33
+    },
+    "apiProof": [
+      {
+        "api": "Camera",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 8,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "EffectAsset",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 4,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "material-property",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "EffectAsset.combinations",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 31,
+        "via": "read",
+        "mechanism": "instance-data-property",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "EffectAsset.constructor",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "alias:EffectAsset",
+        "observedVia": "EffectAsset",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "EffectAsset.destroy",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "resource-released",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "EffectAsset.get",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 27,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "static",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "material-property",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "EffectAsset.getAll",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "static",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "EffectAsset.hideInEditor",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 2,
+        "via": "read",
+        "mechanism": "instance-data-property",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "EffectAsset.initDefault",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "EffectAsset.onLoaded",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 24,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "material-property",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "EffectAsset.register",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 25,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "static",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "EffectAsset.remove",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "static",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "resource-released",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "EffectAsset.shaders",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 88,
+        "via": "read",
+        "mechanism": "instance-data-property",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "EffectAsset.techniques",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 65,
+        "via": "read",
+        "mechanism": "instance-data-property",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Input",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 3,
+        "via": "read",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "frame-diff",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Layers",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 2,
+        "via": "read",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 9,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "material-property",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material.initialize",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 27,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "material-property",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material.setProperty",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 11,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "material-property",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "MeshRenderer",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 21,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 18,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.addChild",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.setPosition",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "transform-equals",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.setRotationFromEuler",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "transform-equals",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Scene",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "createAirApp",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "director",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 34,
+        "via": "read",
+        "mechanism": "export-object",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "input",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 3,
+        "via": "read",
+        "mechanism": "export-object",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "frame-diff",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "isValid",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 20,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "resource-released",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "math.Color",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 7,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "alias:Color",
+        "observedVia": "Color",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "material-property",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "math.Vec3",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "alias:Vec3",
+        "observedVia": "Vec3",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "transform-equals",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "primitives.plane",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "frozen-namespace-member",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "utils.createMesh",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "frozen-namespace-member",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "expectationGaps": {
+      "transform-equals": {
+        "compared": 2,
+        "graph": 2,
+        "missing": []
+      },
+      "material-property": {
+        "compared": 1,
+        "graph": 2,
+        "missing": [
+          "Main Camera"
+        ]
+      },
+      "asset-loaded": {
+        "paths": 0,
+        "specAssets": 0,
+        "kinds": 0
+      }
+    },
+    "specDimensions": {
+      "ready": [
+        "scene-ready"
+      ],
+      "functional": [
+        "node-exists",
+        "transform-equals",
+        "material-property",
+        "no-runtime-error"
+      ],
+      "interaction": [
+        "frame-diff"
+      ],
+      "visual": [
+        "visible-frame",
+        "frame-diff"
+      ],
+      "lifecycle": [
+        "resource-released"
+      ],
+      "capability": []
+    },
+    "validatorResults": [
+      {
+        "validatorId": "scene-ready",
+        "state": "PASS",
+        "detail": "sceneId=scene-1 nodeCount=3"
+      },
+      {
+        "validatorId": "node-exists",
+        "state": "PASS",
+        "detail": "2 expected nodes present"
+      },
+      {
+        "validatorId": "material-property",
+        "state": "PASS",
+        "detail": "GradientQuad=air-example-gradient{colorA,colorB} | coverage 1/1 nodes authored"
+      },
+      {
+        "validatorId": "transform-equals",
+        "state": "PASS",
+        "detail": "3 declared components matched (nodes 2/2 in graph) | coverage 2/2 nodes authored"
+      },
+      {
+        "validatorId": "no-runtime-error",
+        "state": "PASS",
+        "detail": "clean"
+      },
+      {
+        "validatorId": "frame-diff",
+        "state": "PASS",
+        "detail": "frame pixels change over time"
+      },
+      {
+        "validatorId": "visible-frame",
+        "state": "PASS",
+        "detail": "litRatio=1.0000"
+      },
+      {
+        "validatorId": "interaction:frame-diff",
+        "state": "PASS",
+        "detail": "canvas state changed after real input"
+      },
+      {
+        "validatorId": "resource-released",
+        "state": "PASS",
+        "detail": "held=2 leaked=0 reloaded=true litRatio=1.0000 assetUnits=5"
+      }
+    ],
+    "scenarioProbe": {
+      "id": "shader-custom-gradient",
+      "ready": true,
+      "ok": true,
+      "clickPhaseDone": false,
+      "checks": [
+        {
+          "name": "effect-public-fields",
+          "ok": true,
+          "detail": "EffectAsset register/getAll/techniques/combinations/hideInEditor"
+        },
+        {
+          "name": "effect-init-default",
+          "ok": true,
+          "detail": "default effect"
+        },
+        {
+          "name": "effect-registered",
+          "ok": true,
+          "detail": "EffectAsset.get !== 注册实例"
+        },
+        {
+          "name": "gradient-horizontal",
+          "ok": true,
+          "detail": "left=[163,79,116,255]（偏红）right=[113,96,173,255]（偏蓝）"
+        },
+        {
+          "name": "uniform-vec4-colorA",
+          "ok": true,
+          "detail": "left after colorA=green: [48,185,136,255]"
+        },
+        {
+          "name": "time-animation-frame-diff",
+          "ok": true,
+          "detail": "maxDiff=21"
+        },
+        {
+          "name": "uniform-float-freeze",
+          "ok": true,
+          "detail": "f0=[44,142,136,255] f1=[44,142,136,255]"
+        }
+      ],
+      "state": {
+        "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "gfxAPI": "WEBGL2",
+        "baseline": {
+          "left": [
+            163,
+            79,
+            116,
+            255
+          ],
+          "right": [
+            113,
+            96,
+            173,
+            255
+          ]
+        },
+        "afterColorA": [
+          48,
+          185,
+          136,
+          255
+        ],
+        "animDiff": {
+          "d0": [
+            48,
+            154,
+            148,
+            255
+          ],
+          "d1": [
+            45,
+            143,
+            137,
+            255
+          ],
+          "d2": [
+            41,
+            133,
+            127,
+            255
+          ],
+          "maxDiff": 21
+        },
+        "frozen": {
+          "f0": [
+            44,
+            142,
+            136,
+            255
+          ],
+          "f1": [
+            44,
+            142,
+            136,
+            255
+          ]
+        },
+        "effectValid": true
+      }
+    },
+    "probeContracts": null,
+    "lifecycleReport": {
+      "schemaVersion": "example-asset-lifecycle/1",
+      "label": "shader-custom-gradient",
+      "held": 2,
+      "released": true,
+      "leaked": [],
+      "reloaded": true,
+      "errors": [],
+      "runs": 1,
+      "settlement": {
+        "release": {
+          "source": "director-update-then-draw",
+          "frames": [
+            241,
+            242
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 25.699999999720603
+        },
+        "reacquire": {
+          "source": "director-update-then-draw",
+          "frames": [
+            258,
+            259
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 32.10000000009313
+        }
+      },
+      "observations": {
+        "released": [
+          {
+            "name": "EffectAsset(gradient)",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "Material(gradient)",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          }
+        ],
+        "reacquired": [
+          {
+            "name": "EffectAsset(gradient)",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "Material(gradient)",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 1
+          }
+        ]
+      }
+    },
+    "networkAssetsScope": "recorded-server-responses",
+    "networkAssets": [
+      {
+        "path": "/examples/shader-custom-gradient/index.html",
+        "status": 200,
+        "bytes": 1350,
+        "observation": "server-response",
+        "sha256": "bee37649360871579fb5a65116a80b936d5ddec9e603fa7089c8e049a54d6d3f",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": {
+            "path": "examples/shader-custom-gradient/index.html",
+            "sha256": "5f64cf468748cb632cc6a21cb3514b635b8171ad4860bff0a8f5397672108311"
+          }
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/bee37649360871579fb5a65116a80b936d5ddec9e603fa7089c8e049a54d6d3f.body",
+          "bytes": 1350,
+          "sha256": "bee37649360871579fb5a65116a80b936d5ddec9e603fa7089c8e049a54d6d3f"
+        }
+      },
+      {
+        "path": "/examples/shader-custom-gradient/src/main.ts",
+        "status": 200,
+        "bytes": 20284,
+        "observation": "server-response",
+        "sha256": "e80dc2a3f35d8e801e9d15b3f68358f8618dd1bfb8d5e4179661b67524e9ec7e",
+        "source": {
+          "path": "examples/shader-custom-gradient/src/main.ts",
+          "sha256": "7490488e813779a5a0820cc7f437e7719fc5f91c8316790baee0475523a6a7c9",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/e80dc2a3f35d8e801e9d15b3f68358f8618dd1bfb8d5e4179661b67524e9ec7e.body",
+          "bytes": 20284,
+          "sha256": "e80dc2a3f35d8e801e9d15b3f68358f8618dd1bfb8d5e4179661b67524e9ec7e"
+        }
+      },
+      {
+        "path": "/__bench-prelude.js",
+        "status": 200,
+        "bytes": 1930,
+        "observation": "server-response",
+        "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+          "bytes": 1930,
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+        }
+      },
+      {
+        "path": "/examples/shader-custom-gradient/cocosair.traced.js",
+        "status": 200,
+        "bytes": 72167,
+        "observation": "server-response",
+        "sha256": "62fbc92233e63a8e67a75e265b3c5a41906cbe5e663f1d900662f529b0f15bb0",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": null
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/62fbc92233e63a8e67a75e265b3c5a41906cbe5e663f1d900662f529b0f15bb0.body",
+          "bytes": 72167,
+          "sha256": "62fbc92233e63a8e67a75e265b3c5a41906cbe5e663f1d900662f529b0f15bb0"
+        }
+      },
+      {
+        "path": "/build/cocosair.module.js",
+        "status": 200,
+        "bytes": 9578780,
+        "observation": "server-response",
+        "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+        "source": {
+          "path": "build/cocosair.module.js",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "kind": "repository-build"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+          "bytes": 9578780,
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+        }
+      },
+      {
+        "path": "/__debug/agent-session.js",
+        "status": 200,
+        "bytes": 178870,
+        "observation": "server-response",
+        "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+          "bytes": 178870,
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+        }
+      }
+    ],
+    "artifact": {
+      "path": "../gallery-main-1798807533369-run2/attempts/shader-custom-gradient/1/images/shader-custom-gradient.png",
+      "bytes": 6758,
+      "hash": "ff4fe9ca676216a2"
+    },
+    "assetDigests": [],
+    "nodeCount": 0,
+    "errors": []
+  }
+}

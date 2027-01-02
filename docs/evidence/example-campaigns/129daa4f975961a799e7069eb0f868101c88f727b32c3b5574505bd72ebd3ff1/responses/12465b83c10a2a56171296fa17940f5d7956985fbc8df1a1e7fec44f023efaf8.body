@@ -1,0 +1,1866 @@
+// ../../../tmp/v11-example-AX8HUK/examples/shader-glass-trail/src/main.ts
+import {
+  createAirApp,
+  createStepClock,
+  createAirRenderTarget,
+  Scene,
+  Node,
+  Camera,
+  MeshRenderer,
+  Material,
+  EffectAsset,
+  Color,
+  Vec4,
+  utils,
+  game,
+  director as director2,
+  Director as Director2,
+  gfx,
+  Component,
+  Texture2D
+} from "cocosair";
+
+// ../../../tmp/v11-example-AX8HUK/examples/shader-glass-trail/src/effect.generated.ts
+var trailEffectDefinition = {
+  name: "air-w4-c03-trail",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "air-w4-c03-trail-program",
+          rasterizerState: { cullMode: 0 },
+          depthStencilState: { depthTest: true, depthWrite: true },
+          blendState: { targets: [{ blend: false }] },
+          properties: {
+            ts0: { value: [0, 0.667, 1, 0.5] },
+            ts1: { value: [1, 0, 0.667, 1] },
+            ts2: { value: [640, 400, 0, 1] },
+            ts3: { value: [0.5, 0, 0, 0] }
+          }
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "air-w4-c03-trail-program",
+      hash: 9000441,
+      builtins: {
+        statistics: { CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 47, CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 12 },
+        globals: {
+          blocks: [
+            { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+            { name: "CCCamera", defines: [], set: 0, binding: 1 }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [
+        { name: "SHAPE_BOX", type: "boolean" },
+        { name: "USE_BLUR", type: "boolean" },
+        { name: "USE_ABERRATION", type: "boolean" }
+      ],
+      attributes: [
+        { name: "a_position", defines: [], format: 32, location: 0 },
+        { name: "a_texCoord", defines: [], format: 21, location: 2 }
+      ],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 16,
+          members: [
+            { name: "ts0", type: 16, count: 1 },
+            { name: "ts1", type: 16, count: 1 },
+            { name: "ts2", type: 16, count: 1 },
+            { name: "ts3", type: 16, count: 1 }
+          ]
+        }
+      ],
+      samplerTextures: [
+        { name: "pointsTexture", type: 28, count: 1, defines: [], stageFlags: 16, set: 1, binding: 1 }
+      ],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl1: {
+        vert: "precision highp float;\nuniform highp mat4 cc_matView;\nuniform highp mat4 cc_matViewInv;\nuniform highp mat4 cc_matProj;\nuniform highp mat4 cc_matProjInv;\nuniform highp mat4 cc_matViewProj;\nuniform highp mat4 cc_matViewProjInv;\nuniform highp vec4 cc_cameraPos;\nuniform mediump vec4 cc_surfaceTransform;\nuniform mediump vec4 cc_screenScale;\nuniform mediump vec4 cc_exposure;\nuniform mediump vec4 cc_mainLitDir;\nuniform mediump vec4 cc_mainLitColor;\nuniform mediump vec4 cc_ambientSky;\nuniform mediump vec4 cc_ambientGround;\nuniform mediump vec4 cc_fogColor;\nuniform mediump vec4 cc_fogBase;\nuniform mediump vec4 cc_fogAdd;\nuniform mediump vec4 cc_nearFar;\nuniform mediump vec4 cc_viewPort;\nuniform highp mat4 cc_matWorld;\nuniform highp mat4 cc_matWorldIT;\nuniform highp vec4 cc_lightingMapUVParam;\nuniform highp vec4 cc_localShadowBias;\nattribute highp vec3 a_position;\nattribute mediump vec2 a_texCoord;\nvarying mediump vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        frag: "precision highp float; void main(){gl_FragColor=vec4(0.0);}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// C03 stage 1: Cursor Trail renders into a child RT (rgba8, linear premultiplied).\n// Full E08 algorithm: 5-tap capsule chain scan over the 64\xD71 rgba16f points texture.\nprecision highp float;\nin highp vec2 v_uv;\nuniform Constants {\n    vec4 ts0;  // colorA.rgb (linear), radius\n    vec4 ts1;  // colorB.rgb (linear), shrink\n    vec4 ts2;  // canvas.width, canvas.height, softness, trailEnabled\n    vec4 ts3;  // length, unused, unused, unused\n};\nuniform highp sampler2D pointsTexture;\nout vec4 cc_FragColor;\nconst int MAX_POINTS = 64;\nconst int SUBDIVISIONS = 3;\nvoid main() {\n    if (ts2.w < 0.5) { cc_FragColor = vec4(0.0); return; }\n    float aspect = ts2.x / ts2.y;\n    float viewportH = ts2.y;\n    float radius = ts0.w;\n    float shrink = ts1.w;\n    float softness = ts2.z;\n    float px = v_uv.x * aspect;\n    float py = v_uv.y;\n    float baseRadius = radius * 0.1;\n    float edgeW = 1.5 / max(viewportH, 1.0) + softness * baseRadius;\n    float sharp = 4.0 / max(baseRadius, 0.005);\n    float minSdf = 100.0;\n    float ageSum = 0.0;\n    float wSum = 0.0;\n    vec4 prev = vec4(0.0, 0.0, 1.0, 0.0);\n    vec4 prev2 = vec4(0.0, 0.0, 1.0, 0.0);\n    for (int i = 0; i < MAX_POINTS; i++) {\n        vec4 cur = texelFetch(pointsTexture, ivec2(i, 0), 0);\n        if (cur.z < 1.0) {\n            float cx = cur.x * aspect;\n            float cy = cur.y;\n            float linked = cur.w > 0.0 ? 1.0 : 0.0;\n            float prevAlive = prev.z < 1.0 ? 1.0 : 0.0;\n            if (linked * prevAlive > 0.5) {\n                float usePrev2 = (prev.w > 0.0 ? 1.0 : 0.0) * (prev2.z < 1.0 ? 1.0 : 0.0);\n                float jx = prev.x * aspect;\n                float jy = prev.y;\n                float sx0 = usePrev2 > 0.5 ? (prev2.x * aspect + jx) * 0.5 : jx;\n                float sy0 = usePrev2 > 0.5 ? (prev2.y + jy) * 0.5 : jy;\n                float ageS = usePrev2 > 0.5 ? (prev2.z + prev.z) * 0.5 : prev.z;\n                float widPrev = abs(prev.w);\n                float widS = usePrev2 > 0.5 ? (abs(prev2.w) + widPrev) * 0.5 : widPrev;\n                float ex = (jx + cx) * 0.5;\n                float ey = (jy + cy) * 0.5;\n                float ageE = (prev.z + cur.z) * 0.5;\n                float widE = (widPrev + abs(cur.w)) * 0.5;\n                float sx = sx0, sy = sy0, sAge = ageS, sWid = widS;\n                float jMin = 100.0, jAge = 1.0;\n                for (int k = 0; k < SUBDIVISIONS; k++) {\n                    float t = (float(k) + 1.0) / float(SUBDIVISIONS);\n                    float omt = 1.0 - t;\n                    float bx = omt * omt * sx0 + 2.0 * omt * t * jx + t * t * ex;\n                    float by = omt * omt * sy0 + 2.0 * omt * t * jy + t * t * ey;\n                    float bAge = mix(ageS, ageE, t);\n                    float bWid = mix(widS, widE, t);\n                    float ra = baseRadius * sWid * (1.0 - sAge * shrink);\n                    float rb = baseRadius * bWid * (1.0 - bAge * shrink);\n                    float bax = bx - sx, bay = by - sy;\n                    float tt = clamp(((px - sx) * bax + (py - sy) * bay) / max(bax * bax + bay * bay, 1e-8), 0.0, 1.0);\n                    float dist = length(vec2(px - (sx + bax * tt), py - (sy + bay * tt))) - mix(ra, rb, tt);\n                    if (dist < jMin) { jMin = dist; jAge = mix(sAge, bAge, tt); }\n                    sx = bx; sy = by; sAge = bAge; sWid = bWid;\n                }\n                minSdf = min(minSdf, jMin);\n                float w = exp(jMin * -1.0 * sharp);\n                ageSum += jAge * w;\n                wSum += w;\n            } else {\n                float dist = length(vec2(px - cx, py - cy)) - baseRadius * abs(cur.w) * (1.0 - cur.z * shrink);\n                minSdf = min(minSdf, dist);\n                float w = exp(dist * -1.0 * sharp);\n                ageSum += cur.z * w;\n                wSum += w;\n            }\n        }\n        prev2 = prev; prev = cur;\n    }\n    float age = ageSum / max(wSum, 1e-20);\n    float coverage = (1.0 - smoothstep(-edgeW, edgeW, minSdf)) * (1.0 - smoothstep(0.8, 1.0, age));\n    vec3 rgb = mix(ts0.rgb, ts1.rgb, clamp(age, 0.0, 1.0));\n    // PREMULTIPLY for the child RT (linear domain \u2014 no OETF here).\n    // Freeze the RGBA8 storage conversion explicitly. A one-code premultiplied\n    // channel difference near alpha=1/255 is amplified by the next pass's division.\n    // Quantizing the normalized output here gives the child texture a defined\n    // round-to-nearest byte contract, without changing the trail's linear math.\n    vec4 premultiplied = clamp(vec4(rgb * coverage, coverage), 0.0, 1.0);\n    cc_FragColor = floor(premultiplied * 255.0 + 0.5) / 255.0;\n}\n"
+      },
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// C03 stage 1: Cursor Trail renders into a child RT (rgba8, linear premultiplied).\n// Full E08 algorithm: 5-tap capsule chain scan over the 64\xD71 rgba16f points texture.\nprecision highp float;\nin highp vec2 v_uv;\nlayout(set = 1, binding = 0) uniform Constants {\n    vec4 ts0;  // colorA.rgb (linear), radius\n    vec4 ts1;  // colorB.rgb (linear), shrink\n    vec4 ts2;  // canvas.width, canvas.height, softness, trailEnabled\n    vec4 ts3;  // length, unused, unused, unused\n};\nlayout(set = 1, binding = 1) uniform highp sampler2D pointsTexture;\nout vec4 cc_FragColor;\nconst int MAX_POINTS = 64;\nconst int SUBDIVISIONS = 3;\nvoid main() {\n    if (ts2.w < 0.5) { cc_FragColor = vec4(0.0); return; }\n    float aspect = ts2.x / ts2.y;\n    float viewportH = ts2.y;\n    float radius = ts0.w;\n    float shrink = ts1.w;\n    float softness = ts2.z;\n    float px = v_uv.x * aspect;\n    float py = v_uv.y;\n    float baseRadius = radius * 0.1;\n    float edgeW = 1.5 / max(viewportH, 1.0) + softness * baseRadius;\n    float sharp = 4.0 / max(baseRadius, 0.005);\n    float minSdf = 100.0;\n    float ageSum = 0.0;\n    float wSum = 0.0;\n    vec4 prev = vec4(0.0, 0.0, 1.0, 0.0);\n    vec4 prev2 = vec4(0.0, 0.0, 1.0, 0.0);\n    for (int i = 0; i < MAX_POINTS; i++) {\n        vec4 cur = texelFetch(pointsTexture, ivec2(i, 0), 0);\n        if (cur.z < 1.0) {\n            float cx = cur.x * aspect;\n            float cy = cur.y;\n            float linked = cur.w > 0.0 ? 1.0 : 0.0;\n            float prevAlive = prev.z < 1.0 ? 1.0 : 0.0;\n            if (linked * prevAlive > 0.5) {\n                float usePrev2 = (prev.w > 0.0 ? 1.0 : 0.0) * (prev2.z < 1.0 ? 1.0 : 0.0);\n                float jx = prev.x * aspect;\n                float jy = prev.y;\n                float sx0 = usePrev2 > 0.5 ? (prev2.x * aspect + jx) * 0.5 : jx;\n                float sy0 = usePrev2 > 0.5 ? (prev2.y + jy) * 0.5 : jy;\n                float ageS = usePrev2 > 0.5 ? (prev2.z + prev.z) * 0.5 : prev.z;\n                float widPrev = abs(prev.w);\n                float widS = usePrev2 > 0.5 ? (abs(prev2.w) + widPrev) * 0.5 : widPrev;\n                float ex = (jx + cx) * 0.5;\n                float ey = (jy + cy) * 0.5;\n                float ageE = (prev.z + cur.z) * 0.5;\n                float widE = (widPrev + abs(cur.w)) * 0.5;\n                float sx = sx0, sy = sy0, sAge = ageS, sWid = widS;\n                float jMin = 100.0, jAge = 1.0;\n                for (int k = 0; k < SUBDIVISIONS; k++) {\n                    float t = (float(k) + 1.0) / float(SUBDIVISIONS);\n                    float omt = 1.0 - t;\n                    float bx = omt * omt * sx0 + 2.0 * omt * t * jx + t * t * ex;\n                    float by = omt * omt * sy0 + 2.0 * omt * t * jy + t * t * ey;\n                    float bAge = mix(ageS, ageE, t);\n                    float bWid = mix(widS, widE, t);\n                    float ra = baseRadius * sWid * (1.0 - sAge * shrink);\n                    float rb = baseRadius * bWid * (1.0 - bAge * shrink);\n                    float bax = bx - sx, bay = by - sy;\n                    float tt = clamp(((px - sx) * bax + (py - sy) * bay) / max(bax * bax + bay * bay, 1e-8), 0.0, 1.0);\n                    float dist = length(vec2(px - (sx + bax * tt), py - (sy + bay * tt))) - mix(ra, rb, tt);\n                    if (dist < jMin) { jMin = dist; jAge = mix(sAge, bAge, tt); }\n                    sx = bx; sy = by; sAge = bAge; sWid = bWid;\n                }\n                minSdf = min(minSdf, jMin);\n                float w = exp(jMin * -1.0 * sharp);\n                ageSum += jAge * w;\n                wSum += w;\n            } else {\n                float dist = length(vec2(px - cx, py - cy)) - baseRadius * abs(cur.w) * (1.0 - cur.z * shrink);\n                minSdf = min(minSdf, dist);\n                float w = exp(dist * -1.0 * sharp);\n                ageSum += cur.z * w;\n                wSum += w;\n            }\n        }\n        prev2 = prev; prev = cur;\n    }\n    float age = ageSum / max(wSum, 1e-20);\n    float coverage = (1.0 - smoothstep(-edgeW, edgeW, minSdf)) * (1.0 - smoothstep(0.8, 1.0, age));\n    vec3 rgb = mix(ts0.rgb, ts1.rgb, clamp(age, 0.0, 1.0));\n    // PREMULTIPLY for the child RT (linear domain \u2014 no OETF here).\n    // Freeze the RGBA8 storage conversion explicitly. A one-code premultiplied\n    // channel difference near alpha=1/255 is amplified by the next pass's division.\n    // Quantizing the normalized output here gives the child texture a defined\n    // round-to-nearest byte contract, without changing the trail's linear math.\n    vec4 premultiplied = clamp(vec4(rgb * coverage, coverage), 0.0, 1.0);\n    cc_FragColor = floor(premultiplied * 255.0 + 0.5) / 255.0;\n}\n"
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+var glassEffectDefinition = {
+  name: "air-w4-c03-glass",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "air-w4-c03-glass-program",
+          rasterizerState: { cullMode: 0 },
+          depthStencilState: { depthTest: true, depthWrite: true },
+          blendState: { targets: [{ blend: false }] },
+          properties: {
+            glass0: { value: [1, 0, 1, 0.5] },
+            glass1: { value: [0, 0.5, 1, 0.1] },
+            glass2: { value: [300, 0.05, 0.5, 0.2] },
+            glass3: { value: [0.5, 0, 1, 0] },
+            glass4: { value: [0.95, 0.95, 1, 1] },
+            glass5: { value: [640, 400, 0, 0] }
+          }
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "air-w4-c03-glass-program",
+      hash: 9000442,
+      builtins: {
+        statistics: { CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 47, CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 14 },
+        globals: {
+          blocks: [
+            { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+            { name: "CCCamera", defines: [], set: 0, binding: 1 }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [
+        { name: "SHAPE_BOX", type: "boolean" },
+        { name: "USE_BLUR", type: "boolean" },
+        { name: "USE_ABERRATION", type: "boolean" }
+      ],
+      attributes: [
+        { name: "a_position", defines: [], format: 32, location: 0 },
+        { name: "a_texCoord", defines: [], format: 21, location: 2 }
+      ],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 16,
+          members: [
+            { name: "glass0", type: 16, count: 1 },
+            { name: "glass1", type: 16, count: 1 },
+            { name: "glass2", type: 16, count: 1 },
+            { name: "glass3", type: 16, count: 1 },
+            { name: "glass4", type: 16, count: 1 },
+            { name: "glass5", type: 16, count: 1 }
+          ]
+        }
+      ],
+      samplerTextures: [
+        { name: "trailTexture", type: 28, count: 1, defines: [], stageFlags: 16, set: 1, binding: 1 }
+      ],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl1: {
+        vert: "precision highp float;\nuniform highp mat4 cc_matView;\nuniform highp mat4 cc_matViewInv;\nuniform highp mat4 cc_matProj;\nuniform highp mat4 cc_matProjInv;\nuniform highp mat4 cc_matViewProj;\nuniform highp mat4 cc_matViewProjInv;\nuniform highp vec4 cc_cameraPos;\nuniform mediump vec4 cc_surfaceTransform;\nuniform mediump vec4 cc_screenScale;\nuniform mediump vec4 cc_exposure;\nuniform mediump vec4 cc_mainLitDir;\nuniform mediump vec4 cc_mainLitColor;\nuniform mediump vec4 cc_ambientSky;\nuniform mediump vec4 cc_ambientGround;\nuniform mediump vec4 cc_fogColor;\nuniform mediump vec4 cc_fogBase;\nuniform mediump vec4 cc_fogAdd;\nuniform mediump vec4 cc_nearFar;\nuniform mediump vec4 cc_viewPort;\nuniform highp mat4 cc_matWorld;\nuniform highp mat4 cc_matWorldIT;\nuniform highp vec4 cc_lightingMapUVParam;\nuniform highp vec4 cc_localShadowBias;\nattribute highp vec3 a_position;\nattribute mediump vec2 a_texCoord;\nvarying mediump vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        frag: "precision highp float; void main(){gl_FragColor=vec4(0.0);}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// C03 stage 2: full E09 native Glass chain reading the premultiplied trail RT.\n// Adapted from examples/shader-glass/src/glass.frag (mother algorithm preserved):\n// field\u2192SDF\u2192eps .01 gradient\u2192lensUV\u21929 Vogel taps\u2192aberration\u2192composite; one OETF.\n// No Gaussian prepass, TypeGPU or external canvas. Layer off = display copy (still one pass).\nprecision highp float;\nprecision highp int;\nin highp vec2 v_uv;\nuniform Constants {\n    vec4 glass0; // scale, rotation degrees, refraction, transformed thickness\n    vec4 glass1; // blur, aberration, innerZoom, edgeSoftness\n    vec4 glass2; // lightAngle degrees, highlight, highlightSoftness, fresnel\n    vec4 glass3; // fresnelSoftness, tintIntensity, preserveLum flag, cutout flag\n    vec4 glass4; // linear tint rgb, layer-enabled flag (x>0.5 = glass ON)\n    vec4 glass5; // backing width, height, diagnostic (z>0.5 = skip OETF, straight linear)\n};\nuniform sampler2D trailTexture;\nout vec4 cc_FragColor;\nconst float PI_OVER_180 = 0.017453292519943295;\nfloat sdf(vec2 p) {\n#if SHAPE_BOX\n    vec2 q = abs(p) - vec2(0.24, 0.16);\n    return length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - 0.04;\n#else\n    return length(p) - 0.3;\n#endif\n}\nvec4 unpremultiply(vec4 c) {\n    return vec4(c.a > 0.001 ? c.rgb / c.a : vec3(0.0), c.a);\n}\nvec4 sampleLens(vec2 uv) {\n#if USE_BLUR\n    vec4 sum = vec4(0.0);\n    for (int i = 0; i < 9; i++) {\n        float angle = float(i) * 2.39996322972865332;\n        float r = sqrt(float(i) / 9.0);\n        vec2 disk = vec2(cos(angle), sin(angle)) * r;\n        sum += texture(trailTexture, uv + disk / glass5.xy * glass1.x * 2.0);\n    }\n    return sum / 9.0;\n#else\n    return texture(trailTexture, uv);\n#endif\n}\nvec3 encode(vec3 c) {\n    return mix(1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055,\n               12.92 * c, lessThanEqual(c, vec3(0.0031308)));\n}\nvoid main() {\n    float aspect = glass5.x / glass5.y;\n    // Layer off: display copy of the trail RT (un-premultiply + one OETF, still one pass).\n    if (glass4.a < 0.5) {\n        vec4 copy = unpremultiply(texture(trailTexture, v_uv));\n        cc_FragColor = glass5.z > 0.5 ? copy : vec4(encode(copy.rgb), copy.a);\n        return;\n    }\n    float rotation = glass0.y * PI_OVER_180;\n    vec2 d = (v_uv - vec2(0.5)) * vec2(aspect, 1.0);\n    vec2 f = vec2(d.x * cos(rotation) + d.y * sin(rotation),\n                  d.y * cos(rotation) - d.x * sin(rotation)) / glass0.x;\n    float sRaw = sdf(f);\n    vec2 grad = vec2(sdf(f + vec2(0.01, 0.0)), sdf(f + vec2(0.0, 0.01))) - vec2(sRaw);\n    grad /= 0.01;\n    float s = sRaw / glass0.x;\n    float depthNorm = clamp(-s / max(glass0.w * 0.3, 0.005), 0.0, 1.0);\n    float refrStrength = (1.0 - depthNorm) * (1.0 - depthNorm);\n    float slopeScale = min(1.0, 12.0 / max(length(grad), 0.0001));\n    vec2 offset = -grad * slopeScale * glass0.z * 0.15 * refrStrength / vec2(aspect, 1.0);\n    vec2 lensUV = vec2(0.5) + (v_uv - vec2(0.5)) / glass1.z + offset;\n    vec4 lens;\n#if USE_ABERRATION\n    vec2 chr = offset * glass1.y * 0.06;\n    vec4 rc = sampleLens(lensUV + chr);\n    vec4 gc = sampleLens(lensUV);\n    vec4 bc = sampleLens(lensUV - chr);\n    lens = vec4(rc.r, gc.g, bc.b, gc.a);\n#else\n    lens = sampleLens(lensUV);\n#endif\n    lens = unpremultiply(lens);\n    vec4 base = unpremultiply(texture(trailTexture, v_uv));\n    vec3 tinted = mix(lens.rgb, glass4.rgb, glass3.y);\n    if (glass3.z > 0.5) tinted *= dot(lens.rgb, vec3(0.299, 0.587, 0.114)) /\n                                  max(dot(tinted, vec3(0.299, 0.587, 0.114)), 0.0001);\n    float pxH = 1.0 / glass5.y;\n    float sharp = max(glass1.w * 0.5, 0.001);\n    float w1 = max(sharp * 0.03125, pxH * 1.5);\n    float rb1 = clamp(-s / w1, 0.0, 1.0);\n    float w2 = max(sharp * 0.0625, pxH * 1.5);\n    float rb2base = clamp(-(s - pxH) / w2, 0.0, 1.0) - clamp(-s / w2, 0.0, 1.0);\n    vec2 light = vec2(cos(glass2.x * PI_OVER_180), sin(glass2.x * PI_OVER_180));\n    float rb2 = rb2base * clamp(dot(grad, light) * 0.5 + 0.5, 0.0, 1.0) * glass2.y;\n    vec3 normal = normalize(vec3(grad, 2.0));\n    vec3 halfVector = vec3(light, 2.0) * 0.4472135954999579;\n    float specular = pow(clamp(dot(normal, halfVector), 0.0, 1.0), exp2(8.0 - glass2.z * 7.0)) * glass2.y * refrStrength;\n    float fresnelDepth = clamp(-s / max(glass3.x * 0.06, 0.001), 0.0, 1.0);\n    float rim = (1.0 - fresnelDepth) * (1.0 - fresnelDepth) * glass2.w * rb1;\n    vec4 lighting = vec4(tinted + vec3(rb2 + specular + rim), lens.a + rb2);\n    float transition = smoothstep(0.0, 1.0, rb1);\n    vec4 result = mix(base, lighting, transition);\n    result.a *= glass3.w > 0.5 ? transition : 1.0;\n    // Diagnostic path (independent of the glass-enabled layer flag): straight linear, no OETF.\n    cc_FragColor = glass5.z > 0.5 ? result : vec4(encode(result.rgb), result.a);\n}\n"
+      },
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// C03 stage 2: full E09 native Glass chain reading the premultiplied trail RT.\n// Adapted from examples/shader-glass/src/glass.frag (mother algorithm preserved):\n// field\u2192SDF\u2192eps .01 gradient\u2192lensUV\u21929 Vogel taps\u2192aberration\u2192composite; one OETF.\n// No Gaussian prepass, TypeGPU or external canvas. Layer off = display copy (still one pass).\nprecision highp float;\nprecision highp int;\nin highp vec2 v_uv;\nlayout(set = 1, binding = 0) uniform Constants {\n    vec4 glass0; // scale, rotation degrees, refraction, transformed thickness\n    vec4 glass1; // blur, aberration, innerZoom, edgeSoftness\n    vec4 glass2; // lightAngle degrees, highlight, highlightSoftness, fresnel\n    vec4 glass3; // fresnelSoftness, tintIntensity, preserveLum flag, cutout flag\n    vec4 glass4; // linear tint rgb, layer-enabled flag (x>0.5 = glass ON)\n    vec4 glass5; // backing width, height, diagnostic (z>0.5 = skip OETF, straight linear)\n};\nlayout(set = 1, binding = 1) uniform sampler2D trailTexture;\nout vec4 cc_FragColor;\nconst float PI_OVER_180 = 0.017453292519943295;\nfloat sdf(vec2 p) {\n#if SHAPE_BOX\n    vec2 q = abs(p) - vec2(0.24, 0.16);\n    return length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - 0.04;\n#else\n    return length(p) - 0.3;\n#endif\n}\nvec4 unpremultiply(vec4 c) {\n    return vec4(c.a > 0.001 ? c.rgb / c.a : vec3(0.0), c.a);\n}\nvec4 sampleLens(vec2 uv) {\n#if USE_BLUR\n    vec4 sum = vec4(0.0);\n    for (int i = 0; i < 9; i++) {\n        float angle = float(i) * 2.39996322972865332;\n        float r = sqrt(float(i) / 9.0);\n        vec2 disk = vec2(cos(angle), sin(angle)) * r;\n        sum += texture(trailTexture, uv + disk / glass5.xy * glass1.x * 2.0);\n    }\n    return sum / 9.0;\n#else\n    return texture(trailTexture, uv);\n#endif\n}\nvec3 encode(vec3 c) {\n    return mix(1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055,\n               12.92 * c, lessThanEqual(c, vec3(0.0031308)));\n}\nvoid main() {\n    float aspect = glass5.x / glass5.y;\n    // Layer off: display copy of the trail RT (un-premultiply + one OETF, still one pass).\n    if (glass4.a < 0.5) {\n        vec4 copy = unpremultiply(texture(trailTexture, v_uv));\n        cc_FragColor = glass5.z > 0.5 ? copy : vec4(encode(copy.rgb), copy.a);\n        return;\n    }\n    float rotation = glass0.y * PI_OVER_180;\n    vec2 d = (v_uv - vec2(0.5)) * vec2(aspect, 1.0);\n    vec2 f = vec2(d.x * cos(rotation) + d.y * sin(rotation),\n                  d.y * cos(rotation) - d.x * sin(rotation)) / glass0.x;\n    float sRaw = sdf(f);\n    vec2 grad = vec2(sdf(f + vec2(0.01, 0.0)), sdf(f + vec2(0.0, 0.01))) - vec2(sRaw);\n    grad /= 0.01;\n    float s = sRaw / glass0.x;\n    float depthNorm = clamp(-s / max(glass0.w * 0.3, 0.005), 0.0, 1.0);\n    float refrStrength = (1.0 - depthNorm) * (1.0 - depthNorm);\n    float slopeScale = min(1.0, 12.0 / max(length(grad), 0.0001));\n    vec2 offset = -grad * slopeScale * glass0.z * 0.15 * refrStrength / vec2(aspect, 1.0);\n    vec2 lensUV = vec2(0.5) + (v_uv - vec2(0.5)) / glass1.z + offset;\n    vec4 lens;\n#if USE_ABERRATION\n    vec2 chr = offset * glass1.y * 0.06;\n    vec4 rc = sampleLens(lensUV + chr);\n    vec4 gc = sampleLens(lensUV);\n    vec4 bc = sampleLens(lensUV - chr);\n    lens = vec4(rc.r, gc.g, bc.b, gc.a);\n#else\n    lens = sampleLens(lensUV);\n#endif\n    lens = unpremultiply(lens);\n    vec4 base = unpremultiply(texture(trailTexture, v_uv));\n    vec3 tinted = mix(lens.rgb, glass4.rgb, glass3.y);\n    if (glass3.z > 0.5) tinted *= dot(lens.rgb, vec3(0.299, 0.587, 0.114)) /\n                                  max(dot(tinted, vec3(0.299, 0.587, 0.114)), 0.0001);\n    float pxH = 1.0 / glass5.y;\n    float sharp = max(glass1.w * 0.5, 0.001);\n    float w1 = max(sharp * 0.03125, pxH * 1.5);\n    float rb1 = clamp(-s / w1, 0.0, 1.0);\n    float w2 = max(sharp * 0.0625, pxH * 1.5);\n    float rb2base = clamp(-(s - pxH) / w2, 0.0, 1.0) - clamp(-s / w2, 0.0, 1.0);\n    vec2 light = vec2(cos(glass2.x * PI_OVER_180), sin(glass2.x * PI_OVER_180));\n    float rb2 = rb2base * clamp(dot(grad, light) * 0.5 + 0.5, 0.0, 1.0) * glass2.y;\n    vec3 normal = normalize(vec3(grad, 2.0));\n    vec3 halfVector = vec3(light, 2.0) * 0.4472135954999579;\n    float specular = pow(clamp(dot(normal, halfVector), 0.0, 1.0), exp2(8.0 - glass2.z * 7.0)) * glass2.y * refrStrength;\n    float fresnelDepth = clamp(-s / max(glass3.x * 0.06, 0.001), 0.0, 1.0);\n    float rim = (1.0 - fresnelDepth) * (1.0 - fresnelDepth) * glass2.w * rb1;\n    vec4 lighting = vec4(tinted + vec3(rb2 + specular + rim), lens.a + rb2);\n    float transition = smoothstep(0.0, 1.0, rb1);\n    vec4 result = mix(base, lighting, transition);\n    result.a *= glass3.w > 0.5 ? transition : 1.0;\n    // Diagnostic path (independent of the glass-enabled layer flag): straight linear, no OETF.\n    cc_FragColor = glass5.z > 0.5 ? result : vec4(encode(result.rgb), result.a);\n}\n"
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+
+// ../../../tmp/v11-example-AX8HUK/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released2 = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released2 = entry.released();
+        if (typeof released2 !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released2 = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released: released2,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-AX8HUK/examples/shared/shader-lifecycle.ts
+var DISPOSED_CODE = "SHADER_LIFECYCLE_DISPOSED";
+function installShaderLifecycle(options) {
+  let cachedPromise = null;
+  let disposed = false;
+  const bridgeErrors = [];
+  const checkDisposed = () => {
+    if (disposed || options.isDisposed()) {
+      disposed = true;
+      const error = new Error("Shader example has been terminally released");
+      Object.assign(error, { code: DISPOSED_CODE });
+      throw error;
+    }
+  };
+  const settle2 = async () => {
+    if (options.stepClock) {
+      await options.stepClock();
+      await options.stepClock();
+      return;
+    }
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 250)));
+    });
+  };
+  let retiredInstance = null;
+  let originalAssetNames = [];
+  let retiredAssets = [];
+  const retirementReceipt = [];
+  const shared = installAssetLifecycle({
+    label: options.label,
+    hold: () => {
+      if (disposed || options.isDisposed()) return [];
+      const current = options.getInstance();
+      if (!current) return [];
+      const assets = options.ownedAssets(current);
+      originalAssetNames = assets.map((a) => a.name);
+      return assets.map((entry) => ({
+        ...entry,
+        released: () => entry.ref.refCount === 0 && entry.ref.isValid === false
+      }));
+    },
+    release: async () => {
+      checkDisposed();
+      const current = options.getInstance();
+      if (!current) return;
+      const assets = options.ownedAssets(current);
+      retiredAssets = assets;
+      const beforeRefs = assets.map((asset) => asset.ref.refCount);
+      const trace = options.retireInstance(current);
+      retiredInstance = current;
+      const stillCurrent = options.getInstance();
+      if (stillCurrent === current) {
+        bridgeErrors.push("retire did not clear the current instance pointer");
+      }
+      if (!Array.isArray(trace.refs) || trace.refs.length !== assets.length) {
+        bridgeErrors.push("retirement trace does not cover every owned asset");
+      }
+      for (const [index, asset] of assets.entries()) {
+        const refRow = trace.refs?.[index];
+        if (!refRow || !Number.isSafeInteger(beforeRefs[index]) || beforeRefs[index] < 1 || refRow.before !== beforeRefs[index] || refRow.after !== asset.ref.refCount || refRow.after !== 0) {
+          bridgeErrors.push(`retirement trace ${asset.name}: references do not match the actual owned asset`);
+        }
+      }
+      await settle2();
+      retirementReceipt.push(
+        ...assets.map((asset, index) => ({
+          name: asset.name,
+          before: beforeRefs[index],
+          after: asset.ref.refCount,
+          validAfterSettle: asset.ref.isValid
+        }))
+      );
+    },
+    reacquire: async () => {
+      checkDisposed();
+      const fresh = options.createInstance();
+      if (retiredInstance !== null && fresh === retiredInstance) {
+        bridgeErrors.push("reacquire returned the retired instance (not a distinct replacement)");
+      }
+      const freshAssets = options.ownedAssets(fresh);
+      const freshNames = new Set(freshAssets.map((a) => a.name));
+      const missing = originalAssetNames.filter((name) => !freshNames.has(name));
+      if (missing.length > 0 || freshNames.size !== freshAssets.length || freshAssets.length !== originalAssetNames.length) {
+        bridgeErrors.push(`reacquire missing previously owned asset kinds: ${missing.join(", ")}`);
+      }
+      if (new Set(freshAssets.map((asset) => asset.ref)).size !== freshAssets.length || freshAssets.some((asset) => retiredAssets.some((retired) => retired.ref === asset.ref))) {
+        bridgeErrors.push("reacquire reused retired assets instead of fresh owned assets");
+      }
+      await settle2();
+      return freshAssets;
+    }
+  });
+  const lifecycleWindow = window;
+  const sharedLifecycle = lifecycleWindow.__lifecycle;
+  if (sharedLifecycle) {
+    lifecycleWindow.__lifecycle = () => {
+      if (cachedPromise) return cachedPromise;
+      if (disposed || options.isDisposed()) {
+        disposed = true;
+        return Promise.reject(
+          Object.assign(new Error("Shader example has been terminally released"), { code: DISPOSED_CODE })
+        );
+      }
+      cachedPromise = (async () => {
+        const report = await sharedLifecycle();
+        const record = report;
+        record.retirement = retirementReceipt;
+        if (bridgeErrors.length > 0) {
+          const errors = record.errors ?? [];
+          errors.push(...bridgeErrors);
+          record.errors = errors;
+          record.released = false;
+          record.reloaded = false;
+        }
+        if (disposed || options.isDisposed()) {
+          disposed = true;
+          record.reloaded = false;
+          const errors = record.errors ?? [];
+          errors.push(DISPOSED_CODE + ": terminal release during pending settle");
+          record.errors = errors;
+        }
+        return record;
+      })();
+      return cachedPromise;
+    };
+  }
+  const sharedHold = lifecycleWindow.__lifecycleHold;
+  if (sharedHold) {
+    lifecycleWindow.__lifecycleHold = () => {
+      if (disposed || options.isDisposed()) {
+        disposed = true;
+        return 0;
+      }
+      return sharedHold();
+    };
+  }
+}
+
+// ../../../tmp/v11-example-AX8HUK/examples/shader-glass-trail/src/recorder.ts
+var MAX_POINTS = 64;
+var WIDTH_MIN = 0.2;
+var SPEED_FULL = 1.5;
+function toHalfFloat(val) {
+  const v = Math.max(-65504, Math.min(65504, val));
+  const f32 = new Float32Array(1), i32 = new Int32Array(f32.buffer);
+  f32[0] = v;
+  const x = i32[0];
+  let bits = x >> 16 & 32768;
+  let m = x >> 12 & 2047;
+  const e = x >> 23 & 255;
+  if (e < 103) return bits;
+  if (e > 142) {
+    bits |= 31744;
+    bits |= (e === 255 ? 0 : 1) && x & 8388607;
+    return bits;
+  }
+  if (e < 113) {
+    m |= 2048;
+    bits |= (m >> 114 - e) + (m >> 113 - e & 1);
+    return bits;
+  }
+  bits |= e - 112 << 10 | m >> 1;
+  bits += m & 1;
+  return bits;
+}
+var PointerVelocityTracker = class {
+  constructor(smoothing = 0.2, initialX = 0.5, initialY = 0.5) {
+    this.smoothing = smoothing;
+    this.prevX = initialX;
+    this.prevY = initialY;
+  }
+  smoothing;
+  prevX;
+  prevY;
+  smoothVelX = 0;
+  smoothVelY = 0;
+  update(pointer, dt) {
+    const oldX = this.prevX, oldY = this.prevY;
+    const x = Number.isFinite(pointer.x) ? pointer.x : oldX;
+    const y = Number.isFinite(pointer.y) ? pointer.y : oldY;
+    const dx = x - oldX, dy = y - oldY;
+    this.prevX = x;
+    this.prevY = y;
+    const invDt = 1 / Math.max(dt, 1e-3);
+    this.smoothVelX = this.smoothVelX * (1 - this.smoothing) + dx * invDt * this.smoothing;
+    this.smoothVelY = this.smoothVelY * (1 - this.smoothing) + dy * invDt * this.smoothing;
+    return {
+      x,
+      y,
+      prevX: oldX,
+      prevY: oldY,
+      dx,
+      dy,
+      dragDist: Math.hypot(dx, dy),
+      smoothSpeed: Math.hypot(this.smoothVelX, this.smoothVelY)
+    };
+  }
+};
+var finiteNumber = (v, fallback) => typeof v === "number" && Number.isFinite(v) ? v : fallback;
+var TrailRecorder = class {
+  points = [];
+  texData = new Uint16Array(MAX_POINTS * 4);
+  tracker = new PointerVelocityTracker(0.2);
+  headDist = 0;
+  wasActive = false;
+  /** The number of texels written in the last pack (0 when the trail is empty). */
+  count = 0;
+  /** How many frames the recorder has packed (diagnostic only). */
+  generations = 0;
+  constructor(origin = { x: 0.5, y: 0.5 }) {
+    this.tracker = new PointerVelocityTracker(0.2, origin.x, origin.y);
+    this.trackerMoveCache = { ...origin };
+    const one = toHalfFloat(1);
+    for (let i = 0; i < MAX_POINTS; i++) this.texData[i * 4 + 2] = one;
+  }
+  /** Total numeric-input gate: non-finite pointer/dt/length/radius/aspect are rejected. */
+  frame(input) {
+    if (!input || !input.pointer || ![input.pointer.x, input.pointer.y, input.deltaTime, input.length, input.radius, input.aspect].every(
+      Number.isFinite
+    ) || input.deltaTime < 0 || input.length <= 0 || input.radius < 0 || input.aspect <= 0)
+      throw Object.assign(new Error("Invalid recorder frame"), { code: "TRAIL_FRAME" });
+    const pointer = input.pointer;
+    const rawDt = Math.max(0, finiteNumber(input.deltaTime, 0));
+    const dt = Math.min(rawDt, 0.1);
+    const length = Math.max(0.1, finiteNumber(input.length, 0.5));
+    const radius = finiteNumber(input.radius, 0.5);
+    const aspect = Math.max(1e-6, finiteNumber(input.aspect, 1));
+    const drawRadius = radius * 0.1;
+    const move = this.tracker.update(
+      {
+        x: finiteNumber(pointer.x, this.trackerMoveCache.x),
+        y: finiteNumber(pointer.y, this.trackerMoveCache.y)
+      },
+      dt
+    );
+    this.trackerMoveCache = { x: move.x, y: move.y };
+    const ageRate = Math.min(rawDt, 0.25) / Math.max(0.1, length);
+    for (const p of this.points) p.age = Math.min(1, p.age + ageRate);
+    while (this.points.length > 0 && this.points[0].age >= 1) this.points.shift();
+    if (move.dragDist > 1e-3) {
+      const stepDist = Math.hypot(move.dx * aspect, move.dy);
+      const widthNow = Math.min(1, Math.max(WIDTH_MIN, Math.sqrt(Math.max(0, move.smoothSpeed) / SPEED_FULL)));
+      if (this.points.length === 0) {
+        this.points.push({ x: move.prevX, y: move.prevY, age: 0, link: 0, width: widthNow });
+        this.points.push({ x: move.x, y: move.y, age: 0, link: 1, width: widthNow });
+        this.headDist = stepDist;
+      } else {
+        const head = this.points[this.points.length - 1];
+        head.x = move.x;
+        head.y = move.y;
+        head.age = 0;
+        head.width = widthNow;
+        this.headDist += stepDist;
+        if (this.headDist >= Math.max(6e-3, drawRadius * 0.5)) {
+          const n = this.points.length;
+          if (n >= 3 && this.points[n - 2].link === 1) {
+            const a = this.points[n - 3], b = this.points[n - 2], c = this.points[n - 1];
+            b.x = 0.25 * a.x + 0.5 * b.x + 0.25 * c.x;
+            b.y = 0.25 * a.y + 0.5 * b.y + 0.25 * c.y;
+          }
+          this.points.push({ x: move.x, y: move.y, age: 0, link: 1, width: widthNow });
+          this.headDist = 0;
+        }
+      }
+      while (this.points.length > MAX_POINTS - 1) this.points.shift();
+    }
+    const active = this.points.length > 0;
+    if (active || this.wasActive) {
+      const count = this.points.length > 0 ? this.points.length + 1 : 0;
+      const one = toHalfFloat(1);
+      for (let i = 0; i < MAX_POINTS; i++) {
+        const base = i * 4;
+        if (i < count) {
+          const p = this.points[Math.min(i, this.points.length - 1)];
+          this.texData[base] = toHalfFloat(p.x);
+          this.texData[base + 1] = toHalfFloat(p.y);
+          this.texData[base + 2] = toHalfFloat(p.age);
+          this.texData[base + 3] = toHalfFloat(i === this.points.length || p.link === 1 ? p.width : -p.width);
+        } else {
+          this.texData[base] = 0;
+          this.texData[base + 1] = 0;
+          this.texData[base + 2] = one;
+          this.texData[base + 3] = 0;
+        }
+      }
+      this.count = count;
+      this.generations++;
+    }
+    this.wasActive = active;
+    return { count: this.count, packed: this.texData };
+  }
+  trackerMoveCache = { x: 0.5, y: 0.5 };
+  /** Hard reset (Escape / release): clears points and emits an all-dead payload next frame. */
+  reset() {
+    this.points.length = 0;
+    this.headDist = 0;
+    this.wasActive = true;
+    this.tracker = new PointerVelocityTracker(0.2, this.trackerMoveCache.x, this.trackerMoveCache.y);
+  }
+};
+
+// ../../../tmp/v11-example-AX8HUK/examples/shader-glass-trail/src/glass-defaults.ts
+var GLASS_FIXED_DEFAULTS = {
+  scale: 1,
+  rotation: 0,
+  highlightSoftness: 0.5,
+  fresnelSoftness: 0.5,
+  tintIntensity: 0,
+  tintPreserveLuminosity: 1,
+  tintColor: "#ffffff",
+  cutout: "none"
+};
+
+// ../../../tmp/v11-example-AX8HUK/examples/shader-glass-trail/src/parameters.ts
+var COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+function validate(definition2, value) {
+  const errors = [];
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    return { ok: false, errors: [{ code: "GLASSTRAIL_PARAMETERS", parameter: "$" }] };
+  const source = value;
+  for (const key of Object.keys(source))
+    if (!Object.hasOwn(definition2.params, key))
+      errors.push({ code: "GLASSTRAIL_UNKNOWN_PARAMETER", parameter: key });
+  for (const [key, d] of Object.entries(definition2.params)) {
+    const v = source[key];
+    if (typeof v !== d.type || typeof v === "number" && !Number.isFinite(v))
+      errors.push({ code: "GLASSTRAIL_PARAMETER_TYPE", parameter: key });
+    else if (d.enum && !d.enum.includes(v))
+      errors.push({ code: "GLASSTRAIL_PARAMETER_ENUM", parameter: key });
+    else if ((key === "trailColorA" || key === "trailColorB") && !COLOR_PATTERN.test(v))
+      errors.push({ code: "GLASSTRAIL_COLOR_FORMAT", parameter: key });
+    else if (typeof v === "number" && key !== "trailColorA" && key !== "trailColorB" && (d.min !== void 0 && v < d.min || d.max !== void 0 && v > d.max))
+      errors.push({ code: "GLASSTRAIL_PARAMETER_RANGE", parameter: key });
+  }
+  return errors.length ? { ok: false, errors } : { ok: true, errors, values: { ...source } };
+}
+
+// ../../../tmp/v11-example-AX8HUK/examples/shader-glass-trail/src/main.ts
+var definition = await (await fetch("../shader-glass-trail/parameters.json")).json();
+var glassDefaults = GLASS_FIXED_DEFAULTS;
+var initial = Object.fromEntries(
+  Object.entries(definition.params).map(([key, d]) => [key, d.defaultValue])
+);
+var query = new URLSearchParams(location.search);
+var test = query.get("test") === "1";
+if (test) document.documentElement.classList.add("test");
+var canvas = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas, pixelRatioCap: 2 });
+var scene = new Scene("W4-C03-glass-trail");
+var device = director2.root.device;
+var gl = canvas.getContext("webgl2");
+var LAYER_TRAIL = 1 << 21;
+var LAYER_SCREEN = 1 << 20;
+function makeCamera(name, priority, visibility, clearColor) {
+  const node = new Node(name + "-camera");
+  scene.addChild(node);
+  node.setPosition(0, 0, 3);
+  const cam = node.addComponent(Camera);
+  cam.projection = Camera.ProjectionType.ORTHO;
+  cam.orthoHeight = 1;
+  cam.near = 0.1;
+  cam.far = 10;
+  cam.priority = priority;
+  cam.visibility = visibility;
+  cam.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  cam.clearColor = clearColor;
+  return cam;
+}
+var trailCamera = makeCamera("trail", 0, LAYER_TRAIL, new Color(0, 0, 0, 0));
+var mainCamera = makeCamera("main", 1, LAYER_SCREEN, new Color(8, 9, 12, 255));
+var params = { ...initial };
+var linearDiagnostic = false;
+var time = 0;
+var paused = false;
+var released = false;
+var ownerID = 0;
+var updates = 0;
+var uploadCount = 0;
+var background = [8, 9, 12];
+var instance = null;
+var abort = new AbortController();
+var events = [];
+var pointerLog = [];
+var listenerAdds = 0;
+var listenerRemoves = 0;
+var manualSteps = 0;
+var lastGeneration = 0;
+var uploads = [];
+var simulationFrames = [];
+var pointsTextureIdentity = 0;
+var pointsTextureIdentityCounter = 0;
+var sha256Bytes = (view) => {
+  let h = 2166136261;
+  for (const b of view) {
+    h ^= b;
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return ("0000000" + h.toString(16)).slice(-8) + "-" + view.length;
+};
+var listenerLedger = [];
+function ledgerAdd(target, type, handler) {
+  target.addEventListener(type, handler, { signal: abort.signal, passive: true });
+  listenerLedger.push({ target, type });
+  listenerAdds++;
+}
+var memory = () => ({ bufferSize: device.memoryStatus.bufferSize, textureSize: device.memoryStatus.textureSize });
+function createInstance() {
+  const id = ++ownerID;
+  const mesh = utils.createMesh(
+    {
+      positions: [-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0],
+      uvs: [0, 0, 1, 0, 0, 1, 1, 1],
+      indices: [0, 1, 2, 1, 3, 2]
+    },
+    void 0,
+    { calculateBounds: true }
+  );
+  mesh.addRef();
+  const pointsTexture = new Texture2D();
+  pointsTexture.addRef();
+  pointsTextureIdentity = ++pointsTextureIdentityCounter;
+  pointsTexture.reset({ width: MAX_POINTS, height: 1, format: Texture2D.PixelFormat.RGBA16F });
+  const trailTarget = createAirRenderTarget({
+    name: `C03-trail-${id}`,
+    width: canvas.width,
+    height: canvas.height,
+    colorFormat: "rgba8",
+    depthFormat: "none",
+    samples: 1,
+    filter: "nearest",
+    sampleFallback: "error"
+  });
+  const detachTrailCamera = trailTarget.attachCamera(trailCamera);
+  const effects = [trailEffectDefinition, glassEffectDefinition].map((d) => {
+    const eff = Object.assign(new EffectAsset(), JSON.parse(JSON.stringify(d)));
+    eff.addRef();
+    eff.onLoaded();
+    return eff;
+  });
+  const materials = [0, 1].map((i) => {
+    const m = new Material();
+    m.initialize({
+      effectAsset: effects[i],
+      defines: i === 1 ? {
+        SHAPE_BOX: params.shape === "rounded-box",
+        USE_BLUR: params.glassBlur > 0,
+        USE_ABERRATION: params.glassAberration > 0
+      } : {},
+      states: {
+        rasterizerState: { cullMode: gfx.CullMode.NONE },
+        depthStencilState: { depthTest: false, depthWrite: false },
+        blendState: {
+          targets: [
+            i === 0 || linearDiagnostic ? { blend: false } : {
+              blend: true,
+              blendSrc: gfx.BlendFactor.SRC_ALPHA,
+              blendDst: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA,
+              blendSrcAlpha: gfx.BlendFactor.ONE,
+              blendDstAlpha: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA
+            }
+          ]
+        }
+      }
+    });
+    m.addRef();
+    return m;
+  });
+  const layers = [LAYER_TRAIL, LAYER_SCREEN];
+  const nodes = [];
+  const renderers = [];
+  for (let i = 0; i < 2; i++) {
+    const n = new Node(`c03-${i === 0 ? "trail" : "glass"}-${id}`);
+    n.layer = layers[i];
+    scene.addChild(n);
+    const r = n.addComponent(MeshRenderer);
+    r.mesh = mesh;
+    r.setSharedMaterial(materials[i], 0);
+    nodes.push(n);
+    renderers.push(r);
+  }
+  const unbinds = [];
+  unbinds.push(trailTarget.bindColor(materials[1], "trailTexture"));
+  const result = {
+    id,
+    nodes,
+    renderers,
+    mesh,
+    materials,
+    effects,
+    pointsTexture,
+    trailTarget,
+    recorder: new TrailRecorder(),
+    unbinds,
+    detachTrailCamera,
+    released: false
+  };
+  materials[0].setProperty("pointsTexture", pointsTexture);
+  sync(result);
+  return result;
+}
+function glassDefinesOf(p) {
+  return {
+    SHAPE_BOX: p.shape === "rounded-box",
+    USE_BLUR: p.glassBlur > 0,
+    USE_ABERRATION: p.glassAberration > 0
+  };
+}
+var lastGlassDefines = null;
+var lastVariantReceipt = null;
+function sync(target) {
+  const [trailMat, glassMat] = target.materials;
+  const desired = glassDefinesOf(params);
+  if (lastGlassDefines && target === instance && (desired.USE_BLUR !== lastGlassDefines.USE_BLUR || desired.USE_ABERRATION !== lastGlassDefines.USE_ABERRATION || desired.SHAPE_BOX !== lastGlassDefines.SHAPE_BOX)) {
+    const fresh = new Material();
+    fresh.initialize({
+      effectAsset: target.effects[1],
+      defines: { ...desired },
+      states: {
+        rasterizerState: { cullMode: gfx.CullMode.NONE },
+        depthStencilState: { depthTest: false, depthWrite: false },
+        blendState: {
+          targets: [
+            linearDiagnostic ? { blend: false } : {
+              blend: true,
+              blendSrc: gfx.BlendFactor.SRC_ALPHA,
+              blendDst: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA,
+              blendSrcAlpha: gfx.BlendFactor.ONE,
+              blendDstAlpha: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA
+            }
+          ]
+        }
+      }
+    });
+    fresh.addRef();
+    const rebind = target.trailTarget.bindColor(fresh, "trailTexture");
+    target.renderers[1].setSharedMaterial(fresh, 0);
+    const previousUnbind = target.unbinds.splice(0, 1, rebind)[0];
+    previousUnbind();
+    const refCountBefore = glassMat.refCount;
+    glassMat.decRef();
+    const refCountAfter = glassMat.refCount;
+    if (refCountAfter === 0) glassMat.destroy();
+    target.materials[1] = fresh;
+    lastVariantReceipt = {
+      reason: "pipeline-flags",
+      defines: { ...desired },
+      retired: { refCountBefore, refCountAfter, destroyed: refCountAfter === 0 },
+      fresh: { refCount: fresh.refCount, initialized: true },
+      sameInstance: target.id === instance?.id,
+      borrowedTrailTargetRetained: trailCamera.targetTexture !== null
+    };
+  }
+  lastGlassDefines = { ...desired };
+  const decode = (hex) => {
+    const ch = (x) => {
+      const c = x / 255;
+      return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    };
+    return [
+      ch(parseInt(hex.slice(1, 3), 16)),
+      ch(parseInt(hex.slice(3, 5), 16)),
+      ch(parseInt(hex.slice(5, 7), 16))
+    ];
+  };
+  const a = decode(params.trailColorA), b = decode(params.trailColorB);
+  trailMat.setProperty("ts0", new Vec4(a[0], a[1], a[2], params.trailRadius));
+  trailMat.setProperty("ts1", new Vec4(b[0], b[1], b[2], params.trailShrink));
+  trailMat.setProperty(
+    "ts2",
+    new Vec4(canvas.width, canvas.height, params.trailSoftness, params.trailEnabled === "on" ? 1 : 0)
+  );
+  trailMat.setProperty("ts3", new Vec4(params.trailLength, 0, 0, 0));
+  target.materials[1].setProperty("glass0", new Vec4(1, 0, params.glassRefraction, params.glassThickness * 0.5));
+  target.materials[1].setProperty(
+    "glass1",
+    new Vec4(params.glassBlur, params.glassAberration, params.glassInnerZoom, params.glassEdgeSoftness)
+  );
+  target.materials[1].setProperty(
+    "glass2",
+    new Vec4(params.glassLightAngle, params.glassHighlight, glassDefaults.highlightSoftness, params.glassFresnel)
+  );
+  const glass3Defaults = new Vec4(
+    glassDefaults.fresnelSoftness,
+    glassDefaults.tintIntensity,
+    glassDefaults.tintPreserveLuminosity,
+    0
+  );
+  target.materials[1].setProperty("glass3", glass3Defaults);
+  target.materials[1].setProperty("glass4", new Vec4(0.95, 0.95, 1, params.glassEnabled === "on" ? 1 : 0));
+  target.materials[1].setProperty("glass5", new Vec4(canvas.width, canvas.height, linearDiagnostic ? 1 : 0, 0));
+  trailMat.setProperty("pointsTexture", target.pointsTexture);
+  for (const m of target.materials) for (const pass of m.passes) pass.update();
+  updates++;
+}
+function retire(target) {
+  if (target.released) return { id: target.id, idempotent: true, refs: [] };
+  target.released = true;
+  for (const unbind of target.unbinds) unbind();
+  target.detachTrailCamera();
+  const trailDetached = trailCamera.targetTexture === null;
+  target.trailTarget.dispose();
+  for (let i = 0; i < 2; i++) {
+    target.renderers[i].mesh = null;
+    target.renderers[i].setSharedMaterial(null, 0);
+    target.nodes[i].removeFromParent();
+    target.nodes[i].destroy();
+  }
+  for (const eff of target.effects) EffectAsset.remove(eff);
+  const refs = [
+    ["mesh", target.mesh],
+    ["trailMaterial", target.materials[0]],
+    ["glassMaterial", target.materials[1]],
+    ["trailEffect", target.effects[0]],
+    ["glassEffect", target.effects[1]],
+    ["pointsTexture", target.pointsTexture]
+  ];
+  return {
+    id: target.id,
+    idempotent: false,
+    renderersUnbound: target.renderers.every((r) => r.mesh === null && r.getSharedMaterial(0) === null),
+    nodesRemoved: target.nodes.every((n) => n.parent === null),
+    trailDetached,
+    trailDisposed: target.trailTarget.info.disposed,
+    refs: refs.map(([kind, a]) => {
+      const before = a.refCount;
+      a.decRef();
+      const after = a.refCount;
+      if (after === 0) a.destroy();
+      return { kind, before, after, uuid: a.uuid };
+    })
+  };
+}
+function ensure() {
+  if (released) throw Object.assign(new Error("Glass Trail released"), { code: "GLASSTRAIL_DISPOSED" });
+}
+function pointerToUV(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (clientX - rect.left) / Math.max(1, rect.width),
+    y: 1 - (clientY - rect.top) / Math.max(1, rect.height)
+  };
+}
+var pointerPos = { x: 0.5, y: 0.5 };
+var pointerSequence = 0;
+var sessionGeneration = 0;
+var lifetimeUploads = 0;
+var touchHandler = null;
+function installPointerListeners() {
+  const record = (e, uv) => {
+    const rect = canvas.getBoundingClientRect();
+    pointerLog.push({
+      type: e.type,
+      x: uv.x,
+      y: uv.y,
+      frame: director2.getTotalFrames(),
+      isTrusted: e.isTrusted,
+      pointerId: e.pointerId,
+      isPrimary: e.isPrimary,
+      sequence: ++pointerSequence,
+      generation: sessionGeneration,
+      clientX: e.clientX,
+      clientY: e.clientY,
+      rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+      dt: 1 / 60
+    });
+  };
+  for (const type of ["pointermove", "pointerdown", "pointerup"])
+    ledgerAdd(window, type, (e) => {
+      const pe = e;
+      if (released || !pe.isPrimary) return;
+      const uv = pointerToUV(pe.clientX, pe.clientY);
+      record(pe, uv);
+      if (pe.type !== "pointerup") pointerPos = uv;
+    });
+  touchHandler = (e) => {
+    if (released || e.touches.length === 0) return;
+    const t = e.touches[0], rect = canvas.getBoundingClientRect();
+    pointerLog.push({
+      type: e.type,
+      x: (t.clientX - rect.left) / Math.max(1, rect.width),
+      y: 1 - (t.clientY - rect.top) / Math.max(1, rect.height),
+      frame: director2.getTotalFrames(),
+      isTrusted: e.isTrusted,
+      pointerId: t.identifier,
+      isPrimary: false,
+      sequence: ++pointerSequence,
+      generation: sessionGeneration,
+      clientX: t.clientX,
+      clientY: t.clientY,
+      rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+      dt: 1 / 60
+    });
+  };
+  ledgerAdd(window, "touchstart", touchHandler);
+  ledgerAdd(window, "touchmove", touchHandler);
+}
+installPointerListeners();
+var perf = {
+  active: false,
+  frames: [],
+  updateCalls: [],
+  commands: [],
+  draws: [],
+  queue: [],
+  gpu: [],
+  queryEvents: [],
+  queries: [],
+  startedAtMs: 0,
+  readPixelsDuringWindow: 0,
+  fixedStart: null,
+  restorers: [],
+  last: 0,
+  begin: 0,
+  currentQuery: null,
+  extension: null,
+  queryFrame: 0,
+  // Deterministic diagnostic input for the performance window (NOT trusted UI input):
+  // a fixed Lissajous schedule drives the recorder so the window measures an active trail.
+  diagnosticPhase: 0,
+  diagnosticInput: []
+};
+function update(dt) {
+  const started = performance.now();
+  if (instance && !released && (instance.trailTarget.info.width !== canvas.width || instance.trailTarget.info.height !== canvas.height)) {
+    instance.trailTarget.resize(canvas.width, canvas.height);
+    sync(instance);
+  }
+  if (!paused && instance && !released && dt > 0) {
+    time += dt;
+    let input = { x: pointerPos.x, y: pointerPos.y };
+    if (perf.active) {
+      perf.diagnosticPhase += dt;
+      input = {
+        x: 0.5 + 0.3 * Math.sin(perf.diagnosticPhase * 1.7),
+        y: 0.5 + 0.24 * Math.cos(perf.diagnosticPhase * 2.3)
+      };
+      perf.diagnosticInput.push({
+        ...input,
+        dt,
+        frame: director2.getTotalFrames(),
+        aspect: canvas.width / canvas.height,
+        trailLength: params.trailLength,
+        trailRadius: params.trailRadius,
+        sessionGeneration
+      });
+    }
+    const rec = instance.recorder;
+    const r = rec.frame({
+      pointer: input,
+      deltaTime: dt,
+      length: params.trailLength,
+      radius: params.trailRadius,
+      aspect: canvas.width / canvas.height
+    });
+    const timeBefore = time - dt;
+    const eventSequence = perf.active ? null : pointerSequence;
+    if (r.count > 0 || rec.generations > lastGeneration) {
+      const bits = new Uint16Array(r.packed);
+      const nativeBefore = gl.getParameter(gl.TEXTURE_BINDING_2D);
+      instance.pointsTexture.uploadData(bits);
+      uploadCount++;
+      lifetimeUploads++;
+      const tag = sha256Bytes(new Uint8Array(bits.buffer));
+      const receipt = {
+        frame: director2.getTotalFrames(),
+        bytes: bits.byteLength,
+        target: String(nativeBefore === gl.getParameter(gl.TEXTURE_BINDING_2D) ? "same" : "switched")
+      };
+      uploads.push({
+        frame: director2.getTotalFrames(),
+        bytes: bits.byteLength,
+        count: r.count,
+        generation: sessionGeneration,
+        time,
+        packedTag: tag,
+        packed: Array.from(bits),
+        textureIdentity: pointsTextureIdentity,
+        uploadNativeReceipt: receipt
+      });
+      simulationFrames.push({
+        frame: director2.getTotalFrames(),
+        dt,
+        pointer: { ...input },
+        aspect: canvas.width / canvas.height,
+        trailLength: params.trailLength,
+        trailRadius: params.trailRadius,
+        timeBefore,
+        timeAfter: time,
+        sessionGeneration,
+        eventSequence,
+        method: perf.active ? "DIAGNOSTIC_CPU_TRACE" : "REAL_POINTER",
+        packed: Array.from(bits),
+        packedTag: tag,
+        textureIdentity: pointsTextureIdentity,
+        uploadNativeReceipt: receipt
+      });
+      lastGeneration = rec.generations;
+    }
+    sync(instance);
+  }
+  if (perf.active) perf.updateCalls.push({ frame: director2.getTotalFrames(), ms: performance.now() - started });
+}
+var GlassTrailUpdater = class extends Component {
+  update(dt) {
+    update(dt);
+  }
+};
+var updater = scene.children[0].addComponent(GlassTrailUpdater);
+instance = createInstance();
+app.run(scene);
+var clock = null;
+if (test) {
+  game.pause();
+  clock = createStepClock();
+  clock.begin();
+  await clock.step(0);
+  manualSteps++;
+}
+var DOMAINS = [
+  [0.5, 0.5],
+  [0.45, 0.5],
+  [0.5, 0.35],
+  [0.5, 0.65],
+  [0.5, 0.2],
+  [0.5, 0.8],
+  [0.3125, 0.5],
+  [0.6875, 0.5],
+  [0.08, 0.5],
+  [0.92, 0.5],
+  [0.5, 0.08],
+  [0.5, 0.92],
+  [0.25, 0.25],
+  [0.75, 0.75],
+  [0.35, 0.66]
+];
+var samplePoints = () => DOMAINS.map(([u, v]) => ({
+  x: Math.max(0, Math.min(canvas.width - 1, Math.floor(u * canvas.width))),
+  y: Math.max(0, Math.min(canvas.height - 1, Math.floor(v * canvas.height)))
+})).filter((p, i, a) => a.findIndex((q) => q.x === p.x && q.y === p.y) === i);
+var gpuPixels = [];
+var gpuReceipt = null;
+function afterDraw() {
+  if (perf.active) return;
+  gpuPixels = samplePoints().map((p) => {
+    const bytes = new Uint8Array(4);
+    gl.readPixels(p.x, p.y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+    return { ...p, rgba: Array.from(bytes) };
+  });
+  gpuReceipt = {
+    frame: director2.getTotalFrames(),
+    time,
+    canvas: { width: canvas.width, height: canvas.height },
+    drawCalls: device.numDrawCalls,
+    glError: gl.getError(),
+    background: [...background],
+    trailTargetAttached: trailCamera.targetTexture !== null,
+    mainTargetNull: mainCamera.targetTexture === null
+  };
+}
+director2.on(Director2.EVENT_AFTER_DRAW, afterDraw);
+listenerAdds++;
+listenerLedger.push({ target: director2, type: Director2.EVENT_AFTER_DRAW });
+function startPerformance() {
+  ensure();
+  if (perf.active) throw new Error("PERF_ACTIVE");
+  if (clock) {
+    clock.end();
+    clock = null;
+  }
+  paused = false;
+  perf.active = true;
+  sessionGeneration++;
+  if (instance) instance.recorder = new TrailRecorder();
+  uploads.length = 0;
+  simulationFrames.length = 0;
+  uploadCount = 0;
+  lastGeneration = 0;
+  perf.diagnosticPhase = 0;
+  perf.diagnosticInput = [];
+  perf.startedAtMs = performance.now();
+  perf.readPixelsDuringWindow = 0;
+  perf.last = 0;
+  perf.frames = [];
+  perf.updateCalls = [];
+  perf.commands = [];
+  perf.draws = [];
+  perf.queue = [];
+  perf.gpu = [];
+  perf.queryEvents = [];
+  perf.extension = gl.getExtension("EXT_disjoint_timer_query_webgl2");
+  function wrap(object, key, array) {
+    const original = object[key];
+    object[key] = function(...args) {
+      const t = performance.now();
+      try {
+        return original.apply(this, args);
+      } finally {
+        array.push({ frame: director2.getTotalFrames(), name: key, ms: performance.now() - t });
+      }
+    };
+    perf.restorers.push(() => {
+      object[key] = original;
+    });
+  }
+  const command = device.commandBuffer;
+  for (const key of [
+    "begin",
+    "end",
+    "beginRenderPass",
+    "endRenderPass",
+    "bindPipelineState",
+    "bindDescriptorSet",
+    "bindInputAssembler",
+    "draw"
+  ])
+    if (typeof command[key] === "function") wrap(command, key, perf.commands);
+  const readPixelsOriginal = gl.readPixels;
+  gl.readPixels = function(...args) {
+    perf.readPixelsDuringWindow++;
+    return readPixelsOriginal.apply(this, args);
+  };
+  perf.restorers.push(() => {
+    gl.readPixels = readPixelsOriginal;
+  });
+  for (const key of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"])
+    wrap(gl, key, perf.draws);
+  wrap(device.queue, "submit", perf.queue);
+  director2.on(Director2.EVENT_BEFORE_DRAW, perfBefore);
+  director2.on(Director2.EVENT_AFTER_DRAW, perfAfter);
+  listenerAdds += 2;
+  perf.fixedStart = snapshot();
+  game.resume();
+}
+function perfBefore() {
+  perf.begin = performance.now();
+  if (perf.extension && !perf.currentQuery) {
+    const q = gl.createQuery();
+    if (q) {
+      perf.currentQuery = q;
+      perf.queryFrame = director2.getTotalFrames();
+      perf.queryEvents.push({ frame: perf.queryFrame, event: "begin" });
+      gl.beginQuery(perf.extension.TIME_ELAPSED_EXT, q);
+    }
+  }
+}
+function perfAfter() {
+  const now = performance.now();
+  if (perf.last)
+    perf.frames.push({
+      frame: director2.getTotalFrames(),
+      intervalMs: now - perf.last,
+      renderEnvelopeMs: now - perf.begin,
+      drawCalls: device.numDrawCalls,
+      bufferBytes: memory().bufferSize,
+      textureBytes: memory().textureSize
+    });
+  perf.last = now;
+  if (perf.currentQuery) {
+    gl.endQuery(perf.extension.TIME_ELAPSED_EXT);
+    perf.queries.push({ query: perf.currentQuery, frame: perf.queryFrame });
+    perf.queryEvents.push({ frame: perf.queryFrame, event: "end" });
+    perf.currentQuery = null;
+  }
+  pollQueries();
+}
+function pollQueries() {
+  for (let i = perf.queries.length - 1; i >= 0; i--) {
+    const { query: q } = perf.queries[i];
+    if (gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) {
+      const disjoint = !!gl.getParameter(perf.extension.GPU_DISJOINT_EXT);
+      const ns = gl.getQueryParameter(q, gl.QUERY_RESULT);
+      perf.queryEvents.push({ frame: perf.queries[i].frame, event: "resolved", disjoint, nanoseconds: ns });
+      if (!disjoint) perf.gpu.push({ frame: perf.queries[i].frame, ms: ns / 1e6 });
+      gl.deleteQuery(q);
+      perf.queryEvents.push({
+        frame: perf.queries[i].frame,
+        event: "deleted",
+        nativeIsQueryAfter: gl.isQuery(q)
+      });
+      perf.queries.splice(i, 1);
+    }
+  }
+}
+async function stopPerformance() {
+  perf.active = false;
+  game.pause();
+  director2.off(Director2.EVENT_BEFORE_DRAW, perfBefore);
+  director2.off(Director2.EVENT_AFTER_DRAW, perfAfter);
+  listenerRemoves += 2;
+  for (const restore of perf.restorers.splice(0)) restore();
+  for (let i = 0; i < 25 && perf.queries.length; i++) {
+    pollQueries();
+    if (perf.queries.length) await new Promise((r) => setTimeout(r, 10));
+  }
+  for (const { query: query2 } of perf.queries.splice(0)) {
+    gl.deleteQuery(query2);
+  }
+  const diag = perf.diagnosticInput;
+  return {
+    fixedStart: perf.fixedStart,
+    fixedEnd: snapshot(),
+    frames: perf.frames,
+    updateCalls: perf.updateCalls,
+    commands: perf.commands,
+    draws: perf.draws,
+    queueBookkeeping: perf.queue,
+    gpuSamples: perf.gpu,
+    queryEvents: perf.queryEvents,
+    warmupFrames: 30,
+    diagnosticInput: diag,
+    window: {
+      start: perf.frames[0]?.frame,
+      end: perf.frames.at(-1)?.frame,
+      startedAtMs: perf.startedAtMs,
+      endedAtMs: performance.now(),
+      durationMs: perf.frames.reduce((n, r) => n + r.intervalMs, 0)
+    },
+    timerAvailable: !!perf.extension,
+    readPixelsDuringWindow: perf.readPixelsDuringWindow,
+    device: { renderer: device.renderer, vendor: device.vendor },
+    viewport: {
+      width: innerWidth,
+      height: innerHeight,
+      dpr: devicePixelRatio,
+      backing: { width: canvas.width, height: canvas.height }
+    },
+    memory: memory(),
+    uploadCount,
+    uploads: [...uploads],
+    methods: {
+      commands: "CPU native gfx method wall envelope; includes immediate GL dispatch, not pure encoding",
+      draws: "CPU actual GL draw dispatch only, same Cocos context",
+      queue: "CPU statistics bookkeeping, not GPU command submission",
+      frames: "native AFTER_DRAW callback interval, not monitor presentation",
+      gpu: "TOOL_DIAGNOSTIC same-context native BEFORE_DRAW/AFTER_DRAW TIME_ELAPSED_EXT",
+      passes: "two-pass composition: trail\u2192RT, glass\u2192screen per frame; one points upload per sim frame",
+      diagnosticInput: "DIAGNOSTIC_CPU_TRACE deterministic Lissajous schedule, not trusted UI input",
+      instrumentation: "512-byte upload trace + native gfx command wrapping add CPU envelope cost; this is an instrumented diagnostic window, not an uninstrumented benchmark"
+    }
+  };
+}
+function snapshot() {
+  const trail = instance ? {
+    count: instance.recorder.count,
+    points: instance.recorder.points.length,
+    generations: instance.recorder.generations,
+    lastGeneration,
+    uploads: [...uploads],
+    uploadCount,
+    sessionGeneration,
+    lifetimeUploads
+  } : null;
+  const sessionFrames = simulationFrames.filter((f) => f.sessionGeneration === sessionGeneration);
+  return {
+    viewport: { width: innerWidth, height: innerHeight },
+    dpr: devicePixelRatio,
+    seed: 0,
+    seedMethod: "deterministic recorder",
+    simulationStep: clock?.stepped ?? manualSteps,
+    input: { type: "native-scene-create" },
+    params: { ...params },
+    time,
+    paused,
+    released,
+    background: [...background],
+    layers: { glass: params.glassEnabled, trail: params.trailEnabled },
+    frame: director2.getTotalFrames(),
+    updates,
+    instance: instance?.id,
+    trail,
+    simulationFrames: sessionFrames,
+    shaderPasses: instance ? instance.materials.flatMap(
+      (m) => m.passes.map((p) => ({
+        program: p.program,
+        shaderCompiled: !!p.getShaderVariant(),
+        defines: { ...p.defines ?? {} }
+      }))
+    ) : [],
+    canvas: {
+      width: canvas.width,
+      height: canvas.height,
+      css: { width: canvas.clientWidth, height: canvas.clientHeight }
+    },
+    renderTargets: instance ? {
+      trail: {
+        width: instance.trailTarget.info.width,
+        height: instance.trailTarget.info.height,
+        attached: trailCamera.targetTexture !== null
+      }
+    } : null,
+    pixels: gpuPixels,
+    gpuReceipt,
+    memory: memory(),
+    listeners: { adds: listenerAdds, removes: listenerRemoves, ledger: listenerLedger.length },
+    events: [...events],
+    pointerLog: [...pointerLog],
+    oneCanvas: document.querySelectorAll("canvas").length,
+    linearDiagnostic,
+    variantReceipt: lastVariantReceipt ? { ...lastVariantReceipt } : null,
+    resetReceipt: lastResetReceipt ? { ...lastResetReceipt } : null
+  };
+}
+async function step(dt = 0) {
+  ensure();
+  if (!clock) {
+    game.pause();
+    clock = createStepClock();
+    clock.begin();
+  }
+  await clock.step(dt);
+  manualSteps++;
+  return snapshot();
+}
+async function set(values) {
+  ensure();
+  const checked = validate(definition, values);
+  if (!checked.ok) return checked;
+  const oldShape = params.shape;
+  params = { ...checked.values };
+  let retirement = null;
+  if (oldShape !== params.shape) {
+    if (instance) retirement = retire(instance);
+    instance = createInstance();
+  } else if (instance) sync(instance);
+  return { ok: true, retirement, snapshot: snapshot() };
+}
+var releasePromise = null;
+function release() {
+  if (releasePromise) return releasePromise;
+  released = true;
+  paused = true;
+  updater.enabled = false;
+  director2.off(Director2.EVENT_AFTER_DRAW, afterDraw);
+  listenerRemoves++;
+  abort.abort();
+  listenerRemoves += listenerLedger.length - 1;
+  for (const b of Array.from(document.querySelectorAll("button"))) b.disabled = true;
+  const retirement = instance ? retire(instance) : null;
+  instance = null;
+  releasePromise = Promise.resolve(app.close()).then((receipt) => ({
+    retirement,
+    receipt,
+    listenerAdds,
+    listenerRemoves,
+    ledger: listenerLedger.length,
+    sceneCleared: app.getScene() === null,
+    postReleaseDispatchSilent: (() => {
+      const before = pointerLog.length;
+      window.dispatchEvent(new PointerEvent("pointermove", { clientX: 1, clientY: 1 }));
+      return pointerLog.length === before;
+    })()
+  }));
+  return releasePromise;
+}
+async function cycles() {
+  ensure();
+  if (instance) {
+    retire(instance);
+    instance = null;
+    await step(0);
+  }
+  const rows = [];
+  let warm = createInstance();
+  await step(0);
+  retire(warm);
+  await step(0);
+  await step(0);
+  for (let index = 0; index < 100; index++) {
+    const before = memory();
+    const item = createInstance();
+    await step(0);
+    const created = memory();
+    const refsBefore = [...item.materials, ...item.effects, item.mesh, item.pointsTexture].map((a) => a.refCount);
+    const trace = retire(item), repeat = retire(item);
+    await step(0);
+    await step(0);
+    rows.push({
+      index,
+      id: item.id,
+      before,
+      created,
+      after: memory(),
+      refsBefore,
+      trace,
+      repeat,
+      nodeValid: item.nodes.every((n) => n.isValid),
+      registryPresent: item.effects.some((e) => EffectAsset.get(e.name) === e)
+    });
+  }
+  instance = createInstance();
+  await step(0);
+  return {
+    rows,
+    borrowed: ["runtime", "native scheduler", "builtin resources", "program/PSO cache"],
+    listeners: { adds: listenerAdds, removes: listenerRemoves }
+  };
+}
+async function linearProbe() {
+  ensure();
+  if (!instance) throw new Error("GLASSTRAIL_NO_INSTANCE");
+  const target = instance;
+  const before = memory();
+  const packedBefore = Array.from(target.recorder.texData);
+  const countBefore = target.recorder.count;
+  const instanceIdBefore = target.id;
+  const sessionFramesBefore = simulationFrames.length;
+  const uploadsBefore = uploads.length;
+  const probeRT = createAirRenderTarget({
+    name: "W4-C03-linear-straight-glass-trail",
+    width: canvas.width,
+    height: canvas.height,
+    colorFormat: "rgba8",
+    depthFormat: "none",
+    filter: "nearest"
+  });
+  const previousPaused = paused, previousClear = mainCamera.clearColor.clone(), previousPrevious = mainCamera.targetTexture, previousDiagnostic = linearDiagnostic;
+  let tempMaterial = null;
+  let tempUnbind = null;
+  let detach = () => {
+  };
+  let captured = {};
+  const preserved = { packedEqual: false, countEqual: false, instanceEqual: false, framesEqual: false };
+  let tempRefs = null;
+  let rendererRestored = false;
+  try {
+    detach = probeRT.attachCamera(mainCamera);
+    paused = true;
+    linearDiagnostic = true;
+    tempMaterial = new Material();
+    tempMaterial.initialize({
+      effectAsset: target.effects[1],
+      defines: {
+        SHAPE_BOX: params.shape === "rounded-box",
+        USE_BLUR: params.glassBlur > 0,
+        USE_ABERRATION: params.glassAberration > 0
+      },
+      states: {
+        rasterizerState: { cullMode: gfx.CullMode.NONE },
+        depthStencilState: { depthTest: false, depthWrite: false },
+        blendState: { targets: [{ blend: false }] }
+      }
+    });
+    tempMaterial.addRef();
+    const g0 = new Vec4(1, 0, params.glassRefraction, params.glassThickness * 0.5);
+    const g1 = new Vec4(params.glassBlur, params.glassAberration, params.glassInnerZoom, params.glassEdgeSoftness);
+    const g2 = new Vec4(
+      params.glassLightAngle,
+      params.glassHighlight,
+      glassDefaults.highlightSoftness,
+      params.glassFresnel
+    );
+    const g3 = new Vec4(
+      glassDefaults.fresnelSoftness,
+      glassDefaults.tintIntensity,
+      glassDefaults.tintPreserveLuminosity,
+      0
+    );
+    const g4 = new Vec4(0.95, 0.95, 1, params.glassEnabled === "on" ? 1 : 0);
+    const g5 = new Vec4(canvas.width, canvas.height, 1, 0);
+    for (const [k, v] of [
+      ["glass0", g0],
+      ["glass1", g1],
+      ["glass2", g2],
+      ["glass3", g3],
+      ["glass4", g4],
+      ["glass5", g5]
+    ])
+      tempMaterial.setProperty(k, v);
+    tempUnbind = target.trailTarget.bindColor(tempMaterial, "trailTexture");
+    target.renderers[1].setSharedMaterial(tempMaterial, 0);
+    for (const pass of tempMaterial.passes) pass.update();
+    mainCamera.clearColor = new Color(0, 0, 0, 0);
+    await step(0);
+    probeRT.resolve();
+    const snapshotState = snapshot(), capturedFrame = director2.getTotalFrames() - 1;
+    const pixels = samplePoints().map((p) => ({
+      ...p,
+      rgba: Array.from(probeRT.readColor({ x: p.x, y: p.y, width: 1, height: 1 }))
+    }));
+    const info = probeRT.info;
+    detach();
+    const detached = mainCamera.targetTexture === previousPrevious;
+    const disposed = probeRT.info.disposed;
+    const glErrorAfterRead = gl.getError();
+    captured = { snapshotState, capturedFrame, pixels, info, detached, disposed, glErrorAfterRead };
+  } finally {
+    target.renderers[1].setSharedMaterial(target.materials[1], 0);
+    rendererRestored = target.renderers[1].getSharedMaterial(0) === target.materials[1];
+    if (tempUnbind) tempUnbind();
+    if (tempMaterial) {
+      const refsBefore = tempMaterial.refCount;
+      tempMaterial.decRef();
+      const refsAfter = tempMaterial.refCount;
+      if (refsAfter === 0) tempMaterial.destroy();
+      tempRefs = { before: refsBefore, after: refsAfter };
+    }
+    detach();
+    if (!probeRT.info.disposed) probeRT.dispose();
+    mainCamera.clearColor = previousClear;
+    linearDiagnostic = previousDiagnostic;
+    paused = previousPaused;
+    Object.assign(preserved, {
+      packedEqual: arraysEqual(packedBefore, target.recorder.texData),
+      countEqual: countBefore === target.recorder.count,
+      instanceEqual: instanceIdBefore === target.id,
+      framesEqual: sessionFramesBefore === simulationFrames.length && uploadsBefore === uploads.length
+    });
+    sync(target);
+    await step(0);
+  }
+  const c = captured;
+  return {
+    ...c.snapshotState,
+    frame: c.capturedFrame + 1,
+    pixels: c.pixels,
+    gpuReceipt: {
+      frame: c.capturedFrame,
+      time,
+      canvas: { width: c.info.width, height: c.info.height },
+      targetRGBA8: true,
+      transparentClear: true,
+      detached: c.detached,
+      disposed: probeRT.info.disposed,
+      glError: c.glErrorAfterRead
+    },
+    preserved,
+    tempRefs,
+    rendererRestored,
+    memoryBefore: before,
+    memoryAfter: memory()
+  };
+}
+function arraysEqual(a, b) {
+  return a.length === b.length && Array.from(a).every((v, i) => v === b[i]);
+}
+var controls = document.querySelector("#parameters");
+for (const [key, d] of Object.entries(definition.params)) {
+  if (key === "time") continue;
+  const label = document.createElement("label");
+  label.textContent = key;
+  let control;
+  if (d.enum) {
+    control = document.createElement("select");
+    for (const option of d.enum) {
+      const o = document.createElement("option");
+      o.value = option;
+      o.textContent = option;
+      control.append(o);
+    }
+  } else if (key === "trailColorA" || key === "trailColorB") {
+    control = document.createElement("input");
+    control.type = "text";
+  } else {
+    control = document.createElement("input");
+    control.type = "range";
+    control.min = String(d.min);
+    control.max = String(d.max);
+    control.step = String(d.step);
+  }
+  control.value = String(d.defaultValue);
+  control.dataset.parameter = key;
+  control.addEventListener(
+    "input",
+    (e) => {
+      events.push({ type: `parameter:${key}`, isTrusted: e.isTrusted, frame: director2.getTotalFrames() });
+      const value = key === "trailColorA" || key === "trailColorB" || d.enum ? control.value : Number(control.value);
+      void set({ ...params, [key]: value });
+    },
+    { signal: abort.signal }
+  );
+  label.append(control);
+  controls.append(label);
+}
+var lastResetReceipt = null;
+for (const action of ["pause", "resume", "reset", "release"])
+  document.getElementById(action).addEventListener(
+    "click",
+    (event) => {
+      events.push({ type: action, isTrusted: event.isTrusted, frame: director2.getTotalFrames() });
+      if (action === "pause") paused = true;
+      else if (action === "resume") paused = false;
+      else if (action === "reset") {
+        void (async () => {
+          sessionGeneration++;
+          if (instance) instance.recorder = new TrailRecorder();
+          uploads.length = 0;
+          simulationFrames.length = 0;
+          uploadCount = 0;
+          lastGeneration = 0;
+          time = 0;
+          await set(initial);
+          lastResetReceipt = {
+            params: { ...params },
+            time: 0,
+            sessionGeneration,
+            frame: director2.getTotalFrames(),
+            simulationStep: manualSteps
+          };
+        })();
+      } else void release();
+    },
+    { signal: abort.signal }
+  );
+Object.assign(window, {
+  __glasstrail: {
+    ready: true,
+    definition,
+    snapshot,
+    step,
+    set,
+    setTime(value) {
+      ensure();
+      if (!Number.isFinite(value) || value < 0) throw new Error("GLASSTRAIL_TIME");
+      time = value;
+      if (instance) sync(instance);
+    },
+    cycles,
+    release,
+    linearProbe,
+    startPerformance,
+    stopPerformance,
+    resumePacer() {
+      ensure();
+      if (clock) {
+        clock.end();
+        clock = null;
+      }
+      paused = true;
+      game.resume();
+    },
+    pausePacer() {
+      game.pause();
+      return snapshot();
+    },
+    setPresentation(value) {
+      ensure();
+      if (value.background.length !== 3 || value.background.some((x) => !Number.isInteger(x) || x < 0 || x > 255))
+        throw new Error("GLASSTRAIL_BACKGROUND");
+      background = [...value.background];
+      mainCamera.clearColor = new Color(...background, 255);
+    },
+    recreate: async () => {
+      ensure();
+      const trace = instance ? retire(instance) : null;
+      instance = createInstance();
+      await step(0);
+      return { trace, snapshot: snapshot() };
+    },
+    pause() {
+      paused = true;
+    },
+    resume() {
+      paused = false;
+    },
+    setPointer(value) {
+      ensure();
+      if (!Number.isFinite(value.x) || !Number.isFinite(value.y)) throw new Error("GLASSTRAIL_POINTER");
+      pointerPos = { ...value };
+    },
+    /** Cheap frame+session accessor for the native GL upload hook (avoids the full
+     * snapshot's GL/shader reads inside the timed performance window). */
+    uploadContext() {
+      return { frame: director2.getTotalFrames(), sessionGeneration, perfActive: perf.active };
+    },
+    __resetSession() {
+      ensure();
+      sessionGeneration++;
+      pointerSequence = 0;
+      if (instance) {
+        instance.recorder = new TrailRecorder();
+      }
+      uploads.length = 0;
+      simulationFrames.length = 0;
+      uploadCount = 0;
+      lastGeneration = 0;
+    }
+  }
+});
+window.addEventListener(
+  "pagehide",
+  () => {
+    void release();
+  },
+  { once: true, signal: abort.signal }
+);
+installShaderLifecycle({
+  label: "shader-glass-trail",
+  isDisposed: () => released,
+  getInstance: () => instance,
+  createInstance: () => {
+    ensure();
+    instance = createInstance();
+    return instance;
+  },
+  retireInstance: (target) => {
+    const trace = retire(target);
+    if (instance === target) instance = null;
+    return trace;
+  },
+  ownedAssets: (item) => [
+    { name: "gt-mesh", ref: item.mesh },
+    { name: "gt-trail-material", ref: item.materials[0] },
+    { name: "gt-glass-material", ref: item.materials[1] },
+    { name: "gt-trail-effect", ref: item.effects[0] },
+    { name: "gt-glass-effect", ref: item.effects[1] },
+    { name: "gt-points-texture", ref: item.pointsTexture }
+  ],
+  stepClock: clock ? async () => {
+    await clock.step(1 / 60);
+  } : void 0
+});

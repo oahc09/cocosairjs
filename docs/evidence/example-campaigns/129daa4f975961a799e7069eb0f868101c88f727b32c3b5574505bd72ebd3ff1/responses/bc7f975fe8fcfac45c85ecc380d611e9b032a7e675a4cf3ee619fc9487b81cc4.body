@@ -1,0 +1,681 @@
+// ../../../tmp/v11-example-36UOGs/examples/black-hole-accretion/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  Color,
+  Vec3,
+  Vec4,
+  Component,
+  MeshRenderer,
+  Material,
+  EffectAsset,
+  Input,
+  input,
+  gfx,
+  utils,
+  primitives,
+  director as director2,
+  Director as Director2
+} from "cocosair";
+
+// ../../../tmp/v11-example-36UOGs/examples/black-hole-accretion/src/effects.generated.ts
+var diskEffect = {
+  name: "air-black-hole-disk",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "air-black-hole-disk|c5ea9a12415007b6",
+          rasterizerState: { cullMode: 0 },
+          depthStencilState: { depthTest: true, depthWrite: true },
+          blendState: { targets: [{ blend: false }] },
+          properties: { motion: { type: 16, value: [0, 0, 1, 0] } },
+          primitive: 7
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "air-black-hole-disk|c5ea9a12415007b6",
+      hash: 3320486418,
+      builtins: {
+        statistics: { CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 48, CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 5 },
+        globals: {
+          blocks: [
+            { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+            { name: "CCCamera", defines: [], set: 0, binding: 1 }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [],
+      attributes: [{ name: "a_position", defines: [], format: 32, location: 0 }],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 17,
+          members: [{ name: "motion", type: 16, count: 1 }]
+        }
+      ],
+      samplerTextures: [],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 motion;\n};\nlayout(location = 0) in vec3 a_position;\nout highp vec2 diskPosition;\nvoid main() {\n    diskPosition = a_position.xy;\n    gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        frag: "precision highp float;\nlayout(set = 0, binding = 0) uniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 motion;\n};\nin highp vec2 diskPosition;\nlayout(location = 0) out vec4 cc_FragColor;\nvoid main() {\n    float radius = length(diskPosition);\n    float edge = max(fwidth(radius), 0.01);\n    float inner = 1.8;\n    float outer = 6.5;\n    float radial = clamp((radius - inner) / (outer - inner), 0.0, 1.0);\n    float angle = atan(diskPosition.y, diskPosition.x) - motion.y;\n    float stripes = 0.73 + 0.18 * sin(angle * 15.0 + log(radius + 1.0) * 23.0)\n        + 0.09 * sin(angle * 29.0 - radius * 14.0);\n    vec3 color = mix(vec3(0.98, 0.99, 1.0), vec3(1.0, 0.58, 0.11), smoothstep(0.02, 0.34, radial));\n    color = mix(color, vec3(0.55, 0.07, 0.012), smoothstep(0.3, 1.0, radial));\n    float brightness = (0.76 * exp(-radial * 2.6) + 0.025) * stripes;\n    brightness *= 0.83 + 0.17 * cos(angle - 0.3);\n    float alpha = smoothstep(inner - edge, inner + edge, radius) * (1.0 - smoothstep(outer - 0.4, outer + 0.2, radius));\n    if (alpha <= 0.001) discard;\n    cc_FragColor = vec4(color * brightness, alpha);\n}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nuniform Constants {\n  vec4 motion;\n};\nin vec3 a_position;\nout highp vec2 diskPosition;\nvoid main() {\n    diskPosition = a_position.xy;\n    gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        frag: "precision highp float;\nuniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nuniform Constants {\n  vec4 motion;\n};\nin highp vec2 diskPosition;\nout vec4 cc_FragColor;\nvoid main() {\n    float radius = length(diskPosition);\n    float edge = max(fwidth(radius), 0.01);\n    float inner = 1.8;\n    float outer = 6.5;\n    float radial = clamp((radius - inner) / (outer - inner), 0.0, 1.0);\n    float angle = atan(diskPosition.y, diskPosition.x) - motion.y;\n    float stripes = 0.73 + 0.18 * sin(angle * 15.0 + log(radius + 1.0) * 23.0)\n        + 0.09 * sin(angle * 29.0 - radius * 14.0);\n    vec3 color = mix(vec3(0.98, 0.99, 1.0), vec3(1.0, 0.58, 0.11), smoothstep(0.02, 0.34, radial));\n    color = mix(color, vec3(0.55, 0.07, 0.012), smoothstep(0.3, 1.0, radial));\n    float brightness = (0.76 * exp(-radial * 2.6) + 0.025) * stripes;\n    brightness *= 0.83 + 0.17 * cos(angle - 0.3);\n    float alpha = smoothstep(inner - edge, inner + edge, radius) * (1.0 - smoothstep(outer - 0.4, outer + 0.2, radius));\n    if (alpha <= 0.001) discard;\n    cc_FragColor = vec4(color * brightness, alpha);\n}"
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+var glowEffect = {
+  name: "air-black-hole-glow",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "air-black-hole-glow|c0c1bf59fa77c4f6",
+          rasterizerState: { cullMode: 0 },
+          depthStencilState: { depthTest: true, depthWrite: true },
+          blendState: { targets: [{ blend: false }] },
+          properties: { motion: { type: 16, value: [0, 0, 1, 0] } },
+          primitive: 7
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "air-black-hole-glow|c0c1bf59fa77c4f6",
+      hash: 3233922905,
+      builtins: {
+        statistics: { CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 48, CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 5 },
+        globals: {
+          blocks: [
+            { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+            { name: "CCCamera", defines: [], set: 0, binding: 1 }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [],
+      attributes: [{ name: "a_position", defines: [], format: 32, location: 0 }],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 17,
+          members: [{ name: "motion", type: 16, count: 1 }]
+        }
+      ],
+      samplerTextures: [],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 motion;\n};\nlayout(location = 0) in vec3 a_position;\nout highp vec2 diskPosition;\nvoid main() {\n    diskPosition = a_position.xy;\n    gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        frag: "precision highp float;\nlayout(set = 0, binding = 0) uniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 motion;\n};\nin highp vec2 diskPosition;\nlayout(location = 0) out vec4 cc_FragColor;\n// Analytic geometry glow, deliberately not screen-space bloom.\nvoid main() {\n    float radius = length(diskPosition);\n    float center = radius - 1.8;\n    float halo = 0.23 * exp(-center * center / 0.18) + 0.065 * exp(-center * center / 1.3);\n    halo += 0.024 * exp(-pow((radius - 3.4) / 2.1, 2.0));\n    halo *= smoothstep(1.18, 1.48, radius) * (1.0 - smoothstep(7.6, 9.0, radius));\n    vec3 color = mix(vec3(0.92, 0.93, 1.0), vec3(1.0, 0.18, 0.025), smoothstep(1.9, 6.2, radius));\n    cc_FragColor = vec4(color, halo);\n}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nuniform Constants {\n  vec4 motion;\n};\nin vec3 a_position;\nout highp vec2 diskPosition;\nvoid main() {\n    diskPosition = a_position.xy;\n    gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        frag: "precision highp float;\nuniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nuniform Constants {\n  vec4 motion;\n};\nin highp vec2 diskPosition;\nout vec4 cc_FragColor;\n// Analytic geometry glow, deliberately not screen-space bloom.\nvoid main() {\n    float radius = length(diskPosition);\n    float center = radius - 1.8;\n    float halo = 0.23 * exp(-center * center / 0.18) + 0.065 * exp(-center * center / 1.3);\n    halo += 0.024 * exp(-pow((radius - 3.4) / 2.1, 2.0));\n    halo *= smoothstep(1.18, 1.48, radius) * (1.0 - smoothstep(7.6, 9.0, radius));\n    vec3 color = mix(vec3(0.92, 0.93, 1.0), vec3(1.0, 0.18, 0.025), smoothstep(1.9, 6.2, radius));\n    cc_FragColor = vec4(color, halo);\n}"
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+var streamEffect = {
+  name: "air-black-hole-stream",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "air-black-hole-stream|65fefa08e40738f1",
+          rasterizerState: { cullMode: 0 },
+          depthStencilState: { depthTest: true, depthWrite: true },
+          blendState: { targets: [{ blend: false }] },
+          properties: { motion: { type: 16, value: [0, 0, 1, 0] } },
+          primitive: 0
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "air-black-hole-stream|65fefa08e40738f1",
+      hash: 1711208968,
+      builtins: {
+        statistics: { CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 48, CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 5 },
+        globals: {
+          blocks: [
+            { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+            { name: "CCCamera", defines: [], set: 0, binding: 1 }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [],
+      attributes: [{ name: "a_position", defines: [], format: 32, location: 0 }],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 17,
+          members: [{ name: "motion", type: 16, count: 1 }]
+        }
+      ],
+      samplerTextures: [],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 motion;\n};\nlayout(location = 0) in vec3 a_position;\nout highp vec4 particleColor;\nout highp vec2 particleDirection;\nvoid main() {\n    float phase = fract(a_position.y + motion.x * 0.09);\n    float radius = 7.7 - (7.7 - 1.22) * pow(phase, 1.7);\n    float theta = a_position.x + phase * 10.0 + motion.y * 0.8;\n    vec3 p = vec3(cos(theta) * radius, sin(theta) * radius, 0.03);\n    vec4 view = cc_matView * cc_matWorld * vec4(p, 1.0);\n    gl_Position = cc_matProj * view;\n    gl_PointSize = clamp((3.0 + phase * 7.0) * motion.z * 14.0 / max(-view.z, 4.0), 2.0, 50.0);\n    particleColor = vec4(mix(vec3(1.0, 0.3, 0.045), vec3(0.8, 0.92, 1.0), phase), 0.35 + phase * 0.5);\n    particleDirection = normalize(vec2(-sin(theta), cos(theta) * 0.819152));\n}",
+        frag: "precision highp float;\nlayout(set = 0, binding = 0) uniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 motion;\n};\nin highp vec4 particleColor;\nin highp vec2 particleDirection;\nlayout(location = 0) out vec4 cc_FragColor;\nvoid main() {\n    vec2 coordinate = (gl_PointCoord - vec2(0.5)) * 2.0;\n    float along = dot(coordinate, particleDirection);\n    float crosswise = dot(coordinate, vec2(-particleDirection.y, particleDirection.x));\n    float glow = exp(-crosswise * crosswise * 13.0 - along * along * 2.3);\n    if (length(coordinate) > 1.0) discard;\n    cc_FragColor = vec4(particleColor.rgb, particleColor.a * glow);\n}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nuniform Constants {\n  vec4 motion;\n};\nin vec3 a_position;\nout highp vec4 particleColor;\nout highp vec2 particleDirection;\nvoid main() {\n    float phase = fract(a_position.y + motion.x * 0.09);\n    float radius = 7.7 - (7.7 - 1.22) * pow(phase, 1.7);\n    float theta = a_position.x + phase * 10.0 + motion.y * 0.8;\n    vec3 p = vec3(cos(theta) * radius, sin(theta) * radius, 0.03);\n    vec4 view = cc_matView * cc_matWorld * vec4(p, 1.0);\n    gl_Position = cc_matProj * view;\n    gl_PointSize = clamp((3.0 + phase * 7.0) * motion.z * 14.0 / max(-view.z, 4.0), 2.0, 50.0);\n    particleColor = vec4(mix(vec3(1.0, 0.3, 0.045), vec3(0.8, 0.92, 1.0), phase), 0.35 + phase * 0.5);\n    particleDirection = normalize(vec2(-sin(theta), cos(theta) * 0.819152));\n}",
+        frag: "precision highp float;\nuniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nuniform Constants {\n  vec4 motion;\n};\nin highp vec4 particleColor;\nin highp vec2 particleDirection;\nout vec4 cc_FragColor;\nvoid main() {\n    vec2 coordinate = (gl_PointCoord - vec2(0.5)) * 2.0;\n    float along = dot(coordinate, particleDirection);\n    float crosswise = dot(coordinate, vec2(-particleDirection.y, particleDirection.x));\n    float glow = exp(-crosswise * crosswise * 13.0 - along * along * 2.3);\n    if (length(coordinate) > 1.0) discard;\n    cc_FragColor = vec4(particleColor.rgb, particleColor.a * glow);\n}"
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+var backgroundEffect = {
+  name: "air-black-hole-background",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "air-black-hole-background|b07434412c255e72",
+          rasterizerState: { cullMode: 0 },
+          depthStencilState: { depthTest: true, depthWrite: true },
+          blendState: { targets: [{ blend: false }] },
+          properties: { motion: { type: 16, value: [0, 0, 1, 0] } },
+          primitive: 0
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "air-black-hole-background|b07434412c255e72",
+      hash: 2960405569,
+      builtins: {
+        statistics: { CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 48, CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 5 },
+        globals: {
+          blocks: [
+            { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+            { name: "CCCamera", defines: [], set: 0, binding: 1 }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [],
+      attributes: [{ name: "a_position", defines: [], format: 32, location: 0 }],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 17,
+          members: [{ name: "motion", type: 16, count: 1 }]
+        }
+      ],
+      samplerTextures: [],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 motion;\n};\nlayout(location = 0) in vec3 a_position;\nout highp vec4 particleColor;\nvoid main() {\n    vec4 view = cc_matView * cc_matWorld * vec4(a_position, 1.0);\n    gl_Position = cc_matProj * view;\n    float seed = fract(sin(dot(a_position, vec3(12.9898, 78.233, 37.719))) * 43758.5453);\n    gl_PointSize = clamp((5.0 + seed * 4.0) * motion.z * 24.0 / max(-view.z, 5.0), 2.0, 32.0);\n    particleColor = vec4(mix(vec3(0.55, 0.68, 1.0), vec3(1.0, 0.89, 0.71), seed), 0.35 + seed * 0.6);\n}",
+        frag: "precision highp float;\nlayout(set = 0, binding = 0) uniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 motion;\n};\nin highp vec4 particleColor;\nlayout(location = 0) out vec4 cc_FragColor;\nvoid main() {\n    float radius = length((gl_PointCoord - vec2(0.5)) * 2.0);\n    if (radius > 1.0) discard;\n    cc_FragColor = vec4(particleColor.rgb, particleColor.a * exp(-radius * radius * 3.8));\n}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nuniform Constants {\n  vec4 motion;\n};\nin vec3 a_position;\nout highp vec4 particleColor;\nvoid main() {\n    vec4 view = cc_matView * cc_matWorld * vec4(a_position, 1.0);\n    gl_Position = cc_matProj * view;\n    float seed = fract(sin(dot(a_position, vec3(12.9898, 78.233, 37.719))) * 43758.5453);\n    gl_PointSize = clamp((5.0 + seed * 4.0) * motion.z * 24.0 / max(-view.z, 5.0), 2.0, 32.0);\n    particleColor = vec4(mix(vec3(0.55, 0.68, 1.0), vec3(1.0, 0.89, 0.71), seed), 0.35 + seed * 0.6);\n}",
+        frag: "precision highp float;\nuniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nuniform Constants {\n  vec4 motion;\n};\nin highp vec4 particleColor;\nout vec4 cc_FragColor;\nvoid main() {\n    float radius = length((gl_PointCoord - vec2(0.5)) * 2.0);\n    if (radius > 1.0) discard;\n    cc_FragColor = vec4(particleColor.rgb, particleColor.a * exp(-radius * radius * 3.8));\n}"
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+
+// ../../../tmp/v11-example-36UOGs/examples/black-hole-accretion/src/state.ts
+var ANGULAR_SPEED = 0.35;
+var STREAM_COUNT = 256;
+var BACKGROUND_COUNT = 2200;
+var BlackHoleState = class {
+  elapsed = 0;
+  cameraDistance = 14;
+  targetDistance = 14;
+  get diskRotation() {
+    return this.elapsed * ANGULAR_SPEED;
+  }
+  get accretionPhase() {
+    return this.diskRotation / (Math.PI * 2) % 1;
+  }
+  update(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return;
+    this.elapsed += seconds;
+    this.cameraDistance += (this.targetDistance - this.cameraDistance) * (1 - Math.exp(-6 * seconds));
+  }
+  wheel(scrollY) {
+    if (Number.isFinite(scrollY))
+      this.targetDistance = Math.max(5, Math.min(28, this.targetDistance * Math.exp(-scrollY * 3e-4)));
+  }
+  reset() {
+    this.elapsed = 0;
+    this.cameraDistance = this.targetDistance = 14;
+  }
+};
+function streamPosition(angle, offset, elapsed) {
+  const phase = ((offset + elapsed * 0.09) % 1 + 1) % 1;
+  const radius = 7.7 - (7.7 - 1.22) * Math.pow(phase, 1.7);
+  const theta = angle + phase * 10 + elapsed * ANGULAR_SPEED * 0.8;
+  return { x: radius * Math.cos(theta), y: radius * Math.sin(theta), phase, radius };
+}
+function backgroundPositions() {
+  let seed = 50419;
+  function random() {
+    seed = Math.imul(seed, 1664525) + 1013904223 >>> 0;
+    return seed / 4294967296;
+  }
+  const positions = [];
+  for (let i = 0; i < BACKGROUND_COUNT; i++)
+    positions.push((random() - 0.5) * 90, (random() - 0.5) * 52, -8 - random() * 6);
+  return positions;
+}
+function streamSeeds() {
+  const values = [];
+  for (let i = 0; i < STREAM_COUNT; i++) values.push(i * 0.61803398875 % 1 * Math.PI * 2, i / STREAM_COUNT, 0);
+  return values;
+}
+
+// ../../../tmp/v11-example-36UOGs/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held2 = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held2.length;
+    if (held2.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held2, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held2 = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held2.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-36UOGs/examples/black-hole-accretion/src/main.ts
+var state = new BlackHoleState();
+var canvas = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas });
+var templates = [diskEffect, glowEffect, streamEffect, backgroundEffect];
+var effects = [];
+function createEffects() {
+  effects = templates.map((data) => {
+    const json = JSON.parse(JSON.stringify(data));
+    const pass = json.techniques[0].passes[0];
+    pass.depthStencilState = { depthTest: true, depthWrite: false };
+    pass.blendState = {
+      targets: [
+        {
+          blend: true,
+          blendSrc: gfx.BlendFactor.SRC_ALPHA,
+          blendDst: gfx.BlendFactor.ONE,
+          blendSrcAlpha: gfx.BlendFactor.ONE,
+          blendDstAlpha: gfx.BlendFactor.ONE
+        }
+      ]
+    };
+    const effect = Object.assign(new EffectAsset(), json);
+    effect.onLoaded();
+    return effect;
+  });
+}
+createEffects();
+var scene = new Scene("black-hole-accretion");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+var camera = cameraNode.addComponent(Camera);
+camera.fov = 70;
+camera.near = 0.1;
+camera.far = 200;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(1, 2, 5, 255);
+var motion = new Vec4(0, 0, 1, 0);
+var owned = { nodes: [], meshes: [], materials: [] };
+var backgroundMesh = null;
+var streamMesh = null;
+var running = true;
+var resetCount = 0;
+var seeds = streamSeeds();
+var frameTimes = [];
+function add(name, mesh, material2, tilt = false) {
+  const node = new Node(name);
+  scene.addChild(node);
+  if (tilt) node.setRotationFromEuler(-35, 0, 0);
+  const renderer = node.addComponent(MeshRenderer);
+  renderer.mesh = mesh;
+  renderer.setSharedMaterial(material2, 0);
+  owned.nodes.push(node);
+  owned.meshes.push(mesh);
+  owned.materials.push(material2);
+}
+function material(index) {
+  const value = new Material();
+  value.initialize({ effectAsset: effects[index] });
+  value.setProperty("motion", motion);
+  return value;
+}
+function quad(size) {
+  return utils.createMesh({
+    positions: [-size, -size, 0, size, -size, 0, size, size, 0, -size, size, 0],
+    indices: [0, 1, 2, 0, 2, 3]
+  });
+}
+function build() {
+  if (effects.length === 0) createEffects();
+  const horizon = new Material();
+  horizon.initialize({ effectName: "builtin-unlit" });
+  horizon.setProperty("mainColor", Color.BLACK);
+  add("Event Horizon", utils.createMesh(primitives.sphere(1.2, { segments: 64 })), horizon);
+  add("Accretion Disk", quad(9), material(0), true);
+  add("Analytic Additive Glow", quad(9), material(1), true);
+  streamMesh = utils.createMesh({ positions: seeds, primitiveMode: gfx.PrimitiveMode.POINT_LIST });
+  add("Spiral Star Stream", streamMesh, material(2), true);
+  backgroundMesh = utils.createMesh({
+    positions: backgroundPositions(),
+    primitiveMode: gfx.PrimitiveMode.POINT_LIST
+  });
+  add("Background Stars", backgroundMesh, material(3));
+  running = true;
+}
+function release() {
+  running = false;
+  for (const node of owned.nodes) {
+    node.removeFromParent();
+    node.destroy();
+  }
+  for (const material2 of owned.materials) material2.destroy();
+  for (const mesh of owned.meshes) mesh.destroy();
+  for (const effect of effects) effect.destroy();
+  effects = [];
+  owned.nodes.length = owned.materials.length = owned.meshes.length = 0;
+  streamMesh = backgroundMesh = null;
+}
+function held() {
+  return [
+    ...effects.map((ref) => ({ name: ref.name, ref })),
+    ...owned.nodes.map((ref) => ({ name: ref.name, ref })),
+    ...owned.meshes.map((ref, i) => ({ name: `mesh${i}`, ref })),
+    ...owned.materials.map((ref, i) => ({ name: `material${i}`, ref }))
+  ];
+}
+function updateCamera() {
+  cameraNode.setPosition(0, 0, state.cameraDistance);
+  cameraNode.lookAt(new Vec3());
+}
+function reset() {
+  state.reset();
+  updateCamera();
+  resetCount++;
+}
+function getState() {
+  return {
+    diskRotation: state.diskRotation,
+    accretionPhase: state.accretionPhase,
+    cameraDistance: cameraNode.position.length(),
+    starStreamCount: streamMesh?.struct.vertexBundles[0].view.count || 0,
+    backgroundStarCount: backgroundMesh?.struct.vertexBundles[0].view.count || 0
+  };
+}
+var Animate = class extends Component {
+  update(dt) {
+    if (!running) return;
+    state.update(dt);
+    updateCamera();
+    motion.set(
+      state.elapsed,
+      state.diskRotation,
+      Math.max(1, canvas.height / canvas.getBoundingClientRect().height),
+      0
+    );
+    for (const value of owned.materials.slice(1)) value.setProperty("motion", motion);
+    frameTimes.push(performance.now());
+    if (frameTimes.length > 60) frameTimes.shift();
+  }
+  onEnable() {
+    input.on(Input.EventType.MOUSE_WHEEL, this.wheel, this);
+  }
+  onDisable() {
+    input.off(Input.EventType.MOUSE_WHEEL, this.wheel, this);
+  }
+  wheel(event) {
+    state.wheel(event.getScrollY());
+  }
+};
+var driver = new Node("Animation Driver");
+scene.addChild(driver);
+driver.addComponent(Animate);
+updateCamera();
+build();
+document.querySelector('[data-ui="reset"]').addEventListener("click", reset);
+window.__airApp = app;
+window.__bench = { getState, reset };
+window.__blackHoleProbe = () => ({
+  resetCount,
+  elapsed: state.elapsed,
+  targetDistance: state.targetDistance,
+  stream: [0, 40, 120, 200].map((index) => streamPosition(seeds[index * 3], seeds[index * 3 + 1], state.elapsed)),
+  materialMotion: owned.materials[1]?.getProperty("motion"),
+  glowMode: "analytic-additive-impostor",
+  callbackFps: frameTimes.length > 1 ? (frameTimes.length - 1) * 1e3 / (frameTimes[frameTimes.length - 1] - frameTimes[0]) : 0
+});
+installAssetLifecycle({
+  label: "black-hole-accretion",
+  hold: held,
+  release,
+  reacquire: async () => {
+    build();
+    return held();
+  }
+});
+app.run(scene);
+director2.once(Director2.EVENT_AFTER_DRAW, () => {
+  window.__appReady = true;
+});
+window.addEventListener(
+  "pagehide",
+  () => {
+    release();
+    for (const effect of effects) effect.destroy();
+  },
+  { once: true }
+);

@@ -1,0 +1,178 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// ../../../tmp/v11-example-YJlsyl/examples/math-vec2-arithmetic/src/instance-contract.ts
+var instance_contract_exports = {};
+__export(instance_contract_exports, {
+  verifyVec2InstanceContract: () => verifyVec2InstanceContract
+});
+import { Mat4, Vec2 } from "cocosair";
+function verifyVec2InstanceContract() {
+  const probe2 = { ready: false, ok: false, checks: [] };
+  window.__trialProbe = probe2;
+  const near = (actual, expected) => Math.abs(actual - expected) < 1e-5;
+  const check = (name, ok, detail = "") => probe2.checks.push({ name, ok, detail });
+  try {
+    const original = new Vec2(2, 3);
+    const clone = original.clone();
+    check("clone", clone !== original && near(clone.x, 2) && near(clone.y, 3));
+    const setTarget = new Vec2();
+    check("set", setTarget.set(2, 3) === setTarget && near(setTarget.x, 2) && near(setTarget.y, 3));
+    check("equals", new Vec2(1, 2).equals(new Vec2(1, 2)));
+    check(
+      "strictEquals",
+      new Vec2(1, 2).strictEquals(new Vec2(1, 2)) && !new Vec2(1, 2).strictEquals(new Vec2(1, 3))
+    );
+    const lerped = new Vec2(0, 0).lerp(new Vec2(10, 20), 0.5);
+    check("lerp", near(lerped.x, 5) && near(lerped.y, 10), `${lerped.x},${lerped.y}`);
+    const added = new Vec2(1, 2).add(new Vec2(3, 4));
+    check("add", near(added.x, 4) && near(added.y, 6));
+    const subtracted = new Vec2(4, 6).subtract(new Vec2(3, 4));
+    check("subtract", near(subtracted.x, 1) && near(subtracted.y, 2));
+    const scaled = new Vec2(2, 3).multiplyScalar(2);
+    check("multiplyScalar", near(scaled.x, 4) && near(scaled.y, 6));
+    const multiplied = new Vec2(2, 3).multiply(new Vec2(4, 5));
+    check("multiply", near(multiplied.x, 8) && near(multiplied.y, 15));
+    const divided = new Vec2(8, 15).divide(new Vec2(4, 5));
+    check("divide", near(divided.x, 2) && near(divided.y, 3));
+    check("dot", near(new Vec2(1, 2).dot(new Vec2(3, 4)), 11));
+    check("cross", near(new Vec2(1, 2).cross(new Vec2(3, 4)), -2));
+    check("lengthSqr", near(new Vec2(3, 4).lengthSqr(), 25));
+    const normalized = new Vec2(3, 4).normalize();
+    check("normalize", near(normalized.x, 0.6) && near(normalized.y, 0.8));
+    check("angle", near(new Vec2(1, 0).angle(new Vec2(0, 1)), Math.PI / 2));
+    const matrix = new Mat4();
+    matrix.m12 = 5;
+    matrix.m13 = 6;
+    const transformed = new Vec2(1, 2).transformMat4(matrix);
+    check("transformMat4", near(transformed.x, 6) && near(transformed.y, 8), `${transformed.x},${transformed.y}`);
+    probe2.ok = probe2.checks.every((entry) => entry.ok);
+  } catch (error) {
+    probe2.checks.push({ name: "unexpected-error", ok: false, detail: String(error) });
+  } finally {
+    probe2.ready = true;
+  }
+}
+var init_instance_contract = __esm({
+  "../../../tmp/v11-example-YJlsyl/examples/math-vec2-arithmetic/src/instance-contract.ts"() {
+  }
+});
+
+// ../../../tmp/v11-example-YJlsyl/examples/math-vec2-arithmetic/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  MeshRenderer,
+  Material,
+  Layers,
+  Color,
+  Vec3,
+  Vec2 as Vec22,
+  Mat3,
+  utils,
+  primitives
+} from "cocosair";
+import * as cocosairNS from "cocosair";
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("wave-math-vec2-arithmetic");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 2.2, 6.2));
+cameraNode.lookAt(new Vec3(0, 0.6, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(28, 36, 52, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var cube = new Node("Cube");
+cube.layer = Layers.Enum.DEFAULT;
+scene.addChild(cube);
+cube.setPosition(new Vec3(0, 0.6, 0));
+var cubeRenderer = cube.addComponent(MeshRenderer);
+cubeRenderer.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+var cubeMaterial = new Material();
+cubeMaterial.initialize({ effectName: "builtin-standard" });
+cubeMaterial.setProperty("mainColor", new Color(96, 160, 220));
+cubeRenderer.material = cubeMaterial;
+var probe = {};
+probe.ctorHook = Vec22.prototype.hasOwnProperty("constructor");
+function T(name, fn) {
+  try {
+    probe[name] = fn();
+  } catch (e) {
+    probe[name] = "threw";
+  }
+}
+var a = new Vec22(1, 2);
+var b = new Vec22(3, 4);
+var o = new Vec22();
+T("add", () => Vec22.add(o, a, b).x + "," + Vec22.add(o, a, b).y);
+T("add2f", () => o.set(1, 2).add2f(3, 4).x + "," + o.y);
+T("sub", () => Vec22.subtract(o, a, b).x + "," + o.y);
+T("sub2f", () => o.set(1, 2).subtract2f(3, 4).x + "," + o.y);
+T("mul", () => Vec22.multiply(o, a, b).x + "," + o.y);
+T("mul2f", () => o.set(1, 2).multiply2f(3, 4).x + "," + o.y);
+T("mulS", () => Vec22.multiplyScalar(o, a, 3).x + "," + o.y);
+T("div", () => Vec22.divide(o, b, a).x + "," + o.y);
+T("div2f", () => o.set(6, 8).divide2f(2, 4).x + "," + o.y);
+T("neg", () => o.set(a.x, a.y).negative().x + "," + o.y);
+T("setRT", () => Vec22.set(o, 9, 9).x === 9 && o.y === 9);
+T("covVec2.ZERO", () => Vec22.ZERO.x);
+T("covVec2.ONE", () => Vec22.ONE.y);
+T("covVec2.NEG_ONE", () => Vec22.NEG_ONE.x);
+T("covVec2.UNIT_X", () => Vec22.UNIT_X.x);
+T("covVec2.UNIT_Y", () => Vec22.UNIT_Y.y);
+T("covVec2.clone", () => Vec22.clone(a).y);
+T("covVec2.copy", () => Vec22.copy(o, a).x);
+T("covVec2.ceil", () => Vec22.ceil(o, new Vec22(1.2, 2.2)).y);
+T("covVec2.floor", () => Vec22.floor(o, new Vec22(1.8, 2.8)).y);
+T("covVec2.min", () => Vec22.min(o, a, b).x);
+T("covVec2.max", () => Vec22.max(o, a, b).y);
+T("covVec2.round", () => Vec22.round(o, new Vec22(1.2, 2.8)).y);
+T("covVec2.scaleAndAdd", () => Vec22.scaleAndAdd(o, a, b, 0.5).y);
+T("covVec2.distance", () => Vec22.distance(a, b));
+T("covVec2.squaredDistance", () => Vec22.squaredDistance(a, b));
+T("covVec2.len", () => Vec22.len(a));
+T("covVec2.negate", () => Vec22.negate(o, a).x);
+T("covVec2.inverse", () => Vec22.inverse(o, a).y);
+T("covVec2.inverseSafe", () => Vec22.inverseSafe(o, new Vec22(1, 2)).x);
+T("covVec2.random", () => Vec22.random(o, 1).x);
+T("covVec2.transformMat3", () => Vec22.transformMat3(o, a, new Mat3()).y);
+T("covVec2.str", () => Vec22.str(a));
+var covVec2Array = new Float32Array(2);
+T("covVec2.toArray", () => Vec22.toArray(covVec2Array, a)[1]);
+T("covVec2.fromArray", () => Vec22.fromArray(o, covVec2Array).y);
+for (const [key, value] of Object.entries(probe)) {
+  if (key.startsWith("covVec2.") && value === "threw") throw new Error(`Vec2 coverage probe failed: ${key}`);
+}
+probe.topic = "math-vec2-arithmetic";
+window.__probe = async () => probe;
+app.run(scene);
+void Promise.resolve().then(() => (init_instance_contract(), instance_contract_exports)).then(({ verifyVec2InstanceContract: verifyVec2InstanceContract2 }) => verifyVec2InstanceContract2());
+console.log("[math-vec2-arithmetic] running");

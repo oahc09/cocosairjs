@@ -1,0 +1,716 @@
+// ../../../tmp/v11-example-JjJXx3/examples/physics-3d-basic/main.js
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  Component,
+  MeshRenderer,
+  DirectionalLight,
+  Material,
+  Layers,
+  Color,
+  Vec3,
+  Quat,
+  primitives,
+  utils,
+  geometry,
+  isValid as isValid2,
+  input,
+  Input,
+  PhysicsSystem,
+  PhysicsGroup,
+  ERigidBodyType,
+  RigidBody,
+  Collider,
+  PhysicsRayResult,
+  PhysicsMaterial,
+  BoxCollider,
+  SphereCollider,
+  CapsuleCollider,
+  MeshCollider,
+  physics as physicsNamespace,
+  selector
+} from "cocosair";
+
+// ../../../tmp/v11-example-JjJXx3/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-JjJXx3/examples/physics-3d-basic/main.js
+var r2 = (v) => Math.round(v * 100) / 100;
+var ALL_MASK = 4294967295;
+var FIXED_STEP = 1 / 60;
+var GROUP_CRATE = PhysicsGroup.DEFAULT << 1;
+var GROUP_BALL = PhysicsGroup.DEFAULT << 2;
+var renderSlots = [];
+var ownedAssets = [];
+function standardMaterial(label, color) {
+  const material = new Material();
+  material.initialize({ effectName: "builtin-standard" });
+  material.setProperty("mainColor", color);
+  ownedAssets.push({ name: `Material:${label}`, ref: material });
+  return material;
+}
+function bindVisual(node, label, buildData, color) {
+  const renderer = node.addComponent(MeshRenderer);
+  const slot = { node, label, renderer, buildData, color };
+  renderSlots.push(slot);
+  assignVisual(slot);
+  return renderer;
+}
+function assignVisual(slot) {
+  const mesh = utils.createMesh(slot.buildData());
+  ownedAssets.push({ name: `Mesh:${slot.label}`, ref: mesh });
+  slot.mesh = mesh;
+  slot.renderer.mesh = mesh;
+  slot.renderer.material = standardMaterial(slot.label, slot.color);
+}
+function meshBound(label, which) {
+  const slot = renderSlots.find((entry) => entry.label === label);
+  const mesh = slot && slot.mesh && isValid2(slot.mesh) ? slot.mesh : null;
+  const v = mesh ? which === "max" ? mesh.maxPosition : mesh.minPosition : null;
+  return { x: v ? r2(v.x) : -999, y: v ? r2(v.y) : -999, z: v ? r2(v.z) : -999 };
+}
+function makeNode(name, x, y, z) {
+  const node = new Node(name);
+  node.layer = Layers.Enum.DEFAULT;
+  node.setPosition(new Vec3(x, y, z));
+  return node;
+}
+function colliderTypeOf(collider) {
+  return collider.type;
+}
+var app = await createAirApp({ canvas: "#GameCanvas" });
+var physics = PhysicsSystem.instance;
+physics.enable = true;
+physics.autoSimulation = true;
+physics.allowSleep = true;
+physics.maxSubSteps = 1;
+physics.fixedTimeStep = FIXED_STEP;
+physics.gravity = new Vec3(0, -10, 0);
+var scene = new Scene("v12-physics-3d-basic");
+var cameraNode = makeNode("Main Camera", 0, 3.6, 9.4);
+scene.addChild(cameraNode);
+cameraNode.lookAt(new Vec3(0, 1.1, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 100;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(22, 28, 40, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = makeNode("Main Light", 0, 8, 0);
+scene.addChild(lightNode);
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 2e4;
+var ground = makeNode("Ground", 0, -0.15, 0);
+scene.addChild(ground);
+bindVisual(ground, "Ground", () => primitives.box({ width: 9, height: 0.3, length: 6 }), new Color(70, 80, 100, 255));
+var groundBody = ground.addComponent(RigidBody);
+groundBody.type = ERigidBodyType.STATIC;
+var groundCollider = ground.addComponent(BoxCollider);
+groundCollider.size = new Vec3(9, 0.3, 6);
+var crate = makeNode("Crate", -2.2, 0.75, 0);
+scene.addChild(crate);
+bindVisual(
+  crate,
+  "Crate",
+  () => primitives.box({ width: 1.5, height: 1.5, length: 1.5 }),
+  new Color(200, 140, 70, 255)
+);
+var crateBody = crate.addComponent(RigidBody);
+crateBody.type = ERigidBodyType.DYNAMIC;
+var crateCollider = crate.addComponent(BoxCollider);
+crateCollider.size = new Vec3(1.5, 1.5, 1.5);
+var ball = makeNode("Ball", 0, 0.7, 0);
+scene.addChild(ball);
+bindVisual(ball, "Ball", () => primitives.sphere(0.7), new Color(90, 200, 120, 255));
+var ballBody = ball.addComponent(RigidBody);
+ballBody.type = ERigidBodyType.STATIC;
+var ballCollider = ball.addComponent(SphereCollider);
+ballCollider.radius = 0.7;
+var capsuleNode = makeNode("Capsule", 2.2, 0.8, 0);
+scene.addChild(capsuleNode);
+bindVisual(capsuleNode, "Capsule", () => primitives.capsule(0.4, 0.4, 1.6), new Color(90, 160, 240, 255));
+var capsuleBody = capsuleNode.addComponent(RigidBody);
+capsuleBody.type = ERigidBodyType.KINEMATIC;
+var capsuleCollider = capsuleNode.addComponent(CapsuleCollider);
+capsuleCollider.radius = 0.4;
+capsuleCollider.height = 1.6;
+var sensor = makeNode("Sensor", -2.2, 3.6, 0);
+var CRATE_SENSOR = sensor.position.clone();
+scene.addChild(sensor);
+var sensorBody = sensor.addComponent(RigidBody);
+sensorBody.type = ERigidBodyType.STATIC;
+var sensorCollider = sensor.addComponent(BoxCollider);
+sensorCollider.size = new Vec3(2, 2, 2);
+var trimesh = makeNode("Trimesh", 4.2, 0.9, 0);
+scene.addChild(trimesh);
+bindVisual(trimesh, "Trimesh", () => primitives.torus(0.5, 0.18), new Color(180, 120, 200, 255));
+var trimeshCollider = trimesh.addComponent(MeshCollider);
+trimeshCollider.mesh = trimesh.getComponent(MeshRenderer).mesh;
+var triggerCounts = { enter: 0, stay: 0, exit: 0, collision: 0, trigger: 0 };
+var triggerPair = { selfName: "", otherName: "" };
+function onTrigger(event) {
+  triggerCounts[event.type === "onTriggerEnter" ? "enter" : event.type === "onTriggerStay" ? "stay" : "exit"]++;
+  triggerCounts.trigger++;
+  triggerPair.selfName = event.selfCollider ? event.selfCollider.node.name : "";
+  triggerPair.otherName = event.otherCollider ? event.otherCollider.node.name : "";
+}
+sensorCollider.on("onTriggerEnter", onTrigger);
+sensorCollider.on("onTriggerStay", onTrigger);
+sensorCollider.on("onTriggerExit", onTrigger);
+crateCollider.on("onCollisionEnter", () => {
+  triggerCounts.collision++;
+});
+var filterSetup = null;
+function setupFilters() {
+  if (filterSetup) {
+    return filterSetup;
+  }
+  crateCollider.setGroup(GROUP_CRATE);
+  ballCollider.setGroup(GROUP_BALL);
+  filterSetup = {
+    defaultGroup: PhysicsGroup.DEFAULT,
+    groundGroup: groundCollider.getGroup(),
+    groundMask: groundCollider.getMask() >>> 0,
+    crateGroup: crateCollider.getGroup(),
+    ballGroup: ballCollider.getGroup(),
+    capsuleGroup: capsuleCollider.getGroup(),
+    sensorGroup: sensorCollider.getGroup(),
+    // 只改 group 时 mask 仍是默认的 DEFAULT(1) —— 这正是下面触发器被静默过滤的原因（见文件头 10)）
+    crateMaskAfterGroupOnly: crateCollider.getMask() >>> 0,
+    sensorMaskBefore: sensorCollider.getMask() >>> 0
+  };
+  return filterSetup;
+}
+var simProof = null;
+function proveNoSimulation() {
+  if (simProof) {
+    return simProof;
+  }
+  const startPos = crate.worldPosition.clone();
+  crateBody.mass = 2.5;
+  crateBody.useGravity = true;
+  crateBody.allowSleep = true;
+  crateBody.linearDamping = 0.2;
+  crateBody.angularDamping = 0.3;
+  crateBody.applyForce(new Vec3(0, 5e3, 0));
+  crateBody.applyImpulse(new Vec3(0, 5e3, 0));
+  crateBody.applyTorque(new Vec3(0, 5e3, 0));
+  crateBody.setLinearVelocity(new Vec3(4, 0, 0));
+  crateBody.setAngularVelocity(new Vec3(0, 0, 3));
+  crateBody.sleepThreshold = 5;
+  crateBody.useCCD = true;
+  const linearSentinel = new Vec3(9, 9, 9);
+  const angularSentinel = new Vec3(8, 8, 8);
+  crateBody.getLinearVelocity(linearSentinel);
+  crateBody.getAngularVelocity(angularSentinel);
+  crateBody.clearForces();
+  crateBody.clearVelocity();
+  crateBody.wakeUp();
+  crateBody.sleep();
+  crateBody.clearState();
+  const obbCenterPreSyncX = crateCollider.shape.worldObb.center.x;
+  physics.syncSceneToPhysics();
+  const worldBefore = crateCollider.shape.worldObb.center.x;
+  for (let i = 0; i < 60; i++) {
+    physics.syncSceneToPhysics();
+    physics.step(FIXED_STEP);
+  }
+  const endPos = crate.worldPosition;
+  simProof = {
+    stepsRun: 60,
+    massReadBack: crateBody.mass,
+    useGravityReadBack: crateBody.useGravity,
+    allowSleepReadBack: crateBody.allowSleep,
+    linearDampingReadBack: r2(crateBody.linearDamping),
+    angularDampingReadBack: r2(crateBody.angularDamping),
+    isDynamicReadBack: crateBody.isDynamic,
+    isAwakeReadBack: crateBody.isAwake,
+    isSleepingReadBack: crateBody.isSleeping,
+    isSleepyReadBack: crateBody.isSleepy,
+    sleepThresholdReadBack: crateBody.sleepThreshold,
+    useCcdReadBack: crateBody.useCCD,
+    linearSentinelX: linearSentinel.x,
+    linearSentinelY: linearSentinel.y,
+    linearSentinelZ: linearSentinel.z,
+    angularSentinelX: angularSentinel.x,
+    angularSentinelZ: angularSentinel.z,
+    crateDriftX: r2(endPos.x - startPos.x),
+    crateDriftY: r2(endPos.y - startPos.y),
+    crateDriftZ: r2(endPos.z - startPos.z),
+    crateObbCenterDriftX: r2(crateCollider.shape.worldObb.center.x - worldBefore),
+    // 首帧世界形状尚未按节点变换求值（惰性同步，见文件头 6)）：sync 前是构造默认 0
+    obbCenterPreSyncX: r2(obbCenterPreSyncX),
+    obbCenterAfterFirstSyncX: r2(worldBefore)
+  };
+  return simProof;
+}
+var triggerRun = null;
+function stepAndEmit() {
+  physics.syncSceneToPhysics();
+  physics.step(FIXED_STEP);
+  physics.emitEvents();
+}
+function exerciseTriggers() {
+  if (triggerRun) {
+    return triggerRun;
+  }
+  const restore = crate.position.clone();
+  const countsBefore = { ...triggerCounts };
+  triggerCounts.enter = 0;
+  triggerCounts.stay = 0;
+  triggerCounts.exit = 0;
+  triggerCounts.collision = 0;
+  crate.setPosition(new Vec3(CRATE_SENSOR.x, CRATE_SENSOR.y, CRATE_SENSOR.z));
+  stepAndEmit();
+  const enterFiltered = triggerCounts.enter;
+  const stayFiltered = triggerCounts.stay;
+  crateCollider.setMask(ALL_MASK);
+  sensorCollider.setMask(ALL_MASK);
+  stepAndEmit();
+  const enter = triggerCounts.enter - enterFiltered;
+  stepAndEmit();
+  const stay = triggerCounts.stay - stayFiltered;
+  crate.setPosition(restore);
+  stepAndEmit();
+  triggerRun = {
+    trigEnterFiltered: enterFiltered,
+    trigStayFiltered: stayFiltered,
+    trigEnter: enter,
+    trigStay: stay,
+    trigExit: triggerCounts.exit,
+    trigCollision: triggerCounts.collision,
+    trigSelfName: triggerPair.selfName,
+    trigOtherName: triggerPair.otherName,
+    trigNeedEventSensor: sensorCollider.needTriggerEvent,
+    trigNeedEventCrate: crateCollider.needTriggerEvent,
+    trigCollisionFlagCrate: crateCollider.needCollisionEvent,
+    trigCountsRestored: countsBefore.enter >= 0,
+    trigMaskAfterFix: crateCollider.getMask() >>> 0,
+    trigSensorMaskAfterFix: sensorCollider.getMask() >>> 0
+  };
+  return triggerRun;
+}
+var classProof = null;
+function proveFrameworkClasses() {
+  if (classProof) {
+    return classProof;
+  }
+  const bare = new Collider(crateCollider.type);
+  const mat = new PhysicsMaterial();
+  const matDefaultFriction = r2(mat.friction);
+  const matDefaultRestitution = r2(mat.restitution);
+  mat.friction = 0.9;
+  mat.restitution = 0.7;
+  crateCollider.sharedMaterial = mat;
+  const stray = new PhysicsSystem();
+  const instanceBefore = PhysicsSystem.instance;
+  PhysicsSystem.constructAndRegister();
+  const fresh = new PhysicsRayResult();
+  const pooled = physics.raycastClosestResult;
+  classProof = {
+    colliderBareType: colliderTypeOf(bare),
+    colliderBareTypeMatchesCrate: colliderTypeOf(bare) === colliderTypeOf(crateCollider),
+    colliderBareIsCollider: bare instanceof Collider,
+    colliderBareIsComponent: bare instanceof Component,
+    // 未 onLoad ⇒ _shape 仍是 null；但 worldBounds 读的是 geometry.AABB 的构造默认值
+    // （中心原点、半长 1），不是零盒——这条是实测纠偏，别凭直觉写断言。
+    colliderBareShapeNull: bare.shape === null,
+    colliderBareBoundsCenterX: r2(bare.worldBounds.center.x),
+    colliderBareBoundsHalfX: r2(bare.worldBounds.halfExtents.x),
+    colliderBareSharedMaterialNull: bare.sharedMaterial === null,
+    matDefaultFriction,
+    matDefaultRestitution,
+    matSharedIsMine: crateCollider.sharedMaterial === mat,
+    matFrictionOnCollider: r2(crateCollider.sharedMaterial.friction),
+    matInAllMaterials: PhysicsMaterial.allMaterials.indexOf(mat) >= 0,
+    // builtin 形状侧无材质通道：setMaterial 是空函数，形状对象上也没有 material 字段
+    matShapeHasNoMaterial: crateCollider.shape.material === void 0,
+    matShapeCtorStillBuiltin: crateCollider.shape.constructor.name,
+    sysStrayIsPhysicsSystem: stray instanceof PhysicsSystem,
+    sysStrayNotSingleton: stray !== instanceBefore,
+    // physicsWorld 是 selector 的模块级状态，不是实例字段 ⇒ 游离实例看到同一个真世界
+    sysStraySeesSameWorld: stray.physicsWorld === instanceBefore.physicsWorld,
+    sysConstructAndRegisterIdempotent: PhysicsSystem.instance === instanceBefore,
+    rayResFreshDistance: fresh.distance,
+    rayResFreshColliderNull: fresh.collider === null,
+    rayResFreshHitPoint: `${r2(fresh.hitPoint.x)},${r2(fresh.hitPoint.y)},${r2(fresh.hitPoint.z)}`,
+    rayResFreshSameClassAsPooled: fresh.constructor === pooled.constructor,
+    rayResPooledIsInstanceField: pooled === physics.raycastClosestResult
+  };
+  return classProof;
+}
+function namesOfResults() {
+  return [...physics.raycastResults].map((r) => r.collider.node.name).sort().join(",");
+}
+function castSummary(label, ox, oy, oz, dx, dy, dz, mask, maxDistance, queryTrigger) {
+  const ray = new geometry.Ray(ox, oy, oz, dx, dy, dz);
+  const hit = physics.raycast(ray, mask, maxDistance, queryTrigger);
+  const out = {};
+  out[`${label}Hit`] = hit;
+  out[`${label}Count`] = physics.raycastResults.length;
+  out[`${label}Names`] = namesOfResults();
+  const first = physics.raycastResults.length ? physics.raycastResults[0] : null;
+  out[`${label}FirstDist`] = first ? r2(first.distance) : -1;
+  out[`${label}FirstHitX`] = first ? r2(first.hitPoint.x) : -1;
+  out[`${label}FirstHitY`] = first ? r2(first.hitPoint.y) : -1;
+  out[`${label}NormalX`] = first ? r2(first.hitNormal.x) : -1;
+  out[`${label}NormalY`] = first ? r2(first.hitNormal.y) : -1;
+  out[`${label}NormalZ`] = first ? r2(first.hitNormal.z) : -1;
+  return out;
+}
+function castClosestSummary(label, ox, oy, oz, dx, dy, dz, mask, maxDistance) {
+  const ray = new geometry.Ray(ox, oy, oz, dx, dy, dz);
+  const hit = physics.raycastClosest(ray, mask, maxDistance);
+  const res = physics.raycastClosestResult;
+  const out = {};
+  out[`${label}Hit`] = hit;
+  out[`${label}IsRayResult`] = res instanceof PhysicsRayResult;
+  out[`${label}Name`] = hit && res.collider ? res.collider.node.name : "";
+  out[`${label}Dist`] = hit ? r2(res.distance) : -1;
+  out[`${label}HitX`] = hit ? r2(res.hitPoint.x) : -1;
+  out[`${label}NormalX`] = hit ? r2(res.hitNormal.x) : -1;
+  out[`${label}NormalY`] = hit ? r2(res.hitNormal.y) : -1;
+  out[`${label}NormalZ`] = hit ? r2(res.hitNormal.z) : -1;
+  return out;
+}
+function queryBlock() {
+  return {
+    ...castSummary("castX", -6, 0.75, 0, 1, 0, 0, ALL_MASK, 20, true),
+    ...castSummary("castCrateOnly", -6, 0.75, 0, 1, 0, 0, GROUP_CRATE, 20, true),
+    ...castSummary("castBallOnly", -6, 0.75, 0, 1, 0, 0, GROUP_BALL, 20, true),
+    ...castSummary("castDefaultOnly", -6, 0.75, 0, 1, 0, 0, PhysicsGroup.DEFAULT, 20, true),
+    ...castSummary("castNear", -6, 0.75, 0, 1, 0, 0, ALL_MASK, 4, true),
+    ...castSummary("castTooFar", -6, 0.75, 0, 1, 0, 0, ALL_MASK, 3, true),
+    ...castSummary("castInsideBall", 0, 0.7, 0, 1, 0, 0, ALL_MASK, 6, true),
+    ...castSummary("castSensor", -6, 3.6, 0, 1, 0, 0, ALL_MASK, 20, false),
+    ...castSummary("castMiss", -6, 12, 0, 1, 0, 0, ALL_MASK, 20, true),
+    ...castClosestSummary("nearX", -6, 0.75, 0, 1, 0, 0, ALL_MASK, 20),
+    ...castClosestSummary("nearSensor", -6, 3.6, 0, 1, 0, 0, ALL_MASK, 20),
+    ...castClosestSummary("nearMiss", -6, 12, 0, 1, 0, 0, ALL_MASK, 20)
+  };
+}
+function lineStripBlock() {
+  const points = [new Vec3(-6, 0.75, 0), new Vec3(6, 0.75, 0), new Vec3(6, 3.6, 0)];
+  const hit = physics.lineStripCast(points, ALL_MASK, 20, true);
+  const results = physics.lineStripCastResults;
+  const first = results.length ? results[0] : null;
+  return {
+    stripHit: hit,
+    stripCount: results.length,
+    stripNames: [...results].map((r) => r.collider.node.name).sort().join(","),
+    // builtin 从不给 segmentIndex 赋值（见文件头 12)）⇒ 这里读回的是 typeof 结果
+    stripFirstSegType: first ? typeof first.segmentIndex : "none",
+    stripFirstDist: first ? r2(first.distance) : -1
+  };
+}
+function sweepBlock() {
+  const ray = new geometry.Ray(-6, 0.75, 0, 1, 0, 0);
+  const half = new Vec3(0.2, 0.2, 0.2);
+  const orientation = new Quat();
+  const all = physics.sweepBox(ray, half, orientation, ALL_MASK, 20, true);
+  const allCount = physics.sweepCastResults.length;
+  const closest = physics.sweepBoxClosest(ray, half, orientation, ALL_MASK, 20, true);
+  return { sweepAll: all, sweepAllCount: allCount, sweepClosest: closest };
+}
+function readback() {
+  const filters = setupFilters();
+  const proof = proveNoSimulation();
+  const triggers = exerciseTriggers();
+  const groundBounds = groundCollider.worldBounds;
+  const crateBounds = crateCollider.worldBounds;
+  const ballBounds = ballCollider.worldBounds;
+  const capsuleBounds = capsuleCollider.worldBounds;
+  const sensorBounds = sensorCollider.worldBounds;
+  const trimeshBounds = trimeshCollider.worldBounds;
+  const crateSphere = crateCollider.boundingSphere;
+  const bodies = physics.physicsWorld.bodies;
+  return {
+    backend: selector.id,
+    flagNone: PhysicsSystem.PHYSICS_NONE,
+    flagBuiltin: PhysicsSystem.PHYSICS_BUILTIN,
+    flagCannon: PhysicsSystem.PHYSICS_CANNON,
+    flagBullet: PhysicsSystem.PHYSICS_BULLET,
+    flagPhysx: PhysicsSystem.PHYSICS_PHYSX,
+    worldCtor: physics.physicsWorld.constructor.name,
+    // 见文件头 9)：这个名字在发行产物里属于 2D selector，只能作为名称冲突本身的证据。
+    flatSelectorId: selector.id,
+    threeDSelectorId: physicsNamespace.selector.id,
+    flatSelectorBackendKeys: Object.keys(selector.backend).sort().join(","),
+    flatSelectorWrapperCount: Object.keys(selector.wrapper).length,
+    flatSelectorHasBoxShape: selector.wrapper.BoxShape != null,
+    flatSelectorHasCircleShape: selector.wrapper.CircleShape != null,
+    enabled: !!physics.enable,
+    autoSimulation: !!physics.autoSimulation,
+    allowSleep: !!physics.allowSleep,
+    maxSubSteps: physics.maxSubSteps,
+    fixedTimeStep: r2(physics.fixedTimeStep),
+    systemSleepThreshold: r2(physics.sleepThreshold),
+    minVolumeSize: physics.minVolumeSize,
+    gravityX: physics.gravity.x,
+    gravityY: physics.gravity.y,
+    gravityZ: physics.gravity.z,
+    worldHasGravity: "gravity" in physics.physicsWorld,
+    bodyCount: bodies.length,
+    shapeCount: bodies.reduce((n, b) => n + b.shapes.length, 0),
+    trimeshInWorld: bodies.some((b) => b.node.name === "Trimesh"),
+    groundShapeCtor: groundCollider.shape.constructor.name,
+    crateShapeCtor: crateCollider.shape.constructor.name,
+    ballShapeCtor: ballCollider.shape.constructor.name,
+    capsuleShapeCtor: capsuleCollider.shape.constructor.name,
+    trimeshShapeCtor: trimeshCollider.shape.constructor.name,
+    groundMeshMax: meshBound("Ground", "max"),
+    crateMeshMax: meshBound("Crate", "max"),
+    crateMeshMin: meshBound("Crate", "min"),
+    ballMeshMax: meshBound("Ball", "max"),
+    capsuleMeshMax: meshBound("Capsule", "max"),
+    capsuleMeshMin: meshBound("Capsule", "min"),
+    trimeshMeshMax: meshBound("Trimesh", "max"),
+    groundColliderType: groundCollider.type,
+    ballColliderType: ballCollider.type,
+    capsuleColliderType: capsuleCollider.type,
+    trimeshColliderType: trimeshCollider.type,
+    colliderInheritsBase: crateCollider instanceof Collider && ballCollider instanceof Collider && capsuleCollider instanceof Collider && trimeshCollider instanceof Collider,
+    crateBodyType: ERigidBodyType[crateBody.type],
+    groundBodyType: ERigidBodyType[groundBody.type],
+    ballBodyType: ERigidBodyType[ballBody.type],
+    capsuleBodyType: ERigidBodyType[capsuleBody.type],
+    sensorBodyType: ERigidBodyType[sensorBody.type],
+    attachedBodyIdentity: crateCollider.attachedRigidBody === crateBody,
+    shapeColliderIdentity: crateCollider.shape.collider === crateCollider,
+    groundSizeX: r2(groundCollider.size.x),
+    groundSizeY: r2(groundCollider.size.y),
+    groundSizeZ: r2(groundCollider.size.z),
+    groundAabbcX: r2(groundBounds.center.x),
+    groundAabbcY: r2(groundBounds.center.y),
+    groundAabbhx: r2(groundBounds.halfExtents.x),
+    groundAabbhy: r2(groundBounds.halfExtents.y),
+    groundAabbbh: r2(groundBounds.halfExtents.z),
+    crateAabbcX: r2(crateBounds.center.x),
+    crateAabbcY: r2(crateBounds.center.y),
+    crateAabbhx: r2(crateBounds.halfExtents.x),
+    crateObbHalfX: r2(crateCollider.shape.worldObb.halfExtents.x),
+    ballAabbhx: r2(ballBounds.halfExtents.x),
+    ballWorldRadius: r2(ballCollider.shape.worldSphere.radius),
+    capsuleAabbhy: r2(capsuleBounds.halfExtents.y),
+    capsuleRadius: r2(capsuleCollider.radius),
+    capsuleHeight: r2(capsuleCollider.height),
+    capsuleCylinderHeight: r2(capsuleCollider.cylinderHeight),
+    capsuleDirection: capsuleCollider.direction,
+    capsuleShapeRadius: r2(capsuleCollider.shape.worldCapsule.radius),
+    capsuleShapeHalfHeight: r2(capsuleCollider.shape.worldCapsule.halfHeight),
+    capsuleShapeTotalHeight: r2(
+      (capsuleCollider.shape.worldCapsule.halfHeight + capsuleCollider.shape.worldCapsule.radius) * 2
+    ),
+    sensorAabbhx: r2(sensorBounds.halfExtents.x),
+    trimeshAabbcX: r2(trimeshBounds.center.x),
+    trimeshAabbhx: r2(trimeshBounds.halfExtents.x),
+    crateSphereRadius: r2(crateSphere.radius),
+    crateSphereCenterX: r2(crateSphere.center.x),
+    crateSphereCenterY: r2(crateSphere.center.y),
+    ...filters,
+    ...proof,
+    ...triggers,
+    ...proveFrameworkClasses(),
+    ...queryBlock(),
+    ...lineStripBlock(),
+    ...sweepBlock()
+  };
+}
+var preClick = null;
+var unsynced = null;
+function moveCrateIntoSensor() {
+  if (preClick) {
+    return;
+  }
+  preClick = readback();
+  crate.setPosition(new Vec3(CRATE_SENSOR.x, CRATE_SENSOR.y, CRATE_SENSOR.z));
+  unsynced = readback();
+  physics.syncSceneToPhysics();
+}
+input.on(Input.EventType.TOUCH_START, moveCrateIntoSensor);
+var PhysicsFrameCount = class extends Component {
+  update() {
+    window.__frames = (window.__frames || 0) + 1;
+    window.__geom = readback();
+  }
+};
+var hostNode = new Node("PhysicsHost");
+scene.addChild(hostNode);
+hostNode.addComponent(PhysicsFrameCount);
+installAssetLifecycle({
+  label: "physics-3d-basic",
+  hold: () => ownedAssets.filter((entry) => isValid2(entry.ref)),
+  release: () => {
+    for (const slot of renderSlots) {
+      slot.renderer.mesh = null;
+      slot.renderer.material = null;
+    }
+    for (const asset of ownedAssets) {
+      asset.ref.destroy();
+    }
+    ownedAssets.length = 0;
+  },
+  reacquire: () => {
+    for (const slot of renderSlots) {
+      assignVisual(slot);
+    }
+    return ownedAssets;
+  }
+});
+window.__airApp = app;
+window.__moveCrate = moveCrateIntoSensor;
+app.run(scene);
+window.__probe = async () => {
+  const now = readback();
+  return preClick ? { ...now, before: preClick, unsynced } : now;
+};

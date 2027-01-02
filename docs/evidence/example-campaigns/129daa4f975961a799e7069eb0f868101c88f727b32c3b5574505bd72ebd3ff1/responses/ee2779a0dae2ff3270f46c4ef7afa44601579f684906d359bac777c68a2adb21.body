@@ -1,0 +1,97 @@
+// ../../../tmp/v11-example-OVgLLT/examples/math-mat4-compose/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  MeshRenderer,
+  Material,
+  Layers,
+  Color,
+  Vec3,
+  Vec2,
+  utils,
+  primitives,
+  Mat4,
+  Quat
+} from "cocosair";
+import * as cocosairNS from "cocosair";
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("wave-math-mat4-compose");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 2.2, 6.2));
+cameraNode.lookAt(new Vec3(0, 0.6, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(28, 36, 52, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var cube = new Node("Cube");
+cube.layer = Layers.Enum.DEFAULT;
+scene.addChild(cube);
+cube.setPosition(new Vec3(0, 0.6, 0));
+var cubeRenderer = cube.addComponent(MeshRenderer);
+cubeRenderer.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+var cubeMaterial = new Material();
+cubeMaterial.initialize({ effectName: "builtin-standard" });
+cubeMaterial.setProperty("mainColor", new Color(200, 180, 240));
+cubeRenderer.material = cubeMaterial;
+var probe = {};
+probe.ctorHook = Vec2.prototype.hasOwnProperty("constructor");
+function T(name, fn) {
+  try {
+    probe[name] = fn();
+  } catch (e) {
+    probe[name] = "threw";
+  }
+}
+var o = new Mat4();
+var q = new Quat();
+var t = new Vec3(1, 2, 3);
+var s = new Vec3(2, 2, 2);
+var outT = new Vec3();
+var outS = new Vec3();
+var outQ = new Quat();
+T("fromRTS", () => {
+  Mat4.fromRTS(o, q, t, s);
+  return o.m12 + "," + o.m13 + "," + o.m14;
+});
+T("getT", () => {
+  Mat4.getTranslation(outT, o);
+  return outT.x + "," + outT.z;
+});
+T("getS", () => {
+  o.getScale(outS);
+  return outS.x;
+});
+T("getR", () => {
+  Mat4.getRotation(outQ, o);
+  return Math.round(outQ.w * 1e3) / 1e3;
+});
+T("fromSRT", () => {
+  var m2 = new Mat4();
+  Mat4.fromSRT(m2, s, q, t);
+  return m2.m12;
+});
+T("fromQuat", () => {
+  var m3 = new Mat4();
+  Mat4.fromQuat(m3, q);
+  return Math.round(m3.m00 * 100) / 100;
+});
+probe.topic = "math-mat4-compose";
+window.__probe = async () => probe;
+app.run(scene);
+console.log("[math-mat4-compose] running");

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>cocosair — ui-asset-loading</title>
+        <style>
+            html,
+            body {
+                margin: 0;
+                padding: 0;
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+                background: #fff;
+            }
+            #GameDiv {
+                width: 100%;
+                height: 100%;
+            }
+            #Cocos3dGameContainer {
+                width: 100%;
+                height: 100%;
+            }
+            #GameCanvas {
+                width: 100%;
+                height: 100%;
+                display: block;
+            }
+        </style>
+        <script type="importmap">
+            { "imports": { "cocosair": "./cocosair.traced.js" } }
+        </script>
+    </head>
+    <body>
+        <!-- 官方模板 DOM 结构：pal/screen-adapter 依赖这些 id 做全屏适配 -->
+        <div id="GameDiv">
+            <div id="Cocos3dGameContainer">
+                <!-- 推荐模板；也可在 import 后创建 canvas，再传给 createAirApp -->
+                <canvas id="GameCanvas"></canvas>
+            </div>
+        </div>
+        <script type="module" src="./src/main.ts"></script>
+    <script src="/__bench-prelude.js"></script></body>
+</html>

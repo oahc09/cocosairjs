@@ -5,7 +5,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { collectScope } = require('./example-evidence-campaign.cjs');
-const { listWorkspaceInputs, validateReferences } = require('./example-workspace.cjs');
+const { listWorkspaceInputs, validateReferences, mountedInputs } = require('./example-workspace.cjs');
 const { verifySourceBinding } = require('../build/source-binding.cjs');
 const REPO = path.resolve(__dirname, '../..');
 const MAPS = ['build/cocosair.module.js.map', 'build/cocosair.module.min.js.map', 'build/spark.module.js.map'];
@@ -75,7 +75,7 @@ function preflight(repo = REPO, { generatedChecks = true } = {}) {
     const scope = collectScope(repo);
     const dependencies = scope.map((entry) => ({
         id: entry.id,
-        references: validateReferences(repo, entry, inputs).length,
+        references: validateReferences(repo, entry, inputs, mountedInputs(repo, entry)).length,
     }));
     const maps = checkSourceMaps(repo);
     const gates = [];

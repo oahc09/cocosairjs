@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-01T01:25:44.835Z",
-  "revision": "e7a0345",
+  "generatedAt": "2026-10-25T09:33:02.700Z",
+  "revision": "fa54a3f6",
   "examples": [
     {
       "dir": "afterlight",
@@ -9,7 +9,7 @@
       "title": "AFTERLIGHT — A Study in Radiance",
       "category": "rendering",
       "status": "draft",
-      "specStatus": "draft",
+      "specStatus": "frozen",
       "requiresDevTools": false,
       "learning": {
         "goal": "用真实原生网格、镜像相机与 HDR 输出设计有视觉层次的光学装置",
@@ -269,7 +269,7 @@
       "promotion": {
         "spec": "113419aed33a",
         "source": "9630b2703491c62c",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 68,
         "attested": 0,
         "units": 68
@@ -364,7 +364,7 @@
       "promotion": {
         "spec": "87b16f3be7f8",
         "source": "e354b22cadf41979",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 18,
         "attested": 0,
         "units": 18
@@ -444,7 +444,7 @@
       "promotion": {
         "spec": "1e59c272e2e2",
         "source": "396a4df04dfb0493",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 3,
         "attested": 0,
         "units": 3
@@ -689,9 +689,9 @@
         "capability": []
       },
       "promotion": {
-        "spec": "f5eba590706f",
-        "source": "0373eaa5b4d394e0",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "1c694d38e0e3",
+        "source": "3fa7d45d21779ea4",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 28,
         "attested": 0,
         "units": 28
@@ -774,78 +774,10 @@
       "promotion": {
         "spec": "735d00cae975",
         "source": "e89d32ce3ed3bbb6",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 9,
         "attested": 2,
         "units": 11
-      }
-    },
-    {
-      "dir": "backscreen-orbit-mask",
-      "id": "backscreen-orbit-mask",
-      "version": "1.0.0",
-      "title": "Transit • Back-screen interactive mask",
-      "category": "rendering",
-      "status": "draft",
-      "specStatus": "draft",
-      "requiresDevTools": false,
-      "learning": {
-        "goal": "Explore native stencil clipping and input handoff on a small back display.",
-        "points": [
-          "Hit boundaries agree with visible shapes",
-          "An incoming page must not consume the old page’s gesture."
-        ]
-      },
-      "effect": {
-        "functional": "Seed, sector sweep, ring, disk, nested clip, scene switch and deterministic reset.",
-        "visual": "Native procedurally drawn skies are cut by the chosen stencil; the desk controls are ordinary HTML."
-      },
-      "api": {
-        "primary": [
-          "Mask",
-          "SceneStack",
-          "Graphics"
-        ],
-        "supporting": [],
-        "claims": [
-          "Mask",
-          "SceneStack",
-          "Graphics"
-        ]
-      },
-      "capabilities": [
-        "rendering"
-      ],
-      "scene": {
-        "expectedGraph": {
-          "nodes": [
-            "Orbit camera",
-            "Outer aperture",
-            "Inner window",
-            "Sky painting"
-          ]
-        }
-      },
-      "interaction": {
-        "steps": []
-      },
-      "ready": {
-        "validators": [
-          "scene-ready"
-        ]
-      },
-      "validation": {
-        "functional": [
-          "scene-ready",
-          "node-exists",
-          "no-runtime-error"
-        ],
-        "visual": [
-          "visible-frame"
-        ],
-        "interaction": [],
-        "lifecycle": [],
-        "capability": []
       }
     },
     {
@@ -917,9 +849,9 @@
         "capability": []
       },
       "promotion": {
-        "spec": "82009221c157",
-        "source": "028688f552ab4dc8",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "244b34bc098c",
+        "source": "720c54ef864c8fd1",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 3,
         "attested": 0,
         "units": 3
@@ -992,9 +924,9 @@
         "capability": []
       },
       "promotion": {
-        "spec": "f0ec78b8b28f",
-        "source": "1d10a4e0ce03cc76",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "96ae6d0482c4",
+        "source": "df347e20438acde9",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 2,
         "attested": 0,
         "units": 2
@@ -1067,9 +999,9 @@
         "capability": []
       },
       "promotion": {
-        "spec": "bf06f0da3626",
-        "source": "d656c500fa90594b",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "97097a4f153c",
+        "source": "3510d1f8cba0f0b1",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 2,
         "attested": 0,
         "units": 2
@@ -1173,7 +1105,7 @@
       "promotion": {
         "spec": "247bafa0cca7",
         "source": "cc42645c22e9dab1",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 21,
         "attested": 0,
         "units": 21
@@ -1261,71 +1193,10 @@
       "promotion": {
         "spec": "c4a1c45f2260",
         "source": "a6e9df1cec851de8",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 3,
         "attested": 0,
         "units": 3
-      }
-    },
-    {
-      "dir": "box3d-compound-bowling",
-      "id": "box3d-compound-bowling",
-      "version": "0.1.0",
-      "title": "Box3D Compound Bowling · EX02 (draft / NOT_RUN)",
-      "category": "physics",
-      "status": "draft",
-      "specStatus": "draft",
-      "requiresDevTools": false,
-      "learning": {
-        "goal": "使用显式 Box3D ST runtime 观察同 Node 复合体、原生 COM 与释放/重建生命周期；验收 NOT_RUN。",
-        "points": [
-          "十瓶 box + sphere 复合形状与三档质量",
-          "中心/偏心冲量与原生姿态计分",
-          "Start / Stop / Close 保留代际证据；20 次真实重置仍 NOT_RUN"
-        ]
-      },
-      "effect": {
-        "functional": "候选实现十瓶、运动平台、质量/冲量控制与原生证据导出。CPU 测试不代表物理通过；Gallery 浏览器、20-reset 和 Close 竞态 NOT_RUN。",
-        "visual": "预期显示保龄球场景和原生 COM 标记；实际呈现尚未验收。"
-      },
-      "api": {
-        "primary": [
-          "createAirApp"
-        ],
-        "supporting": [],
-        "claims": [
-          "createAirApp"
-        ]
-      },
-      "capabilities": [
-        "physics"
-      ],
-      "scene": {
-        "expectedGraph": {
-          "nodes": [
-            "Camera"
-          ]
-        }
-      },
-      "interaction": {
-        "steps": []
-      },
-      "ready": {
-        "validators": [
-          "scene-ready"
-        ]
-      },
-      "validation": {
-        "functional": [
-          "scene-ready",
-          "no-runtime-error"
-        ],
-        "interaction": [],
-        "visual": [
-          "visible-frame"
-        ],
-        "lifecycle": [],
-        "capability": []
       }
     },
     {
@@ -1429,7 +1300,7 @@
       "promotion": {
         "spec": "d314861ea3a2",
         "source": "0af7f6b33b45bf6e",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 13,
         "attested": 0,
         "units": 13
@@ -1631,7 +1502,7 @@
       "promotion": {
         "spec": "b615901b7e17",
         "source": "eff5486133ed2729",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 117,
         "attested": 0,
         "units": 117
@@ -1734,7 +1605,7 @@
       "promotion": {
         "spec": "466cfd2b2403",
         "source": "ef1843dfdc0ab7c7",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 19,
         "attested": 0,
         "units": 19
@@ -1833,7 +1704,7 @@
       "promotion": {
         "spec": "e428c783e31d",
         "source": "7fec7450acdbcb31",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 19,
         "attested": 0,
         "units": 19
@@ -1940,7 +1811,7 @@
       "promotion": {
         "spec": "91aa75cbfdff",
         "source": "376aa633d7649377",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 19,
         "attested": 0,
         "units": 19
@@ -2045,9 +1916,9 @@
         "capability": []
       },
       "promotion": {
-        "spec": "7c8ed23455ae",
-        "source": "8ff725b365aaae2f",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "b3ce59826536",
+        "source": "cae1df58b4c99718",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 21,
         "attested": 0,
         "units": 21
@@ -2150,7 +2021,7 @@
       "promotion": {
         "spec": "7aed442e9832",
         "source": "1c0678748c512bc0",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 20,
         "attested": 0,
         "units": 20
@@ -2323,7 +2194,7 @@
       "promotion": {
         "spec": "a326405c616f",
         "source": "57978adce068771d",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 55,
         "attested": 0,
         "units": 55
@@ -2419,7 +2290,7 @@
       "promotion": {
         "spec": "2a7c20e0f736",
         "source": "03c8ddb152ddb068",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 3,
         "attested": 0,
         "units": 3
@@ -2551,7 +2422,7 @@
       "promotion": {
         "spec": "a7f63fc705a1",
         "source": "b17adce2ddcd9c7a",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 37,
         "attested": 0,
         "units": 37
@@ -2655,7 +2526,7 @@
       "promotion": {
         "spec": "47b4bae22ade",
         "source": "1103976d73d8af6a",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 19,
         "attested": 1,
         "units": 20
@@ -2765,7 +2636,7 @@
       "promotion": {
         "spec": "f8dbf91bb42e",
         "source": "441178b88666598b",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 18,
         "attested": 8,
         "units": 26
@@ -2886,7 +2757,7 @@
       "promotion": {
         "spec": "5224b3c3a036",
         "source": "077679700f54cd31",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 28,
         "attested": 0,
         "units": 28
@@ -3099,7 +2970,7 @@
       "promotion": {
         "spec": "455a02a48175",
         "source": "aa06a11253115b53",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 19,
         "attested": 0,
         "units": 19
@@ -3182,7 +3053,7 @@
       "promotion": {
         "spec": "4c56c78d8a52",
         "source": "8d29d27b466ec553",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 2,
         "attested": 0,
         "units": 2
@@ -3458,83 +3329,10 @@
       "promotion": {
         "spec": "8a974b0bce33",
         "source": "13925128ed9b6d46",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 93,
         "attested": 5,
         "units": 98
-      }
-    },
-    {
-      "dir": "dynamic-mesh-recovery-studio",
-      "id": "dynamic-mesh-recovery-studio",
-      "version": "1.0.0",
-      "title": "Dynamic Mesh Reconstruction Bench",
-      "category": "rendering",
-      "status": "draft",
-      "specStatus": "draft",
-      "requiresDevTools": false,
-      "learning": {
-        "goal": "Change live vertex geometry and recover a complete mixed-asset recipe after loss.",
-        "points": [
-          "Observe a live mesh spanning 65535 without a missing primitive.",
-          "Morph a separate asset without changing its neighbours.",
-          "A retired context/device is replaced, not silently reused."
-        ]
-      },
-      "effect": {
-        "functional": "Index, attribute layout, seed, morph weight, deliberate loss and reset controls.",
-        "visual": "One camera views a copper dynamic mesh, a decoded four-colour quad and a mint morph specimen."
-      },
-      "api": {
-        "primary": [
-          "utils.MeshUtils.createDynamicMesh",
-          "GLTFLoader",
-          "createMeshoptDecoder"
-        ],
-        "supporting": [
-          "MeshRenderer.setWeights"
-        ],
-        "claims": [
-          "utils.MeshUtils.createDynamicMesh",
-          "GLTFLoader",
-          "createMeshoptDecoder",
-          "MeshRenderer.setWeights"
-        ]
-      },
-      "capabilities": [
-        "rendering"
-      ],
-      "scene": {
-        "expectedGraph": {
-          "nodes": [
-            "Bench camera",
-            "Dynamic index specimen",
-            "Key light"
-          ]
-        }
-      },
-      "interaction": {
-        "steps": []
-      },
-      "ready": {
-        "validators": [
-          "scene-ready"
-        ]
-      },
-      "validation": {
-        "functional": [
-          "scene-ready",
-          "node-exists",
-          "no-runtime-error"
-        ],
-        "visual": [
-          "visible-frame"
-        ],
-        "interaction": [],
-        "lifecycle": [
-          "resource-released"
-        ],
-        "capability": []
       }
     },
     {
@@ -3710,95 +3508,10 @@
       "promotion": {
         "spec": "3df77202051c",
         "source": "51df70ec4c85d46b",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 3,
         "attested": 0,
         "units": 3
-      }
-    },
-    {
-      "dir": "gaussian-glow-stress",
-      "id": "gaussian-glow-stress",
-      "version": "1.0.0",
-      "title": "Lumen Observatory | Gaussian Glow Stress",
-      "category": "rendering",
-      "status": "draft",
-      "specStatus": "draft",
-      "requiresDevTools": false,
-      "learning": {
-        "goal": "Linear HDR beacon stress instrument: original bloom, exact Gaussian and paired local ROI.",
-        "points": [
-          "Sparse native bounds, lower shaded-pixel count",
-          "Full coverage with transparent reason",
-          "Initial preset and seed 7 restored"
-        ]
-      },
-      "effect": {
-        "functional": "Linear HDR beacon stress instrument: original bloom, exact Gaussian and paired local ROI.",
-        "visual": "Linear HDR beacon stress instrument: original bloom, exact Gaussian and paired local ROI."
-      },
-      "api": {
-        "primary": [
-          "createAirApp",
-          "createAirPostProcess"
-        ],
-        "supporting": [
-          "createAirScreenEffect",
-          "createStepClock"
-        ],
-        "claims": [
-          "createAirApp",
-          "createAirPostProcess",
-          "createAirScreenEffect",
-          "createStepClock"
-        ]
-      },
-      "capabilities": [
-        "rendering"
-      ],
-      "scene": {
-        "expectedGraph": {
-          "nodes": [
-            "Observatory camera",
-            "Beacon field"
-          ]
-        }
-      },
-      "interaction": {
-        "steps": [
-          {
-            "action": "Choose paired Gaussian and a solitary beacon",
-            "expected": "Sparse native bounds, lower shaded-pixel count"
-          },
-          {
-            "action": "Enable transparent emitter",
-            "expected": "Full coverage with transparent reason"
-          },
-          {
-            "action": "Select original bloom and reset",
-            "expected": "Initial preset and seed 7 restored"
-          }
-        ]
-      },
-      "ready": {
-        "validators": [
-          "scene-ready"
-        ]
-      },
-      "validation": {
-        "functional": [
-          "scene-ready",
-          "node-exists",
-          "no-runtime-error"
-        ],
-        "interaction": [
-          "frame-diff"
-        ],
-        "visual": [
-          "visible-frame"
-        ],
-        "lifecycle": [],
-        "capability": []
       }
     },
     {
@@ -3894,9 +3607,9 @@
         "capability": []
       },
       "promotion": {
-        "spec": "8a2ff6deb160",
-        "source": "b0be88070c417d9b",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "c752e4af877d",
+        "source": "c569596c91a988b1",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 2,
         "attested": 0,
         "units": 2
@@ -3973,8 +3686,8 @@
       },
       "promotion": {
         "spec": "be1e9a74c2ca",
-        "source": "3cd5ff4cd6abb130",
-        "candidate": "0a6c249084b50f2f",
+        "source": "c88fbd122e51fa23",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 3,
         "attested": 0,
         "units": 3
@@ -4096,7 +3809,7 @@
       "promotion": {
         "spec": "c3c81d03e1e2",
         "source": "180b2cc46b5dc471",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 31,
         "attested": 0,
         "units": 31
@@ -4188,9 +3901,9 @@
         "capability": []
       },
       "promotion": {
-        "spec": "bad5fe27a560",
-        "source": "77c2ebc0212d3f0b",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "7677dac198f7",
+        "source": "149d8332d916c75d",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 17,
         "attested": 0,
         "units": 17
@@ -4353,9 +4066,9 @@
         ]
       },
       "promotion": {
-        "spec": "bb6d696ee3ad",
-        "source": "ac4363ed87df4174",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "38d2496950c2",
+        "source": "5cb84684c3cf034f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 15,
         "attested": 0,
         "units": 15
@@ -4450,8 +4163,8 @@
       },
       "promotion": {
         "spec": "c40482afd5b5",
-        "source": "3a80645a70f5b245",
-        "candidate": "0a6c249084b50f2f",
+        "source": "c749b9f0e1fe819b",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 14,
         "attested": 0,
         "units": 14
@@ -4570,7 +4283,7 @@
       "promotion": {
         "spec": "410987ea135f",
         "source": "213a22d7c2c3ca48",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 29,
         "attested": 0,
         "units": 29
@@ -4702,9 +4415,9 @@
         ]
       },
       "promotion": {
-        "spec": "0065082f5534",
-        "source": "7e2ac80d6bed00b5",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "ccaa1cebe745",
+        "source": "30c921507828534d",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 26,
         "attested": 4,
         "units": 30
@@ -4803,9 +4516,9 @@
         "capability": []
       },
       "promotion": {
-        "spec": "814bab1c8d9b",
-        "source": "ab283e4fbf2cabc8",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "1e0f506a24f1",
+        "source": "75f23715710c5ecd",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 20,
         "attested": 0,
         "units": 20
@@ -4902,9 +4615,9 @@
         "capability": []
       },
       "promotion": {
-        "spec": "258a34080cbb",
-        "source": "a5ca2316c2c79165",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "93ded2fd9943",
+        "source": "c9b8b1aa2f9b6af5",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 19,
         "attested": 0,
         "units": 19
@@ -5017,9 +4730,9 @@
         "capability": []
       },
       "promotion": {
-        "spec": "633e34bc9127",
-        "source": "8211e97d651e8024",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "6642dfa4c5e4",
+        "source": "802488e84db05edf",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 18,
         "attested": 2,
         "units": 20
@@ -5107,7 +4820,7 @@
       "promotion": {
         "spec": "0f371203c6f5",
         "source": "06d58d66d3c03a1d",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 4,
         "attested": 0,
         "units": 4
@@ -5202,7 +4915,7 @@
       "promotion": {
         "spec": "ac8301fccfc7",
         "source": "a4ed304b7a97750c",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 3,
         "attested": 0,
         "units": 3
@@ -5296,7 +5009,7 @@
       "promotion": {
         "spec": "1eec40a9fdad",
         "source": "e3b861a3edbc2c4a",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 17,
         "attested": 0,
         "units": 17
@@ -5368,8 +5081,8 @@
       },
       "promotion": {
         "spec": "4ba396ace187",
-        "source": "5e4038ad8271bf66",
-        "candidate": "0a6c249084b50f2f",
+        "source": "8d5d5eca794dd23a",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 2,
         "attested": 0,
         "units": 2
@@ -5471,7 +5184,7 @@
       "promotion": {
         "spec": "f8e73280f4a9",
         "source": "ba898b069fca9274",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 15,
         "attested": 0,
         "units": 15
@@ -5588,7 +5301,7 @@
       "promotion": {
         "spec": "1eaac15002c1",
         "source": "31b545ce974e0261",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 28,
         "attested": 0,
         "units": 28
@@ -5601,7 +5314,7 @@
       "title": "Dynamic Instance Batches",
       "category": "rendering",
       "status": "draft",
-      "specStatus": "draft",
+      "specStatus": "frozen",
       "requiresDevTools": false,
       "learning": {
         "goal": "使用一个原生 Node/Model 与共享几何构造可更新、可拾取的实例批次",
@@ -5768,7 +5481,7 @@
       "promotion": {
         "spec": "e5337b3cc8f9",
         "source": "286de09ae2f442c2",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 20,
         "attested": 0,
         "units": 20
@@ -5856,8 +5569,8 @@
       },
       "promotion": {
         "spec": "1fb0b5ce03ce",
-        "source": "e792651857e71998",
-        "candidate": "0a6c249084b50f2f",
+        "source": "1d242cf2c3a2f7d5",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 1,
         "attested": 0,
         "units": 1
@@ -5978,8 +5691,8 @@
       },
       "promotion": {
         "spec": "6a4291275fd7",
-        "source": "3783e9372f2c7815",
-        "candidate": "0a6c249084b50f2f",
+        "source": "854aaa160176ca24",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 4,
         "attested": 0,
         "units": 4
@@ -6065,7 +5778,7 @@
       "promotion": {
         "spec": "7417defd36b5",
         "source": "09d67fee0a20a2ae",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 3,
         "attested": 0,
         "units": 3
@@ -6161,7 +5874,7 @@
       "promotion": {
         "spec": "01803626c5c7",
         "source": "456a26784e651023",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 2,
         "attested": 1,
         "units": 3
@@ -6243,8 +5956,8 @@
       },
       "promotion": {
         "spec": "a927b1a35391",
-        "source": "a3b71bb5505bd115",
-        "candidate": "0a6c249084b50f2f",
+        "source": "746e80e652ba8f1f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 1,
         "attested": 0,
         "units": 1
@@ -6337,7 +6050,7 @@
       "promotion": {
         "spec": "4aa8c488c8f2",
         "source": "8b6b315ca3c3fd5b",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 5,
         "attested": 0,
         "units": 5
@@ -6453,7 +6166,7 @@
       "promotion": {
         "spec": "e22465e2753e",
         "source": "171eaa9512f3bb0e",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 26,
         "attested": 0,
         "units": 26
@@ -6559,7 +6272,7 @@
       "promotion": {
         "spec": "2f25b8264944",
         "source": "0eb2fcf420ce8b42",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 23,
         "attested": 0,
         "units": 23
@@ -6666,7 +6379,7 @@
       "promotion": {
         "spec": "ea400d8377c2",
         "source": "44280f19ae58d54e",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 24,
         "attested": 0,
         "units": 24
@@ -6775,7 +6488,7 @@
       "promotion": {
         "spec": "e8dffc14e4ae",
         "source": "b2706d215970847c",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 25,
         "attested": 0,
         "units": 25
@@ -6924,7 +6637,7 @@
       "promotion": {
         "spec": "c42cdd481052",
         "source": "b03352118c34029e",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 45,
         "attested": 0,
         "units": 45
@@ -7066,7 +6779,7 @@
       "promotion": {
         "spec": "516c502017cf",
         "source": "0de72aa96c0cbf42",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 37,
         "attested": 0,
         "units": 37
@@ -7079,7 +6792,7 @@
       "title": "Pelagic Observatory — Liquid Glass HUD",
       "category": "rendering",
       "status": "draft",
-      "specStatus": "draft",
+      "specStatus": "frozen",
       "requiresDevTools": false,
       "learning": {
         "goal": "在移动场景上用一次背景捕获驱动多个真折射 HUD 表面",
@@ -7247,7 +6960,7 @@
       "promotion": {
         "spec": "691785c7d88e",
         "source": "3b3048fbb3275f5f",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 22,
         "attested": 0,
         "units": 22
@@ -7338,7 +7051,7 @@
       "promotion": {
         "spec": "3dc08a803d09",
         "source": "77978071ea70ce35",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 14,
         "attested": 0,
         "units": 14
@@ -7432,7 +7145,7 @@
       "promotion": {
         "spec": "d332c2a0874b",
         "source": "1c35d1d3e8c24f0e",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 16,
         "attested": 0,
         "units": 16
@@ -7768,7 +7481,7 @@
       "promotion": {
         "spec": "03d09d051045",
         "source": "8c2c756a8e99932b",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 23,
         "attested": 0,
         "units": 23
@@ -7893,7 +7606,7 @@
       "promotion": {
         "spec": "bb797e169f9a",
         "source": "485715f20cfa3290",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 31,
         "attested": 0,
         "units": 31
@@ -7993,9 +7706,9 @@
         "capability": []
       },
       "promotion": {
-        "spec": "3551d7ace883",
-        "source": "7add401a7a5e9dd7",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "6c634bfff29a",
+        "source": "7e706d8456ee8eb1",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 22,
         "attested": 0,
         "units": 22
@@ -8086,7 +7799,7 @@
       "promotion": {
         "spec": "57a35450dc95",
         "source": "7517caefdbe8802f",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 16,
         "attested": 0,
         "units": 16
@@ -8195,7 +7908,7 @@
       "promotion": {
         "spec": "fc9bfe4f1c26",
         "source": "20f11d26e9b06084",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 25,
         "attested": 0,
         "units": 25
@@ -8334,7 +8047,7 @@
       "promotion": {
         "spec": "0dac7344c814",
         "source": "3185e7f6fe4b2b48",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 36,
         "attested": 0,
         "units": 36
@@ -8441,7 +8154,7 @@
       "promotion": {
         "spec": "a60808cc9b2d",
         "source": "4a090376a6375b36",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 21,
         "attested": 0,
         "units": 21
@@ -8546,7 +8259,7 @@
       "promotion": {
         "spec": "f2bd11247de3",
         "source": "8d183eb8d031b279",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 21,
         "attested": 0,
         "units": 21
@@ -8655,7 +8368,7 @@
       "promotion": {
         "spec": "4e2e445e2a98",
         "source": "ce052ed83cc90a95",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 25,
         "attested": 0,
         "units": 25
@@ -8837,7 +8550,7 @@
       "promotion": {
         "spec": "89ecaa27ffdb",
         "source": "a51f6d658d115a46",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 62,
         "attested": 0,
         "units": 62
@@ -8941,7 +8654,7 @@
       "promotion": {
         "spec": "203f4f311c0b",
         "source": "fd979e704b0fa6c1",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 21,
         "attested": 0,
         "units": 21
@@ -9042,7 +8755,7 @@
       "promotion": {
         "spec": "abe438ba1222",
         "source": "f83475ba04b23763",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 19,
         "attested": 0,
         "units": 19
@@ -9148,7 +8861,7 @@
       "promotion": {
         "spec": "f7a11b7992de",
         "source": "8a562381af5876cb",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 22,
         "attested": 0,
         "units": 22
@@ -9325,7 +9038,7 @@
       "promotion": {
         "spec": "4aa1b0553603",
         "source": "b46ab04ed8c9b2e2",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 61,
         "attested": 0,
         "units": 61
@@ -9438,7 +9151,7 @@
       "promotion": {
         "spec": "c0d42af29914",
         "source": "16bbc63646599b56",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 28,
         "attested": 0,
         "units": 28
@@ -9554,7 +9267,7 @@
       "promotion": {
         "spec": "11d86aca4ffd",
         "source": "b910e492ab3c99fd",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 31,
         "attested": 0,
         "units": 31
@@ -9661,7 +9374,7 @@
       "promotion": {
         "spec": "414e57637b2f",
         "source": "23ff32f2b04abb5a",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 23,
         "attested": 0,
         "units": 23
@@ -9885,7 +9598,7 @@
       "promotion": {
         "spec": "6cf98c815458",
         "source": "c4d2a3f10503ceb9",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 85,
         "attested": 0,
         "units": 85
@@ -9993,7 +9706,7 @@
       "promotion": {
         "spec": "679348ba6ca7",
         "source": "c7aaaf8d7e935e74",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 24,
         "attested": 0,
         "units": 24
@@ -10109,7 +9822,7 @@
       "promotion": {
         "spec": "3a33e8470406",
         "source": "b0d669079a3e27a3",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 30,
         "attested": 0,
         "units": 30
@@ -10285,7 +9998,7 @@
       "promotion": {
         "spec": "31ad85d68ae2",
         "source": "0b9d615d0b38693d",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 57,
         "attested": 0,
         "units": 57
@@ -10392,7 +10105,7 @@
       "promotion": {
         "spec": "eb9e9de757e9",
         "source": "a51696c718c2af5c",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 23,
         "attested": 0,
         "units": 23
@@ -10501,7 +10214,7 @@
       "promotion": {
         "spec": "ba5cfcc9eb5b",
         "source": "a8aa732d8837e6c8",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 25,
         "attested": 0,
         "units": 25
@@ -10619,7 +10332,7 @@
       "promotion": {
         "spec": "ffa5adffa8a9",
         "source": "4cbb6eb95ec9b214",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 33,
         "attested": 0,
         "units": 33
@@ -10720,7 +10433,7 @@
       "promotion": {
         "spec": "79c65346c480",
         "source": "cfd361f0e1369cc3",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 18,
         "attested": 0,
         "units": 18
@@ -10851,7 +10564,7 @@
       "promotion": {
         "spec": "aa2c9c573424",
         "source": "8d1360c7ffb96155",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 35,
         "attested": 0,
         "units": 35
@@ -10973,7 +10686,7 @@
       "promotion": {
         "spec": "027f9c6f22cf",
         "source": "7c55d767a20d0caa",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 35,
         "attested": 0,
         "units": 35
@@ -11128,7 +10841,7 @@
       "promotion": {
         "spec": "55b98a111bc1",
         "source": "860768f3941d7dff",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 47,
         "attested": 0,
         "units": 47
@@ -11250,7 +10963,7 @@
       "promotion": {
         "spec": "1c0010ce0740",
         "source": "cd75dcb9b3c7a69f",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 32,
         "attested": 0,
         "units": 32
@@ -11357,7 +11070,7 @@
       "promotion": {
         "spec": "8fb0300091bb",
         "source": "ac2ad052249e06af",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 23,
         "attested": 0,
         "units": 23
@@ -11551,7 +11264,7 @@
       "promotion": {
         "spec": "2924ef8c463d",
         "source": "2e6dbc83e69176ef",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 69,
         "attested": 0,
         "units": 69
@@ -11656,7 +11369,7 @@
       "promotion": {
         "spec": "df85dd1e8123",
         "source": "1e97ac75f2a9f38f",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 21,
         "attested": 0,
         "units": 21
@@ -11770,7 +11483,7 @@
       "promotion": {
         "spec": "070df733f068",
         "source": "f5ad1388893fcc15",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 29,
         "attested": 0,
         "units": 29
@@ -11882,7 +11595,7 @@
       "promotion": {
         "spec": "5e9a56f9e4d6",
         "source": "7d9357f712fd6afd",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 27,
         "attested": 0,
         "units": 27
@@ -11982,7 +11695,7 @@
       "promotion": {
         "spec": "359302f37ee8",
         "source": "bfb3b149c978500f",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 19,
         "attested": 0,
         "units": 19
@@ -12089,7 +11802,7 @@
       "promotion": {
         "spec": "42ac85f4d283",
         "source": "888e4f69808a0c53",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 23,
         "attested": 0,
         "units": 23
@@ -12233,7 +11946,7 @@
       "promotion": {
         "spec": "30f3848c9bf2",
         "source": "7391fe4bff75816e",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 44,
         "attested": 0,
         "units": 44
@@ -12339,7 +12052,7 @@
       "promotion": {
         "spec": "09efb0d2382c",
         "source": "ba28a0e1f5ed04ad",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 22,
         "attested": 0,
         "units": 22
@@ -12454,7 +12167,7 @@
       "promotion": {
         "spec": "103676084a48",
         "source": "1721c45a5d158484",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 30,
         "attested": 0,
         "units": 30
@@ -12652,7 +12365,7 @@
       "promotion": {
         "spec": "5708a65d0f42",
         "source": "02d565acd823bc68",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 70,
         "attested": 0,
         "units": 70
@@ -12752,7 +12465,7 @@
       "promotion": {
         "spec": "39e4aa1ca1b9",
         "source": "476470486c6d0c4f",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 19,
         "attested": 0,
         "units": 19
@@ -12963,7 +12676,7 @@
       "promotion": {
         "spec": "b143498dced9",
         "source": "8fa976235c18bda7",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 76,
         "attested": 0,
         "units": 76
@@ -13070,7 +12783,7 @@
       "promotion": {
         "spec": "8d3ecabd9775",
         "source": "f63c8c756aa249fa",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 23,
         "attested": 0,
         "units": 23
@@ -13185,7 +12898,7 @@
       "promotion": {
         "spec": "aba2d336dced",
         "source": "0aba272be450bb84",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 30,
         "attested": 0,
         "units": 30
@@ -13292,7 +13005,7 @@
       "promotion": {
         "spec": "7331fcb3f758",
         "source": "27a3e28361542221",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 23,
         "attested": 0,
         "units": 23
@@ -13387,7 +13100,7 @@
       "promotion": {
         "spec": "facc0dffdcae",
         "source": "368e3df77b65f7b7",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 18,
         "attested": 0,
         "units": 18
@@ -13523,7 +13236,7 @@
       "promotion": {
         "spec": "83e8aa4de17a",
         "source": "22ad5db42f3d1a3a",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 37,
         "attested": 0,
         "units": 37
@@ -13628,7 +13341,7 @@
       "promotion": {
         "spec": "d84e10888320",
         "source": "e269d7b6ad864d3d",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 22,
         "attested": 0,
         "units": 22
@@ -13721,9 +13434,9 @@
         "capability": []
       },
       "promotion": {
-        "spec": "5b954574f669",
-        "source": "e5951aeb106da7e3",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "6ebe13bfd0f1",
+        "source": "2ff039918ef5bbfe",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 16,
         "attested": 0,
         "units": 16
@@ -13819,7 +13532,7 @@
       "promotion": {
         "spec": "2a0473dbdd79",
         "source": "c58257e3098e3e82",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 19,
         "attested": 0,
         "units": 19
@@ -13924,7 +13637,7 @@
       "promotion": {
         "spec": "ea18270871e1",
         "source": "013fd4d57716343e",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 21,
         "attested": 0,
         "units": 21
@@ -14019,7 +13732,7 @@
       "promotion": {
         "spec": "5e1972835b36",
         "source": "f5b889e8a655bb9c",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 18,
         "attested": 0,
         "units": 18
@@ -14113,7 +13826,7 @@
       "promotion": {
         "spec": "4ada25082207",
         "source": "10bae6c176697a46",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 18,
         "attested": 0,
         "units": 18
@@ -14277,96 +13990,10 @@
       "promotion": {
         "spec": "5921a5fa608c",
         "source": "d9b62d4d799956ec",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 50,
         "attested": 0,
         "units": 50
-      }
-    },
-    {
-      "dir": "metaball-isosurface",
-      "id": "metaball-isosurface",
-      "version": "1.0.0",
-      "title": "Pelagic Forms | Metaball Isosurface",
-      "category": "rendering",
-      "status": "draft",
-      "specStatus": "draft",
-      "requiresDevTools": false,
-      "learning": {
-        "goal": "Ten merging metaballs and a soft-liquid alternative on an owned native indexed mesh.",
-        "points": [
-          "Field and native indexed geometry change",
-          "Bounded ripple sheet replaces the ten-body field",
-          "Deterministic initial photograph and physics state return"
-        ]
-      },
-      "effect": {
-        "functional": "Ten merging metaballs and a soft-liquid alternative on an owned native indexed mesh.",
-        "visual": "Ten merging metaballs and a soft-liquid alternative on an owned native indexed mesh."
-      },
-      "api": {
-        "primary": [
-          "createAirApp",
-          "AirMarchingMesh"
-        ],
-        "supporting": [
-          "MeshRenderer",
-          "createStepClock"
-        ],
-        "claims": [
-          "createAirApp",
-          "AirMarchingMesh",
-          "MeshRenderer",
-          "createStepClock"
-        ]
-      },
-      "capabilities": [
-        "rendering"
-      ],
-      "scene": {
-        "expectedGraph": {
-          "nodes": [
-            "Surface camera",
-            "Ten-source native indexed surface",
-            "Graphite plinth"
-          ]
-        }
-      },
-      "interaction": {
-        "steps": [
-          {
-            "action": "Drag across the surface",
-            "expected": "Field and native indexed geometry change"
-          },
-          {
-            "action": "Switch to Soft liquid pool",
-            "expected": "Bounded ripple sheet replaces the ten-body field"
-          },
-          {
-            "action": "Reset",
-            "expected": "Deterministic initial photograph and physics state return"
-          }
-        ]
-      },
-      "ready": {
-        "validators": [
-          "scene-ready"
-        ]
-      },
-      "validation": {
-        "functional": [
-          "scene-ready",
-          "node-exists",
-          "no-runtime-error"
-        ],
-        "interaction": [
-          "frame-diff"
-        ],
-        "visual": [
-          "visible-frame"
-        ],
-        "lifecycle": [],
-        "capability": []
       }
     },
     {
@@ -14501,7 +14128,7 @@
       "promotion": {
         "spec": "1e712e56bb86",
         "source": "32b3409124678f98",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 45,
         "attested": 0,
         "units": 45
@@ -14514,7 +14141,7 @@
       "title": "FORM / MATTER — GPU Morph Fields",
       "category": "rendering",
       "status": "draft",
-      "specStatus": "draft",
+      "specStatus": "frozen",
       "requiresDevTools": false,
       "learning": {
         "goal": "用原生索引实例化与 GPU 形态纹理连续变形文字、网格和图像",
@@ -14586,97 +14213,13 @@
       }
     },
     {
-      "dir": "multi-camera-depth-ao",
-      "id": "multi-camera-depth-ao",
-      "version": "1.0.0",
-      "title": "Multi-Camera Depth / AO Laboratory",
-      "category": "rendering",
-      "status": "draft",
-      "specStatus": "draft",
-      "requiresDevTools": false,
-      "learning": {
-        "goal": "Verify real per-camera depth and AO ownership in a single interactive composed application.",
-        "points": [
-          "One shared Custom Forward depth writer per independent camera",
-          "The explicitly requested camera samples its own depth; the other camera and native labels stay independent",
-          "Physical target textures sampled by native GPU with backend-correct raster orientation"
-        ]
-      },
-      "effect": {
-        "functional": "Deterministic reset, A contact AO, independent depth A/B, camera reorder, actual glTF cutout rotation, responsive independent native UI.",
-        "visual": "Two live camera panels with warm geometry, masked green plane, optional actual linear depth visualization and upright native labels."
-      },
-      "api": {
-        "primary": [
-          "postProcess.HBAO",
-          "postProcess.BasePass",
-          "RenderTexture"
-        ],
-        "supporting": [
-          "createAirApp",
-          "rendering.getCustomPipeline",
-          "GLTFLoader",
-          "Camera",
-          "Label",
-          "utils.createMesh"
-        ],
-        "claims": [
-          "createAirApp",
-          "RenderTexture",
-          "postProcess.BasePass",
-          "rendering.getCustomPipeline",
-          "postProcess.HBAO",
-          "GLTFLoader",
-          "Camera",
-          "Label",
-          "utils.createMesh"
-        ]
-      },
-      "capabilities": [
-        "rendering"
-      ],
-      "scene": {
-        "expectedGraph": {
-          "nodes": [
-            "Camera A: contact AO",
-            "Camera B: depth explicitly requested",
-            "Independent two-target compositor",
-            "Native UI no AO"
-          ]
-        }
-      },
-      "interaction": {
-        "steps": []
-      },
-      "ready": {
-        "validators": [
-          "scene-ready"
-        ]
-      },
-      "validation": {
-        "functional": [
-          "scene-ready",
-          "node-exists",
-          "no-runtime-error"
-        ],
-        "visual": [
-          "visible-frame"
-        ],
-        "interaction": [],
-        "lifecycle": [
-          "resource-released"
-        ],
-        "capability": []
-      }
-    },
-    {
       "dir": "neon-city",
       "id": "neon-city",
       "version": "1.0.0",
       "title": "Neon City: Instanced Night Metropolis",
       "category": "rendering",
       "status": "draft",
-      "specStatus": "draft",
+      "specStatus": "frozen",
       "requiresDevTools": false,
       "learning": {
         "goal": "以霓虹夜城复合场景打通「自定义 GLSL × GPU 实例化 × 场景雾」的组合链路：~340 楼 1 draw、420 条顶点动画雨零 CPU 成本、加法混合光效、60fps",
@@ -14881,7 +14424,7 @@
       "promotion": {
         "spec": "f8d0a833da2d",
         "source": "1804d7a50f05df91",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 3,
         "attested": 0,
         "units": 3
@@ -14975,7 +14518,7 @@
       "promotion": {
         "spec": "1600f4b3bd82",
         "source": "5a3ed945031356f0",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 18,
         "attested": 0,
         "units": 18
@@ -15085,7 +14628,7 @@
       "promotion": {
         "spec": "f434218d7b1e",
         "source": "04d21d6a2f961c24",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 24,
         "attested": 0,
         "units": 24
@@ -15190,7 +14733,7 @@
       "promotion": {
         "spec": "1e951dea23af",
         "source": "143ddfb3b88e6fa4",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 21,
         "attested": 0,
         "units": 21
@@ -15308,7 +14851,7 @@
       "promotion": {
         "spec": "349a6cfe97c5",
         "source": "e7104fac7b11ed58",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 33,
         "attested": 0,
         "units": 33
@@ -15509,7 +15052,7 @@
       "promotion": {
         "spec": "9cad82ae2901",
         "source": "6647945ed1133b9b",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 81,
         "attested": 0,
         "units": 81
@@ -15614,7 +15157,7 @@
       "promotion": {
         "spec": "d86a708ca70d",
         "source": "76793cbeacb700ba",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 21,
         "attested": 0,
         "units": 21
@@ -15710,7 +15253,7 @@
       "promotion": {
         "spec": "adcedee647c1",
         "source": "58438f35cfba2029",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 19,
         "attested": 0,
         "units": 19
@@ -15811,7 +15354,7 @@
       "promotion": {
         "spec": "4b30e4fbe723",
         "source": "734a03c5b92dfce8",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 18,
         "attested": 1,
         "units": 19
@@ -15883,7 +15426,7 @@
       "promotion": {
         "spec": "5f5dce1baf01",
         "source": "57a546012fee3bed",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 2,
         "attested": 0,
         "units": 2
@@ -16030,7 +15573,7 @@
       "promotion": {
         "spec": "b0aac0b89ee8",
         "source": "fc10897d37d4d02b",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 23,
         "attested": 11,
         "units": 34
@@ -16043,7 +15586,7 @@
       "title": "Native 3D Particles",
       "category": "rendering",
       "status": "draft",
-      "specStatus": "draft",
+      "specStatus": "frozen",
       "requiresDevTools": false,
       "learning": {
         "goal": "无编辑器资产装配原生 CPU/GPU 粒子与拖尾",
@@ -16105,98 +15648,6 @@
         ],
         "interaction": [],
         "lifecycle": [],
-        "capability": []
-      }
-    },
-    {
-      "dir": "physical-material-laboratory",
-      "id": "physical-material-laboratory",
-      "version": "1.0.0",
-      "title": "Material Atlas | Physical Material Laboratory",
-      "category": "rendering",
-      "status": "draft",
-      "specStatus": "draft",
-      "requiresDevTools": false,
-      "learning": {
-        "goal": "Compare native physical material responses under controlled illumination",
-        "points": [
-          "Compare extension strength and roughness",
-          "Reproduce initial seeded layout",
-          "Disclose unsupported dispersion backend"
-        ]
-      },
-      "effect": {
-        "functional": "Selectable material parameters, lighting modes, deterministic reset; actual release and reacquisition of owned native glTF/renderer/transmission/environment resources through the shared lifecycle contract.",
-        "visual": "Native rough metal, porcelain, clearcoat, brushed bronze, glTF sheen, thin-film oxide, POM relief and retroreflection; gated dispersion"
-      },
-      "api": {
-        "primary": [
-          "createAirApp",
-          "GLTFLoader"
-        ],
-        "supporting": [
-          "TextureCube",
-          "Material.setProperty",
-          "createStepClock",
-          "AirTransmissionCapture"
-        ],
-        "claims": [
-          "createAirApp",
-          "GLTFLoader",
-          "TextureCube",
-          "Material.setProperty",
-          "createStepClock",
-          "AirTransmissionCapture"
-        ]
-      },
-      "capabilities": [
-        "rendering"
-      ],
-      "scene": {
-        "expectedGraph": {
-          "nodes": [
-            "Atlas camera",
-            "Independent directional",
-            "Independent fill"
-          ]
-        }
-      },
-      "interaction": {
-        "steps": [
-          {
-            "action": "Switch lights, change swatch controls",
-            "expected": "Observed native output and properties change"
-          },
-          {
-            "action": "Reset",
-            "expected": "Initial native photograph reproduced"
-          },
-          {
-            "action": "Execute the resource lifecycle contract",
-            "expected": "Retire owned native resources and cache entries, observe two real director update/draw cycles, reacquire distinct live resources and preserve the actual material scene"
-          }
-        ]
-      },
-      "ready": {
-        "validators": [
-          "scene-ready"
-        ]
-      },
-      "validation": {
-        "functional": [
-          "scene-ready",
-          "node-exists",
-          "no-runtime-error"
-        ],
-        "interaction": [
-          "frame-diff"
-        ],
-        "visual": [
-          "visible-frame"
-        ],
-        "lifecycle": [
-          "resource-released"
-        ],
         "capability": []
       }
     },
@@ -16325,7 +15776,7 @@
       "promotion": {
         "spec": "2992f3827c45",
         "source": "0c29ffa9f366c5cf",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 33,
         "attested": 3,
         "units": 36
@@ -16464,7 +15915,7 @@
       "promotion": {
         "spec": "1146afbe7bfc",
         "source": "651f615374c33ffe",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 30,
         "attested": 3,
         "units": 33
@@ -16487,13 +15938,13 @@
           "碰撞过滤是双向与运算，且 `Collider.collisionMask` 默认只有 `PhysicsGroup.DEFAULT(1)`：只 `setGroup(2)` 的那一侧会被静默摘出所有配对（第一阶段 enter/stay 恒 0，不是「触发器坏了」），必须 crate 与 sensor 两侧都 `setMask(0xffffffff)` 才拿到 enter/stay/exit = 1/1/1。`emitEvents()` 在 builtin 下只发 trigger ⇒ `onCollisionEnter` 计数恒 0，别指望接触回调",
           "变换同步是惰性的三态：点击后 `setPosition` 的那一帧，`worldBounds`/三类查询仍旧值（`unsynced` 与点击前 `before` 逐字段全等），只有 `syncSceneToPhysics()` 之后（`now`）才落到新位置 ⇒ 断言必须同时钉住三态，否则会把自己的读回时序当成引擎行为",
           "查询的能力边界要读回而不是猜：命中法线恒为 `Vec3.ZERO`（`builtin-world.ts` 写死）、`raycast()` 结果按刚体注册序而非距离序、`PhysicsRayResult.segmentIndex` 从不赋值（typeof 为 undefined）、`raycastClosestResult` 是复用的池对象（命中与不命中三处读回 `instanceof PhysicsRayResult` 全为 true）、`sweepBox/sweepBoxClosest` 在 builtin 下恒不命中（传 `new Quat()` 姿态也是 0 条）、`MeshCollider` 进不了世界（`shapeCount` 5 里不含它，`trimeshShapeCtor` 是 Object、`trimeshInWorld` false）",
-          "尺寸合同：`CapsuleCollider.height` 在 `onLoad` 之前设置总高，#112 已修复 builtin 初始化；组件总高 1.6、半圆柱高 0.4，世界胶囊 `2*(halfHeight+radius)` = 1.6；`primitives.capsule(radiusTop, radiusBottom, height)` 与 `box(opts)`/`sphere(radius)` 签名不对称，照 sphere 的写法 `capsule(0.4, 1.6)` 会算出 `torsoHeight=0` 的退化碗形 ⇒ 视觉对不对只能靠网格 `minPosition/maxPosition` 回读判定",
+          "胶囊总高包括两端半球。半径 0.4、总高 1.6 时，圆柱段高度为 0.8。创建对应网格使用 primitives.capsule(0.4, 0.4, 1.6)，分别传入上半径、下半径和总高。",
           "框架层「类」本身各有契约，不能靠 `instance` 一条路取证：`Collider` 的构造签名是 `new Collider(type: EColliderType)`（可直接 `new`，裸实例 `shape` 仍是 null，但 `worldBounds` 读到的是 `geometry.AABB` 的构造默认值——中心 0、半长 1，不是零盒）；`PhysicsMaterial` 是 `Asset` 子类、默认 friction 0.6 / restitution 0、构造即自动进 `PhysicsMaterial.allMaterials`，而 `BuiltinShape.setMaterial(v){}` 是空实现 ⇒ 材质永远进不了世界形状（`matShapeHasNoMaterial=true`、`matShapeCtorStillBuiltin=\"BuiltinBoxShape\"`），这是「builtin 不模拟」的第 4 条独立证据；`PhysicsSystem` 的单例 `_instance` 由 `constructAndRegister()` 建立且该静态方法幂等（再调一次 `instance` 不变），但它并不禁止 `new PhysicsSystem()`——游离实例的 `physicsWorld` getter 读的是 selector 模块级状态，因此 `sysStraySeesSameWorld=true`（拿到的仍是真世界）；`PhysicsRayResult` 可自构造（新实例 distance 0、collider null、hitPoint 零向量，与池对象同类），`raycastClosestResult` 只是它的字段实例"
         ]
       },
       "effect": {
-        "functional": "Scene 含 9 节点：Main Camera（PERSPECTIVE fov45 near0.1 far100，SOLID_COLOR clearColor(22,28,40,255)，visibility=Layers.Enum.DEFAULT）、Main Light（DirectionalLight illuminance 20000）、Ground（STATIC + BoxCollider 9×0.3×6，中心 (0,-0.15,0)）、Crate（DYNAMIC + BoxCollider 1.5³，初始 (-2.2,0.75,0)，mass2.5/useGravity/allowSleep/linearDamping0.2/angularDamping0.3）、Ball（STATIC + SphereCollider r0.7，(0,0.7,0)）、Capsule（KINEMATIC + CapsuleCollider r0.4/height1.6 轴向Y，(2.2,0.8,0)）、Sensor（STATIC + BoxCollider 2³、needTriggerEvent，(-2.2,3.6,0)，无网格）、Trimesh（torus 0.5/0.18 + MeshCollider，(4.2,0.9,0)）、PhysicsHost（每帧 readback）。后端读回：worldCtor=BuiltInWorld、flagBuiltin=true、flagCannon/flagBullet/flagPhysx/flagNone=false、flatSelectorId=box2d（扁平 selector 是 2D 那个，wrapper 13 个）、bodyCount=5、shapeCount=5、trimeshInWorld=false、enabled/autoSimulation/allowSleep=true、maxSubSteps=1、fixedTimeStep=0.02、gravity=(0,-10,0)、minVolumeSize=0.00001。形状身份：ground/crate=BuiltinBoxShape、ball=BuiltinSphereShape、capsule=BuiltinCapsuleShape、trimesh=Object；世界几何 groundSize 9/0.3/6、ballWorldRadius0.7、capsuleShapeTotalHeight1.6（组件 height 1.6，halfHeight0.4，AABB halfY0.8）、crateObbHalfX0.75。不模拟读回：stepsRun=60 后 crateDrift X/Y/Z=0、crateObbCenterDriftX=0、linearSentinel=(9,9,9)、angularSentinel=(8,8,8) 未被写、massReadBack=2.5、isAwakeReadBack=true、obbCenterPreSyncX=0 而 obbCenterAfterFirstSyncX=-2.2（惰性同步）。触发三态（先复现静默过滤再补 mask）：trigEnterFiltered=0/trigStayFiltered=0 → 两侧 setMask(0xffffffff) 后 trigEnter=1、trigStay=1、trigExit=1、trigCollision=0、trigSelfName=Sensor、trigOtherName=Crate、trigNeedEventSensor=true/trigNeedEventCrate=false、trigMaskAfterFix=trigSensorMaskAfterFix=4294967295。查询读回：raycast((-6,0.75,0)→+X) 命中 Ball,Capsule（注册序，首命中距离 5.3）、crate-only 组 0 命中、穿球内部命中 Ball,Capsule、传感器方向命中 Crate,Sensor（firstDist 3.05）、法线恒 (0,0,0)；raycastClosest 同上首条；lineStripCast 三段命中 Ball,Capsule 且 stripFirstSegType=undefined；sweepBox/sweepBoxClosest 恒 false/0 条。点击后三态：before 与 unsynced 逐字段全等（crateAabbcY=0.75、nearXName=Crate、castXNames=Ball,Capsule,Crate、stripCount=3），now 相对它们只在 33 个字段上变化（crateAabbcY=3.6、nearXName=Ball、castXNames=Ball,Capsule、stripCount=2 等）。框架类构造契约（一次性 memoize，整页各一个）：new Collider(crateCollider.type) 裸实例 type=0 与原 collider 一致、instanceof Collider 与 instanceof Component 均 true、shape===null、sharedMaterial===null、worldBounds 读 geometry.AABB 默认值（center.x=0、halfExtents.x=1）；new PhysicsMaterial() 默认 friction=0.6 / restitution=0、自动进 allMaterials（matInAllMaterials=true），赋给 crateCollider.sharedMaterial 后读回 matSharedIsMine=true、matFrictionOnCollider=0.9，但世界形状上没有材质（matShapeHasNoMaterial=true、matShapeCtorStillBuiltin=BuiltinBoxShape）；new PhysicsSystem() 游离实例 instanceof PhysicsSystem=true 且不是单例（sysStrayNotSingleton=true），其 physicsWorld 与单例同一个（sysStraySeesSameWorld=true，getter 读 selector 模块级状态），PhysicsSystem.constructAndRegister() 再调一次 instance 不变（幂等）；new PhysicsRayResult() distance=0、collider=null、hitPoint=\"0,0,0\"、与池对象 raycastClosestResult 同类（rayResFreshSameClassAsPooled=true），后者 instanceof 成立且就是 PhysicsSystem.instance 的字段实例。V1.2 三引擎矩阵按 304 条 probeEquals（274 顶层 + 15×2 个 before./unsynced. 判别字段）逐路径钉死，实测 0 条跨引擎差、0 条次间漂移。",
-        "visual": "深底一屏：灰色地面长条横贯下方，其上左橙木箱、中绿球、右蓝胶囊、最右紫色圆环四个受光体（DirectionalLight illuminance 20000，与 examples/gltf-viewer 同档）；触发盒无形态。真实点击把木箱瞬移到半空触发盒里——因 builtin 不积分，它停在那儿不下落（截图取点击后状态，frameChanged=false 即此事实）。材质在本例只是让物理状态「看得见」的手段，逐节点 effect/属性取证由 examples/mesh-sphere 的 material-property 承担；本例的判别力全在 304 条物理 probeEquals 上"
+        "functional": "Scene 含 9 节点：Main Camera（PERSPECTIVE fov45 near0.1 far100，SOLID_COLOR clearColor(22,28,40,255)，visibility=Layers.Enum.DEFAULT）、Main Light（DirectionalLight illuminance 20000）、Ground（STATIC + BoxCollider 9×0.3×6，中心 (0,-0.15,0)）、Crate（DYNAMIC + BoxCollider 1.5³，初始 (-2.2,0.75,0)，mass2.5/useGravity/allowSleep/linearDamping0.2/angularDamping0.3）、Ball（STATIC + SphereCollider r0.7，(0,0.7,0)）、Capsule（KINEMATIC + CapsuleCollider r0.4/height1.6 轴向Y，(2.2,0.8,0)）、Sensor（STATIC + BoxCollider 2³、needTriggerEvent，(-2.2,3.6,0)，无网格）、Trimesh（torus 0.5/0.18 + MeshCollider，(4.2,0.9,0)）、PhysicsHost（每帧 readback）。后端读回：worldCtor=BuiltInWorld、flagBuiltin=true、flagCannon/flagBullet/flagPhysx/flagNone=false、flatSelectorId=box2d（扁平 selector 是 2D 那个，wrapper 13 个）、bodyCount=5、shapeCount=5、trimeshInWorld=false、enabled/autoSimulation/allowSleep=true、maxSubSteps=1、fixedTimeStep=0.02、gravity=(0,-10,0)、minVolumeSize=0.00001。形状身份：ground/crate=BuiltinBoxShape、ball=BuiltinSphereShape、capsule=BuiltinCapsuleShape、trimesh=Object；世界几何 groundSize 9/0.3/6、ballWorldRadius0.7、capsuleShapeTotalHeight1.6（圆柱段半高 0.4，包围盒半高 0.8）、crateObbHalfX0.75。不模拟读回：stepsRun=60 后 crateDrift X/Y/Z=0、crateObbCenterDriftX=0、linearSentinel=(9,9,9)、angularSentinel=(8,8,8) 未被写、massReadBack=2.5、isAwakeReadBack=true、obbCenterPreSyncX=0 而 obbCenterAfterFirstSyncX=-2.2（惰性同步）。触发三态（先复现静默过滤再补 mask）：trigEnterFiltered=0/trigStayFiltered=0 → 两侧 setMask(0xffffffff) 后 trigEnter=1、trigStay=1、trigExit=1、trigCollision=0、trigSelfName=Sensor、trigOtherName=Crate、trigNeedEventSensor=true/trigNeedEventCrate=false、trigMaskAfterFix=trigSensorMaskAfterFix=4294967295。查询读回：raycast((-6,0.75,0)→+X) 命中 Ball,Capsule（注册序，首命中距离 5.3）、crate-only 组 0 命中、穿球内部命中 Ball,Capsule、传感器方向命中 Crate,Sensor（firstDist 3.05）、法线恒 (0,0,0)；raycastClosest 同上首条；lineStripCast 三段命中 Ball,Capsule 且 stripFirstSegType=undefined；sweepBox/sweepBoxClosest 恒 false/0 条。点击后三态：before 与 unsynced 逐字段全等（crateAabbcY=0.75、nearXName=Crate、castXNames=Ball,Capsule,Crate、stripCount=3），now 相对它们只在 33 个字段上变化（crateAabbcY=3.6、nearXName=Ball、castXNames=Ball,Capsule、stripCount=2 等）。框架类构造契约（一次性 memoize，整页各一个）：new Collider(crateCollider.type) 裸实例 type=0 与原 collider 一致、instanceof Collider 与 instanceof Component 均 true、shape===null、sharedMaterial===null、worldBounds 读 geometry.AABB 默认值（center.x=0、halfExtents.x=1）；new PhysicsMaterial() 默认 friction=0.6 / restitution=0、自动进 allMaterials（matInAllMaterials=true），赋给 crateCollider.sharedMaterial 后读回 matSharedIsMine=true、matFrictionOnCollider=0.9，但世界形状上没有材质（matShapeHasNoMaterial=true、matShapeCtorStillBuiltin=BuiltinBoxShape）；new PhysicsSystem() 游离实例 instanceof PhysicsSystem=true 且不是单例（sysStrayNotSingleton=true），其 physicsWorld 与单例同一个（sysStraySeesSameWorld=true，getter 读 selector 模块级状态），PhysicsSystem.constructAndRegister() 再调一次 instance 不变（幂等）；new PhysicsRayResult() distance=0、collider=null、hitPoint=\"0,0,0\"、与池对象 raycastClosestResult 同类（rayResFreshSameClassAsPooled=true），后者 instanceof 成立且就是 PhysicsSystem.instance 的字段实例。三引擎矩阵逐项检查 307 条 probeEquals，包括 275 个顶层字段、16 个 before 字段和 16 个 unsynced 字段。",
+        "visual": "深底一屏：灰色地面长条横贯下方，其上左橙木箱、中绿球、右蓝胶囊、最右紫色圆环四个受光体（DirectionalLight illuminance 20000，与 examples/gltf-viewer 同档）；触发盒无形态。真实点击把木箱瞬移到半空触发盒里——因 builtin 不积分，它停在那儿不下落（截图取点击后状态，frameChanged=false 即此事实）。材质在本例只是让物理状态「看得见」的手段，逐节点 effect/属性取证由 examples/mesh-sphere 的 material-property 承担；本例的判别力全在 307 条物理 probeEquals 上"
       },
       "api": {
         "primary": [
@@ -16646,9 +16097,9 @@
         "capability": []
       },
       "promotion": {
-        "spec": "c8e36fab4e52",
-        "source": "5a37fd3d3300ace6",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "2c6984c432ce",
+        "source": "abc3ebfd3bb38578",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 63,
         "attested": 6,
         "units": 69
@@ -16773,7 +16224,7 @@
       "promotion": {
         "spec": "3ff3f3d53ed9",
         "source": "6f5ec74fcc298655",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 30,
         "attested": 1,
         "units": 31
@@ -16908,7 +16359,7 @@
       "promotion": {
         "spec": "58000f69e95e",
         "source": "4022486e1efb0d2f",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 41,
         "attested": 0,
         "units": 41
@@ -16986,7 +16437,7 @@
       "promotion": {
         "spec": "d38351764399",
         "source": "9bd2de5487457126",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 3,
         "attested": 0,
         "units": 3
@@ -17092,7 +16543,7 @@
       "promotion": {
         "spec": "50bc153ddb1c",
         "source": "0fda4c96ce7a51a5",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 22,
         "attested": 0,
         "units": 22
@@ -17196,7 +16647,7 @@
       "promotion": {
         "spec": "e76a8b021e50",
         "source": "047accd37ce78909",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 21,
         "attested": 0,
         "units": 21
@@ -17301,7 +16752,7 @@
       "promotion": {
         "spec": "924c2a4ebd0a",
         "source": "5f322ef65443e136",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 22,
         "attested": 0,
         "units": 22
@@ -17556,7 +17007,7 @@
       "promotion": {
         "spec": "e568b27b4292",
         "source": "39da4211027d5d17",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 41,
         "attested": 0,
         "units": 41
@@ -17655,7 +17106,7 @@
       "promotion": {
         "spec": "7452de8c11ca",
         "source": "86784386074fa41c",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 23,
         "attested": 0,
         "units": 23
@@ -17745,7 +17196,7 @@
       "promotion": {
         "spec": "4daffe289d95",
         "source": "14dcaa1b1f04abd7",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 17,
         "attested": 1,
         "units": 18
@@ -17842,7 +17293,7 @@
       "promotion": {
         "spec": "4533f62e9a73",
         "source": "adc7fb751d03f149",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 17,
         "attested": 3,
         "units": 20
@@ -17934,7 +17385,7 @@
       "promotion": {
         "spec": "01b9b4271da2",
         "source": "8d42f5b915ecd42a",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 17,
         "attested": 2,
         "units": 19
@@ -18029,7 +17480,7 @@
       "promotion": {
         "spec": "dc7942ac2896",
         "source": "8dbf1e634cee45fa",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 17,
         "attested": 2,
         "units": 19
@@ -18152,7 +17603,7 @@
       "promotion": {
         "spec": "2722e26e69ef",
         "source": "1b32b52f85feeced",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 31,
         "attested": 1,
         "units": 32
@@ -18383,7 +17834,7 @@
       "promotion": {
         "spec": "a9a463d9ddd6",
         "source": "e97ce9a4fa3f9d5b",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 10,
         "attested": 0,
         "units": 10
@@ -18476,7 +17927,7 @@
       "promotion": {
         "spec": "f628bd4d35b5",
         "source": "4a9f2c0d68b5473f",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 16,
         "attested": 0,
         "units": 16
@@ -18581,7 +18032,7 @@
       "promotion": {
         "spec": "6e068a897412",
         "source": "da38bbe3d694f92f",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 19,
         "attested": 1,
         "units": 20
@@ -18694,7 +18145,7 @@
       "promotion": {
         "spec": "a9702becc446",
         "source": "ea8fcfd16e2050b1",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 19,
         "attested": 10,
         "units": 29
@@ -18819,7 +18270,7 @@
       "promotion": {
         "spec": "72ed9b905b71",
         "source": "99edfa6fc0060f0f",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 30,
         "attested": 0,
         "units": 30
@@ -18939,7 +18390,7 @@
       "promotion": {
         "spec": "df4aafe4741e",
         "source": "a50cd2eec17fb127",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 32,
         "attested": 0,
         "units": 32
@@ -19089,7 +18540,7 @@
       "promotion": {
         "spec": "5a70d2a55949",
         "source": "5634bc47e0491360",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 9,
         "attested": 0,
         "units": 9
@@ -19218,7 +18669,7 @@
       "promotion": {
         "spec": "b433fdcd5f3f",
         "source": "97e6541ef655741b",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 33,
         "attested": 0,
         "units": 33
@@ -19338,7 +18789,7 @@
       "promotion": {
         "spec": "7cada7a1d2e8",
         "source": "44799135077a57ae",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 31,
         "attested": 0,
         "units": 31
@@ -19599,7 +19050,7 @@
       "promotion": {
         "spec": "aa6124af339f",
         "source": "2ad33443613c3ad2",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 10,
         "attested": 0,
         "units": 10
@@ -19727,7 +19178,7 @@
       "promotion": {
         "spec": "0511f4496f87",
         "source": "cf3b46fa6ee333a1",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 10,
         "attested": 0,
         "units": 10
@@ -19876,7 +19327,7 @@
       "promotion": {
         "spec": "7b6c87587774",
         "source": "953812a8830331bd",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 10,
         "attested": 0,
         "units": 10
@@ -19996,7 +19447,7 @@
       "promotion": {
         "spec": "e6368aa5f054",
         "source": "99914ea1f7562a49",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 10,
         "attested": 0,
         "units": 10
@@ -20123,8 +19574,8 @@
       },
       "promotion": {
         "spec": "83c37e26d60a",
-        "source": "f67a1904c8e6c2b1",
-        "candidate": "0a6c249084b50f2f",
+        "source": "3d9090a8ef53410c",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 10,
         "attested": 0,
         "units": 10
@@ -20264,7 +19715,7 @@
       "promotion": {
         "spec": "861b2ebfc6d8",
         "source": "b2b514ac3a2e7a2c",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 10,
         "attested": 0,
         "units": 10
@@ -20390,7 +19841,7 @@
       "promotion": {
         "spec": "77f871a9a0e2",
         "source": "a161f758b3a1cc88",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 10,
         "attested": 0,
         "units": 10
@@ -20518,88 +19969,10 @@
       "promotion": {
         "spec": "9147fe82635b",
         "source": "8695e54b9086d945",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 10,
         "attested": 0,
         "units": 10
-      }
-    },
-    {
-      "dir": "shader-loading-laboratory",
-      "id": "shader-loading-laboratory",
-      "version": "1.0.0",
-      "title": "Shader Loading Laboratory",
-      "category": "shader",
-      "status": "draft",
-      "specStatus": "draft",
-      "requiresDevTools": false,
-      "learning": {
-        "goal": "Distinguish network asset completion, actual shader and native pipeline compilation, first submission, and independent screenshot evidence.",
-        "points": [
-          "Exercise 20/100/200 true WebGL2 macro combinations with a shared texture and an extra same-key material.",
-          "Independently cancel one subscription during a real slow resource, or terminate the caller on a finite deadline.",
-          "Observe native WebGPU asynchronous particle pipelines, same-key reuse, changed output format, invalid-entrypoint rejection, retry and deterministic first draw."
-        ]
-      },
-      "effect": {
-        "functional": "A resettable variant-grid recipe and a separate native WebGPU particle pipeline recipe share the readiness laboratory UI. Explicit failure and finite timeout do not make a scene ready.",
-        "visual": "A native 20/100/200 tile mosaic sampled from an original texture, and a distinct native GPU particle readback preview. The independent browser runner matches actual first-frame pixel evidence."
-      },
-      "api": {
-        "primary": [
-          "AssetBank.load",
-          "createAirScreenEffect",
-          "createAirGpuParticleField"
-        ],
-        "supporting": [
-          "AssetBank",
-          "Material.initialize",
-          "createStepClock"
-        ],
-        "claims": [
-          "AssetBank",
-          "AssetBank.load",
-          "createAirScreenEffect",
-          "Material.initialize",
-          "createStepClock",
-          "createAirGpuParticleField"
-        ]
-      },
-      "capabilities": [
-        "shader",
-        "rendering"
-      ],
-      "scene": {
-        "expectedGraph": {
-          "nodes": [
-            "Variant camera",
-            "Variant 0",
-            "Same key"
-          ]
-        }
-      },
-      "interaction": {
-        "steps": []
-      },
-      "ready": {
-        "validators": [
-          "scene-ready"
-        ]
-      },
-      "validation": {
-        "functional": [
-          "scene-ready",
-          "node-exists",
-          "no-runtime-error"
-        ],
-        "visual": [
-          "visible-frame"
-        ],
-        "interaction": [],
-        "lifecycle": [
-          "resource-released"
-        ],
-        "capability": []
       }
     },
     {
@@ -20723,7 +20096,7 @@
       "promotion": {
         "spec": "8f59f6314924",
         "source": "5e9447d56076c0f6",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 10,
         "attested": 0,
         "units": 10
@@ -20830,7 +20203,7 @@
       "promotion": {
         "spec": "b52811104524",
         "source": "f340a1320e3c5f8f",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 8,
         "attested": 0,
         "units": 8
@@ -20967,7 +20340,7 @@
       "promotion": {
         "spec": "3f86371c53fb",
         "source": "9358a56e3cdd832e",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 9,
         "attested": 0,
         "units": 9
@@ -21076,91 +20449,10 @@
       "promotion": {
         "spec": "518d13357d29",
         "source": "6d69e81117beae24",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 6,
         "attested": 0,
         "units": 6
-      }
-    },
-    {
-      "dir": "shared-transmission-studio",
-      "id": "shared-transmission-studio",
-      "version": "1.0.0",
-      "title": "Shared Transmission Studio",
-      "category": "materials",
-      "status": "draft",
-      "specStatus": "draft",
-      "requiresDevTools": false,
-      "learning": {
-        "goal": "Compare two independent native scene-color captures through shared glTF glass",
-        "points": [
-          "Share an authored material across 10 or 100 glass panels, then use individual live material instances.",
-          "See ordinary opaque and alpha-cutout slots captured, while ordinary alpha-blended and transmitting slots are excluded.",
-          "Pause a view without destroying its cached target, rebind and retire targets, and observe external values restored."
-        ]
-      },
-      "effect": {
-        "functional": "Controls change real glTF instance count, capture ownership, volume thickness, camera identity and render-target extent; reset recreates the original recipe.",
-        "visual": "Two colored optical test patterns and four actual WebGL2 render-target previews distinguish glass from the opaque capture. WebGPU deferred transmission is explicitly unsupported."
-      },
-      "api": {
-        "primary": [
-          "AirTransmissionCapture",
-          "AirTransmissionCapture.mainCamera",
-          "Renderer.getMaterialInstance"
-        ],
-        "supporting": [
-          "GLTFLoader",
-          "GLTFAsset.instantiate",
-          "RenderTexture.readPixels",
-          "Material.setProperty"
-        ],
-        "claims": [
-          "AirTransmissionCapture",
-          "AirTransmissionCapture.mainCamera",
-          "GLTFLoader",
-          "GLTFAsset.instantiate",
-          "Renderer.getMaterialInstance",
-          "RenderTexture.readPixels",
-          "Material.setProperty"
-        ]
-      },
-      "capabilities": [
-        "gltf",
-        "rendering"
-      ],
-      "scene": {
-        "expectedGraph": {
-          "nodes": [
-            "Jade main camera",
-            "Ultramarine main camera",
-            "Jade capture",
-            "Ultramarine capture"
-          ]
-        }
-      },
-      "interaction": {
-        "steps": []
-      },
-      "ready": {
-        "validators": [
-          "scene-ready"
-        ]
-      },
-      "validation": {
-        "functional": [
-          "scene-ready",
-          "node-exists",
-          "no-runtime-error"
-        ],
-        "visual": [
-          "visible-frame"
-        ],
-        "interaction": [],
-        "lifecycle": [
-          "resource-released"
-        ],
-        "capability": []
       }
     },
     {
@@ -21330,7 +20622,7 @@
       "promotion": {
         "spec": "01fa4e3a9f64",
         "source": "a454e3685141457c",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 54,
         "attested": 0,
         "units": 54
@@ -21425,6 +20717,11 @@
             "action": "单步选中实例",
             "buttonText": "Step 1/60s",
             "expected": "仅选中动画状态增加 1/60s 并采样；需状态快照证明，点击本身不是验收。"
+          },
+          {
+            "action": "恢复选中实例",
+            "buttonText": "Pause selected",
+            "expected": "第二个实例恢复播放，时钟再次推进。"
           },
           {
             "action": "修改 Morph 和 Instance X 后销毁/重建该 rig",
@@ -21611,7 +20908,7 @@
       "promotion": {
         "spec": "89466a671182",
         "source": "73db288ad023a86a",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 4,
         "attested": 0,
         "units": 4
@@ -21703,7 +21000,7 @@
       "promotion": {
         "spec": "5a055cbc312f",
         "source": "71fe39e265d47e5f",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 2,
         "attested": 0,
         "units": 2
@@ -21791,7 +21088,7 @@
       "promotion": {
         "spec": "42f31ac5e836",
         "source": "b5961af8e31f5651",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 9,
         "attested": 0,
         "units": 9
@@ -21893,93 +21190,12 @@
         "capability": []
       },
       "promotion": {
-        "spec": "55ff2f5976e3",
-        "source": "b3419d3d54e6f20e",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "ff7060750db2",
+        "source": "5de40739c5887519",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 23,
         "attested": 0,
         "units": 23
-      }
-    },
-    {
-      "dir": "sunlit-water-laboratory",
-      "id": "sunlit-water-laboratory",
-      "version": "1.0.0",
-      "title": "Original Sunlit Water Laboratory",
-      "category": "rendering",
-      "status": "draft",
-      "specStatus": "draft",
-      "requiresDevTools": false,
-      "learning": {
-        "goal": "Original indoor bath architecture combining actual physical glTF, static voxel irradiance, mirrored camera and native low-resolution scene temporal reconstruction.",
-        "points": [
-          "Actual GPU optical field using completed scene depth",
-          "One differentiable water wave field drives projected sunlight caustics and water normals",
-          "Native independent UI composition at full extent, explicit backend fallback"
-        ]
-      },
-      "effect": {
-        "functional": "Seed, reset, independent GI/steam/water/caustic/bloom/temporal switches, camera paths and actual channel views.",
-        "visual": "Original metric-beveled limestone/brass atrium, native glTF original mineral/normal textures, true oblique planar reflections, additive focused caustics and contact AO. 100% native default; 67% scoped software quality target passed; 50% remains experimental and explicitly labeled."
-      },
-      "api": {
-        "primary": [
-          "createAirVoxelProbeBaker",
-          "postProcess.TAA",
-          "createAirVolumetricParticleField"
-        ],
-        "supporting": [
-          "createAirApp",
-          "GLTFLoader",
-          "getAirVolumetricOpaqueAttachments",
-          "utils.createMesh"
-        ],
-        "claims": [
-          "createAirApp",
-          "GLTFLoader",
-          "createAirVoxelProbeBaker",
-          "createAirVolumetricParticleField",
-          "getAirVolumetricOpaqueAttachments",
-          "postProcess.TAA",
-          "utils.createMesh"
-        ]
-      },
-      "capabilities": [
-        "rendering"
-      ],
-      "scene": {
-        "expectedGraph": {
-          "nodes": [
-            "Scene TAAU camera",
-            "Planar reflection capture",
-            "Native unscaled UI camera",
-            "True displaced water surface",
-            "Submerged tiled caustic receiver"
-          ]
-        }
-      },
-      "interaction": {
-        "steps": []
-      },
-      "ready": {
-        "validators": [
-          "scene-ready"
-        ]
-      },
-      "validation": {
-        "functional": [
-          "scene-ready",
-          "node-exists",
-          "no-runtime-error"
-        ],
-        "visual": [
-          "visible-frame"
-        ],
-        "interaction": [],
-        "lifecycle": [
-          "resource-released"
-        ],
-        "capability": []
       }
     },
     {
@@ -22096,7 +21312,7 @@
       "promotion": {
         "spec": "b73eafe44754",
         "source": "73bf09bb0bb32dc9",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 27,
         "attested": 0,
         "units": 27
@@ -22207,7 +21423,7 @@
       "promotion": {
         "spec": "67d84f00e67a",
         "source": "874501e043d0ef25",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 23,
         "attested": 0,
         "units": 23
@@ -22338,9 +21554,9 @@
         "capability": []
       },
       "promotion": {
-        "spec": "5ef4ad7124a9",
-        "source": "fa9820ec157d7c34",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "9db392565be8",
+        "source": "c31461779384efff",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 40,
         "attested": 0,
         "units": 40
@@ -22458,7 +21674,7 @@
       "promotion": {
         "spec": "94f1a97e35bc",
         "source": "5d1037188542fa8c",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 30,
         "attested": 0,
         "units": 30
@@ -22565,7 +21781,7 @@
       "promotion": {
         "spec": "bfa4c738187b",
         "source": "6512223704e49e45",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 21,
         "attested": 1,
         "units": 22
@@ -22737,9 +21953,9 @@
         "capability": []
       },
       "promotion": {
-        "spec": "7cc79446c2a9",
-        "source": "9b9f778541adc13a",
-        "candidate": "0a6c249084b50f2f",
+        "spec": "f12c4a0edc15",
+        "source": "d1abf2359fc4da5e",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 48,
         "attested": 0,
         "units": 48
@@ -22835,7 +22051,7 @@
       "promotion": {
         "spec": "80b0c3becc83",
         "source": "1a37f130b093f25a",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 14,
         "attested": 0,
         "units": 14
@@ -22995,7 +22211,7 @@
       "promotion": {
         "spec": "4f2be6f5dca5",
         "source": "ab152be635b54e0b",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 59,
         "attested": 0,
         "units": 59
@@ -23100,7 +22316,7 @@
       "promotion": {
         "spec": "fb73abcb354f",
         "source": "59231c951d6a22fd",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 17,
         "attested": 0,
         "units": 17
@@ -23222,7 +22438,7 @@
       "promotion": {
         "spec": "ac1d1fe9483f",
         "source": "0372d1f5dd8850a7",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 29,
         "attested": 1,
         "units": 30
@@ -23476,7 +22692,7 @@
       "promotion": {
         "spec": "9784ade4e206",
         "source": "b6ae4901f3c74129",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 96,
         "attested": 0,
         "units": 96
@@ -23638,7 +22854,7 @@
       "promotion": {
         "spec": "e56f7afefc3a",
         "source": "0044e517969554d1",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 49,
         "attested": 0,
         "units": 49
@@ -23742,7 +22958,7 @@
       "promotion": {
         "spec": "a8faeac6500a",
         "source": "b4fadffb071fd409",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 20,
         "attested": 0,
         "units": 20
@@ -23898,247 +23114,10 @@
       "promotion": {
         "spec": "a40720e7094b",
         "source": "7307f72b4443420c",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 29,
         "attested": 7,
         "units": 36
-      }
-    },
-    {
-      "dir": "volumetric-fire",
-      "id": "volumetric-fire",
-      "version": "1.0.0",
-      "title": "Volumetric Fire",
-      "category": "rendering",
-      "status": "draft",
-      "specStatus": "draft",
-      "requiresDevTools": false,
-      "learning": {
-        "goal": "Native local optical field; explicit lower-capability fallback",
-        "points": [
-          "GPU-only particle simulation and slice accumulation",
-          "Opaque depth clipping",
-          "Seed, pause and ray step controls"
-        ]
-      },
-      "effect": {
-        "functional": "Controls lighting, ray steps, local field resolution, pause, deterministic native seed reset, moving bounds and atlas debug. Resize follows canvas within 768-pixel target bound. Explicit WebGL2 fallback restarts emitter without deterministic seed.",
-        "visual": "Authored fire with a native opaque foreground blocker."
-      },
-      "api": {
-        "primary": [
-          "createAirVolumetricParticleField"
-        ],
-        "supporting": [],
-        "claims": [
-          "createAirVolumetricParticleField"
-        ]
-      },
-      "capabilities": [
-        "rendering"
-      ],
-      "scene": {
-        "expectedGraph": {
-          "nodes": [
-            "Opaque camera",
-            "Foreground opaque blocker",
-            "Floor"
-          ]
-        }
-      },
-      "interaction": {
-        "steps": [
-          {
-            "action": "Pause and change light/ray steps/field resolution",
-            "expected": "Native field redraws while simulation step count stays fixed; real low-resolution field generation changes"
-          },
-          {
-            "action": "Move volume and reset seed",
-            "expected": "Shifted bounds restored; deterministic native frame replay"
-          },
-          {
-            "action": "Choose WebGL2 fallback",
-            "expected": "Billboard emitter, optical and atlas controls disabled; restart empties actual particles"
-          }
-        ]
-      },
-      "ready": {
-        "validators": [
-          "scene-ready"
-        ]
-      },
-      "validation": {
-        "functional": [
-          "scene-ready",
-          "node-exists",
-          "no-runtime-error"
-        ],
-        "visual": [
-          "visible-frame"
-        ],
-        "interaction": [
-          "frame-diff"
-        ],
-        "lifecycle": [],
-        "capability": []
-      }
-    },
-    {
-      "dir": "volumetric-fog",
-      "id": "volumetric-fog",
-      "version": "1.0.0",
-      "title": "Volumetric Fog",
-      "category": "rendering",
-      "status": "draft",
-      "specStatus": "draft",
-      "requiresDevTools": false,
-      "learning": {
-        "goal": "Native local optical field; explicit lower-capability fallback",
-        "points": [
-          "GPU-only particle simulation and slice accumulation",
-          "Opaque depth clipping",
-          "Seed, pause and ray step controls"
-        ]
-      },
-      "effect": {
-        "functional": "Controls lighting, ray steps, local field resolution, pause, deterministic native seed reset, moving bounds and atlas debug. Resize follows canvas within 768-pixel target bound. Explicit WebGL2 fallback restarts emitter without deterministic seed.",
-        "visual": "Authored fog with a native opaque foreground blocker."
-      },
-      "api": {
-        "primary": [
-          "createAirVolumetricParticleField"
-        ],
-        "supporting": [],
-        "claims": [
-          "createAirVolumetricParticleField"
-        ]
-      },
-      "capabilities": [
-        "rendering"
-      ],
-      "scene": {
-        "expectedGraph": {
-          "nodes": [
-            "Opaque camera",
-            "Foreground opaque blocker",
-            "Floor"
-          ]
-        }
-      },
-      "interaction": {
-        "steps": [
-          {
-            "action": "Pause and change light/ray steps/field resolution",
-            "expected": "Native field redraws while simulation step count stays fixed; real low-resolution field generation changes"
-          },
-          {
-            "action": "Move volume and reset seed",
-            "expected": "Shifted bounds restored; deterministic native frame replay"
-          },
-          {
-            "action": "Choose WebGL2 fallback",
-            "expected": "Billboard emitter, optical and atlas controls disabled; restart empties actual particles"
-          }
-        ]
-      },
-      "ready": {
-        "validators": [
-          "scene-ready"
-        ]
-      },
-      "validation": {
-        "functional": [
-          "scene-ready",
-          "node-exists",
-          "no-runtime-error"
-        ],
-        "visual": [
-          "visible-frame"
-        ],
-        "interaction": [
-          "frame-diff"
-        ],
-        "lifecycle": [],
-        "capability": []
-      }
-    },
-    {
-      "dir": "volumetric-smoke",
-      "id": "volumetric-smoke",
-      "version": "1.0.0",
-      "title": "Volumetric Smoke",
-      "category": "rendering",
-      "status": "draft",
-      "specStatus": "draft",
-      "requiresDevTools": false,
-      "learning": {
-        "goal": "Native local optical field; explicit lower-capability fallback",
-        "points": [
-          "GPU-only particle simulation and slice accumulation",
-          "Opaque depth clipping",
-          "Seed, pause and ray step controls"
-        ]
-      },
-      "effect": {
-        "functional": "Controls lighting, ray steps, local field resolution, pause, deterministic native seed reset, moving bounds and atlas debug. Resize follows canvas within 768-pixel target bound. Explicit WebGL2 fallback restarts emitter without deterministic seed.",
-        "visual": "Authored smoke with a native opaque foreground blocker."
-      },
-      "api": {
-        "primary": [
-          "createAirVolumetricParticleField"
-        ],
-        "supporting": [],
-        "claims": [
-          "createAirVolumetricParticleField"
-        ]
-      },
-      "capabilities": [
-        "rendering"
-      ],
-      "scene": {
-        "expectedGraph": {
-          "nodes": [
-            "Opaque camera",
-            "Foreground opaque blocker",
-            "Floor"
-          ]
-        }
-      },
-      "interaction": {
-        "steps": [
-          {
-            "action": "Pause and change light/ray steps/field resolution",
-            "expected": "Native field redraws while simulation step count stays fixed; real low-resolution field generation changes"
-          },
-          {
-            "action": "Move volume and reset seed",
-            "expected": "Shifted bounds restored; deterministic native frame replay"
-          },
-          {
-            "action": "Choose WebGL2 fallback",
-            "expected": "Billboard emitter, optical and atlas controls disabled; restart empties actual particles"
-          }
-        ]
-      },
-      "ready": {
-        "validators": [
-          "scene-ready"
-        ]
-      },
-      "validation": {
-        "functional": [
-          "scene-ready",
-          "node-exists",
-          "no-runtime-error"
-        ],
-        "visual": [
-          "visible-frame"
-        ],
-        "interaction": [
-          "frame-diff"
-        ],
-        "lifecycle": [],
-        "capability": []
       }
     },
     {
@@ -24229,7 +23208,7 @@
       "promotion": {
         "spec": "a4aad142f1b9",
         "source": "557a2bb5a5aced08",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 4,
         "attested": 0,
         "units": 4
@@ -24455,300 +23434,353 @@
       "promotion": {
         "spec": "293bf690ec0f",
         "source": "dba2e31f1d56561a",
-        "candidate": "0a6c249084b50f2f",
+        "candidate": "e274d2d6a0ff997a",
         "verified": 31,
         "attested": 5,
         "units": 36
       }
+    },
+    {
+      "dir": "box3d-compound-bowling",
+      "id": "box3d-compound-bowling",
+      "version": "0.1.0",
+      "title": "Box3D Compound Bowling · EX02 (draft / NOT_RUN)",
+      "category": "physics",
+      "status": "draft",
+      "specStatus": "frozen",
+      "requiresDevTools": false,
+      "bench": {
+        "startupButtonText": "开始 / 全新重置"
+      },
+      "learning": {
+        "goal": "使用显式 Box3D ST runtime 观察同 Node 复合体、原生 COM 与释放/重建生命周期；验收 NOT_RUN。",
+        "points": [
+          "十瓶 box + sphere 复合形状与三档质量",
+          "中心/偏心冲量与原生姿态计分",
+          "Start / Stop / Close 保留代际证据；20 次真实重置仍 NOT_RUN"
+        ]
+      },
+      "effect": {
+        "functional": "候选实现十瓶、运动平台、质量/冲量控制与原生证据导出。CPU 测试不代表物理通过；Gallery 浏览器、20-reset 和 Close 竞态 NOT_RUN。",
+        "visual": "预期显示保龄球场景和原生 COM 标记；实际呈现尚未验收。"
+      },
+      "api": {
+        "primary": [
+          "createAirApp"
+        ],
+        "supporting": [],
+        "claims": [
+          "createAirApp"
+        ]
+      },
+      "capabilities": [
+        "physics"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Camera"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": []
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "no-runtime-error",
+          "node-exists"
+        ],
+        "interaction": [],
+        "visual": [
+          "visible-frame"
+        ],
+        "lifecycle": [],
+        "capability": []
+      }
     }
   ],
   "categories": {
-    "rendering": [
-      "afterlight",
-      "backscreen-orbit-mask",
-      "campfire-night",
-      "depth-precision-lab",
-      "dom-overlay-texture",
-      "dynamic-mesh-recovery-studio",
-      "fog-accuracy",
-      "gaussian-glow-stress",
-      "graphics-svg-paints",
-      "hdr-color-pipeline",
-      "html-texture-experimental",
-      "instance-batch",
-      "interactive-geometry",
-      "interactive-multipass",
-      "k0-r2-porting-contracts",
-      "liquid-glass-hud",
-      "metaball-isosurface",
-      "morph-field",
-      "multi-camera-depth-ao",
-      "neon-city",
-      "neon-night-city",
-      "particles-3d",
-      "physical-material-laboratory",
-      "render-composite",
-      "render-state-isolation",
-      "shader-cursor-trail",
-      "shader-driver-pilot",
-      "shader-emboss",
-      "shader-film-neon",
-      "shader-glass",
-      "shader-glass-trail",
-      "shader-holographic",
-      "shader-input-dissolve",
-      "shader-laser-card",
-      "shader-liquid-metal",
-      "shader-neon",
-      "shader-noise-dissolve",
-      "shader-sparkle",
-      "shader-thin-film",
-      "spark-splats",
-      "sprite-mask-blend",
-      "sunlit-water-laboratory",
-      "volumetric-fire",
-      "volumetric-fog",
-      "volumetric-smoke",
-      "water-multipass"
+    "basics": [
+      "hello-cube",
+      "starter",
+      "transform",
+      "node-hierarchy",
+      "node-active",
+      "node-scale",
+      "webgpu-basic"
+    ],
+    "mesh": [
+      "static-model",
+      "mesh-attributes-indices",
+      "mesh-lifecycle-ops",
+      "meshrenderer-hooks",
+      "primitives-shapes-extra",
+      "primitives-geometry-ops",
+      "primitives-wireframe-obj",
+      "batching-utility",
+      "mesh-morph-bounds",
+      "mesh-prim-compare"
     ],
     "animation": [
-      "anim-position",
+      "skinned-animation",
+      "tween-basic",
       "anim-rotation",
-      "animated-character-showcase",
+      "anim-position",
       "color-timeline-key",
       "colortimeline-ops",
       "gltf-animation-contract",
-      "skinned-animation",
-      "skinned-instance-lifecycle",
-      "tween-basic"
+      "animated-character-showcase",
+      "skinned-instance-lifecycle"
     ],
     "gltf": [
-      "asset-request-policy",
-      "gltf-asset-readonly",
-      "gltf-basic",
+      "gltf-viewer",
       "gltf-catalog",
       "gltf-draco",
-      "gltf-loader-registry",
       "gltf-meshopt",
       "gltf-morph",
       "gltf-skin",
-      "gltf-viewer",
-      "model-character-interaction"
+      "gltf-basic",
+      "gltf-loader-registry",
+      "gltf-asset-readonly",
+      "model-character-interaction",
+      "asset-request-policy"
     ],
-    "audio": [
-      "audio-basic"
+    "camera": [
+      "camera",
+      "camera-lookat",
+      "camera-ortho",
+      "camera-multi",
+      "camera-screen-world",
+      "camera-geometry-extras",
+      "camera-viewport-props",
+      "camera-second-view"
+    ],
+    "interaction": [
+      "input",
+      "orbit-controls",
+      "interactive-input"
     ],
     "devtools": [
       "automation"
     ],
-    "performance": [
-      "batching-dynamic",
-      "batching-merged",
-      "batching-shared"
+    "material": [
+      "material-basic",
+      "material-ops",
+      "material-lifecycle"
     ],
-    "mesh": [
-      "batching-utility",
-      "mesh-attributes-indices",
-      "mesh-lifecycle-ops",
-      "mesh-morph-bounds",
-      "mesh-prim-compare",
-      "meshrenderer-hooks",
-      "primitives-geometry-ops",
-      "primitives-shapes-extra",
-      "primitives-wireframe-obj",
-      "static-model"
+    "lights": [
+      "light-spot",
+      "light-sphere",
+      "light-point",
+      "light-two-directional"
     ],
-    "shader": [
-      "black-hole-accretion",
-      "point-cloud-basics",
-      "shader-custom-gradient",
-      "shader-dissolve",
-      "shader-loading-laboratory"
+    "meshes": [
+      "mesh-sphere",
+      "mesh-cylinder",
+      "mesh-torus",
+      "mesh-plane",
+      "mesh-multi-material"
+    ],
+    "materials": [
+      "material-color",
+      "material-transparent",
+      "material-unlit",
+      "texture-basic",
+      "gltf-clearcoat",
+      "glass-refraction",
+      "material-contract-lab"
+    ],
+    "runtime-control": [
+      "rc-inspect-scene",
+      "rc-create-node",
+      "rc-capture-frame",
+      "rc-error-report",
+      "first-frame-readiness"
+    ],
+    "input": [
+      "interaction-click",
+      "input-queries"
+    ],
+    "runtime": [
+      "runtime-asset-release",
+      "scene-switch-reentry"
+    ],
+    "debug": [
+      "profiler-overlay"
+    ],
+    "ui": [
+      "ui-components",
+      "ui-layout",
+      "webview-basic",
+      "ui-asset-loading",
+      "ui-api-lifecycle",
+      "responsive-board-recipes"
+    ],
+    "physics-2d": [
+      "physics-2d-basic",
+      "physics-2d-collision"
+    ],
+    "particle-2d": [
+      "particle-2d-basic"
+    ],
+    "tiledmap": [
+      "tiledmap-basic"
+    ],
+    "audio": [
+      "audio-basic"
+    ],
+    "video": [
+      "video-basic"
     ],
     "physics": [
-      "box3d-compound-bowling",
       "physics-3d-basic",
       "physics-3d-collision",
-      "physics-interaction"
+      "physics-interaction",
+      "box3d-compound-bowling"
     ],
-    "camera": [
-      "camera",
-      "camera-geometry-extras",
-      "camera-lookat",
-      "camera-multi",
-      "camera-ortho",
-      "camera-screen-world",
-      "camera-second-view",
-      "camera-viewport-props"
+    "dragon-bones": [
+      "dragonbones-basic"
     ],
-    "game": [
-      "collector-dodge",
-      "contra-action",
-      "match3-classic",
-      "tank-battle",
-      "tetris-classic"
+    "math": [
+      "math-bits",
+      "math-vec2-arithmetic",
+      "math-vec2-length-angle",
+      "math-vec2-equality-misc",
+      "math-vec3-arithmetic",
+      "math-vec3-length-products",
+      "math-vec3-equality-misc",
+      "math-vec4-arithmetic",
+      "math-vec4-length-misc",
+      "math-mat3-basics",
+      "math-mat3-transforms",
+      "math-mat4-basics",
+      "math-mat4-compose",
+      "math-mat4-transform",
+      "math-quat-euler",
+      "math-quat-interp",
+      "math-size-ops",
+      "math-rect-ops",
+      "math-color-convert",
+      "math-color-models",
+      "math-scalar-utils",
+      "math-approx-compare",
+      "math-random-utils",
+      "math-float-encoding",
+      "math-vec2-components",
+      "math-vec3-components",
+      "math-vec4-components",
+      "math-quat-components",
+      "math-mat3-elements",
+      "math-vec2-tovec3",
+      "math-vec3-tovec2",
+      "math-bits-constants",
+      "math-enumerable-props",
+      "math-vec3-applied",
+      "math-quat-applied",
+      "math-mat4-applied",
+      "math-color-applied",
+      "math-rect-geometry",
+      "math-vec2-applied",
+      "math-easing-patterns"
+    ],
+    "node": [
+      "node-events",
+      "node-children-ops",
+      "node-component-queries",
+      "node-pool",
+      "layers-enum-ops",
+      "node-scene-id"
+    ],
+    "utils": [
+      "utils-family"
+    ],
+    "texture": [
+      "texture2d-ops",
+      "texture2d-serialization"
+    ],
+    "scene": [
+      "scene-globals-read",
+      "scene-runtime-ops",
+      "scene-asset-meta"
     ],
     "light": [
       "directional-light-face",
       "light-attach-cycle",
       "probe-sh-lab"
     ],
-    "dragon-bones": [
-      "dragonbones-basic"
+    "rendering": [
+      "liquid-glass-hud",
+      "render-composite",
+      "campfire-night",
+      "fog-accuracy",
+      "neon-night-city",
+      "water-multipass",
+      "hdr-color-pipeline",
+      "graphics-svg-paints",
+      "sprite-mask-blend",
+      "dom-overlay-texture",
+      "html-texture-experimental",
+      "k0-r2-porting-contracts",
+      "interactive-multipass",
+      "interactive-geometry",
+      "shader-noise-dissolve",
+      "shader-thin-film",
+      "shader-sparkle",
+      "shader-neon",
+      "shader-emboss",
+      "shader-holographic",
+      "shader-liquid-metal",
+      "shader-cursor-trail",
+      "shader-glass",
+      "shader-film-neon",
+      "shader-laser-card",
+      "shader-glass-trail",
+      "shader-input-dissolve",
+      "shader-driver-pilot",
+      "spark-splats",
+      "neon-city",
+      "afterlight",
+      "instance-batch",
+      "particles-3d",
+      "morph-field",
+      "depth-precision-lab",
+      "render-state-isolation"
     ],
-    "runtime-control": [
-      "first-frame-readiness",
-      "rc-capture-frame",
-      "rc-create-node",
-      "rc-error-report",
-      "rc-inspect-scene"
+    "shader": [
+      "shader-custom-gradient",
+      "shader-dissolve",
+      "point-cloud-basics",
+      "black-hole-accretion"
     ],
-    "materials": [
-      "glass-refraction",
-      "gltf-clearcoat",
-      "material-color",
-      "material-contract-lab",
-      "material-transparent",
-      "material-unlit",
-      "shared-transmission-studio",
-      "texture-basic"
-    ],
-    "basics": [
-      "hello-cube",
-      "node-active",
-      "node-hierarchy",
-      "node-scale",
-      "starter",
-      "transform",
-      "webgpu-basic"
-    ],
-    "interaction": [
-      "input",
-      "interactive-input",
-      "orbit-controls"
-    ],
-    "input": [
-      "input-queries",
-      "interaction-click"
-    ],
-    "integration": [
-      "interactive-container",
-      "interactive-timeline"
-    ],
-    "node": [
-      "layers-enum-ops",
-      "node-children-ops",
-      "node-component-queries",
-      "node-events",
-      "node-pool",
-      "node-scene-id"
-    ],
-    "lights": [
-      "light-point",
-      "light-sphere",
-      "light-spot",
-      "light-two-directional"
-    ],
-    "material": [
-      "material-basic",
-      "material-lifecycle",
-      "material-ops"
+    "game": [
+      "tetris-classic",
+      "match3-classic",
+      "tank-battle",
+      "contra-action",
+      "collector-dodge"
     ],
     "application": [
-      "material-inspection-showroom",
-      "product-viewer"
+      "product-viewer",
+      "material-inspection-showroom"
     ],
-    "math": [
-      "math-approx-compare",
-      "math-bits",
-      "math-bits-constants",
-      "math-color-applied",
-      "math-color-convert",
-      "math-color-models",
-      "math-easing-patterns",
-      "math-enumerable-props",
-      "math-float-encoding",
-      "math-mat3-basics",
-      "math-mat3-elements",
-      "math-mat3-transforms",
-      "math-mat4-applied",
-      "math-mat4-basics",
-      "math-mat4-compose",
-      "math-mat4-transform",
-      "math-quat-applied",
-      "math-quat-components",
-      "math-quat-euler",
-      "math-quat-interp",
-      "math-random-utils",
-      "math-rect-geometry",
-      "math-rect-ops",
-      "math-scalar-utils",
-      "math-size-ops",
-      "math-vec2-applied",
-      "math-vec2-arithmetic",
-      "math-vec2-components",
-      "math-vec2-equality-misc",
-      "math-vec2-length-angle",
-      "math-vec2-tovec3",
-      "math-vec3-applied",
-      "math-vec3-arithmetic",
-      "math-vec3-components",
-      "math-vec3-equality-misc",
-      "math-vec3-length-products",
-      "math-vec3-tovec2",
-      "math-vec4-arithmetic",
-      "math-vec4-components",
-      "math-vec4-length-misc"
-    ],
-    "meshes": [
-      "mesh-cylinder",
-      "mesh-multi-material",
-      "mesh-plane",
-      "mesh-sphere",
-      "mesh-torus"
-    ],
-    "particle-2d": [
-      "particle-2d-basic"
-    ],
-    "physics-2d": [
-      "physics-2d-basic",
-      "physics-2d-collision"
-    ],
-    "debug": [
-      "profiler-overlay"
-    ],
-    "ui": [
-      "responsive-board-recipes",
-      "ui-api-lifecycle",
-      "ui-asset-loading",
-      "ui-components",
-      "ui-layout",
-      "webview-basic"
-    ],
-    "runtime": [
-      "runtime-asset-release",
-      "scene-switch-reentry"
-    ],
-    "scene": [
-      "scene-asset-meta",
-      "scene-globals-read",
-      "scene-runtime-ops"
+    "performance": [
+      "batching-shared",
+      "batching-merged",
+      "batching-dynamic"
     ],
     "particles": [
       "starfield-galaxy"
     ],
-    "texture": [
-      "texture2d-ops",
-      "texture2d-serialization"
-    ],
-    "tiledmap": [
-      "tiledmap-basic"
-    ],
-    "utils": [
-      "utils-family"
-    ],
-    "video": [
-      "video-basic"
+    "integration": [
+      "interactive-container",
+      "interactive-timeline"
     ]
   }
 }

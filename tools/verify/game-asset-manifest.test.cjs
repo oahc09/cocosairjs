@@ -158,7 +158,16 @@ test('missing local file and symlink outside asset root fail before output', asy
     mkdirSync(root);
     const config = { version: 1, assets: [desc('a')] };
     await assert.rejects(buildManifest(config, root), /ENOENT/);
-    writeFileSync(path.join(base, 'outside.bin'), 'x');
-    symlinkSync(path.join(base, 'outside.bin'), path.join(root, 'a.bin'));
+    if (process.platform === 'win32') {
+        // Junctions exercise the same realpath boundary without file symlink privileges.
+        const outside = path.join(base, 'outside');
+        mkdirSync(outside);
+        writeFileSync(path.join(outside, 'a.bin'), 'x');
+        symlinkSync(outside, path.join(root, 'redirect'), 'junction');
+        config.assets[0].path = 'redirect/a.bin';
+    } else {
+        writeFileSync(path.join(base, 'outside.bin'), 'x');
+        symlinkSync(path.join(base, 'outside.bin'), path.join(root, 'a.bin'));
+    }
     await assert.rejects(buildManifest(config, root), /outside root/);
 });

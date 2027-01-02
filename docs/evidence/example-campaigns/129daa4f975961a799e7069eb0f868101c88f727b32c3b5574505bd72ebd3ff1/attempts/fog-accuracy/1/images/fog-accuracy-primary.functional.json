@@ -1,0 +1,457 @@
+{
+  "schemaVersion": "example-functional-result/2",
+  "id": "fog-accuracy",
+  "mode": "primary",
+  "completed": true,
+  "result": "PASS",
+  "measuredAt": "2027-01-01T13:43:57.444Z",
+  "output": {
+    "id": "fog-accuracy",
+    "result": "PASS",
+    "specFingerprint": "3df77202051c",
+    "sourceFingerprint": "51df70ec4c85d46b",
+    "candidateFingerprint": "e274d2d6a0ff997a",
+    "instrumentation": {
+      "name": "cocosair.traced.js",
+      "exports": 747,
+      "unitCount": 3,
+      "bytes": 68322,
+      "hash": "c29bbafbab6cbb9b",
+      "notes": [
+        "Material.initialize: no own descriptor on static"
+      ],
+      "observed": 3,
+      "total": 3
+    },
+    "apiProof": [
+      {
+        "api": "Material.initialize",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 31,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "createAirApp",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "utils.createMesh",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "frozen-namespace-member",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "expectationGaps": {
+      "transform-equals": {
+        "compared": 0,
+        "graph": 2,
+        "missing": [
+          "Main Camera",
+          "Large Triangle"
+        ]
+      },
+      "material-property": {
+        "compared": 0,
+        "graph": 2,
+        "missing": [
+          "Main Camera",
+          "Large Triangle"
+        ]
+      },
+      "asset-loaded": {
+        "paths": 0,
+        "specAssets": 0,
+        "kinds": 0
+      }
+    },
+    "specDimensions": {
+      "ready": [
+        "scene-ready"
+      ],
+      "functional": [
+        "node-exists",
+        "no-runtime-error"
+      ],
+      "interaction": [],
+      "visual": [
+        "visible-frame"
+      ],
+      "lifecycle": [
+        "resource-released"
+      ],
+      "capability": []
+    },
+    "validatorResults": [
+      {
+        "validatorId": "scene-ready",
+        "state": "PASS",
+        "detail": "sceneId=scene-1 nodeCount=3"
+      },
+      {
+        "validatorId": "node-exists",
+        "state": "PASS",
+        "detail": "2 expected nodes present"
+      },
+      {
+        "validatorId": "no-runtime-error",
+        "state": "PASS",
+        "detail": "clean"
+      },
+      {
+        "validatorId": "visible-frame",
+        "state": "PASS",
+        "detail": "litRatio=1.0000"
+      },
+      {
+        "validatorId": "resource-released",
+        "state": "PASS",
+        "detail": "held=5 leaked=0 reloaded=true litRatio=1.0000 assetUnits=5"
+      }
+    ],
+    "scenarioProbe": {
+      "id": "fog-accuracy",
+      "ready": true,
+      "ok": true,
+      "checks": [
+        {
+          "name": "world-transform-applied",
+          "ok": true,
+          "detail": "[180,180,180,255]"
+        },
+        {
+          "name": "instancing-world-transform",
+          "ok": true,
+          "detail": "[180,180,180,255]"
+        },
+        {
+          "name": "vertex-interpolation-boundary",
+          "ok": true,
+          "detail": "[0,0,0,255]"
+        },
+        {
+          "name": "native-accurate-noop-reproduced",
+          "ok": true,
+          "detail": "[255,255,255,255]"
+        },
+        {
+          "name": "air-fragment-fog-interior",
+          "ok": true,
+          "detail": "[156,156,156,255]"
+        },
+        {
+          "name": "parameter-bypass-no-macro-change",
+          "ok": true,
+          "detail": "{\"bypass\":[255,255,255,255],\"before\":0,\"after\":0}"
+        }
+      ],
+      "state": {
+        "vertexFog": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "nativeAccurate": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "airAccurate": [
+          156,
+          156,
+          156,
+          255
+        ],
+        "transformed": [
+          180,
+          180,
+          180,
+          255
+        ],
+        "instancePixel": [
+          180,
+          180,
+          180,
+          255
+        ],
+        "bypass": [
+          255,
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    "probeContracts": null,
+    "lifecycleReport": {
+      "schemaVersion": "example-asset-lifecycle/1",
+      "label": "fog-accuracy",
+      "held": 5,
+      "released": true,
+      "leaked": [],
+      "reloaded": true,
+      "errors": [],
+      "runs": 1,
+      "settlement": {
+        "release": {
+          "source": "director-update-then-draw",
+          "frames": [
+            158,
+            159
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 37.09999999997672
+        },
+        "reacquire": {
+          "source": "director-update-then-draw",
+          "frames": [
+            161,
+            162
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 44.70000000006985
+        }
+      },
+      "observations": {
+        "released": [
+          {
+            "name": "mesh",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "native",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "accurate",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "instanced",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "effect",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          }
+        ],
+        "reacquired": [
+          {
+            "name": "mesh",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "native",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 3
+          },
+          {
+            "name": "accurate",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 3
+          },
+          {
+            "name": "instanced",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 3
+          },
+          {
+            "name": "effect",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          }
+        ]
+      }
+    },
+    "networkAssetsScope": "recorded-server-responses",
+    "networkAssets": [
+      {
+        "path": "/examples/fog-accuracy/index.html",
+        "status": 200,
+        "bytes": 769,
+        "observation": "server-response",
+        "sha256": "d42119c9317213917f8b03c16b79db9b0d08d7c1a9b0d474dac12a70ce7f669b",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": {
+            "path": "examples/fog-accuracy/index.html",
+            "sha256": "704ca312d1334445c6211dacc56009e61d5bb584a86c999e46a2a13cf81ceacc"
+          }
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/d42119c9317213917f8b03c16b79db9b0d08d7c1a9b0d474dac12a70ce7f669b.body",
+          "bytes": 769,
+          "sha256": "d42119c9317213917f8b03c16b79db9b0d08d7c1a9b0d474dac12a70ce7f669b"
+        }
+      },
+      {
+        "path": "/examples/fog-accuracy/src/main.ts",
+        "status": 200,
+        "bytes": 12361,
+        "observation": "server-response",
+        "sha256": "b272e4a38b03778eefbaf78253da914d9a2649b4ee25a8cbb1c01561f4637d49",
+        "source": {
+          "path": "examples/fog-accuracy/src/main.ts",
+          "sha256": "288144cb5963ad616ed48b4cfcfbe9d4a1dba4ea40176969d1d8bdcfef34d6cb",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/b272e4a38b03778eefbaf78253da914d9a2649b4ee25a8cbb1c01561f4637d49.body",
+          "bytes": 12361,
+          "sha256": "b272e4a38b03778eefbaf78253da914d9a2649b4ee25a8cbb1c01561f4637d49"
+        }
+      },
+      {
+        "path": "/__bench-prelude.js",
+        "status": 200,
+        "bytes": 1930,
+        "observation": "server-response",
+        "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+          "bytes": 1930,
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+        }
+      },
+      {
+        "path": "/examples/fog-accuracy/cocosair.traced.js",
+        "status": 200,
+        "bytes": 69388,
+        "observation": "server-response",
+        "sha256": "c29bbafbab6cbb9bb7f2ebdc9e9423080702ec9d3a880b7096ee44246ad4f876",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": null
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/c29bbafbab6cbb9bb7f2ebdc9e9423080702ec9d3a880b7096ee44246ad4f876.body",
+          "bytes": 69388,
+          "sha256": "c29bbafbab6cbb9bb7f2ebdc9e9423080702ec9d3a880b7096ee44246ad4f876"
+        }
+      },
+      {
+        "path": "/build/cocosair.module.js",
+        "status": 200,
+        "bytes": 9578780,
+        "observation": "server-response",
+        "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+        "source": {
+          "path": "build/cocosair.module.js",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "kind": "repository-build"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+          "bytes": 9578780,
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+        }
+      },
+      {
+        "path": "/__debug/agent-session.js",
+        "status": 200,
+        "bytes": 178870,
+        "observation": "server-response",
+        "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+          "bytes": 178870,
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+        }
+      }
+    ],
+    "artifact": {
+      "path": "../gallery-main-1798807533369-run2/attempts/fog-accuracy/1/images/fog-accuracy.png",
+      "bytes": 17008,
+      "hash": "d189a59abc0a7078"
+    },
+    "assetDigests": [],
+    "nodeCount": 0,
+    "errors": []
+  }
+}

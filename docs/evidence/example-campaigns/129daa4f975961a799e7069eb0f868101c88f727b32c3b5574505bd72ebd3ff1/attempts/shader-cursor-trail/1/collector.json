@@ -1,0 +1,585 @@
+{
+  "schema": "cocos-air.example-evidence-worker/v1",
+  "measuredAt": "2027-01-01T14:07:46.110Z",
+  "runner": "tools/verify/example-spec-browser.cjs",
+  "browser": "chromium",
+  "mode": "spec-driven-v4-supervised-attempt",
+  "instrumentation": "per-api-execution-trace (cocosair.traced.js via importmap)",
+  "candidateFingerprint": "e274d2d6a0ff997a",
+  "apiProofTotals": {
+    "verified": 9,
+    "attested": 0,
+    "unproven": 0
+  },
+  "total": 1,
+  "pass": 1,
+  "fail": 0,
+  "partial": true,
+  "completed": false,
+  "scopePassed": true,
+  "subset": [
+    "shader-cursor-trail"
+  ],
+  "runPass": 1,
+  "runTotal": 1,
+  "results": [
+    {
+      "id": "shader-cursor-trail",
+      "result": "PASS",
+      "specFingerprint": "5a70d2a55949",
+      "sourceFingerprint": "5634bc47e0491360",
+      "candidateFingerprint": "e274d2d6a0ff997a",
+      "instrumentation": {
+        "name": "cocosair.traced.js",
+        "exports": 747,
+        "unitCount": 9,
+        "bytes": 68873,
+        "hash": "cac7c0e3b42f6da4",
+        "notes": [
+          "Material.initialize: no own descriptor on static",
+          "Material.setProperty: no own descriptor on static"
+        ],
+        "observed": 9,
+        "total": 9
+      },
+      "apiProof": [
+        {
+          "api": "EffectAsset",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 4,
+          "reads": 3,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Material.initialize",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 29,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Material.setProperty",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 885,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "MeshRenderer",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 4,
+          "reads": 32,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Texture2D",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 4,
+          "reads": 13,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "createAirApp",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "createAirRenderTarget",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "createStepClock",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "utils.createMesh",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 4,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "frozen-namespace-member",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "expectationGaps": {
+        "transform-equals": {
+          "compared": 0,
+          "graph": 2,
+          "missing": [
+            "native-camera",
+            "owned-cursor-trail-1"
+          ]
+        },
+        "material-property": {
+          "compared": 0,
+          "graph": 2,
+          "missing": [
+            "native-camera",
+            "owned-cursor-trail-1"
+          ]
+        },
+        "asset-loaded": {
+          "paths": 0,
+          "specAssets": 0,
+          "kinds": 0
+        }
+      },
+      "specDimensions": {
+        "ready": [
+          "scene-ready"
+        ],
+        "functional": [
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "interaction": [
+          "frame-diff"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "lifecycle": [
+          "resource-released"
+        ],
+        "capability": []
+      },
+      "validatorResults": [
+        {
+          "validatorId": "scene-ready",
+          "state": "PASS",
+          "detail": "sceneId=scene-1 nodeCount=3"
+        },
+        {
+          "validatorId": "node-exists",
+          "state": "PASS",
+          "detail": "2 expected nodes present"
+        },
+        {
+          "validatorId": "no-runtime-error",
+          "state": "PASS",
+          "detail": "clean"
+        },
+        {
+          "validatorId": "visible-frame",
+          "state": "PASS",
+          "detail": "litRatio=1.0000"
+        },
+        {
+          "validatorId": "interaction:drag",
+          "state": "PASS",
+          "detail": "real pointer drag completed",
+          "stepIndex": 1
+        },
+        {
+          "validatorId": "interaction:probe",
+          "state": "PASS",
+          "detail": "执行「__trail.set」executed",
+          "stepIndex": 0
+        },
+        {
+          "validatorId": "interaction:probe",
+          "state": "PASS",
+          "detail": "执行「__trail.linearProbe」executed",
+          "stepIndex": 2
+        },
+        {
+          "validatorId": "interaction:probe",
+          "state": "PASS",
+          "detail": "执行「__trail.step」executed",
+          "stepIndex": 3
+        },
+        {
+          "validatorId": "interaction:probe",
+          "state": "PASS",
+          "detail": "执行「__trail.resumePacer」executed → undefined",
+          "stepIndex": 4
+        },
+        {
+          "validatorId": "interaction:frame-diff",
+          "state": "PASS",
+          "detail": "canvas state changed after real input"
+        },
+        {
+          "validatorId": "resource-released",
+          "state": "PASS",
+          "detail": "held=4 leaked=0 reloaded=true litRatio=1.0000 assetUnits=5"
+        },
+        {
+          "validatorId": "post-close-no-runtime-error",
+          "state": "PASS",
+          "detail": "0 runtime errors through physical close"
+        }
+      ],
+      "scenarioProbe": null,
+      "probeContracts": null,
+      "lifecycleReport": {
+        "schemaVersion": "example-asset-lifecycle/1",
+        "label": "shader-cursor-trail",
+        "held": 4,
+        "released": true,
+        "leaked": [],
+        "reloaded": true,
+        "errors": [],
+        "runs": 1,
+        "settlement": {
+          "release": {
+            "source": "director-update-then-draw",
+            "frames": [
+              397,
+              398
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 32.1999999997206
+          },
+          "reacquire": {
+            "source": "director-update-then-draw",
+            "frames": [
+              410,
+              411
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 53.39999999990687
+          }
+        },
+        "observations": {
+          "released": [
+            {
+              "name": "trail-mesh",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "trail-material",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "trail-effect",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "trail-points-texture",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            }
+          ],
+          "reacquired": [
+            {
+              "name": "trail-mesh",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": null
+            },
+            {
+              "name": "trail-material",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": 1
+            },
+            {
+              "name": "trail-effect",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": null
+            },
+            {
+              "name": "trail-points-texture",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": null
+            }
+          ]
+        },
+        "retirement": [
+          {
+            "name": "trail-mesh",
+            "before": 1,
+            "after": 0,
+            "validAfterSettle": false
+          },
+          {
+            "name": "trail-material",
+            "before": 1,
+            "after": 0,
+            "validAfterSettle": false
+          },
+          {
+            "name": "trail-effect",
+            "before": 1,
+            "after": 0,
+            "validAfterSettle": false
+          },
+          {
+            "name": "trail-points-texture",
+            "before": 1,
+            "after": 0,
+            "validAfterSettle": false
+          }
+        ]
+      },
+      "networkAssetsScope": "recorded-server-responses",
+      "networkAssets": [
+        {
+          "path": "/examples/shader-cursor-trail/index.html",
+          "status": 200,
+          "bytes": 2026,
+          "observation": "server-response",
+          "sha256": "279eeb5f299157f74d240ac84d1019e8759980aca91f80d0ed5d90a9f23ba553",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": {
+              "path": "examples/shader-cursor-trail/index.html",
+              "sha256": "c907b3e69c04b8a1d54243032e0b875d3d6fd0bd7aa7f273d34b5c9bf1f051d4"
+            }
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/279eeb5f299157f74d240ac84d1019e8759980aca91f80d0ed5d90a9f23ba553.body",
+            "bytes": 2026,
+            "sha256": "279eeb5f299157f74d240ac84d1019e8759980aca91f80d0ed5d90a9f23ba553"
+          }
+        },
+        {
+          "path": "/examples/shader-cursor-trail/src/main.ts",
+          "status": 200,
+          "bytes": 61806,
+          "observation": "server-response",
+          "sha256": "36a33ae67c60623757b42f84533895652aac097b95e3a9ed680664bec1437474",
+          "source": {
+            "path": "examples/shader-cursor-trail/src/main.ts",
+            "sha256": "9600605e6f8dbf31f0b621987bc0ee6d0d7b593a85528e0b13097f074f477de8",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/36a33ae67c60623757b42f84533895652aac097b95e3a9ed680664bec1437474.body",
+            "bytes": 61806,
+            "sha256": "36a33ae67c60623757b42f84533895652aac097b95e3a9ed680664bec1437474"
+          }
+        },
+        {
+          "path": "/__bench-prelude.js",
+          "status": 200,
+          "bytes": 1930,
+          "observation": "server-response",
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+            "bytes": 1930,
+            "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+          }
+        },
+        {
+          "path": "/examples/shader-cursor-trail/cocosair.traced.js",
+          "status": 200,
+          "bytes": 69939,
+          "observation": "server-response",
+          "sha256": "cac7c0e3b42f6da45aa6662d82e0f9ddb4839086bd339ff2cead1274bd5f58d5",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": null
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/cac7c0e3b42f6da45aa6662d82e0f9ddb4839086bd339ff2cead1274bd5f58d5.body",
+            "bytes": 69939,
+            "sha256": "cac7c0e3b42f6da45aa6662d82e0f9ddb4839086bd339ff2cead1274bd5f58d5"
+          }
+        },
+        {
+          "path": "/build/cocosair.module.js",
+          "status": 200,
+          "bytes": 9578780,
+          "observation": "server-response",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "source": {
+            "path": "build/cocosair.module.js",
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+            "kind": "repository-build"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+            "bytes": 9578780,
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+          }
+        },
+        {
+          "path": "/examples/shader-cursor-trail/parameters.json",
+          "status": 200,
+          "bytes": 1579,
+          "observation": "server-response",
+          "sha256": "f2c2b6bb841cf82d8114ce4291ae806902b7fcdf4d60c056193ce519e2628379",
+          "source": {
+            "path": "examples/shader-cursor-trail/parameters.json",
+            "sha256": "f2c2b6bb841cf82d8114ce4291ae806902b7fcdf4d60c056193ce519e2628379",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f2c2b6bb841cf82d8114ce4291ae806902b7fcdf4d60c056193ce519e2628379.body",
+            "bytes": 1579,
+            "sha256": "f2c2b6bb841cf82d8114ce4291ae806902b7fcdf4d60c056193ce519e2628379"
+          }
+        },
+        {
+          "path": "/__debug/agent-session.js",
+          "status": 200,
+          "bytes": 178870,
+          "observation": "server-response",
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+            "bytes": 178870,
+            "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+          }
+        }
+      ],
+      "artifact": {
+        "path": "../gallery-main-1798807533369-run2/attempts/shader-cursor-trail/1/images/shader-cursor-trail.png",
+        "bytes": 4784,
+        "hash": "e7dd2b552d4f41e5"
+      },
+      "assetDigests": [],
+      "nodeCount": 0,
+      "errors": [],
+      "closure": {
+        "schemaVersion": "example-close-result/2",
+        "result": "CLOSED"
+      },
+      "functionalResult": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/shader-cursor-trail/1/images/shader-cursor-trail-primary.functional.json",
+        "bytes": 15509,
+        "sha256": "d5297dd9d94e60c72acd39211c8b832407c50772596a16d246f0c29546dfa137",
+        "completed": true,
+        "result": "PASS"
+      }
+    }
+  ]
+}

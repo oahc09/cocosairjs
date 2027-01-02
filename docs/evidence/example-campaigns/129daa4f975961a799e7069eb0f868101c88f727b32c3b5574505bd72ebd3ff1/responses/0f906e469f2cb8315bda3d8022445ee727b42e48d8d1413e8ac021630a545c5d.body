@@ -1,0 +1,1149 @@
+// ../../../tmp/v11-example-rMzinj/examples/shader-film-neon/src/main.ts
+import {
+  createAirApp,
+  createStepClock,
+  createAirRenderTarget,
+  Scene,
+  Node,
+  Camera,
+  MeshRenderer,
+  Material,
+  EffectAsset,
+  Color,
+  Vec4,
+  utils,
+  game,
+  director as director2,
+  Director as Director2,
+  gfx,
+  Component
+} from "cocosair";
+
+// ../../../tmp/v11-example-rMzinj/examples/shader-film-neon/src/effect.generated.ts
+var effectDefinition = {
+  name: "air-w4-c02-film-neon",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "air-w4-c02-film-neon-program",
+          rasterizerState: { cullMode: 0 },
+          depthStencilState: { depthTest: true, depthWrite: true },
+          blendState: { targets: [{ blend: false }] },
+          properties: {
+            c0: { value: [1, 0.3, 0.5, 0.5] },
+            c1: { value: [1, 0, 1, 135] },
+            c2: { value: [0.5, 0.03, 1.15, 0.85] },
+            c3: { value: [1.2, 0.12, 0.6, 0.35] },
+            c4: { value: [0.5, 640, 400, 0] },
+            c5: { value: [1, 1, 0, 0] },
+            tubeColor: { value: [0, 0.737, 1] },
+            secondaryColor: { value: [1, 0, 0.384] },
+            glowColor: { value: [0, 0.737, 1] }
+          }
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "air-w4-c02-film-neon-program",
+      hash: 9000420,
+      builtins: {
+        statistics: { CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 47, CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 13 },
+        globals: {
+          blocks: [
+            { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+            { name: "CCCamera", defines: [], set: 0, binding: 1 }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [{ name: "SHAPE_BOX", type: "boolean" }],
+      attributes: [
+        { name: "a_position", defines: [], format: 32, location: 0 },
+        { name: "a_texCoord", defines: [], format: 21, location: 2 }
+      ],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 16,
+          members: [
+            { name: "c0", type: 16, count: 1 },
+            { name: "c1", type: 16, count: 1 },
+            { name: "c2", type: 16, count: 1 },
+            { name: "c3", type: 16, count: 1 },
+            { name: "c4", type: 16, count: 1 },
+            { name: "c5", type: 16, count: 1 },
+            { name: "tubeColor", type: 16, count: 1 },
+            { name: "secondaryColor", type: 16, count: 1 },
+            { name: "glowColor", type: 16, count: 1 }
+          ]
+        }
+      ],
+      samplerTextures: [],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl1: {
+        vert: "precision highp float;\nuniform highp mat4 cc_matView;\nuniform highp mat4 cc_matViewInv;\nuniform highp mat4 cc_matProj;\nuniform highp mat4 cc_matProjInv;\nuniform highp mat4 cc_matViewProj;\nuniform highp mat4 cc_matViewProjInv;\nuniform highp vec4 cc_cameraPos;\nuniform mediump vec4 cc_surfaceTransform;\nuniform mediump vec4 cc_screenScale;\nuniform mediump vec4 cc_exposure;\nuniform mediump vec4 cc_mainLitDir;\nuniform mediump vec4 cc_mainLitColor;\nuniform mediump vec4 cc_ambientSky;\nuniform mediump vec4 cc_ambientGround;\nuniform mediump vec4 cc_fogColor;\nuniform mediump vec4 cc_fogBase;\nuniform mediump vec4 cc_fogAdd;\nuniform mediump vec4 cc_nearFar;\nuniform mediump vec4 cc_viewPort;\nuniform highp mat4 cc_matWorld;\nuniform highp mat4 cc_matWorldIT;\nuniform highp vec4 cc_lightingMapUVParam;\nuniform highp vec4 cc_localShadowBias;\nattribute highp vec3 a_position;\nattribute mediump vec2 a_texCoord;\nvarying mediump vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        frag: "precision highp float; void main(){gl_FragColor=vec4(0.0);}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// C02 ThinFilm + Neon composition \u2014 example-local, native single pass.\n// Frozen local composition order: NEON OVER THIN FILM. Each layer computes its own straight\n// linear RGBA (the parent effects' math preserved exactly), then the composite is a premultiplied\n// source-over; the straight output un-premultiplies (alpha-safe) and the display applies the\n// sRGB OETF exactly once. The transparent diagnostic target disables blending.\n// Parents: shader-thin-film (E02, coverage/gradient contract) + shader-neon (E04, 5-tap stencil\n// contract) \u2014 their numeric differences are deliberately preserved, NOT merged.\nprecision highp float;\nin highp vec2 v_uv;\nuniform Constants {\n    vec4 c0;  // rimWidth, edgeSoftness, thickness, dispersion  (film layer)\n    vec4 c1;  // saturation, phase, opacity, lightAngle(deg)\n    vec4 c2;  // secondaryBlend, tubeThickness, intensity, hotCoreIntensity (neon layer)\n    vec4 c3;  // glowIntensity, glowRadius, specularIntensity, specularSize (neon layer)\n    vec4 c4;  // cornerSmoothing, canvas.width, canvas.height, linearDiagnostic\n    vec4 c5;  // filmEnabled, neonEnabled, simulationTime, unused\n    vec4 tubeColor;    // linear rgb\n    vec4 secondaryColor;\n    vec4 glowColor;\n};\nout vec4 cc_FragColor;\nconst float INV_LIGHT_LEN = 0.81923192051904048;\nconst float LZN = 0.57346234436332832;\nconst float HZ = 1.5734623443633282;\nconst float INV_H_LEN = 0.56371140972071909;\nfloat distanceField(vec2 p) {\n#if SHAPE_BOX\n    vec2 q = abs(p) - vec2(0.24, 0.16);\n    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.04;\n#else\n    return length(p) - 0.30;\n#endif\n}\nvec2 gradientField(vec2 p) {\n#if SHAPE_BOX\n    vec2 q = abs(p) - vec2(0.24, 0.16);\n    vec2 signP = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);\n    vec2 outside = max(q, 0.0);\n    float g = length(outside);\n    if (g > 0.000001) return outside / g * signP;\n    return q.x > q.y ? vec2(signP.x, 0.0) : vec2(0.0, signP.y);\n#else\n    float len = length(p);\n    return len > 0.000001 ? p / len : vec2(1.0, 0.0);\n#endif\n}\n// \u2500\u2500 Thin-film layer (E02 contract: fwidth coverage AA, analytic gradient normal) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nvec4 filmLayer(vec2 p, float sharedSdf) {\n    float sdf = sharedSdf;\n    vec2 normal = gradientField(p);\n    float sharp = max(c0.y * 0.5, 0.001);\n    float w = max(sharp / 32.0, fwidth(sdf));\n    float inside = clamp(-sdf / w, 0.0, 1.0);\n    float depth = clamp(-sdf / max(c0.x * 0.1, 0.001), 0.0, 1.0);\n    float rim = (1.0 - depth) * (1.0 - depth) * inside;\n    // theta = shared lightAngle (c1.w, degrees) + absolute simulation time (c5.z) \xD7 2\u03C0.\n    float theta = c1.w * 0.017453292519943295 + c5.z * 6.283185307179586;\n    float directional = dot(normal, vec2(cos(theta), sin(theta)));\n    // phase = film phase offset (c1.y) + dispersion \xD7 directional + thickness \xD7 depth \xD7 2.\n    float phase = c1.y + c0.w * directional + c0.z * depth * 2.0;\n    vec3 spectrum = 0.5 + 0.5 * cos((phase + vec3(0.0, 0.3333, 0.6667)) * 6.283185307179586);\n    vec3 rgb = mix(vec3(1.0), spectrum, c1.x) * rim;\n    return vec4(rgb, clamp(rim * c1.z, 0.0, 1.0));\n}\n// \u2500\u2500 Neon layer (E04 contract: 5-tap diamond stencil, semicircular cross-section) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nvec4 neonLayer(vec2 p, float pxH, float sharedSdf) {\n    float smoothEPS = 0.008 + c4.x * 0.03;\n    float glowR = max(c3.y, 0.001);\n    float softPx = max(pxH, 0.004);\n    float sC = sharedSdf;\n    float sR = distanceField(p + vec2(smoothEPS, 0.0));\n    float sL = distanceField(p - vec2(smoothEPS, 0.0));\n    float sU = distanceField(p + vec2(0.0, smoothEPS));\n    float sD = distanceField(p - vec2(0.0, smoothEPS));\n    float gradX = (sR - sL) / (smoothEPS * 2.0);\n    float gradY = (sU - sD) / (smoothEPS * 2.0);\n    float smoothedSdf = (sC + sR + sL + sU + sD) / 5.0;\n    float sdf = mix(sC, smoothedSdf, c4.x);\n    float gradLen = max(sqrt(gradX * gradX + gradY * gradY), 0.0001);\n    float gnx = gradX / gradLen;\n    float gny = gradY / gradLen;\n    float depthNorm = clamp(-sdf / max(c2.y, 0.001), 0.0, 1.0);\n    // Reverse-edge smoothsteps rewritten as explicit ordered inverses.\n    float innerMask = 1.0 - smoothstep(c2.y - softPx, c2.y + softPx, -sdf);\n    float outerMask = 1.0 - smoothstep(-softPx, softPx, sdf);\n    float tubeMask = outerMask * innerMask;\n    float t = depthNorm;\n    float cylinderZ = sqrt(max(t * (2.0 - t), 0.0));\n    float cylinderR = 1.0 - t;\n    float nx = gnx * cylinderR;\n    float ny = gny * cylinderR;\n    float nz = cylinderZ;\n    float lightRad = c1.w * 0.017453292519943295;\n    float lxn = cos(lightRad) * INV_LIGHT_LEN;\n    float lyn = sin(lightRad) * INV_LIGHT_LEN;\n    float diffuse = clamp(nx * lxn + ny * lyn + nz * LZN, 0.0, 1.0);\n    float NdotH = nx * (lxn * INV_H_LEN) + ny * (lyn * INV_H_LEN) + nz * (HZ * INV_H_LEN);\n    float shininess = exp2(8.0 - c3.w * 7.0);\n    float specular = pow(clamp(NdotH, 0.0, 1.0), shininess) * c3.z;\n    vec3 tube = tubeColor.rgb;\n    vec3 secondary = secondaryColor.rgb;\n    vec3 twoTone = mix(secondary, tube, diffuse);\n    vec3 baseColor = mix(tube, twoTone, c2.x);\n    vec3 shaded = baseColor * (0.12 + diffuse * 0.55 + cylinderZ * 0.35);\n    vec3 tubeRgb = shaded + vec3(specular);\n    float coreProfile = smoothstep(0.55, 1.0, depthNorm);\n    float hotCoreAmt = coreProfile * c2.w;\n    vec3 hotCoreCol = mix(tube, vec3(1.0), 0.75);\n    vec3 tubeWithCore = mix(tubeRgb, hotCoreCol, hotCoreAmt);\n    vec3 tubeFlowed = tubeWithCore;  // no flow modulation in C02's frozen parameter subset\n    float sdfOutside = max(sdf, 0.0);\n    float innerGlow = exp(-sdfOutside * (12.0 / glowR)) * 0.7;\n    float outerGlow = exp(-sdfOutside * (4.0 / glowR)) * 0.35;\n    float glowMasked = (innerGlow + outerGlow) * c3.x * smoothstep(-0.003, 0.003, sdf);\n    float threshOut = glowR * 1.5 + softPx + smoothEPS;\n    if (sC > threshOut) return vec4(0.0);\n    float intensityMul = c2.z;\n    vec3 finalTube = tubeFlowed * intensityMul;\n    vec3 finalGlow = glowColor.rgb * (glowMasked * intensityMul);\n    vec3 rgb = mix(finalGlow, finalTube, tubeMask);\n    float alpha = max(tubeMask, clamp(glowMasked * 0.6, 0.0, 1.0));\n    return vec4(rgb, alpha);\n}\nvoid main() {\n    float aspect = c4.y / c4.z;\n    vec2 p = vec2((v_uv.x - 0.5) * aspect, v_uv.y - 0.5);\n    float pxH = 1.0 / c4.z;\n    // EXPLICIT SHARED CENTRE SDF: computed exactly once per pixel when any layer is on,\n    // passed to both layer functions (the Neon 4-neighbour taps and Film analytic gradient\n    // each compute their own offsets from the same field \u2014 only the centre is shared).\n    // Both-off skips the evaluation entirely (identity).\n    vec4 film = vec4(0.0);\n    vec4 neon = vec4(0.0);\n    if (c5.x > 0.5 || c5.y > 0.5) {\n        float sdfC = distanceField(p);\n        film = c5.x > 0.5 ? filmLayer(p, sdfC) : vec4(0.0);\n        neon = c5.y > 0.5 ? neonLayer(p, pxH, sdfC) : vec4(0.0);\n    }\n    // Premultiplied source-over: NEON over FILM.\n    float outA = neon.a + film.a * (1.0 - neon.a);\n    vec3 outPm = neon.rgb * neon.a + film.rgb * film.a * (1.0 - neon.a);\n    // Alpha-safe un-premultiply back to straight. Positive alpha divides; alpha = 0 \u2192 zero.\n    // NO clamp here: the straight values are HDR linear (e.g. neon intensity 3 exceeds 1);\n    // clamping belongs in the RGBA8/OETF display chain only.\n    vec3 straightRgb = outA > 0.0 ? outPm / outA : vec3(0.0);\n    // Format chain: the diagnostic target receives raw HDR straight; the preview clamps\n    // after the OETF (RGBA8 target), as only the display format bounds the values.\n    vec3 outRgb = c4.w > 0.5\n        ? straightRgb\n        : clamp(mix(12.92 * straightRgb, 1.055 * pow(max(straightRgb, 0.0), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), straightRgb)), 0.0, 1.0);\n    cc_FragColor = vec4(outRgb, clamp(outA, 0.0, 1.0));\n}\n"
+      },
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// C02 ThinFilm + Neon composition \u2014 example-local, native single pass.\n// Frozen local composition order: NEON OVER THIN FILM. Each layer computes its own straight\n// linear RGBA (the parent effects' math preserved exactly), then the composite is a premultiplied\n// source-over; the straight output un-premultiplies (alpha-safe) and the display applies the\n// sRGB OETF exactly once. The transparent diagnostic target disables blending.\n// Parents: shader-thin-film (E02, coverage/gradient contract) + shader-neon (E04, 5-tap stencil\n// contract) \u2014 their numeric differences are deliberately preserved, NOT merged.\nprecision highp float;\nin highp vec2 v_uv;\nlayout(set = 1, binding = 0) uniform Constants {\n    vec4 c0;  // rimWidth, edgeSoftness, thickness, dispersion  (film layer)\n    vec4 c1;  // saturation, phase, opacity, lightAngle(deg)\n    vec4 c2;  // secondaryBlend, tubeThickness, intensity, hotCoreIntensity (neon layer)\n    vec4 c3;  // glowIntensity, glowRadius, specularIntensity, specularSize (neon layer)\n    vec4 c4;  // cornerSmoothing, canvas.width, canvas.height, linearDiagnostic\n    vec4 c5;  // filmEnabled, neonEnabled, simulationTime, unused\n    vec4 tubeColor;    // linear rgb\n    vec4 secondaryColor;\n    vec4 glowColor;\n};\nout vec4 cc_FragColor;\nconst float INV_LIGHT_LEN = 0.81923192051904048;\nconst float LZN = 0.57346234436332832;\nconst float HZ = 1.5734623443633282;\nconst float INV_H_LEN = 0.56371140972071909;\nfloat distanceField(vec2 p) {\n#if SHAPE_BOX\n    vec2 q = abs(p) - vec2(0.24, 0.16);\n    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.04;\n#else\n    return length(p) - 0.30;\n#endif\n}\nvec2 gradientField(vec2 p) {\n#if SHAPE_BOX\n    vec2 q = abs(p) - vec2(0.24, 0.16);\n    vec2 signP = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);\n    vec2 outside = max(q, 0.0);\n    float g = length(outside);\n    if (g > 0.000001) return outside / g * signP;\n    return q.x > q.y ? vec2(signP.x, 0.0) : vec2(0.0, signP.y);\n#else\n    float len = length(p);\n    return len > 0.000001 ? p / len : vec2(1.0, 0.0);\n#endif\n}\n// \u2500\u2500 Thin-film layer (E02 contract: fwidth coverage AA, analytic gradient normal) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nvec4 filmLayer(vec2 p, float sharedSdf) {\n    float sdf = sharedSdf;\n    vec2 normal = gradientField(p);\n    float sharp = max(c0.y * 0.5, 0.001);\n    float w = max(sharp / 32.0, fwidth(sdf));\n    float inside = clamp(-sdf / w, 0.0, 1.0);\n    float depth = clamp(-sdf / max(c0.x * 0.1, 0.001), 0.0, 1.0);\n    float rim = (1.0 - depth) * (1.0 - depth) * inside;\n    // theta = shared lightAngle (c1.w, degrees) + absolute simulation time (c5.z) \xD7 2\u03C0.\n    float theta = c1.w * 0.017453292519943295 + c5.z * 6.283185307179586;\n    float directional = dot(normal, vec2(cos(theta), sin(theta)));\n    // phase = film phase offset (c1.y) + dispersion \xD7 directional + thickness \xD7 depth \xD7 2.\n    float phase = c1.y + c0.w * directional + c0.z * depth * 2.0;\n    vec3 spectrum = 0.5 + 0.5 * cos((phase + vec3(0.0, 0.3333, 0.6667)) * 6.283185307179586);\n    vec3 rgb = mix(vec3(1.0), spectrum, c1.x) * rim;\n    return vec4(rgb, clamp(rim * c1.z, 0.0, 1.0));\n}\n// \u2500\u2500 Neon layer (E04 contract: 5-tap diamond stencil, semicircular cross-section) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nvec4 neonLayer(vec2 p, float pxH, float sharedSdf) {\n    float smoothEPS = 0.008 + c4.x * 0.03;\n    float glowR = max(c3.y, 0.001);\n    float softPx = max(pxH, 0.004);\n    float sC = sharedSdf;\n    float sR = distanceField(p + vec2(smoothEPS, 0.0));\n    float sL = distanceField(p - vec2(smoothEPS, 0.0));\n    float sU = distanceField(p + vec2(0.0, smoothEPS));\n    float sD = distanceField(p - vec2(0.0, smoothEPS));\n    float gradX = (sR - sL) / (smoothEPS * 2.0);\n    float gradY = (sU - sD) / (smoothEPS * 2.0);\n    float smoothedSdf = (sC + sR + sL + sU + sD) / 5.0;\n    float sdf = mix(sC, smoothedSdf, c4.x);\n    float gradLen = max(sqrt(gradX * gradX + gradY * gradY), 0.0001);\n    float gnx = gradX / gradLen;\n    float gny = gradY / gradLen;\n    float depthNorm = clamp(-sdf / max(c2.y, 0.001), 0.0, 1.0);\n    // Reverse-edge smoothsteps rewritten as explicit ordered inverses.\n    float innerMask = 1.0 - smoothstep(c2.y - softPx, c2.y + softPx, -sdf);\n    float outerMask = 1.0 - smoothstep(-softPx, softPx, sdf);\n    float tubeMask = outerMask * innerMask;\n    float t = depthNorm;\n    float cylinderZ = sqrt(max(t * (2.0 - t), 0.0));\n    float cylinderR = 1.0 - t;\n    float nx = gnx * cylinderR;\n    float ny = gny * cylinderR;\n    float nz = cylinderZ;\n    float lightRad = c1.w * 0.017453292519943295;\n    float lxn = cos(lightRad) * INV_LIGHT_LEN;\n    float lyn = sin(lightRad) * INV_LIGHT_LEN;\n    float diffuse = clamp(nx * lxn + ny * lyn + nz * LZN, 0.0, 1.0);\n    float NdotH = nx * (lxn * INV_H_LEN) + ny * (lyn * INV_H_LEN) + nz * (HZ * INV_H_LEN);\n    float shininess = exp2(8.0 - c3.w * 7.0);\n    float specular = pow(clamp(NdotH, 0.0, 1.0), shininess) * c3.z;\n    vec3 tube = tubeColor.rgb;\n    vec3 secondary = secondaryColor.rgb;\n    vec3 twoTone = mix(secondary, tube, diffuse);\n    vec3 baseColor = mix(tube, twoTone, c2.x);\n    vec3 shaded = baseColor * (0.12 + diffuse * 0.55 + cylinderZ * 0.35);\n    vec3 tubeRgb = shaded + vec3(specular);\n    float coreProfile = smoothstep(0.55, 1.0, depthNorm);\n    float hotCoreAmt = coreProfile * c2.w;\n    vec3 hotCoreCol = mix(tube, vec3(1.0), 0.75);\n    vec3 tubeWithCore = mix(tubeRgb, hotCoreCol, hotCoreAmt);\n    vec3 tubeFlowed = tubeWithCore;  // no flow modulation in C02's frozen parameter subset\n    float sdfOutside = max(sdf, 0.0);\n    float innerGlow = exp(-sdfOutside * (12.0 / glowR)) * 0.7;\n    float outerGlow = exp(-sdfOutside * (4.0 / glowR)) * 0.35;\n    float glowMasked = (innerGlow + outerGlow) * c3.x * smoothstep(-0.003, 0.003, sdf);\n    float threshOut = glowR * 1.5 + softPx + smoothEPS;\n    if (sC > threshOut) return vec4(0.0);\n    float intensityMul = c2.z;\n    vec3 finalTube = tubeFlowed * intensityMul;\n    vec3 finalGlow = glowColor.rgb * (glowMasked * intensityMul);\n    vec3 rgb = mix(finalGlow, finalTube, tubeMask);\n    float alpha = max(tubeMask, clamp(glowMasked * 0.6, 0.0, 1.0));\n    return vec4(rgb, alpha);\n}\nvoid main() {\n    float aspect = c4.y / c4.z;\n    vec2 p = vec2((v_uv.x - 0.5) * aspect, v_uv.y - 0.5);\n    float pxH = 1.0 / c4.z;\n    // EXPLICIT SHARED CENTRE SDF: computed exactly once per pixel when any layer is on,\n    // passed to both layer functions (the Neon 4-neighbour taps and Film analytic gradient\n    // each compute their own offsets from the same field \u2014 only the centre is shared).\n    // Both-off skips the evaluation entirely (identity).\n    vec4 film = vec4(0.0);\n    vec4 neon = vec4(0.0);\n    if (c5.x > 0.5 || c5.y > 0.5) {\n        float sdfC = distanceField(p);\n        film = c5.x > 0.5 ? filmLayer(p, sdfC) : vec4(0.0);\n        neon = c5.y > 0.5 ? neonLayer(p, pxH, sdfC) : vec4(0.0);\n    }\n    // Premultiplied source-over: NEON over FILM.\n    float outA = neon.a + film.a * (1.0 - neon.a);\n    vec3 outPm = neon.rgb * neon.a + film.rgb * film.a * (1.0 - neon.a);\n    // Alpha-safe un-premultiply back to straight. Positive alpha divides; alpha = 0 \u2192 zero.\n    // NO clamp here: the straight values are HDR linear (e.g. neon intensity 3 exceeds 1);\n    // clamping belongs in the RGBA8/OETF display chain only.\n    vec3 straightRgb = outA > 0.0 ? outPm / outA : vec3(0.0);\n    // Format chain: the diagnostic target receives raw HDR straight; the preview clamps\n    // after the OETF (RGBA8 target), as only the display format bounds the values.\n    vec3 outRgb = c4.w > 0.5\n        ? straightRgb\n        : clamp(mix(12.92 * straightRgb, 1.055 * pow(max(straightRgb, 0.0), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), straightRgb)), 0.0, 1.0);\n    cc_FragColor = vec4(outRgb, clamp(outA, 0.0, 1.0));\n}\n"
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+
+// ../../../tmp/v11-example-rMzinj/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released2 = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released2 = entry.released();
+        if (typeof released2 !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released2 = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released: released2,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-rMzinj/examples/shared/shader-lifecycle.ts
+var DISPOSED_CODE = "SHADER_LIFECYCLE_DISPOSED";
+function installShaderLifecycle(options) {
+  let cachedPromise = null;
+  let disposed = false;
+  const bridgeErrors = [];
+  const checkDisposed = () => {
+    if (disposed || options.isDisposed()) {
+      disposed = true;
+      const error = new Error("Shader example has been terminally released");
+      Object.assign(error, { code: DISPOSED_CODE });
+      throw error;
+    }
+  };
+  const settle2 = async () => {
+    if (options.stepClock) {
+      await options.stepClock();
+      await options.stepClock();
+      return;
+    }
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 250)));
+    });
+  };
+  let retiredInstance = null;
+  let originalAssetNames = [];
+  let retiredAssets = [];
+  const retirementReceipt = [];
+  const shared = installAssetLifecycle({
+    label: options.label,
+    hold: () => {
+      if (disposed || options.isDisposed()) return [];
+      const current = options.getInstance();
+      if (!current) return [];
+      const assets = options.ownedAssets(current);
+      originalAssetNames = assets.map((a) => a.name);
+      return assets.map((entry) => ({
+        ...entry,
+        released: () => entry.ref.refCount === 0 && entry.ref.isValid === false
+      }));
+    },
+    release: async () => {
+      checkDisposed();
+      const current = options.getInstance();
+      if (!current) return;
+      const assets = options.ownedAssets(current);
+      retiredAssets = assets;
+      const beforeRefs = assets.map((asset) => asset.ref.refCount);
+      const trace = options.retireInstance(current);
+      retiredInstance = current;
+      const stillCurrent = options.getInstance();
+      if (stillCurrent === current) {
+        bridgeErrors.push("retire did not clear the current instance pointer");
+      }
+      if (!Array.isArray(trace.refs) || trace.refs.length !== assets.length) {
+        bridgeErrors.push("retirement trace does not cover every owned asset");
+      }
+      for (const [index, asset] of assets.entries()) {
+        const refRow = trace.refs?.[index];
+        if (!refRow || !Number.isSafeInteger(beforeRefs[index]) || beforeRefs[index] < 1 || refRow.before !== beforeRefs[index] || refRow.after !== asset.ref.refCount || refRow.after !== 0) {
+          bridgeErrors.push(`retirement trace ${asset.name}: references do not match the actual owned asset`);
+        }
+      }
+      await settle2();
+      retirementReceipt.push(
+        ...assets.map((asset, index) => ({
+          name: asset.name,
+          before: beforeRefs[index],
+          after: asset.ref.refCount,
+          validAfterSettle: asset.ref.isValid
+        }))
+      );
+    },
+    reacquire: async () => {
+      checkDisposed();
+      const fresh = options.createInstance();
+      if (retiredInstance !== null && fresh === retiredInstance) {
+        bridgeErrors.push("reacquire returned the retired instance (not a distinct replacement)");
+      }
+      const freshAssets = options.ownedAssets(fresh);
+      const freshNames = new Set(freshAssets.map((a) => a.name));
+      const missing = originalAssetNames.filter((name) => !freshNames.has(name));
+      if (missing.length > 0 || freshNames.size !== freshAssets.length || freshAssets.length !== originalAssetNames.length) {
+        bridgeErrors.push(`reacquire missing previously owned asset kinds: ${missing.join(", ")}`);
+      }
+      if (new Set(freshAssets.map((asset) => asset.ref)).size !== freshAssets.length || freshAssets.some((asset) => retiredAssets.some((retired) => retired.ref === asset.ref))) {
+        bridgeErrors.push("reacquire reused retired assets instead of fresh owned assets");
+      }
+      await settle2();
+      return freshAssets;
+    }
+  });
+  const lifecycleWindow = window;
+  const sharedLifecycle = lifecycleWindow.__lifecycle;
+  if (sharedLifecycle) {
+    lifecycleWindow.__lifecycle = () => {
+      if (cachedPromise) return cachedPromise;
+      if (disposed || options.isDisposed()) {
+        disposed = true;
+        return Promise.reject(
+          Object.assign(new Error("Shader example has been terminally released"), { code: DISPOSED_CODE })
+        );
+      }
+      cachedPromise = (async () => {
+        const report = await sharedLifecycle();
+        const record = report;
+        record.retirement = retirementReceipt;
+        if (bridgeErrors.length > 0) {
+          const errors = record.errors ?? [];
+          errors.push(...bridgeErrors);
+          record.errors = errors;
+          record.released = false;
+          record.reloaded = false;
+        }
+        if (disposed || options.isDisposed()) {
+          disposed = true;
+          record.reloaded = false;
+          const errors = record.errors ?? [];
+          errors.push(DISPOSED_CODE + ": terminal release during pending settle");
+          record.errors = errors;
+        }
+        return record;
+      })();
+      return cachedPromise;
+    };
+  }
+  const sharedHold = lifecycleWindow.__lifecycleHold;
+  if (sharedHold) {
+    lifecycleWindow.__lifecycleHold = () => {
+      if (disposed || options.isDisposed()) {
+        disposed = true;
+        return 0;
+      }
+      return sharedHold();
+    };
+  }
+}
+
+// ../../../tmp/v11-example-rMzinj/examples/shader-film-neon/src/parameters.ts
+var COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+function decodeColor(value) {
+  const channel = (x) => x / 255 <= 0.04045 ? x / 255 / 12.92 : Math.pow((x / 255 + 0.055) / 1.055, 2.4);
+  return [1, 3, 5].map((o) => channel(parseInt(value.slice(o, o + 2), 16)));
+}
+function validate(definition2, value) {
+  const errors = [];
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    return { ok: false, errors: [{ code: "FILMNEON_PARAMETERS", parameter: "$" }] };
+  const source = value;
+  for (const key of Object.keys(source))
+    if (!Object.hasOwn(definition2.params, key)) errors.push({ code: "FILMNEON_UNKNOWN_PARAMETER", parameter: key });
+  for (const [key, d] of Object.entries(definition2.params)) {
+    const v = source[key];
+    if (typeof v !== d.type || typeof v === "number" && !Number.isFinite(v))
+      errors.push({ code: "FILMNEON_PARAMETER_TYPE", parameter: key });
+    else if (d.enum && !d.enum.includes(v))
+      errors.push({ code: "FILMNEON_PARAMETER_ENUM", parameter: key });
+    else if ((key === "tubeColor" || key === "secondaryColor" || key === "glowColor") && !COLOR_PATTERN.test(v))
+      errors.push({ code: "FILMNEON_COLOR_FORMAT", parameter: key });
+    else if (typeof v === "number" && key !== "tubeColor" && key !== "secondaryColor" && key !== "glowColor" && (d.min !== void 0 && v < d.min || d.max !== void 0 && v > d.max))
+      errors.push({ code: "FILMNEON_PARAMETER_RANGE", parameter: key });
+  }
+  return errors.length ? { ok: false, errors } : { ok: true, errors, values: { ...source } };
+}
+
+// ../../../tmp/v11-example-rMzinj/examples/shader-film-neon/src/main.ts
+var definition = await (await fetch("../shader-film-neon/parameters.json")).json();
+var initial = Object.fromEntries(
+  Object.entries(definition.params).map(([key, d]) => [key, d.defaultValue])
+);
+var query = new URLSearchParams(location.search);
+var test = query.get("test") === "1";
+if (test) document.documentElement.classList.add("test");
+var canvas = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas, pixelRatioCap: 2 });
+var scene = new Scene("W4-C02-film-neon");
+var device = director2.root.device;
+var gl = canvas.getContext("webgl2");
+var cameraNode = new Node("native-camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(0, 0, 3);
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.ORTHO;
+camera.orthoHeight = 1;
+camera.near = 0.1;
+camera.far = 10;
+camera.visibility = 1 << 20;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(8, 9, 12, 255);
+var params = { ...initial };
+var time = 0;
+var paused = false;
+var released = false;
+var ownerID = 0;
+var updates = 0;
+var linearDiagnostic = false;
+var background = [8, 9, 12];
+var instance = null;
+var abort = new AbortController();
+var events = [];
+var listenerAdds = 0;
+var listenerRemoves = 0;
+var manualSteps = 0;
+var lastAction = { method: "native-scene-create", sequence: 0 };
+var perf = {
+  active: false,
+  frames: [],
+  updateCalls: [],
+  commands: [],
+  draws: [],
+  queue: [],
+  queries: [],
+  gpu: [],
+  queryEvents: [],
+  queryFrame: 0,
+  startedAtMs: 0,
+  readPixelsDuringWindow: 0,
+  fixedStart: null,
+  restorers: [],
+  last: 0,
+  begin: 0,
+  currentQuery: null,
+  extension: null
+};
+var memory = () => ({ bufferSize: device.memoryStatus.bufferSize, textureSize: device.memoryStatus.textureSize });
+function createInstance() {
+  const effect = Object.assign(new EffectAsset(), JSON.parse(JSON.stringify(effectDefinition)));
+  effect.addRef();
+  effect.onLoaded();
+  const mesh = utils.createMesh(
+    {
+      positions: [-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0],
+      uvs: [0, 0, 1, 0, 0, 1, 1, 1],
+      indices: [0, 1, 2, 1, 3, 2]
+    },
+    void 0,
+    { calculateBounds: true }
+  );
+  mesh.addRef();
+  const material = new Material();
+  material.initialize({
+    effectAsset: effect,
+    defines: { SHAPE_BOX: params.shape === "rounded-box" },
+    states: {
+      rasterizerState: { cullMode: gfx.CullMode.NONE },
+      depthStencilState: { depthTest: false, depthWrite: false },
+      blendState: {
+        targets: [
+          {
+            blend: !linearDiagnostic,
+            blendSrc: gfx.BlendFactor.SRC_ALPHA,
+            blendDst: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA,
+            blendSrcAlpha: gfx.BlendFactor.ONE,
+            blendDstAlpha: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA
+          }
+        ]
+      }
+    }
+  });
+  material.addRef();
+  const node = new Node(`owned-film-neon-${++ownerID}`);
+  node.layer = 1 << 20;
+  scene.addChild(node);
+  const renderer = node.addComponent(MeshRenderer);
+  renderer.mesh = mesh;
+  renderer.setSharedMaterial(material, 0);
+  const result = { id: ownerID, node, renderer, mesh, material, effect, released: false };
+  sync(result);
+  return result;
+}
+function sync(target) {
+  const tube = decodeColor(params.tubeColor), secondary = decodeColor(params.secondaryColor), glow = decodeColor(params.glowColor);
+  target.material.setProperty(
+    "c0",
+    new Vec4(params.rimWidth, params.edgeSoftness, params.thickness, params.dispersion)
+  );
+  target.material.setProperty("c1", new Vec4(params.saturation, params.phase, params.opacity, params.lightAngle));
+  target.material.setProperty(
+    "c2",
+    new Vec4(params.secondaryBlend, params.tubeThickness, params.intensity, params.hotCoreIntensity)
+  );
+  target.material.setProperty(
+    "c3",
+    new Vec4(params.glowIntensity, params.glowRadius, params.specularIntensity, params.specularSize)
+  );
+  target.material.setProperty(
+    "c4",
+    new Vec4(params.cornerSmoothing, canvas.width, canvas.height, linearDiagnostic ? 1 : 0)
+  );
+  target.material.setProperty(
+    "c5",
+    new Vec4(params.filmEnabled === "on" ? 1 : 0, params.neonEnabled === "on" ? 1 : 0, time, 0)
+  );
+  target.material.setProperty("tubeColor", new Vec4(...tube, 0));
+  target.material.setProperty("secondaryColor", new Vec4(...secondary, 0));
+  target.material.setProperty("glowColor", new Vec4(...glow, 0));
+  for (const pass of target.material.passes) pass.update();
+  updates++;
+}
+function retire(target) {
+  if (target.released) return { id: target.id, idempotent: true, refs: [] };
+  target.released = true;
+  target.renderer.mesh = null;
+  target.renderer.setSharedMaterial(null, 0);
+  target.node.removeFromParent();
+  target.node.destroy();
+  EffectAsset.remove(target.effect);
+  const refs = [
+    ["mesh", target.mesh],
+    ["material", target.material],
+    ["effect", target.effect]
+  ];
+  return {
+    id: target.id,
+    idempotent: false,
+    rendererUnbound: target.renderer.mesh === null && target.renderer.getSharedMaterial(0) === null,
+    nodeRemoved: target.node.parent === null,
+    refs: refs.map(([kind, a]) => {
+      const before = a.refCount;
+      a.decRef();
+      const after = a.refCount;
+      if (after === 0) a.destroy();
+      return { kind, before, after, uuid: a.uuid };
+    })
+  };
+}
+function ensure() {
+  if (released) throw Object.assign(new Error("Film+Neon released"), { code: "FILMNEON_DISPOSED" });
+}
+function update(dt) {
+  const started = performance.now();
+  if (!paused && instance && !released) {
+    time += dt;
+    sync(instance);
+  }
+  if (perf.active) perf.updateCalls.push({ frame: director2.getTotalFrames(), ms: performance.now() - started });
+}
+var FilmNeonUpdater = class extends Component {
+  update(dt) {
+    update(dt);
+  }
+};
+var updater = cameraNode.addComponent(FilmNeonUpdater);
+instance = createInstance();
+app.run(scene);
+var clock = null;
+if (test) {
+  game.pause();
+  clock = createStepClock();
+  clock.begin();
+  await clock.step(0);
+  manualSteps++;
+}
+var DOMAINS = [
+  [0.5, 0.5],
+  [0.45, 0.5],
+  [0.5, 0.35],
+  [0.5, 0.65],
+  [0.5, 0.2],
+  [0.5, 0.8],
+  [0.3125, 0.5],
+  [0.6875, 0.5],
+  [0.08, 0.5],
+  [0.92, 0.5],
+  [0.5, 0.08],
+  [0.5, 0.92],
+  [0.25, 0.25],
+  [0.75, 0.75],
+  [0.35, 0.66]
+];
+var samplePoints = () => DOMAINS.map(([u, v]) => ({
+  x: Math.max(0, Math.min(canvas.width - 1, Math.floor(u * canvas.width))),
+  y: Math.max(0, Math.min(canvas.height - 1, Math.floor(v * canvas.height)))
+})).filter((p, index, all) => all.findIndex((q) => q.x === p.x && q.y === p.y) === index);
+var gpuPixels = [];
+var gpuReceipt = null;
+function afterDraw() {
+  if (perf.active) return;
+  gpuPixels = samplePoints().map((p) => {
+    const bytes = new Uint8Array(4);
+    gl.readPixels(p.x, p.y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+    return { ...p, rgba: Array.from(bytes) };
+  });
+  gpuReceipt = {
+    frame: director2.getTotalFrames(),
+    time,
+    canvas: { width: canvas.width, height: canvas.height },
+    glViewport: Array.from(gl.getParameter(gl.VIEWPORT)),
+    defaultFramebuffer: gl.getParameter(gl.FRAMEBUFFER_BINDING) === null,
+    cameraTargetTextureNull: camera.targetTexture === null,
+    cameraProjection: camera.projection,
+    orthoHeight: camera.orthoHeight,
+    drawCalls: device.numDrawCalls,
+    glError: gl.getError(),
+    background: [...background]
+  };
+}
+director2.on(Director2.EVENT_AFTER_DRAW, afterDraw);
+listenerAdds++;
+function startPerformance() {
+  ensure();
+  if (perf.active) throw new Error("PERF_ACTIVE");
+  if (clock) {
+    clock.end();
+    clock = null;
+  }
+  paused = false;
+  perf.active = true;
+  perf.startedAtMs = performance.now();
+  perf.readPixelsDuringWindow = 0;
+  perf.last = 0;
+  perf.frames = [];
+  perf.updateCalls = [];
+  perf.commands = [];
+  perf.draws = [];
+  perf.queue = [];
+  perf.gpu = [];
+  perf.queryEvents = [];
+  perf.extension = gl.getExtension("EXT_disjoint_timer_query_webgl2");
+  function wrap(object, key, array) {
+    const original = object[key];
+    object[key] = function(...args) {
+      const t = performance.now();
+      try {
+        return original.apply(this, args);
+      } finally {
+        array.push({ frame: director2.getTotalFrames(), operation: key, ms: performance.now() - t });
+      }
+    };
+    perf.restorers.push(() => object[key] = original);
+  }
+  const command = device.commandBuffer;
+  for (const key of [
+    "begin",
+    "end",
+    "beginRenderPass",
+    "endRenderPass",
+    "bindPipelineState",
+    "bindDescriptorSet",
+    "bindInputAssembler",
+    "draw"
+  ])
+    if (typeof command[key] === "function") wrap(command, key, perf.commands);
+  const readPixelsOriginal = gl.readPixels;
+  gl.readPixels = function(...args) {
+    perf.readPixelsDuringWindow++;
+    return readPixelsOriginal.apply(this, args);
+  };
+  perf.restorers.push(() => gl.readPixels = readPixelsOriginal);
+  for (const key of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"])
+    wrap(gl, key, perf.draws);
+  wrap(device.queue, "submit", perf.queue);
+  director2.on(Director2.EVENT_BEFORE_DRAW, perfBefore);
+  director2.on(Director2.EVENT_AFTER_DRAW, perfAfter);
+  listenerAdds += 2;
+  perf.fixedStart = snapshot();
+  game.resume();
+}
+function perfBefore() {
+  perf.begin = performance.now();
+  if (perf.extension && !perf.currentQuery) {
+    const q = gl.createQuery();
+    if (q) {
+      perf.currentQuery = q;
+      perf.queryFrame = director2.getTotalFrames();
+      perf.queryEvents.push({ frame: perf.queryFrame, event: "begin" });
+      gl.beginQuery(perf.extension.TIME_ELAPSED_EXT, q);
+    }
+  }
+}
+function perfAfter() {
+  const now = performance.now();
+  if (perf.last)
+    perf.frames.push({
+      frame: director2.getTotalFrames(),
+      intervalMs: now - perf.last,
+      renderEnvelopeMs: now - perf.begin,
+      drawCalls: device.numDrawCalls,
+      bufferBytes: memory().bufferSize,
+      textureBytes: memory().textureSize
+    });
+  perf.last = now;
+  if (perf.currentQuery) {
+    gl.endQuery(perf.extension.TIME_ELAPSED_EXT);
+    perf.queries.push({ query: perf.currentQuery, frame: perf.queryFrame });
+    perf.queryEvents.push({ frame: perf.queryFrame, event: "end" });
+    perf.currentQuery = null;
+  }
+  pollQueries();
+}
+function pollQueries() {
+  for (let i = perf.queries.length - 1; i >= 0; i--) {
+    const entry = perf.queries[i], q = entry.query;
+    if (gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) {
+      const disjoint = !!gl.getParameter(perf.extension.GPU_DISJOINT_EXT);
+      const nanoseconds = gl.getQueryParameter(q, gl.QUERY_RESULT);
+      perf.queryEvents.push({ frame: entry.frame, event: "resolved", disjoint, nanoseconds });
+      if (!disjoint) perf.gpu.push({ frame: entry.frame, ms: nanoseconds / 1e6 });
+      gl.deleteQuery(q);
+      perf.queryEvents.push({ frame: entry.frame, event: "deleted", nativeIsQueryAfter: gl.isQuery(q) });
+      perf.queries.splice(i, 1);
+    }
+  }
+}
+async function stopPerformance() {
+  perf.active = false;
+  game.pause();
+  director2.off(Director2.EVENT_BEFORE_DRAW, perfBefore);
+  director2.off(Director2.EVENT_AFTER_DRAW, perfAfter);
+  listenerRemoves += 2;
+  for (const restore of perf.restorers.splice(0)) restore();
+  for (let i = 0; i < 25 && perf.queries.length; i++) {
+    pollQueries();
+    if (perf.queries.length) await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  for (const entry of perf.queries.splice(0)) {
+    perf.queryEvents.push({ frame: entry.frame, event: "timeout" });
+    gl.deleteQuery(entry.query);
+    perf.queryEvents.push({ frame: entry.frame, event: "deleted", nativeIsQueryAfter: gl.isQuery(entry.query) });
+  }
+  return {
+    fixedStart: perf.fixedStart,
+    fixedEnd: snapshot(),
+    frames: perf.frames,
+    updateCalls: perf.updateCalls,
+    commands: perf.commands,
+    draws: perf.draws,
+    queueBookkeeping: perf.queue,
+    gpuSamples: perf.gpu,
+    queryEvents: perf.queryEvents,
+    warmupFrames: 30,
+    window: {
+      start: perf.frames[0]?.frame,
+      end: perf.frames.at(-1)?.frame,
+      startedAtMs: perf.startedAtMs,
+      endedAtMs: performance.now(),
+      durationMs: perf.frames.reduce((n, r) => n + r.intervalMs, 0)
+    },
+    timerAvailable: !!perf.extension,
+    readPixelsDuringWindow: perf.readPixelsDuringWindow,
+    device: { renderer: device.renderer, vendor: device.vendor },
+    viewport: {
+      width: innerWidth,
+      height: innerHeight,
+      dpr: devicePixelRatio,
+      backing: { width: canvas.width, height: canvas.height }
+    },
+    memory: memory(),
+    methods: {
+      commands: "CPU native gfx method wall envelope; includes immediate GL dispatch, not pure encoding",
+      draws: "CPU actual GL draw dispatch only, same Cocos context",
+      queue: "CPU statistics bookkeeping, not GPU command submission",
+      frames: "native AFTER_DRAW callback interval, not monitor presentation",
+      gpu: "TOOL_DIAGNOSTIC same-context native BEFORE_DRAW/AFTER_DRAW TIME_ELAPSED_EXT",
+      passes: "single-pass composition: both layers in one fragment shader"
+    }
+  };
+}
+function snapshot() {
+  return {
+    viewport: { width: innerWidth, height: innerHeight },
+    dpr: devicePixelRatio,
+    seed: 0,
+    seedMethod: "deterministic model; no RNG",
+    simulationStep: clock?.stepped ?? manualSteps,
+    input: { ...lastAction },
+    params: { ...params },
+    time,
+    paused,
+    released,
+    background: [...background],
+    linearDiagnostic,
+    layers: {
+      filmEnabled: params.filmEnabled,
+      neonEnabled: params.neonEnabled
+    },
+    frame: director2.getTotalFrames(),
+    updates,
+    instance: instance?.id,
+    shaderPasses: instance?.material.passes.map((p) => ({
+      program: p.program,
+      shaderCompiled: !!p.getShaderVariant()
+    })) ?? [],
+    canvas: {
+      width: canvas.width,
+      height: canvas.height,
+      css: { width: canvas.clientWidth, height: canvas.clientHeight }
+    },
+    pixels: gpuPixels,
+    gpuReceipt,
+    memory: memory(),
+    listeners: { adds: listenerAdds, removes: listenerRemoves },
+    events: [...events],
+    oneCanvas: document.querySelectorAll("canvas").length
+  };
+}
+async function step(dt = 0) {
+  ensure();
+  if (!clock) {
+    game.pause();
+    clock = createStepClock();
+    clock.begin();
+  }
+  await clock.step(dt);
+  manualSteps++;
+  return snapshot();
+}
+async function set(values) {
+  ensure();
+  lastAction = { method: "native-parameter-api", sequence: lastAction.sequence + 1, input: values };
+  const checked = validate(definition, values);
+  if (!checked.ok) return checked;
+  const oldShape = params.shape;
+  params = { ...checked.values };
+  let retirement = null;
+  if (oldShape !== params.shape) {
+    if (instance) retirement = retire(instance);
+    instance = createInstance();
+  } else if (instance) sync(instance);
+  return { ok: true, retirement, snapshot: snapshot() };
+}
+var releasePromise = null;
+function release() {
+  if (releasePromise) return releasePromise;
+  released = true;
+  paused = true;
+  updater.enabled = false;
+  director2.off(Director2.EVENT_AFTER_DRAW, afterDraw);
+  listenerRemoves++;
+  abort.abort();
+  for (const b of Array.from(document.querySelectorAll("button"))) b.disabled = true;
+  const retirement = instance ? retire(instance) : null;
+  instance = null;
+  releasePromise = Promise.resolve(app.close()).then((receipt) => ({
+    retirement,
+    receipt,
+    listenerAdds,
+    listenerRemoves,
+    sceneCleared: app.getScene() === null
+  }));
+  return releasePromise;
+}
+async function cycles() {
+  ensure();
+  if (instance) {
+    retire(instance);
+    instance = null;
+    await step(0);
+  }
+  const rows = [];
+  let warm = createInstance();
+  await step(0);
+  retire(warm);
+  await step(0);
+  await step(0);
+  for (let index = 0; index < 100; index++) {
+    const before = memory();
+    const item = createInstance();
+    await step(0);
+    const created = memory();
+    const refsBefore = [item.mesh.refCount, item.material.refCount, item.effect.refCount];
+    const trace = retire(item), repeat = retire(item);
+    await step(0);
+    await step(0);
+    rows.push({
+      index,
+      id: item.id,
+      before,
+      created,
+      after: memory(),
+      refsBefore,
+      trace,
+      repeat,
+      nodeValid: item.node.isValid,
+      assetsValid: [item.mesh.isValid, item.material.isValid, item.effect.isValid],
+      registryPresent: EffectAsset.get("air-w4-c02-film-neon") === item.effect
+    });
+  }
+  instance = createInstance();
+  await step(0);
+  return {
+    rows,
+    borrowed: ["runtime", "native scheduler", "builtin resources", "program/PSO cache"],
+    listeners: { adds: listenerAdds, removes: listenerRemoves }
+  };
+}
+async function linearProbe() {
+  ensure();
+  const before = memory();
+  const target = createAirRenderTarget({
+    name: "W4-C02-linear-straight-film-neon",
+    width: canvas.width,
+    height: canvas.height,
+    colorFormat: "rgba8",
+    depthFormat: "none",
+    filter: "nearest"
+  });
+  const previous = camera.targetTexture, clear = camera.clearColor.clone();
+  const detach = target.attachCamera(camera);
+  linearDiagnostic = true;
+  camera.clearColor = new Color(0, 0, 0, 0);
+  if (instance) {
+    retire(instance);
+    instance = createInstance();
+  }
+  await step(0);
+  target.resolve();
+  const captured = snapshot(), capturedFrame = director2.getTotalFrames() - 1;
+  const pixels = samplePoints().map((p) => ({
+    ...p,
+    rgba: Array.from(target.readColor({ x: p.x, y: p.y, width: 1, height: 1 }))
+  }));
+  const info = target.info;
+  detach();
+  const detached = camera.targetTexture === previous;
+  target.dispose();
+  linearDiagnostic = false;
+  camera.clearColor = clear;
+  if (instance) {
+    retire(instance);
+    instance = createInstance();
+  }
+  await step(0);
+  await step(0);
+  return {
+    ...captured,
+    frame: capturedFrame + 1,
+    pixels,
+    gpuReceipt: {
+      frame: capturedFrame,
+      time,
+      canvas: { width: info.width, height: info.height },
+      targetRGBA8: true,
+      transparentClear: true,
+      detached,
+      disposed: target.info.disposed,
+      glError: gl.getError()
+    },
+    memoryBefore: before,
+    memoryAfter: memory()
+  };
+}
+var controls = document.querySelector("#parameters");
+for (const [key, d] of Object.entries(definition.params)) {
+  const label = document.createElement("label");
+  label.textContent = key;
+  let control;
+  if (d.enum) {
+    control = document.createElement("select");
+    for (const option of d.enum) {
+      const o = document.createElement("option");
+      o.value = option;
+      o.textContent = option;
+      control.append(o);
+    }
+  } else if (key === "tubeColor" || key === "secondaryColor" || key === "glowColor") {
+    control = document.createElement("input");
+    control.type = "text";
+  } else {
+    control = document.createElement("input");
+    control.type = "range";
+    control.min = String(d.min);
+    control.max = String(d.max);
+    control.step = String(d.step);
+  }
+  control.value = String(d.defaultValue);
+  control.dataset.parameter = key;
+  control.addEventListener(
+    "input",
+    (e) => {
+      events.push({ type: `parameter:${key}`, isTrusted: e.isTrusted, frame: director2.getTotalFrames() });
+      const value = key === "tubeColor" || key === "secondaryColor" || key === "glowColor" || d.enum ? control.value : Number(control.value);
+      void set({ ...params, [key]: value });
+    },
+    { signal: abort.signal }
+  );
+  label.append(control);
+  controls.append(label);
+}
+for (const action of ["pause", "resume", "reset", "release"])
+  document.getElementById(action).addEventListener(
+    "click",
+    (event) => {
+      events.push({ type: action, isTrusted: event.isTrusted, frame: director2.getTotalFrames() });
+      if (action === "pause") {
+        paused = true;
+      } else if (action === "resume") {
+        paused = false;
+      } else if (action === "reset") {
+        time = 0;
+        void set(initial);
+      } else void release();
+    },
+    { signal: abort.signal }
+  );
+Object.assign(window, {
+  __filmneon: {
+    ready: true,
+    definition,
+    snapshot,
+    step,
+    set,
+    setTime(value) {
+      ensure();
+      if (!Number.isFinite(value) || value < 0) throw new Error("FILMNEON_TIME");
+      time = value;
+      lastAction = { method: "native-time-api", sequence: lastAction.sequence + 1, input: value };
+      if (instance) sync(instance);
+    },
+    cycles,
+    linearProbe,
+    release,
+    startPerformance,
+    stopPerformance,
+    resumePacer() {
+      ensure();
+      if (clock) {
+        clock.end();
+        clock = null;
+      }
+      paused = true;
+      game.resume();
+    },
+    pausePacer() {
+      game.pause();
+      return snapshot();
+    },
+    setPresentation(value) {
+      ensure();
+      if (value.background.length !== 3 || value.background.some((x) => !Number.isInteger(x) || x < 0 || x > 255))
+        throw new Error("FILMNEON_BACKGROUND");
+      background = [...value.background];
+      const changed = linearDiagnostic !== value.linearDiagnostic;
+      linearDiagnostic = value.linearDiagnostic;
+      camera.clearColor = new Color(...background, 255);
+      if (changed && instance) {
+        retire(instance);
+        instance = createInstance();
+      } else if (instance) sync(instance);
+    },
+    recreate: async () => {
+      ensure();
+      const trace = instance ? retire(instance) : null;
+      instance = createInstance();
+      await step(0);
+      return { trace, snapshot: snapshot() };
+    },
+    pause() {
+      paused = true;
+    },
+    resume() {
+      paused = false;
+    }
+  }
+});
+window.addEventListener(
+  "pagehide",
+  () => {
+    void release();
+  },
+  { once: true, signal: abort.signal }
+);
+installShaderLifecycle({
+  label: "shader-film-neon",
+  isDisposed: () => released,
+  getInstance: () => instance,
+  createInstance: () => {
+    ensure();
+    instance = createInstance();
+    return instance;
+  },
+  retireInstance: (target) => {
+    const trace = retire(target);
+    if (instance === target) instance = null;
+    return trace;
+  },
+  ownedAssets: (item) => [
+    { name: "film-neon-mesh", ref: item.mesh },
+    { name: "film-neon-material", ref: item.material },
+    { name: "film-neon-effect", ref: item.effect }
+  ],
+  stepClock: clock ? async () => {
+    await clock.step(1 / 60);
+  } : void 0
+});

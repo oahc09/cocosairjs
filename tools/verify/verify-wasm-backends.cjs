@@ -95,13 +95,13 @@ const EXPECT = {
         'external:emscripten/physx/physx.release.wasm.js',
         'external:emscripten/physx/physx.release.wasm.wasm',
     ],
-    featureUnitsAir: 35,
+    featureUnitsAir: 40,
     featureUnitsUpstream: 55,
     featureUnitsMissing: 22,
-    airOnlyFeatures: ['air', 'spark'],
+    airOnlyFeatures: ['air', 'air-viewer', 'physics-box3d', 'spark', 'webassembly', 'worker', 'worker-pool'],
     wasmBackendFeatures: ['physics-ammo', 'physics-physx', 'physics-2d-box2d-wasm'],
     // r46（owner #8(a)）：physics-cannon 入默认集（交付期切换），26 → 27；三个 wasm 后端仍不入。
-    defaultAirFeatures: 27, // Owner-approved retirement of gfx-webgl from the default runtime.
+    defaultAirFeatures: 30, // 27 retained + three worker/webassembly units in merged 2b96936d.
     // A7 核对的子树（三 wasm 后端 + 两个已在 Air 的对照后端）
     physicsSubtreeDirs: [...SEED_DIRS, 'cocos/physics/cannon', 'cocos/physics-2d/box2d'],
 };
@@ -190,9 +190,18 @@ if (unresolvedFromSeeds.length)
 
 // ---- A3 ----
 const drifted = all.filter((f) => fs.existsSync(airAbs(f)) && sha16(upAbs(f)) !== sha16(airAbs(f))).sort();
-for (const d of drifted)
-    if (!EXPECT.driftedAllowed.includes(d))
-        fail(`A3 闭包内新增字节偏差（先登记 file-map / UPSTREAM.md 再更新常量）：${d}`);
+// Old path exemptions are preserved. New registered adaptations are bound to BOTH actual
+// source byte streams from the reviewed revisions, never admitted just for appearing in file-map.
+const reviewed = require('./wasm-registered-drift-2027-01-01.json');
+const { checkReviewedDrift } = require('./wasm-reviewed-drift.cjs');
+const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+for (const reason of checkReviewedDrift({
+    observed: drifted.filter((f) => !EXPECT.driftedAllowed.includes(f)),
+    reviewed: reviewed.files,
+    mapping: registeredDeviations,
+    digestPair: (p) => ({ airSha256: sha256(airAbs(p)), upstreamSha256: sha256(upAbs(p)) }),
+}))
+    fail('A3 ' + reason);
 
 // ---- A4 ----
 const ems = [...dynSpecs].filter((s) => s.startsWith('external:emscripten/')).sort();
@@ -235,15 +244,17 @@ if (JSON.stringify(airOnly) !== JSON.stringify(EXPECT.airOnlyFeatures))
         `A5 airOnly feature 集合漂移：实测 ${JSON.stringify(airOnly)}，登记 ${JSON.stringify(EXPECT.airOnlyFeatures)}`,
     );
 
-const buildSrc = fs.readFileSync(path.join(ROOT, 'tools', 'build', 'build.cjs'), 'utf8');
-const block = buildSrc.match(/const AIR_FEATURES\s*=\s*\[([\s\S]*?)\];/);
-if (!block) {
-    fail('A5 无法从 tools/build/build.cjs 解析 AIR_FEATURES（门禁失效，须修门禁而非删断言）');
-}
-const defaultFeatures = (block ? block[1] : '')
-    .split('\n')
-    .map((l) => l.replace(/\/\/.*$/, ''))
-    .flatMap((l) => [...l.matchAll(/'([^']+)'/g)].map((m) => m[1]));
+// Build JS and declarations share this actual constant since 96845622. Regex-parsing the
+// former inline array silently reported no default features after that approved refactor.
+const defaultFeatures = require('../build/default-features.cjs').DEFAULT_FEATURES;
+if (
+    JSON.stringify([...airKeys].sort()) !== JSON.stringify(reviewed.features.airKeys) ||
+    JSON.stringify([...upKeys].sort()) !== JSON.stringify(reviewed.features.upstreamKeys) ||
+    JSON.stringify(defaultFeatures) !== JSON.stringify(reviewed.features.defaultOrder)
+)
+    fail('A5 exact registered feature names/default order differ from reviewed sources');
+if (new Set(defaultFeatures).size !== defaultFeatures.length || defaultFeatures.some((f) => !airKeys.includes(f)))
+    fail('A5 invalid or duplicate default features in shared build contract');
 if (defaultFeatures.length !== EXPECT.defaultAirFeatures)
     fail(`A5 默认 AIR_FEATURES 数漂移：实测 ${defaultFeatures.length}，登记 ${EXPECT.defaultAirFeatures}`);
 for (const f of EXPECT.wasmBackendFeatures) {

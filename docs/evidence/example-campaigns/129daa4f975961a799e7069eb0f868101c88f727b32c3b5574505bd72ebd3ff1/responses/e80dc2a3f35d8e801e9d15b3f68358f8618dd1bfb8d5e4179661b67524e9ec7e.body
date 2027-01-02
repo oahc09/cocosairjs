@@ -1,0 +1,604 @@
+// ../../../tmp/v11-example-JcueTz/examples/shader-custom-gradient/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  MeshRenderer,
+  Camera,
+  Layers,
+  Vec3,
+  Color,
+  Material,
+  EffectAsset,
+  utils,
+  primitives,
+  director as director2,
+  Director as Director2,
+  isValid as isValid2,
+  input,
+  Input,
+  gfx
+} from "cocosair";
+
+// ../../../tmp/v11-example-JcueTz/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-JcueTz/examples/shared/shader-blocks.js
+var UBO_CC_CAMERA_GLSL4 = `layout(set = 0, binding = 1) uniform CCCamera {
+  highp   mat4 cc_matView;
+  highp   mat4 cc_matViewInv;
+  highp   mat4 cc_matProj;
+  highp   mat4 cc_matProjInv;
+  highp   mat4 cc_matViewProj;
+  highp   mat4 cc_matViewProjInv;
+  highp   vec4 cc_cameraPos;
+  mediump vec4 cc_surfaceTransform;
+  mediump vec4 cc_screenScale;
+  mediump vec4 cc_exposure;
+  mediump vec4 cc_mainLitDir;
+  mediump vec4 cc_mainLitColor;
+  mediump vec4 cc_ambientSky;
+  mediump vec4 cc_ambientGround;
+  mediump vec4 cc_fogColor;
+  mediump vec4 cc_fogBase;
+  mediump vec4 cc_fogAdd;
+  mediump vec4 cc_nearFar;
+  mediump vec4 cc_viewPort;
+};`;
+var UBO_CC_LOCAL_GLSL4 = `layout(set = 2, binding = 0) uniform CCLocal {
+  highp mat4 cc_matWorld;
+  highp mat4 cc_matWorldIT;
+  highp vec4 cc_lightingMapUVParam;
+  highp vec4 cc_localShadowBias;
+};`;
+var UBO_CC_CAMERA_GLSL1 = `uniform highp mat4 cc_matView;
+uniform highp mat4 cc_matViewInv;
+uniform highp mat4 cc_matProj;
+uniform highp mat4 cc_matProjInv;
+uniform highp mat4 cc_matViewProj;
+uniform highp mat4 cc_matViewProjInv;
+uniform highp vec4 cc_cameraPos;
+uniform mediump vec4 cc_surfaceTransform;
+uniform mediump vec4 cc_screenScale;
+uniform mediump vec4 cc_exposure;
+uniform mediump vec4 cc_mainLitDir;
+uniform mediump vec4 cc_mainLitColor;
+uniform mediump vec4 cc_ambientSky;
+uniform mediump vec4 cc_ambientGround;
+uniform mediump vec4 cc_fogColor;
+uniform mediump vec4 cc_fogBase;
+uniform mediump vec4 cc_fogAdd;
+uniform mediump vec4 cc_nearFar;
+uniform mediump vec4 cc_viewPort;`;
+var UBO_CC_LOCAL_GLSL1 = `uniform highp mat4 cc_matWorld;
+uniform highp mat4 cc_matWorldIT;
+uniform highp vec4 cc_lightingMapUVParam;
+uniform highp vec4 cc_localShadowBias;`;
+function standardVert() {
+  const body4 = `in vec3 a_position;
+in vec2 a_texCoord;
+out mediump vec2 v_uv;
+void main () {
+  v_uv = a_texCoord;
+  gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);
+}`;
+  return {
+    glsl4: "precision highp float;\n" + UBO_CC_CAMERA_GLSL4 + "\n" + UBO_CC_LOCAL_GLSL4 + "\n" + body4,
+    glsl3: "precision highp float;\n" + UBO_CC_CAMERA_GLSL4.replace(/layout\s*\([^)]*\)\s*/g, "") + "\n" + UBO_CC_LOCAL_GLSL4.replace(/layout\s*\([^)]*\)\s*/g, "") + "\n" + body4,
+    glsl1: `precision highp float;
+${UBO_CC_CAMERA_GLSL1}
+${UBO_CC_LOCAL_GLSL1}
+attribute highp vec3 a_position;
+attribute mediump vec2 a_texCoord;
+varying mediump vec2 v_uv;
+void main () {
+  v_uv = a_texCoord;
+  gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);
+}`
+  };
+}
+function fragVariants(glsl4Frag, glsl1Frag) {
+  return {
+    glsl4: glsl4Frag,
+    glsl3: glsl4Frag.replace(/layout\s*\([^)]*\)\s*/g, ""),
+    glsl1: glsl1Frag
+  };
+}
+function makeUserEffectJson(opts) {
+  const members = opts.members || [];
+  const samplers = (opts.samplerTextures || []).map((st, i) => ({
+    name: st.name,
+    type: st.type || 28,
+    count: st.count || 1,
+    defines: [],
+    stageFlags: 16,
+    set: 1,
+    binding: st.binding !== void 0 ? st.binding : i
+  }));
+  return {
+    name: opts.name,
+    techniques: [
+      {
+        passes: [
+          {
+            program: opts.prog,
+            rasterizerState: { cullMode: 0 },
+            depthStencilState: { depthTest: true, depthWrite: true },
+            blendState: { targets: [{ blend: false }] },
+            properties: opts.properties || {}
+          }
+        ]
+      }
+    ],
+    shaders: [
+      {
+        name: opts.prog,
+        hash: opts.hash,
+        builtins: {
+          statistics: {
+            CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 47,
+            CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 4 + members.length + samplers.length * 4
+          },
+          globals: {
+            blocks: [
+              { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+              { name: "CCCamera", defines: [], set: 0, binding: 1 }
+            ],
+            samplerTextures: [],
+            buffers: [],
+            images: []
+          },
+          locals: {
+            blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+            samplerTextures: [],
+            buffers: [],
+            images: []
+          }
+        },
+        defines: opts.defines || [],
+        attributes: [
+          { name: "a_position", defines: [], format: 32, location: 0 },
+          { name: "a_texCoord", defines: [], format: 21, location: 2 }
+        ],
+        blocks: [
+          {
+            name: "Constants",
+            defines: [],
+            binding: 0,
+            stageFlags: 16,
+            members
+          }
+        ],
+        samplerTextures: samplers,
+        buffers: [],
+        images: [],
+        textures: [],
+        samplers: [],
+        subpassInputs: []
+      }
+    ],
+    combinations: [],
+    hideInEditor: false
+  };
+}
+
+// ../../../tmp/v11-example-JcueTz/examples/shader-custom-gradient/src/main.ts
+var probe = {
+  id: "shader-custom-gradient",
+  ready: false,
+  ok: false,
+  clickPhaseDone: false,
+  checks: [],
+  state: {}
+};
+window.__trialProbe = probe;
+function pcheck(name, ok, detail) {
+  probe.checks.push({ name, ok: !!ok, detail });
+  if (!ok) {
+    throw new Error("[shader-custom-gradient] assertion failed: " + name + " \u2014 " + detail);
+  }
+}
+var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+var GRAD_FRAG_GLSL4 = `precision mediump float;
+layout(set = 0, binding = 0) uniform CCGlobal {
+  highp   vec4 cc_time;
+  mediump vec4 cc_screenSize;
+  mediump vec4 cc_nativeSize;
+  mediump vec4 cc_debug_view_mode;
+};
+layout(set = 1, binding = 0) uniform Constants {
+  vec4 colorA;
+  vec4 colorB;
+  float timeScale;
+};
+in mediump vec2 v_uv;
+layout(location = 0) out vec4 cc_FragColor;
+void main () {
+  float wave = 0.85 + 0.15 * sin(cc_time.x * timeScale);
+  vec3 base = mix(colorA.rgb, colorB.rgb, clamp(v_uv.x, 0.0, 1.0));
+  cc_FragColor = vec4(base * wave, 1.0);
+}`;
+var GRAD_FRAG_GLSL1 = `precision mediump float;
+uniform highp vec4 cc_time;
+uniform mediump vec4 cc_screenSize;
+uniform mediump vec4 cc_nativeSize;
+uniform mediump vec4 cc_debug_view_mode;
+uniform mediump vec4 colorA;
+uniform mediump vec4 colorB;
+uniform mediump float timeScale;
+varying mediump vec2 v_uv;
+void main () {
+  float wave = 0.85 + 0.15 * sin(cc_time.x * timeScale);
+  vec3 base = mix(colorA.rgb, colorB.rgb, clamp(v_uv.x, 0.0, 1.0));
+  gl_FragColor = vec4(base * wave, 1.0);
+}`;
+var EFFECT_NAME = "air-example-gradient";
+var PROG = "air-example-gradient|grad-vs:vert|grad-fs:frag";
+var vert = standardVert();
+var frag = fragVariants(GRAD_FRAG_GLSL4, GRAD_FRAG_GLSL1);
+var effect = null;
+var material;
+var liveMat;
+var quadRenderer;
+function buildEffect() {
+  const json = makeUserEffectJson({
+    name: EFFECT_NAME,
+    prog: PROG,
+    hash: 926101,
+    properties: {
+      colorA: { value: [0.85, 0.25, 0.25, 1], type: 16 },
+      colorB: { value: [0.25, 0.45, 0.9, 1], type: 16 },
+      timeScale: { value: [1.5], type: 13 }
+    },
+    members: [
+      { name: "colorA", type: 16, count: 1 },
+      { name: "colorB", type: 16, count: 1 },
+      { name: "timeScale", type: 13, count: 1 }
+    ]
+  });
+  const e = Object.assign(new EffectAsset(), json);
+  e.shaders[0].glsl4 = { vert: vert.glsl4, frag: frag.glsl4 };
+  e.shaders[0].glsl3 = { vert: vert.glsl3, frag: frag.glsl3 };
+  e.shaders[0].glsl1 = { vert: vert.glsl1, frag: frag.glsl1 };
+  e.onLoaded();
+  return e;
+}
+function buildMaterial() {
+  const m = new Material();
+  m.initialize({ effectAsset: effect });
+  m.setProperty("colorB", new Color(64, 114, 230, 255));
+  return m;
+}
+function sampleUV(u, v) {
+  return new Promise((resolve, reject) => {
+    const canvas = document.getElementById("GameCanvas");
+    const timer = setTimeout(() => {
+      director2.off(Director2.EVENT_AFTER_DRAW, onDraw);
+      reject(new Error("no frame within 8s"));
+    }, 8e3);
+    function onDraw() {
+      director2.off(Director2.EVENT_AFTER_DRAW, onDraw);
+      clearTimeout(timer);
+      try {
+        const snap = document.createElement("canvas");
+        snap.width = canvas.width;
+        snap.height = canvas.height;
+        const ctx = snap.getContext("2d");
+        ctx.drawImage(canvas, 0, 0);
+        const x = Math.max(0, Math.min(snap.width - 1, Math.round(u * snap.width)));
+        const y = Math.max(0, Math.min(snap.height - 1, Math.round(v * snap.height)));
+        const d = ctx.getImageData(x, y, 1, 1).data;
+        resolve([d[0], d[1], d[2], d[3]]);
+      } catch (e) {
+        reject(e);
+      }
+    }
+    director2.on(Director2.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+var scene;
+async function main() {
+  const app = await createAirApp({ canvas: "#GameCanvas" });
+  window.__airApp = app;
+  effect = buildEffect();
+  EffectAsset.register(effect);
+  const registeredEffects = EffectAsset.getAll();
+  pcheck(
+    "effect-public-fields",
+    effect.constructor.name === "EffectAsset" && registeredEffects[EFFECT_NAME] === effect && effect.techniques.length > 0 && effect.combinations.length >= 0 && effect.hideInEditor === false,
+    "EffectAsset register/getAll/techniques/combinations/hideInEditor"
+  );
+  const defaultEffectProbe = new EffectAsset();
+  defaultEffectProbe.initDefault();
+  pcheck(
+    "effect-init-default",
+    defaultEffectProbe.name === "builtin-unlit" && defaultEffectProbe.validate(),
+    "default effect"
+  );
+  defaultEffectProbe.destroy();
+  pcheck("effect-registered", EffectAsset.get(EFFECT_NAME) === effect, "EffectAsset.get !== \u6CE8\u518C\u5B9E\u4F8B");
+  const canvasEl = document.getElementById("GameCanvas");
+  const gl = canvasEl.getContext("webgl2") || canvasEl.getContext("webgl");
+  probe.state.glVersion = gl ? String(gl.getParameter(gl.VERSION)) : "none";
+  try {
+    const device = director2.root && director2.root.device;
+    probe.state.gfxAPI = device && gfx && gfx.API ? Object.keys(gfx.API).find((k) => gfx.API[k] === device.gfxAPI) || String(device.gfxAPI) : "unknown";
+  } catch (e) {
+    probe.state.gfxAPI = "query-threw";
+  }
+  scene = new Scene("shader-custom-gradient");
+  const cameraNode = new Node("Main Camera");
+  scene.addChild(cameraNode);
+  cameraNode.setPosition(new Vec3(0, 0, 5));
+  const camera = cameraNode.addComponent(Camera);
+  camera.projection = Camera.ProjectionType.ORTHO;
+  camera.orthoHeight = 1.6;
+  camera.near = 0.1;
+  camera.far = 20;
+  camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  camera.clearColor = new Color(16, 18, 24, 255);
+  camera.visibility = Layers.Enum.DEFAULT;
+  camera.priority = 0;
+  const quad = new Node("GradientQuad");
+  quad.layer = Layers.Enum.DEFAULT;
+  quad.setPosition(new Vec3(0, 0, 0));
+  quad.setRotationFromEuler(90, 0, 0);
+  scene.addChild(quad);
+  quadRenderer = quad.addComponent(MeshRenderer);
+  quadRenderer.mesh = utils.createMesh(
+    primitives.plane({ width: 5, length: 3, widthSegments: 1, lengthSegments: 1 })
+  );
+  material = buildMaterial();
+  quadRenderer.setSharedMaterial(material, 0);
+  liveMat = quadRenderer.material;
+  app.run(scene);
+  await sleep(700);
+  const left = await sampleUV(0.3, 0.5);
+  const right = await sampleUV(0.7, 0.5);
+  probe.state.baseline = { left, right };
+  pcheck(
+    "gradient-horizontal",
+    left[0] > left[2] + 30 && right[2] > right[0] + 30,
+    "left=" + JSON.stringify(left) + "\uFF08\u504F\u7EA2\uFF09right=" + JSON.stringify(right) + "\uFF08\u504F\u84DD\uFF09"
+  );
+  liveMat.setProperty("colorA", new Color(40, 220, 90, 255));
+  await sleep(250);
+  const leftGreen = await sampleUV(0.3, 0.5);
+  probe.state.afterColorA = leftGreen;
+  pcheck(
+    "uniform-vec4-colorA",
+    leftGreen[1] > leftGreen[0] + 40 && leftGreen[1] > leftGreen[2] + 40,
+    "left after colorA=green: " + JSON.stringify(leftGreen)
+  );
+  liveMat.setProperty("timeScale", 2.5);
+  const d0 = await sampleUV(0.5, 0.5);
+  await sleep(150);
+  const d1 = await sampleUV(0.5, 0.5);
+  await sleep(150);
+  const d2 = await sampleUV(0.5, 0.5);
+  const pdiff = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
+  const maxDiff = Math.max(pdiff(d0, d1), pdiff(d1, d2), pdiff(d0, d2));
+  probe.state.animDiff = { d0, d1, d2, maxDiff };
+  pcheck("time-animation-frame-diff", maxDiff >= 2, "maxDiff=" + maxDiff);
+  liveMat.setProperty("timeScale", 0);
+  await sleep(220);
+  const f0 = await sampleUV(0.5, 0.5);
+  await sleep(200);
+  const f1 = await sampleUV(0.5, 0.5);
+  probe.state.frozen = { f0, f1 };
+  pcheck(
+    "uniform-float-freeze",
+    f0.every((v, i) => v === f1[i]),
+    "f0=" + JSON.stringify(f0) + " f1=" + JSON.stringify(f1)
+  );
+  liveMat.setProperty("timeScale", 1.5);
+  let toggled = false;
+  const onToggle = () => {
+    toggled = !toggled;
+    liveMat.setProperty("colorB", toggled ? new Color(240, 200, 40, 255) : new Color(64, 114, 230, 255));
+    if (!probe.clickPhaseDone) {
+      probe.clickPhaseDone = true;
+      pcheck("click-changes-colorB", true, "toggled=" + toggled);
+    }
+    renderPanel();
+  };
+  input.on(Input.EventType.TOUCH_START, onToggle);
+  installAssetLifecycle({
+    label: "shader-custom-gradient",
+    hold: () => {
+      const held = [];
+      if (effect) {
+        held.push({ name: "EffectAsset(gradient)", ref: effect });
+      }
+      if (material) {
+        held.push({ name: "Material(gradient)", ref: material });
+      }
+      return held;
+    },
+    release: () => {
+      input.off(Input.EventType.TOUCH_START, onToggle);
+      quadRenderer.setSharedMaterial(null, 0);
+      if (material) {
+        material.destroy();
+      }
+      if (effect) {
+        EffectAsset.remove(effect);
+        effect.destroy();
+        effect = null;
+      }
+    },
+    reacquire: async () => {
+      await sleep(250);
+      effect = buildEffect();
+      material = buildMaterial();
+      material.setProperty("colorA", new Color(40, 220, 90, 255));
+      quadRenderer.setSharedMaterial(material, 0);
+      liveMat = quadRenderer.material;
+      input.on(Input.EventType.TOUCH_START, onToggle);
+      return [
+        { name: "EffectAsset(gradient)", ref: effect },
+        { name: "Material(gradient)", ref: material }
+      ];
+    }
+  });
+  const panel = document.createElement("div");
+  panel.style.cssText = "position:fixed;left:10px;top:8px;color:#9cd;font:13px monospace;z-index:10";
+  document.body.appendChild(panel);
+  function renderPanel() {
+    panel.textContent = "shader-custom-gradient \xB7 " + (probe.state.gfxAPI || "?") + " \xB7 colorB " + (toggled ? "yellow" : "blue") + " \u2014 click to toggle";
+  }
+  renderPanel();
+  probe.state.effectValid = isValid2(effect);
+  probe.ready = true;
+  probe.ok = probe.checks.every((c) => c.ok);
+}
+main().catch((e) => {
+  probe.ready = true;
+  probe.ok = false;
+  probe.state.fatal = String(e && e.message || e);
+  throw e;
+});

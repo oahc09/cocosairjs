@@ -57,7 +57,8 @@ async function fixture(
     `,
     );
     if (setup) setup(root);
-    const child = spawn(process.execPath, [runner, ...args], {
+    const retainedPath = path.join(root, 'actual-jest.json');
+    const child = spawn(process.execPath, [runner, ...args.map((arg) => arg.replace('<RETAINED>', retainedPath))], {
         env: { ...process.env, JEST_BIN: fake },
         stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -87,6 +88,7 @@ async function fixture(
             tempReports: fs.existsSync(path.join(root, 'build'))
                 ? fs.readdirSync(path.join(root, 'build')).filter((f) => f.startsWith('.test-inventory-'))
                 : [],
+            retained: fs.existsSync(retainedPath) ? fs.readFileSync(retainedPath, 'utf8') : null,
             forwarded: fs.existsSync(path.join(root, 'signal-received')),
         };
     } finally {
@@ -401,4 +403,26 @@ test('physically present nested suites cannot be hidden by a flat testMatch', as
     assert.equal(r.status, 1);
     assert.equal(a.acceptance, 'NOT_RUN');
     assert.deepEqual(a.changes.notDiscovered, ['test/smoke/nested/new.test.ts']);
+});
+
+test('explicit raw result preserves RED and malformed bytes without changing the gate', async () => {
+    const args = ['--retain-jest=<RETAINED>'];
+    const success = await fixture('writeReport();', { args });
+    assert.equal(success.status, 0);
+    assert.equal(JSON.parse(success.retained).numPassedTests, 1);
+    const failed = await fixture(
+        "report.success=false; report.numPassedTests=0; report.numFailedTests=1; report.testResults[0].status='failed'; report.testResults[0].assertionResults[0].status='failed'; writeReport(); process.exit(7);",
+        { args },
+    );
+    assert.equal(failed.status, 7);
+    assert.equal(JSON.parse(failed.retained).testResults[0].assertionResults[0].status, 'failed');
+    const corrupt = await fixture("fs.writeFileSync(outFile,'{truncated');", { args });
+    assert.equal(corrupt.status, 1);
+    assert.equal(corrupt.retained, '{truncated');
+    const prior = await fixture('writeReport();', {
+        args,
+        setup: (root) => fs.writeFileSync(path.join(root, 'actual-jest.json'), 'prior-run'),
+    });
+    assert.equal(prior.status, 1);
+    assert.equal(prior.retained, 'prior-run');
 });

@@ -37,12 +37,24 @@
     "Node.addComponent",
     "Node.on"
   ],
-  "capabilities": ["audio"],
+  "capabilities": [
+    "audio"
+  ],
   "validation": {
-    "functional": ["node-exists", "transform-equals", "no-runtime-error"],
-    "interaction": ["frame-diff"],
-    "visual": ["visible-frame"],
-    "lifecycle": ["resource-released"],
+    "functional": [
+      "node-exists",
+      "transform-equals",
+      "no-runtime-error"
+    ],
+    "interaction": [
+      "frame-diff"
+    ],
+    "visual": [
+      "visible-frame"
+    ],
+    "lifecycle": [
+      "resource-released"
+    ],
     "capability": []
   },
   "specStatus": "frozen",
@@ -52,7 +64,7 @@
       "Code First 的真实入口是 downloader/factory 的两张表：`audio-downloader.ts` 给 `.mp3/.ogg/.wav/.m4a` 注册 `loadAudioPlayer`，factory 侧注册 `createAudioClip` ⇒ `loadRemote('./assets/tone.wav')` 直接返回 `AudioClip`（`validate() true`、`getDuration() 1.6`、`nativeUrl` 就是请求 URL）。组件侧不需要 uuid，也不该自己 `new Audio()` 冒充",
       "`AudioSource.clip` 的 setter **另开一个 `AudioPlayer` 实例**（同一份已解码 buffer，`audioBufferManager` 引用计数缓存）：实测 `clipPlayerIsSourcePlayer false`（clip 自带 player 与 srcA 的 player 不是同一对象）、`twoSourcesShareOneClip true`。所以「两个 AudioSource 播同一 clip」是两个通道共享一次解码，不是两次解码",
       "`play()` 在 player 尚未 `_isLoaded` 时不会丢操作：`_operationsBeforeLoading` 把它排队（实测调用前 0 → 调用后 1），加载完成由 `_syncStates` 重放，队列随之清空（`opsQueueEmptyAfterLoad true`）。⚠️ 这条队列在 webkit 上永不清空，见下面 DOM 后端一组",
-      "自动播放策略：手势前 `srcA.play()` 不 emit STARTED（`autoplayBlocked true`、`startedCountBeforeGesture 0`、300 ms 后仍 `INIT(0)`）。解锁靠 `AudioContextAgent.runContext()` 往 `#GameCanvas` 挂 **capture 阶段的 `touchend`/`mouseup`** 调 `context.resume()`，`_doPlay()` 走 `onceRunning` 延后。实测三引擎都拦（headless 也拦），但解锁耗时 512/599/1660 ms 逐次不同 ⇒ 判据只能是轮询到的 `waitFor(() => srcB.playing)`，不能是固定 sleep",
+      "自动播放策略：手势前 `srcA.play()` 不 emit STARTED（`autoplayBlocked true`、`startedCountBeforeGesture 0`、300 ms 后仍 `INIT(0)`）。示例在首次手势中重放 AudioSource 原有队列，兼容允许自动播放的 Web Audio 和 DOM 后端。两路实际开始播放的耗时随设备变化 ⇒ 判据只能是轮询到的 `waitFor(() => srcB.playing)`，不能是固定 sleep",
       "`AudioTimer.currentTime` 是 `performance.now()` 换算，不是 AudioContext 时钟，并且 `% duration` 回绕：所以 `pause()` 把它冻住（`frozenWhilePaused 0`）、`seek()` 设偏移、`checkEnded` 用 `setTimeout(duration - currentTime)` 判尾。非循环播完 ⇒ emit ENDED 且状态回 `INIT(0)`、`playing false`、位置归 0；`loop=true` 时实测 `endedDeltaDuringLoop 0`（不判尾，播放头回绕）",
       "`volume` setter 做 `clamp01` 且 NaN 保留前值（只 warn，不 error）：实测 `0.35` 读回 0.35、`2 → 1`、`NaN → 仍是 1`。WebAudio 后端能顺到 `srcB._player._player._gainNode.gain.value`，读回恰好 0.35 ⇒ 「属性生效」有第二路独立证据。`playOneShot(clip, 0.5)` 另开 OneShot 通道，主播放头不受影响（`stillPlayingAfterOneShot true`）",
       "`seek(999)` 被 `clamp(0, duration)` 夹到 1.6，且因为此时状态已 `INIT(0)`，夹完仍是停的（`stillStoppedAfterClampSeek true`）⇒ 「endTime/越界」不能只看返回值，必须连状态一起断言",
@@ -70,7 +82,11 @@
     "visual": "深蓝底（clearColor 12,16,24）一屏：顶部状态行 `audio: loading` → 点击后改写为 `audio clip=1.6s vol=0.35 loop=true ended=1 state=PLAYING(1)`；中部一条 420×120 的 64 bin 波形（前半 440 Hz 高幅、后半 660 Hz 低幅，2:1 设计肉眼可分），波形上叠一条琥珀色竖线＝播放头（仅 `playing` 时绘制），波形下方一条绿色小块＝帧时钟（每 2400 ms 横扫一次，与音频后端无关）；底部一行提示 `unlocked: playing`。frame-diff 的持续帧间变化来源是绿色帧时钟：三引擎都有牙（chromium/firefox 播放头也在走，webkit 播放头因 DOM 后端假阳性冻结，见 learning 末条）⇒ 三引擎 frameChanged 全 PASS，而「音频是否真出声」由 probe 的 `players.srcB.{backend,paused,currentTime,srcBDelta}` 独立回读，不用画面替引擎背书"
   },
   "api": {
-    "primary": ["AudioSource", "AudioClip", "AudioPCMDataView"],
+    "primary": [
+      "AudioSource",
+      "AudioClip",
+      "AudioPCMDataView"
+    ],
     "supporting": [
       "AudioClip.validate",
       "AudioClip.getDuration",
@@ -210,19 +226,19 @@
         "api": "AudioSource",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L285"
+        "sourceLocation": "L302"
       },
       {
         "api": "AudioClip",
         "source": "main.js",
         "validator": "no-runtime-error",
-        "sourceLocation": "L329"
+        "sourceLocation": "L346"
       },
       {
         "api": "AudioPCMDataView",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L356"
+        "sourceLocation": "L373"
       },
       {
         "api": "AudioPCMDataView.getData",
@@ -234,7 +250,7 @@
         "api": "AudioClip.validate",
         "source": "main.js",
         "validator": "no-runtime-error",
-        "sourceLocation": "L330"
+        "sourceLocation": "L347"
       },
       {
         "api": "AudioClip.getDuration",
@@ -246,37 +262,37 @@
         "api": "AudioSource.play",
         "source": "main.js",
         "validator": "frame-diff",
-        "sourceLocation": "L303"
+        "sourceLocation": "L319"
       },
       {
         "api": "AudioSource.pause",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L395"
+        "sourceLocation": "L412"
       },
       {
         "api": "AudioSource.stop",
         "source": "main.js",
         "validator": "resource-released",
-        "sourceLocation": "L520"
+        "sourceLocation": "L539"
       },
       {
         "api": "AudioSource.playOneShot",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L476"
+        "sourceLocation": "L493"
       },
       {
         "api": "AudioSource.getPCMData",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L350"
+        "sourceLocation": "L367"
       },
       {
         "api": "AudioSource.getSampleRate",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L349"
+        "sourceLocation": "L366"
       },
       {
         "api": "Node.addChild",
@@ -294,14 +310,23 @@
         "api": "Node.on",
         "source": "main.js",
         "validator": "frame-diff",
-        "sourceLocation": "L502"
+        "sourceLocation": "L519"
       }
     ]
   },
-  "assets": ["assets/tone.wav"],
+  "assets": [
+    "assets/tone.wav"
+  ],
   "scene": {
     "expectedGraph": {
-      "nodes": ["Canvas", "UICamera", "Status", "Wave", "Hint", "AudioHost"]
+      "nodes": [
+        "Canvas",
+        "UICamera",
+        "Status",
+        "Wave",
+        "Hint",
+        "AudioHost"
+      ]
     }
   },
   "interaction": {
@@ -313,12 +338,18 @@
     ]
   },
   "ready": {
-    "validators": ["scene-ready"]
+    "validators": [
+      "scene-ready"
+    ]
   },
   "validationExpectations": {
     "transform-equals": {
       "Canvas": {
-        "position": [0, 0, 0],
+        "position": [
+          0,
+          0,
+          0
+        ],
         "provenance": [
           {
             "source": "main.js",
@@ -328,7 +359,11 @@
         ]
       },
       "UICamera": {
-        "position": [0, 0, 1000],
+        "position": [
+          0,
+          0,
+          1000
+        ],
         "provenance": [
           {
             "source": "main.js",
@@ -338,7 +373,11 @@
         ]
       },
       "Status": {
-        "position": [0, 148, 0],
+        "position": [
+          0,
+          148,
+          0
+        ],
         "provenance": [
           {
             "source": "main.js",
@@ -348,7 +387,11 @@
         ]
       },
       "Wave": {
-        "position": [0, -22, 0],
+        "position": [
+          0,
+          -22,
+          0
+        ],
         "provenance": [
           {
             "source": "main.js",
@@ -358,7 +401,11 @@
         ]
       },
       "Hint": {
-        "position": [0, -112, 0],
+        "position": [
+          0,
+          -112,
+          0
+        ],
         "provenance": [
           {
             "source": "main.js",
@@ -368,7 +415,11 @@
         ]
       },
       "AudioHost": {
-        "position": [0, 0, 0],
+        "position": [
+          0,
+          0,
+          0
+        ],
         "provenance": [
           {
             "source": "main.js",
@@ -388,9 +439,9 @@
     "assets": "无第三方资产：`assets/tone.wav`（25,644 B，sha256 前 16 位 744d7e437a5235ac）由仓库内 `tools/fixtures/make-tone-wav.cjs` 手写 RIFF/PCM 生成（mono/16-bit/8000 Hz/1.600 s，前半 440 Hz@0.50、后半 660 Hz@0.25，段首尾 88 样本线性包络），无编码器依赖。audio 模块为 cocos4 上游 TypeScript 端口（`src/cocos/audio/*` 6 文件逐字节同源，登记在 `docs/upstream-file-map.json`），`pal/audio` 为官方发布物 vendored（`src/pal/audio/**`，许可按 UNLICENSED 口径单独登记）"
   },
   "promotion": {
-    "spec": "f5eba590706f",
-    "source": "0373eaa5b4d394e0",
-    "candidate": "0a6c249084b50f2f",
+    "spec": "1c694d38e0e3",
+    "source": "3fa7d45d21779ea4",
+    "candidate": "e274d2d6a0ff997a",
     "verified": 28,
     "attested": 0,
     "units": 28

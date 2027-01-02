@@ -1,0 +1,421 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// ../../../tmp/v11-example-81pRAZ/examples/tween-basic/src/tween-contract.ts
+var tween_contract_exports = {};
+__export(tween_contract_exports, {
+  verifyTweenControl: () => verifyTweenControl
+});
+import { MeshRenderer, Node, Tween, TweenSystem, tween, isValid as isValid2 } from "cocosair";
+async function until(test, describe = () => "") {
+  const end = performance.now() + 5e3;
+  while (!test()) {
+    if (performance.now() > end) throw new Error(`Tween did not reach the expected state: ${describe()}`);
+    await sleep(20);
+  }
+}
+async function verifyTweenControl(parentNode) {
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  const probe = { ready: false, ok: false, checks: [] };
+  window.__trialProbe = probe;
+  const check = (name, ok, detail = "") => {
+    probe.checks.push({ name, ok, detail });
+    if (!ok) throw new Error(`${name}: ${detail}`);
+  };
+  const near = (a, b) => Math.abs(a - b) < 1e-4;
+  const constructorTarget = { x: 0 };
+  const directTween = new Tween(constructorTarget);
+  check("Tween-direct-constructor", directTween.getTarget() === constructorTarget);
+  directTween.stop();
+  const tweenSystem = new TweenSystem();
+  tweenSystem.update(0);
+  check(
+    "TweenSystem-surface",
+    TweenSystem.ID === "TWEEN" && TweenSystem.instance instanceof TweenSystem && !!tweenSystem.ActionManager
+  );
+  const model = { x: 0, y: 0 };
+  let finished = false;
+  const control = tween(model).bindNodeState(false).tag(7401).to(4, { x: 6 }).call(() => {
+    finished = true;
+  });
+  check("target-identity", control.getTarget() === model);
+  control.timeScale(2);
+  check("time-scale-readback", control.getTimeScale() === 2);
+  control.start();
+  await until(
+    () => model.x > 0 && model.x < 6,
+    () => `initial x=${model.x} finished=${finished}`
+  );
+  control.pause();
+  const frozen = model.x;
+  await sleep(160);
+  check("pause-freezes", model.x === frozen && !finished, String(model.x));
+  control.resume();
+  await until(() => finished);
+  check("resume-reaches-end", near(model.x, 6));
+  const stopped = tween(model).by(2, { x: 20 }).start();
+  await until(() => model.x > 6);
+  stopped.stop();
+  const stopValue = model.x;
+  await sleep(120);
+  check("stop-freezes", model.x === stopValue);
+  let done = false;
+  const sequence = tween(model).set({ x: 0, y: 0 }).sequence(tween(model).by(0.2, { x: 2 }), tween(model).by(0.2, { x: 3 })).parallel(tween(model).to(0.2, { x: 9 }), tween(model).to(0.2, { y: 4 })).call(() => {
+    done = true;
+  }).start();
+  await until(() => done);
+  check("sequence-and-parallel-endpoints", near(model.x, 9) && near(model.y, 4));
+  sequence.stop();
+  const other = { x: 0, y: 0 };
+  const template = tween(model).by(0.2, { x: 1 }).by(0.2, { y: 2 }).union().repeat(3);
+  done = false;
+  template.clone(other).call(() => {
+    done = true;
+  }).start();
+  await until(() => done);
+  check("clone-union-repeat", near(other.x, 3) && near(other.y, 6), JSON.stringify(other));
+  check("clone-does-not-change-original", near(model.x, 9) && near(model.y, 4));
+  done = false;
+  tween(other).by(0.2, { x: 2 }).id(71).reverse(71).call(() => {
+    done = true;
+  }).start();
+  await until(() => done);
+  check("reverse-by-id-restores", near(other.x, 3));
+  done = false;
+  tween(other).by(0.2, { x: 2 }).reverseTime().call(() => {
+    done = true;
+  }).start();
+  await until(() => done);
+  check("reverse-time-restores-start", near(other.x, 3), "x=" + other.x);
+  const tagged = { x: 0 };
+  const independent = { x: 0 };
+  const taggedTween = tween(tagged).tag(7402).to(1, { x: 10 }).start();
+  const independentTween = tween(independent).tag(7403).to(1, { x: 10 }).start();
+  await until(() => tagged.x > 0 && independent.x > 0);
+  Tween.stopAllByTag(7402);
+  const taggedBefore = tagged.x;
+  const independentBefore = independent.x;
+  await sleep(150);
+  check("tag-selective-stop", tagged.x === taggedBefore && independent.x > independentBefore);
+  taggedTween.stop();
+  independentTween.stop();
+  const looping = tween(other).by(0.2, { y: 1 }).repeatForever().start();
+  await until(() => other.y >= 9);
+  Tween.stopAll();
+  const stoppedLoop = other.y;
+  await sleep(120);
+  check("stop-all-stops-repeat-forever", other.y === stoppedLoop);
+  looping.stop();
+  const parent = new Node("TweenScratch");
+  const detached = new Node("Detached");
+  parent.addChild(detached);
+  done = false;
+  tween(detached).bindNodeState(false).removeSelf().call(() => {
+    done = true;
+  }).start();
+  await until(() => done);
+  check("remove-self-detaches", detached.parent === null && isValid2(detached));
+  tween(detached).bindNodeState(false).destroySelf().start();
+  await until(() => !isValid2(detached));
+  check("destroy-self-invalidates", !isValid2(detached));
+  parent.destroy();
+  const chainedTarget = { x: 0 };
+  let chainedDone = false;
+  const chained = tween(chainedTarget).by(0.2, { x: 2 }).then(tween(chainedTarget).by(0.2, { x: 3 })).call(() => {
+    chainedDone = true;
+  }).start();
+  check("running-readback", chained.running);
+  check("duration-readback", chained.duration >= 0.4, String(chained.duration));
+  check("running-count", Tween.getRunningCount(chainedTarget) >= 1);
+  await until(() => chainedDone);
+  check("then-and-call", near(chainedTarget.x, 5));
+  const managed = { x: 0 };
+  tween(managed).to(4, { x: 10 }).start();
+  await until(() => managed.x > 0 && managed.x < 10);
+  Tween.pauseAllByTarget(managed);
+  const held = managed.x;
+  await sleep(120);
+  check("pause-all-by-target", managed.x === held);
+  Tween.resumeAllByTarget(managed);
+  await until(() => managed.x > held);
+  Tween.stopAllByTarget(managed);
+  const stoppedManaged = managed.x;
+  await sleep(120);
+  check("stop-all-by-target", managed.x === stoppedManaged);
+  const rebound = { x: 0 };
+  check("target-rebind", tween({ x: -1 }).target(rebound).getTarget() === rebound);
+  const custom = { x: 0 };
+  let customDone = false;
+  let updates = 0;
+  tween(custom).update(0.2, (target, ratio) => {
+    updates++;
+    target.x = ratio;
+  }).call(() => {
+    customDone = true;
+  }).start();
+  await until(() => customDone);
+  check("custom-update", updates > 0 && near(custom.x, 1), `${updates} updates x=${custom.x}`);
+  let untilCalls = 0;
+  let untilDone = false;
+  tween(custom).updateUntil(() => ++untilCalls >= 3).call(() => {
+    untilDone = true;
+  }).start();
+  await until(() => untilDone);
+  check("custom-update-until", untilCalls >= 3, String(untilCalls));
+  const visibilityRenderer = parentNode.getComponent(MeshRenderer);
+  check("renderer-available", !!visibilityRenderer);
+  tween(parentNode).bindNodeState(false).hide().start();
+  await until(() => visibilityRenderer.enabled === false);
+  check("hide", visibilityRenderer.enabled === false);
+  tween(parentNode).bindNodeState(false).show().start();
+  await until(() => visibilityRenderer.enabled === true);
+  check("show", visibilityRenderer.enabled === true);
+  probe.ok = true;
+  probe.ready = true;
+}
+var sleep;
+var init_tween_contract = __esm({
+  "../../../tmp/v11-example-81pRAZ/examples/tween-basic/src/tween-contract.ts"() {
+    sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  }
+});
+
+// ../../../tmp/v11-example-81pRAZ/examples/tween-basic/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node as Node2,
+  MeshRenderer as MeshRenderer2,
+  Camera,
+  DirectionalLight,
+  Layers,
+  Vec3,
+  tween as tween2,
+  Tween as Tween2,
+  utils,
+  primitives,
+  builtinResMgr
+} from "cocosair";
+
+// ../../../tmp/v11-example-81pRAZ/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-81pRAZ/examples/tween-basic/src/main.ts
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("tween-basic");
+var cam = new Node2("cam");
+scene.addChild(cam);
+cam.setPosition(new Vec3(0, 3, 9));
+cam.lookAt(new Vec3(0, 0, 0));
+cam.addComponent(Camera).visibility = Layers.Enum.DEFAULT;
+var light = new Node2("light");
+scene.addChild(light);
+light.setPosition(new Vec3(0, 8, 0));
+light.setRotationFromEuler(-45, -30, 0);
+light.addComponent(DirectionalLight).illuminance = 5e4;
+var cube = new Node2("tween-cube");
+cube.layer = Layers.Enum.DEFAULT;
+scene.addChild(cube);
+cube.setPosition(new Vec3(-3, 0, 0));
+var r = cube.addComponent(MeshRenderer2);
+r.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+r.material = builtinResMgr.get("builtin-standard-material");
+function pingpong() {
+  tween2(cube).to(1.2, { position: new Vec3(3, 0, 0) }, { easing: "sineInOut" }).to(1.2, { position: new Vec3(-3, 0, 0) }, { easing: "sineInOut", onComplete: pingpong }).start();
+}
+app.run(scene);
+installAssetLifecycle({
+  label: "tween-basic",
+  hold: () => [
+    { name: "moving-node", ref: cube },
+    { name: "moving-mesh", ref: r.mesh }
+  ],
+  release: () => {
+    Tween2.stopAllByTarget(cube);
+    const mesh = r.mesh;
+    r.mesh = null;
+    cube.destroy();
+    if (mesh) mesh.destroy();
+  },
+  reacquire: async () => {
+    cube = new Node2("tween-cube");
+    cube.layer = Layers.Enum.DEFAULT;
+    cube.setPosition(new Vec3(-3, 0, 0));
+    scene.addChild(cube);
+    r = cube.addComponent(MeshRenderer2);
+    r.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+    r.material = builtinResMgr.get("builtin-standard-material");
+    pingpong();
+    return [
+      { name: "moving-node", ref: cube },
+      { name: "moving-mesh", ref: r.mesh }
+    ];
+  }
+});
+void Promise.resolve().then(() => (init_tween_contract(), tween_contract_exports)).then(async ({ verifyTweenControl: verifyTweenControl2 }) => {
+  await verifyTweenControl2(cube);
+  pingpong();
+}).catch((error) => {
+  if (window.__trialProbe) {
+    window.__trialProbe.ready = true;
+    window.__trialProbe.error = String(error);
+  }
+  throw error;
+});

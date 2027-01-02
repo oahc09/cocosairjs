@@ -1,0 +1,390 @@
+{
+  "schemaVersion": "example-functional-result/2",
+  "id": "k0-r2-porting-contracts",
+  "mode": "primary",
+  "completed": true,
+  "result": "PASS",
+  "measuredAt": "2027-01-01T13:48:50.079Z",
+  "output": {
+    "id": "k0-r2-porting-contracts",
+    "result": "PASS",
+    "specFingerprint": "4aa8c488c8f2",
+    "sourceFingerprint": "8b6b315ca3c3fd5b",
+    "candidateFingerprint": "e274d2d6a0ff997a",
+    "instrumentation": {
+      "name": "cocosair.traced.js",
+      "exports": 747,
+      "unitCount": 5,
+      "bytes": 68791,
+      "hash": "f67919f95dde363d",
+      "notes": [
+        "Material.initialize: no own descriptor on static",
+        "Mesh.updateSubMesh: no own descriptor on static",
+        "MeshRenderer.onGeometryChanged: no own descriptor on static"
+      ],
+      "observed": 5,
+      "total": 5
+    },
+    "apiProof": [
+      {
+        "api": "Billboard",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 4,
+        "via": "read",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material.initialize",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 28,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.updateSubMesh",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 153,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "frame-diff",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "MeshRenderer.onGeometryChanged",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 300,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "frame-diff",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "utils.MeshUtils.createDynamicMesh",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "static",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "expectationGaps": {
+      "transform-equals": {
+        "compared": 0,
+        "graph": 1,
+        "missing": [
+          "Camera"
+        ]
+      },
+      "material-property": {
+        "compared": 0,
+        "graph": 1,
+        "missing": [
+          "Camera"
+        ]
+      },
+      "asset-loaded": {
+        "paths": 0,
+        "specAssets": 0,
+        "kinds": 0
+      }
+    },
+    "specDimensions": {
+      "ready": [
+        "scene-ready"
+      ],
+      "functional": [
+        "node-exists",
+        "no-runtime-error"
+      ],
+      "interaction": [
+        "frame-diff"
+      ],
+      "visual": [
+        "visible-frame"
+      ],
+      "lifecycle": [
+        "resource-released"
+      ],
+      "capability": []
+    },
+    "validatorResults": [
+      {
+        "validatorId": "scene-ready",
+        "state": "PASS",
+        "detail": "sceneId=scene-1 nodeCount=3"
+      },
+      {
+        "validatorId": "node-exists",
+        "state": "PASS",
+        "detail": "1 expected nodes present"
+      },
+      {
+        "validatorId": "no-runtime-error",
+        "state": "PASS",
+        "detail": "clean"
+      },
+      {
+        "validatorId": "visible-frame",
+        "state": "PASS",
+        "detail": "litRatio=1.0000"
+      },
+      {
+        "validatorId": "interaction:button-click",
+        "state": "PASS",
+        "detail": "点击「动态网格」已执行 lit=1.0000 differs=true",
+        "stepIndex": 1
+      },
+      {
+        "validatorId": "interaction:frame-diff",
+        "state": "PASS",
+        "detail": "canvas state changed after real input"
+      },
+      {
+        "validatorId": "resource-released",
+        "state": "PASS",
+        "detail": "held=3 leaked=0 reloaded=true litRatio=1.0000 assetUnits=5"
+      }
+    ],
+    "scenarioProbe": null,
+    "probeContracts": null,
+    "lifecycleReport": {
+      "schemaVersion": "example-asset-lifecycle/1",
+      "label": "k0-r2-porting-contracts",
+      "held": 3,
+      "released": true,
+      "leaked": [],
+      "reloaded": true,
+      "errors": [],
+      "runs": 1,
+      "settlement": {
+        "release": {
+          "source": "director-update-then-draw",
+          "frames": [
+            350,
+            351
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 25.399999999906868
+        },
+        "reacquire": {
+          "source": "director-update-then-draw",
+          "frames": [
+            352,
+            353
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 32.5
+        }
+      },
+      "observations": {
+        "released": [
+          {
+            "name": "dynMesh",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "dynMaterial",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "dyn",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": null,
+            "passCount": null
+          }
+        ],
+        "reacquired": [
+          {
+            "name": "dynMesh",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 1,
+            "passCount": null
+          },
+          {
+            "name": "dynMaterial",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 1,
+            "passCount": 3
+          }
+        ]
+      }
+    },
+    "networkAssetsScope": "recorded-server-responses",
+    "networkAssets": [
+      {
+        "path": "/examples/k0-r2-porting-contracts/index.html",
+        "status": 200,
+        "bytes": 2979,
+        "observation": "server-response",
+        "sha256": "1f2c8e240c23bc5c2b1ddabb872197c969eeee1fd623a377f0f7ab1b3ff6a76a",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": {
+            "path": "examples/k0-r2-porting-contracts/index.html",
+            "sha256": "331f60e6266593ba1adef77a266d06c9a5f9b5a705c65415d071629c6d87e502"
+          }
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/1f2c8e240c23bc5c2b1ddabb872197c969eeee1fd623a377f0f7ab1b3ff6a76a.body",
+          "bytes": 2979,
+          "sha256": "1f2c8e240c23bc5c2b1ddabb872197c969eeee1fd623a377f0f7ab1b3ff6a76a"
+        }
+      },
+      {
+        "path": "/examples/k0-r2-porting-contracts/src/main.ts",
+        "status": 200,
+        "bytes": 15459,
+        "observation": "server-response",
+        "sha256": "c67b991c87ecda2700ff786141b31783c72be2fbe8c00ba2a476a64358ecebcf",
+        "source": {
+          "path": "examples/k0-r2-porting-contracts/src/main.ts",
+          "sha256": "58643362fff35fe7a379046bba5c71c052d0b6356ac304606b37af240aa32fcb",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/c67b991c87ecda2700ff786141b31783c72be2fbe8c00ba2a476a64358ecebcf.body",
+          "bytes": 15459,
+          "sha256": "c67b991c87ecda2700ff786141b31783c72be2fbe8c00ba2a476a64358ecebcf"
+        }
+      },
+      {
+        "path": "/__bench-prelude.js",
+        "status": 200,
+        "bytes": 1930,
+        "observation": "server-response",
+        "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+          "bytes": 1930,
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+        }
+      },
+      {
+        "path": "/examples/k0-r2-porting-contracts/cocosair.traced.js",
+        "status": 200,
+        "bytes": 69857,
+        "observation": "server-response",
+        "sha256": "f67919f95dde363d9c4e38cbe63d0b67449794e2db966bdb1b8e0d1175da7443",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": null
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f67919f95dde363d9c4e38cbe63d0b67449794e2db966bdb1b8e0d1175da7443.body",
+          "bytes": 69857,
+          "sha256": "f67919f95dde363d9c4e38cbe63d0b67449794e2db966bdb1b8e0d1175da7443"
+        }
+      },
+      {
+        "path": "/build/cocosair.module.js",
+        "status": 200,
+        "bytes": 9578780,
+        "observation": "server-response",
+        "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+        "source": {
+          "path": "build/cocosair.module.js",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "kind": "repository-build"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+          "bytes": 9578780,
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+        }
+      },
+      {
+        "path": "/__debug/agent-session.js",
+        "status": 200,
+        "bytes": 178870,
+        "observation": "server-response",
+        "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+          "bytes": 178870,
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+        }
+      }
+    ],
+    "artifact": {
+      "path": "../gallery-main-1798807533369-run2/attempts/k0-r2-porting-contracts/1/images/k0-r2-porting-contracts.png",
+      "bytes": 5465,
+      "hash": "a2442948d5f1ed58"
+    },
+    "assetDigests": [],
+    "nodeCount": 0,
+    "errors": []
+  }
+}

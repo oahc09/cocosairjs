@@ -149,6 +149,21 @@ describe('audio cancellation and ownership (CPU media doubles)', () => {
         return (audioManager as any)._audioPlayerInfoList.some((entry: any) => entry.audio === player);
     }
 
+    test('idle DOM position follows explicit seeks even when preload drifts to EOF', async () => {
+        const { native, dom } = makePlayer();
+        native.currentTime = native.duration;
+        expect(dom.currentTime).toBe(0);
+        await dom.seek(3);
+        native.currentTime = native.duration;
+        expect(dom.currentTime).toBe(3);
+        const started = dom.play();
+        expect(native.currentTime).toBe(3);
+        native.attempts[0].resolve();
+        await started;
+        native.currentTime = 4;
+        expect(dom.currentTime).toBe(4);
+    });
+
     beforeEach(() => {
         canvas = new TrackedEventTarget();
         (globalThis as any).__CC_CANVAS__ = canvas;

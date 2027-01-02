@@ -21,6 +21,7 @@ import {
     director,
     Director,
     screen as screenEvents,
+    view,
 } from 'cocosair';
 import { clientToCanvasPoint } from '../../shared/canvas-coordinates.js';
 
@@ -151,7 +152,7 @@ function updateProjection(): void {
 director.on(Director.EVENT_AFTER_DRAW, updateProjection);
 // Run before the next projection update after a viewport change.
 screenEvents.on('window-resize', fitOrthographicView);
-screenEvents.on('canvas-resize', fitOrthographicView);
+view.on('canvas-resize', fitOrthographicView);
 fitOrthographicView();
 app.canvas.addEventListener('pointerdown', (event) => {
     const point = clientToCanvasPoint(app.canvas, event.clientX, event.clientY);
@@ -165,7 +166,7 @@ window.addEventListener(
     () => {
         director.off(Director.EVENT_AFTER_DRAW, updateProjection);
         screenEvents.off('window-resize', fitOrthographicView);
-        screenEvents.off('canvas-resize', fitOrthographicView);
+        view.off('canvas-resize', fitOrthographicView);
     },
     { once: true },
 );

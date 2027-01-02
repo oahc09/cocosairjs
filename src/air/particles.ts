@@ -32,6 +32,9 @@ import RotationOvertimeModule from '../cocos/particle/animator/rotation-overtime
 import TextureAnimationModule from '../cocos/particle/animator/texture-animation';
 import { NoiseModule } from '../cocos/particle/animator/noise-module';
 import TrailModule from '../cocos/particle/renderer/trail';
+import type { Particle } from '../cocos/particle/particle';
+import type { Vec3 } from '../cocos/core/math/vec3';
+export { createAirSoftParticleMaterial } from './rendering/soft-particles';
 
 export { ParticleSystem, ShapeModule };
 export { CurveRange, GradientRange, Burst, ParticleUtils } from '../cocos/particle';
@@ -58,6 +61,77 @@ export interface AirParticleOptions {
     configure?: (system: ParticleSystem) => void;
 }
 
+export interface AirParticleForceField {
+    /** Center in the component's simulation space. */
+    center: Readonly<Pick<Vec3, 'x' | 'y' | 'z'>>;
+    /** Positive values attract. Negative values repel. */
+    radial: number;
+    /** Signed acceleration tangent to the XZ plane. */
+    swirl?: number;
+    /** Exponential velocity damping per second. */
+    drag?: number;
+    /** Optional radius with linear falloff. */
+    radius?: number;
+}
+
+class AirParticleForceModule extends ForceOvertimeModule {
+    public field: AirParticleForceField | null = null;
+    public curveEnabled = false;
+    private dampingStep = -1;
+    private damping = 1;
+
+    public override animate(p: Particle, dt: number): void {
+        const field = this.field;
+        if (!field || this.curveEnabled) super.animate(p, dt);
+        if (!field) return;
+        const x = field.center.x - p.position.x;
+        const y = field.center.y - p.position.y;
+        const z = field.center.z - p.position.z;
+        const distance = Math.hypot(x, y, z);
+        const scale = field.radius === undefined ? 1 : Math.max(0, 1 - distance / field.radius);
+        const radial = distance > 1e-6 ? field.radial * dt * scale / distance : 0;
+        const horizontal = Math.hypot(x, z);
+        const swirl = horizontal > 1e-6 ? (field.swirl ?? 0) * dt * scale / horizontal : 0;
+        if (dt !== this.dampingStep) {
+            this.dampingStep = dt;
+            this.damping = Math.exp(-(field.drag ?? 0) * dt);
+        }
+        const vx = p.velocity.x;
+        const vy = p.velocity.y;
+        const vz = p.velocity.z;
+        p.velocity.set(vx * this.damping + x * radial + z * swirl,
+            vy * this.damping + y * radial, vz * this.damping + z * radial - x * swirl);
+        p.ultimateVelocity.x += p.velocity.x - vx;
+        p.ultimateVelocity.y += p.velocity.y - vy;
+        p.ultimateVelocity.z += p.velocity.z - vz;
+    }
+
+    public setField(field: AirParticleForceField | null): void {
+        if (!this.field) this.curveEnabled = this.enable;
+        this.field = field;
+        this.dampingStep = -1;
+        this.enable = field !== null || this.curveEnabled;
+    }
+}
+
+/** Add a spatial force to every live particle in the native CPU simulation. */
+export function setAirParticleForceField(system: ParticleSystem, field: AirParticleForceField | null): void {
+    const module = system.forceOvertimeModule;
+    if (system.renderer.useGPU || !(module instanceof AirParticleForceModule)) {
+        throw new Error('[AIR_PARTICLE_FORCE_FIELD] A CPU system from createAirParticleSystem is required.');
+    }
+    if (field) {
+        const { center, radial, swirl = 0, drag = 0, radius } = field;
+        if (!center || ![center.x, center.y, center.z, radial, swirl, drag].every(Number.isFinite) ||
+            drag < 0 || (radius !== undefined && (!Number.isFinite(radius) || radius <= 0))) {
+            throw new Error('[AIR_PARTICLE_FORCE_FIELD] Use finite coefficients, nonnegative drag and a positive radius.');
+        }
+        module.setField({ center: { x: center.x, y: center.y, z: center.z }, radial, swirl, drag, radius });
+    } else {
+        module.setField(null);
+    }
+}
+
 /** Create and configure the native component without editor-serialized module objects. */
 export function createAirParticleSystem(options: AirParticleOptions): ParticleSystem {
     if (!director.root) throw new Error('[AIR_PARTICLE_NOT_READY] Call createAirApp() before creating particles.');
@@ -70,7 +144,7 @@ export function createAirParticleSystem(options: AirParticleOptions): ParticleSy
         system.colorOverLifetimeModule = new ColorOvertimeModule();
         system.sizeOvertimeModule = new SizeOvertimeModule();
         system.velocityOvertimeModule = new VelocityOvertimeModule();
-        system.forceOvertimeModule = new ForceOvertimeModule();
+        system.forceOvertimeModule = new AirParticleForceModule();
         system.limitVelocityOvertimeModule = new LimitVelocityOvertimeModule();
         system.rotationOvertimeModule = new RotationOvertimeModule();
         system.textureAnimationModule = new TextureAnimationModule();

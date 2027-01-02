@@ -37,6 +37,7 @@ exports.patchAudioReadiness = (source, file) => {
     private _detachedSrc: string | null = null;
     private _detachedTime = 0;
     private _detachedDuration = 0;
+    private _initialPosition = 0;
     // Windows Media Foundation can execute a queued play after pause/seek returned.
     // Retire that native source, retaining only metadata and a URL for explicit replay.
     private _retirePendingMedia (time: number): void {
@@ -50,6 +51,16 @@ exports.patchAudioReadiness = (source, file) => {
     }`,
         );
         replace(
+            '        return this._domAudio.currentTime;',
+            `        // Windows WebKit can advance a paused, never-played element to EOF during preload.
+        if (this._state === AudioState.INIT && !this._playRequested) return this._initialPosition;
+        return this._domAudio.currentTime;`,
+        );
+        replace(
+            '            this._state = AudioState.INIT;',
+            '            this._initialPosition = 0;\n            this._state = AudioState.INIT;',
+        );
+        replace(
             '        return this._domAudio.duration;',
             `        const duration = this._domAudio.duration;
         return Number.isNaN(duration) && this._detachedDuration > 0 ? this._detachedDuration : duration;`,
@@ -60,6 +71,9 @@ exports.patchAudioReadiness = (source, file) => {
             const url = this._detachedSrc;
             this._detachedSrc = null;
             audio.src = url; audio.load(); audio.currentTime = this._detachedTime;
+        } else if (this._state === AudioState.INIT && !this._playRequested
+            && audio.currentTime === audio.duration && audio.currentTime !== this._initialPosition) {
+            audio.currentTime = this._initialPosition;
         }
         const generation = this._playGeneration;
         this._playRequested = true;`,
@@ -68,6 +82,7 @@ exports.patchAudioReadiness = (source, file) => {
             '        if (this._domAudio) this._domAudio.currentTime = clamp(time, 0, this.duration);',
             `        if (this._domAudio) {
             const value = clamp(time, 0, this.duration);
+            if (this._state === AudioState.INIT) this._initialPosition = value;
             if (this._detachedSrc) this._detachedTime = value;
             this._domAudio.currentTime = value;
         }`,

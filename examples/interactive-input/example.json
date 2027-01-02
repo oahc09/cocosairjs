@@ -20,9 +20,18 @@
     "visual": "红色标记随模型位移；事件与布局轨迹同步显示。"
   },
   "api": {
-    "primary": ["createActionInput"],
-    "supporting": ["createActionState", "createSessionGate"],
-    "claims": ["createActionInput", "createActionState", "createSessionGate"],
+    "primary": [
+      "createActionInput"
+    ],
+    "supporting": [
+      "createActionState",
+      "createSessionGate"
+    ],
+    "claims": [
+      "createActionInput",
+      "createActionState",
+      "createSessionGate"
+    ],
     "forbiddenShortcut": [
       "mobile mouse 冒充 touch",
       "计数代替 PNG",
@@ -50,11 +59,17 @@
       }
     ]
   },
-  "capabilities": ["rendering", "input"],
+  "capabilities": [
+    "rendering",
+    "input"
+  ],
   "assets": [],
   "scene": {
     "expectedGraph": {
-      "nodes": ["activation-marker", "camera"]
+      "nodes": [
+        "activation-marker",
+        "camera"
+      ]
     }
   },
   "interaction": {
@@ -66,13 +81,24 @@
     ]
   },
   "ready": {
-    "validators": ["scene-ready"]
+    "validators": [
+      "scene-ready"
+    ]
   },
   "validation": {
-    "functional": ["node-exists", "no-runtime-error"],
-    "interaction": ["frame-diff"],
-    "visual": ["visible-frame"],
-    "lifecycle": ["resource-released"],
+    "functional": [
+      "node-exists",
+      "no-runtime-error"
+    ],
+    "interaction": [
+      "frame-diff"
+    ],
+    "visual": [
+      "visible-frame"
+    ],
+    "lifecycle": [
+      "resource-released"
+    ],
     "capability": []
   },
   "coverage": {
@@ -86,7 +112,7 @@
   "promotion": {
     "spec": "7417defd36b5",
     "source": "09d67fee0a20a2ae",
-    "candidate": "0a6c249084b50f2f",
+    "candidate": "e274d2d6a0ff997a",
     "verified": 3,
     "attested": 0,
     "units": 3

@@ -13,8 +13,7 @@
 //   * gl.getError() is drained at every stage so a stale error can never be attributed to a later
 //     stage;
 //   * negative-control cases assert the engine *rejects* an invalid path without leaking a GL error;
-//   * a Spark-symbol integration case is reported as BLOCKED (never a fabricated PASS) until
-//     src/air/spark lands and SPK-12 wires it into the build export surface.
+//   * the standalone Spark module must create a layer sharing the main SDK device.
 const parameters = new URLSearchParams(location.search);
 const sdk = parameters.get('sdk') || '/build/cocosair.module.js';
 if (!/^\/build\/[a-zA-Z0-9_.-]+\.js$/.test(sdk)) throw new Error('Invalid SDK path');
@@ -426,30 +425,29 @@ void main(){ a=value; b=value*2u; c=vec4(value & 255u)/255.; }`,
         () => !(d.getFormatFeatures(g.Format.RGBA32UI) & g.FormatFeatureBit.LINEAR_FILTER),
     );
 
-    // Spark integration observation. The native-gfx contracts above are engine-only and fully
-    // exercisable against the current build. This case depends on the AIR Spark integration layer
-    // (src/air/spark, SPK-07/08) being wired into the build export surface (SPK-12). Until then it
-    // reports BLOCKED honestly — it is never counted as a fabricated PASS.
-    {
-        const id = 'SPK-INT';
-        const variant = 'spark-export-surface-presence';
-        const sparkSymbols = ['CocosSparkLayer', 'CocosRenderer', 'createCocosSparkLayer'].filter((name) => name in cc);
-        if (sparkSymbols.length) {
-            results.push({
-                id,
-                variant,
-                status: 'PASS',
-                expected: 'Spark integration symbols exported',
-                actual: sparkSymbols,
+    // The standalone module imports the default SDK by relative URL.
+    if (sdk === '/build/cocosair.module.js') {
+        await run('SPK-INT', 'shared-spark-device', true, async () => {
+            const { CocosSparkLayer, CocosRenderer } = await import('/build/spark.module.js');
+            const layer = new CocosSparkLayer({
+                cc,
+                app,
+                camera: camera.getComponent(cc.Camera),
+                sparkOptions: { enableLod: false, autoUpdate: false },
             });
-        } else {
-            results.push({
-                id,
-                variant,
-                status: 'BLOCKED',
-                reason: 'src/air/spark integration symbols are not present in the build export surface yet (SPK-07/08 landing, SPK-12 wiring). The native-gfx contracts in SPK-C1..C6 do not depend on them.',
-            });
-        }
+            try {
+                return layer.renderer instanceof CocosRenderer && layer.renderer.device === d;
+            } finally {
+                await layer.dispose();
+            }
+        });
+    } else if (!selected || selected.includes('SPK-INT')) {
+        results.push({
+            id: 'SPK-INT',
+            variant: 'shared-spark-device',
+            status: 'BLOCKED',
+            reason: 'The standalone Spark module links to the default SDK. This probe selected a different SDK.',
+        });
     }
 
     window.__sparkGfxProbe = {

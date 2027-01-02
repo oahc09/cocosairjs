@@ -1,0 +1,149 @@
+// ../../../tmp/v11-example-VG6scy/examples/input/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node as Node2,
+  MeshRenderer,
+  Component,
+  input,
+  Input,
+  KeyCode,
+  Layers as Layers2,
+  Vec2,
+  utils,
+  primitives,
+  builtinResMgr,
+  frameObject
+} from "cocosair";
+
+// ../../../tmp/v11-example-VG6scy/examples/shared/scene-kit.js
+import { Node, Camera, DirectionalLight, Layers, Vec3, Color } from "cocosair";
+function setupCamera(scene2, {
+  position = [0, 2.4, 6.5],
+  rotationEuler = [-20, 0, 0],
+  lookAt = null,
+  fov = 45,
+  near = 0.1,
+  far = 1e3,
+  clearColor = [30, 40, 60, 255]
+} = {}) {
+  const cameraNode = new Node("Main Camera");
+  scene2.addChild(cameraNode);
+  cameraNode.setPosition(new Vec3(position[0], position[1], position[2]));
+  if (lookAt) {
+    cameraNode.lookAt(new Vec3(lookAt[0], lookAt[1], lookAt[2]));
+  } else {
+    cameraNode.setRotationFromEuler(rotationEuler[0], rotationEuler[1], rotationEuler[2]);
+  }
+  const camera2 = cameraNode.addComponent(Camera);
+  camera2.projection = Camera.ProjectionType.PERSPECTIVE;
+  camera2.fov = fov;
+  camera2.near = near;
+  camera2.far = far;
+  camera2.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  camera2.clearColor = new Color(clearColor[0], clearColor[1], clearColor[2], clearColor[3]);
+  camera2.visibility = Layers.Enum.DEFAULT;
+  return camera2;
+}
+function setupDirectionalLight(scene2, { position = [0, 8, 0], rotationEuler = [-45, -30, 0], illuminance = 5e4 } = {}) {
+  const lightNode = new Node("Main Light");
+  scene2.addChild(lightNode);
+  lightNode.setPosition(new Vec3(position[0], position[1], position[2]));
+  lightNode.setRotationFromEuler(rotationEuler[0], rotationEuler[1], rotationEuler[2]);
+  const light = lightNode.addComponent(DirectionalLight);
+  light.illuminance = illuminance;
+  return light;
+}
+
+// ../../../tmp/v11-example-VG6scy/examples/input/main.ts
+var keys = /* @__PURE__ */ new Set();
+var KeyboardMover = class extends Component {
+  update(dt) {
+    let x = 0;
+    let z = 0;
+    if (keys.has(KeyCode.KEY_W)) {
+      z -= 1;
+    }
+    if (keys.has(KeyCode.KEY_S)) {
+      z += 1;
+    }
+    if (keys.has(KeyCode.KEY_A)) {
+      x -= 1;
+    }
+    if (keys.has(KeyCode.KEY_D)) {
+      x += 1;
+    }
+    if (x !== 0 || z !== 0) {
+      this.node.setPosition(
+        this.node.position.x + x * dt * 3,
+        this.node.position.y,
+        this.node.position.z + z * dt * 3
+      );
+    }
+  }
+};
+var app = await createAirApp({ canvas: "#GameCanvas" });
+var scene = new Scene("input-demo");
+var camera = setupCamera(scene, { position: [0, 2.5, 7], rotationEuler: [-15, 0, 0] });
+setupDirectionalLight(scene, { rotationEuler: [-45, -30, 0] });
+var cube = new Node2("interactive-cube");
+cube.layer = Layers2.Enum.DEFAULT;
+scene.addChild(cube);
+var renderer = cube.addComponent(MeshRenderer);
+renderer.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+renderer.material = builtinResMgr.get("builtin-standard-material");
+cube.addComponent(KeyboardMover);
+frameObject(camera, cube);
+input.on(Input.EventType.KEY_DOWN, (event) => {
+  if (document.hidden || document.activeElement !== app.canvas) return;
+  keys.add(event.keyCode);
+});
+input.on(Input.EventType.KEY_UP, (event) => {
+  keys.delete(event.keyCode);
+});
+input.on(Input.EventType.MOUSE_WHEEL, (event) => {
+  const pos = camera.node.position;
+  const next = Math.min(20, Math.max(3, pos.z + event.getScrollY() * -0.01));
+  camera.node.setPosition(pos.x, pos.y, next);
+});
+var dragging = false;
+var last = new Vec2();
+function clearInputState() {
+  keys.clear();
+  dragging = false;
+}
+app.canvas.addEventListener("blur", clearInputState);
+window.addEventListener("blur", clearInputState);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) clearInputState();
+});
+window.addEventListener("pagehide", clearInputState, { once: true });
+window.__inputProbe = () => ({
+  heldKeys: keys.size,
+  dragging,
+  position: { x: cube.position.x, y: cube.position.y, z: cube.position.z }
+});
+var rotateBy = (delta) => {
+  cube.setRotationFromEuler(cube.eulerAngles.x + delta.y * 0.5, cube.eulerAngles.y + delta.x * 0.5, 0);
+};
+input.on(Input.EventType.TOUCH_START, (event) => {
+  dragging = true;
+  event.getLocation(last);
+});
+input.on(Input.EventType.TOUCH_MOVE, (event) => {
+  if (!dragging) {
+    return;
+  }
+  const now = event.getLocation();
+  rotateBy(new Vec2(now.x - last.x, now.y - last.y));
+  event.getLocation(last);
+});
+input.on(Input.EventType.TOUCH_END, () => {
+  dragging = false;
+});
+input.on(Input.EventType.TOUCH_CANCEL, () => {
+  dragging = false;
+});
+window.__airApp = app;
+app.run(scene);
+console.log("[input] running \u2014 WASD \u5E73\u79FB / \u6EDA\u8F6E\u63A8\u62C9 / \u62D6\u62FD\u65CB\u8F6C");

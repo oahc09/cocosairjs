@@ -1,0 +1,416 @@
+// ../../../tmp/v11-example-VokD9x/examples/physics-3d-collision/main.js
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  Component,
+  MeshRenderer,
+  DirectionalLight,
+  Material,
+  Layers,
+  Color,
+  Vec3,
+  primitives,
+  utils,
+  geometry,
+  isValid as isValid2,
+  physics as physicsNS,
+  ERigidBodyType,
+  RigidBody,
+  BoxCollider,
+  SphereCollider
+} from "cocosair";
+
+// ../../../tmp/v11-example-VokD9x/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-VokD9x/examples/physics-3d-collision/main.js
+var r2 = (v) => Math.round(v * 100) / 100;
+var FIXED_STEP = 1 / 60;
+var SIM_STEPS = 180;
+var renderSlots = [];
+var ownedAssets = [];
+function standardMaterial(label, color) {
+  const material = new Material();
+  material.initialize({ effectName: "builtin-standard" });
+  material.setProperty("mainColor", color);
+  ownedAssets.push({ name: `Material:${label}`, ref: material });
+  return material;
+}
+function assignVisual(slot) {
+  const mesh = utils.createMesh(slot.buildData());
+  ownedAssets.push({ name: `Mesh:${slot.label}`, ref: mesh });
+  slot.mesh = mesh;
+  slot.renderer.mesh = mesh;
+  slot.renderer.material = standardMaterial(slot.label, slot.color);
+}
+function bindVisual(node, label, buildData, color) {
+  const renderer = node.addComponent(MeshRenderer);
+  const slot = { node, label, renderer, buildData, color, mesh: null };
+  renderSlots.push(slot);
+  assignVisual(slot);
+}
+function makeNode(name, x, y, z) {
+  const node = new Node(name);
+  node.layer = Layers.Enum.DEFAULT;
+  node.setPosition(new Vec3(x, y, z));
+  return node;
+}
+var app = await createAirApp({ canvas: "#GameCanvas", physics: "cannon" });
+var physics = physicsNS.PhysicsSystem.instance;
+physics.enable = true;
+physics.autoSimulation = true;
+physics.allowSleep = true;
+physics.maxSubSteps = 1;
+physics.fixedTimeStep = FIXED_STEP;
+physics.gravity = new Vec3(0, -10, 0);
+var scene = new Scene("v12-physics-3d-collision");
+var cameraNode = makeNode("Main Camera", 0, 4.2, 9.8);
+scene.addChild(cameraNode);
+cameraNode.lookAt(new Vec3(0, 1.2, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 100;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(18, 26, 34, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = makeNode("Main Light", 0, 8, 0);
+scene.addChild(lightNode);
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 2e4;
+var groundNode = makeNode("Ground", 0, -0.5, 0);
+scene.addChild(groundNode);
+bindVisual(
+  groundNode,
+  "Ground",
+  () => primitives.box({ width: 12, height: 1, length: 12 }),
+  new Color(64, 96, 72, 255)
+);
+var groundBody = groundNode.addComponent(RigidBody);
+groundBody.type = ERigidBodyType.STATIC;
+var groundCollider = groundNode.addComponent(BoxCollider);
+groundCollider.size = new Vec3(12, 1, 12);
+groundCollider.on("onCollisionEnter", onEnter);
+var ballANode = makeNode("BallA", 0, 3, 0);
+scene.addChild(ballANode);
+bindVisual(ballANode, "BallA", () => primitives.sphere({ radius: 0.5 }), new Color(214, 148, 62, 255));
+var ballA = ballANode.addComponent(RigidBody);
+ballA.type = ERigidBodyType.DYNAMIC;
+var ballACollider = ballANode.addComponent(SphereCollider);
+ballACollider.radius = 0.5;
+var ballBNode = makeNode("BallB", 0, 5.5, 0);
+scene.addChild(ballBNode);
+bindVisual(ballBNode, "BallB", () => primitives.sphere({ radius: 0.5 }), new Color(96, 148, 210, 255));
+var ballB = ballBNode.addComponent(RigidBody);
+ballB.type = ERigidBodyType.DYNAMIC;
+var ballBCollider = ballBNode.addComponent(SphereCollider);
+ballBCollider.radius = 0.5;
+ballBCollider.on("onCollisionEnter", onEnter);
+var ringNode = makeNode("SpinRing", -4, 2.4, 0);
+scene.addChild(ringNode);
+bindVisual(ringNode, "SpinRing", () => primitives.torus(0.5, 0.18), new Color(150, 150, 160, 255));
+var ringYaw = 0;
+var SpinRing = class extends Component {
+  update(dt) {
+    ringYaw += dt * 90;
+    this.node.setRotationFromEuler(0, ringYaw, 0);
+  }
+};
+ringNode.addComponent(SpinRing);
+var enterPairs = [];
+var enterTotal = 0;
+var stayTotal = 0;
+var exitTotal = 0;
+var contactsAtFirstEnter = -1;
+var velocityYBAtEnter = 0;
+function pairName(event) {
+  const a = event.selfCollider.node.name;
+  const b = event.otherCollider.node.name;
+  return [a, b].sort().join("|");
+}
+function onEnter(event) {
+  enterTotal += 1;
+  enterPairs.push(pairName(event));
+  if (contactsAtFirstEnter === -1) {
+    contactsAtFirstEnter = event.contacts ? event.contacts.length : 0;
+  }
+  if (event.otherCollider.node.name === "BallA" || event.selfCollider.node.name === "BallA") {
+    const other = event.otherCollider.node.name === "BallA" ? event.otherCollider : event.selfCollider;
+    if (other.node.name === "BallB") {
+      const v = new Vec3();
+      ballB.getLinearVelocity(v);
+      velocityYBAtEnter = r2(v.y);
+    }
+  }
+}
+ballACollider.on("onCollisionStay", () => {
+  stayTotal += 1;
+});
+ballACollider.on("onCollisionExit", () => {
+  exitTotal += 1;
+});
+var world = physics.physicsWorld;
+var rayHitName = "";
+var rayHitDist = -1;
+var rayHitCount = 0;
+var rayHitNormalY = 0;
+var rayClosestName = "";
+var rayClosestDist = -1;
+var restYA = 0;
+var restYB = 0;
+var restStable = false;
+var simDone = false;
+function stepWorld(steps) {
+  for (let i = 0; i < steps; i++) {
+    physics.syncSceneToPhysics();
+    physics.step(FIXED_STEP);
+    physics.emitEvents();
+    world.syncAfterEvents();
+  }
+}
+function runSimulation() {
+  physics.enable = false;
+  stepWorld(SIM_STEPS);
+  restYA = r2(ballANode.position.y);
+  restYB = r2(ballBNode.position.y);
+  stepWorld(30);
+  restStable = r2(ballANode.position.y) === restYA && r2(ballBNode.position.y) === restYB;
+  const down = new geometry.Ray(0, 10, 0, 0, -1, 0);
+  if (physics.raycast(down, 4294967295, 20)) {
+    const results = physics.raycastResults.slice().sort((a, b) => a.distance - b.distance);
+    const first = results[0];
+    rayHitCount = results.length;
+    rayHitName = first.collider.node.name;
+    rayHitDist = r2(first.distance);
+    rayHitNormalY = r2(first.hitNormal.y);
+  }
+  const groundRay = new geometry.Ray(5, 10, 0, 0, -1, 0);
+  if (physics.raycastClosest(groundRay, 4294967295, 20)) {
+    rayClosestName = physics.raycastClosestResult.collider.node.name;
+    rayClosestDist = r2(physics.raycastClosestResult.distance);
+  }
+  physics.enable = true;
+}
+function readback() {
+  return {
+    backendWorldCtor: world.constructor.name,
+    sysNone: physicsNS.PhysicsSystem.PHYSICS_NONE,
+    sysBuiltin: physicsNS.PhysicsSystem.PHYSICS_BUILTIN,
+    sysCannon: physicsNS.PhysicsSystem.PHYSICS_CANNON,
+    sysBullet: physicsNS.PhysicsSystem.PHYSICS_BULLET,
+    sysPhysx: physicsNS.PhysicsSystem.PHYSICS_PHYSX,
+    gravityY: physics.gravity.y,
+    worldHasGravity: "gravity" in world,
+    bodyCount: world.bodies.length,
+    groundType: ERigidBodyType[groundBody.type],
+    ballAType: ERigidBodyType[ballA.type],
+    ballBType: ERigidBodyType[ballB.type],
+    fixedTimeStep: r2(physics.fixedTimeStep),
+    maxSubSteps: physics.maxSubSteps,
+    simSteps: SIM_STEPS,
+    startYA: 3,
+    startYB: 5.5,
+    restYA,
+    restYB,
+    restStable,
+    fallDeltaA: r2(3 - restYA),
+    enterTotal,
+    stayTotal,
+    exitTotal,
+    enterPairs: [...new Set(enterPairs)].sort().join(","),
+    contactsAtFirstEnter,
+    velocityYBAtEnter,
+    rayHitName,
+    rayHitDist,
+    rayHitCount,
+    rayHitNormalY,
+    rayClosestName,
+    rayClosestDist
+  };
+}
+var FrameCount = class extends Component {
+  update() {
+    window.__frames = (window.__frames || 0) + 1;
+    if (!simDone) {
+      simDone = true;
+      runSimulation();
+      window.__geom = readback();
+    }
+  }
+};
+var frameHost = makeNode("FrameHost", 0, 0, 0);
+scene.addChild(frameHost);
+frameHost.addComponent(FrameCount);
+installAssetLifecycle({
+  label: "physics-3d-collision",
+  hold: () => ownedAssets.filter((entry) => isValid2(entry.ref)),
+  release: () => {
+    for (const slot of renderSlots) {
+      slot.renderer.mesh = null;
+      slot.renderer.material = null;
+    }
+    for (const asset of ownedAssets) {
+      asset.ref.destroy();
+    }
+    ownedAssets.length = 0;
+  },
+  reacquire: () => {
+    for (const slot of renderSlots) {
+      assignVisual(slot);
+    }
+    return ownedAssets;
+  }
+});
+window.__airApp = app;
+window.__geom = readback();
+app.run(scene);
+window.__probe = async () => ({ ...window.__geom, frames: window.__frames || 0 });

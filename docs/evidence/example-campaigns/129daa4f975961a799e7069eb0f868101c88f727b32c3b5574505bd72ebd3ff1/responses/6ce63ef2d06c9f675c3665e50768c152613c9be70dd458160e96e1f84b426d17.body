@@ -1,0 +1,127 @@
+// ../../../tmp/v11-example-lttzou/examples/scene-globals-read/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  MeshRenderer,
+  Material,
+  Layers,
+  Color,
+  Vec3,
+  Vec2,
+  utils,
+  primitives
+} from "cocosair";
+import * as cocosairNS from "cocosair";
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("wave-scene-globals-read");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 2.2, 6.2));
+cameraNode.lookAt(new Vec3(0, 0.6, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(28, 36, 52, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var cube = new Node("Cube");
+cube.layer = Layers.Enum.DEFAULT;
+scene.addChild(cube);
+cube.setPosition(new Vec3(0, 0.6, 0));
+var cubeRenderer = cube.addComponent(MeshRenderer);
+cubeRenderer.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+var cubeMaterial = new Material();
+cubeMaterial.initialize({ effectName: "builtin-standard" });
+cubeMaterial.setProperty("mainColor", new Color(190, 210, 250));
+cubeRenderer.material = cubeMaterial;
+var probe = {};
+probe.ctorHook = Vec2.prototype.hasOwnProperty("constructor");
+function T(name, fn) {
+  try {
+    probe[name] = fn();
+  } catch (e) {
+    probe[name] = "threw";
+  }
+}
+var g = scene._globals;
+T("globals", () => g ? "obj" : "null");
+T("ambient", () => {
+  try {
+    return g.ambient ? "obj" : "null";
+  } catch (e) {
+    return "threw";
+  }
+});
+T("shadows", () => {
+  try {
+    return g.shadows ? "obj" : "null";
+  } catch (e) {
+    return "threw";
+  }
+});
+T("skybox", () => {
+  try {
+    return g._skybox ? "obj" : "null";
+  } catch (e) {
+    return "threw";
+  }
+});
+T("fog", () => {
+  try {
+    return g.fog ? "obj" : "null";
+  } catch (e) {
+    return "threw";
+  }
+});
+T("octree", () => {
+  try {
+    return g.octree ? "obj" : "null";
+  } catch (e) {
+    return "threw";
+  }
+});
+T("skin", () => {
+  try {
+    return g.skin ? "obj" : "null";
+  } catch (e) {
+    return "threw";
+  }
+});
+T("probe", () => {
+  try {
+    return g.lightProbeInfo ? "obj" : "null";
+  } catch (e) {
+    return "threw";
+  }
+});
+T("postSettings", () => {
+  try {
+    return g.postSettings ? "obj" : "null";
+  } catch (e) {
+    return "threw";
+  }
+});
+T("bakedFlags", () => {
+  try {
+    return String(!!g.bakedWithStationaryMainLight) + String(!!g.disableLightmap);
+  } catch (e) {
+    return "threw";
+  }
+});
+probe.topic = "scene-globals-read";
+window.__probe = async () => probe;
+app.run(scene);
+console.log("[scene-globals-read] running");

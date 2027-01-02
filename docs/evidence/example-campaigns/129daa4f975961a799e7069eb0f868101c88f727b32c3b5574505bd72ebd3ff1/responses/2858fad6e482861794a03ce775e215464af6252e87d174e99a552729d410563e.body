@@ -1,0 +1,305 @@
+// ../../../tmp/v11-example-AVJdq0/examples/texture-basic/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  MeshRenderer,
+  Camera,
+  DirectionalLight,
+  Component,
+  Layers,
+  Vec3,
+  Color,
+  Material,
+  Texture2D,
+  TextureCube,
+  ImageAsset,
+  gfx,
+  utils,
+  primitives
+} from "cocosair";
+
+// ../../../tmp/v11-example-AVJdq0/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-AVJdq0/examples/texture-basic/src/main.ts
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("texture-basic");
+var SIZE = 64;
+function checkerboardPixels() {
+  var pixels = new Uint8Array(SIZE * SIZE * 4);
+  for (var y = 0; y < SIZE; y++) {
+    for (var x = 0; x < SIZE; x++) {
+      var i = (SIZE * y + x) * 4;
+      var bright = ((x >> 3) + (y >> 3)) % 2 === 0;
+      var v = bright ? 235 : 45;
+      pixels[i] = v;
+      pixels[i + 1] = v;
+      pixels[i + 2] = v;
+      pixels[i + 3] = 255;
+    }
+  }
+  return pixels;
+}
+var imageAsset;
+var texture;
+var cubeTexture;
+var defaultCube;
+var resetProbeCube;
+var material;
+var mesh;
+var texturedCube;
+var Spin = class extends Component {
+  update(dt) {
+    this.node.setRotationFromEuler(0, this.node.eulerAngles.y + dt * 35, 0);
+  }
+};
+function owned() {
+  return [
+    { name: "ImageAsset", ref: imageAsset },
+    { name: "Texture2D", ref: texture },
+    { name: "TextureCube", ref: cubeTexture },
+    { name: "TextureCubeDefault", ref: defaultCube },
+    { name: "TextureCubeResetProbe", ref: resetProbeCube },
+    { name: "Material", ref: material },
+    { name: "Mesh", ref: mesh },
+    { name: "TexturedCube", ref: texturedCube }
+  ];
+}
+function acquire() {
+  imageAsset = new ImageAsset({
+    width: SIZE,
+    height: SIZE,
+    _data: checkerboardPixels(),
+    _compressed: false,
+    format: Texture2D.PixelFormat.RGBA8888
+  });
+  texture = new Texture2D();
+  texture.image = imageAsset;
+  const faces = [texture, texture, texture, texture, texture, texture];
+  cubeTexture = TextureCube.fromTexture2DArray(faces);
+  const cubeFace = cubeTexture.image;
+  const cubeState = {
+    constructorName: cubeTexture.constructor.name,
+    faceOrder: [
+      TextureCube.FaceIndex.front,
+      TextureCube.FaceIndex.back,
+      TextureCube.FaceIndex.left,
+      TextureCube.FaceIndex.right,
+      TextureCube.FaceIndex.top,
+      TextureCube.FaceIndex.bottom
+    ],
+    isRGBE: cubeTexture.isRGBE,
+    mipmapCount: cubeTexture.mipmaps.length,
+    atlasAbsent: cubeTexture.mipmapAtlas === null,
+    offlineMipmaps: cubeTexture.isUsingOfflineMipmaps(),
+    imagePresent: !!cubeFace && cubeFace.front === imageAsset,
+    valid: cubeTexture.validate()
+  };
+  cubeTexture.onLoaded();
+  cubeTexture.updateMipmaps(0, cubeTexture.mipmaps.length);
+  defaultCube = new TextureCube();
+  defaultCube.initDefault();
+  resetProbeCube = new TextureCube();
+  resetProbeCube.reset({ width: 1, height: 1, format: gfx.Format.RGBA8, mipmapLevel: 1 });
+  const resetProbeAtlas = resetProbeCube.mipmapAtlas;
+  resetProbeCube.mipmapAtlas = null;
+  if (cubeState.constructorName !== "TextureCube" || cubeState.faceOrder.length !== 6 || cubeState.isRGBE !== false || cubeState.mipmapCount !== 1 || !cubeState.atlasAbsent || cubeState.offlineMipmaps || !cubeState.imagePresent || !cubeState.valid || !defaultCube.validate() || resetProbeAtlas !== null) {
+    throw new Error("[texture-basic] TextureCube API probe failed: " + JSON.stringify(cubeState));
+  }
+  material = new Material();
+  material.initialize({ effectName: "builtin-standard", defines: { USE_ALBEDO_MAP: true } });
+  material.setProperty("mainTexture", texture);
+  mesh = utils.createMesh(primitives.box({ width: 1.6, height: 1.6, length: 1.6 }));
+  texturedCube = new Node("TexturedCube");
+  texturedCube.layer = Layers.Enum.DEFAULT;
+  scene.addChild(texturedCube);
+  texturedCube.setPosition(new Vec3(0, 0.5, 0));
+  var renderer = texturedCube.addComponent(MeshRenderer);
+  renderer.mesh = mesh;
+  renderer.material = material;
+  texturedCube.addComponent(Spin);
+  return owned();
+}
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 2.4, 6.5));
+cameraNode.lookAt(new Vec3(0, 0.5, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(30, 40, 60, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+acquire();
+installAssetLifecycle({
+  label: "texture-basic",
+  hold: owned,
+  release: () => {
+    texturedCube.destroy();
+    mesh.destroy();
+    material.destroy();
+    texture.destroy();
+    cubeTexture.destroy();
+    defaultCube.destroy();
+    resetProbeCube.destroy();
+    imageAsset.destroy();
+  },
+  reacquire: acquire
+});
+app.run(scene);
+console.log("[texture-basic] running");

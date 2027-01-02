@@ -62,7 +62,7 @@ The initial review identified terminal-close and deferred-asset ownership issues
 
 ## Gallery draft entry (source/CPU contract only; browser NOT_RUN)
 
-The Gallery entry is `draft`, with no promotion or runtime validator evidence. It does not qualify EX02 or alter existing examples' evidence. The API/evidence specification is deliberately not frozen; full strict specification/campaign acceptance remains pending.
+The Gallery entry stays `draft`. Its frozen specification starts the scene through the real “开始 / 全新重置” button and checks the Camera node, rendered frame and runtime errors. The collector requires the explicitly selected `BOX3D_RUNTIME` throughout preflight, collection and validation. Full EX02 physics qualification remains separate.
 
 The ordinary Gallery dev server now has an EX02-scoped runtime mount. It requires the same explicit runtime selection as standalone serving; it never substitutes `/build` for EX02:
 

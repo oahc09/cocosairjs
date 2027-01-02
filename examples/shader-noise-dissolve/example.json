@@ -16,7 +16,10 @@
     "MeshRenderer",
     "utils.createMesh"
   ],
-  "capabilities": ["rendering", "material"],
+  "capabilities": [
+    "rendering",
+    "material"
+  ],
   "benchmarkRefs": [],
   "recipeRefs": [],
   "learning": {
@@ -37,7 +40,10 @@
     "visual": "RGB保持、alpha被Perlin fBM coverage消去；棋盘含零与半透明输入"
   },
   "api": {
-    "primary": ["Material.initialize", "EffectAsset"],
+    "primary": [
+      "Material.initialize",
+      "EffectAsset"
+    ],
     "supporting": [
       "Texture2D",
       "MeshRenderer",
@@ -133,17 +139,32 @@
   },
   "scene": {
     "expectedGraph": {
-      "nodes": ["Camera", "CheckerBackground", "Dissolve-1"]
+      "nodes": [
+        "Camera",
+        "CheckerBackground",
+        "Dissolve-1"
+      ]
     }
   },
   "ready": {
-    "validators": ["scene-ready"]
+    "validators": [
+      "scene-ready"
+    ]
   },
   "validation": {
-    "functional": ["node-exists", "no-runtime-error"],
-    "interaction": ["frame-diff"],
-    "visual": ["visible-frame"],
-    "lifecycle": ["resource-released"],
+    "functional": [
+      "node-exists",
+      "no-runtime-error"
+    ],
+    "interaction": [
+      "frame-diff"
+    ],
+    "visual": [
+      "visible-frame"
+    ],
+    "lifecycle": [
+      "resource-released"
+    ],
     "capability": []
   },
   "coverage": {
@@ -171,7 +192,7 @@
   "promotion": {
     "spec": "b52811104524",
     "source": "f340a1320e3c5f8f",
-    "candidate": "0a6c249084b50f2f",
+    "candidate": "e274d2d6a0ff997a",
     "verified": 8,
     "attested": 0,
     "units": 8

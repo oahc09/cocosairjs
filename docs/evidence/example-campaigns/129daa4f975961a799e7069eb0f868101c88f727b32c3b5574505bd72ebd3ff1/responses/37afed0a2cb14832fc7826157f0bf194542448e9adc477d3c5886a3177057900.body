@@ -1,0 +1,329 @@
+// ../../../tmp/v11-example-0QQ7qr/examples/light-spot/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Light,
+  MeshRenderer,
+  Camera,
+  SpotLight,
+  Component,
+  Layers,
+  Vec3,
+  Color,
+  Material,
+  utils,
+  primitives
+} from "cocosair";
+
+// ../../../tmp/v11-example-0QQ7qr/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-0QQ7qr/examples/light-spot/src/main.ts
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("light-spot");
+function materialWith(color) {
+  var material = new Material();
+  material.initialize({ effectName: "builtin-standard" });
+  material.setProperty("mainColor", color);
+  return material;
+}
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 2.6, 7.5));
+cameraNode.lookAt(new Vec3(0, 0.5, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(30, 40, 60, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("SpotLightNode");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 4.5, 0));
+lightNode.setRotationFromEuler(-90, 0, 0);
+var spot = lightNode.addComponent(SpotLight);
+spot.luminance = 24e3;
+spot.range = 12;
+spot.size = 0.15;
+var Floor = new Node("Floor");
+Floor.layer = Layers.Enum.DEFAULT;
+scene.addChild(Floor);
+Floor.setPosition(new Vec3(0, 0, 0));
+var FloorRenderer = Floor.addComponent(MeshRenderer);
+FloorRenderer.mesh = utils.createMesh(primitives.plane({ width: 10, length: 10, widthSegments: 1, lengthSegments: 1 }));
+FloorRenderer.material = materialWith(new Color(80, 90, 110, 255));
+var Pedestal = new Node("Pedestal");
+Pedestal.layer = Layers.Enum.DEFAULT;
+scene.addChild(Pedestal);
+Pedestal.setPosition(new Vec3(0, 0.5, 0));
+var PedestalRenderer = Pedestal.addComponent(MeshRenderer);
+PedestalRenderer.mesh = utils.createMesh(primitives.box({ width: 1.2, height: 1, length: 1.2 }));
+PedestalRenderer.material = materialWith(new Color(205, 90, 190, 255));
+var Sweep = class extends Component {
+  t = 0;
+  update(dt) {
+    this.t += dt;
+    lightNode.setPosition(Math.sin(this.t * 0.6) * 1.5, 4.5, Math.cos(this.t * 0.6) * 1.5);
+  }
+};
+lightNode.addComponent(Sweep);
+app.run(scene);
+var lightProbe = { ready: false, ok: false, checks: [] };
+window.__trialProbe = lightProbe;
+var lightCheck = (name, ok, detail = "") => {
+  lightProbe.checks.push({ name, ok, detail });
+  if (!ok) throw new Error(`${name}: ${detail}`);
+};
+var nextLightFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+requestAnimationFrame(async () => {
+  try {
+    spot.enabled = false;
+    spot.enabled = true;
+    const baseLight = new Light();
+    const lightValues = {
+      "Light.constructor": typeof Light.prototype.constructor,
+      "Light.Type": Light.Type,
+      "Light.PhotometricTerm": Light.PhotometricTerm,
+      "Light.color": baseLight.color,
+      "Light.useColorTemperature": baseLight.useColorTemperature,
+      "Light.colorTemperature": baseLight.colorTemperature,
+      "Light.staticSettings": baseLight.staticSettings,
+      "Light.type": baseLight.type,
+      "Light.baked": baseLight.baked,
+      "Light.visibility": baseLight.visibility,
+      "Light.onEnable": typeof spot.onEnable === "function",
+      "Light.onDisable": typeof spot.onDisable === "function",
+      "Light.onDestroy": typeof spot.onDestroy === "function",
+      "SpotLight.constructor": typeof SpotLight.prototype.constructor,
+      "SpotLight.luminousFlux": spot.luminousFlux,
+      "SpotLight.luminance": spot.luminance,
+      "SpotLight.term": spot.term,
+      "SpotLight.size": spot.size,
+      "SpotLight.range": spot.range,
+      "SpotLight.spotAngle": spot.spotAngle,
+      "SpotLight.angleAttenuationStrength": spot.angleAttenuationStrength,
+      "SpotLight.shadowEnabled": spot.shadowEnabled,
+      "SpotLight.shadowPcf": spot.shadowPcf,
+      "SpotLight.shadowBias": spot.shadowBias,
+      "SpotLight.shadowNormalBias": spot.shadowNormalBias
+    };
+    for (const [name, value] of Object.entries(lightValues)) {
+      const type = typeof value;
+      lightCheck(
+        name,
+        value === null || type === "string" || type === "boolean" || type === "function" || typeof value === "number" && Number.isFinite(value) || type === "object",
+        `${type}:${String(value)}`
+      );
+    }
+    const scratchNode = new Node("SpotLightLifecycleProbe");
+    scratchNode.active = false;
+    scene.addChild(scratchNode);
+    const scratchLight = scratchNode.addComponent(SpotLight);
+    scratchLight.enabled = false;
+    scratchNode.active = true;
+    scratchNode.destroy();
+    await nextLightFrame();
+    await nextLightFrame();
+  } catch (error) {
+    lightProbe.checks.push({ name: "light-probe-exception", ok: false, detail: String(error) });
+  }
+  lightProbe.ok = lightProbe.checks.every((check) => check.ok);
+  lightProbe.ready = true;
+});
+function ownedSpotResources() {
+  return [
+    { name: "SpotFloorMesh", ref: FloorRenderer.mesh },
+    { name: "SpotFloorMaterial", ref: FloorRenderer.sharedMaterial },
+    { name: "SpotPedestalMesh", ref: PedestalRenderer.mesh },
+    { name: "SpotPedestalMaterial", ref: PedestalRenderer.sharedMaterial }
+  ];
+}
+installAssetLifecycle({
+  label: "light-spot",
+  hold: ownedSpotResources,
+  release: () => {
+    const floorMesh = FloorRenderer.mesh;
+    const floorMaterial = FloorRenderer.sharedMaterial;
+    const pedestalMesh = PedestalRenderer.mesh;
+    const pedestalMaterial = PedestalRenderer.sharedMaterial;
+    FloorRenderer.mesh = null;
+    FloorRenderer.sharedMaterials = [null];
+    PedestalRenderer.mesh = null;
+    PedestalRenderer.sharedMaterials = [null];
+    Floor.destroy();
+    Pedestal.destroy();
+    floorMesh?.destroy();
+    floorMaterial?.destroy();
+    pedestalMesh?.destroy();
+    pedestalMaterial?.destroy();
+  },
+  reacquire: () => {
+    Floor = new Node("Floor");
+    Floor.layer = Layers.Enum.DEFAULT;
+    scene.addChild(Floor);
+    Floor.setPosition(new Vec3(0, 0, 0));
+    FloorRenderer = Floor.addComponent(MeshRenderer);
+    FloorRenderer.mesh = utils.createMesh(
+      primitives.plane({ width: 10, length: 10, widthSegments: 1, lengthSegments: 1 })
+    );
+    FloorRenderer.sharedMaterials = [materialWith(new Color(80, 90, 110, 255))];
+    Pedestal = new Node("Pedestal");
+    Pedestal.layer = Layers.Enum.DEFAULT;
+    scene.addChild(Pedestal);
+    Pedestal.setPosition(new Vec3(0, 0.5, 0));
+    PedestalRenderer = Pedestal.addComponent(MeshRenderer);
+    PedestalRenderer.mesh = utils.createMesh(primitives.box({ width: 1.2, height: 1, length: 1.2 }));
+    PedestalRenderer.sharedMaterials = [materialWith(new Color(205, 90, 190, 255))];
+    return ownedSpotResources();
+  }
+});
+console.log("[light-spot] running");

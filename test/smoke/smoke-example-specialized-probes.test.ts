@@ -6,6 +6,13 @@ const yaml = nodeRequire('js-yaml');
 const B = nodeRequire(path.resolve('tools/verify/shaders-driver-pilot-browser.cjs'));
 const O = nodeRequire(path.resolve('tools/verify/shaders-driver-pilot-oracle.cjs'));
 const P = nodeRequire(path.resolve('tools/verify/example-specialized-probes.cjs'));
+test('interaction proof rejects missing audio results and a stationary rig after resume', () => {
+    expect(() => P.checkInteraction('audio-basic', undefined)).toThrow(/playback/);
+    const samples = [1, 1 + 1 / 60, 1 + 1 / 60].map((time, i) => ({ selected: 'rig-1', paused: i < 2, time }));
+    expect(() => P.checkInteraction('skinned-instance-lifecycle', samples)).toThrow(/rig/);
+    samples[2].time += 0.5;
+    expect(() => P.checkInteraction('skinned-instance-lifecycle', samples)).not.toThrow();
+});
 const C = nodeRequire(path.resolve('tools/verify/example-evidence-campaign.cjs'));
 const F = nodeRequire(path.resolve('tools/verify/example-evidence-campaign.cpu-fixture.cjs'));
 const clone = (x: any) => JSON.parse(JSON.stringify(x));

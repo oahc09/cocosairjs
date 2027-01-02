@@ -805,7 +805,13 @@ export class Vec3 extends ValueType {
      * @param n the normal line of specified plane
      */
     public static projectOnPlane<Out extends IVec3Like> (out: Out, a: IVec3Like, n: IVec3Like): Out {
-        return Vec3.subtract(out, a, Vec3.project(out, a, n));
+        const sqrLen = Vec3.lengthSqr(n);
+        if (sqrLen < 0.000001) {
+            return Vec3.copy(out, a);
+        }
+        // Preserve the original vector for in-place projection, including when out === a.
+        const scale = Vec3.dot(a, n) / sqrLen;
+        return Vec3.set(out, a.x - n.x * scale, a.y - n.y * scale, a.z - n.z * scale);
     }
 
     /**

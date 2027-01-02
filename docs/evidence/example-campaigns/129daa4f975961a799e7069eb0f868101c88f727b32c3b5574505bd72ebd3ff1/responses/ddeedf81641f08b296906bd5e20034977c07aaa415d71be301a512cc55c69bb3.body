@@ -1,0 +1,1855 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// ../../../tmp/v11-example-zo03Vg/examples/shared/asset-lifecycle.js
+var asset_lifecycle_exports = {};
+__export(asset_lifecycle_exports, {
+  installAssetLifecycle: () => installAssetLifecycle
+});
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released2 = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released2 = entry.released();
+        if (typeof released2 !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released2 = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released: released2,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+var init_asset_lifecycle = __esm({
+  "../../../tmp/v11-example-zo03Vg/examples/shared/asset-lifecycle.js"() {
+  }
+});
+
+// ../../../tmp/v11-example-zo03Vg/examples/interactive-multipass/src/main.ts
+import {
+  createAirApp,
+  createAirRenderTarget,
+  createStepClock,
+  Scene,
+  Node,
+  Camera,
+  MeshRenderer,
+  Material,
+  EffectAsset,
+  Color,
+  Vec4,
+  utils,
+  game,
+  director as director2,
+  Director as Director2,
+  gfx
+} from "cocosair";
+
+// ../../../tmp/v11-example-zo03Vg/examples/interactive-multipass/src/effects.generated.ts
+var sourceEffect = {
+  name: "interactive-multipass-source",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "interactive-multipass-source|5f0111cb986cf292",
+          rasterizerState: {
+            cullMode: 0
+          },
+          depthStencilState: {
+            depthTest: true,
+            depthWrite: true
+          },
+          blendState: {
+            targets: [
+              {
+                blend: false
+              }
+            ]
+          },
+          properties: {
+            tint: {
+              type: 16,
+              value: [1, 1, 1, 1]
+            },
+            gain: {
+              type: 16,
+              value: [1, 0, 0, 0]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "interactive-multipass-source|5f0111cb986cf292",
+      hash: 1593905611,
+      builtins: {
+        statistics: {
+          CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 49,
+          CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 6
+        },
+        globals: {
+          blocks: [
+            {
+              name: "CCGlobal",
+              defines: [],
+              set: 0,
+              binding: 0
+            },
+            {
+              name: "CCCamera",
+              defines: [],
+              set: 0,
+              binding: 1
+            }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [
+            {
+              name: "CCLocal",
+              defines: [],
+              set: 2,
+              binding: 0
+            }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [],
+      attributes: [
+        {
+          name: "a_position",
+          defines: [],
+          format: 32,
+          location: 0
+        }
+      ],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 17,
+          members: [
+            {
+              name: "tint",
+              type: 16,
+              count: 1
+            },
+            {
+              name: "gain",
+              type: 16,
+              count: 1
+            }
+          ]
+        }
+      ],
+      samplerTextures: [],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 tint;\n  vec4 gain;\n};\nlayout(location = 0) in vec3 a_position;\nvoid main() {\n    gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        frag: "precision highp float;\nlayout(set = 0, binding = 0) uniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 tint;\n  vec4 gain;\n};\nlayout(location = 0) out vec4 cc_FragColor;\nvoid main() {\n    cc_FragColor = vec4(tint.rgb * gain.x, tint.a);\n}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nuniform Constants {\n  vec4 tint;\n  vec4 gain;\n};\nin vec3 a_position;\nvoid main() {\n    gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        frag: "precision highp float;\nuniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nuniform Constants {\n  vec4 tint;\n  vec4 gain;\n};\nout vec4 cc_FragColor;\nvoid main() {\n    cc_FragColor = vec4(tint.rgb * gain.x, tint.a);\n}"
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+var displayEffect = {
+  name: "interactive-multipass-display",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "interactive-multipass-display|794b8e4183e3ae27",
+          rasterizerState: {
+            cullMode: 0
+          },
+          depthStencilState: {
+            depthTest: true,
+            depthWrite: true
+          },
+          blendState: {
+            targets: [
+              {
+                blend: false
+              }
+            ]
+          },
+          properties: {
+            params: {
+              type: 16,
+              value: [1, 0, 0, 0]
+            },
+            displayMap: {
+              type: 28,
+              value: "black"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "interactive-multipass-display|794b8e4183e3ae27",
+      hash: 2034994753,
+      builtins: {
+        statistics: {
+          CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 48,
+          CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 5
+        },
+        globals: {
+          blocks: [
+            {
+              name: "CCGlobal",
+              defines: [],
+              set: 0,
+              binding: 0
+            },
+            {
+              name: "CCCamera",
+              defines: [],
+              set: 0,
+              binding: 1
+            }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [
+            {
+              name: "CCLocal",
+              defines: [],
+              set: 2,
+              binding: 0
+            }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [],
+      attributes: [
+        {
+          name: "a_position",
+          defines: [],
+          format: 32,
+          location: 0
+        },
+        {
+          name: "a_texCoord",
+          defines: [],
+          format: 21,
+          location: 1
+        }
+      ],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 17,
+          members: [
+            {
+              name: "params",
+              type: 16,
+              count: 1
+            }
+          ]
+        }
+      ],
+      samplerTextures: [
+        {
+          name: "displayMap",
+          type: 28,
+          count: 1,
+          defines: [],
+          stageFlags: 16,
+          set: 1,
+          binding: 1
+        }
+      ],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 params;\n};\nlayout(location = 0) in vec3 a_position;\nlayout(location = 1) in vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main() {\n    v_uv = a_texCoord;\n    gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "precision highp float;\nlayout(set = 0, binding = 0) uniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 params;\n};\nlayout(set = 1, binding = 1) uniform sampler2D displayMap;\nin highp vec2 v_uv;\nlayout(location = 0) out vec4 cc_FragColor;\nvoid main() {\n    vec3 linear = texture(displayMap, v_uv).rgb;\n    if (params.y > 0.5) {\n        // RGBA16F path may carry >1 radiance. Knee reinhard with a 0.5 threshold:\n        // dark background stays byte-exact while over-bright channels compress above it.\n        vec3 mapped = linear * params.x;\n        mapped = mix(mapped, mapped / (1.0 + mapped), step(vec3(0.5), mapped));\n        cc_FragColor = vec4(mapped, 1.0);\n    } else {\n        cc_FragColor = vec4(linear, 1.0);\n    }\n}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nuniform Constants {\n  vec4 params;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main() {\n    v_uv = a_texCoord;\n    gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "precision highp float;\nuniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nuniform Constants {\n  vec4 params;\n};\nuniform sampler2D displayMap;\nin highp vec2 v_uv;\nout vec4 cc_FragColor;\nvoid main() {\n    vec3 linear = texture(displayMap, v_uv).rgb;\n    if (params.y > 0.5) {\n        // RGBA16F path may carry >1 radiance. Knee reinhard with a 0.5 threshold:\n        // dark background stays byte-exact while over-bright channels compress above it.\n        vec3 mapped = linear * params.x;\n        mapped = mix(mapped, mapped / (1.0 + mapped), step(vec3(0.5), mapped));\n        cc_FragColor = vec4(mapped, 1.0);\n    } else {\n        cc_FragColor = vec4(linear, 1.0);\n    }\n}"
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+
+// ../../../tmp/v11-example-zo03Vg/examples/interactive-multipass/src/main.ts
+var CAPTURE = 1 << 20;
+var DISPLAY = 1 << 21;
+var params = new URLSearchParams(location.search);
+var MODE = params.get("mode") === "native" ? "native" : "capture";
+var TEST = params.get("test") === "1";
+var NEG_PAGE = params.get("neg") === "1";
+var FORMAT = params.get("fmt") === "rgba16f" ? "rgba16f" : "rgba8";
+var SAMPLES = params.get("samples") === "4" ? 4 : 1;
+var MIP_COLORS = [
+  [220, 40, 40],
+  [40, 200, 60],
+  [50, 90, 220],
+  [230, 210, 50],
+  [210, 60, 210],
+  [60, 200, 210]
+];
+var MIP_LEVELS = MIP_COLORS.length;
+var MIP_BASE_SIZE = 256;
+var canvas = document.querySelector("#GameCanvas");
+var status = document.querySelector("#status");
+var app = await createAirApp({ canvas });
+window.__airApp = app;
+var scene = new Scene(`interactive-multipass-${MODE}`);
+var ownedMeshes = [];
+var ownedMaterials = [];
+var ownedAssets = () => [...ownedMeshes, ...ownedMaterials];
+var submittedFrame = { event: "UNKNOWN" };
+var userAction = null;
+var probeAction = {
+  type: "startup",
+  sequence: 0,
+  isTrusted: false,
+  appliedBy: "probe",
+  timestamp: (/* @__PURE__ */ new Date()).toISOString()
+};
+var sequence = 0;
+function recordUser(action, event) {
+  userAction = {
+    type: action,
+    sequence: ++sequence,
+    isTrusted: event.isTrusted === true,
+    appliedBy: "dom",
+    timestamp: (/* @__PURE__ */ new Date()).toISOString()
+  };
+}
+function recordProbe(action) {
+  probeAction = {
+    type: action,
+    sequence: ++sequence,
+    isTrusted: false,
+    appliedBy: "probe",
+    timestamp: (/* @__PURE__ */ new Date()).toISOString()
+  };
+}
+function lastAction() {
+  return userAction ?? probeAction;
+}
+var captureState = {
+  target: null,
+  detachCamera: null,
+  unbindColor: null,
+  displayMaterial: null,
+  sourceMaterials: [],
+  routeNodes: [],
+  routeMeshes: [],
+  routeRenderers: [],
+  captureCamera: null,
+  retired: { nodes: 0 },
+  lastRetire: null
+};
+function buildEffects() {
+  for (const definition of [sourceEffect, displayEffect]) {
+    const asset = Object.assign(new EffectAsset(), JSON.parse(JSON.stringify(definition)));
+    asset.onLoaded();
+  }
+}
+function sourceQuad(name, x, y, size, tint, gain) {
+  const node = new Node(name);
+  captureState.routeNodes.push(node);
+  scene.addChild(node);
+  node.layer = CAPTURE;
+  node.setPosition(x, y, 0);
+  node.setScale(size / 2, size / 2, 1);
+  const renderer = node.addComponent(MeshRenderer);
+  captureState.routeRenderers.push(renderer);
+  const mesh = quad();
+  mesh.addRef();
+  ownedMeshes.push(mesh);
+  captureState.routeMeshes.push(mesh);
+  const material = new Material();
+  material.initialize({ effectName: "interactive-multipass-source" });
+  material.setProperty("tint", new Vec4(tint.r / 255, tint.g / 255, tint.b / 255, tint.a / 255));
+  material.setProperty("gain", new Vec4(gain, 0, 0, 0));
+  material.addRef();
+  ownedMaterials.push(material);
+  captureState.sourceMaterials.push(material);
+  renderer.mesh = mesh;
+  renderer.setSharedMaterial(material, 0);
+  return renderer;
+}
+function quad() {
+  return utils.createMesh(
+    {
+      positions: [-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0],
+      uvs: [0, 0, 1, 0, 0, 1, 1, 1],
+      indices: [0, 1, 2, 1, 3, 2]
+    },
+    void 0,
+    { calculateBounds: true }
+  );
+}
+function cssSize() {
+  return { width: canvas.clientWidth || 640, height: canvas.clientHeight || 400 };
+}
+function createCaptureRoute() {
+  const track = (node) => {
+    captureState.routeNodes.push(node);
+    return node;
+  };
+  const hdr = FORMAT === "rgba16f";
+  const gain = hdr ? 2 : 1;
+  sourceQuad("source-red", -0.55, -0.05, 0.95, new Color(255, 48, 48, 255), gain);
+  sourceQuad("source-green", 0.55, -0.05, 0.95, new Color(48, 220, 64, 255), gain);
+  sourceQuad("source-marker", -0.85, 0.62, 0.2, new Color(64, 96, 255, 255), gain);
+  const captureCameraNode = track(new Node("capture-camera"));
+  scene.addChild(captureCameraNode);
+  captureCameraNode.setPosition(0, 0, 5);
+  const captureCamera = captureCameraNode.addComponent(Camera);
+  captureState.captureCamera = captureCamera;
+  captureCamera.projection = Camera.ProjectionType.ORTHO;
+  captureCamera.orthoHeight = 1.2;
+  captureCamera.near = 0.1;
+  captureCamera.far = 20;
+  captureCamera.priority = -10;
+  captureCamera.visibility = CAPTURE;
+  captureCamera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  captureCamera.clearColor = new Color(12, 12, 16, 255);
+  const target = createAirRenderTarget({
+    name: `multipass-${FORMAT}`,
+    width: cssSize().width,
+    height: cssSize().height,
+    scale: devicePixelRatio,
+    colorFormat: FORMAT,
+    depthFormat: "none",
+    samples: SAMPLES,
+    filter: "nearest",
+    sampleFallback: "error"
+  });
+  captureState.target = target;
+  captureState.detachCamera = target.attachCamera(captureCamera);
+  const displayCameraNode = track(new Node("display-camera"));
+  scene.addChild(displayCameraNode);
+  displayCameraNode.setPosition(0, 0, 5);
+  const displayCamera = displayCameraNode.addComponent(Camera);
+  displayCamera.projection = Camera.ProjectionType.ORTHO;
+  displayCamera.orthoHeight = 1;
+  displayCamera.near = 0.1;
+  displayCamera.far = 20;
+  displayCamera.priority = 0;
+  displayCamera.visibility = DISPLAY;
+  displayCamera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  displayCamera.clearColor = new Color(12, 12, 16, 255);
+  const displayNode = track(new Node("display-quad"));
+  scene.addChild(displayNode);
+  displayNode.layer = DISPLAY;
+  const displayRenderer = displayNode.addComponent(MeshRenderer);
+  captureState.routeRenderers.push(displayRenderer);
+  const displayMesh = quad();
+  displayMesh.addRef();
+  ownedMeshes.push(displayMesh);
+  captureState.routeMeshes.push(displayMesh);
+  const displayMaterial = new Material();
+  displayMaterial.initialize({ effectName: "interactive-multipass-display" });
+  displayMaterial.setProperty("params", new Vec4(1, hdr ? 1 : 0, 0, 0));
+  displayMaterial.addRef();
+  ownedMaterials.push(displayMaterial);
+  displayRenderer.mesh = displayMesh;
+  displayRenderer.setSharedMaterial(displayMaterial, 0);
+  captureState.sourceMaterials.push(displayMaterial);
+  displayRendererRef = displayRenderer;
+  captureState.displayMaterial = displayMaterial;
+  captureState.unbindColor = target.bindColor(displayMaterial, "displayMap");
+}
+function retireCaptureRoute() {
+  captureState.unbindColor?.();
+  const colorUnbound = captureState.displayMaterial?.getProperty("displayMap") !== captureState.target?.texture;
+  captureState.detachCamera?.();
+  captureState.target?.dispose();
+  const targetDisposed = captureState.target?.info.disposed === true;
+  for (const renderer of captureState.routeRenderers.splice(0)) {
+    renderer.mesh = null;
+    renderer.setSharedMaterial(null, 0);
+  }
+  const routeMeshes = captureState.routeMeshes.splice(0);
+  const routeMaterials = captureState.sourceMaterials.splice(0);
+  const assetsBefore = ownedAssets().length;
+  const refs = [];
+  const retiredAssets = [...routeMeshes, ...routeMaterials];
+  for (const asset of retiredAssets) {
+    const before = asset.refCount;
+    asset.decRef();
+    refs.push({ before, after: asset.refCount });
+    const meshIndex = ownedMeshes.indexOf(asset);
+    if (meshIndex >= 0) ownedMeshes.splice(meshIndex, 1);
+    const materialIndex = ownedMaterials.indexOf(asset);
+    if (materialIndex >= 0) ownedMaterials.splice(materialIndex, 1);
+  }
+  captureState.displayMaterial = null;
+  for (const node of captureState.routeNodes.splice(0)) {
+    node.removeFromParent();
+    node.destroy();
+    captureState.retired.nodes += 1;
+  }
+  captureState.lastRetire = {
+    refs,
+    colorUnbound,
+    targetDisposed,
+    assetsBefore,
+    assetsAfter: ownedAssets().length,
+    validity: null
+  };
+  pendingValidityAssets = retiredAssets;
+  captureState.target = null;
+  captureState.detachCamera = null;
+  captureState.unbindColor = null;
+  captureState.captureCamera = null;
+}
+var pendingValidityAssets = [];
+function observeRetiredValidity() {
+  const validity = pendingValidityAssets.map((asset) => asset.isValid);
+  if (captureState.lastRetire) captureState.lastRetire.validity = validity;
+  pendingValidityAssets = [];
+  return validity;
+}
+function resizeCaptureTarget() {
+  const { width, height } = cssSize();
+  captureState.target?.resize(width, height);
+}
+function captureMatrix() {
+  const rows = [];
+  for (const colorFormat of ["rgba8", "rgba16f"]) {
+    for (const samples of [1, 4]) {
+      try {
+        const probe = createAirRenderTarget({
+          name: `matrix-${colorFormat}-${samples}`,
+          width: 192,
+          height: 96,
+          colorFormat,
+          depthFormat: "none",
+          samples,
+          filter: "nearest",
+          sampleFallback: "error"
+        });
+        const info = probe.info;
+        probe.resolve();
+        const pixel = probe.readColor({ x: 0, y: 0, width: 1, height: 1 });
+        probe.dispose();
+        rows.push({
+          colorFormat,
+          requestedSamples: samples,
+          effectiveSamples: info.effective.samples,
+          glSamples: info.glSamples,
+          framebufferComplete: info.framebufferComplete,
+          resolveRequired: info.resolveRequired,
+          readbackType: pixel.constructor.name,
+          readbackLength: pixel.length,
+          readbackValues: Array.from(pixel.slice(0, 4)).map(Number),
+          readbackFinite: Array.from(pixel.slice(0, 4)).every(Number.isFinite),
+          ok: info.effective.samples === samples && info.framebufferComplete
+        });
+      } catch (error) {
+        rows.push({ colorFormat, requestedSamples: samples, notRun: true, reason: error.message });
+      }
+    }
+  }
+  return rows;
+}
+function staticBindingCheck(declarations) {
+  const seen = /* @__PURE__ */ new Map();
+  const collisions = [];
+  for (const declaration of declarations) {
+    const existing = seen.get(declaration.binding);
+    if (existing && existing.descriptorType !== declaration.descriptorType) {
+      collisions.push(
+        `binding ${declaration.binding}: ${existing.descriptorType} vs ${declaration.descriptorType} (slot declared twice with different types)`
+      );
+    } else if (existing) {
+      collisions.push(`binding ${declaration.binding}: declared twice`);
+    } else {
+      seen.set(declaration.binding, declaration);
+    }
+  }
+  return { collisions, consistent: collisions.length === 0 };
+}
+function captureNegatives() {
+  const out = [];
+  const dev = director2.root.device;
+  const target = captureState.target;
+  const camera = captureState.captureCamera;
+  try {
+    target.attachCamera(camera);
+    out.push({
+      kind: "duplicate-binding",
+      phase: "engine",
+      actualError: "NO_ERROR (unexpected)",
+      correctedOk: false
+    });
+  } catch (error) {
+    const actualError = String(error.message);
+    captureState.detachCamera();
+    const reattach = target.attachCamera(camera);
+    reattach();
+    captureState.detachCamera = target.attachCamera(camera);
+    out.push({
+      kind: "duplicate-binding",
+      phase: "engine",
+      actualError,
+      errorCode: error.code,
+      located: "target/camera binding",
+      correctedOk: true
+    });
+  }
+  try {
+    const devAny = dev;
+    const collisionLayout = devAny.createDescriptorSetLayout(
+      new gfx.DescriptorSetLayoutInfo([
+        new gfx.DescriptorSetLayoutBinding(
+          1,
+          gfx.DescriptorType.UNIFORM_BUFFER,
+          1,
+          gfx.ShaderStageFlagBit.FRAGMENT
+        ),
+        new gfx.DescriptorSetLayoutBinding(
+          1,
+          gfx.DescriptorType.SAMPLER_TEXTURE,
+          1,
+          gfx.ShaderStageFlagBit.FRAGMENT
+        )
+      ])
+    );
+    const collisionSet = dev.createDescriptorSet(new gfx.DescriptorSetInfo(collisionLayout));
+    const probeBuffer = dev.createBuffer(
+      new gfx.BufferInfo(gfx.BufferUsageBit.UNIFORM, gfx.MemoryUsageBit.DEVICE, 16, 16)
+    );
+    collisionSet.bindBuffer(1, probeBuffer);
+    collisionSet.update();
+    const observed = collisionSet.gpuDescriptorSet;
+    const slot = observed?.gpuDescriptors?.[1];
+    const runtimeBehavior = `engine accepted duplicate binding declaration without error; slot 1 holds buffer=${!!slot?.gpuBuffer} (no runtime validation)`;
+    collisionSet.destroy();
+    probeBuffer.destroy();
+    collisionLayout.destroy();
+    const staticDetection = staticBindingCheck([
+      {
+        binding: 1,
+        descriptorType: gfx.DescriptorType.UNIFORM_BUFFER,
+        stageFlags: gfx.ShaderStageFlagBit.FRAGMENT
+      },
+      {
+        binding: 1,
+        descriptorType: gfx.DescriptorType.SAMPLER_TEXTURE,
+        stageFlags: gfx.ShaderStageFlagBit.FRAGMENT
+      }
+    ]);
+    const correctedCheck = staticBindingCheck([
+      {
+        binding: 0,
+        descriptorType: gfx.DescriptorType.UNIFORM_BUFFER,
+        stageFlags: gfx.ShaderStageFlagBit.FRAGMENT
+      },
+      {
+        binding: 1,
+        descriptorType: gfx.DescriptorType.SAMPLER_TEXTURE,
+        stageFlags: gfx.ShaderStageFlagBit.FRAGMENT
+      }
+    ]);
+    out.push({
+      kind: "descriptor-binding-collision",
+      phase: "raw-gfx",
+      runtimeNoError: true,
+      actualError: runtimeBehavior,
+      staticDetection: staticDetection.collisions,
+      located: "descriptor set layout binding 1",
+      declarationsBad: [
+        { binding: 1, descriptorType: gfx.DescriptorType.UNIFORM_BUFFER },
+        { binding: 1, descriptorType: gfx.DescriptorType.SAMPLER_TEXTURE }
+      ],
+      declarationsGood: [
+        { binding: 0, descriptorType: gfx.DescriptorType.UNIFORM_BUFFER },
+        { binding: 1, descriptorType: gfx.DescriptorType.SAMPLER_TEXTURE }
+      ],
+      correctedOk: correctedCheck.consistent,
+      detectionMethod: "STATIC: cross-check declared bindings (slot uniqueness + resource class); engine performs no runtime validation here"
+    });
+  } catch (error) {
+    out.push({
+      kind: "descriptor-binding-collision",
+      phase: "raw-gfx",
+      actualError: String(error.message),
+      located: "descriptor set layout",
+      correctedOk: false
+    });
+  }
+  return out;
+}
+var native = {
+  texture: null,
+  sampler: null,
+  shader: null,
+  pipelineLayout: null,
+  descriptorSetLayout: null,
+  descriptorSet: null,
+  pipelineState: null,
+  inputAssembler: null,
+  vertexBuffer: null,
+  uniformBuffer: null,
+  commandBuffer: null,
+  scratchRenderPass: null,
+  scratchFramebuffer: null,
+  scratchTexture: null,
+  emptySet0: null,
+  lodBase: 0
+};
+function device() {
+  return director2.root.device;
+}
+function mainWindow() {
+  return director2.root.mainWindow.framebuffer;
+}
+var NATIVE_ATTRIBUTES = [
+  new gfx.Attribute("a_position", gfx.Format.RG32F, false, 0, false, 0),
+  new gfx.Attribute("a_uv", gfx.Format.RG32F, false, 0, false, 1),
+  new gfx.Attribute("a_meta", gfx.Format.RG32F, false, 0, false, 2)
+];
+var NATIVE_VERT = `
+precision highp float;
+layout(location = 0) in vec2 a_position;
+layout(location = 1) in vec2 a_uv;
+layout(location = 2) in vec2 a_meta;      // x: swatch index 0..3, or 99 for the marker bar
+// GLSL ES 3.00 forbids layout(location) on stage varyings; rely on link-time assignment
+out vec2 v_uv;
+out vec2 v_meta;
+void main() {
+    v_uv = a_uv;
+    v_meta = a_meta;
+    gl_Position = vec4(a_position, 0.0, 1.0);
+}
+`;
+var NATIVE_FRAG = `
+precision highp float;
+// std140 block; set/binding come from ShaderInfo metadata (GLSL ES 3.00 has no set/binding qualifiers)
+uniform Params { vec4 u_grid; };  // [lodBase, 0, 0, 0]
+uniform sampler2D u_mips;  // binding 1 via UniformSamplerTexture metadata
+in vec2 v_uv;
+in vec2 v_meta;
+layout(location = 0) out vec4 o_color;
+void main() {
+    if (v_meta.x > 50.0) {
+        o_color = vec4(0.86, 0.15, 0.15, 1.0); // fixed marker bar (LOD-independent red anchor)
+        return;
+    }
+    float lod = u_grid.x + v_meta.x;
+    vec4 c = textureLod(u_mips, v_uv, lod);
+    o_color = vec4(c.rgb, 1.0);
+}
+`;
+function swatchGeometry() {
+  const cells = [
+    [-0.5, 0.44],
+    [0.5, 0.44],
+    [-0.5, -0.5],
+    [0.5, -0.5]
+  ];
+  const data = [];
+  const corners = [
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1]
+  ];
+  const uv = [
+    [0, 0],
+    [1, 0],
+    [0, 1],
+    [1, 1]
+  ];
+  const indices = [0, 1, 2, 1, 3, 2];
+  cells.forEach(([cx, cy], swatch) => {
+    for (const i of indices) {
+      const [px, py] = corners[i];
+      data.push(cx + px * 0.42, cy + py * 0.42, uv[i][0], uv[i][1], swatch, 0);
+    }
+  });
+  const bar = [
+    [-1, 0.93],
+    [1, 0.93],
+    [-1, 1],
+    [1, 1]
+  ];
+  for (const i of indices) {
+    const [px, py] = bar[i];
+    data.push(px, py, uv[i][0], uv[i][1], 99, 0);
+  }
+  return Float32Array.from(data);
+}
+function mipLevelPixels(level) {
+  const size = Math.max(1, MIP_BASE_SIZE >> level);
+  const [r, g, b] = MIP_COLORS[level];
+  const data = new Uint8Array(size * size * 4);
+  const cell = Math.max(1, size >> 3);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const checker = (Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0 ? 1 : 0.78;
+      const i = (y * size + x) * 4;
+      data[i] = Math.round(r * checker);
+      data[i + 1] = Math.round(g * checker);
+      data[i + 2] = Math.round(b * checker);
+      data[i + 3] = 255;
+    }
+  }
+  return data;
+}
+function createNativeRoute() {
+  const dev = device();
+  const texture = dev.createTexture(
+    new gfx.TextureInfo(
+      gfx.TextureType.TEX2D,
+      gfx.TextureUsageBit.SAMPLED | gfx.TextureUsageBit.TRANSFER_DST,
+      gfx.Format.RGBA8,
+      MIP_BASE_SIZE,
+      MIP_BASE_SIZE,
+      gfx.TextureFlagBit.NONE,
+      1,
+      MIP_LEVELS,
+      gfx.SampleCount.X1
+    )
+  );
+  const buffers = [];
+  const regions = [];
+  for (let level = 0; level < MIP_LEVELS; level++) {
+    const size = Math.max(1, MIP_BASE_SIZE >> level);
+    buffers.push(mipLevelPixels(level));
+    regions.push(
+      new gfx.BufferTextureCopy(
+        0,
+        0,
+        0,
+        new gfx.Offset(0, 0, 0),
+        new gfx.Extent(size, size, 1),
+        new gfx.TextureSubresLayers(level, 0, 1)
+      )
+    );
+  }
+  dev.copyBuffersToTexture(buffers, texture, regions);
+  native.texture = texture;
+  native.sampler = dev.getSampler(
+    new gfx.SamplerInfo(
+      gfx.Filter.POINT,
+      gfx.Filter.POINT,
+      gfx.Filter.POINT,
+      // mipFilter POINT: exact level via textureLod (NONE would disable mips)
+      gfx.Address.CLAMP,
+      gfx.Address.CLAMP
+    )
+  );
+  native.shader = dev.createShader(
+    new gfx.ShaderInfo(
+      "interactive-multipass-native",
+      [
+        new gfx.ShaderStage(gfx.ShaderStageFlagBit.VERTEX, NATIVE_VERT),
+        new gfx.ShaderStage(gfx.ShaderStageFlagBit.FRAGMENT, NATIVE_FRAG)
+      ],
+      NATIVE_ATTRIBUTES,
+      [new gfx.UniformBlock(1, 0, "Params", [new gfx.Uniform("u_grid", gfx.Type.FLOAT, 4)], 1)],
+      [],
+      // buffers
+      [new gfx.UniformSamplerTexture(1, 1, "u_mips", gfx.Type.SAMPLER2D, 1)]
+    )
+  );
+  native.descriptorSetLayout = dev.createDescriptorSetLayout(
+    new gfx.DescriptorSetLayoutInfo([
+      new gfx.DescriptorSetLayoutBinding(
+        0,
+        gfx.DescriptorType.UNIFORM_BUFFER,
+        1,
+        gfx.ShaderStageFlagBit.FRAGMENT
+      ),
+      new gfx.DescriptorSetLayoutBinding(
+        1,
+        gfx.DescriptorType.SAMPLER_TEXTURE,
+        1,
+        gfx.ShaderStageFlagBit.FRAGMENT
+      )
+    ])
+  );
+  native.emptySet0 = dev.createDescriptorSetLayout(new gfx.DescriptorSetLayoutInfo([]));
+  native.pipelineLayout = dev.createPipelineLayout(
+    new gfx.PipelineLayoutInfo([native.emptySet0, native.descriptorSetLayout])
+  );
+  const stride = 24;
+  const geometry = swatchGeometry();
+  native.vertexBuffer = dev.createBuffer(
+    new gfx.BufferInfo(gfx.BufferUsageBit.VERTEX, gfx.MemoryUsageBit.DEVICE, geometry.byteLength, stride)
+  );
+  native.vertexBuffer.update(geometry);
+  native.uniformBuffer = dev.createBuffer(
+    new gfx.BufferInfo(
+      gfx.BufferUsageBit.UNIFORM,
+      gfx.MemoryUsageBit.DEVICE,
+      16,
+      16
+      // std140 vec4; wrong sizes are a negative probe
+    )
+  );
+  native.descriptorSet = dev.createDescriptorSet(new gfx.DescriptorSetInfo(native.descriptorSetLayout));
+  native.descriptorSet.bindBuffer(0, native.uniformBuffer);
+  native.descriptorSet.bindSampler(1, native.sampler);
+  native.descriptorSet.bindTexture(1, texture);
+  native.descriptorSet.update();
+  native.inputAssembler = dev.createInputAssembler(
+    new gfx.InputAssemblerInfo(NATIVE_ATTRIBUTES, [native.vertexBuffer])
+  );
+  const swapFramebuffer = mainWindow();
+  native.pipelineState = dev.createPipelineState(
+    new gfx.PipelineStateInfo(
+      native.shader,
+      native.pipelineLayout,
+      swapFramebuffer.renderPass,
+      new gfx.InputState(NATIVE_ATTRIBUTES),
+      new gfx.RasterizerState(false, gfx.PolygonMode.FILL, gfx.ShadeModel.GOURAND, gfx.CullMode.NONE),
+      new gfx.DepthStencilState(false, false),
+      new gfx.BlendState(),
+      gfx.PrimitiveMode.TRIANGLE_LIST
+    )
+  );
+  native.commandBuffer = dev.createCommandBuffer(new gfx.CommandBufferInfo());
+  native.scratchTexture = dev.createTexture(
+    new gfx.TextureInfo(
+      gfx.TextureType.TEX2D,
+      gfx.TextureUsageBit.COLOR_ATTACHMENT,
+      gfx.Format.RGBA8,
+      4,
+      4,
+      gfx.TextureFlagBit.NONE,
+      1,
+      1,
+      gfx.SampleCount.X1
+    )
+  );
+  native.scratchRenderPass = dev.createRenderPass(
+    new gfx.RenderPassInfo(
+      [new gfx.ColorAttachment(gfx.Format.RGBA8, gfx.SampleCount.X1)],
+      new gfx.DepthStencilAttachment(gfx.Format.UNKNOWN)
+    )
+  );
+  native.scratchFramebuffer = dev.createFramebuffer(
+    new gfx.FramebufferInfo(native.scratchRenderPass, [native.scratchTexture])
+  );
+  director2.on(Director2.EVENT_AFTER_DRAW, drawNativePass);
+}
+function drawNativePass() {
+  const dev = device();
+  if (!native.commandBuffer || !native.pipelineState || !native.descriptorSet || !native.inputAssembler) return;
+  native.uniformBuffer.update(new Float32Array([native.lodBase, 0, 0, 0]));
+  const framebuffer = mainWindow();
+  const width = canvas.width, height = canvas.height;
+  const cmd = native.commandBuffer;
+  cmd.begin();
+  cmd.beginRenderPass(
+    framebuffer.renderPass,
+    framebuffer,
+    new gfx.Rect(0, 0, width, height),
+    [new gfx.Color(10 / 255, 10 / 255, 14 / 255, 1)],
+    0,
+    0
+  );
+  cmd.setViewport(new gfx.Viewport(0, 0, width, height));
+  cmd.setScissor(new gfx.Rect(0, 0, width, height));
+  cmd.bindPipelineState(native.pipelineState);
+  cmd.bindDescriptorSet(1, native.descriptorSet);
+  cmd.bindInputAssembler(native.inputAssembler);
+  cmd.draw(native.inputAssembler);
+  cmd.endRenderPass();
+  cmd.end();
+  dev.queue.submit([cmd]);
+}
+function nativeMultisampleProbe() {
+  const dev = device();
+  try {
+    const multi = dev.createTexture(
+      new gfx.TextureInfo(
+        gfx.TextureType.TEX2D,
+        gfx.TextureUsageBit.SAMPLED | gfx.TextureUsageBit.COLOR_ATTACHMENT,
+        gfx.Format.RGBA8,
+        8,
+        8,
+        gfx.TextureFlagBit.NONE,
+        1,
+        1,
+        gfx.SampleCount.X4
+      )
+    );
+    const allocated = !!multi;
+    multi?.destroy();
+    return {
+      allocated,
+      samplable: false,
+      reason: "engine gfx allocates samples>1 TEX2D as GL renderbuffers (webgl2-commands.ts texStorage path); sampler2DMS readback has no public engine path; use route A AirRenderTarget for MSAA resolve",
+      status: "NOT_RUN"
+    };
+  } catch (error) {
+    return { allocated: false, samplable: false, status: "NOT_RUN", reason: error.message };
+  }
+}
+function nativeNegatives() {
+  const dev = device();
+  const gl = dev.gl;
+  const out = [];
+  {
+    const bad = "precision mediump float; layout(location = 0) out vec4 o; void main() { o = vec4(earlyColor, 0.0, 1.0); } in vec2 earlyColor;";
+    const badShader = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(badShader, `#version 300 es
+${bad}`);
+    gl.compileShader(badShader);
+    const badStatus = gl.getShaderParameter(badShader, gl.COMPILE_STATUS) === true;
+    const badLog = String(gl.getShaderInfoLog(badShader) || "");
+    gl.deleteShader(badShader);
+    const good = "precision mediump float; in vec2 earlyColor; layout(location = 0) out vec4 o; void main() { o = vec4(earlyColor, 0.0, 1.0); }";
+    const goodShader = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(goodShader, `#version 300 es
+${good}`);
+    gl.compileShader(goodShader);
+    const goodStatus = gl.getShaderParameter(goodShader, gl.COMPILE_STATUS) === true;
+    const goodLog = String(gl.getShaderInfoLog(goodShader) || "");
+    gl.deleteShader(goodShader);
+    out.push({
+      kind: "glsl-declaration-order",
+      phase: "raw-gfx",
+      compileStatusBad: badStatus,
+      compileStatusGood: goodStatus,
+      actualError: badLog.trim(),
+      goodLog,
+      located: "fragment declaration order",
+      correctedOk: badStatus === false && goodStatus === true
+    });
+  }
+  {
+    const scratchPSO = makeScratchPipeline();
+    try {
+      const wrong = dev.createBuffer(
+        new gfx.BufferInfo(gfx.BufferUsageBit.UNIFORM, gfx.MemoryUsageBit.DEVICE, 12, 12)
+      );
+      wrong.update(new Float32Array(3));
+      const ds = dev.createDescriptorSet(new gfx.DescriptorSetInfo(native.descriptorSetLayout));
+      ds.bindBuffer(0, wrong);
+      ds.bindSampler(1, native.sampler);
+      ds.bindTexture(1, native.texture);
+      ds.update();
+      drawScratch(scratchPSO, ds);
+      const errWrong = gl.getError();
+      const ok = dev.createBuffer(
+        new gfx.BufferInfo(gfx.BufferUsageBit.UNIFORM, gfx.MemoryUsageBit.DEVICE, 16, 16)
+      );
+      ok.update(new Float32Array(4));
+      const dsOk = dev.createDescriptorSet(new gfx.DescriptorSetInfo(native.descriptorSetLayout));
+      dsOk.bindBuffer(0, ok);
+      dsOk.bindSampler(1, native.sampler);
+      dsOk.bindTexture(1, native.texture);
+      dsOk.update();
+      drawScratch(scratchPSO, dsOk);
+      const errOk = gl.getError();
+      wrong.destroy();
+      ok.destroy();
+      ds.destroy();
+      dsOk.destroy();
+      out.push({
+        kind: "std140-layout",
+        phase: "raw-gfx",
+        actualError: `gl.getError()=0x${errWrong.toString(16)} drawing with 12B buffer against the 16B std140 vec4 block`,
+        located: "binding 0 uniform block",
+        correctedOk: [1281, 1282].includes(errWrong) && errOk === gl.NO_ERROR,
+        wrongGlError: errWrong,
+        okGlError: errOk,
+        allowedErrorCodes: [1281, 1282]
+      });
+    } finally {
+      scratchPSO.destroy();
+    }
+  }
+  {
+    const scratchPSO = makeScratchPipeline();
+    try {
+      const ds = dev.createDescriptorSet(new gfx.DescriptorSetInfo(native.descriptorSetLayout));
+      ds.bindBuffer(0, native.uniformBuffer);
+      ds.update();
+      drawScratch(scratchPSO, ds);
+      const errMissing = gl.getError();
+      const slotAfterDraw = ds.gpuDescriptorSet?.gpuDescriptors?.[1];
+      const runtimeObservation = `gl.getError()=0x${errMissing.toString(16)} with binding 1 unbound; engine descriptor holds sampler=${!!slotAfterDraw?.gpuSampler} texture=${!!slotAfterDraw?.gpuTextureView} (null-texture substitution, no driver rejection on this engine)`;
+      const staticDetection = [
+        "binding 1 (SAMPLER_TEXTURE) declared in layout but unbound in the descriptor set; the engine substitutes its null texture instead of failing"
+      ];
+      const dsFixed = dev.createDescriptorSet(new gfx.DescriptorSetInfo(native.descriptorSetLayout));
+      dsFixed.bindBuffer(0, native.uniformBuffer);
+      dsFixed.bindSampler(1, native.sampler);
+      dsFixed.bindTexture(1, native.texture);
+      dsFixed.update();
+      drawScratch(scratchPSO, dsFixed);
+      const errFixed = gl.getError();
+      const fixedSlot = dsFixed.gpuDescriptorSet?.gpuDescriptors?.[1];
+      ds.destroy();
+      dsFixed.destroy();
+      out.push({
+        kind: "unbound-sampler",
+        phase: "raw-gfx",
+        actualError: runtimeObservation,
+        staticDetection,
+        located: "binding 1 sampler/texture",
+        correctedOk: errFixed === gl.NO_ERROR && !!fixedSlot?.gpuSampler && !!fixedSlot?.gpuTextureView,
+        missingGlError: errMissing,
+        fixedGlError: errFixed,
+        allowedErrorCodes: [1281, 1282],
+        detectionMethod: errMissing === 0 ? "STATIC descriptor completeness (layout vs bound resources); runtime falls back to the engine null texture" : "driver GL error"
+      });
+    } finally {
+      scratchPSO.destroy();
+    }
+  }
+  {
+    const collisionLayout = dev.createDescriptorSetLayout(
+      new gfx.DescriptorSetLayoutInfo([
+        new gfx.DescriptorSetLayoutBinding(
+          1,
+          gfx.DescriptorType.UNIFORM_BUFFER,
+          1,
+          gfx.ShaderStageFlagBit.FRAGMENT
+        ),
+        new gfx.DescriptorSetLayoutBinding(
+          1,
+          gfx.DescriptorType.SAMPLER_TEXTURE,
+          1,
+          gfx.ShaderStageFlagBit.FRAGMENT
+        )
+      ])
+    );
+    const collisionSet = dev.createDescriptorSet(new gfx.DescriptorSetInfo(collisionLayout));
+    const probeBuffer = dev.createBuffer(
+      new gfx.BufferInfo(gfx.BufferUsageBit.UNIFORM, gfx.MemoryUsageBit.DEVICE, 16, 16)
+    );
+    collisionSet.bindBuffer(1, probeBuffer);
+    collisionSet.bindTexture(1, native.texture);
+    collisionSet.bindSampler(1, native.sampler);
+    collisionSet.update();
+    const slot = collisionSet.gpuDescriptorSet?.gpuDescriptors?.[1];
+    const runtimeBehavior = `engine accepted the duplicate binding declaration without error; slot 1 holds buffer=${!!slot?.gpuBuffer} texture=${!!slot?.gpuTextureView} (last write wins, no runtime validation)`;
+    collisionSet.destroy();
+    probeBuffer.destroy();
+    collisionLayout.destroy();
+    const staticDetection = staticBindingCheck([
+      {
+        binding: 1,
+        descriptorType: gfx.DescriptorType.UNIFORM_BUFFER,
+        stageFlags: gfx.ShaderStageFlagBit.FRAGMENT
+      },
+      {
+        binding: 1,
+        descriptorType: gfx.DescriptorType.SAMPLER_TEXTURE,
+        stageFlags: gfx.ShaderStageFlagBit.FRAGMENT
+      }
+    ]);
+    const corrected = staticBindingCheck([
+      {
+        binding: 0,
+        descriptorType: gfx.DescriptorType.UNIFORM_BUFFER,
+        stageFlags: gfx.ShaderStageFlagBit.FRAGMENT
+      },
+      {
+        binding: 1,
+        descriptorType: gfx.DescriptorType.SAMPLER_TEXTURE,
+        stageFlags: gfx.ShaderStageFlagBit.FRAGMENT
+      }
+    ]);
+    out.push({
+      kind: "descriptor-binding-collision",
+      phase: "raw-gfx",
+      runtimeNoError: true,
+      actualError: runtimeBehavior,
+      staticDetection: staticDetection.collisions,
+      located: "descriptor set layout binding 1",
+      declarationsBad: [
+        { binding: 1, descriptorType: gfx.DescriptorType.UNIFORM_BUFFER },
+        { binding: 1, descriptorType: gfx.DescriptorType.SAMPLER_TEXTURE }
+      ],
+      declarationsGood: [
+        { binding: 0, descriptorType: gfx.DescriptorType.UNIFORM_BUFFER },
+        { binding: 1, descriptorType: gfx.DescriptorType.SAMPLER_TEXTURE }
+      ],
+      correctedOk: corrected.consistent,
+      detectionMethod: "STATIC: cross-check declared bindings (slot uniqueness + resource class); engine performs no runtime validation here"
+    });
+  }
+  return out;
+}
+function makeScratchPipeline() {
+  const dev = device();
+  return dev.createPipelineState(
+    new gfx.PipelineStateInfo(
+      native.shader,
+      native.pipelineLayout,
+      native.scratchRenderPass,
+      new gfx.InputState(NATIVE_ATTRIBUTES),
+      new gfx.RasterizerState(false, gfx.PolygonMode.FILL, gfx.ShadeModel.GOURAND, gfx.CullMode.NONE),
+      new gfx.DepthStencilState(false, false),
+      new gfx.BlendState(),
+      gfx.PrimitiveMode.TRIANGLE_LIST
+    )
+  );
+}
+function drawScratch(pso, ds) {
+  const dev = device();
+  const cmd = dev.createCommandBuffer(new gfx.CommandBufferInfo());
+  cmd.begin();
+  cmd.beginRenderPass(
+    native.scratchRenderPass,
+    native.scratchFramebuffer,
+    new gfx.Rect(0, 0, 4, 4),
+    [new gfx.Color(0, 0, 0, 1)],
+    0,
+    0
+  );
+  cmd.bindPipelineState(pso);
+  cmd.bindDescriptorSet(1, ds);
+  cmd.bindInputAssembler(native.inputAssembler);
+  cmd.draw(native.inputAssembler);
+  cmd.endRenderPass();
+  cmd.end();
+  dev.queue.submit([cmd]);
+  cmd.destroy();
+}
+function lifecycle(rounds) {
+  const dev = device();
+  const memStart = { texture: dev.memoryStatus.textureSize, buffer: dev.memoryStatus.bufferSize };
+  const rows = [];
+  if (MODE === "capture") {
+    for (let i = 0; i < rounds; i++) {
+      const node = new Node(`lifecycle-camera-${i}`);
+      scene.addChild(node);
+      const camera = node.addComponent(Camera);
+      camera.visibility = CAPTURE;
+      const target = createAirRenderTarget({
+        name: `lifecycle-${i}`,
+        width: 128,
+        height: 128,
+        colorFormat: FORMAT,
+        depthFormat: "none",
+        samples: SAMPLES,
+        filter: "nearest"
+      });
+      const detach = target.attachCamera(camera);
+      const generationAfterCreate = target.info.generation;
+      target.resize(160, 120);
+      const generationAfterResize = target.info.generation;
+      const detachedDuringRound = detach();
+      const cameraReleased = !camera.targetTexture;
+      target.dispose();
+      node.removeFromParent();
+      node.destroy();
+      rows.push({
+        round: i,
+        generationAfterCreate,
+        generationAfterResize,
+        generationAdvanced: generationAfterResize > generationAfterCreate,
+        cameraReleasedBeforeDispose: cameraReleased && detachedDuringRound === void 0,
+        disposed: target.info.disposed === true,
+        nodeRemoved: node.parent === null,
+        // destroy commits at frame end; parent removal is the live observation
+        nodeDestroyScheduled: node.isValid === false || node.parent === null
+      });
+    }
+  } else {
+    const expectedTextureBytes = 64 * 64 * 4 + 32 * 32 * 4 + 16 * 16 * 4;
+    for (let i = 0; i < rounds; i++) {
+      const textureBefore = dev.memoryStatus.textureSize;
+      const bufferBefore = dev.memoryStatus.bufferSize;
+      const texture = dev.createTexture(
+        new gfx.TextureInfo(
+          gfx.TextureType.TEX2D,
+          gfx.TextureUsageBit.SAMPLED,
+          gfx.Format.RGBA8,
+          64,
+          64,
+          gfx.TextureFlagBit.NONE,
+          1,
+          3
+        )
+      );
+      const buffer = dev.createBuffer(
+        new gfx.BufferInfo(gfx.BufferUsageBit.UNIFORM, gfx.MemoryUsageBit.DEVICE, 16, 16)
+      );
+      const textureAfterCreate = dev.memoryStatus.textureSize;
+      const bufferAfterCreate = dev.memoryStatus.bufferSize;
+      const textureAllocated = textureAfterCreate - textureBefore;
+      const bufferAllocated = bufferAfterCreate - bufferBefore;
+      texture.destroy();
+      buffer.destroy();
+      const textureFreedBytes = textureAfterCreate - dev.memoryStatus.textureSize;
+      const bufferFreedBytes = bufferAfterCreate - dev.memoryStatus.bufferSize;
+      rows.push({
+        round: i,
+        textureId: texture.objectID,
+        bufferId: buffer.objectID,
+        textureAllocated,
+        bufferAllocated,
+        textureFreedBytes,
+        bufferFreedBytes,
+        textureReturnsToBaseline: dev.memoryStatus.textureSize === textureBefore,
+        bufferReturnsToBaseline: dev.memoryStatus.bufferSize === bufferBefore,
+        destroyed: textureAllocated === expectedTextureBytes && textureFreedBytes === expectedTextureBytes && bufferFreedBytes === 16
+      });
+    }
+  }
+  const textureDelta = dev.memoryStatus.textureSize - memStart.texture;
+  const bufferDelta = dev.memoryStatus.bufferSize - memStart.buffer;
+  return {
+    rounds,
+    rows,
+    textureDelta,
+    bufferDelta,
+    gpuMemoryObservation: "engine gfx memoryStatus counters (textureSize/bufferSize), not physical GPU allocations",
+    ownedRefs: ownedAssets().map((asset) => asset.refCount)
+  };
+}
+var clock = createStepClock();
+var released = false;
+var releasePromise = null;
+var normalAfterDraw = null;
+var controlsAbort = null;
+var displayRendererRef = null;
+var releaseAbortExtra = null;
+function snapshot() {
+  const rect = canvas.getBoundingClientRect();
+  const model = MODE === "capture" ? {
+    route: "capture",
+    generation: captureState.target?.info.generation ?? 0,
+    width: captureState.target?.info.width ?? 0,
+    height: captureState.target?.info.height ?? 0,
+    colorFormat: captureState.target?.info.effective.colorFormat ?? "UNKNOWN",
+    samples: captureState.target?.info.effective.samples ?? 0,
+    glSamples: captureState.target?.info.glSamples ?? 0,
+    resolveRequired: captureState.target?.info.resolveRequired ?? false,
+    framebufferComplete: captureState.target?.info.framebufferComplete ?? false,
+    sampledTextureIsCurrent: !!captureState.displayMaterial && captureState.displayMaterial.isValid && captureState.displayMaterial.getProperty("displayMap") === captureState.target?.texture,
+    displayMaterialAlive: captureState.displayMaterial ? captureState.displayMaterial.isValid : false,
+    requestedFormat: FORMAT,
+    requestedSamples: SAMPLES
+  } : {
+    route: "native",
+    mipLevels: native.texture?.info.levelCount ?? 0,
+    lodBase: native.lodBase,
+    samplerMipFilter: "NEAREST (explicit textureLod)",
+    boundTexture: native.texture ? `${native.texture.info.width}x${native.texture.info.height} L${native.texture.info.levelCount}` : null,
+    descriptorBindings: [0, 1],
+    viewport: `${canvas.width}x${canvas.height}`
+  };
+  const action = lastAction();
+  return {
+    receivedEvent: { ...action },
+    modelState: {
+      ...model,
+      mode: MODE,
+      receivedSequence: action.sequence,
+      ownedRefCount: ownedAssets().length,
+      retiredSinceStart: captureState.retired.nodes,
+      retired: captureState.lastRetire ? { ...captureState.lastRetire } : null
+    },
+    layoutReceipt: {
+      css: { width: rect.width, height: rect.height },
+      backing: { width: canvas.width, height: canvas.height },
+      viewport: { width: innerWidth, height: innerHeight },
+      dpr: devicePixelRatio
+    },
+    submittedFrame: { ...submittedFrame },
+    clock: TEST ? { method: "STEP_CLOCK", stepping: clock.stepping, stepped: clock.stepped, enginePaused: game.isPaused() } : { method: "NATIVE_PACER", enginePaused: game.isPaused(), totalFrames: director2.getTotalFrames() },
+    released
+  };
+}
+async function step() {
+  if (released || releasePromise) throw new Error("MULTIPASS_DISPOSED");
+  recordProbe("step");
+  const receipt = await clock.step(1 / 60);
+  submittedFrame = {
+    event: "AFTER_DRAW",
+    ...receipt,
+    inputSequence: lastAction().sequence,
+    timestamp: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  observeRetiredValidity();
+  return snapshot();
+}
+function resizeProbe(width, height) {
+  if (released || releasePromise) throw new Error("MULTIPASS_DISPOSED");
+  recordProbe("resize");
+  const previousGeneration = MODE === "capture" ? captureState.target?.info.generation ?? 0 : 0;
+  if (MODE === "capture") resizeCaptureTarget();
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
+  if (MODE === "capture") resizeCaptureTarget();
+  return {
+    previousGeneration,
+    generation: MODE === "capture" ? captureState.target?.info.generation ?? 0 : 0,
+    css: { width, height }
+  };
+}
+function reset() {
+  if (released || releasePromise) throw new Error("MULTIPASS_DISPOSED");
+  recordProbe("reset");
+  if (MODE === "capture") {
+    retireCaptureRoute();
+    createCaptureRoute();
+    return { reset: true, generation: captureState.target?.info.generation ?? 0 };
+  }
+  native.lodBase = 0;
+  return { reset: true, lodBase: native.lodBase };
+}
+async function resetCycle(rounds) {
+  if (released || releasePromise) throw new Error("MULTIPASS_DISPOSED");
+  const dev = device();
+  const rows = [];
+  const textureStart = dev.memoryStatus.textureSize;
+  for (let i = 0; i < rounds; i++) {
+    recordProbe(`reset-cycle-${i}`);
+    const assetsBeforeReset = ownedAssets().length;
+    retireCaptureRoute();
+    createCaptureRoute();
+    await clockStepOnce();
+    const snapshotState = snapshot();
+    const validity = captureState.lastRetire?.validity ?? [];
+    rows.push({
+      round: i,
+      ownedBefore: assetsBeforeReset,
+      ownedAfter: ownedAssets().length,
+      ownedConstant: ownedAssets().length === assetsBeforeReset,
+      retiredRefsAllPaired: (captureState.lastRetire?.refs ?? []).every(
+        (ref) => ref.before === 1 && ref.after === 0
+      ),
+      // validity is recorded as the engine reports it after the following step; decRef-0 asset
+      // destruction commits on the engine's own schedule and is NOT forced to false here.
+      retiredValidity: validity,
+      retiredValidityObserved: validity.length === (captureState.lastRetire?.refs?.length ?? -1),
+      oldTargetNotSampled: snapshotState.modelState.sampledTextureIsCurrent === true,
+      generation: snapshotState.modelState.generation ?? 0
+    });
+  }
+  return {
+    rounds,
+    rows,
+    ownedRefCount: ownedAssets().length,
+    textureDelta: dev.memoryStatus.textureSize - textureStart,
+    observation: "owned count and engine texture counter across real reset rounds (no detached targets)"
+  };
+}
+async function clockStepOnce() {
+  const receipt = await clock.step(1 / 60);
+  submittedFrame = {
+    event: "AFTER_DRAW",
+    ...receipt,
+    inputSequence: lastAction().sequence,
+    timestamp: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  observeRetiredValidity();
+}
+function setLodBase(lod) {
+  if (released || releasePromise) throw new Error("MULTIPASS_DISPOSED");
+  if (MODE !== "native") throw new Error("lod control is native-route only");
+  recordProbe("mip-offset");
+  native.lodBase = lod;
+  return { lodBase: native.lodBase };
+}
+function negatives() {
+  if (released || releasePromise) throw new Error("MULTIPASS_DISPOSED");
+  return {
+    route: MODE,
+    cases: MODE === "capture" ? captureNegatives() : nativeNegatives(),
+    multisample: MODE === "native" ? nativeMultisampleProbe() : null
+  };
+}
+function matrix() {
+  if (released || releasePromise) throw new Error("MULTIPASS_DISPOSED");
+  return { route: "capture", combos: captureMatrix() };
+}
+function release() {
+  if (releasePromise) return releasePromise;
+  const refs = ownedAssets().map((asset) => ({ before: asset.refCount, after: -1 }));
+  released = true;
+  if (MODE === "native") director2.off(Director2.EVENT_AFTER_DRAW, drawNativePass);
+  if (normalAfterDraw) director2.off(Director2.EVENT_AFTER_DRAW, normalAfterDraw);
+  if (controlsAbort) controlsAbort.abort();
+  releaseAbortExtra?.();
+  document.querySelectorAll("button").forEach((button) => {
+    button.disabled = true;
+  });
+  captureState.unbindColor?.();
+  const colorUnbound = MODE === "native" || captureState.displayMaterial?.getProperty("displayMap") !== captureState.target?.texture;
+  captureState.detachCamera?.();
+  const cameraDetached = MODE === "native" || (captureState.captureCamera ? captureState.captureCamera.targetTexture !== captureState.target?.renderTexture : false);
+  captureState.target?.dispose();
+  const targetDisposed = MODE === "native" || captureState.target?.info.disposed === true;
+  const dev = device();
+  const textureBefore = dev.memoryStatus.textureSize, bufferBefore = dev.memoryStatus.bufferSize;
+  const aliveBefore = MODE !== "native" ? null : {
+    shaderGpuAlive: (() => {
+      try {
+        return !!native.shader?.gpuShader;
+      } catch {
+        return false;
+      }
+    })(),
+    descriptorSetGpuAlive: (() => {
+      try {
+        return !!native.descriptorSet?.gpuDescriptorSet;
+      } catch {
+        return false;
+      }
+    })(),
+    pipelineStateGpuAlive: (() => {
+      try {
+        return !!native.pipelineState?.gpuPipelineState;
+      } catch {
+        return false;
+      }
+    })()
+  };
+  for (const object of [
+    native.commandBuffer,
+    native.pipelineState,
+    native.inputAssembler,
+    native.descriptorSet,
+    native.vertexBuffer,
+    native.uniformBuffer,
+    native.scratchFramebuffer,
+    native.scratchRenderPass,
+    native.scratchTexture,
+    native.pipelineLayout,
+    native.descriptorSetLayout,
+    native.shader,
+    native.texture
+  ]) {
+    object?.destroy();
+  }
+  native.emptySet0?.destroy();
+  const gpuObservation = (read) => {
+    if (MODE !== "native") return true;
+    try {
+      return read() === null || read() === void 0;
+    } catch {
+      return true;
+    }
+  };
+  const gfxObservations = {
+    aliveBefore,
+    shaderGpuCleared: gpuObservation(() => native.shader?.gpuShader),
+    descriptorSetGpuCleared: gpuObservation(
+      () => native.descriptorSet?.gpuDescriptorSet
+    ),
+    pipelineStateGpuCleared: gpuObservation(
+      () => native.pipelineState?.gpuPipelineState
+    ),
+    textureMemoryFreed: textureBefore - dev.memoryStatus.textureSize,
+    bufferMemoryFreed: bufferBefore - dev.memoryStatus.bufferSize,
+    observationMethod: "alive-before gpu handles, then null/throws after destroy + memoryStatus counter drop"
+  };
+  const gfxDestroyed = gfxObservations.shaderGpuCleared && gfxObservations.descriptorSetGpuCleared && gfxObservations.pipelineStateGpuCleared && gfxObservations.textureMemoryFreed >= 0 && gfxObservations.bufferMemoryFreed >= 0;
+  const unbound = { colorUnbound, cameraDetached, targetDisposed, gfxDestroyed, gfxObservations };
+  captureState.displayMaterial = null;
+  for (const node of captureState.routeNodes.splice(0)) {
+    for (const renderer of node.getComponents(MeshRenderer)) {
+      renderer.mesh = null;
+      renderer.setSharedMaterial(null, 0);
+    }
+    node.removeFromParent();
+    node.destroy();
+  }
+  for (const [index, asset] of ownedAssets().entries()) {
+    asset.decRef();
+    refs[index].after = asset.refCount;
+  }
+  const nodesRemoved = captureState.routeNodes.length === 0;
+  const rendererRef = displayRendererRef;
+  releasePromise = Promise.resolve(app.close ? app.close() : void 0).then(() => ({
+    released,
+    refs,
+    ...unbound,
+    nodesRemoved,
+    rendererValidAfterClose: rendererRef ? rendererRef.isValid : null,
+    // raw truth, no constant
+    controlsDisabled: Array.from(document.querySelectorAll("button")).every(
+      (button) => button.disabled
+    )
+  }));
+  return releasePromise;
+}
+buildEffects();
+if (MODE === "capture") createCaptureRoute();
+else createNativeRoute();
+await app.run(scene);
+if (MODE === "capture") {
+  const { installAssetLifecycle: installAssetLifecycle2 } = await Promise.resolve().then(() => (init_asset_lifecycle(), asset_lifecycle_exports));
+  const namedOwned = () => ownedAssets().map((asset, index) => ({
+    name: (ownedMeshes.includes(asset) ? "route-mesh-" : "route-material-") + index,
+    ref: asset
+  }));
+  installAssetLifecycle2({
+    label: "interactive-multipass",
+    hold: () => released || releasePromise ? [] : namedOwned(),
+    release: () => {
+      retireCaptureRoute();
+    },
+    reacquire: async () => {
+      createCaptureRoute();
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      return namedOwned();
+    }
+  });
+}
+if (TEST && NEG_PAGE) {
+  game.pause();
+  window.__multipassNegatives = negatives();
+  clock.begin();
+} else if (TEST) {
+  game.pause();
+  clock.begin();
+  const first = await clock.step(1 / 60);
+  submittedFrame = { event: "AFTER_DRAW", ...first, inputSequence: 0, timestamp: (/* @__PURE__ */ new Date()).toISOString() };
+  window.__multipass = {
+    mode: MODE,
+    format: FORMAT,
+    samples: SAMPLES,
+    snapshot,
+    step,
+    resize: resizeProbe,
+    reset,
+    resetCycle,
+    setLodBase,
+    negatives,
+    matrix,
+    lifecycle,
+    release
+  };
+} else {
+  normalAfterDraw = () => {
+    submittedFrame = {
+      event: "AFTER_DRAW",
+      afterDraw: true,
+      totalFrames: director2.getTotalFrames(),
+      inputSequence: lastAction().sequence,
+      timestamp: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    observeRetiredValidity();
+  };
+  director2.on(Director2.EVENT_AFTER_DRAW, normalAfterDraw);
+  controlsAbort = new AbortController();
+  const userEvents = [];
+  const bind = (id, handler) => document.querySelector(id).addEventListener(
+    "click",
+    (event) => {
+      recordUser(id.slice(1), event);
+      userEvents.push({ ...lastAction() });
+      handler();
+    },
+    { signal: controlsAbort.signal }
+  );
+  bind("#pause", () => game.pause());
+  bind("#resume", () => game.resume());
+  bind("#reset", () => {
+    void reset();
+  });
+  bind("#resize", () => {
+    void resizeProbe(cssSize().width === 640 ? 480 : 640, cssSize().height === 400 ? 320 : 400);
+  });
+  bind("#release", () => {
+    void release();
+  });
+  if (MODE === "native") {
+    document.querySelector("#lod")?.classList.remove("hidden");
+    bind("#lod", () => {
+      void setLodBase(native.lodBase === 0 ? 2 : 0);
+    });
+  }
+  const pageHideAbort = new AbortController();
+  window.addEventListener(
+    "pagehide",
+    () => {
+      void release();
+    },
+    { once: true, signal: pageHideAbort.signal }
+  );
+  releaseAbortExtra = () => pageHideAbort.abort();
+  window.__multipassNormal = { snapshot, userEvents: () => [...userEvents] };
+}
+status.textContent = `IER-02 multipass \xB7 route=${MODE} \xB7 format=${FORMAT} \xB7 samples=${SAMPLES}${TEST ? " \xB7 step clock" : " \xB7 native pacer"}`;
+console.log(`[interactive-multipass] route=${MODE} test=${TEST} neg=${NEG_PAGE} fmt=${FORMAT} samples=${SAMPLES}`);

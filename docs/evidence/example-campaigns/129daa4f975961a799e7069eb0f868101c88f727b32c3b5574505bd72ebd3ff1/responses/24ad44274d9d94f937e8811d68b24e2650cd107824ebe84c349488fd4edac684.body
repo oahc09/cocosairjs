@@ -1,0 +1,579 @@
+// ../../../tmp/v11-example-wHvTex/examples/tiledmap-basic/main.js
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  Canvas,
+  UITransform,
+  Layers,
+  Color,
+  Label,
+  Size,
+  SpriteFrame,
+  Texture2D,
+  TiledMap,
+  TiledMapAsset,
+  TiledLayer,
+  TiledObjectGroup,
+  assetManager,
+  view,
+  ResolutionPolicy
+} from "cocosair";
+
+// ../../../tmp/v11-example-wHvTex/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-wHvTex/examples/tiledmap-basic/probe-phase.js
+function phaseInSelectedFrame(animation) {
+  if (!animation) return false;
+  const { dt, frameIdx, frames } = animation;
+  if (!Number.isFinite(dt) || dt < 0 || !Array.isArray(frames) || !Number.isInteger(frameIdx) || frameIdx < 0 || frameIdx >= frames.length)
+    return false;
+  let end = 0;
+  let selected = -1;
+  for (let index = 0; index < frames.length; index++) {
+    const duration = frames[index]?.duration;
+    if (!Number.isFinite(duration) || duration <= 0) return false;
+    end += duration;
+    if (!Number.isFinite(end)) return false;
+    if (selected === -1 && end - dt > end * Number.EPSILON * 2) selected = index;
+  }
+  return selected === frameIdx;
+}
+
+// ../../../tmp/v11-example-wHvTex/examples/tiledmap-basic/main.js
+var UI_LAYER = Layers.Enum.UI_3D;
+var r = (v, n = 4) => Math.round(v * 10 ** n) / 10 ** n;
+var safe = (fn) => {
+  try {
+    return fn();
+  } catch (e) {
+    return "ERR:" + e.message;
+  }
+};
+var ORIENT = TiledMap.Orientation;
+var OBJT = TiledMap.TMXObjectType;
+var enumName = (dict, value) => {
+  for (const k of Object.keys(dict)) {
+    if (dict[k] === value) {
+      return k;
+    }
+  }
+  return `UNKNOWN(${value})`;
+};
+function loadRemote(url, ext) {
+  return new Promise((resolve, reject) => {
+    assetManager.loadRemote(url, { ext }, (err, asset) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve(asset);
+      }
+    });
+  });
+}
+var canvasEl = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas: canvasEl });
+view.setDesignResolutionSize(window.innerWidth, window.innerHeight, ResolutionPolicy.EXACT_FIT);
+var scene = new Scene("v12-tiledmap-basic");
+var canvasNode = new Node("Canvas");
+canvasNode.layer = UI_LAYER;
+canvasNode.addComponent(UITransform).width = 480;
+canvasNode.getComponent(UITransform).height = 360;
+var canvas = canvasNode.addComponent(Canvas);
+scene.addChild(canvasNode);
+var cameraNode = new Node("UICamera");
+cameraNode.layer = UI_LAYER;
+cameraNode.setPosition(0, 0, 1e3);
+var cam = cameraNode.addComponent(Camera);
+cam.projection = Camera.ProjectionType.ORTHO;
+cam.clearColor = new Color(12, 16, 24, 255);
+cam.priority = 1073741824;
+cam.visibility = UI_LAYER;
+canvasNode.addChild(cameraNode);
+canvas.cameraComponent = cam;
+var statusNode = new Node("Status");
+statusNode.layer = UI_LAYER;
+statusNode.addComponent(UITransform).width = 460;
+statusNode.getComponent(UITransform).height = 24;
+statusNode.setPosition(0, 162, 0);
+canvasNode.addChild(statusNode);
+var status = statusNode.addComponent(Label);
+status.string = "tiledmap: loading";
+status.color = new Color(220, 228, 240, 255);
+status.fontSize = 15;
+status.lineHeight = 18;
+function makeMapNode(name, x, y) {
+  const node = new Node(name);
+  node.layer = UI_LAYER;
+  node.addComponent(UITransform);
+  node.setPosition(x, y, 0);
+  canvasNode.addChild(node);
+  const tm = node.addComponent(TiledMap);
+  tm.enableCulling = false;
+  return tm;
+}
+var orthoMap = makeMapNode("OrthoMap", -84, -10);
+var isoMap = makeMapNode("IsoMap", 118, -10);
+var tmxText = await loadRemote("./assets/orthogonal.tmx", ".tmx");
+var tsxText = await loadRemote("./assets/tiles.tsx", ".tsx");
+var isoTmxText = await loadRemote("./assets/isometric.tmx", ".tmx");
+var pngLoaded = await loadRemote("./assets/tiles.png", ".png");
+var texture = pngLoaded instanceof Texture2D ? pngLoaded : (() => {
+  const t = new Texture2D();
+  t.image = pngLoaded;
+  return t;
+})();
+function makeFrame() {
+  const sf = new SpriteFrame();
+  sf.texture = texture;
+  return sf;
+}
+function makeMapAsset(tmxXmlStr, spriteFrame, extra) {
+  const asset = new TiledMapAsset();
+  asset.tmxXmlStr = tmxXmlStr;
+  asset.spriteFrames = [spriteFrame];
+  asset.spriteFrameNames = ["tiles.png"];
+  asset.spriteFrameSizes = [new Size(64, 32)];
+  asset.tsxFiles = [];
+  asset.tsxFileNames = [];
+  asset.imageLayerSpriteFrame = [];
+  asset.imageLayerSpriteFrameNames = [];
+  Object.assign(asset, extra);
+  return asset;
+}
+var tileFrame = makeFrame();
+var orthoAsset = makeMapAsset(tmxText.text, tileFrame, { tsxFileNames: ["tiles.tsx"], tsxFiles: [tsxText] });
+var isoAsset = makeMapAsset(isoTmxText.text, tileFrame, {});
+orthoMap.tmxAsset = orthoAsset;
+isoMap.tmxAsset = isoAsset;
+function layerSnap(tm, layerName) {
+  const layer = tm.getLayer(layerName);
+  if (!layer) {
+    return { missing: true };
+  }
+  const size = layer.getLayerSize();
+  const gids = [];
+  const flags = [];
+  for (let y = 0; y < size.height; y++) {
+    for (let x = 0; x < size.width; x++) {
+      gids.push(layer.getTileGIDAt(x, y));
+      flags.push(layer.getTileFlagsAt(x, y));
+    }
+  }
+  const batches = [];
+  for (const entry of layer.tiledDataArray) {
+    const rd = entry.renderData;
+    if (!rd) {
+      batches.push({ subNodes: entry.subNodes ? entry.subNodes.length : 0 });
+      continue;
+    }
+    batches.push({ vertexCount: rd.vertexCount, hasTexture: !!entry.texture });
+  }
+  return {
+    layerName: layer.getLayerName(),
+    nodeIndex: tm.node.children.indexOf(layer.node),
+    layerSize: [size.width, size.height],
+    opacity: layer["_opacity"],
+    visible: layer.node.active,
+    offset: [r(layer["_offset"] ? layer["_offset"].x : 0, 4), r(layer["_offset"] ? layer["_offset"].y : 0, 4)],
+    properties: layer.getProperties(),
+    tileCount: gids.length,
+    filled: gids.filter((g) => g !== 0).length,
+    gidRow1: gids.slice(size.width, size.width * 2),
+    flagsRow1: flags.slice(size.width, size.width * 2),
+    cornerGids: [layer.getTileGIDAt(0, 0), layer.getTileGIDAt(size.width - 1, size.height - 1)],
+    invalidGid: safe(() => layer.getTileGIDAt(size.width, 0)),
+    pos00: (() => {
+      const p = layer.getPositionAt(0, 0);
+      return p ? [r(p.x), r(p.y)] : null;
+    })(),
+    posLast: (() => {
+      const p = layer.getPositionAt(size.width - 1, size.height - 1);
+      return p ? [r(p.x), r(p.y)] : null;
+    })(),
+    textures: layer.getTextures().length,
+    tileset: (() => {
+      const ts = layer.getTileSet(0);
+      return ts ? {
+        name: ts.name,
+        firstGid: ts.firstGid,
+        imageName: ts.imageName,
+        tileSize: [r(ts._tileSize.width), r(ts._tileSize.height)],
+        imageSize: [r(ts.imageSize.width), r(ts.imageSize.height)],
+        tileOffset: [r(ts.tileOffset.x), r(ts.tileOffset.y)]
+      } : null;
+    })(),
+    batches,
+    uiSize: (() => {
+      const t = layer.node.getComponent(UITransform);
+      return t ? [r(t.width), r(t.height)] : null;
+    })()
+  };
+}
+function objectSnap(tm, groupName) {
+  const group = tm.getObjectGroup(groupName);
+  if (!group) {
+    return { missing: true };
+  }
+  return {
+    groupName: group.getGroupName(),
+    properties: group.getProperties(),
+    positionOffset: [r(group.getPositionOffset().x), r(group.getPositionOffset().y)],
+    nodeSize: (() => {
+      const t = group.node.getComponent(UITransform);
+      return [r(t.width), r(t.height)];
+    })(),
+    childNames: group.node.children.map((c) => c.name),
+    objects: group.getObjects().map((o) => ({
+      id: o.id,
+      name: o.name,
+      typeEnum: `${o.type}:${enumName(OBJT, o.type)}`,
+      // x/y 是引擎坐标；旧 probe 保留 offset 字段，业务也可用 getRawObjects()。
+      engineXY: [r(o.x), r(o.y)],
+      tmxXY: [r(o.offset.x), r(o.offset.y)],
+      size: [r(o.width), r(o.height)],
+      rotation: r(o.rotation),
+      visible: o.visible,
+      gid: o.gid === void 0 ? null : Number(o.gid),
+      points: o.points ? o.points.map((p) => [r(p.x), r(p.y)]) : null,
+      properties: o.properties
+    })),
+    byName: (() => {
+      const o = group.getObject("crate");
+      return o ? { name: o.name, hp: o.properties.hp } : null;
+    })(),
+    missing: group.getObject("nope")
+  };
+}
+var results = {};
+function vertsOf(tm, layerName) {
+  const layer = tm.getLayer(layerName);
+  return layer ? layer.tiledDataArray.reduce((sum, e) => sum + (e.renderData ? e.renderData.vertexCount : 0), 0) : -1;
+}
+function texGridOf(tm, gid) {
+  const g = tm["_texGrids"].get(gid);
+  return g ? [g.gid, r(g.x), r(g.y), r(g.l, 6), r(g.t, 6), r(g.r, 6), r(g.b, 6)] : null;
+}
+function gridKey(g) {
+  return g ? `${g.gid}|${g.x}|${g.y}|${g.l}|${g.t}|${g.r}|${g.b}` : null;
+}
+function sameGrid(a, b) {
+  return !!a && !!b && gridKey(a) === gridKey(b);
+}
+function runSequence() {
+  results.p1Header = {
+    types: {
+      layer: orthoMap.getLayer("ground") instanceof TiledLayer,
+      group: orthoMap.getObjectGroup("markers") instanceof TiledObjectGroup,
+      map: orthoMap instanceof TiledMap
+    },
+    ortho: {
+      orientation: `${orthoMap.getMapOrientation()}:${enumName(ORIENT, orthoMap.getMapOrientation())}`,
+      mapSize: [orthoMap.getMapSize().width, orthoMap.getMapSize().height],
+      tileSize: [orthoMap.getTileSize().width, orthoMap.getTileSize().height],
+      layerNames: orthoMap.getLayers().map((l) => l.getLayerName()),
+      childNames: orthoMap.node.children.map((c) => c.name),
+      groupNames: orthoMap.getObjectGroups().map((g) => g.getGroupName()),
+      mapProperties: orthoMap.getProperties(),
+      levelProperty: orthoMap.getProperty("level"),
+      missingProperty: orthoMap.getProperty("nope"),
+      uiSize: (() => {
+        const t = orthoMap.node.getComponent(UITransform);
+        return [r(t.width), r(t.height)];
+      })()
+    },
+    iso: {
+      orientation: `${isoMap.getMapOrientation()}:${enumName(ORIENT, isoMap.getMapOrientation())}`,
+      mapSize: [isoMap.getMapSize().width, isoMap.getMapSize().height],
+      layerNames: isoMap.getLayers().map((l) => l.getLayerName()),
+      childNames: isoMap.node.children.map((c) => c.name)
+    }
+  };
+  results.p2Tsx = {
+    orthoTilesets: orthoMap["_tilesets"].map((ts) => ({
+      name: ts.name,
+      firstGid: Number(ts.firstGid),
+      sourceImage: !!ts.sourceImage
+    })),
+    isoTilesets: isoMap["_tilesets"].map((ts) => ({
+      name: ts.name,
+      firstGid: Number(ts.firstGid),
+      sourceImage: !!ts.sourceImage
+    })),
+    grass: orthoMap.getPropertiesForGID(1),
+    stone: orthoMap.getPropertiesForGID(2),
+    none: orthoMap.getPropertiesForGID(7)
+  };
+  results.p3Layers = {
+    ground: layerSnap(orthoMap, "ground"),
+    deco: layerSnap(orthoMap, "deco"),
+    diamond: layerSnap(isoMap, "diamond")
+  };
+  results.p4Objects = {
+    markers: objectSnap(orthoMap, "markers"),
+    isoMarkers: objectSnap(isoMap, "isoMarkers")
+  };
+  const ground = orthoMap.getLayer("ground");
+  const before = ground.getTileGIDAt(3, 1);
+  ground.setTileGIDAt(2, 3, 1);
+  ground.setTileGIDAt(TiledMap.TileFlag.DIAGONAL | 2, 5, 1);
+  const flagInGidOnly = { gid: ground.getTileGIDAt(5, 1), flags: ground.getTileFlagsAt(5, 1) };
+  ground.setTileGIDAt(2, 5, 1, TiledMap.TileFlag.DIAGONAL);
+  results.p5RuntimeEdit = {
+    before,
+    after: ground.getTileGIDAt(3, 1),
+    flagInGidOnly,
+    flagViaParam: { gid: ground.getTileGIDAt(5, 1), flags: ground.getTileFlagsAt(5, 1) },
+    filled: ground.tiles.filter((g) => g !== 0).length,
+    outOfRange: safe(() => ground.setTileGIDAt(1, 99, 0))
+  };
+  const diamond = isoMap.getLayer("diamond");
+  diamond.setTileGIDAt(1, 2, 2);
+  const decoNode = orthoMap.getLayer("deco").node;
+  decoNode.active = !decoNode.active;
+  results.p6RefreshLadder = {
+    decoActive: decoNode.active,
+    groundActive: ground.node.active,
+    isoActive: isoMap.node.active,
+    groundFilled: ground.tiles.filter((t) => t !== 0).length,
+    diamondFilled: diamond.tiles.filter((t) => t !== 0).length,
+    groundDirtyFlag: ground.isCullingDirty(),
+    diamondDirtyFlag: diamond.isCullingDirty()
+  };
+  const rebuilt = makeMapAsset(tmxText.text, tileFrame, { tsxFileNames: ["tiles.tsx"], tsxFiles: [tsxText] });
+  const swapMap = makeMapNode("SwapMap", 0, -150);
+  swapMap.tmxAsset = rebuilt;
+  swapMap.enableCulling = false;
+  results.p7Rebuild = {
+    sameLayerNames: swapMap.getLayers().map((l) => l.getLayerName()),
+    groundSize: (() => {
+      const s = swapMap.getLayer("ground").getLayerSize();
+      return [s.width, s.height];
+    })(),
+    firstGid: swapMap["_tilesets"][0].firstGid,
+    torchSprite: !!swapMap.getObjectGroup("markers").node.getChildByName("img3")
+  };
+  swapMap.node.destroy();
+  const ani = orthoMap["_animations"].get(1);
+  const liveGridObj = orthoMap["_texGrids"].get(1);
+  results.p8TileAnimation = {
+    animatedGidKeys: [...orthoMap["_animations"].keys()].join(","),
+    isoAnimatedCount: isoMap["_animations"].size,
+    framesSpec: ani ? ani.frames.map((f) => `${Number(f.tileid)}@${r(f.duration, 3)}`).join(",") : null,
+    frameIdxInCycle: !!ani && ani.frameIdx >= 0 && ani.frameIdx < ani.frames.length,
+    dtWithinFrame: phaseInSelectedFrame(ani),
+    groundHasAnimation: ground.hasAnimation(),
+    diamondHasAnimation: diamond.hasAnimation(),
+    // 格 (1,1) 的 gid 恒为 1，动画换的是 `_texGrids[1]` 指向的 UV 对象
+    cellGid: ground.getTileGIDAt(1, 1),
+    liveGrid: texGridOf(orthoMap, 1),
+    // 当前 UV 必须是候选帧之一，且必须正好是 `frameIdx` 指向的那一帧（lateUpdate 的写入目标）；
+    // 帧 grid 之间必须互不相同 ⇒ 换帧才会换像素。注意 `_texGrids.get(1)` 本身已被 lateUpdate 就地
+    // 改写成某一帧的对象，所以「帧不同」只能比 `frames[i].grid`，比 `_texGrids` 两项会得到假阴性。
+    gridIsOneOfFrames: !!ani && ani.frames.some((f) => sameGrid(f.grid, liveGridObj)),
+    gridIsCurrentFrame: !!ani && sameGrid(ani.frames[ani.frameIdx].grid, liveGridObj),
+    framesDistinct: !!ani && ani.frames.every((f, i) => ani.frames.every((g, k) => k === i || !sameGrid(f.grid, g.grid))),
+    filled: ground.tiles.filter((g) => g !== 0).length
+  };
+  status.string = `tiledmap ortho=${results.p1Header.ortho.layerNames.join("+")} iso=${results.p1Header.iso.orientation} filled=${results.p3Layers.ground.filled} objects=${results.p4Objects.markers.objects.length}`;
+  return status.string;
+}
+canvasNode.on(Node.EventType.TOUCH_START, runSequence);
+function heldAssets() {
+  return [
+    { name: "orthoAsset", ref: orthoAsset },
+    { name: "isoAsset", ref: isoAsset },
+    { name: "tileFrame", ref: tileFrame }
+  ];
+}
+installAssetLifecycle({
+  label: "tiledmap-basic",
+  hold: heldAssets,
+  release: () => {
+    for (const { ref } of heldAssets()) {
+      ref.destroy();
+    }
+  },
+  reacquire: () => {
+    tileFrame = makeFrame();
+    orthoAsset = makeMapAsset(tmxText.text, tileFrame, { tsxFileNames: ["tiles.tsx"], tsxFiles: [tsxText] });
+    isoAsset = makeMapAsset(isoTmxText.text, tileFrame, {});
+    orthoMap.tmxAsset = orthoAsset;
+    isoMap.tmxAsset = isoAsset;
+    return heldAssets();
+  }
+});
+window.__airApp = app;
+window.__runSequence = runSequence;
+window.__assets = () => ({
+  orthoAsset: orthoAsset ? orthoAsset.constructor.name : null,
+  tmxAssetType: tmxText.constructor.name,
+  tsxAssetType: tsxText.constructor.name,
+  pngAssetType: pngLoaded.constructor.name,
+  frameRect: (() => {
+    const rc = tileFrame.rect;
+    return [rc.x, rc.y, rc.width, rc.height];
+  })(),
+  held: heldAssets().map((e) => e.name)
+});
+app.run(scene);
+window.__probe = async () => ({
+  results,
+  live: {
+    orthoChildren: orthoMap.node.children.length,
+    isoChildren: isoMap.node.children.length,
+    canvasChildren: canvasNode.children.length,
+    groundVerts: safe(() => vertsOf(orthoMap, "ground")),
+    decoVerts: safe(() => vertsOf(orthoMap, "deco")),
+    diamondVerts: safe(() => vertsOf(isoMap, "diamond")),
+    markerChildren: safe(() => orthoMap.getObjectGroup("markers").node.children.map((c) => c.name))
+  },
+  summary: status.string,
+  phaseKeys: Object.keys(results).length
+});

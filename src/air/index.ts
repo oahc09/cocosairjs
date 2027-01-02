@@ -73,6 +73,11 @@ export * from './assets/atlas/atlas-loader';
 export * from './rendering/transmission-capture';
 export { createAirUnlitFogEffect } from './effects/unlit-fog';
 export * from './rendering/render-target';
+export * from './rendering/resolution';
+export * from './rendering/render-target-pool';
+export * from './rendering/render-graph';
+export * from './animation/skinned-group';
+export * from './animation/animation-batch';
 export * from './rendering/mrt-target';
 export * from './rendering/screen-effect';
 export * from './rendering/screen-pass';
@@ -91,6 +96,7 @@ export * from './rendering/point-text';
 export * from './effects/vignette';
 export * from './effects/bloom';
 export * from './rendering/color-contract';
+export * from './rendering/physical-material';
 export * from './rendering/environment-prefilter';
 export * from './rendering/gpu-particle-field';
 export * from './rendering/volumetric-particle-field';
@@ -127,6 +133,7 @@ export * from './animation/flat-track';
 export * from './i18n';
 
 export * from './assets/game-manifest';
+export * from './assets/asset-packs';
 
 export { createAirNativeKTX2Texture, readAirNativeKTX2 } from './assets/native-ktx2';
 export type { AirNativeKTX2, AirNativeKTX2Level } from './assets/native-ktx2';

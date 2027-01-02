@@ -1,0 +1,1413 @@
+// ../../../tmp/v11-example-21xGof/examples/shader-laser-card/src/main.ts
+import {
+  createAirApp,
+  createStepClock,
+  createAirRenderTarget,
+  Scene,
+  Node,
+  Camera,
+  MeshRenderer,
+  Material,
+  EffectAsset,
+  Color,
+  Vec4,
+  utils,
+  game,
+  director as director2,
+  Director as Director2,
+  gfx,
+  Component
+} from "cocosair";
+
+// ../../../tmp/v11-example-21xGof/examples/shader-laser-card/src/effect.generated.ts
+var holoEffectDefinition = {
+  name: "air-w4-c01-holo",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "air-w4-c01-holo-program",
+          rasterizerState: { cullMode: 0 },
+          depthStencilState: { depthTest: true, depthWrite: true },
+          blendState: { targets: [{ blend: false }] },
+          properties: {
+            hs0: { value: [0.25, 0.5, 0.4, 1.5] },
+            hs1: { value: [0.75, 0, 0.25, 1] },
+            hs2: { value: [640, 400, 0, 0] }
+          }
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "air-w4-c01-holo-program",
+      hash: 9000431,
+      builtins: {
+        statistics: { CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 47, CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 7 },
+        globals: {
+          blocks: [
+            { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+            { name: "CCCamera", defines: [], set: 0, binding: 1 }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [{ name: "SHAPE_BOX", type: "boolean" }],
+      attributes: [
+        { name: "a_position", defines: [], format: 32, location: 0 },
+        { name: "a_texCoord", defines: [], format: 21, location: 2 }
+      ],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 16,
+          members: [
+            { name: "hs0", type: 16, count: 1 },
+            { name: "hs1", type: 16, count: 1 },
+            { name: "hs2", type: 16, count: 1 }
+          ]
+        }
+      ],
+      samplerTextures: [],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl1: {
+        vert: "precision highp float;\nuniform highp mat4 cc_matView;\nuniform highp mat4 cc_matViewInv;\nuniform highp mat4 cc_matProj;\nuniform highp mat4 cc_matProjInv;\nuniform highp mat4 cc_matViewProj;\nuniform highp mat4 cc_matViewProjInv;\nuniform highp vec4 cc_cameraPos;\nuniform mediump vec4 cc_surfaceTransform;\nuniform mediump vec4 cc_screenScale;\nuniform mediump vec4 cc_exposure;\nuniform mediump vec4 cc_mainLitDir;\nuniform mediump vec4 cc_mainLitColor;\nuniform mediump vec4 cc_ambientSky;\nuniform mediump vec4 cc_ambientGround;\nuniform mediump vec4 cc_fogColor;\nuniform mediump vec4 cc_fogBase;\nuniform mediump vec4 cc_fogAdd;\nuniform mediump vec4 cc_nearFar;\nuniform mediump vec4 cc_viewPort;\nuniform highp mat4 cc_matWorld;\nuniform highp mat4 cc_matWorldIT;\nuniform highp vec4 cc_lightingMapUVParam;\nuniform highp vec4 cc_localShadowBias;\nattribute highp vec3 a_position;\nattribute mediump vec2 a_texCoord;\nvarying mediump vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        frag: "precision highp float; void main(){gl_FragColor=vec4(0.0);}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// C01 native Holographic stage; complete local E03 mathematical chain.\n// Adapted math ideas: Shader Effects Inc. 2026 MIT, see ../UPSTREAM.md and ../LICENSE.reference.txt.\n// Independent flat-2D implementation: analytic SDF shapes (circle / rounded box), MaterialX\n// perlin noise (Bob Jenkins lookup3 lattice hash) reimplemented in GLSL, no TypeGPU runtime, no\n// SDF texture platform, no volumetric path. Single pass \u2014 no child RTT.\nprecision highp float;\nin highp vec2 v_uv;\nuniform Constants {\n    vec4 hs0; // roughness, crinkle, sparkle, foilScale\n    vec4 hs1; // saturation, hueShift degrees, time, holoEnabled\n    vec4 hs2; // backing width/height, unused, unused\n};\nout vec4 cc_FragColor;\n// Fixed studio key light at 300 degrees; L is normalize(cos300, sin300, -0.9) pre-folded at f32\n// (the upstream-tuned literals; an f64 refold lands one ulp off on x). H stays a runtime normalize.\nconst float LIGHT_X = 0.5000000000000001;\nconst float LIGHT_Y = -0.8660254037844387;\nconst float L_X = 0.37164708971977234;\nconst float L_Y = -0.6437116265296936;\nconst float L_Z = -0.6689647436141968;\nconst float EPS = 0.008;\n// \u2500\u2500 MaterialX perlin noise (mx_noise_float, 2D), u32 lattice hash \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nuint mxRotl32(uint x, int k) { return (x << uint(k)) | (x >> uint(32 - k)); }\nuint mxBjfinal(uint a0, uint b0, uint c0) {\n    uint a = a0, b = b0, c = c0;\n    c = c ^ b; c = c - mxRotl32(b, 14);\n    a = a ^ c; a = a - mxRotl32(c, 11);\n    b = b ^ a; b = b - mxRotl32(a, 25);\n    c = c ^ b; c = c - mxRotl32(b, 16);\n    a = a ^ c; a = a - mxRotl32(c, 4);\n    b = b ^ a; b = b - mxRotl32(a, 14);\n    c = c ^ b; c = c - mxRotl32(b, 24);\n    return c;\n}\nuint mxHashInt1(int x, int y) {\n    uint seed = 3735928559u + 21u;\n    return mxBjfinal(seed + uint(x), seed + uint(y), seed);\n}\nfloat mxGradientFloat2(uint hash, float x, float y) {\n    uint h = hash & 7u;\n    float u = h < 4u ? x : y;\n    float v = 2.0 * (h < 4u ? y : x);\n    float uu = (h & 1u) != 0u ? -u : u;\n    float vv = (h & 2u) != 0u ? -v : v;\n    return uu + vv;\n}\nfloat mxFade(float t) { return t * t * t * (t * (t * 6.0 - 15.0) + 10.0); }\nfloat mxPerlinNoiseFloat2(vec2 p) {\n    int X = int(floor(p.x));\n    int Y = int(floor(p.y));\n    float fx = p.x - float(X);\n    float fy = p.y - float(Y);\n    float u = mxFade(fx);\n    float v = mxFade(fy);\n    float g0 = mxGradientFloat2(mxHashInt1(X, Y), fx, fy);\n    float g1 = mxGradientFloat2(mxHashInt1(X + 1, Y), fx - 1.0, fy);\n    float g2 = mxGradientFloat2(mxHashInt1(X, Y + 1), fx, fy - 1.0);\n    float g3 = mxGradientFloat2(mxHashInt1(X + 1, Y + 1), fx - 1.0, fy - 1.0);\n    float s1 = 1.0 - u;\n    float bilerp = (1.0 - v) * (g0 * s1 + g1 * u) + v * (g2 * s1 + g3 * u);\n    return 0.6616 * bilerp;\n}\n// surfaceNoise = mxNoiseFloat2; the local seed extension offsets every noise input.\nfloat surfaceNoise(float x, float y) { return mxPerlinNoiseFloat2(vec2(x, y)); }\nfloat distanceField(vec2 p) {\n#if SHAPE_BOX\n    vec2 q = abs(p) - vec2(0.24, 0.16);\n    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.04;\n#else\n    return length(p) - 0.30;\n#endif\n}\n// IQ cosine palette with the exact 1/3, 2/3 phases (thin-film's 0.3333/0.6667 stays distinct).\nvec3 holoRainbow(float t) {\n    return vec3(\n        cos((t + 0.0) * 6.283185307179586) * 0.5 + 0.5,\n        cos((t + 0.3333333333333333) * 6.283185307179586) * 0.5 + 0.5,\n        cos((t + 0.6666666666666666) * 6.283185307179586) * 0.5 + 0.5\n    );\n}\nvoid main() {\n    // Neutral linear card is a real native first-pass input, not transparent absence.\n    if (hs1.w < 0.5) {\n        float cell = floor(v_uv.x * 8.0) + floor(v_uv.y * 8.0);\n        float value = mod(cell, 2.0) < 0.5 ? 0.05126945837404324 : 0.11697066775851084;\n        cc_FragColor = vec4(value, value, value, 1.0);\n        return;\n    }\n    vec4 holo0 = vec4(1.0, 0.0, hs1.y, hs0.w);\n    vec4 holo1 = vec4(hs1.x, hs0.x, 1.0, hs0.y);\n    vec4 holo2 = vec4(1.0, hs0.z, 0.05, 0.0);\n    vec4 holo3 = vec4(hs1.z, hs2.x, hs2.y, 1.0);\n    float aspect = holo3.y / holo3.z;\n    vec2 delta = vec2((v_uv.x - 0.5) * aspect, v_uv.y - 0.5);\n    float rad = holo0.y * 0.017453292519943295;\n    float cosR = cos(rad);\n    float sinR = sin(rad);\n    vec2 f = vec2(delta.x * cosR + delta.y * sinR, delta.y * cosR - delta.x * sinR) / holo0.x;\n    vec2 suv = f + 0.5;\n    // Pattern coords stick to the (rotated, scaled) shape surface; the seed offsets noise inputs.\n    vec2 pat = suv - 0.5;\n    float sx = holo2.w * 13.37;\n    float sy = holo2.w * 7.77;\n    float pxH = 1.0 / holo3.z;\n    float t = holo3.x;\n    // Forward field stencil at the foil's own eps 0.008; sdf is divided by scale.\n    float s0 = distanceField(f);\n    float sX = distanceField(f + vec2(EPS, 0.0));\n    float sY = distanceField(f + vec2(0.0, EPS));\n    float sdf = s0 / holo0.x;\n    // Silhouette \u2014 the exact upstream silhouetteAlpha chain (materialParts.ts @ dbfd42ab, MIT):\n    //   sharpEdge = max(edgeSoftness * 0.5, 0.001)\n    //   insideMask(sdf, sharpEdge, pxH, 1.5): w = max(sharpEdge * 0.03125, pxH * 1.5),\n    //                                        m = clamp(-sdf / w, 0, 1)\n    //   alpha = smoothstep(0, 1, m) = m^2 (3 - 2m)\n    // Source: lead-w2-e03-upstream-materialParts.ts + cached gpu/kit/lighting.ts insideMask.\n    float sharpEdge = max(holo2.z * 0.5, 0.001);\n    float silhouetteW = max(sharpEdge * 0.03125, pxH * 1.5);\n    float insideMaskV = clamp(-sdf / silhouetteW, 0.0, 1.0);\n    float transition = insideMaskV * insideMaskV * (3.0 - 2.0 * insideMaskV);\n    // Outside by more than two device pixels pays only the guard: exact zero.\n    if (sdf > pxH * 2.0) {\n        cc_FragColor = vec4(0.0, 0.0, 0.0, 0.0);\n        return;\n    }\n    // Flat-path surface normal: forward field gradient, edge dome, wrinkle finite differences.\n    vec2 grad = vec2((sX - s0) / EPS, (sY - s0) / EPS);\n    float edgeT = clamp(-sdf / 0.06, 0.0, 1.0);\n    float domeSlope = (1.0 - edgeT) * 0.35;\n    vec2 baseN = grad * domeSlope;\n    float steepAtten = 1.0;  // flat path; the volumetric wall attenuation is NOT implemented\n    float crScale = holo2.x * 1.35;\n    float crAmp = holo1.w * 0.8 * steepAtten;\n    const float neps = 0.02;\n    float w0 = surfaceNoise(pat.x * crScale + 2.7 + sx, pat.y * crScale + 11.3 + sy);\n    float wx = (surfaceNoise((pat.x + neps) * crScale + 2.7 + sx, pat.y * crScale + 11.3 + sy) - w0) / neps;\n    float wy = (surfaceNoise(pat.x * crScale + 2.7 + sx, (pat.y + neps) * crScale + 11.3 + sy) - w0) / neps;\n    vec3 n = normalize(vec3(baseN.x + wx * crAmp * 0.4, baseN.y + wy * crAmp * 0.4, -1.0));\n    // Diffraction hue: two-octave blotch drifts along the fixed light, plus ramp/tilt/time/hue.\n    float fScale = holo0.w * 2.2;\n    float drift = t * 0.06;\n    float blotch = surfaceNoise(pat.x * fScale + drift * LIGHT_X + sx, pat.y * fScale + drift * LIGHT_Y + sy)\n        + surfaceNoise(\n            pat.x * fScale * 2.1 + 5.2 - drift * LIGHT_X * 1.6 + sx,\n            pat.y * fScale * 2.1 + 9.4 - drift * LIGHT_Y * 1.6 + sy\n        ) * 0.4;\n    float normalTilt = n.x * LIGHT_X + n.y * LIGHT_Y;\n    float ramp = (pat.x * LIGHT_X + pat.y * LIGHT_Y) * 0.8;\n    float hue = blotch * 0.45 + ramp + normalTilt * 1.4 + t * 0.18 + holo0.z / 360.0;\n    float saturationC = clamp(holo1.x, 0.0, 1.0);\n    vec3 spectral = holoRainbow(hue);\n    vec3 silver = vec3(0.72, 0.73, 0.76);\n    vec3 foilTint = mix(silver, spectral, saturationC * 0.85);\n    // Fixed studio key light; sheen + roughness-softened specular core.\n    float roughnessC = clamp(holo1.y, 0.0, 1.0);\n    vec3 L = vec3(L_X, L_Y, L_Z);\n    vec3 H = normalize(L + vec3(0.0, 0.0, -1.0));\n    float ndl = clamp(dot(n, L) * 0.5 + 0.5, 0.0, 1.0);\n    float ndh = clamp(dot(n, H), 0.0, 1.0);\n    float sheen = pow(ndh, 7.0) * 0.45 * (1.0 - roughnessC * 0.35);\n    float specCore = pow(ndh, mix(42.0, 12.0, roughnessC)) * 0.85 * (1.0 - roughnessC * 0.55);\n    vec3 specRgb = foilTint * sheen + mix(foilTint, vec3(1.0), 0.6) * specCore;\n    // Glitter flakes ride the pattern domain; twinkle follows the animated time.\n    float flakeN = surfaceNoise(pat.x * 190.0 + sx, pat.y * 190.0 + sy);\n    float flakePhase = surfaceNoise(pat.x * 190.0 + 47.3 + sx, pat.y * 190.0 - 31.1 + sy);\n    float twinkle = sin(t * 2.2 + flakePhase * 12.6) * 0.5 + 0.5;\n    float flakeMask = smoothstep(0.52, 0.62, flakeN * 0.75 + twinkle * 0.3) * clamp(holo2.y, 0.0, 1.0) * steepAtten;\n    vec3 flakeRgb = holoRainbow(hue + 0.33 + flakePhase * 0.5) * (0.85 + twinkle * 0.55) * (ndl * 0.6 + 0.7);\n    // Roughness grain stays screen-stable in shape space (q = suv - 0.5), distinct from pat only\n    // through the seed policy; the macro/micro domain separation is preserved.\n    float grain = surfaceNoise((suv.x - 0.5) * 420.0 + sx, (suv.y - 0.5) * 420.0 + sy);\n    float grainMul = 1.0 + grain * roughnessC * 0.28;\n    vec3 foilBase = foilTint * (ndl * 0.5 + 0.62) + specRgb;\n    vec3 foilRgb = mix(foilBase, flakeRgb, flakeMask) * grainMul;\n    vec3 finalRgb = clamp(foilRgb, 0.0, 1.0);\n    // C01 intermediate target stores linear PREMULTIPLIED RGBA8, never display encoded.\n    cc_FragColor = vec4(finalRgb * transition, transition);\n}\n"
+      },
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// C01 native Holographic stage; complete local E03 mathematical chain.\n// Adapted math ideas: Shader Effects Inc. 2026 MIT, see ../UPSTREAM.md and ../LICENSE.reference.txt.\n// Independent flat-2D implementation: analytic SDF shapes (circle / rounded box), MaterialX\n// perlin noise (Bob Jenkins lookup3 lattice hash) reimplemented in GLSL, no TypeGPU runtime, no\n// SDF texture platform, no volumetric path. Single pass \u2014 no child RTT.\nprecision highp float;\nin highp vec2 v_uv;\nlayout(set = 1, binding = 0) uniform Constants {\n    vec4 hs0; // roughness, crinkle, sparkle, foilScale\n    vec4 hs1; // saturation, hueShift degrees, time, holoEnabled\n    vec4 hs2; // backing width/height, unused, unused\n};\nout vec4 cc_FragColor;\n// Fixed studio key light at 300 degrees; L is normalize(cos300, sin300, -0.9) pre-folded at f32\n// (the upstream-tuned literals; an f64 refold lands one ulp off on x). H stays a runtime normalize.\nconst float LIGHT_X = 0.5000000000000001;\nconst float LIGHT_Y = -0.8660254037844387;\nconst float L_X = 0.37164708971977234;\nconst float L_Y = -0.6437116265296936;\nconst float L_Z = -0.6689647436141968;\nconst float EPS = 0.008;\n// \u2500\u2500 MaterialX perlin noise (mx_noise_float, 2D), u32 lattice hash \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nuint mxRotl32(uint x, int k) { return (x << uint(k)) | (x >> uint(32 - k)); }\nuint mxBjfinal(uint a0, uint b0, uint c0) {\n    uint a = a0, b = b0, c = c0;\n    c = c ^ b; c = c - mxRotl32(b, 14);\n    a = a ^ c; a = a - mxRotl32(c, 11);\n    b = b ^ a; b = b - mxRotl32(a, 25);\n    c = c ^ b; c = c - mxRotl32(b, 16);\n    a = a ^ c; a = a - mxRotl32(c, 4);\n    b = b ^ a; b = b - mxRotl32(a, 14);\n    c = c ^ b; c = c - mxRotl32(b, 24);\n    return c;\n}\nuint mxHashInt1(int x, int y) {\n    uint seed = 3735928559u + 21u;\n    return mxBjfinal(seed + uint(x), seed + uint(y), seed);\n}\nfloat mxGradientFloat2(uint hash, float x, float y) {\n    uint h = hash & 7u;\n    float u = h < 4u ? x : y;\n    float v = 2.0 * (h < 4u ? y : x);\n    float uu = (h & 1u) != 0u ? -u : u;\n    float vv = (h & 2u) != 0u ? -v : v;\n    return uu + vv;\n}\nfloat mxFade(float t) { return t * t * t * (t * (t * 6.0 - 15.0) + 10.0); }\nfloat mxPerlinNoiseFloat2(vec2 p) {\n    int X = int(floor(p.x));\n    int Y = int(floor(p.y));\n    float fx = p.x - float(X);\n    float fy = p.y - float(Y);\n    float u = mxFade(fx);\n    float v = mxFade(fy);\n    float g0 = mxGradientFloat2(mxHashInt1(X, Y), fx, fy);\n    float g1 = mxGradientFloat2(mxHashInt1(X + 1, Y), fx - 1.0, fy);\n    float g2 = mxGradientFloat2(mxHashInt1(X, Y + 1), fx, fy - 1.0);\n    float g3 = mxGradientFloat2(mxHashInt1(X + 1, Y + 1), fx - 1.0, fy - 1.0);\n    float s1 = 1.0 - u;\n    float bilerp = (1.0 - v) * (g0 * s1 + g1 * u) + v * (g2 * s1 + g3 * u);\n    return 0.6616 * bilerp;\n}\n// surfaceNoise = mxNoiseFloat2; the local seed extension offsets every noise input.\nfloat surfaceNoise(float x, float y) { return mxPerlinNoiseFloat2(vec2(x, y)); }\nfloat distanceField(vec2 p) {\n#if SHAPE_BOX\n    vec2 q = abs(p) - vec2(0.24, 0.16);\n    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.04;\n#else\n    return length(p) - 0.30;\n#endif\n}\n// IQ cosine palette with the exact 1/3, 2/3 phases (thin-film's 0.3333/0.6667 stays distinct).\nvec3 holoRainbow(float t) {\n    return vec3(\n        cos((t + 0.0) * 6.283185307179586) * 0.5 + 0.5,\n        cos((t + 0.3333333333333333) * 6.283185307179586) * 0.5 + 0.5,\n        cos((t + 0.6666666666666666) * 6.283185307179586) * 0.5 + 0.5\n    );\n}\nvoid main() {\n    // Neutral linear card is a real native first-pass input, not transparent absence.\n    if (hs1.w < 0.5) {\n        float cell = floor(v_uv.x * 8.0) + floor(v_uv.y * 8.0);\n        float value = mod(cell, 2.0) < 0.5 ? 0.05126945837404324 : 0.11697066775851084;\n        cc_FragColor = vec4(value, value, value, 1.0);\n        return;\n    }\n    vec4 holo0 = vec4(1.0, 0.0, hs1.y, hs0.w);\n    vec4 holo1 = vec4(hs1.x, hs0.x, 1.0, hs0.y);\n    vec4 holo2 = vec4(1.0, hs0.z, 0.05, 0.0);\n    vec4 holo3 = vec4(hs1.z, hs2.x, hs2.y, 1.0);\n    float aspect = holo3.y / holo3.z;\n    vec2 delta = vec2((v_uv.x - 0.5) * aspect, v_uv.y - 0.5);\n    float rad = holo0.y * 0.017453292519943295;\n    float cosR = cos(rad);\n    float sinR = sin(rad);\n    vec2 f = vec2(delta.x * cosR + delta.y * sinR, delta.y * cosR - delta.x * sinR) / holo0.x;\n    vec2 suv = f + 0.5;\n    // Pattern coords stick to the (rotated, scaled) shape surface; the seed offsets noise inputs.\n    vec2 pat = suv - 0.5;\n    float sx = holo2.w * 13.37;\n    float sy = holo2.w * 7.77;\n    float pxH = 1.0 / holo3.z;\n    float t = holo3.x;\n    // Forward field stencil at the foil's own eps 0.008; sdf is divided by scale.\n    float s0 = distanceField(f);\n    float sX = distanceField(f + vec2(EPS, 0.0));\n    float sY = distanceField(f + vec2(0.0, EPS));\n    float sdf = s0 / holo0.x;\n    // Silhouette \u2014 the exact upstream silhouetteAlpha chain (materialParts.ts @ dbfd42ab, MIT):\n    //   sharpEdge = max(edgeSoftness * 0.5, 0.001)\n    //   insideMask(sdf, sharpEdge, pxH, 1.5): w = max(sharpEdge * 0.03125, pxH * 1.5),\n    //                                        m = clamp(-sdf / w, 0, 1)\n    //   alpha = smoothstep(0, 1, m) = m^2 (3 - 2m)\n    // Source: lead-w2-e03-upstream-materialParts.ts + cached gpu/kit/lighting.ts insideMask.\n    float sharpEdge = max(holo2.z * 0.5, 0.001);\n    float silhouetteW = max(sharpEdge * 0.03125, pxH * 1.5);\n    float insideMaskV = clamp(-sdf / silhouetteW, 0.0, 1.0);\n    float transition = insideMaskV * insideMaskV * (3.0 - 2.0 * insideMaskV);\n    // Outside by more than two device pixels pays only the guard: exact zero.\n    if (sdf > pxH * 2.0) {\n        cc_FragColor = vec4(0.0, 0.0, 0.0, 0.0);\n        return;\n    }\n    // Flat-path surface normal: forward field gradient, edge dome, wrinkle finite differences.\n    vec2 grad = vec2((sX - s0) / EPS, (sY - s0) / EPS);\n    float edgeT = clamp(-sdf / 0.06, 0.0, 1.0);\n    float domeSlope = (1.0 - edgeT) * 0.35;\n    vec2 baseN = grad * domeSlope;\n    float steepAtten = 1.0;  // flat path; the volumetric wall attenuation is NOT implemented\n    float crScale = holo2.x * 1.35;\n    float crAmp = holo1.w * 0.8 * steepAtten;\n    const float neps = 0.02;\n    float w0 = surfaceNoise(pat.x * crScale + 2.7 + sx, pat.y * crScale + 11.3 + sy);\n    float wx = (surfaceNoise((pat.x + neps) * crScale + 2.7 + sx, pat.y * crScale + 11.3 + sy) - w0) / neps;\n    float wy = (surfaceNoise(pat.x * crScale + 2.7 + sx, (pat.y + neps) * crScale + 11.3 + sy) - w0) / neps;\n    vec3 n = normalize(vec3(baseN.x + wx * crAmp * 0.4, baseN.y + wy * crAmp * 0.4, -1.0));\n    // Diffraction hue: two-octave blotch drifts along the fixed light, plus ramp/tilt/time/hue.\n    float fScale = holo0.w * 2.2;\n    float drift = t * 0.06;\n    float blotch = surfaceNoise(pat.x * fScale + drift * LIGHT_X + sx, pat.y * fScale + drift * LIGHT_Y + sy)\n        + surfaceNoise(\n            pat.x * fScale * 2.1 + 5.2 - drift * LIGHT_X * 1.6 + sx,\n            pat.y * fScale * 2.1 + 9.4 - drift * LIGHT_Y * 1.6 + sy\n        ) * 0.4;\n    float normalTilt = n.x * LIGHT_X + n.y * LIGHT_Y;\n    float ramp = (pat.x * LIGHT_X + pat.y * LIGHT_Y) * 0.8;\n    float hue = blotch * 0.45 + ramp + normalTilt * 1.4 + t * 0.18 + holo0.z / 360.0;\n    float saturationC = clamp(holo1.x, 0.0, 1.0);\n    vec3 spectral = holoRainbow(hue);\n    vec3 silver = vec3(0.72, 0.73, 0.76);\n    vec3 foilTint = mix(silver, spectral, saturationC * 0.85);\n    // Fixed studio key light; sheen + roughness-softened specular core.\n    float roughnessC = clamp(holo1.y, 0.0, 1.0);\n    vec3 L = vec3(L_X, L_Y, L_Z);\n    vec3 H = normalize(L + vec3(0.0, 0.0, -1.0));\n    float ndl = clamp(dot(n, L) * 0.5 + 0.5, 0.0, 1.0);\n    float ndh = clamp(dot(n, H), 0.0, 1.0);\n    float sheen = pow(ndh, 7.0) * 0.45 * (1.0 - roughnessC * 0.35);\n    float specCore = pow(ndh, mix(42.0, 12.0, roughnessC)) * 0.85 * (1.0 - roughnessC * 0.55);\n    vec3 specRgb = foilTint * sheen + mix(foilTint, vec3(1.0), 0.6) * specCore;\n    // Glitter flakes ride the pattern domain; twinkle follows the animated time.\n    float flakeN = surfaceNoise(pat.x * 190.0 + sx, pat.y * 190.0 + sy);\n    float flakePhase = surfaceNoise(pat.x * 190.0 + 47.3 + sx, pat.y * 190.0 - 31.1 + sy);\n    float twinkle = sin(t * 2.2 + flakePhase * 12.6) * 0.5 + 0.5;\n    float flakeMask = smoothstep(0.52, 0.62, flakeN * 0.75 + twinkle * 0.3) * clamp(holo2.y, 0.0, 1.0) * steepAtten;\n    vec3 flakeRgb = holoRainbow(hue + 0.33 + flakePhase * 0.5) * (0.85 + twinkle * 0.55) * (ndl * 0.6 + 0.7);\n    // Roughness grain stays screen-stable in shape space (q = suv - 0.5), distinct from pat only\n    // through the seed policy; the macro/micro domain separation is preserved.\n    float grain = surfaceNoise((suv.x - 0.5) * 420.0 + sx, (suv.y - 0.5) * 420.0 + sy);\n    float grainMul = 1.0 + grain * roughnessC * 0.28;\n    vec3 foilBase = foilTint * (ndl * 0.5 + 0.62) + specRgb;\n    vec3 foilRgb = mix(foilBase, flakeRgb, flakeMask) * grainMul;\n    vec3 finalRgb = clamp(foilRgb, 0.0, 1.0);\n    // C01 intermediate target stores linear PREMULTIPLIED RGBA8, never display encoded.\n    cc_FragColor = vec4(finalRgb * transition, transition);\n}\n"
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+var embossEffectDefinition = {
+  name: "air-w4-c01-emboss",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "air-w4-c01-emboss-program",
+          rasterizerState: { cullMode: 0 },
+          depthStencilState: { depthTest: true, depthWrite: true },
+          blendState: { targets: [{ blend: false }] },
+          properties: { es0: { value: [-0.5, 260, 0.3, 1] }, es1: { value: [640, 400, 0.25, 0] } }
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "air-w4-c01-emboss-program",
+      hash: 9000432,
+      builtins: {
+        statistics: { CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 47, CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 10 },
+        globals: {
+          blocks: [
+            { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+            { name: "CCCamera", defines: [], set: 0, binding: 1 }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [{ name: "SHAPE_BOX", type: "boolean" }],
+      attributes: [
+        { name: "a_position", defines: [], format: 32, location: 0 },
+        { name: "a_texCoord", defines: [], format: 21, location: 2 }
+      ],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 16,
+          members: [
+            { name: "es0", type: 16, count: 1 },
+            { name: "es1", type: 16, count: 1 }
+          ]
+        }
+      ],
+      samplerTextures: [
+        { name: "holoTexture", type: 28, count: 1, defines: [], stageFlags: 16, set: 1, binding: 1 }
+      ],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl1: {
+        vert: "precision highp float;\nuniform highp mat4 cc_matView;\nuniform highp mat4 cc_matViewInv;\nuniform highp mat4 cc_matProj;\nuniform highp mat4 cc_matProjInv;\nuniform highp mat4 cc_matViewProj;\nuniform highp mat4 cc_matViewProjInv;\nuniform highp vec4 cc_cameraPos;\nuniform mediump vec4 cc_surfaceTransform;\nuniform mediump vec4 cc_screenScale;\nuniform mediump vec4 cc_exposure;\nuniform mediump vec4 cc_mainLitDir;\nuniform mediump vec4 cc_mainLitColor;\nuniform mediump vec4 cc_ambientSky;\nuniform mediump vec4 cc_ambientGround;\nuniform mediump vec4 cc_fogColor;\nuniform mediump vec4 cc_fogBase;\nuniform mediump vec4 cc_fogAdd;\nuniform mediump vec4 cc_nearFar;\nuniform mediump vec4 cc_viewPort;\nuniform highp mat4 cc_matWorld;\nuniform highp mat4 cc_matWorldIT;\nuniform highp vec4 cc_lightingMapUVParam;\nuniform highp vec4 cc_localShadowBias;\nattribute highp vec3 a_position;\nattribute mediump vec2 a_texCoord;\nvarying mediump vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        frag: "precision highp float; void main(){gl_FragColor=vec4(0.0);}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// C01 complete E05 signed-height/central-normal/two-shadow/warp chain.\n// Adapted math ideas: Shader Effects Inc. 2026 MIT, see ../UPSTREAM.md and ../LICENSE.reference.txt.\n// Independent flat-2D implementation: analytic SDF shapes (circle / rounded box), no TypeGPU\n// runtime, no SDF texture platform, no volumetric path. Signed height plateau from the SDF,\n// central-difference normals, two-tap cast-shadow trace and a parallax-like child UV warp.\nprecision highp float;\nin highp vec2 v_uv;\nuniform Constants {\n    vec4 es0; // depth, lightAngle degrees, shadowIntensity, embossEnabled\n    vec4 es1; // backing width/height, time, unused\n};\nuniform highp sampler2D holoTexture;\nout vec4 cc_FragColor;\nconst float INV_LIGHT_LEN = 0.81923192051904048;\nconst float LZN = 0.57346234436332832;\nfloat distanceField(vec2 p) {\n#if SHAPE_BOX\n    vec2 q = abs(p) - vec2(0.24, 0.16);\n    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.04;\n#else\n    return length(p) - 0.30;\n#endif\n}\n// Signed plateau height. The reference writes smoothstep(tw, -tw, s) with reversed edges; GLSL\n// leaves edge0 > edge1 undefined, so this is the explicit ordered-edge inverse.\nfloat heightField(float s, float depth, float transitionW) {\n    return depth * (1.0 - smoothstep(-transitionW, transitionW, s));\n}\nvoid main() {\n    if (es0.w < 0.5) { cc_FragColor = texture(holoTexture, v_uv); return; }\n    vec4 emboss0 = vec4(1.0, 0.0, es0.x, es0.y);\n    vec4 emboss1 = vec4(0.6, es0.z, es1.z, 1.0);\n    vec4 emboss2 = vec4(es1.x, es1.y, 0.0, 0.0);\n    float aspect = emboss2.x / emboss2.y;\n    vec2 delta = vec2((v_uv.x - 0.5) * aspect, v_uv.y - 0.5);\n    float rad = emboss0.y * 0.017453292519943295;\n    float cosR = cos(rad);\n    float sinR = sin(rad);\n    vec2 f = vec2(delta.x * cosR + delta.y * sinR, delta.y * cosR - delta.x * sinR) / emboss0.x;\n    const float eps = 0.003;\n    const float tw = 0.003;\n    float depth = emboss0.z;\n    // Centre + four cardinal SDF taps (central differences) and the two shadow-trace taps.\n    float sC = distanceField(f);\n    float sR = distanceField(f + vec2(eps, 0.0));\n    float sL = distanceField(f - vec2(eps, 0.0));\n    float sU = distanceField(f + vec2(0.0, eps));\n    float sD = distanceField(f - vec2(0.0, eps));\n    float lightRad = emboss0.w * 0.017453292519943295;\n    float lx = cos(lightRad);\n    float ly = sin(lightRad);\n    float absDepth = max(abs(depth), 0.0001);\n    float spread = absDepth * 0.06;\n    float h1raw = distanceField(f + vec2(lx, ly) * spread * 0.5);\n    float h2raw = distanceField(f + vec2(lx, ly) * spread);\n    // Surface normal from the height gradient; edge lighting relative to the flat z baseline.\n    float hR = heightField(sR, depth, tw);\n    float hL = heightField(sL, depth, tw);\n    float hU = heightField(sU, depth, tw);\n    float hD = heightField(sD, depth, tw);\n    float dhx = (hR - hL) / (eps * 2.0);\n    float dhy = (hU - hD) / (eps * 2.0);\n    float nLen = sqrt(dhx * dhx + dhy * dhy + 1.0);\n    float NdotL = (-dhx / nLen) * (lx * INV_LIGHT_LEN) + (-dhy / nLen) * (ly * INV_LIGHT_LEN) + (1.0 / nLen) * LZN;\n    float edgeLighting = (NdotL - LZN) * emboss1.x;\n    float highlight = max(edgeLighting, 0.0);\n    float edgeShadow = max(-edgeLighting, 0.0);\n    // Cast shadow: heights at the two trace points vs the centre, through the wide transition.\n    float hC = heightField(sC, depth, tw);\n    float shadowTw = absDepth * 0.06;\n    float h1 = heightField(h1raw, depth, shadowTw);\n    float h2 = heightField(h2raw, depth, shadowTw);\n    float diff1 = (h1 - hC) / absDepth;\n    float diff2 = (h2 - hC) / absDepth;\n    float castShadow = smoothstep(0.0, 0.5, diff1) * 0.55 + smoothstep(0.0, 0.5, diff2) * 0.45;\n    float totalShadow = clamp(edgeShadow + castShadow, 0.0, 1.0) * emboss1.y;\n    // Parallax-like child UV warp: scale the child around the centre inside the boundary. This is\n    // a UV warp, not a claim of physical geometry displacement.\n    float inside = 1.0 - smoothstep(-tw, tw, sC);\n    float dispScale = 1.0 - depth * 0.05 * inside;\n    vec2 warped = vec2(0.5 + (v_uv.x - 0.5) * dispScale, 0.5 + (v_uv.y - 0.5) * dispScale);\n    // Child RTT samples are premultiplied; unpremultiply (alpha-0 safe) to straight colour.\n    vec4 child = texture(holoTexture, warped);\n    float childAlpha = child.a;\n    vec3 straightRgb = childAlpha > 0.001 ? child.rgb / childAlpha : vec3(0.0);\n    vec3 finalRgb = clamp(straightRgb * (1.0 - totalShadow) + vec3(highlight), 0.0, 1.0);\n    cc_FragColor = vec4(finalRgb * childAlpha, childAlpha);\n}\n"
+      },
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// C01 complete E05 signed-height/central-normal/two-shadow/warp chain.\n// Adapted math ideas: Shader Effects Inc. 2026 MIT, see ../UPSTREAM.md and ../LICENSE.reference.txt.\n// Independent flat-2D implementation: analytic SDF shapes (circle / rounded box), no TypeGPU\n// runtime, no SDF texture platform, no volumetric path. Signed height plateau from the SDF,\n// central-difference normals, two-tap cast-shadow trace and a parallax-like child UV warp.\nprecision highp float;\nin highp vec2 v_uv;\nlayout(set = 1, binding = 0) uniform Constants {\n    vec4 es0; // depth, lightAngle degrees, shadowIntensity, embossEnabled\n    vec4 es1; // backing width/height, time, unused\n};\nlayout(set = 1, binding = 1) uniform highp sampler2D holoTexture;\nout vec4 cc_FragColor;\nconst float INV_LIGHT_LEN = 0.81923192051904048;\nconst float LZN = 0.57346234436332832;\nfloat distanceField(vec2 p) {\n#if SHAPE_BOX\n    vec2 q = abs(p) - vec2(0.24, 0.16);\n    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.04;\n#else\n    return length(p) - 0.30;\n#endif\n}\n// Signed plateau height. The reference writes smoothstep(tw, -tw, s) with reversed edges; GLSL\n// leaves edge0 > edge1 undefined, so this is the explicit ordered-edge inverse.\nfloat heightField(float s, float depth, float transitionW) {\n    return depth * (1.0 - smoothstep(-transitionW, transitionW, s));\n}\nvoid main() {\n    if (es0.w < 0.5) { cc_FragColor = texture(holoTexture, v_uv); return; }\n    vec4 emboss0 = vec4(1.0, 0.0, es0.x, es0.y);\n    vec4 emboss1 = vec4(0.6, es0.z, es1.z, 1.0);\n    vec4 emboss2 = vec4(es1.x, es1.y, 0.0, 0.0);\n    float aspect = emboss2.x / emboss2.y;\n    vec2 delta = vec2((v_uv.x - 0.5) * aspect, v_uv.y - 0.5);\n    float rad = emboss0.y * 0.017453292519943295;\n    float cosR = cos(rad);\n    float sinR = sin(rad);\n    vec2 f = vec2(delta.x * cosR + delta.y * sinR, delta.y * cosR - delta.x * sinR) / emboss0.x;\n    const float eps = 0.003;\n    const float tw = 0.003;\n    float depth = emboss0.z;\n    // Centre + four cardinal SDF taps (central differences) and the two shadow-trace taps.\n    float sC = distanceField(f);\n    float sR = distanceField(f + vec2(eps, 0.0));\n    float sL = distanceField(f - vec2(eps, 0.0));\n    float sU = distanceField(f + vec2(0.0, eps));\n    float sD = distanceField(f - vec2(0.0, eps));\n    float lightRad = emboss0.w * 0.017453292519943295;\n    float lx = cos(lightRad);\n    float ly = sin(lightRad);\n    float absDepth = max(abs(depth), 0.0001);\n    float spread = absDepth * 0.06;\n    float h1raw = distanceField(f + vec2(lx, ly) * spread * 0.5);\n    float h2raw = distanceField(f + vec2(lx, ly) * spread);\n    // Surface normal from the height gradient; edge lighting relative to the flat z baseline.\n    float hR = heightField(sR, depth, tw);\n    float hL = heightField(sL, depth, tw);\n    float hU = heightField(sU, depth, tw);\n    float hD = heightField(sD, depth, tw);\n    float dhx = (hR - hL) / (eps * 2.0);\n    float dhy = (hU - hD) / (eps * 2.0);\n    float nLen = sqrt(dhx * dhx + dhy * dhy + 1.0);\n    float NdotL = (-dhx / nLen) * (lx * INV_LIGHT_LEN) + (-dhy / nLen) * (ly * INV_LIGHT_LEN) + (1.0 / nLen) * LZN;\n    float edgeLighting = (NdotL - LZN) * emboss1.x;\n    float highlight = max(edgeLighting, 0.0);\n    float edgeShadow = max(-edgeLighting, 0.0);\n    // Cast shadow: heights at the two trace points vs the centre, through the wide transition.\n    float hC = heightField(sC, depth, tw);\n    float shadowTw = absDepth * 0.06;\n    float h1 = heightField(h1raw, depth, shadowTw);\n    float h2 = heightField(h2raw, depth, shadowTw);\n    float diff1 = (h1 - hC) / absDepth;\n    float diff2 = (h2 - hC) / absDepth;\n    float castShadow = smoothstep(0.0, 0.5, diff1) * 0.55 + smoothstep(0.0, 0.5, diff2) * 0.45;\n    float totalShadow = clamp(edgeShadow + castShadow, 0.0, 1.0) * emboss1.y;\n    // Parallax-like child UV warp: scale the child around the centre inside the boundary. This is\n    // a UV warp, not a claim of physical geometry displacement.\n    float inside = 1.0 - smoothstep(-tw, tw, sC);\n    float dispScale = 1.0 - depth * 0.05 * inside;\n    vec2 warped = vec2(0.5 + (v_uv.x - 0.5) * dispScale, 0.5 + (v_uv.y - 0.5) * dispScale);\n    // Child RTT samples are premultiplied; unpremultiply (alpha-0 safe) to straight colour.\n    vec4 child = texture(holoTexture, warped);\n    float childAlpha = child.a;\n    vec3 straightRgb = childAlpha > 0.001 ? child.rgb / childAlpha : vec3(0.0);\n    vec3 finalRgb = clamp(straightRgb * (1.0 - totalShadow) + vec3(highlight), 0.0, 1.0);\n    cc_FragColor = vec4(finalRgb * childAlpha, childAlpha);\n}\n"
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+var sparkleEffectDefinition = {
+  name: "air-w4-c01-sparkle",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "air-w4-c01-sparkle-program",
+          rasterizerState: { cullMode: 0 },
+          depthStencilState: { depthTest: true, depthWrite: true },
+          blendState: { targets: [{ blend: false }] },
+          properties: {
+            ss0: { value: [70, 0.45, 0.2, 5] },
+            ss1: { value: [0.35, 0.25, 1, 0] },
+            ss2: { value: [640, 400, 0, 0] }
+          }
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "air-w4-c01-sparkle-program",
+      hash: 9000433,
+      builtins: {
+        statistics: { CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 47, CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 11 },
+        globals: {
+          blocks: [
+            { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+            { name: "CCCamera", defines: [], set: 0, binding: 1 }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [{ name: "SHAPE_BOX", type: "boolean" }],
+      attributes: [
+        { name: "a_position", defines: [], format: 32, location: 0 },
+        { name: "a_texCoord", defines: [], format: 21, location: 2 }
+      ],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 16,
+          members: [
+            { name: "ss0", type: 16, count: 1 },
+            { name: "ss1", type: 16, count: 1 },
+            { name: "ss2", type: 16, count: 1 }
+          ]
+        }
+      ],
+      samplerTextures: [
+        { name: "embossTexture", type: 28, count: 1, defines: [], stageFlags: 16, set: 1, binding: 1 }
+      ],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl1: {
+        vert: "precision highp float;\nuniform highp mat4 cc_matView;\nuniform highp mat4 cc_matViewInv;\nuniform highp mat4 cc_matProj;\nuniform highp mat4 cc_matProjInv;\nuniform highp mat4 cc_matViewProj;\nuniform highp mat4 cc_matViewProjInv;\nuniform highp vec4 cc_cameraPos;\nuniform mediump vec4 cc_surfaceTransform;\nuniform mediump vec4 cc_screenScale;\nuniform mediump vec4 cc_exposure;\nuniform mediump vec4 cc_mainLitDir;\nuniform mediump vec4 cc_mainLitColor;\nuniform mediump vec4 cc_ambientSky;\nuniform mediump vec4 cc_ambientGround;\nuniform mediump vec4 cc_fogColor;\nuniform mediump vec4 cc_fogBase;\nuniform mediump vec4 cc_fogAdd;\nuniform mediump vec4 cc_nearFar;\nuniform mediump vec4 cc_viewPort;\nuniform highp mat4 cc_matWorld;\nuniform highp mat4 cc_matWorldIT;\nuniform highp vec4 cc_lightingMapUVParam;\nuniform highp vec4 cc_localShadowBias;\nattribute highp vec3 a_position;\nattribute mediump vec2 a_texCoord;\nvarying mediump vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        frag: "precision highp float; void main(){gl_FragColor=vec4(0.0);}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// C01 stage 3 (final): Sparkle reads the Emboss RT content (un-premultiplies), gates star\n// glints on the actual composed luminance and color, applies ONE sRGB OETF + screen blend.\n// Adapted from E06 (dbfd42ab, MIT). When sparkleEnabled=off this becomes a display copy pass.\nprecision highp float;\nin highp vec2 v_uv;\nuniform Constants {\n    vec4 ss0;  // size, intensity, threshold, rayLength\n    vec4 ss1;  // colorize, time, sparkleEnabled, unused\n    vec4 ss2;  // CSS width/height, seed, linearDiagnostic\n};\nuniform highp sampler2D embossTexture;\nout vec4 cc_FragColor;\n// E06 independent uint hash (not Fi/upstream).\nuint cellHash(ivec2 cell, uint salt) {\n    uint h = uint(cell.x) * 1664525u + uint(cell.y) * 1013904223u + salt * 69069u + 362437u;\n    h = h ^ (h >> 13u); h = h * 1103515245u; return h ^ (h >> 17u);\n}\nvec3 randomCell(ivec2 cell, uint salt) {\n    return vec3(\n        float(cellHash(cell, salt) & 65535u),\n        float(cellHash(cell, salt + 17u) & 65535u),\n        float(cellHash(cell, salt + 53u) & 65535u)) / 65535.0;\n}\nfloat weightedLuma(vec4 s) { return dot(s.rgb, vec3(0.2126, 0.7152, 0.0722)) * s.a; }\nfloat sparkleRayLength() { return ss0.w; }\nfloat star(vec2 o, float reach) {\n    vec2 a = abs(o);\n    float core = exp(-dot(o, o) * 0.9);\n    float lr = 0.45 / max(sparkleRayLength(), 0.01);\n    float rays = exp(-a.x * 1.6 - a.y * lr) + exp(-a.y * 1.6 - a.x * lr);\n    return (core + 0.25 * rays) * (1.0 - smoothstep(reach * 0.6, reach, max(a.x, a.y)));\n}\n\nvoid main() {\n    // Read the Emboss RT (premultiplied), un-premultiply to straight.\n    vec4 premul = texture(embossTexture, v_uv);\n    float alpha = premul.a;\n    vec3 straightRgb = alpha > 0.0 ? premul.rgb / alpha : vec3(0.0);\n    if (ss1.z < 0.5) {\n        if (ss2.w > 0.5) { cc_FragColor = vec4(straightRgb, alpha); return; }\n        // Sparkle OFF: display copy pass \u2014 straight to OETF + screen blend.\n        vec3 enc = mix(12.92 * straightRgb, 1.055 * pow(max(straightRgb, 0.0), vec3(1.0 / 2.4)) - 0.055,\n            step(vec3(0.0031308), straightRgb));\n        cc_FragColor = vec4(clamp(enc, 0.0, 1.0), alpha);\n        return;\n    }\n    // The RT stores LINEAR premultiplied values \u2014 un-premultiply gives straight LINEAR directly.\n    // NO EOTF decode: the intermediate RT chain is linear throughout.\n    float size = ss0.x;\n    float intensity = ss0.y;\n    float threshold = ss0.z;\n    float colorize = ss1.x;\n    float time = ss1.y;\n    float seed = ss2.z;\n    vec2 px = v_uv * ss2.xy;\n    vec3 glow = vec3(0.0);\n    if (intensity > 0.0) {\n        for (int layer = 0; layer < 2; layer++) {\n            float cellSize = size * (layer == 0 ? 1.0 : 0.6666666666666667);\n            ivec2 base = ivec2(floor(px / cellSize - 0.5));\n            uint salt = uint(floor((seed + float(layer) * 0.31) * 4096.0));\n            for (int dy = 0; dy < 2; dy++) {\n                for (int dx = 0; dx < 2; dx++) {\n                    ivec2 cell = base + ivec2(dx, dy);\n                    vec3 r = randomCell(cell, salt);\n                    vec2 point = (vec2(cell) + 0.5 + (r.xy - 0.5) * 0.6) * cellSize;\n                    // Sample the ACTUAL Emboss RT at the star position.\n                    vec2 sampleUv = point / ss2.xy;\n                    vec4 smp = texture(embossTexture, clamp(sampleUv, vec2(0.0), vec2(1.0)));\n                    vec3 sLin = smp.a > 0.0 ? smp.rgb / smp.a : vec3(0.0);\n                    float lum = dot(sLin, vec3(0.2126, 0.7152, 0.0722)) * smp.a;\n                    float presence = smoothstep(threshold, threshold + 0.12, sqrt(max(lum, 0.0)));\n                    float blink = max(sin(time * (0.8 + r.z * 1.2) + r.x * 6.283185307179586), 0.0);\n                    blink *= blink; blink *= blink; blink *= blink;\n                    float level = 0.35 + 0.65 * step(0.45, r.z);\n                    float lumSrc = dot(sLin, vec3(0.2126, 0.7152, 0.0722));\n                    vec3 tint = mix(vec3(1.0), sLin / max(lumSrc, 0.001) * 0.6, colorize);\n                    glow += tint * star(px - point, cellSize * 0.5) * blink * presence * level * intensity;\n                }\n            }\n        }\n    }\n    // Composite: straight child + glow (linear associated).\n    float totalAlpha = min(alpha + max(glow.r, max(glow.g, glow.b)), 1.0);\n    vec3 associated = straightRgb * alpha + glow;\n    vec3 finalRgb = totalAlpha > 0.0 ? associated / totalAlpha : vec3(0.0);\n    if (ss2.w > 0.5) { cc_FragColor = vec4(finalRgb, totalAlpha); return; }\n    // ONE OETF for screen display.\n    vec3 enc = mix(12.92 * finalRgb, 1.055 * pow(max(finalRgb, 0.0), vec3(1.0 / 2.4)) - 0.055,\n        step(vec3(0.0031308), finalRgb));\n    cc_FragColor = vec4(clamp(enc, 0.0, 1.0), totalAlpha);\n}\n"
+      },
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// C01 stage 3 (final): Sparkle reads the Emboss RT content (un-premultiplies), gates star\n// glints on the actual composed luminance and color, applies ONE sRGB OETF + screen blend.\n// Adapted from E06 (dbfd42ab, MIT). When sparkleEnabled=off this becomes a display copy pass.\nprecision highp float;\nin highp vec2 v_uv;\nlayout(set = 1, binding = 0) uniform Constants {\n    vec4 ss0;  // size, intensity, threshold, rayLength\n    vec4 ss1;  // colorize, time, sparkleEnabled, unused\n    vec4 ss2;  // CSS width/height, seed, linearDiagnostic\n};\nlayout(set = 1, binding = 1) uniform highp sampler2D embossTexture;\nout vec4 cc_FragColor;\n// E06 independent uint hash (not Fi/upstream).\nuint cellHash(ivec2 cell, uint salt) {\n    uint h = uint(cell.x) * 1664525u + uint(cell.y) * 1013904223u + salt * 69069u + 362437u;\n    h = h ^ (h >> 13u); h = h * 1103515245u; return h ^ (h >> 17u);\n}\nvec3 randomCell(ivec2 cell, uint salt) {\n    return vec3(\n        float(cellHash(cell, salt) & 65535u),\n        float(cellHash(cell, salt + 17u) & 65535u),\n        float(cellHash(cell, salt + 53u) & 65535u)) / 65535.0;\n}\nfloat weightedLuma(vec4 s) { return dot(s.rgb, vec3(0.2126, 0.7152, 0.0722)) * s.a; }\nfloat sparkleRayLength() { return ss0.w; }\nfloat star(vec2 o, float reach) {\n    vec2 a = abs(o);\n    float core = exp(-dot(o, o) * 0.9);\n    float lr = 0.45 / max(sparkleRayLength(), 0.01);\n    float rays = exp(-a.x * 1.6 - a.y * lr) + exp(-a.y * 1.6 - a.x * lr);\n    return (core + 0.25 * rays) * (1.0 - smoothstep(reach * 0.6, reach, max(a.x, a.y)));\n}\n\nvoid main() {\n    // Read the Emboss RT (premultiplied), un-premultiply to straight.\n    vec4 premul = texture(embossTexture, v_uv);\n    float alpha = premul.a;\n    vec3 straightRgb = alpha > 0.0 ? premul.rgb / alpha : vec3(0.0);\n    if (ss1.z < 0.5) {\n        if (ss2.w > 0.5) { cc_FragColor = vec4(straightRgb, alpha); return; }\n        // Sparkle OFF: display copy pass \u2014 straight to OETF + screen blend.\n        vec3 enc = mix(12.92 * straightRgb, 1.055 * pow(max(straightRgb, 0.0), vec3(1.0 / 2.4)) - 0.055,\n            step(vec3(0.0031308), straightRgb));\n        cc_FragColor = vec4(clamp(enc, 0.0, 1.0), alpha);\n        return;\n    }\n    // The RT stores LINEAR premultiplied values \u2014 un-premultiply gives straight LINEAR directly.\n    // NO EOTF decode: the intermediate RT chain is linear throughout.\n    float size = ss0.x;\n    float intensity = ss0.y;\n    float threshold = ss0.z;\n    float colorize = ss1.x;\n    float time = ss1.y;\n    float seed = ss2.z;\n    vec2 px = v_uv * ss2.xy;\n    vec3 glow = vec3(0.0);\n    if (intensity > 0.0) {\n        for (int layer = 0; layer < 2; layer++) {\n            float cellSize = size * (layer == 0 ? 1.0 : 0.6666666666666667);\n            ivec2 base = ivec2(floor(px / cellSize - 0.5));\n            uint salt = uint(floor((seed + float(layer) * 0.31) * 4096.0));\n            for (int dy = 0; dy < 2; dy++) {\n                for (int dx = 0; dx < 2; dx++) {\n                    ivec2 cell = base + ivec2(dx, dy);\n                    vec3 r = randomCell(cell, salt);\n                    vec2 point = (vec2(cell) + 0.5 + (r.xy - 0.5) * 0.6) * cellSize;\n                    // Sample the ACTUAL Emboss RT at the star position.\n                    vec2 sampleUv = point / ss2.xy;\n                    vec4 smp = texture(embossTexture, clamp(sampleUv, vec2(0.0), vec2(1.0)));\n                    vec3 sLin = smp.a > 0.0 ? smp.rgb / smp.a : vec3(0.0);\n                    float lum = dot(sLin, vec3(0.2126, 0.7152, 0.0722)) * smp.a;\n                    float presence = smoothstep(threshold, threshold + 0.12, sqrt(max(lum, 0.0)));\n                    float blink = max(sin(time * (0.8 + r.z * 1.2) + r.x * 6.283185307179586), 0.0);\n                    blink *= blink; blink *= blink; blink *= blink;\n                    float level = 0.35 + 0.65 * step(0.45, r.z);\n                    float lumSrc = dot(sLin, vec3(0.2126, 0.7152, 0.0722));\n                    vec3 tint = mix(vec3(1.0), sLin / max(lumSrc, 0.001) * 0.6, colorize);\n                    glow += tint * star(px - point, cellSize * 0.5) * blink * presence * level * intensity;\n                }\n            }\n        }\n    }\n    // Composite: straight child + glow (linear associated).\n    float totalAlpha = min(alpha + max(glow.r, max(glow.g, glow.b)), 1.0);\n    vec3 associated = straightRgb * alpha + glow;\n    vec3 finalRgb = totalAlpha > 0.0 ? associated / totalAlpha : vec3(0.0);\n    if (ss2.w > 0.5) { cc_FragColor = vec4(finalRgb, totalAlpha); return; }\n    // ONE OETF for screen display.\n    vec3 enc = mix(12.92 * finalRgb, 1.055 * pow(max(finalRgb, 0.0), vec3(1.0 / 2.4)) - 0.055,\n        step(vec3(0.0031308), finalRgb));\n    cc_FragColor = vec4(clamp(enc, 0.0, 1.0), totalAlpha);\n}\n"
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+
+// ../../../tmp/v11-example-21xGof/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released2 = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released2 = entry.released();
+        if (typeof released2 !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released2 = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released: released2,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-21xGof/examples/shared/shader-lifecycle.ts
+var DISPOSED_CODE = "SHADER_LIFECYCLE_DISPOSED";
+function installShaderLifecycle(options) {
+  let cachedPromise = null;
+  let disposed = false;
+  const bridgeErrors = [];
+  const checkDisposed = () => {
+    if (disposed || options.isDisposed()) {
+      disposed = true;
+      const error = new Error("Shader example has been terminally released");
+      Object.assign(error, { code: DISPOSED_CODE });
+      throw error;
+    }
+  };
+  const settle2 = async () => {
+    if (options.stepClock) {
+      await options.stepClock();
+      await options.stepClock();
+      return;
+    }
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 250)));
+    });
+  };
+  let retiredInstance = null;
+  let originalAssetNames = [];
+  let retiredAssets = [];
+  const retirementReceipt = [];
+  const shared = installAssetLifecycle({
+    label: options.label,
+    hold: () => {
+      if (disposed || options.isDisposed()) return [];
+      const current = options.getInstance();
+      if (!current) return [];
+      const assets = options.ownedAssets(current);
+      originalAssetNames = assets.map((a) => a.name);
+      return assets.map((entry) => ({
+        ...entry,
+        released: () => entry.ref.refCount === 0 && entry.ref.isValid === false
+      }));
+    },
+    release: async () => {
+      checkDisposed();
+      const current = options.getInstance();
+      if (!current) return;
+      const assets = options.ownedAssets(current);
+      retiredAssets = assets;
+      const beforeRefs = assets.map((asset) => asset.ref.refCount);
+      const trace = options.retireInstance(current);
+      retiredInstance = current;
+      const stillCurrent = options.getInstance();
+      if (stillCurrent === current) {
+        bridgeErrors.push("retire did not clear the current instance pointer");
+      }
+      if (!Array.isArray(trace.refs) || trace.refs.length !== assets.length) {
+        bridgeErrors.push("retirement trace does not cover every owned asset");
+      }
+      for (const [index, asset] of assets.entries()) {
+        const refRow = trace.refs?.[index];
+        if (!refRow || !Number.isSafeInteger(beforeRefs[index]) || beforeRefs[index] < 1 || refRow.before !== beforeRefs[index] || refRow.after !== asset.ref.refCount || refRow.after !== 0) {
+          bridgeErrors.push(`retirement trace ${asset.name}: references do not match the actual owned asset`);
+        }
+      }
+      await settle2();
+      retirementReceipt.push(
+        ...assets.map((asset, index) => ({
+          name: asset.name,
+          before: beforeRefs[index],
+          after: asset.ref.refCount,
+          validAfterSettle: asset.ref.isValid
+        }))
+      );
+    },
+    reacquire: async () => {
+      checkDisposed();
+      const fresh = options.createInstance();
+      if (retiredInstance !== null && fresh === retiredInstance) {
+        bridgeErrors.push("reacquire returned the retired instance (not a distinct replacement)");
+      }
+      const freshAssets = options.ownedAssets(fresh);
+      const freshNames = new Set(freshAssets.map((a) => a.name));
+      const missing = originalAssetNames.filter((name) => !freshNames.has(name));
+      if (missing.length > 0 || freshNames.size !== freshAssets.length || freshAssets.length !== originalAssetNames.length) {
+        bridgeErrors.push(`reacquire missing previously owned asset kinds: ${missing.join(", ")}`);
+      }
+      if (new Set(freshAssets.map((asset) => asset.ref)).size !== freshAssets.length || freshAssets.some((asset) => retiredAssets.some((retired) => retired.ref === asset.ref))) {
+        bridgeErrors.push("reacquire reused retired assets instead of fresh owned assets");
+      }
+      await settle2();
+      return freshAssets;
+    }
+  });
+  const lifecycleWindow = window;
+  const sharedLifecycle = lifecycleWindow.__lifecycle;
+  if (sharedLifecycle) {
+    lifecycleWindow.__lifecycle = () => {
+      if (cachedPromise) return cachedPromise;
+      if (disposed || options.isDisposed()) {
+        disposed = true;
+        return Promise.reject(
+          Object.assign(new Error("Shader example has been terminally released"), { code: DISPOSED_CODE })
+        );
+      }
+      cachedPromise = (async () => {
+        const report = await sharedLifecycle();
+        const record = report;
+        record.retirement = retirementReceipt;
+        if (bridgeErrors.length > 0) {
+          const errors = record.errors ?? [];
+          errors.push(...bridgeErrors);
+          record.errors = errors;
+          record.released = false;
+          record.reloaded = false;
+        }
+        if (disposed || options.isDisposed()) {
+          disposed = true;
+          record.reloaded = false;
+          const errors = record.errors ?? [];
+          errors.push(DISPOSED_CODE + ": terminal release during pending settle");
+          record.errors = errors;
+        }
+        return record;
+      })();
+      return cachedPromise;
+    };
+  }
+  const sharedHold = lifecycleWindow.__lifecycleHold;
+  if (sharedHold) {
+    lifecycleWindow.__lifecycleHold = () => {
+      if (disposed || options.isDisposed()) {
+        disposed = true;
+        return 0;
+      }
+      return sharedHold();
+    };
+  }
+}
+
+// ../../../tmp/v11-example-21xGof/examples/shader-laser-card/src/parameters.ts
+function validate(definition2, value) {
+  const errors = [];
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    return { ok: false, errors: [{ code: "LASER_PARAMETERS", parameter: "$" }] };
+  const source = value;
+  for (const key of Object.keys(source))
+    if (!Object.hasOwn(definition2.params, key)) errors.push({ code: "LASER_UNKNOWN_PARAMETER", parameter: key });
+  for (const [key, d] of Object.entries(definition2.params)) {
+    const v = source[key];
+    if (typeof v !== d.type || typeof v === "number" && !Number.isFinite(v))
+      errors.push({ code: "LASER_PARAMETER_TYPE", parameter: key });
+    else if (d.enum && !d.enum.includes(v)) errors.push({ code: "LASER_PARAMETER_ENUM", parameter: key });
+    else if (typeof v === "number" && (d.min !== void 0 && v < d.min || d.max !== void 0 && v > d.max))
+      errors.push({ code: "LASER_PARAMETER_RANGE", parameter: key });
+  }
+  return errors.length ? { ok: false, errors } : { ok: true, errors, values: { ...source } };
+}
+
+// ../../../tmp/v11-example-21xGof/examples/shader-laser-card/src/main.ts
+var definition = await (await fetch("../shader-laser-card/parameters.json")).json();
+var initial = Object.fromEntries(
+  Object.entries(definition.params).map(([key, d]) => [key, d.defaultValue])
+);
+var query = new URLSearchParams(location.search);
+var test = query.get("test") === "1";
+if (test) document.documentElement.classList.add("test");
+var canvas = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas, pixelRatioCap: 2 });
+var scene = new Scene("W4-C01-laser-card");
+var device = director2.root.device;
+var gl = canvas.getContext("webgl2");
+function makeCamera(name, priority, visibility, clearColor) {
+  const node = new Node(name + "-camera");
+  scene.addChild(node);
+  node.setPosition(0, 0, 3);
+  const cam = node.addComponent(Camera);
+  cam.projection = Camera.ProjectionType.ORTHO;
+  cam.orthoHeight = 1;
+  cam.near = 0.1;
+  cam.far = 10;
+  cam.priority = priority;
+  cam.visibility = visibility;
+  cam.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  cam.clearColor = clearColor;
+  return cam;
+}
+var LAYER_HOLO = 1 << 21;
+var LAYER_EMBOSS = 1 << 22;
+var LAYER_SCREEN = 1 << 20;
+var holoCamera = makeCamera("holo", 0, LAYER_HOLO, new Color(0, 0, 0, 0));
+var embossCamera = makeCamera("emboss", 1, LAYER_EMBOSS, new Color(0, 0, 0, 0));
+var mainCamera = makeCamera("main", 2, LAYER_SCREEN, new Color(8, 9, 12, 255));
+var params = { ...initial };
+var time = 0;
+var paused = false;
+var released = false;
+var ownerID = 0;
+var updates = 0;
+var background = [8, 9, 12];
+var linearDiagnostic = false;
+var instance = null;
+var abort = new AbortController();
+var events = [];
+var listenerAdds = 0;
+var listenerRemoves = 0;
+var manualSteps = 0;
+var lastAction = { method: "native-scene-create", sequence: 0 };
+var memory = () => ({ bufferSize: device.memoryStatus.bufferSize, textureSize: device.memoryStatus.textureSize });
+function makeQuad() {
+  const mesh = utils.createMesh(
+    {
+      positions: [-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0],
+      uvs: [0, 0, 1, 0, 0, 1, 1, 1],
+      indices: [0, 1, 2, 1, 3, 2]
+    },
+    void 0,
+    { calculateBounds: true }
+  );
+  mesh.addRef();
+  return mesh;
+}
+function createInstance() {
+  const id = ++ownerID;
+  const mesh = makeQuad();
+  const defs = [holoEffectDefinition, embossEffectDefinition, sparkleEffectDefinition];
+  const effects = defs.map((d) => {
+    const eff = Object.assign(new EffectAsset(), JSON.parse(JSON.stringify(d)));
+    eff.addRef();
+    eff.onLoaded();
+    return eff;
+  });
+  const rtW = canvas.width, rtH = canvas.height;
+  const holoTarget = createAirRenderTarget({
+    name: `C01-holo-${id}`,
+    width: rtW,
+    height: rtH,
+    colorFormat: "rgba8",
+    depthFormat: "none",
+    samples: 1,
+    filter: "nearest",
+    sampleFallback: "error"
+  });
+  const detachHoloCamera = holoTarget.attachCamera(holoCamera);
+  const embossTarget = createAirRenderTarget({
+    name: `C01-emboss-${id}`,
+    width: rtW,
+    height: rtH,
+    colorFormat: "rgba8",
+    depthFormat: "none",
+    samples: 1,
+    filter: "nearest",
+    sampleFallback: "error"
+  });
+  const detachEmbossCamera = embossTarget.attachCamera(embossCamera);
+  const materials = [0, 1, 2].map((i) => {
+    const m = new Material();
+    m.initialize({
+      effectAsset: effects[i],
+      defines: { SHAPE_BOX: params.shape === "rounded-box" },
+      states: {
+        rasterizerState: { cullMode: gfx.CullMode.NONE },
+        depthStencilState: { depthTest: false, depthWrite: false },
+        blendState: {
+          targets: [
+            i === 2 ? {
+              blend: !linearDiagnostic,
+              blendSrc: gfx.BlendFactor.SRC_ALPHA,
+              blendDst: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA,
+              blendSrcAlpha: gfx.BlendFactor.ONE,
+              blendDstAlpha: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA
+            } : { blend: false }
+          ]
+        }
+      }
+    });
+    m.addRef();
+    return m;
+  });
+  const layers = [LAYER_HOLO, LAYER_EMBOSS, LAYER_SCREEN];
+  const names = [`c01-holo-${id}`, `c01-emboss-${id}`, `c01-sparkle-${id}`];
+  const nodes = [];
+  const renderers = [];
+  for (let i = 0; i < 3; i++) {
+    const n = new Node(names[i]);
+    n.layer = layers[i];
+    scene.addChild(n);
+    const r = n.addComponent(MeshRenderer);
+    r.mesh = mesh;
+    r.setSharedMaterial(materials[i], 0);
+    nodes.push(n);
+    renderers.push(r);
+  }
+  const unbinds = [];
+  unbinds.push(holoTarget.bindColor(materials[1], "holoTexture"));
+  const result = {
+    id,
+    nodes,
+    renderers,
+    mesh,
+    materials,
+    effects,
+    holoTarget,
+    embossTarget,
+    unbinds,
+    detachHoloCamera,
+    detachEmbossCamera,
+    unbindSparkle: null,
+    routeEmboss: null,
+    released: false
+  };
+  sync(result);
+  return result;
+}
+function sync(target) {
+  for (const rt of [target.holoTarget, target.embossTarget])
+    if (rt.info.width !== canvas.width || rt.info.height !== canvas.height) rt.resize(canvas.width, canvas.height);
+  const routeEmboss = params.embossEnabled === "on";
+  if (target.routeEmboss !== routeEmboss) {
+    target.unbindSparkle?.();
+    target.unbindSparkle = (routeEmboss ? target.embossTarget : target.holoTarget).bindColor(
+      target.materials[2],
+      "embossTexture"
+    );
+    target.routeEmboss = routeEmboss;
+  }
+  embossCamera.enabled = routeEmboss;
+  target.renderers[1].enabled = routeEmboss;
+  const [holoMat, embossMat, sparkleMat] = target.materials;
+  holoMat.setProperty(
+    "hs0",
+    new Vec4(params.holoRoughness, params.holoCrinkle, params.holoSparkle, params.holoFoilScale)
+  );
+  holoMat.setProperty(
+    "hs1",
+    new Vec4(params.holoSaturation, params.holoHueShift, time, params.holoEnabled === "on" ? 1 : 0)
+  );
+  holoMat.setProperty("hs2", new Vec4(canvas.width, canvas.height, 0, 0));
+  embossMat.setProperty(
+    "es0",
+    new Vec4(
+      params.embossDepth,
+      params.embossLightAngle,
+      params.embossShadowIntensity,
+      params.embossEnabled === "on" ? 1 : 0
+    )
+  );
+  embossMat.setProperty("es1", new Vec4(canvas.width, canvas.height, time, 0));
+  sparkleMat.setProperty(
+    "ss0",
+    new Vec4(params.sparkleSize, params.sparkleIntensity, params.sparkleThreshold, params.sparkleRayLength)
+  );
+  sparkleMat.setProperty("ss1", new Vec4(params.sparkleColorize, time, params.sparkleEnabled === "on" ? 1 : 0, 0));
+  sparkleMat.setProperty(
+    "ss2",
+    new Vec4(canvas.clientWidth, canvas.clientHeight, params.sparkleSeed, linearDiagnostic ? 1 : 0)
+  );
+  for (const m of target.materials) for (const pass of m.passes) pass.update();
+  updates++;
+}
+function retire(target) {
+  if (target.released) return { id: target.id, idempotent: true, refs: [] };
+  target.released = true;
+  target.unbindSparkle?.();
+  for (const unbind of target.unbinds) unbind();
+  target.detachHoloCamera();
+  target.detachEmbossCamera();
+  const holoDetached = holoCamera.targetTexture === null;
+  const embossDetached = embossCamera.targetTexture === null;
+  target.holoTarget.dispose();
+  target.embossTarget.dispose();
+  for (let i = 0; i < 3; i++) {
+    target.renderers[i].mesh = null;
+    target.renderers[i].setSharedMaterial(null, 0);
+    target.nodes[i].removeFromParent();
+    target.nodes[i].destroy();
+  }
+  for (const eff of target.effects) EffectAsset.remove(eff);
+  const refs = [
+    ["mesh", target.mesh],
+    ["holoMaterial", target.materials[0]],
+    ["embossMaterial", target.materials[1]],
+    ["sparkleMaterial", target.materials[2]],
+    ["holoEffect", target.effects[0]],
+    ["embossEffect", target.effects[1]],
+    ["sparkleEffect", target.effects[2]]
+  ];
+  return {
+    id: target.id,
+    idempotent: false,
+    renderersUnbound: target.renderers.every((r) => r.mesh === null && r.getSharedMaterial(0) === null),
+    nodesRemoved: target.nodes.every((n) => n.parent === null),
+    holoDetached,
+    embossDetached,
+    holoDisposed: target.holoTarget.info.disposed,
+    embossDisposed: target.embossTarget.info.disposed,
+    refs: refs.map(([kind, a]) => {
+      const before = a.refCount;
+      a.decRef();
+      const after = a.refCount;
+      if (after === 0) a.destroy();
+      return { kind, before, after, uuid: a.uuid };
+    })
+  };
+}
+function ensure() {
+  if (released) throw Object.assign(new Error("Laser Card released"), { code: "LASER_DISPOSED" });
+}
+function update(dt) {
+  const started = performance.now();
+  if (!released && instance) {
+    if (!paused) time += dt;
+    sync(instance);
+  }
+  if (perf.active) perf.updateCalls.push({ frame: director2.getTotalFrames(), ms: performance.now() - started });
+}
+var LaserUpdater = class extends Component {
+  update(dt) {
+    update(dt);
+  }
+};
+var updater = scene.children[0].addComponent(LaserUpdater);
+var clock = null;
+var DOMAINS = [
+  [0.5, 0.5],
+  [0.45, 0.5],
+  [0.5, 0.35],
+  [0.5, 0.65],
+  [0.5, 0.2],
+  [0.5, 0.8],
+  [0.3125, 0.5],
+  [0.6875, 0.5],
+  [0.08, 0.5],
+  [0.92, 0.5],
+  [0.5, 0.08],
+  [0.5, 0.92],
+  [0.25, 0.25],
+  [0.75, 0.75],
+  [0.35, 0.66]
+];
+var samplePoints = () => DOMAINS.map(([u, v]) => ({
+  x: Math.max(0, Math.min(canvas.width - 1, Math.floor(u * canvas.width))),
+  y: Math.max(0, Math.min(canvas.height - 1, Math.floor(v * canvas.height)))
+})).filter((p, i, all) => all.findIndex((q) => q.x === p.x && q.y === p.y) === i);
+var gpuPixels = [];
+var gpuReceipt = null;
+function afterDraw() {
+  if (perf.active) return;
+  gpuPixels = samplePoints().map((p) => {
+    const bytes = new Uint8Array(4);
+    gl.readPixels(p.x, p.y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+    return { ...p, rgba: Array.from(bytes) };
+  });
+  gpuReceipt = {
+    frame: director2.getTotalFrames(),
+    time,
+    canvas: { width: canvas.width, height: canvas.height },
+    glViewport: Array.from(gl.getParameter(gl.VIEWPORT)),
+    defaultFramebuffer: gl.getParameter(gl.FRAMEBUFFER_BINDING) === null,
+    drawCalls: device.numDrawCalls,
+    glError: gl.getError(),
+    background: [...background],
+    cameras: [holoCamera.priority, embossCamera.priority, mainCamera.priority],
+    holoTargetAttached: holoCamera.targetTexture !== null,
+    embossTargetAttached: embossCamera.targetTexture !== null,
+    mainTargetNull: mainCamera.targetTexture === null
+  };
+}
+director2.on(Director2.EVENT_AFTER_DRAW, afterDraw);
+listenerAdds++;
+var perf = {
+  active: false,
+  frames: [],
+  updateCalls: [],
+  commands: [],
+  draws: [],
+  queue: [],
+  queries: [],
+  gpu: [],
+  queryEvents: [],
+  queryFrame: 0,
+  startedAtMs: 0,
+  readPixelsDuringWindow: 0,
+  fixedStart: null,
+  restorers: [],
+  last: 0,
+  begin: 0,
+  currentQuery: null,
+  extension: null
+};
+instance = createInstance();
+app.run(scene);
+if (test) {
+  game.pause();
+  clock = createStepClock();
+  clock.begin();
+  await clock.step(0);
+  manualSteps++;
+}
+function startPerformance() {
+  ensure();
+  if (perf.active) throw new Error("PERF_ACTIVE");
+  if (clock) {
+    clock.end();
+    clock = null;
+  }
+  paused = false;
+  perf.active = true;
+  perf.startedAtMs = performance.now();
+  perf.readPixelsDuringWindow = 0;
+  perf.last = 0;
+  perf.frames = [];
+  perf.updateCalls = [];
+  perf.commands = [];
+  perf.draws = [];
+  perf.queue = [];
+  perf.gpu = [];
+  perf.queryEvents = [];
+  perf.extension = gl.getExtension("EXT_disjoint_timer_query_webgl2");
+  function wrap(object, key, array) {
+    const original = object[key];
+    object[key] = function(...args) {
+      const t = performance.now();
+      try {
+        return original.apply(this, args);
+      } finally {
+        array.push({ frame: director2.getTotalFrames(), name: key, ms: performance.now() - t });
+      }
+    };
+    perf.restorers.push(() => object[key] = original);
+  }
+  const command = device.commandBuffer;
+  for (const key of [
+    "begin",
+    "end",
+    "beginRenderPass",
+    "endRenderPass",
+    "bindPipelineState",
+    "bindDescriptorSet",
+    "bindInputAssembler",
+    "draw"
+  ])
+    if (typeof command[key] === "function") wrap(command, key, perf.commands);
+  const readPixelsOriginal = gl.readPixels;
+  gl.readPixels = function(...args) {
+    perf.readPixelsDuringWindow++;
+    return readPixelsOriginal.apply(this, args);
+  };
+  perf.restorers.push(() => gl.readPixels = readPixelsOriginal);
+  for (const key of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"])
+    wrap(gl, key, perf.draws);
+  wrap(device.queue, "submit", perf.queue);
+  director2.on(Director2.EVENT_BEFORE_DRAW, perfBefore);
+  director2.on(Director2.EVENT_AFTER_DRAW, perfAfter);
+  listenerAdds += 2;
+  perf.fixedStart = snapshot();
+  game.resume();
+}
+function perfBefore() {
+  perf.begin = performance.now();
+  if (perf.extension && !perf.currentQuery) {
+    const q = gl.createQuery();
+    if (q) {
+      perf.currentQuery = q;
+      perf.queryFrame = director2.getTotalFrames();
+      perf.queryEvents.push({ frame: perf.queryFrame, event: "begin" });
+      gl.beginQuery(perf.extension.TIME_ELAPSED_EXT, q);
+    }
+  }
+}
+function perfAfter() {
+  const now = performance.now();
+  if (perf.last)
+    perf.frames.push({
+      frame: director2.getTotalFrames(),
+      intervalMs: now - perf.last,
+      renderEnvelopeMs: now - perf.begin,
+      drawCalls: device.numDrawCalls,
+      bufferBytes: memory().bufferSize,
+      textureBytes: memory().textureSize
+    });
+  perf.last = now;
+  if (perf.currentQuery) {
+    gl.endQuery(perf.extension.TIME_ELAPSED_EXT);
+    perf.queries.push({ query: perf.currentQuery, frame: perf.queryFrame });
+    perf.queryEvents.push({ frame: perf.queryFrame, event: "end" });
+    perf.currentQuery = null;
+  }
+  pollQueries();
+}
+function pollQueries() {
+  for (let i = perf.queries.length - 1; i >= 0; i--) {
+    const entry = perf.queries[i], q = entry.query;
+    if (gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) {
+      const disjoint = !!gl.getParameter(perf.extension.GPU_DISJOINT_EXT);
+      const nanoseconds = gl.getQueryParameter(q, gl.QUERY_RESULT);
+      perf.queryEvents.push({ frame: entry.frame, event: "resolved", disjoint, nanoseconds });
+      if (!disjoint) perf.gpu.push({ frame: entry.frame, ms: nanoseconds / 1e6 });
+      gl.deleteQuery(q);
+      perf.queryEvents.push({ frame: entry.frame, event: "deleted", nativeIsQueryAfter: gl.isQuery(q) });
+      perf.queries.splice(i, 1);
+    }
+  }
+}
+async function stopPerformance() {
+  perf.active = false;
+  game.pause();
+  director2.off(Director2.EVENT_BEFORE_DRAW, perfBefore);
+  director2.off(Director2.EVENT_AFTER_DRAW, perfAfter);
+  listenerRemoves += 2;
+  for (const restore of perf.restorers.splice(0)) restore();
+  for (let i = 0; i < 25 && perf.queries.length; i++) {
+    pollQueries();
+    if (perf.queries.length) await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  for (const entry of perf.queries.splice(0)) {
+    perf.queryEvents.push({ frame: entry.frame, event: "timeout" });
+    gl.deleteQuery(entry.query);
+    perf.queryEvents.push({ frame: entry.frame, event: "deleted", nativeIsQueryAfter: gl.isQuery(entry.query) });
+  }
+  return {
+    fixedStart: perf.fixedStart,
+    fixedEnd: snapshot(),
+    frames: perf.frames,
+    updateCalls: perf.updateCalls,
+    commands: perf.commands,
+    draws: perf.draws,
+    queueBookkeeping: perf.queue,
+    gpuSamples: perf.gpu,
+    queryEvents: perf.queryEvents,
+    warmupFrames: 30,
+    window: {
+      start: perf.frames[0]?.frame,
+      end: perf.frames.at(-1)?.frame,
+      startedAtMs: perf.startedAtMs,
+      endedAtMs: performance.now(),
+      durationMs: perf.frames.reduce((n, r) => n + r.intervalMs, 0)
+    },
+    timerAvailable: !!perf.extension,
+    readPixelsDuringWindow: perf.readPixelsDuringWindow,
+    device: { renderer: device.renderer, vendor: device.vendor },
+    viewport: {
+      width: innerWidth,
+      height: innerHeight,
+      dpr: devicePixelRatio,
+      backing: { width: canvas.width, height: canvas.height }
+    },
+    memory: memory(),
+    methods: {
+      commands: "CPU native gfx method wall envelope; includes immediate GL dispatch, not pure encoding",
+      draws: "CPU actual GL draw dispatch only, same Cocos context",
+      queue: "CPU statistics bookkeeping, not GPU command submission",
+      frames: "native AFTER_DRAW callback interval, not monitor presentation",
+      gpu: "TOOL_DIAGNOSTIC same-context native BEFORE_DRAW/AFTER_DRAW TIME_ELAPSED_EXT",
+      passes: "three-pass composition: holo\u2192RT, emboss\u2192RT, sparkle\u2192screen per frame"
+    }
+  };
+}
+function snapshot() {
+  return {
+    viewport: { width: innerWidth, height: innerHeight },
+    dpr: devicePixelRatio,
+    seed: params.sparkleSeed,
+    seedMethod: "deterministic composition; seed in sparkle hash domain",
+    simulationStep: clock?.stepped ?? manualSteps,
+    input: { ...lastAction },
+    params: { ...params },
+    time,
+    paused,
+    released,
+    background: [...background],
+    linearDiagnostic,
+    routing: {
+      holoSource: params.holoEnabled === "on" ? "holographic" : "neutral-checker",
+      embossCameraEnabled: embossCamera.enabled,
+      sampleSource: instance?.routeEmboss ? "emboss-target" : "holo-target",
+      expectedPasses: instance?.routeEmboss ? 3 : 2,
+      retainedTargets: instance ? 2 : 0
+    },
+    layers: {
+      holo: params.holoEnabled,
+      emboss: params.embossEnabled,
+      sparkle: params.sparkleEnabled
+    },
+    frame: director2.getTotalFrames(),
+    updates,
+    instance: instance?.id,
+    shaderPasses: instance ? instance.materials.flatMap(
+      (m) => m.passes.map((p) => ({ program: p.program, shaderCompiled: !!p.getShaderVariant() }))
+    ) : [],
+    canvas: {
+      width: canvas.width,
+      height: canvas.height,
+      css: { width: canvas.clientWidth, height: canvas.clientHeight }
+    },
+    renderTargets: instance ? {
+      holo: {
+        width: instance.holoTarget.info.width,
+        height: instance.holoTarget.info.height,
+        attached: holoCamera.targetTexture !== null
+      },
+      emboss: {
+        width: instance.embossTarget.info.width,
+        height: instance.embossTarget.info.height,
+        attached: embossCamera.targetTexture !== null
+      }
+    } : null,
+    pixels: gpuPixels,
+    gpuReceipt,
+    memory: memory(),
+    listeners: { adds: listenerAdds, removes: listenerRemoves },
+    events: [...events],
+    oneCanvas: document.querySelectorAll("canvas").length
+  };
+}
+async function step(dt = 0) {
+  ensure();
+  if (!clock) {
+    game.pause();
+    clock = createStepClock();
+    clock.begin();
+  }
+  await clock.step(dt);
+  manualSteps++;
+  return snapshot();
+}
+async function set(values) {
+  ensure();
+  lastAction = { method: "native-parameter-api", sequence: lastAction.sequence + 1, input: values };
+  const checked = validate(definition, values);
+  if (!checked.ok) return checked;
+  const oldShape = params.shape;
+  params = { ...checked.values };
+  let retirement = null;
+  if (oldShape !== params.shape) {
+    if (instance) retirement = retire(instance);
+    instance = createInstance();
+  } else if (instance) sync(instance);
+  return { ok: true, retirement, snapshot: snapshot() };
+}
+var releasePromise = null;
+function release() {
+  if (releasePromise) return releasePromise;
+  released = true;
+  paused = true;
+  updater.enabled = false;
+  director2.off(Director2.EVENT_AFTER_DRAW, afterDraw);
+  listenerRemoves++;
+  abort.abort();
+  for (const b of Array.from(document.querySelectorAll("button"))) b.disabled = true;
+  const retirement = instance ? retire(instance) : null;
+  instance = null;
+  releasePromise = Promise.resolve(app.close()).then((receipt) => ({
+    retirement,
+    receipt,
+    listenerAdds,
+    listenerRemoves,
+    sceneCleared: app.getScene() === null
+  }));
+  return releasePromise;
+}
+async function cycles() {
+  ensure();
+  if (instance) {
+    retire(instance);
+    instance = null;
+    await step(0);
+  }
+  const rows = [];
+  let warm = createInstance();
+  await step(0);
+  retire(warm);
+  await step(0);
+  await step(0);
+  for (let index = 0; index < 100; index++) {
+    const before = memory();
+    const item = createInstance();
+    await step(0);
+    const created = memory();
+    const refsBefore = item.materials.map((m) => m.refCount);
+    const trace = retire(item), repeat = retire(item);
+    await step(0);
+    await step(0);
+    rows.push({
+      index,
+      id: item.id,
+      before,
+      created,
+      after: memory(),
+      refsBefore,
+      trace,
+      repeat,
+      nodeValid: item.nodes.every((n) => n.isValid),
+      assetsValid: [...item.materials, ...item.effects, item.mesh].map((a) => a.isValid),
+      registryPresent: item.effects.some((e) => EffectAsset.get(e.name) === e)
+    });
+  }
+  instance = createInstance();
+  await step(0);
+  return {
+    rows,
+    borrowed: ["runtime", "native scheduler", "builtin resources", "program/PSO cache"],
+    listeners: { adds: listenerAdds, removes: listenerRemoves }
+  };
+}
+async function linearProbe() {
+  ensure();
+  const before = memory(), previousTarget = mainCamera.targetTexture;
+  const clear = mainCamera.clearColor.clone();
+  const target = createAirRenderTarget({
+    name: "C01-linear-diagnostic",
+    width: canvas.width,
+    height: canvas.height,
+    colorFormat: "rgba8",
+    depthFormat: "none",
+    samples: 1,
+    filter: "nearest"
+  });
+  const detach = target.attachCamera(mainCamera);
+  let captured = null, pixels = [];
+  let detached = false;
+  try {
+    linearDiagnostic = true;
+    mainCamera.clearColor = new Color(0, 0, 0, 0);
+    if (instance) retire(instance);
+    instance = createInstance();
+    await step(0);
+    target.resolve();
+    captured = snapshot();
+    pixels = samplePoints().map((p) => ({
+      ...p,
+      rgba: Array.from(target.readColor({ x: p.x, y: p.y, width: 1, height: 1 }))
+    }));
+  } finally {
+    detach();
+    detached = mainCamera.targetTexture === previousTarget;
+    target.dispose();
+    linearDiagnostic = false;
+    mainCamera.clearColor = clear;
+    if (instance) retire(instance);
+    instance = createInstance();
+    await step(0);
+    await step(0);
+  }
+  return {
+    ...captured,
+    pixels,
+    gpuReceipt: {
+      frame: captured.frame - 1,
+      time: captured.time,
+      canvas: { width: captured.canvas.width, height: captured.canvas.height },
+      targetRGBA8: true,
+      transparentClear: true,
+      detached,
+      disposed: target.info.disposed,
+      glError: gl.getError()
+    },
+    memoryBefore: before,
+    memoryAfter: memory()
+  };
+}
+var controls = document.querySelector("#parameters");
+for (const [key, d] of Object.entries(definition.params)) {
+  if (key === "time") continue;
+  const label = document.createElement("label");
+  label.textContent = key;
+  let control;
+  if (d.enum) {
+    control = document.createElement("select");
+    for (const option of d.enum) {
+      const o = document.createElement("option");
+      o.value = option;
+      o.textContent = option;
+      control.append(o);
+    }
+  } else {
+    control = document.createElement("input");
+    control.type = "range";
+    control.min = String(d.min);
+    control.max = String(d.max);
+    control.step = String(d.step);
+  }
+  control.value = String(d.defaultValue);
+  control.dataset.parameter = key;
+  control.addEventListener(
+    "input",
+    (e) => {
+      events.push({ type: `parameter:${key}`, isTrusted: e.isTrusted, frame: director2.getTotalFrames() });
+      void set({ ...params, [key]: d.type === "number" ? Number(control.value) : control.value });
+    },
+    { signal: abort.signal }
+  );
+  label.append(control);
+  controls.append(label);
+}
+for (const action of ["pause", "resume", "reset", "release"])
+  document.getElementById(action).addEventListener(
+    "click",
+    (event) => {
+      events.push({ type: action, isTrusted: event.isTrusted, frame: director2.getTotalFrames() });
+      if (action === "pause") paused = true;
+      else if (action === "resume") paused = false;
+      else if (action === "reset") {
+        time = 0;
+        void set(initial);
+      } else void release();
+    },
+    { signal: abort.signal }
+  );
+Object.assign(window, {
+  __laser: {
+    ready: true,
+    definition,
+    snapshot,
+    step,
+    set,
+    setTime(value) {
+      ensure();
+      if (!Number.isFinite(value) || value < 0) throw new Error("LASER_TIME");
+      time = value;
+      lastAction = { method: "native-time-api", sequence: lastAction.sequence + 1, input: value };
+      if (instance) sync(instance);
+    },
+    cycles,
+    linearProbe,
+    release,
+    startPerformance,
+    stopPerformance,
+    resumePacer() {
+      ensure();
+      if (clock) {
+        clock.end();
+        clock = null;
+      }
+      paused = true;
+      game.resume();
+    },
+    pausePacer() {
+      game.pause();
+      return snapshot();
+    },
+    setPresentation(value) {
+      ensure();
+      if (value.background.length !== 3 || value.background.some((x) => !Number.isInteger(x) || x < 0 || x > 255))
+        throw new Error("LASER_BACKGROUND");
+      background = [...value.background];
+      if (value.linearDiagnostic !== void 0 && value.linearDiagnostic !== linearDiagnostic)
+        throw new Error("LASER_DIAGNOSTIC_USE_LINEAR_PROBE");
+      mainCamera.clearColor = new Color(...background, 255);
+      if (instance) sync(instance);
+    },
+    recreate: async () => {
+      ensure();
+      const trace = instance ? retire(instance) : null;
+      instance = createInstance();
+      await step(0);
+      return { trace, snapshot: snapshot() };
+    },
+    pause() {
+      paused = true;
+    },
+    resume() {
+      paused = false;
+    }
+  }
+});
+window.addEventListener(
+  "pagehide",
+  () => {
+    void release();
+  },
+  { once: true, signal: abort.signal }
+);
+installShaderLifecycle({
+  label: "shader-laser-card",
+  isDisposed: () => released,
+  getInstance: () => instance,
+  createInstance: () => {
+    ensure();
+    instance = createInstance();
+    return instance;
+  },
+  retireInstance: (target) => {
+    const trace = retire(target);
+    if (instance === target) instance = null;
+    return trace;
+  },
+  ownedAssets: (item) => [
+    { name: "laser-mesh", ref: item.mesh },
+    { name: "laser-holo-material", ref: item.materials[0] },
+    { name: "laser-emboss-material", ref: item.materials[1] },
+    { name: "laser-sparkle-material", ref: item.materials[2] },
+    { name: "laser-holo-effect", ref: item.effects[0] },
+    { name: "laser-emboss-effect", ref: item.effects[1] },
+    { name: "laser-sparkle-effect", ref: item.effects[2] }
+  ],
+  stepClock: clock ? async () => {
+    await clock.step(1 / 60);
+  } : void 0
+});

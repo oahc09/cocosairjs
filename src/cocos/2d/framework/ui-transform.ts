@@ -681,7 +681,7 @@ export class UITransform extends Component {
                 if (uiTransform && uiTransform.contentSize.width && uiTransform.contentSize.height) {
                     uiTransform._selfBoundingBox(_rect);
                     // Must combine all matrix because rect can only be transformed once.
-                    Mat4.multiply(_matrix, child.worldMatrix, _mat4_temp);
+                    Mat4.multiply(_matrix, _mat4_temp, child.worldMatrix);
                     _rect.transformMat4(_matrix);
                     if (rect.width === 0) {
                         // Initializing
@@ -695,7 +695,7 @@ export class UITransform extends Component {
         if (this._contentSize.width && this._contentSize.height) {
             this._selfBoundingBox(_rect);
             // Must combine all matrix because rect can only be transformed once.
-            Mat4.multiply(_matrix, this.node.worldMatrix, _mat4_temp);
+            Mat4.multiply(_matrix, _mat4_temp, this.node.worldMatrix);
             _rect.transformMat4(_matrix);
             if (rect.width === 0) {
                 // Initializing

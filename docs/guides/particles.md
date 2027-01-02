@@ -32,7 +32,18 @@ const particles = createAirParticleSystem({
 
 `pause()` 保留当前粒子与播放时间；`stopEmitting()` 停止生成，已有粒子继续衰减；`stop()` 清空。返回值没有单独的 dispose：销毁 `particles.node`，在原生延迟销毁边界后释放模型和缓冲。共享 Texture、Mesh、Material 仍由业务所有者负责，不能按组件数重复销毁。默认内建材质继续由引擎资源管理器持有。
 
-CPU 拖尾可以初始关闭，稍后通过 `particles.trailModule!.enable = true` 开启；原生下一次 update 会先初始化所属系统、材质和缓冲，再模拟粒子。检查下一帧的实际拖尾画面/索引，不能仅以 enable 已变为 true 作为成功。建议在激活前配置寿命、容量和拖尾曲线；这些值影响原生拖尾缓冲规模。
+CPU 拖尾可以初始关闭，稍后通过 `particles.trailModule!.enable = true` 开启。原生缓冲随实际存活的轨迹点扩容，支持 32 位索引的设备可绘制超过 65,536 个顶点的拖尾。拖尾寿命和最小间距决定历史点数量。用实际索引绘制验证效果。
+
+## 空间力场与软粒子
+
+`setAirParticleForceField(system, { center, radial, swirl, drag, radius })` 在原生 CPU 模拟中逐粒子改变速度。中心使用粒子系统的模拟空间，`radial` 为正时吸引、为负时排斥，`swirl` 绕 Y 轴产生切向加速度。可选 `radius` 内线性衰减，`drag` 控制每秒速度阻尼。传入 `null` 清除空间力场，保留之前启用的生命周期力曲线。
+
+`createAirSoftParticleMaterial({ depthTarget, fadeDistance, texture })` 返回
+`{ material, dispose }`。使用与粒子相机相同投影、视口和像素尺寸的前置相机，将
+不透明物体绘制到带 `depth24-stencil8` 的独立目标。通过
+`system.setSharedMaterial(material, 0)` 为原生 CPU 粒子启用逐片元深度渐隐。
+`fadeDistance` 使用视空间距离，传 0 可关闭渐隐。当前软粒子路径为 WebGL2
+加色材质。先销毁粒子节点并等待延迟释放边界，再释放材质绑定及深度目标。
 
 ## CPU、GPU 与空间
 

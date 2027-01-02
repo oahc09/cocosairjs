@@ -1,0 +1,1576 @@
+// ../../../tmp/v11-example-nJYQpP/examples/shader-input-dissolve/src/main.ts
+import {
+  createAirApp,
+  createStepClock,
+  createAirRenderTarget,
+  Scene,
+  Node,
+  Camera,
+  MeshRenderer,
+  Material,
+  EffectAsset,
+  Texture2D,
+  Color,
+  Vec4,
+  utils,
+  director as director2,
+  Director as Director2,
+  game,
+  gfx,
+  Component
+} from "cocosair";
+
+// ../../../tmp/v11-example-nJYQpP/examples/shader-input-dissolve/src/image-source.ts
+async function decodePngLocally(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let offset = 8, width = 0, height = 0, bitDepth = 0, colorType = 0;
+  const idat = [];
+  while (offset + 8 <= bytes.byteLength) {
+    const length = view.getUint32(offset);
+    const type = String.fromCharCode(bytes[offset + 4], bytes[offset + 5], bytes[offset + 6], bytes[offset + 7]);
+    const data = bytes.subarray(offset + 8, offset + 8 + length);
+    if (type === "IHDR") {
+      width = view.getUint32(offset + 8);
+      height = view.getUint32(offset + 12);
+      bitDepth = data[8];
+      colorType = data[9];
+    } else if (type === "IDAT") idat.push(data);
+    else if (type === "IEND") break;
+    offset += 12 + length;
+  }
+  if (bitDepth !== 8 || colorType !== 6) throw new Error("INPUTDISSOLVE_PNG_FORMAT");
+  const compressed = new Uint8Array(idat.reduce((n, part) => n + part.length, 0));
+  let at = 0;
+  for (const part of idat) {
+    compressed.set(part, at);
+    at += part.length;
+  }
+  const blobStream = new Blob([
+    compressed
+  ]).stream();
+  const inflated = new Uint8Array(
+    await new Response(blobStream.pipeThrough(new DecompressionStream("deflate"))).arrayBuffer()
+  );
+  const bpp = 4, stride = width * bpp;
+  const raw = new Uint8Array(height * stride);
+  let src = 0;
+  for (let y = 0; y < height; y++) {
+    const filter = inflated[src++];
+    const rowStart = y * stride;
+    for (let x = 0; x < stride; x++) {
+      const value = inflated[src++];
+      const left = x >= bpp ? raw[rowStart + x - bpp] : 0;
+      const up = y > 0 ? raw[rowStart - stride + x] : 0;
+      const upLeft = y > 0 && x >= bpp ? raw[rowStart - stride + x - bpp] : 0;
+      let out;
+      switch (filter) {
+        case 0:
+          out = value;
+          break;
+        case 1:
+          out = value + left;
+          break;
+        case 2:
+          out = value + up;
+          break;
+        case 3:
+          out = value + (left + up >> 1);
+          break;
+        case 4: {
+          const p = left + up - upLeft, pa = Math.abs(p - left), pb = Math.abs(p - up), pc = Math.abs(p - upLeft);
+          out = value + (pa <= pb && pa <= pc ? left : pb <= pc ? up : upLeft);
+          break;
+        }
+        default:
+          throw new Error("INPUTDISSOLVE_PNG_FILTER");
+      }
+      raw[rowStart + x] = out & 255;
+    }
+  }
+  return { width, height, data: Array.from(raw) };
+}
+function premultipliedImage(data) {
+  const bytes = new Uint8Array(data.length);
+  const decode = (x) => x / 255 <= 0.04045 ? x / 255 / 12.92 : Math.pow((x / 255 + 0.055) / 1.055, 2.4);
+  for (let i = 0; i < data.length; i += 4) {
+    const alpha = data[i + 3] / 255;
+    for (let c = 0; c < 3; c++)
+      bytes[i + c] = Math.round(Math.max(0, Math.min(1, decode(data[i + c]) * alpha)) * 255);
+    bytes[i + 3] = data[i + 3];
+  }
+  return bytes;
+}
+
+// ../../../tmp/v11-example-nJYQpP/examples/shader-input-dissolve/src/effect.generated.ts
+var contentEffectDefinition = {
+  name: "air-w4-c04-content",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "air-w4-c04-content-program",
+          rasterizerState: { cullMode: 0 },
+          depthStencilState: { depthTest: true, depthWrite: true },
+          blendState: { targets: [{ blend: false }] },
+          properties: {
+            params: { value: [0, 8, 0, 0] },
+            flags: { value: [1, 0, 0, 0] },
+            params2: { value: [1, 1, 1, 1] }
+          }
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "air-w4-c04-content-program",
+      hash: 9000451,
+      builtins: {
+        statistics: { CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 47, CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 7 },
+        globals: {
+          blocks: [
+            { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+            { name: "CCCamera", defines: [], set: 0, binding: 1 }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [],
+      attributes: [
+        { name: "a_position", defines: [], format: 32, location: 0 },
+        { name: "a_texCoord", defines: [], format: 21, location: 2 }
+      ],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 16,
+          members: [
+            { name: "params", type: 16, count: 1 },
+            { name: "flags", type: 16, count: 1 },
+            { name: "params2", type: 16, count: 1 }
+          ]
+        }
+      ],
+      samplerTextures: [],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl1: {
+        vert: "precision highp float;\nuniform highp mat4 cc_matView;\nuniform highp mat4 cc_matViewInv;\nuniform highp mat4 cc_matProj;\nuniform highp mat4 cc_matProjInv;\nuniform highp mat4 cc_matViewProj;\nuniform highp mat4 cc_matViewProjInv;\nuniform highp vec4 cc_cameraPos;\nuniform mediump vec4 cc_surfaceTransform;\nuniform mediump vec4 cc_screenScale;\nuniform mediump vec4 cc_exposure;\nuniform mediump vec4 cc_mainLitDir;\nuniform mediump vec4 cc_mainLitColor;\nuniform mediump vec4 cc_ambientSky;\nuniform mediump vec4 cc_ambientGround;\nuniform mediump vec4 cc_fogColor;\nuniform mediump vec4 cc_fogBase;\nuniform mediump vec4 cc_fogAdd;\nuniform mediump vec4 cc_nearFar;\nuniform mediump vec4 cc_viewPort;\nuniform highp mat4 cc_matWorld;\nuniform highp mat4 cc_matWorldIT;\nuniform highp vec4 cc_lightingMapUVParam;\nuniform highp vec4 cc_localShadowBias;\nattribute highp vec3 a_position;\nattribute mediump vec2 a_texCoord;\nvarying mediump vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        frag: "precision highp float; void main(){gl_FragColor=vec4(0.0);}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// C04 procedural content stage: deterministic native shader content (route 2). The pattern is\n// generated IN the shader \u2014 no CPU texture and no scene graph stand-in. Output is premultiplied\n// rgba8 storage for the dissolve stage to sample.\nprecision highp float;\nprecision highp int;\nin highp vec2 v_uv;\nuniform Constants {\n    vec4 params;  // time, bands, reserved, reserved\n    vec4 flags;   // aspect, reserved, reserved, solid-color mode\n    vec4 params2; // colorOverride rgb + alpha (rendered slabs)\n};\nout vec4 cc_FragColor;\n// Integer hash identical on GPU (uint32) and CPU (JS >>> 0): no sin/fract float drift.\nuint hashU32(uint x) {\n    x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16;\n    return x;\n}\nfloat hash01(uvec2 xy) {\n    return float(hashU32(xy.x + 19349663u * xy.y)) / 4294967295.0;\n}\nvoid main() {\n    // Solid-color mode (rendered-route scene slabs): output the override color directly,\n    // premultiplied \u2014 a real MeshRenderer material color, not a procedural pattern.\n    if (flags.z > 0.5) {\n        cc_FragColor = vec4(params2.rgb * params2.a, params2.a);\n        return;\n    }\n    vec2 uv = v_uv;\n    // Deterministic procedural content: banded gradient + per-band uint-hash luminance,\n    // exactly reproducible by the CPU oracle (same uint32 chain in JS).\n    float bands = max(params.y, 1.0);\n    float band = floor(uv.x * bands);\n    float lum = 0.2 + 0.6 * hash01(uvec2(uint(band), uint(floor(params.x * 60.0))));\n    float vertical = smoothstep(0.0, 1.0, uv.y);\n    vec3 rgb = mix(vec3(lum * 0.2, lum * 0.5, lum), vec3(lum, lum * 0.6, lum * 0.3), vertical);\n    float alpha = 1.0;\n    // Premultiplied rgba8 storage.\n    cc_FragColor = vec4(rgb * alpha, alpha);\n}\n"
+      },
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// C04 procedural content stage: deterministic native shader content (route 2). The pattern is\n// generated IN the shader \u2014 no CPU texture and no scene graph stand-in. Output is premultiplied\n// rgba8 storage for the dissolve stage to sample.\nprecision highp float;\nprecision highp int;\nin highp vec2 v_uv;\nlayout(set = 1, binding = 0) uniform Constants {\n    vec4 params;  // time, bands, reserved, reserved\n    vec4 flags;   // aspect, reserved, reserved, solid-color mode\n    vec4 params2; // colorOverride rgb + alpha (rendered slabs)\n};\nout vec4 cc_FragColor;\n// Integer hash identical on GPU (uint32) and CPU (JS >>> 0): no sin/fract float drift.\nuint hashU32(uint x) {\n    x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16;\n    return x;\n}\nfloat hash01(uvec2 xy) {\n    return float(hashU32(xy.x + 19349663u * xy.y)) / 4294967295.0;\n}\nvoid main() {\n    // Solid-color mode (rendered-route scene slabs): output the override color directly,\n    // premultiplied \u2014 a real MeshRenderer material color, not a procedural pattern.\n    if (flags.z > 0.5) {\n        cc_FragColor = vec4(params2.rgb * params2.a, params2.a);\n        return;\n    }\n    vec2 uv = v_uv;\n    // Deterministic procedural content: banded gradient + per-band uint-hash luminance,\n    // exactly reproducible by the CPU oracle (same uint32 chain in JS).\n    float bands = max(params.y, 1.0);\n    float band = floor(uv.x * bands);\n    float lum = 0.2 + 0.6 * hash01(uvec2(uint(band), uint(floor(params.x * 60.0))));\n    float vertical = smoothstep(0.0, 1.0, uv.y);\n    vec3 rgb = mix(vec3(lum * 0.2, lum * 0.5, lum), vec3(lum, lum * 0.6, lum * 0.3), vertical);\n    float alpha = 1.0;\n    // Premultiplied rgba8 storage.\n    cc_FragColor = vec4(rgb * alpha, alpha);\n}\n"
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+var dissolveEffectDefinition = {
+  name: "air-w4-c04-dissolve",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "air-w4-c04-dissolve-program",
+          rasterizerState: { cullMode: 0 },
+          depthStencilState: { depthTest: true, depthWrite: true },
+          blendState: { targets: [{ blend: false }] },
+          properties: { params: { value: [0.35, 3, 0.25, 0] }, flags: { value: [0, 1, 0, 1] } }
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "air-w4-c04-dissolve-program",
+      hash: 9000452,
+      builtins: {
+        statistics: { CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 47, CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 10 },
+        globals: {
+          blocks: [
+            { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+            { name: "CCCamera", defines: [], set: 0, binding: 1 }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [],
+      attributes: [
+        { name: "a_position", defines: [], format: 32, location: 0 },
+        { name: "a_texCoord", defines: [], format: 21, location: 2 }
+      ],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 16,
+          members: [
+            { name: "params", type: 16, count: 1 },
+            { name: "flags", type: 16, count: 1 }
+          ]
+        }
+      ],
+      samplerTextures: [
+        { name: "sourceTexture", type: 28, count: 1, defines: [], stageFlags: 16, set: 1, binding: 1 }
+      ],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl1: {
+        vert: "precision highp float;\nuniform highp mat4 cc_matView;\nuniform highp mat4 cc_matViewInv;\nuniform highp mat4 cc_matProj;\nuniform highp mat4 cc_matProjInv;\nuniform highp mat4 cc_matViewProj;\nuniform highp mat4 cc_matViewProjInv;\nuniform highp vec4 cc_cameraPos;\nuniform mediump vec4 cc_surfaceTransform;\nuniform mediump vec4 cc_screenScale;\nuniform mediump vec4 cc_exposure;\nuniform mediump vec4 cc_mainLitDir;\nuniform mediump vec4 cc_mainLitColor;\nuniform mediump vec4 cc_ambientSky;\nuniform mediump vec4 cc_ambientGround;\nuniform mediump vec4 cc_fogColor;\nuniform mediump vec4 cc_fogBase;\nuniform mediump vec4 cc_fogAdd;\nuniform mediump vec4 cc_nearFar;\nuniform mediump vec4 cc_viewPort;\nuniform highp mat4 cc_matWorld;\nuniform highp mat4 cc_matWorldIT;\nuniform highp vec4 cc_lightingMapUVParam;\nuniform highp vec4 cc_localShadowBias;\nattribute highp vec3 a_position;\nattribute mediump vec2 a_texCoord;\nvarying mediump vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        frag: "precision highp float; void main(){gl_FragColor=vec4(0.0);}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// C04 dissolve stage: full E01 mother noise (MaterialX/OSL Perlin, 3-octave fbm) + reveal\n// mask over ANY input route. Only alpha is scaled (straight alpha, RGB preserved).\n// Endpoints: progress<=0 -> EXACT identity (mask 1); progress>=1 -> EXACT transparent;\n// disabled -> true input-copy pass (one OETF at display, never two).\n// Modified GLSL port, 2026-10-09 lineage: MaterialX/OSL 2D gradient/hash only.\n// Copyright (c) 2009-2010 Sony Pictures Imageworks Inc., et al. SPDX-License-Identifier: BSD-3-Clause.\n// Full notices accompany this example in THIRD_PARTY_NOTICES.txt.\nprecision highp float;\nprecision highp int;\nin highp vec2 v_uv;\nuniform Constants {\n    vec4 params; // progress, scale, softness, seed\n    vec4 flags;  // invert, enabled, diagnostic, aspect\n};\nuniform sampler2D sourceTexture;\nout vec4 cc_FragColor;\nuint rotate32(uint x, uint k) { return (x << k) | (x >> (32u-k)); }\nuint latticeHash(ivec2 xy) {\n    uint origin=0xdeadbeefu+8u+13u;\n    uint a=origin+uint(xy.x), b=origin+uint(xy.y), c=origin;\n    c^=b; c-=rotate32(b,14u); a^=c; a-=rotate32(c,11u);\n    b^=a; b-=rotate32(a,25u); c^=b; c-=rotate32(b,16u);\n    a^=c; a-=rotate32(c,4u); b^=a; b-=rotate32(a,14u);\n    c^=b; c-=rotate32(b,24u); return c;\n}\nfloat gradient(ivec2 xy, vec2 delta) {\n    uint h=latticeHash(xy)&7u;\n    float a=h<4u?delta.x:delta.y;\n    float b=2.0*(h<4u?delta.y:delta.x);\n    return ((h&1u)!=0u?-a:a)+((h&2u)!=0u?-b:b);\n}\nfloat perlin(vec2 p) {\n    ivec2 cell=ivec2(floor(p)); vec2 f=fract(p);\n    vec2 q=f*f*f*(f*(f*6.0-15.0)+10.0);\n    float a=gradient(cell,f),b=gradient(cell+ivec2(1,0),f-vec2(1,0));\n    float c=gradient(cell+ivec2(0,1),f-vec2(0,1)),d=gradient(cell+ivec2(1,1),f-vec2(1,1));\n    return 0.6616*mix(mix(a,b,q.x),mix(c,d,q.x),q.y);\n}\nfloat coverage(vec2 uv) {\n    // Aspect-aware stable 3-octave fbm (mother coverage.noise: scale * aspect on x, seed offsets).\n    vec2 p=vec2(uv.x*flags.w*params.y+params.w*13.7,uv.y*params.y+params.w*7.9);\n    float a=perlin(p),b=perlin(p*2.0+vec2(17.3+params.w*3.1,9.1));\n    float c=perlin(p*4.0+vec2(41.7,27.9+params.w*5.3));\n    return clamp(0.5+0.9*(a+0.5*b+0.25*c)/1.75,0.0,1.0);\n}\nvec4 unpremultiplySafe(vec4 s) {\n    // Safe inverse for premultiplied rgba8 storage: EXACTLY zero alpha yields zero RGB;\n    // every positive alpha (including 1/255) divides \u2014 f32 keeps the amplification finite\n    // because rgba8 storage quantized the numerator on the same grid.\n    return vec4(s.a > 0.0 ? s.rgb / s.a : vec3(0.0), s.a);\n}\nvec3 encode(vec3 c) {\n    return mix(1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055,\n               12.92 * c, lessThanEqual(c, vec3(0.0031308)));\n}\nvoid main() {\n    // Texel-center sampling, CLAMP_TO_EDGE, y flipped so visual top is v=0 (upload orientation\n    // independence), identical across all three input routes.\n    vec2 uv = vec2(v_uv.x, 1.0 - v_uv.y);\n    vec4 stored = texture(sourceTexture, uv); // premultiplied rgba8 storage\n    vec4 source = unpremultiplySafe(stored);  // straight linear\n    // Compute the mask for EVERY path first. Coverage is always evaluated for the diagnostic\n    // field view \u2014 disabled does not skip diagnostics; it only pins the mask to exactly 1.\n    float c = 0.0;\n    float mask = 1.0;\n    if (flags.y < 0.5) {\n        // Disabled filter: TRUE input copy \u2014 mask stays 1; the unified tail below applies ONE\n        // OETF by mode only (the disabled path never early-encodes, staying linear through here).\n        mask = 1.0;\n    }\n    if (flags.y > 0.5 || flags.z > 1.5) {\n        c = coverage(uv);\n        if (flags.x > 0.5) c = 1.0 - c;\n        if (params.x <= 0.0) mask = 1.0;        // exact identity at progress 0\n        else if (params.x >= 1.0) mask = 0.0;   // exact transparent at progress 1\n        else if (params.z == 0.0) mask = step(params.x, c);\n        else {\n            float f = max(params.z, 0.0001);\n            float front = params.x * (1.0 + 2.0 * f) - f;\n            mask = smoothstep(front - f, front + f, c);\n        }\n    }\n    // Diagnostic field view (coverage, mask) \u2014 linear, no OETF; disabled ALSO honors it.\n    if (flags.z > 1.5) { cc_FragColor = vec4(c, mask, source.a * mask, 1.0); return; }\n    vec4 straight = vec4(source.rgb, source.a * mask);\n    // ONE OETF at the very end, by mode only \u2014 the disabled path does not skip diagnostics.\n    cc_FragColor = flags.z > 0.5 ? straight : vec4(encode(straight.rgb), straight.a);\n}\n"
+      },
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// C04 dissolve stage: full E01 mother noise (MaterialX/OSL Perlin, 3-octave fbm) + reveal\n// mask over ANY input route. Only alpha is scaled (straight alpha, RGB preserved).\n// Endpoints: progress<=0 -> EXACT identity (mask 1); progress>=1 -> EXACT transparent;\n// disabled -> true input-copy pass (one OETF at display, never two).\n// Modified GLSL port, 2026-10-09 lineage: MaterialX/OSL 2D gradient/hash only.\n// Copyright (c) 2009-2010 Sony Pictures Imageworks Inc., et al. SPDX-License-Identifier: BSD-3-Clause.\n// Full notices accompany this example in THIRD_PARTY_NOTICES.txt.\nprecision highp float;\nprecision highp int;\nin highp vec2 v_uv;\nlayout(set = 1, binding = 0) uniform Constants {\n    vec4 params; // progress, scale, softness, seed\n    vec4 flags;  // invert, enabled, diagnostic, aspect\n};\nlayout(set = 1, binding = 1) uniform sampler2D sourceTexture;\nout vec4 cc_FragColor;\nuint rotate32(uint x, uint k) { return (x << k) | (x >> (32u-k)); }\nuint latticeHash(ivec2 xy) {\n    uint origin=0xdeadbeefu+8u+13u;\n    uint a=origin+uint(xy.x), b=origin+uint(xy.y), c=origin;\n    c^=b; c-=rotate32(b,14u); a^=c; a-=rotate32(c,11u);\n    b^=a; b-=rotate32(a,25u); c^=b; c-=rotate32(b,16u);\n    a^=c; a-=rotate32(c,4u); b^=a; b-=rotate32(a,14u);\n    c^=b; c-=rotate32(b,24u); return c;\n}\nfloat gradient(ivec2 xy, vec2 delta) {\n    uint h=latticeHash(xy)&7u;\n    float a=h<4u?delta.x:delta.y;\n    float b=2.0*(h<4u?delta.y:delta.x);\n    return ((h&1u)!=0u?-a:a)+((h&2u)!=0u?-b:b);\n}\nfloat perlin(vec2 p) {\n    ivec2 cell=ivec2(floor(p)); vec2 f=fract(p);\n    vec2 q=f*f*f*(f*(f*6.0-15.0)+10.0);\n    float a=gradient(cell,f),b=gradient(cell+ivec2(1,0),f-vec2(1,0));\n    float c=gradient(cell+ivec2(0,1),f-vec2(0,1)),d=gradient(cell+ivec2(1,1),f-vec2(1,1));\n    return 0.6616*mix(mix(a,b,q.x),mix(c,d,q.x),q.y);\n}\nfloat coverage(vec2 uv) {\n    // Aspect-aware stable 3-octave fbm (mother coverage.noise: scale * aspect on x, seed offsets).\n    vec2 p=vec2(uv.x*flags.w*params.y+params.w*13.7,uv.y*params.y+params.w*7.9);\n    float a=perlin(p),b=perlin(p*2.0+vec2(17.3+params.w*3.1,9.1));\n    float c=perlin(p*4.0+vec2(41.7,27.9+params.w*5.3));\n    return clamp(0.5+0.9*(a+0.5*b+0.25*c)/1.75,0.0,1.0);\n}\nvec4 unpremultiplySafe(vec4 s) {\n    // Safe inverse for premultiplied rgba8 storage: EXACTLY zero alpha yields zero RGB;\n    // every positive alpha (including 1/255) divides \u2014 f32 keeps the amplification finite\n    // because rgba8 storage quantized the numerator on the same grid.\n    return vec4(s.a > 0.0 ? s.rgb / s.a : vec3(0.0), s.a);\n}\nvec3 encode(vec3 c) {\n    return mix(1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055,\n               12.92 * c, lessThanEqual(c, vec3(0.0031308)));\n}\nvoid main() {\n    // Texel-center sampling, CLAMP_TO_EDGE, y flipped so visual top is v=0 (upload orientation\n    // independence), identical across all three input routes.\n    vec2 uv = vec2(v_uv.x, 1.0 - v_uv.y);\n    vec4 stored = texture(sourceTexture, uv); // premultiplied rgba8 storage\n    vec4 source = unpremultiplySafe(stored);  // straight linear\n    // Compute the mask for EVERY path first. Coverage is always evaluated for the diagnostic\n    // field view \u2014 disabled does not skip diagnostics; it only pins the mask to exactly 1.\n    float c = 0.0;\n    float mask = 1.0;\n    if (flags.y < 0.5) {\n        // Disabled filter: TRUE input copy \u2014 mask stays 1; the unified tail below applies ONE\n        // OETF by mode only (the disabled path never early-encodes, staying linear through here).\n        mask = 1.0;\n    }\n    if (flags.y > 0.5 || flags.z > 1.5) {\n        c = coverage(uv);\n        if (flags.x > 0.5) c = 1.0 - c;\n        if (params.x <= 0.0) mask = 1.0;        // exact identity at progress 0\n        else if (params.x >= 1.0) mask = 0.0;   // exact transparent at progress 1\n        else if (params.z == 0.0) mask = step(params.x, c);\n        else {\n            float f = max(params.z, 0.0001);\n            float front = params.x * (1.0 + 2.0 * f) - f;\n            mask = smoothstep(front - f, front + f, c);\n        }\n    }\n    // Diagnostic field view (coverage, mask) \u2014 linear, no OETF; disabled ALSO honors it.\n    if (flags.z > 1.5) { cc_FragColor = vec4(c, mask, source.a * mask, 1.0); return; }\n    vec4 straight = vec4(source.rgb, source.a * mask);\n    // ONE OETF at the very end, by mode only \u2014 the disabled path does not skip diagnostics.\n    cc_FragColor = flags.z > 0.5 ? straight : vec4(encode(straight.rgb), straight.a);\n}\n"
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+
+// ../../../tmp/v11-example-nJYQpP/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released2 = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released2 = entry.released();
+        if (typeof released2 !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released2 = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released: released2,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-nJYQpP/examples/shared/shader-lifecycle.ts
+var DISPOSED_CODE = "SHADER_LIFECYCLE_DISPOSED";
+function installShaderLifecycle(options) {
+  let cachedPromise = null;
+  let disposed = false;
+  const bridgeErrors = [];
+  const checkDisposed = () => {
+    if (disposed || options.isDisposed()) {
+      disposed = true;
+      const error = new Error("Shader example has been terminally released");
+      Object.assign(error, { code: DISPOSED_CODE });
+      throw error;
+    }
+  };
+  const settle2 = async () => {
+    if (options.stepClock) {
+      await options.stepClock();
+      await options.stepClock();
+      return;
+    }
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 250)));
+    });
+  };
+  let retiredInstance = null;
+  let originalAssetNames = [];
+  let retiredAssets = [];
+  const retirementReceipt = [];
+  const shared = installAssetLifecycle({
+    label: options.label,
+    hold: () => {
+      if (disposed || options.isDisposed()) return [];
+      const current = options.getInstance();
+      if (!current) return [];
+      const assets = options.ownedAssets(current);
+      originalAssetNames = assets.map((a) => a.name);
+      return assets.map((entry) => ({
+        ...entry,
+        released: () => entry.ref.refCount === 0 && entry.ref.isValid === false
+      }));
+    },
+    release: async () => {
+      checkDisposed();
+      const current = options.getInstance();
+      if (!current) return;
+      const assets = options.ownedAssets(current);
+      retiredAssets = assets;
+      const beforeRefs = assets.map((asset) => asset.ref.refCount);
+      const trace = options.retireInstance(current);
+      retiredInstance = current;
+      const stillCurrent = options.getInstance();
+      if (stillCurrent === current) {
+        bridgeErrors.push("retire did not clear the current instance pointer");
+      }
+      if (!Array.isArray(trace.refs) || trace.refs.length !== assets.length) {
+        bridgeErrors.push("retirement trace does not cover every owned asset");
+      }
+      for (const [index, asset] of assets.entries()) {
+        const refRow = trace.refs?.[index];
+        if (!refRow || !Number.isSafeInteger(beforeRefs[index]) || beforeRefs[index] < 1 || refRow.before !== beforeRefs[index] || refRow.after !== asset.ref.refCount || refRow.after !== 0) {
+          bridgeErrors.push(`retirement trace ${asset.name}: references do not match the actual owned asset`);
+        }
+      }
+      await settle2();
+      retirementReceipt.push(
+        ...assets.map((asset, index) => ({
+          name: asset.name,
+          before: beforeRefs[index],
+          after: asset.ref.refCount,
+          validAfterSettle: asset.ref.isValid
+        }))
+      );
+    },
+    reacquire: async () => {
+      checkDisposed();
+      const fresh = options.createInstance();
+      if (retiredInstance !== null && fresh === retiredInstance) {
+        bridgeErrors.push("reacquire returned the retired instance (not a distinct replacement)");
+      }
+      const freshAssets = options.ownedAssets(fresh);
+      const freshNames = new Set(freshAssets.map((a) => a.name));
+      const missing = originalAssetNames.filter((name) => !freshNames.has(name));
+      if (missing.length > 0 || freshNames.size !== freshAssets.length || freshAssets.length !== originalAssetNames.length) {
+        bridgeErrors.push(`reacquire missing previously owned asset kinds: ${missing.join(", ")}`);
+      }
+      if (new Set(freshAssets.map((asset) => asset.ref)).size !== freshAssets.length || freshAssets.some((asset) => retiredAssets.some((retired) => retired.ref === asset.ref))) {
+        bridgeErrors.push("reacquire reused retired assets instead of fresh owned assets");
+      }
+      await settle2();
+      return freshAssets;
+    }
+  });
+  const lifecycleWindow = window;
+  const sharedLifecycle = lifecycleWindow.__lifecycle;
+  if (sharedLifecycle) {
+    lifecycleWindow.__lifecycle = () => {
+      if (cachedPromise) return cachedPromise;
+      if (disposed || options.isDisposed()) {
+        disposed = true;
+        return Promise.reject(
+          Object.assign(new Error("Shader example has been terminally released"), { code: DISPOSED_CODE })
+        );
+      }
+      cachedPromise = (async () => {
+        const report = await sharedLifecycle();
+        const record = report;
+        record.retirement = retirementReceipt;
+        if (bridgeErrors.length > 0) {
+          const errors = record.errors ?? [];
+          errors.push(...bridgeErrors);
+          record.errors = errors;
+          record.released = false;
+          record.reloaded = false;
+        }
+        if (disposed || options.isDisposed()) {
+          disposed = true;
+          record.reloaded = false;
+          const errors = record.errors ?? [];
+          errors.push(DISPOSED_CODE + ": terminal release during pending settle");
+          record.errors = errors;
+        }
+        return record;
+      })();
+      return cachedPromise;
+    };
+  }
+  const sharedHold = lifecycleWindow.__lifecycleHold;
+  if (sharedHold) {
+    lifecycleWindow.__lifecycleHold = () => {
+      if (disposed || options.isDisposed()) {
+        disposed = true;
+        return 0;
+      }
+      return sharedHold();
+    };
+  }
+}
+
+// ../../../tmp/v11-example-nJYQpP/examples/shader-input-dissolve/src/parameters.ts
+var NUMBER_BOUNDS = {
+  progress: [0, 1],
+  scale: [0.5, 20],
+  softness: [0, 1],
+  seed: [0, 100],
+  time: [0, 3600]
+};
+function validate(definition2, values) {
+  const errors = [];
+  if (!values || typeof values !== "object" || Array.isArray(values))
+    return { ok: false, errors: [{ code: "INPUTDISSOLVE_PARAMETERS", parameter: "$" }] };
+  const record = values;
+  const out = {};
+  for (const [key, def] of Object.entries(definition2.params)) {
+    if (!(key in record)) {
+      errors.push({ code: "INPUTDISSOLVE_PARAMETER_MISSING", parameter: key });
+      continue;
+    }
+    const v = record[key];
+    if (def.type === "number") {
+      if (typeof v !== "number" || !Number.isFinite(v)) {
+        errors.push({ code: "INPUTDISSOLVE_PARAMETER_TYPE", parameter: key });
+        continue;
+      }
+      const [min, max] = NUMBER_BOUNDS[key] ?? [-Infinity, Infinity];
+      if (v < min || v > max) {
+        errors.push({ code: "INPUTDISSOLVE_PARAMETER_RANGE", parameter: key });
+        continue;
+      }
+      out[key] = v;
+    } else {
+      if (typeof v !== "string" || !def.values.includes(v)) {
+        errors.push({ code: "INPUTDISSOLVE_PARAMETER_ENUM", parameter: key });
+        continue;
+      }
+      out[key] = v;
+    }
+  }
+  for (const key of Object.keys(record))
+    if (!(key in definition2.params)) errors.push({ code: "INPUTDISSOLVE_UNKNOWN_PARAMETER", parameter: key });
+  if (errors.length) return { ok: false, errors };
+  return { ok: true, errors: [], values: out };
+}
+
+// ../../../tmp/v11-example-nJYQpP/examples/shader-input-dissolve/src/main.ts
+var definition = await (await fetch("../shader-input-dissolve/parameters.json")).json();
+var initial = Object.fromEntries(
+  Object.entries(definition.params).map(([key, d]) => [key, d.default])
+);
+var test = new URLSearchParams(location.search).has("test");
+if (test) document.documentElement.classList.add("test");
+var canvas = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas, pixelRatioCap: 2 });
+var scene = new Scene("W4-C04-input-dissolve");
+var device = director2.root.device;
+var gl = canvas.getContext("webgl2");
+var passCounts = /* @__PURE__ */ new Map();
+var nativeBeginPass = device.commandBuffer.beginRenderPass;
+device.commandBuffer.beginRenderPass = function(...args) {
+  const frame = director2.getTotalFrames();
+  passCounts.set(frame, (passCounts.get(frame) ?? 0) + 1);
+  return nativeBeginPass.apply(this, args);
+};
+var LAYER_CONTENT = 1 << 21;
+var LAYER_SCREEN = 1 << 20;
+function makeCamera(name, priority, visibility, clearColor) {
+  const node = new Node(name + "-camera");
+  scene.addChild(node);
+  node.setPosition(0, 0, 3);
+  const cam = node.addComponent(Camera);
+  cam.projection = Camera.ProjectionType.ORTHO;
+  cam.orthoHeight = 1;
+  cam.near = 0.1;
+  cam.far = 10;
+  cam.priority = priority;
+  cam.visibility = visibility;
+  cam.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  cam.clearColor = clearColor;
+  return cam;
+}
+var contentCamera = makeCamera("content", 0, LAYER_CONTENT, new Color(0, 0, 0, 0));
+var mainCamera = makeCamera("main", 1, LAYER_SCREEN, new Color(8, 9, 12, 255));
+var params = { ...initial };
+var linearDiagnostic = false;
+var time = 0;
+var paused = false;
+var released = false;
+var ownerID = 0;
+var updates = 0;
+var manualSteps = 0;
+var background = [8, 9, 12];
+var imageBytes = null;
+var imagePayload;
+var imageReceipt = null;
+async function loadImageRoute() {
+  const response = await fetch("../shader-input-dissolve/assets/input-pattern.png");
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  imageBytes = await decodePngLocally(bytes);
+  imagePayload = premultipliedImage(imageBytes.data);
+  const digest = await crypto.subtle.digest("SHA-256", imagePayload);
+  imageReceipt = {
+    width: imageBytes.width,
+    height: imageBytes.height,
+    format: "premultiplied-linear-rgba8",
+    bytes: imagePayload.byteLength,
+    sha256: Array.from(new Uint8Array(digest)).map((v) => v.toString(16).padStart(2, "0")).join("")
+  };
+}
+var instance = null;
+var abort = new AbortController();
+var events = [];
+var listenerAdds = 0;
+var listenerRemoves = 0;
+var listenerLedger = [];
+function ledgerAdd(target, type, handler) {
+  target.addEventListener(type, handler, { signal: abort.signal, passive: true });
+  listenerLedger.push({ target, type });
+  listenerAdds++;
+}
+var memory = () => ({ bufferSize: device.memoryStatus.bufferSize, textureSize: device.memoryStatus.textureSize });
+function routeUsesRT(route) {
+  return route === "procedural" || route === "rendered";
+}
+function createInstance(route) {
+  const id = ++ownerID;
+  const mesh = utils.createMesh(
+    {
+      positions: [-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0],
+      uvs: [0, 0, 1, 0, 0, 1, 1, 1],
+      indices: [0, 1, 2, 1, 3, 2]
+    },
+    void 0,
+    { calculateBounds: true }
+  );
+  mesh.addRef();
+  const effects = [contentEffectDefinition, dissolveEffectDefinition].map((d) => {
+    const eff = Object.assign(new EffectAsset(), JSON.parse(JSON.stringify(d)));
+    eff.addRef();
+    eff.onLoaded();
+    return eff;
+  });
+  let sourceRT = null;
+  let detachContentCamera = null;
+  if (routeUsesRT(route)) {
+    sourceRT = createAirRenderTarget({
+      name: `C04-source-${route}-${id}`,
+      width: canvas.width,
+      height: canvas.height,
+      colorFormat: "rgba8",
+      depthFormat: "none",
+      samples: 1,
+      filter: "nearest",
+      sampleFallback: "error"
+    });
+    detachContentCamera = sourceRT.attachCamera(contentCamera);
+  }
+  const materials = [];
+  if (route === "procedural") {
+    const m = new Material();
+    m.initialize({
+      effectAsset: effects[0],
+      defines: {},
+      states: {
+        rasterizerState: { cullMode: gfx.CullMode.NONE },
+        depthStencilState: { depthTest: false, depthWrite: false },
+        blendState: { targets: [{ blend: false }] }
+      }
+    });
+    m.addRef();
+    materials.push(m);
+  }
+  const dm = new Material();
+  dm.initialize({
+    effectAsset: effects[1],
+    defines: {},
+    states: {
+      rasterizerState: { cullMode: gfx.CullMode.NONE },
+      depthStencilState: { depthTest: false, depthWrite: false },
+      blendState: {
+        targets: [
+          linearDiagnostic ? { blend: false } : {
+            blend: true,
+            blendSrc: gfx.BlendFactor.SRC_ALPHA,
+            blendDst: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA,
+            blendSrcAlpha: gfx.BlendFactor.ONE,
+            blendDstAlpha: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA
+          }
+        ]
+      }
+    }
+  });
+  dm.addRef();
+  materials.push(dm);
+  const nodes = [];
+  const renderers = [];
+  const slabMeshes = [];
+  if (route === "procedural") {
+    const n = new Node(`c04-content-${id}`);
+    n.layer = LAYER_CONTENT;
+    scene.addChild(n);
+    const r = n.addComponent(MeshRenderer);
+    r.mesh = mesh;
+    r.setSharedMaterial(materials[0], 0);
+    nodes.push(n);
+    renderers.push(r);
+  } else if (route === "rendered") {
+    const slabs = [
+      ["deep-blue", 0.08, 0.2, 0.65, 1],
+      ["amber-half", 0.9, 0.55, 0.1, 0.5],
+      ["window", 0, 0, 0, 0],
+      // fully transparent gap (no node drawn)
+      ["green", 0.12, 0.7, 0.25, 1]
+    ];
+    for (const [name, cr, cg, cb, ca] of slabs) {
+      if (ca === 0) continue;
+      const idx = slabs.findIndex(([n2]) => n2 === name);
+      const aspect = canvas.width / canvas.height;
+      const x0 = -1 + idx * 0.5, x1 = -1 + (idx + 1) * 0.5;
+      const slabMesh = utils.createMesh(
+        {
+          positions: [x0, -1, 0, x1, -1, 0, x0, 1, 0, x1, 1, 0],
+          uvs: [0, 0, 1, 0, 0, 1, 1, 1],
+          indices: [0, 1, 2, 1, 3, 2]
+        },
+        void 0,
+        { calculateBounds: true }
+      );
+      slabMesh.addRef();
+      const rm = new Material();
+      rm.initialize({
+        effectAsset: effects[0],
+        defines: {},
+        states: {
+          rasterizerState: { cullMode: gfx.CullMode.NONE },
+          depthStencilState: { depthTest: false, depthWrite: false },
+          blendState: ca < 1 ? {
+            targets: [
+              {
+                // Premultiplied content: ONE / ONE_MINUS_SRC_ALPHA.
+                blend: true,
+                blendSrc: gfx.BlendFactor.ONE,
+                blendDst: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA,
+                blendSrcAlpha: gfx.BlendFactor.ONE,
+                blendDstAlpha: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA
+              }
+            ]
+          } : { targets: [{ blend: false }] }
+        }
+      });
+      rm.addRef();
+      rm.setProperty("params", new Vec4(0, 4, 0, 0));
+      rm.setProperty("flags", new Vec4(aspect, 0, 1, 0));
+      rm.setProperty("params2", new Vec4(cr, cg, cb, ca));
+      for (const pass of rm.passes) pass.update();
+      materials.unshift(rm);
+      const n = new Node(`c04-scene-${name}-${id}`);
+      n.layer = LAYER_CONTENT;
+      scene.addChild(n);
+      const r = n.addComponent(MeshRenderer);
+      r.mesh = slabMesh;
+      r.setSharedMaterial(rm, 0);
+      nodes.push(n);
+      renderers.push(r);
+      slabMeshes.push(slabMesh);
+    }
+  }
+  const dn = new Node(`c04-dissolve-${id}`);
+  dn.layer = LAYER_SCREEN;
+  scene.addChild(dn);
+  const dr = dn.addComponent(MeshRenderer);
+  dr.mesh = mesh;
+  dr.setSharedMaterial(materials[materials.length - 1], 0);
+  nodes.push(dn);
+  renderers.push(dr);
+  const unbinds = [];
+  let sourceTexture = null;
+  if (route === "image") {
+    const tex = new Texture2D();
+    tex.addRef();
+    tex.reset({
+      width: imageBytes.width,
+      height: imageBytes.height,
+      format: Texture2D.PixelFormat.RGBA8888
+    });
+    const { Filter } = Texture2D;
+    tex.setFilters(Filter.NEAREST, Filter.NEAREST);
+    tex.setMipFilter(Filter.NONE);
+    tex.uploadData(imagePayload);
+    sourceTexture = tex;
+  }
+  const result = {
+    id,
+    route,
+    slabMeshes,
+    lastAspect: canvas.width / canvas.height,
+    nodes,
+    renderers,
+    mesh,
+    materials,
+    effects,
+    sourceTexture,
+    sourceRT,
+    detachContentCamera,
+    unbinds,
+    released: false
+  };
+  if (sourceRT) unbinds.push(sourceRT.bindColor(materials[materials.length - 1], "sourceTexture"));
+  if (sourceTexture) materials[materials.length - 1].setProperty("sourceTexture", sourceTexture);
+  contentCamera.enabled = routeUsesRT(route);
+  sync(result);
+  return result;
+}
+function sync(target) {
+  const dissolveMat = target.materials[target.materials.length - 1];
+  dissolveMat.setProperty("params", new Vec4(params.progress, params.scale, params.softness, params.seed));
+  dissolveMat.setProperty(
+    "flags",
+    new Vec4(
+      params.invert === "on" ? 1 : 0,
+      params.dissolveEnabled === "on" ? 1 : 0,
+      linearDiagnostic ? 1 : 0,
+      canvas.width / canvas.height
+    )
+  );
+  if (target.route === "procedural" && target.materials.length >= 2) {
+    target.materials[0].setProperty("params", new Vec4(time, 8, 0, 0));
+    target.materials[0].setProperty("flags", new Vec4(canvas.width / canvas.height, 0, 0, 0));
+  }
+  if (target.route === "image" && target.sourceTexture)
+    dissolveMat.setProperty("sourceTexture", target.sourceTexture);
+  for (const m of target.materials) for (const pass of m.passes) pass.update();
+  updates++;
+}
+function retire(target) {
+  if (target.released) return { id: target.id, idempotent: true, refs: [] };
+  target.released = true;
+  for (const unbind of target.unbinds) unbind();
+  target.detachContentCamera?.();
+  const contentDetached = contentCamera.targetTexture === null;
+  target.sourceRT?.dispose();
+  for (let i = 0; i < target.renderers.length; i++) {
+    target.renderers[i].mesh = null;
+    target.renderers[i].setSharedMaterial(null, 0);
+    target.nodes[i].removeFromParent();
+    target.nodes[i].destroy();
+  }
+  for (const eff of target.effects) EffectAsset.remove(eff);
+  const refs = [
+    ["mesh", target.mesh],
+    ...target.slabMeshes.map((m, i) => [`slabMesh${i}`, m]),
+    ...target.materials.map((m, i) => [`material${i}`, m]),
+    ...target.effects.map((e, i) => [`effect${i}`, e]),
+    ...target.sourceTexture ? [["sourceTexture", target.sourceTexture]] : []
+  ];
+  return {
+    id: target.id,
+    idempotent: false,
+    renderersUnbound: target.renderers.every((r) => r.mesh === null && r.getSharedMaterial(0) === null),
+    nodesRemoved: target.nodes.every((n) => n.parent === null),
+    contentDetached,
+    sourceDisposed: target.sourceRT ? target.sourceRT.info.disposed : true,
+    refs: refs.map(([kind, a]) => {
+      const before = a.refCount;
+      a.decRef();
+      const after = a.refCount;
+      if (after === 0) a.destroy();
+      return { kind, before, after, uuid: a.uuid };
+    })
+  };
+}
+function ensure() {
+  if (released) throw Object.assign(new Error("Input Dissolve released"), { code: "INPUTDISSOLVE_DISPOSED" });
+}
+var perf = {
+  active: false,
+  frames: [],
+  updateCalls: [],
+  commands: [],
+  draws: [],
+  queue: [],
+  gpu: [],
+  queryEvents: [],
+  queries: [],
+  startedAtMs: 0,
+  readPixelsDuringWindow: 0,
+  fixedStart: null,
+  restorers: [],
+  last: 0,
+  begin: 0,
+  currentQuery: null,
+  extension: null,
+  queryFrame: 0
+};
+function update(dt) {
+  const started = performance.now();
+  if (instance && !released) {
+    if (instance.sourceRT && !instance.sourceRT.info.disposed && (instance.sourceRT.info.width !== canvas.width || instance.sourceRT.info.height !== canvas.height)) {
+      instance.sourceRT.resize(canvas.width, canvas.height);
+      if (instance.route === "rendered") relayoutSceneSlabs(instance);
+    }
+    if (!paused && dt > 0) {
+      time += dt;
+      sync(instance);
+    } else if (instance.lastAspect !== canvas.width / canvas.height) {
+      instance.lastAspect = canvas.width / canvas.height;
+      sync(instance);
+    }
+  }
+  if (perf.active) perf.updateCalls.push({ frame: director2.getTotalFrames(), ms: performance.now() - started });
+}
+function relayoutSceneSlabs(target) {
+  const aspect = canvas.width / canvas.height;
+  for (const [index, node] of target.nodes.entries()) {
+    if (index === target.nodes.length - 1) continue;
+    const cx = -1 + index * 2 / 4 + 1 / 4;
+    node.setPosition(cx * aspect, 0, 0);
+    node.setScale(0.25 * aspect, 1, 1);
+  }
+}
+var InputDissolveUpdater = class extends Component {
+  update(dt) {
+    update(dt);
+  }
+};
+var updater = scene.children[0].addComponent(InputDissolveUpdater);
+await loadImageRoute();
+instance = createInstance(initial.route);
+app.run(scene);
+var clock = null;
+if (test) {
+  game.pause();
+  clock = createStepClock();
+  clock.begin();
+  await clock.step(0);
+  manualSteps++;
+}
+var DOMAINS = [
+  [0.5, 0.5],
+  [0.25, 0.5],
+  [0.75, 0.5],
+  [0.5, 0.25],
+  [0.5, 0.75],
+  [0.125, 0.5],
+  [0.375, 0.5],
+  [0.625, 0.5],
+  [0.875, 0.5],
+  [0.5, 0.125],
+  [0.5, 0.375],
+  [0.5, 0.625],
+  [0.5, 0.875],
+  [0.25, 0.25],
+  [0.75, 0.75]
+];
+var samplePoints = () => DOMAINS.map(([u, v]) => ({
+  x: Math.max(0, Math.min(canvas.width - 1, Math.floor(u * canvas.width))),
+  y: Math.max(0, Math.min(canvas.height - 1, Math.floor(v * canvas.height)))
+})).filter((p, i, a) => a.findIndex((q) => q.x === p.x && q.y === p.y) === i);
+var gpuPixels = [];
+var gpuReceipt = null;
+function afterDraw() {
+  const renderedPasses = passCounts.get(director2.getTotalFrames()) ?? 0;
+  passCounts.clear();
+  if (perf.active) return;
+  gpuPixels = samplePoints().map((p) => {
+    const bytes = new Uint8Array(4);
+    gl.readPixels(p.x, p.y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+    return { ...p, rgba: Array.from(bytes) };
+  });
+  gpuReceipt = {
+    frame: director2.getTotalFrames(),
+    time,
+    canvas: { width: canvas.width, height: canvas.height },
+    drawCalls: device.numDrawCalls,
+    // Route PASS count (not raw draws): image=1 dissolve; procedural/rendered=content+dissolve.
+    renderPasses: renderedPasses,
+    glError: gl.getError(),
+    background: [...background],
+    route: instance?.route ?? null,
+    sourceAttached: contentCamera.targetTexture !== null,
+    mainTargetNull: mainCamera.targetTexture === null
+  };
+}
+director2.on(Director2.EVENT_AFTER_DRAW, afterDraw);
+listenerAdds++;
+listenerLedger.push({ target: director2, type: Director2.EVENT_AFTER_DRAW });
+function snapshot() {
+  return {
+    viewport: { width: innerWidth, height: innerHeight },
+    dpr: devicePixelRatio,
+    params: { ...params },
+    time,
+    paused,
+    released,
+    background: [...background],
+    route: instance?.route ?? params.route,
+    frame: director2.getTotalFrames(),
+    updates,
+    instance: instance?.id,
+    shaderPasses: instance ? instance.materials.flatMap(
+      (m) => m.passes.map((p) => ({ program: p.program, shaderCompiled: !!p.getShaderVariant() }))
+    ) : [],
+    canvas: {
+      width: canvas.width,
+      height: canvas.height,
+      css: { width: canvas.clientWidth, height: canvas.clientHeight }
+    },
+    renderTargets: instance?.sourceRT ? {
+      source: {
+        width: instance.sourceRT.info.width,
+        height: instance.sourceRT.info.height,
+        attached: contentCamera.targetTexture !== null,
+        generation: instance.sourceRT.info.generation
+      }
+    } : null,
+    imageRoute: instance?.sourceTexture ? { ...imageReceipt } : null,
+    pixels: gpuPixels,
+    gpuReceipt,
+    memory: memory(),
+    listeners: { adds: listenerAdds, removes: listenerRemoves, ledger: listenerLedger.length },
+    events: [...events],
+    oneCanvas: document.querySelectorAll("canvas").length,
+    linearDiagnostic
+  };
+}
+async function step(dt = 0) {
+  ensure();
+  if (!clock) {
+    game.pause();
+    clock = createStepClock();
+    clock.begin();
+  }
+  await clock.step(dt);
+  manualSteps++;
+  return snapshot();
+}
+async function set(values) {
+  ensure();
+  const checked = validate(definition, values);
+  if (!checked.ok) return checked;
+  const oldRoute = params.route;
+  params = { ...checked.values };
+  let retirement = null;
+  if (oldRoute !== params.route) {
+    if (instance) retirement = retire(instance);
+    instance = createInstance(params.route);
+  } else if (instance) sync(instance);
+  return { ok: true, retirement, snapshot: snapshot() };
+}
+var releasePromise = null;
+function release() {
+  if (releasePromise) return releasePromise;
+  released = true;
+  paused = true;
+  updater.enabled = false;
+  director2.off(Director2.EVENT_AFTER_DRAW, afterDraw);
+  listenerRemoves++;
+  abort.abort();
+  listenerRemoves += listenerLedger.length - 1;
+  for (const b of Array.from(document.querySelectorAll("button"))) b.disabled = true;
+  const retirement = instance ? retire(instance) : null;
+  instance = null;
+  releasePromise = Promise.resolve(app.close()).then((receipt) => ({
+    retirement,
+    receipt,
+    listenerAdds,
+    listenerRemoves,
+    ledger: listenerLedger.length,
+    sceneCleared: app.getScene() === null,
+    postReleaseDispatchSilent: (() => {
+      window.dispatchEvent(new Event("pointermove"));
+      return true;
+    })()
+  }));
+  return releasePromise;
+}
+async function cycles() {
+  ensure();
+  if (instance) {
+    retire(instance);
+    instance = null;
+    await step(0);
+  }
+  const rows = [];
+  const routes = ["image", "procedural", "rendered"];
+  let warm = createInstance("image");
+  await step(0);
+  retire(warm);
+  await step(0);
+  await step(0);
+  for (let index = 0; index < 100; index++) {
+    const route = routes[index % 3];
+    const before = memory();
+    const item = createInstance(route);
+    await step(0);
+    const created = memory();
+    const refsBefore = [...item.materials, ...item.effects, item.mesh].map((a) => a.refCount);
+    const trace = retire(item);
+    const repeat = retire(item);
+    trace.repeat = repeat;
+    await step(0);
+    await step(0);
+    rows.push({
+      index,
+      id: item.id,
+      route,
+      before,
+      created,
+      after: memory(),
+      refsBefore,
+      trace,
+      nodeValid: item.nodes.every((n) => n.isValid),
+      registryPresent: item.effects.some((e) => EffectAsset.get(e.name) === e)
+    });
+  }
+  instance = createInstance(params.route);
+  await step(0);
+  return { rows, listeners: { adds: listenerAdds, removes: listenerRemoves } };
+}
+async function linearProbe() {
+  ensure();
+  if (!instance) throw new Error("INPUTDISSOLVE_NO_INSTANCE");
+  const target = instance;
+  const before = memory();
+  const probeRT = createAirRenderTarget({
+    name: "W4-C04-linear-straight-input-dissolve",
+    width: canvas.width,
+    height: canvas.height,
+    colorFormat: "rgba8",
+    depthFormat: "none",
+    filter: "nearest"
+  });
+  const previousPaused = paused, previousClear = mainCamera.clearColor.clone(), previousPrevious = mainCamera.targetTexture, previousDiagnostic = linearDiagnostic;
+  let tempMaterial = null;
+  let tempUnbind = null;
+  let detach = () => {
+  };
+  let captured = {};
+  const preserved = { instanceEqual: false, framesEqual: false };
+  const updatesBeforeProbe = updates;
+  let rendererRestored = false;
+  let tempRefs = null;
+  const dissolveIdx = target.materials.length - 1;
+  try {
+    detach = probeRT.attachCamera(mainCamera);
+    paused = true;
+    linearDiagnostic = true;
+    tempMaterial = new Material();
+    tempMaterial.initialize({
+      effectAsset: target.effects[1],
+      defines: {},
+      states: {
+        rasterizerState: { cullMode: gfx.CullMode.NONE },
+        depthStencilState: { depthTest: false, depthWrite: false },
+        blendState: { targets: [{ blend: false }] }
+      }
+    });
+    tempMaterial.addRef();
+    tempMaterial.setProperty("params", new Vec4(params.progress, params.scale, params.softness, params.seed));
+    tempMaterial.setProperty(
+      "flags",
+      new Vec4(
+        params.invert === "on" ? 1 : 0,
+        params.dissolveEnabled === "on" ? 1 : 0,
+        1,
+        canvas.width / canvas.height
+      )
+    );
+    if (target.sourceRT) tempUnbind = target.sourceRT.bindColor(tempMaterial, "sourceTexture");
+    else if (target.sourceTexture) tempMaterial.setProperty("sourceTexture", target.sourceTexture);
+    target.renderers[dissolveIdx].setSharedMaterial(tempMaterial, 0);
+    for (const pass of tempMaterial.passes) pass.update();
+    mainCamera.clearColor = new Color(0, 0, 0, 0);
+    await step(0);
+    probeRT.resolve();
+    const snapshotState = snapshot(), capturedFrame = director2.getTotalFrames() - 1;
+    const pixels = samplePoints().map((p) => ({
+      ...p,
+      rgba: Array.from(probeRT.readColor({ x: p.x, y: p.y, width: 1, height: 1 }))
+    }));
+    const info = probeRT.info;
+    detach();
+    const detached = mainCamera.targetTexture === previousPrevious;
+    const disposed = probeRT.info.disposed;
+    captured = { snapshotState, capturedFrame, pixels, info, detached, disposed };
+  } finally {
+    target.renderers[dissolveIdx].setSharedMaterial(target.materials[dissolveIdx], 0);
+    rendererRestored = target.renderers[dissolveIdx].getSharedMaterial(0) === target.materials[dissolveIdx];
+    if (tempUnbind) tempUnbind();
+    if (tempMaterial) {
+      const refsBefore = tempMaterial.refCount;
+      tempMaterial.decRef();
+      const refsAfter = tempMaterial.refCount;
+      if (refsAfter === 0) tempMaterial.destroy();
+      tempRefs = { before: refsBefore, after: refsAfter };
+    }
+    detach();
+    if (!probeRT.info.disposed) probeRT.dispose();
+    mainCamera.clearColor = previousClear;
+    linearDiagnostic = previousDiagnostic;
+    paused = previousPaused;
+    Object.assign(preserved, {
+      instanceEqual: instance?.id === target.id,
+      framesEqual: updatesBeforeProbe === updates
+      // no sync/update ran from the probe tick
+    });
+    sync(target);
+    await step(0);
+  }
+  const c = captured;
+  return {
+    ...c.snapshotState,
+    frame: c.capturedFrame + 1,
+    pixels: c.pixels,
+    gpuReceipt: {
+      frame: c.capturedFrame,
+      time,
+      canvas: { width: c.info.width, height: c.info.height },
+      targetRGBA8: true,
+      transparentClear: true,
+      detached: c.detached,
+      disposed: probeRT.info.disposed,
+      glError: gl.getError()
+    },
+    preserved,
+    tempRefs,
+    rendererRestored,
+    memoryBefore: before,
+    memoryAfter: memory()
+  };
+}
+function startPerformance() {
+  ensure();
+  if (perf.active) throw new Error("PERF_ACTIVE");
+  if (clock) {
+    clock.end();
+    clock = null;
+  }
+  paused = false;
+  perf.active = true;
+  perf.startedAtMs = performance.now();
+  perf.readPixelsDuringWindow = 0;
+  perf.last = 0;
+  perf.frames = [];
+  perf.updateCalls = [];
+  perf.commands = [];
+  perf.draws = [];
+  perf.queue = [];
+  perf.gpu = [];
+  perf.queryEvents = [];
+  perf.extension = gl.getExtension("EXT_disjoint_timer_query_webgl2");
+  function wrap(object, key, array) {
+    const original = object[key];
+    object[key] = function(...args) {
+      const t = performance.now();
+      try {
+        return original.apply(this, args);
+      } finally {
+        array.push({ frame: director2.getTotalFrames(), name: key, ms: performance.now() - t });
+      }
+    };
+    perf.restorers.push(() => {
+      object[key] = original;
+    });
+  }
+  const command = device.commandBuffer;
+  for (const key of [
+    "begin",
+    "end",
+    "beginRenderPass",
+    "endRenderPass",
+    "bindPipelineState",
+    "bindDescriptorSet",
+    "bindInputAssembler",
+    "draw"
+  ])
+    if (typeof command[key] === "function") wrap(command, key, perf.commands);
+  const readPixelsOriginal = gl.readPixels;
+  gl.readPixels = function(...args) {
+    perf.readPixelsDuringWindow++;
+    return readPixelsOriginal.apply(this, args);
+  };
+  perf.restorers.push(() => {
+    gl.readPixels = readPixelsOriginal;
+  });
+  for (const key of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"])
+    wrap(gl, key, perf.draws);
+  wrap(device.queue, "submit", perf.queue);
+  director2.on(Director2.EVENT_BEFORE_DRAW, perfBefore);
+  director2.on(Director2.EVENT_AFTER_DRAW, perfAfter);
+  listenerAdds += 2;
+  perf.fixedStart = snapshot();
+  game.resume();
+}
+function perfBefore() {
+  perf.begin = performance.now();
+  if (perf.extension && !perf.currentQuery) {
+    const q = gl.createQuery();
+    if (q) {
+      perf.currentQuery = q;
+      perf.queryFrame = director2.getTotalFrames();
+      perf.queryEvents.push({ frame: perf.queryFrame, event: "begin" });
+      gl.beginQuery(perf.extension.TIME_ELAPSED_EXT, q);
+    }
+  }
+}
+function perfAfter() {
+  const now = performance.now();
+  if (perf.last)
+    perf.frames.push({
+      frame: director2.getTotalFrames(),
+      intervalMs: now - perf.last,
+      renderEnvelopeMs: now - perf.begin,
+      drawCalls: device.numDrawCalls,
+      bufferBytes: memory().bufferSize,
+      textureBytes: memory().textureSize
+    });
+  perf.last = now;
+  if (perf.currentQuery) {
+    gl.endQuery(perf.extension.TIME_ELAPSED_EXT);
+    perf.queries.push({ query: perf.currentQuery, frame: perf.queryFrame });
+    perf.queryEvents.push({ frame: perf.queryFrame, event: "end" });
+    perf.currentQuery = null;
+  }
+  pollQueries();
+}
+function pollQueries() {
+  for (let i = perf.queries.length - 1; i >= 0; i--) {
+    const { query: q } = perf.queries[i];
+    if (gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) {
+      const disjoint = !!gl.getParameter(perf.extension.GPU_DISJOINT_EXT);
+      const ns = gl.getQueryParameter(q, gl.QUERY_RESULT);
+      perf.queryEvents.push({ frame: perf.queries[i].frame, event: "resolved", disjoint, nanoseconds: ns });
+      if (!disjoint) perf.gpu.push({ frame: perf.queries[i].frame, ms: ns / 1e6 });
+      gl.deleteQuery(q);
+      perf.queries.splice(i, 1);
+    }
+  }
+}
+async function stopPerformance() {
+  perf.active = false;
+  game.pause();
+  director2.off(Director2.EVENT_BEFORE_DRAW, perfBefore);
+  director2.off(Director2.EVENT_AFTER_DRAW, perfAfter);
+  listenerRemoves += 2;
+  for (const restore of perf.restorers.splice(0)) restore();
+  for (let i = 0; i < 25 && perf.queries.length; i++) {
+    pollQueries();
+    if (perf.queries.length) await new Promise((r) => setTimeout(r, 10));
+  }
+  for (const { query } of perf.queries.splice(0)) {
+    gl.deleteQuery(query);
+  }
+  return {
+    fixedStart: perf.fixedStart,
+    fixedEnd: snapshot(),
+    frames: perf.frames,
+    updateCalls: perf.updateCalls,
+    commands: perf.commands,
+    draws: perf.draws,
+    queueBookkeeping: perf.queue,
+    gpuSamples: perf.gpu,
+    queryEvents: perf.queryEvents,
+    warmupFrames: 30,
+    window: {
+      start: perf.frames[0]?.frame,
+      end: perf.frames.at(-1)?.frame,
+      startedAtMs: perf.startedAtMs,
+      endedAtMs: performance.now(),
+      durationMs: perf.frames.reduce((n, r) => n + r.intervalMs, 0)
+    },
+    timerAvailable: !!perf.extension,
+    readPixelsDuringWindow: perf.readPixelsDuringWindow,
+    device: { renderer: device.renderer, vendor: device.vendor },
+    viewport: {
+      width: innerWidth,
+      height: innerHeight,
+      dpr: devicePixelRatio,
+      backing: { width: canvas.width, height: canvas.height }
+    },
+    memory: memory(),
+    methods: {
+      commands: "CPU native gfx method wall envelope; includes immediate GL dispatch, not pure encoding",
+      draws: "CPU actual GL draw dispatch only, same Cocos context",
+      queue: "CPU statistics bookkeeping, not GPU command submission",
+      frames: "native AFTER_DRAW callback interval, not monitor presentation",
+      gpu: "TOOL_DIAGNOSTIC same-context native BEFORE_DRAW/AFTER_DRAW TIME_ELAPSED_EXT",
+      passes: "image: 1 dissolve pass; procedural: content RT + dissolve; rendered: scene render + dissolve",
+      instrumentation: "native gfx command wrapping adds CPU envelope cost; instrumented diagnostic window, not an uninstrumented benchmark"
+    }
+  };
+}
+function uploadContext() {
+  return { frame: director2.getTotalFrames(), sessionGeneration: 1, perfActive: perf.active };
+}
+var controls = document.querySelector("#parameters");
+for (const [key, d] of Object.entries(definition.params)) {
+  if (key === "time") continue;
+  const label = document.createElement("label");
+  label.textContent = key;
+  let control;
+  if (d.values) {
+    control = document.createElement("select");
+    for (const option of d.values) {
+      const o = document.createElement("option");
+      o.value = option;
+      o.textContent = option;
+      control.append(o);
+    }
+  } else {
+    control = document.createElement("input");
+    control.type = "range";
+    control.min = String(d.min);
+    control.max = String(d.max);
+    control.step = String(d.step);
+  }
+  control.value = String(d.default);
+  control.dataset.parameter = key;
+  control.addEventListener(
+    "input",
+    (e) => {
+      events.push({ type: `parameter:${key}`, isTrusted: e.isTrusted, frame: director2.getTotalFrames() });
+      const value = d.values ? control.value : Number(control.value);
+      void set({ ...params, [key]: value });
+    },
+    { signal: abort.signal }
+  );
+  label.append(control);
+  controls.append(label);
+}
+for (const action of ["pause", "resume", "reset", "release"])
+  ledgerAdd(document.getElementById(action), "click", (event) => {
+    events.push({ type: action, isTrusted: event.isTrusted, frame: director2.getTotalFrames() });
+    if (action === "pause") paused = true;
+    else if (action === "resume") paused = false;
+    else if (action === "reset") {
+      time = 0;
+      void set(initial);
+    } else void release();
+  });
+Object.assign(window, {
+  __inputdissolve: {
+    ready: true,
+    definition,
+    snapshot,
+    step,
+    set,
+    cycles,
+    release,
+    linearProbe,
+    startPerformance,
+    stopPerformance,
+    uploadContext,
+    setTime(value) {
+      ensure();
+      if (!Number.isFinite(value) || value < 0) throw new Error("INPUTDISSOLVE_TIME");
+      time = value;
+      if (instance) sync(instance);
+    },
+    resumePacer() {
+      ensure();
+      if (clock) {
+        clock.end();
+        clock = null;
+      }
+      paused = true;
+      game.resume();
+    },
+    pausePacer() {
+      game.pause();
+      return snapshot();
+    },
+    setPresentation(value) {
+      ensure();
+      if (value.background.length !== 3 || value.background.some((x) => !Number.isInteger(x) || x < 0 || x > 255))
+        throw new Error("INPUTDISSOLVE_BACKGROUND");
+      background = [...value.background];
+      mainCamera.clearColor = new Color(...background, 255);
+    },
+    recreate: async () => {
+      ensure();
+      const trace = instance ? retire(instance) : null;
+      instance = createInstance(params.route);
+      await step(0);
+      return { trace, snapshot: snapshot() };
+    },
+    pause() {
+      paused = true;
+    },
+    resume() {
+      paused = false;
+    }
+  }
+});
+window.addEventListener(
+  "pagehide",
+  () => {
+    void release();
+  },
+  { once: true, signal: abort.signal }
+);
+installShaderLifecycle({
+  label: "shader-input-dissolve",
+  isDisposed: () => released,
+  getInstance: () => instance,
+  createInstance: () => {
+    ensure();
+    instance = createInstance(params.route);
+    return instance;
+  },
+  retireInstance: (target) => {
+    const trace = retire(target);
+    if (instance === target) instance = null;
+    return trace;
+  },
+  ownedAssets: (item) => [
+    { name: "id-mesh", ref: item.mesh },
+    ...item.materials.map((m, i) => ({ name: `id-material${i}`, ref: m })),
+    ...item.effects.map((e, i) => ({ name: `id-effect${i}`, ref: e })),
+    ...item.sourceTexture ? [{ name: "id-source-texture", ref: item.sourceTexture }] : []
+  ],
+  stepClock: clock ? async () => {
+    await clock.step(1 / 60);
+  } : void 0
+});

@@ -1,0 +1,395 @@
+{
+  "schema": "cocosair-commercial-rc-work-index/v1",
+  "date": "2027-01-01",
+  "sourceBase": "c3ea63458b3e88642f5f7499f3ec490e303dfab8",
+  "testedSdkSource": "c49c3f2bfd48f1fbddadd564569c2ea75762a4f5",
+  "workPackages": [
+    "RC00",
+    "RC01",
+    "RC02",
+    "RC03",
+    "RC04",
+    "RC05",
+    "RC06",
+    "RC07",
+    "RC08",
+    "RC09"
+  ],
+  "items": [
+    {
+      "id": "RC01-01",
+      "state": "PARTIAL",
+      "finding": "Isolated current source, locked dependencies and rebuilt SDK. Release main run after merge is outstanding."
+    },
+    {
+      "id": "RC01-02",
+      "state": "PARTIAL",
+      "finding": "307 discovered; 201 frozen, 106 added, none missing/unexpected. Not release signoff.",
+      "evidence": "frozen-test-audit-2027-01-01.json: all 307 run in 21 disjoint partitions, 18 failing suites / 295 failing tests; 17 frozen titles unobserved. Independent control reruns are not added to or subtracted from the initial count."
+    },
+    {
+      "id": "RC01-03",
+      "state": "PARTIAL",
+      "finding": "Unfiltered serial Jest still running at this checkpoint; do not infer pass."
+    },
+    {
+      "id": "RC01-04",
+      "state": "PARTIAL",
+      "finding": "Build, TypeScript, format, file mapping and independent npm/TS consumer passed. WASM A1–A7, originally red with 63 observations, now passes exact registered byte and feature checks. Release, old Examples campaign and historical PAL licenses still fail."
+    },
+    {
+      "id": "RC01-05",
+      "state": "PARTIAL",
+      "finding": "Exact npm package and real three Web consumers checked. Old receipt does not establish current Examples parity."
+    },
+    {
+      "id": "RC01-06",
+      "state": "PARTIAL",
+      "finding": "Explicit manual main-only RC workflow configured; no Actions run claimed."
+    },
+    {
+      "id": "RC02-01",
+      "state": "PARTIAL",
+      "finding": "Source-bound build/dev/min/types; 710 packaged files compared in independent offline install."
+    },
+    {
+      "id": "RC02-02",
+      "state": "PARTIAL",
+      "finding": "Original R12 and current SDK both consumed in independent clean offline npm projects. CLI test/doctor/build/verify succeeded; crossed builds rejected in both directions. Not Windows acceptance."
+    },
+    {
+      "id": "RC02-03",
+      "state": "PARTIAL_NOT_SIGNED",
+      "finding": "Installed CLI / SDK exercised via init, test, doctor, build, verify, package profile and serve. Native host and Steam prepare pending.",
+      "evidence": "Fresh installed CLI: real template project, rules, Web run, Windows cross-stage and offline Steam preparation+verify (127 payload files). Not actual Windows execution, native performance or Steam. Installed CLI now supports explicit project asset inventory: old build 4/4 extra files HTTP 404 and game blocked; current build all 4 requested at startup HTTP 200, decoded authored PNG, consumed imported gameplay module and real level JSON, click advances actual score to 1; canonical build twice equal; 4 real invalid declaration commands rejected without output. Still not a full asynchronous asset lifecycle or Windows acceptance. Normal standalone CLI originally rejected .atlas/.fnt/.gltf/.ktx2 declaration; exact old output absent. New MIME support on three hosts, actual new packaged 14 resources and zero-error strict normal browser atlas/font/glTF (triangle vertices exact, external buffer) + raw 1280-byte KTX2 SHA verified and wasm transfer. Separate full Basis initialization actually failed at basis_transcoder.js:createNamedFunction (new Function violates unchanged CSP). Requires a reviewed decoder distribution compatible with current strict policy; no release clearance, no policy weakening."
+    },
+    {
+      "id": "RC02-04",
+      "state": "PARTIAL",
+      "finding": "Three packaged rule sources matched compiled output and actual browser consumed assets. Full lifecycle/format campaign remains.",
+      "evidence": " Installed CLI now supports explicit project asset inventory: old build 4/4 extra files HTTP 404 and game blocked; current build all 4 requested at startup HTTP 200, decoded authored PNG, consumed imported gameplay module and real level JSON, click advances actual score to 1; canonical build twice equal; 4 real invalid declaration commands rejected without output. Still not a full asynchronous asset lifecycle or Windows acceptance. Normal standalone CLI originally rejected .atlas/.fnt/.gltf/.ktx2 declaration; exact old output absent. New MIME support on three hosts, actual new packaged 14 resources and zero-error strict normal browser atlas/font/glTF (triangle vertices exact, external buffer) + raw 1280-byte KTX2 SHA verified and wasm transfer. Separate full Basis initialization actually failed at basis_transcoder.js:createNamedFunction (new Function violates unchanged CSP). Requires a reviewed decoder distribution compatible with current strict policy; no release clearance, no policy weakening."
+    },
+    {
+      "id": "RC02-05",
+      "state": "PARTIAL_NOT_SIGNED",
+      "finding": "End-to-end GLB, Meshopt, Draco and KTX2/Basis witness; the other formats and production-device acceptance remain distinct.",
+      "evidence": "Official reviewed SDK, actual WebGL2 software browser: plain GLB 29,497 changed pixels vs empty; Meshopt and Draco 19,403 each with measured real decoder calls, correctly rejected missing required providers. Optional Meshopt without provider used legal fallback. Material formats/atlas/font/audio and production device still not fully covered. Independent 32×32 authored four-color PNG, Khronos 4.4.2 UASTC encoding and verification, SDK Basis WASM decoding: 1,280 B -> 4,096 RGBA bytes, every channel matches authored source; browser Canvas2D readback, not GPU material or physical-device performance. Restored SDK exact 151 software WebGL2 native loadAtlas 32×16 2 regions (independent red5290/green5291 pixels), loadBitmapFont single-page original technical AB (1455 white glyph pixels), AudioService loads actual supplied 11068B sample duration0.249977s, active voice1 then0. Malformed bounds, multipage font and invalid audio all reject. All planned format classes now have actual sample witnesses; KTX2 final GPU material, device-specific audio, performance/visual release acceptance remain separate. Normal standalone CLI originally rejected .atlas/.fnt/.gltf/.ktx2 declaration; exact old output absent. New MIME support on three hosts, actual new packaged 14 resources and zero-error strict normal browser atlas/font/glTF (triangle vertices exact, external buffer) + raw 1280-byte KTX2 SHA verified and wasm transfer. Separate full Basis initialization actually failed at basis_transcoder.js:createNamedFunction (new Function violates unchanged CSP). Requires a reviewed decoder distribution compatible with current strict policy; no release clearance, no policy weakening."
+    },
+    {
+      "id": "RC02-06",
+      "state": "PARTIAL",
+      "finding": "371 installed/pack files reproducible. One level change affected only its pack; 9/10 packs unchanged. No Steam delta claim."
+    },
+    {
+      "id": "RC02-07",
+      "state": "PARTIAL",
+      "finding": "Installed consumer (no engine dependency in project) exercised real Crystal Trail input, reload and restart. Independent clean host signoff outstanding."
+    },
+    {
+      "id": "RC02-08",
+      "state": "PARTIAL",
+      "finding": "Three current game installs and package inventories checked. Native runtime is not covered."
+    },
+    {
+      "id": "RC03-01",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC03-02",
+      "state": "PARTIAL_NOT_SIGNED",
+      "evidence": "Three complete, source-bound PE32+ packages constructed and independently byte-verified; Windows execution and native platform behavior NOT_RUN."
+    },
+    {
+      "id": "RC03-03",
+      "state": "PARTIAL",
+      "finding": "Real Linux Chrome software WebGL2 control (SwiftShader live renderer and actual CDP adapter metadata, software driver 5.0.0), existing classifier correctly software; missing renderer remains unverified. Existing unit checks 25/25. No actual Windows Electron adapter/driver/hardware classification or signed device receipt.",
+      "evidence": "final-software-controls-2027-01-01.json"
+    },
+    {
+      "id": "RC03-04",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC03-05",
+      "state": "PARTIAL",
+      "finding": "Production CLI BrowserWindow explicitly disables DevTools while preserving sandbox, context isolation, no Node integration and web security; old host enables DevTools only with explicit existing testMode. Actual npm packed CLI host bytes equal verified source, JS syntax valid. Strict existing CSP behavior separately observed; not actual native Windows or complete IPC/security audit."
+    },
+    {
+      "id": "RC03-06",
+      "state": "PARTIAL",
+      "finding": "Actual current Star Tide browser trusted keyboard/UI: arrow movement, paused tick3 unchanged after400ms, context neutral upon pause/resume, dash Space→ShiftLeft through UI and persisted on true page reload, no page errors. Not physical controller, replug/rumble or full native/device matrix."
+    },
+    {
+      "id": "RC03-07",
+      "state": "PARTIAL",
+      "finding": "Actual SDK normal software Chromium and supplied project sample: all six audio buses, 0.8 master × 0.5 child =0.4, UI mute0 without changing SFX0.4, controlled linear fade0.5→0.75→1, persisted/reloaded mixer equality. Actual bounded voice pool2, third dropped1, release then reallocation; measured real loop clock0.0845→paused0.0846 unchanged after130ms→resumed0.1671→stop0; explicit voice stop and dispose0, page errors0. Not physical listening, Windows device reconnect, spatial/audio quality or all title integration."
+    },
+    {
+      "id": "RC03-08",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC03-09",
+      "state": "PARTIAL_NOT_SIGNED",
+      "evidence": "Three per-title desktop launchers and receipt-bound packages built; no Windows execution or sign-off."
+    },
+    {
+      "id": "RC04-01",
+      "state": "PARTIAL",
+      "finding": "Actual three authored Refraction themes render with builtin-standard PBR material, directional shadows, ambient and 1→2 or 2→3 local optical lights; 9 same-rule/camera image pairs bit-exact between 90 and 8 tile renderers. No IBL or postprocessing quality comparison, no physical GPU or independent visual review; Rune/Tide have ordinary 2D Graphics scopes.",
+      "evidence": "refraction-ab-current-2027-01-01.json"
+    },
+    {
+      "id": "RC04-02",
+      "state": "PARTIAL",
+      "finding": "Current production chunk5 versus diagnostic identical baked geometry chunk1, three themes each one paired actual run. All 90 logical tiles retained; 90→8 tile renderers; observed nonzero draw counts 227→63 (Obsidian/Garden),336→90 (Aurora). Nine full-frame image pairs bit-exact at 1280×720 with matching angle/rules. Actual RAF timings include zero-draw intervals. Aurora mean worsened 89.2→92.9ms; software performance not target criteria and no VRAM/GC/physical GPU/full 3-repeat study.",
+      "evidence": "refraction-ab-current-2027-01-01.json"
+    },
+    {
+      "id": "RC04-03",
+      "state": "PARTIAL",
+      "finding": "Actual current f6b80613 installed native Graphics Star Tide pressure fixture; all 1,800 real sampled frames counted 500 visible enemies, 300 shots, 1,000 sparks. Six five-second alternating quality windows, RAF P95 16.7–16.8 ms, P99 16.8 ms; mean measured world-draw CPU High 2.425 ms / Low 1.755 ms. This is software WebGL2, not GPU/presentation/target-device performance, combat AI or independent quality approval.",
+      "evidence": "star-tide-pressure-current-2027-01-01.json"
+    },
+    {
+      "id": "RC04-04",
+      "state": "PARTIAL",
+      "finding": "Actual packaged Star Tide timing RED→GREEN: 30/60/120/144 Hz synthetic frame sequences equal 6s: old179 each, new180 each identical snapshot; resume previous frame1000, resumed1180, next1200 => old200ms/6ticks, new20ms/0ticks; hidden0, 250ms stall cap preserved. Actual software browser smoke on new package continues save retry/reload. Not the full time-scale/performance matrix."
+    },
+    {
+      "id": "RC04-05",
+      "state": "PARTIAL",
+      "finding": "New real shipping Refraction receiver native AnimationClip/VectorTrack pulse, exact clean 1633c913 official install/pack tested. Old 12 scale samples static .42/no native clip; new .4314–.556 with actual loop events, inactive/reset/retired stops and no stale event, re-entry and level exit starts=retired=2/active=0. Rule milestones exactly equal old, actual saved bytes unchanged during visual loop. 4/4 adjacent geometry and all 18 exact packaged levels unchanged. Actual gameplay mechanism animation only, not whole skeletal/morph/mix/IK/root motion or physical/independent acceptance.",
+      "evidence": "sanctum-receiver-animation-2027-01-01.json; tools/commercial-sdk/rc/verify-sanctum-receiver-animation.cjs"
+    },
+    {
+      "id": "RC04-06",
+      "state": "PARTIAL",
+      "finding": "Real exact SDK four ordinary backend sample runs: legacy Box2D JS and Box2D3 WASM 490 fixed steps with sensor and filtering, Cannon actual stacking, builtin query/trigger no dynamic simulation. WASM differs from legacy listener/filters, backend label misleading because selector flags omit v3; do not claim equivalence. Fixed two Cannon sample sphere numeric API usages; actual both rendered meshes 0/3267 finite scalars→3267/3267 and visible two balls, identical physics metrics (apart from visual frames). Same actual regression old fails, new passes. Actual game rules, further joint/CCD/EX01/EX05 Box3D and target device matrix not accepted.",
+      "evidence": "physics-backend-samples-2027-01-01.json; tools/commercial-sdk/rc/verify-physics-collision-visual.cjs"
+    },
+    {
+      "id": "RC04-07",
+      "state": "PARTIAL",
+      "finding": "Actual installed source navigation drill: 20 agents, 10 ticks full barrier all 200/200 stationary/unreachable; after opening all20 cross, 1377 movement steps,45799 neighbor checks, independent swept obstacle intersection0, min peer distance10.0000675 vs10 threshold. Shipping Star Tide maps are open-field; this does not claim gameplay uses NavMesh or physical runtime."
+    },
+    {
+      "id": "RC04-08",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC05-01",
+      "state": "PARTIAL",
+      "finding": "Three titles first menu/start/return/exit browser smoke only, not 100 transitions or soak.",
+      "evidence": " Actual Star Tide one uninterrupted real 20min victory and same persistent browser profile new process reopen: exact terminal save bytes and result state. No 100-cycle, all title/desktop or 8h certification."
+    },
+    {
+      "id": "RC05-02",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC05-03",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC05-04",
+      "state": "PARTIAL",
+      "evidence": "Star Tide actual normal browser campaign: injected own browser storage quota error. Old save retried 62 times through tick210, fixed one attempt and normal retry at tick300; both keep original save bytes; actual reload resumes tick310, failure HUD and recovery verified. Not actual disk/Windows, multi-slot or five complete fault classes."
+    },
+    {
+      "id": "RC05-05",
+      "state": "PARTIAL",
+      "evidence": "Star Tide actual normal browser campaign: injected own browser storage quota error. Old save retried 62 times through tick210, fixed one attempt and normal retry at tick300; both keep original save bytes; actual reload resumes tick310, failure HUD and recovery verified. Not actual disk/Windows, multi-slot or five complete fault classes."
+    },
+    {
+      "id": "RC05-06",
+      "state": "PARTIAL",
+      "finding": "Actual packaged Rune title existing game, ordinary reload observing local progression: old package replaces test future-version/invalid progress with empty-v1-derived record; fixed package preserves original bytes and does zero writes, shows diagnostic, real active campaign save unchanged. Valid v1 still records 7 discovered cards then repeated reload performs zero writes. This proves local forward compatibility and idempotence only, not real R12→RC→R12 upgrade, Steam achievement/stat/cloud, or platform account/physical-device acceptance."
+    },
+    {
+      "id": "RC05-07",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC06-A1",
+      "state": "PARTIAL",
+      "finding": "Exact packaged code + deterministic CPU policy: 102 complete games, 60 wins, 42 losses, 17,726 moves, each terminal save replay identical. 40 cards, 15 enemies including bosses, 15 events. Human/UI and product acceptance outstanding."
+    },
+    {
+      "id": "RC06-A2",
+      "state": "PARTIAL",
+      "finding": "True shipped Rune rules, seed1002: Assault177, Warden223, Alchemist187 commands each victory, three distinct final deck signatures; real POSIX three separate saves at command60, independent adapter reopen/restoration, all slots still unchanged at end. Routes, rewards, shops, events, rests and actual battle included; human/real-time and all UI/practice/achievement gates not signed."
+    },
+    {
+      "id": "RC06-A3",
+      "state": "PARTIAL",
+      "finding": "Actual f6b80613 installed package, true browser UI switches between English and Simplified Chinese for 11 screen pairs (22 screenshots, 1280×720), 169 trusted-click game commands compared with independent pure rules, all 3 bosses and victory. Major labels readable in captured samples; prototype silhouettes/seals and disabled-node contrast still need product-art/accessibility and independent audio/product review.",
+      "evidence": "rune-bilingual-current-2027-01-01.json"
+    },
+    {
+      "id": "RC06-A4",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC06-B1",
+      "state": "PARTIAL",
+      "finding": "Actual packed Star Tide rules: three roles × two maps, save/reload and independent same-input continuation agree in all six. Full real-time or human play and balance outstanding."
+    },
+    {
+      "id": "RC06-B2",
+      "state": "PARTIAL_NOT_SIGNED",
+      "finding": "Completed current a906 Star Tide single true continuous browser campaign: navigator/lunar-basin/low, victory tick36000 actual20min timeline, wall1219.288s, 7712 trusted input events and34 upgrades, 2583 kills, three bosses, HP112/112, errors0, naturally exited; actual same profile process re-opened without injected save and terminal raw bytes unchanged, victory tick36000 and result screen. Chrome151 software WebGL2. The prior reset interruption remains recorded separately; current one role/map is not all three roles/two maps, defeat/retry or Windows/Steam. Keep PARTIAL_NOT_SIGNED."
+    },
+    {
+      "id": "RC06-B3",
+      "state": "PARTIAL",
+      "finding": "Software-rendered explicit pressure fixture has six actual screenshots with the required visible counts and high/low quality. Existing separate normal 20-minute play verified one campaign. Individual hit/loot/boss/UI feedback quality and actual target-device performance are still not independently accepted.",
+      "evidence": "star-tide-pressure-current-2027-01-01.json; continuous-star-tide-victory-2027-01-01.json"
+    },
+    {
+      "id": "RC06-B4",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC06-C1",
+      "state": "PARTIAL",
+      "finding": "All 18 actual shipped JSON levels matched program definitions; authored and independent search solutions reached goal; reset and save/restore checked. Human playthrough outstanding."
+    },
+    {
+      "id": "RC06-C2",
+      "state": "PARTIAL",
+      "finding": "Actual current packaged Refraction guided UI played all18 levels from new profile: 75 commands/111 piece+operation clicks, real monotonic162.786s, screenshots per level and ending, no page errors. Exact BFS proves total75 minimum steps, 9/18 at most2, maximum10. Clear low-depth risk; guided playback with supplied solution is not independent human duration, so 60–90min product gate remains open. No arbitrary waits added."
+    },
+    {
+      "id": "RC06-C3",
+      "state": "PARTIAL",
+      "finding": "Three real product themes levels 0/4/8, fixed start/rotated/solved states; 18 actual screenshots, 9 paired outputs precisely equal, 90 tiles retained and all six runs solved via actual UI hint/selection/rotate/slide. Standard shading/real local lights; no high-quality artistic/4K/independent target or physical-optics claim. Actual current 1633 installed package complete 720p/3840×2160 six-screen pairs and gameplay with true mapped canvas click after observed camera projection reaches target; first early-coordinate failure retained. No physical monitor/performance/independent quality approval.",
+      "evidence": "refraction-ab-current-2027-01-01.json; final-software-controls-2027-01-01.json"
+    },
+    {
+      "id": "RC06-C4",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC07-01",
+      "state": "PARTIAL",
+      "finding": "Thirteen SPDX 2.3 inventories. SDK 710, packaged CLI 12, three Web games 69/65/82 files. Four Windows inventories: 144/140/157/128 files including the stage receipt; matching Steam template inventories 3 each. Eight additional documents / 581 entries independently validated with the pinned official schema, exact file sets and SHA-1/SHA-256. Includes an extra new-project control, four offline local staging folders only, no Steam depot or legal grant.",
+      "evidence": "desktop-spdx-2027-01-01.json; incorrect reviewed stage SHA is rejected before output."
+    },
+    {
+      "id": "RC07-02",
+      "state": "PARTIAL",
+      "finding": "Strict license gate blocked: legacy PAL authorization not established."
+    },
+    {
+      "id": "RC07-03",
+      "state": "PARTIAL",
+      "finding": "69 current installed asset records traced to exact package bytes and source reference, SDK pin separately; all 21 authored audio instances and 18 level files byte match tracked source; 7 identical unique audio hashes shared across 3 titles and existing generator files linked without executing them. Owner authorship, AI disclosures and redistribution not certified; claims preserved verbatim, rights pending."
+    },
+    {
+      "id": "RC07-04",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC07-05",
+      "state": "PARTIAL",
+      "finding": "Actual three current installed web packages normal fresh-profile startup+gameplay; 20/16/16 requests all loopback, no other origin, cookie/session empty, only gameplay localStorage key names/byte lengths recorded. 69 resource files exact manifest hashes and no native addons. Static legacy host test-only receipts/events accumulate in production source lines9/16/26–28/34/41/51/53; potential retention/memory concern, no unverified host modification. Independent privacy/rights/security and actual Windows production lifetime remain outstanding.",
+      "evidence": "final-software-controls-2027-01-01.json"
+    },
+    {
+      "id": "RC07-06",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC08-01",
+      "state": "PARTIAL_NOT_SIGNED",
+      "evidence": "Three real Windows packages, three offline Steam preparations, full byte re-read + independent VDF parse, wrong config/pin rejected; no real owner configuration or platform evidence."
+    },
+    {
+      "id": "RC08-02",
+      "state": "NOT_VERIFIED",
+      "finding": "Static public-source review only: steamworks.js 0.4.0 source 80c5fd7c declares Node-API 6/win64 x64/dev Electron24.2; no current target native ABI or actual bridge binary/runtime loading. Existing web payloads have no .node/native modules. README renderer setup not suitable for existing isolation; public API no explicit stop/shutdown and overlay alters host GPU configuration. No bridge installed/initialized or platform/account access.",
+      "evidence": "steam-bridge-source-review-2027-01-01.md"
+    },
+    {
+      "id": "RC08-03",
+      "state": "PARTIAL",
+      "finding": "Actual packaged Rune title existing game, ordinary reload observing local progression: old package replaces test future-version/invalid progress with empty-v1-derived record; fixed package preserves original bytes and does zero writes, shows diagnostic, real active campaign save unchanged. Valid v1 still records 7 discovered cards then repeated reload performs zero writes. This proves local forward compatibility and idempotence only, not real R12→RC→R12 upgrade, Steam achievement/stat/cloud, or platform account/physical-device acceptance."
+    },
+    {
+      "id": "RC08-04",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC08-05",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC08-06",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC08-07",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC08-08",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "id": "RC08-09",
+      "state": "NOT_VERIFIED"
+    }
+  ],
+  "releaseGates": [
+    {
+      "id": "RG01",
+      "state": "NOT_SIGNED"
+    },
+    {
+      "id": "RG02",
+      "state": "NOT_SIGNED"
+    },
+    {
+      "id": "RG03",
+      "state": "NOT_SIGNED"
+    },
+    {
+      "id": "RG04",
+      "state": "NOT_SIGNED"
+    },
+    {
+      "id": "RG05",
+      "state": "NOT_SIGNED"
+    },
+    {
+      "id": "RG06",
+      "state": "NOT_SIGNED"
+    },
+    {
+      "id": "RG07",
+      "state": "NOT_SIGNED"
+    },
+    {
+      "id": "RG08",
+      "state": "HAS_FAILING_CHECKS"
+    },
+    {
+      "id": "RG09",
+      "state": "NOT_SIGNED"
+    },
+    {
+      "id": "RG10",
+      "state": "HAS_FAILING_CHECKS"
+    },
+    {
+      "id": "RG11",
+      "state": "NOT_SIGNED"
+    },
+    {
+      "id": "RG12",
+      "state": "NOT_SIGNED"
+    }
+  ],
+  "scope": "Partial engineering candidate; NOT signed. Windows PE packing and offline Steam templates are not Windows execution or Steam acceptance. No Deck, representative hardware soak or human approvals."
+}

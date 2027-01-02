@@ -187,6 +187,7 @@ export class AudioPlayerDOM {
         this._detachedSrc = null;
         this._detachedTime = 0;
         this._detachedDuration = 0;
+        this._initialPosition = 0;
         this._state = AudioState.INIT;
         this._playAttempt = null;
         this._playGeneration = 0;
@@ -209,6 +210,7 @@ export class AudioPlayerDOM {
                 return;
             this._cancelPlayback();
             this._domAudio.currentTime = 0;
+            this._initialPosition = 0;
             this._state = AudioState.INIT;
             if (this._endToken === undefined)
                 this._eventTarget.emit(AudioEvent.ENDED);
@@ -402,6 +404,9 @@ export class AudioPlayerDOM {
         return Number.isNaN(duration) && this._detachedDuration > 0 ? this._detachedDuration : duration;
     }
     get currentTime() {
+        // Windows WebKit can advance a paused, never-played element to EOF during preload.
+        if (this._state === AudioState.INIT && !this._playRequested)
+            return this._initialPosition;
         return this._domAudio.currentTime;
     }
     get sampleRate() {
@@ -415,6 +420,8 @@ export class AudioPlayerDOM {
     seek(time) {
         if (this._domAudio) {
             const value = clamp(time, 0, this.duration);
+            if (this._state === AudioState.INIT)
+                this._initialPosition = value;
             if (this._detachedSrc)
                 this._detachedTime = value;
             this._domAudio.currentTime = value;
@@ -437,6 +444,10 @@ export class AudioPlayerDOM {
             audio.src = url;
             audio.load();
             audio.currentTime = this._detachedTime;
+        }
+        else if (this._state === AudioState.INIT && !this._playRequested
+            && audio.currentTime === audio.duration && audio.currentTime !== this._initialPosition) {
+            audio.currentTime = this._initialPosition;
         }
         const generation = this._playGeneration;
         this._playRequested = true;

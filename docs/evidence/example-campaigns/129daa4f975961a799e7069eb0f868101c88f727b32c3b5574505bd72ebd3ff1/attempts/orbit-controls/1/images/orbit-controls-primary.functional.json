@@ -1,0 +1,241 @@
+{
+  "schemaVersion": "example-functional-result/2",
+  "id": "orbit-controls",
+  "mode": "primary",
+  "completed": true,
+  "result": "PASS",
+  "measuredAt": "2027-01-01T14:03:47.411Z",
+  "output": {
+    "id": "orbit-controls",
+    "result": "PASS",
+    "specFingerprint": "5f5dce1baf01",
+    "sourceFingerprint": "57a546012fee3bed",
+    "candidateFingerprint": "e274d2d6a0ff997a",
+    "instrumentation": {
+      "name": "cocosair.traced.js",
+      "exports": 747,
+      "unitCount": 2,
+      "bytes": 68194,
+      "hash": "76829b3692f0c3c4",
+      "notes": [
+        "Input.on: no own descriptor on static",
+        "Node.lookAt: no own descriptor on static"
+      ],
+      "observed": 2,
+      "total": 2
+    },
+    "apiProof": [
+      {
+        "api": "Input.on",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 5,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.lookAt",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 151,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "expectationGaps": {
+      "transform-equals": {
+        "compared": 0,
+        "graph": 2,
+        "missing": [
+          "Orbit Camera",
+          "Marker 2"
+        ]
+      },
+      "material-property": {
+        "compared": 0,
+        "graph": 2,
+        "missing": [
+          "Orbit Camera",
+          "Marker 2"
+        ]
+      },
+      "asset-loaded": {
+        "paths": 0,
+        "specAssets": 0,
+        "kinds": 0
+      }
+    },
+    "specDimensions": {
+      "ready": [
+        "scene-ready"
+      ],
+      "functional": [
+        "node-exists",
+        "no-runtime-error"
+      ],
+      "interaction": [],
+      "visual": [
+        "visible-frame"
+      ],
+      "lifecycle": [],
+      "capability": []
+    },
+    "validatorResults": [
+      {
+        "validatorId": "scene-ready",
+        "state": "PASS",
+        "detail": "sceneId=scene-1 nodeCount=8"
+      },
+      {
+        "validatorId": "node-exists",
+        "state": "PASS",
+        "detail": "2 expected nodes present"
+      },
+      {
+        "validatorId": "no-runtime-error",
+        "state": "PASS",
+        "detail": "clean"
+      },
+      {
+        "validatorId": "visible-frame",
+        "state": "PASS",
+        "detail": "litRatio=0.9997"
+      }
+    ],
+    "scenarioProbe": null,
+    "probeContracts": null,
+    "lifecycleReport": null,
+    "networkAssetsScope": "recorded-server-responses",
+    "networkAssets": [
+      {
+        "path": "/examples/orbit-controls/index.html",
+        "status": 200,
+        "bytes": 1490,
+        "observation": "server-response",
+        "sha256": "b94fdd6d0a8e59dec06e19e3acc0d3a7aee7e3e2db9a335b188173f757c7b651",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": {
+            "path": "examples/orbit-controls/index.html",
+            "sha256": "a370dfc4d39a183d858618fc3d45051c9ada2a03a0901630f97deb62872d1520"
+          }
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/b94fdd6d0a8e59dec06e19e3acc0d3a7aee7e3e2db9a335b188173f757c7b651.body",
+          "bytes": 1490,
+          "sha256": "b94fdd6d0a8e59dec06e19e3acc0d3a7aee7e3e2db9a335b188173f757c7b651"
+        }
+      },
+      {
+        "path": "/examples/orbit-controls/src/main.ts",
+        "status": 200,
+        "bytes": 6933,
+        "observation": "server-response",
+        "sha256": "565a3d6f29c29e1373dd240ee177ff1b01ebbbb77a99140b52cf6bcd23caf5e6",
+        "source": {
+          "path": "examples/orbit-controls/src/main.ts",
+          "sha256": "57d485a1703325ceb206c307bcb7839370948fa8c871f0e220bcd8f32786a48a",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/565a3d6f29c29e1373dd240ee177ff1b01ebbbb77a99140b52cf6bcd23caf5e6.body",
+          "bytes": 6933,
+          "sha256": "565a3d6f29c29e1373dd240ee177ff1b01ebbbb77a99140b52cf6bcd23caf5e6"
+        }
+      },
+      {
+        "path": "/__bench-prelude.js",
+        "status": 200,
+        "bytes": 1930,
+        "observation": "server-response",
+        "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+          "bytes": 1930,
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+        }
+      },
+      {
+        "path": "/examples/orbit-controls/cocosair.traced.js",
+        "status": 200,
+        "bytes": 69260,
+        "observation": "server-response",
+        "sha256": "76829b3692f0c3c4d8ae2ac4fe0107d6517dd8252cf51c33e69780ec79911b9e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": null
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/76829b3692f0c3c4d8ae2ac4fe0107d6517dd8252cf51c33e69780ec79911b9e.body",
+          "bytes": 69260,
+          "sha256": "76829b3692f0c3c4d8ae2ac4fe0107d6517dd8252cf51c33e69780ec79911b9e"
+        }
+      },
+      {
+        "path": "/build/cocosair.module.js",
+        "status": 200,
+        "bytes": 9578780,
+        "observation": "server-response",
+        "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+        "source": {
+          "path": "build/cocosair.module.js",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "kind": "repository-build"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+          "bytes": 9578780,
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+        }
+      },
+      {
+        "path": "/__debug/agent-session.js",
+        "status": 200,
+        "bytes": 178870,
+        "observation": "server-response",
+        "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+          "bytes": 178870,
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+        }
+      }
+    ],
+    "artifact": {
+      "path": "../gallery-main-1798807533369-run2/attempts/orbit-controls/1/images/orbit-controls.png",
+      "bytes": 17565,
+      "hash": "5b52a53c9c7b8abb"
+    },
+    "assetDigests": [],
+    "nodeCount": 0,
+    "errors": []
+  }
+}

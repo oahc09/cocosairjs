@@ -1,0 +1,206 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// ../../../tmp/v11-example-8zIjX6/examples/node-hierarchy/src/transform-contract.ts
+var transform_contract_exports = {};
+__export(transform_contract_exports, {
+  verifyTransforms: () => verifyTransforms
+});
+import { Node, Vec3, Quat, Mat4, isValid } from "cocosair";
+async function verifyTransforms() {
+  const probe = { ready: false, ok: false, checks: [] };
+  window.__trialProbe = probe;
+  const check = (name, ok, detail = "") => {
+    probe.checks.push({ name, ok, detail });
+    if (!ok) throw new Error(`${name}: ${detail}`);
+  };
+  const vector = (name, value, x, y, z) => check(name, Vec3.distance(value, new Vec3(x, y, z)) < 1e-4, `${value.x},${value.y},${value.z}`);
+  const root2 = new Node("ContractRoot");
+  const child = new Node("Probe");
+  root2.addChild(child);
+  try {
+    root2.setRTS(Quat.fromEuler(new Quat(), 0, 0, 90), new Vec3(10, 0, 0), new Vec3(2, 2, 2));
+    child.setPosition(1, 0, 0);
+    vector("local-position", child.getPosition(new Vec3()), 1, 0, 0);
+    vector("rotated-scaled-world-position", child.getWorldPosition(new Vec3()), 10, 2, 0);
+    vector("inverse-world-origin", child.inverseTransformPoint(new Vec3(), new Vec3(10, 2, 0)), 0, 0, 0);
+    child.setWorldPosition(new Vec3(10, 4, 0));
+    vector("world-position-updates-local", child.getPosition(), 2, 0, 0);
+    child.setWorldScale(new Vec3(4, 6, 8));
+    vector("world-scale", child.getWorldScale(), 4, 6, 8);
+    vector("local-scale-under-parent", child.getScale(new Vec3()), 2, 3, 4);
+    child.setRotation(new Quat());
+    check("local-rotation", Quat.equals(child.getRotation(new Quat()), new Quat()));
+    child.setWorldRotation(new Quat());
+    check("world-rotation", Quat.equals(child.getWorldRotation(new Quat()), new Quat()));
+    child.setWorldRotationFromEuler(0, 0, 90);
+    check("world-euler", Quat.equals(child.getWorldRotation(), Quat.fromEuler(new Quat(), 0, 0, 90)));
+    child.translate(new Vec3(1, 0, 0));
+    vector("local-translate-under-parent", child.getWorldPosition(), 10, 6, 0);
+    child.rotate(Quat.fromEuler(new Quat(), 0, 0, 90));
+    check("local-rotate", Quat.equals(child.getRotation(), Quat.fromEuler(new Quat(), 0, 0, 90)));
+    child.updateWorldTransform();
+    const matrix = child.getWorldMatrix(new Mat4());
+    vector("world-matrix-origin", Vec3.transformMat4(new Vec3(), Vec3.ZERO, matrix), 10, 6, 0);
+    const rs = child.getWorldRS(new Mat4());
+    vector("rotation-scale-excludes-translation", new Vec3(rs.m12, rs.m13, rs.m14), 0, 0, 0);
+    check("rotation-scale-keeps-scale", Math.abs(Math.hypot(rs.m00, rs.m01, rs.m02) - 4) < 1e-4);
+    const rt = child.getWorldRT(new Mat4());
+    vector("rotation-translation-keeps-position", new Vec3(rt.m12, rt.m13, rt.m14), 10, 6, 0);
+    check("rotation-translation-excludes-scale", Math.abs(Math.hypot(rt.m00, rt.m01, rt.m02) - 1) < 1e-4);
+    check("hierarchy-path", child.getPathInHierarchy().endsWith("ContractRoot/Probe"), child.getPathInHierarchy());
+    root2.attr({ name: "ContractRoot" });
+    check("node-attr", root2.name === "ContractRoot", root2.name);
+    const nodeReads = {
+      "Node.components": root2.components,
+      "Node.name": root2.name,
+      "Node.uuid": root2.uuid,
+      "Node.children": root2.children,
+      "Node.active": root2.active,
+      "Node.activeInHierarchy": root2.activeInHierarchy,
+      "Node.parent": child.parent,
+      "Node.scene": root2.scene,
+      "Node.EventType": Node.EventType,
+      "Node.NodeSpace": Node.NodeSpace,
+      "Node.TransformBit": Node.TransformBit,
+      "Node.position": child.position,
+      "Node.x": child.x,
+      "Node.y": child.y,
+      "Node.z": child.z,
+      "Node.worldPosition": child.worldPosition,
+      "Node.worldPositionX": child.worldPositionX,
+      "Node.worldPositionY": child.worldPositionY,
+      "Node.worldPositionZ": child.worldPositionZ,
+      "Node.rotation": child.rotation,
+      "Node.eulerAngles": child.eulerAngles,
+      "Node.angle": child.angle,
+      "Node.worldRotation": child.worldRotation,
+      "Node.scale": child.scale,
+      "Node.worldScale": child.worldScale,
+      "Node.worldMatrix": child.worldMatrix,
+      "Node.forward": child.forward,
+      "Node.up": child.up,
+      "Node.right": child.right,
+      "Node.mobility": child.mobility,
+      "Node.layer": child.layer,
+      "Node.hasChangedFlags": child.hasChangedFlags
+    };
+    for (const [name, value] of Object.entries(nodeReads)) {
+      const type = typeof value;
+      check(
+        `node-read:${name}`,
+        value === null || type === "boolean" || type === "string" || typeof value === "number" && Number.isFinite(value) || type === "object",
+        `${type}:${String(value)}`
+      );
+    }
+    const localMatrix = Mat4.fromRTS(
+      new Mat4(),
+      child.getRotation(new Quat()),
+      child.getPosition(new Vec3()),
+      child.getScale(new Vec3())
+    );
+    child.matrix = localMatrix;
+    vector("node-matrix-setter-keeps-world-position", child.getWorldPosition(new Vec3()), 10, 6, 0);
+    check("node-static-isNode", Node.isNode(root2) && !Node.isNode({}));
+    root2.invalidateChildren(Node.TransformBit.POSITION);
+    check("node-isTransformDirty", root2.isTransformDirty());
+    root2.pauseSystemEvents(false);
+    root2.resumeSystemEvents(false);
+  } finally {
+    root2.destroy();
+  }
+  await new Promise((resolve) => setTimeout(resolve, 120));
+  check("scratch-hierarchy-destroyed", !isValid(root2) && !isValid(child));
+  Node.resetHasChangedFlags();
+  Node.clearNodeArray();
+  probe.ok = true;
+  probe.ready = true;
+}
+var init_transform_contract = __esm({
+  "../../../tmp/v11-example-8zIjX6/examples/node-hierarchy/src/transform-contract.ts"() {
+  }
+});
+
+// ../../../tmp/v11-example-8zIjX6/examples/node-hierarchy/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node as Node2,
+  MeshRenderer,
+  Camera,
+  DirectionalLight,
+  Component,
+  Layers,
+  Vec3 as Vec32,
+  Color,
+  Material,
+  utils,
+  primitives
+} from "cocosair";
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("node-hierarchy");
+function materialWith(color) {
+  var material = new Material();
+  material.initialize({ effectName: "builtin-standard" });
+  material.setProperty("mainColor", color);
+  return material;
+}
+function boxNode(name, parent, x, y, z, sx, sy, sz, color) {
+  var node = new Node2(name);
+  node.layer = Layers.Enum.DEFAULT;
+  parent.addChild(node);
+  node.setPosition(new Vec32(x, y, z));
+  node.setScale(new Vec32(sx, sy, sz));
+  var renderer = node.addComponent(MeshRenderer);
+  renderer.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+  renderer.material = materialWith(color);
+  return node;
+}
+var cameraNode = new Node2("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec32(0, 3.2, 8));
+cameraNode.lookAt(new Vec32(0, 1.26, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(30, 40, 60, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node2("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec32(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var root = boxNode("Root", scene, 0, 0.4, 0, 0.6, 0.6, 0.6, new Color(65, 155, 235, 255));
+var arm = boxNode("Arm", root, 0, 1.2, 0, 0.4, 1.6, 0.4, new Color(95, 205, 120, 255));
+var hand = boxNode("Hand", arm, 0, 1.2, 0, 0.7, 0.4, 0.7, new Color(235, 125, 65, 255));
+var RootRotator = class extends Component {
+  update(dt) {
+    this.node.setRotationFromEuler(0, this.node.eulerAngles.y + dt * 30, 0);
+  }
+};
+root.addComponent(RootRotator);
+var handNode = scene.getChildByName("Root").getChildByName("Arm").getChildByName("Hand");
+console.log("[node-hierarchy] hand resolved via getChildByName:", handNode === hand);
+app.run(scene);
+void Promise.resolve().then(() => (init_transform_contract(), transform_contract_exports)).then(({ verifyTransforms: verifyTransforms2 }) => verifyTransforms2()).catch((error) => {
+  if (window.__trialProbe) window.__trialProbe.ready = true;
+  throw error;
+});

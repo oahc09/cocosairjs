@@ -1,0 +1,117 @@
+// ../../../tmp/v11-example-UkwaTQ/examples/transform/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node as Node2,
+  MeshRenderer,
+  Component,
+  Layers as Layers2,
+  Vec3 as Vec32,
+  utils,
+  primitives,
+  builtinResMgr,
+  frameObject
+} from "cocosair";
+
+// ../../../tmp/v11-example-UkwaTQ/examples/shared/scene-kit.js
+import { Node, Camera, DirectionalLight, Layers, Vec3, Color } from "cocosair";
+function setupCamera(scene2, {
+  position = [0, 2.4, 6.5],
+  rotationEuler = [-20, 0, 0],
+  lookAt = null,
+  fov = 45,
+  near = 0.1,
+  far = 1e3,
+  clearColor = [30, 40, 60, 255]
+} = {}) {
+  const cameraNode = new Node("Main Camera");
+  scene2.addChild(cameraNode);
+  cameraNode.setPosition(new Vec3(position[0], position[1], position[2]));
+  if (lookAt) {
+    cameraNode.lookAt(new Vec3(lookAt[0], lookAt[1], lookAt[2]));
+  } else {
+    cameraNode.setRotationFromEuler(rotationEuler[0], rotationEuler[1], rotationEuler[2]);
+  }
+  const camera2 = cameraNode.addComponent(Camera);
+  camera2.projection = Camera.ProjectionType.PERSPECTIVE;
+  camera2.fov = fov;
+  camera2.near = near;
+  camera2.far = far;
+  camera2.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  camera2.clearColor = new Color(clearColor[0], clearColor[1], clearColor[2], clearColor[3]);
+  camera2.visibility = Layers.Enum.DEFAULT;
+  return camera2;
+}
+function setupDirectionalLight(scene2, { position = [0, 8, 0], rotationEuler = [-45, -30, 0], illuminance = 5e4 } = {}) {
+  const lightNode = new Node("Main Light");
+  scene2.addChild(lightNode);
+  lightNode.setPosition(new Vec3(position[0], position[1], position[2]));
+  lightNode.setRotationFromEuler(rotationEuler[0], rotationEuler[1], rotationEuler[2]);
+  const light = lightNode.addComponent(DirectionalLight);
+  light.illuminance = illuminance;
+  return light;
+}
+
+// ../../../tmp/v11-example-UkwaTQ/examples/transform/main.ts
+var HierarchyAnimator = class extends Component {
+  time = 0;
+  update(dt) {
+    this.time += dt;
+    this.node.setRotationFromEuler(0, this.time * 40, 0);
+    const child2 = this.node.getChildByName("child");
+    if (child2) {
+      child2.setPosition(new Vec32(Math.sin(this.time * 2) * 1.2, 0, 0));
+      child2.setScale(new Vec32(1, 1 + Math.sin(this.time * 4) * 0.2, 1));
+    }
+  }
+};
+var Reporter = class extends Component {
+  elapsed = 0;
+  update(dt) {
+    this.elapsed += dt;
+    if (this.elapsed < 1) {
+      return;
+    }
+    this.elapsed = 0;
+    const grandchild2 = this.node.getChildByName("child")?.getChildByName("grandchild");
+    if (grandchild2) {
+      console.log(
+        "[transform] grandchild local =",
+        grandchild2.position.toString(),
+        "world =",
+        grandchild2.worldPosition.toString()
+      );
+    }
+  }
+};
+function addCube(parent, name, size) {
+  const node = new Node2(name);
+  node.layer = Layers2.Enum.DEFAULT;
+  parent.addChild(node);
+  const renderer = node.addComponent(MeshRenderer);
+  renderer.mesh = utils.createMesh(primitives.box({ width: size, height: size, length: size }));
+  renderer.material = builtinResMgr.get("builtin-standard-material");
+  return node;
+}
+var app = await createAirApp({ canvas: "#GameCanvas" });
+var scene = new Scene("transform-demo");
+var camera = setupCamera(scene, { position: [0, 3.5, 9], rotationEuler: [-18, 0, 0] });
+setupDirectionalLight(scene, { rotationEuler: [-45, -30, 0] });
+var root = new Node2("root");
+scene.addChild(root);
+var child = new Node2("child");
+child.setPosition(new Vec32(1.5, 0, 0));
+root.addChild(child);
+var grandchild = new Node2("grandchild");
+grandchild.setPosition(new Vec32(0, 1, 0));
+child.addChild(grandchild);
+addCube(root, "root-cube", 0.5);
+addCube(child, "child-cube", 0.3);
+addCube(grandchild, "grandchild-cube", 0.25);
+root.addComponent(HierarchyAnimator);
+root.addComponent(Reporter);
+window.__airApp = app;
+frameObject(camera, root);
+camera.node.lookAt(new Vec32(0, 0.5, 0));
+app.run(scene);
+console.log("[transform] running \u2014 \u6253\u5F00\u63A7\u5236\u53F0\u89C2\u5BDF local vs world position");

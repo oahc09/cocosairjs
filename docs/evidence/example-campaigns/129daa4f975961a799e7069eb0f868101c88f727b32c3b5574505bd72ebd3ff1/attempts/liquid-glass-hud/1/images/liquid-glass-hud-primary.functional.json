@@ -1,0 +1,286 @@
+{
+  "schemaVersion": "example-functional-result/2",
+  "id": "liquid-glass-hud",
+  "mode": "primary",
+  "completed": true,
+  "result": "PASS",
+  "measuredAt": "2027-01-01T13:36:02.707Z",
+  "output": {
+    "id": "liquid-glass-hud",
+    "result": "PASS",
+    "specFingerprint": "d8ebc714576d",
+    "sourceFingerprint": "5f4a106517c7aa59",
+    "candidateFingerprint": "e274d2d6a0ff997a",
+    "instrumentation": {
+      "name": "cocosair.traced.js",
+      "exports": 747,
+      "unitCount": 4,
+      "bytes": 68304,
+      "hash": "068119d0144c87d5",
+      "notes": [],
+      "observed": 4,
+      "total": 4
+    },
+    "apiProof": [
+      {
+        "api": "Camera",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 16,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 12,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "MeshRenderer",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 30,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "createAirRenderTarget",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "expectationGaps": {
+      "transform-equals": {
+        "compared": 0,
+        "graph": 3,
+        "missing": [
+          "Shared orbital capture",
+          "Glass compositor",
+          "Captured scene presentation"
+        ]
+      },
+      "material-property": {
+        "compared": 0,
+        "graph": 3,
+        "missing": [
+          "Shared orbital capture",
+          "Glass compositor",
+          "Captured scene presentation"
+        ]
+      },
+      "asset-loaded": {
+        "paths": 0,
+        "specAssets": 0,
+        "kinds": 0
+      }
+    },
+    "specDimensions": {
+      "ready": [
+        "scene-ready"
+      ],
+      "functional": [
+        "scene-ready",
+        "no-runtime-error"
+      ],
+      "interaction": [],
+      "visual": [
+        "visible-frame"
+      ],
+      "lifecycle": [],
+      "capability": []
+    },
+    "validatorResults": [
+      {
+        "validatorId": "scene-ready",
+        "state": "PASS",
+        "detail": "sceneId=scene-1 nodeCount=5"
+      },
+      {
+        "validatorId": "no-runtime-error",
+        "state": "PASS",
+        "detail": "clean"
+      },
+      {
+        "validatorId": "visible-frame",
+        "state": "PASS",
+        "detail": "litRatio=1.0000"
+      }
+    ],
+    "scenarioProbe": null,
+    "probeContracts": null,
+    "lifecycleReport": null,
+    "networkAssetsScope": "recorded-server-responses",
+    "networkAssets": [
+      {
+        "path": "/examples/liquid-glass-hud/index.html",
+        "status": 200,
+        "bytes": 2486,
+        "observation": "server-response",
+        "sha256": "a55a97f02ff82a4f5bcf70196364133788f186a6b848297c3cbcd5b0f396abb0",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": {
+            "path": "examples/liquid-glass-hud/index.html",
+            "sha256": "d11bc1869f1f857472854725edb4c18e4a4462e3ce0d207507cca43507d95490"
+          }
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/a55a97f02ff82a4f5bcf70196364133788f186a6b848297c3cbcd5b0f396abb0.body",
+          "bytes": 2486,
+          "sha256": "a55a97f02ff82a4f5bcf70196364133788f186a6b848297c3cbcd5b0f396abb0"
+        }
+      },
+      {
+        "path": "/examples/liquid-glass-hud/styles.css",
+        "status": 200,
+        "bytes": 5625,
+        "observation": "server-response",
+        "sha256": "141db5c1cffa507d637d98167832e543f405397563d0e9d44569cf811672bd43",
+        "source": {
+          "path": "examples/liquid-glass-hud/styles.css",
+          "sha256": "141db5c1cffa507d637d98167832e543f405397563d0e9d44569cf811672bd43",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/141db5c1cffa507d637d98167832e543f405397563d0e9d44569cf811672bd43.body",
+          "bytes": 5625,
+          "sha256": "141db5c1cffa507d637d98167832e543f405397563d0e9d44569cf811672bd43"
+        }
+      },
+      {
+        "path": "/examples/liquid-glass-hud/src/main.ts",
+        "status": 200,
+        "bytes": 39371,
+        "observation": "server-response",
+        "sha256": "61374a4ccb5e5f9a79e8f180f377ca6cafa7c6e2847b912ff13255173b7a448c",
+        "source": {
+          "path": "examples/liquid-glass-hud/src/main.ts",
+          "sha256": "66de636b836a5f3ae3454a9bc0ef1ccad559acf6242f35253cb40a853b0f98a2",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/61374a4ccb5e5f9a79e8f180f377ca6cafa7c6e2847b912ff13255173b7a448c.body",
+          "bytes": 39371,
+          "sha256": "61374a4ccb5e5f9a79e8f180f377ca6cafa7c6e2847b912ff13255173b7a448c"
+        }
+      },
+      {
+        "path": "/__bench-prelude.js",
+        "status": 200,
+        "bytes": 1930,
+        "observation": "server-response",
+        "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+          "bytes": 1930,
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+        }
+      },
+      {
+        "path": "/examples/liquid-glass-hud/cocosair.traced.js",
+        "status": 200,
+        "bytes": 69370,
+        "observation": "server-response",
+        "sha256": "068119d0144c87d5c471275d54893b8671329acb7b299a66cb39ebc36dd817ab",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": null
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/068119d0144c87d5c471275d54893b8671329acb7b299a66cb39ebc36dd817ab.body",
+          "bytes": 69370,
+          "sha256": "068119d0144c87d5c471275d54893b8671329acb7b299a66cb39ebc36dd817ab"
+        }
+      },
+      {
+        "path": "/build/cocosair.module.js",
+        "status": 200,
+        "bytes": 9578780,
+        "observation": "server-response",
+        "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+        "source": {
+          "path": "build/cocosair.module.js",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "kind": "repository-build"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+          "bytes": 9578780,
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+        }
+      },
+      {
+        "path": "/__debug/agent-session.js",
+        "status": 200,
+        "bytes": 178870,
+        "observation": "server-response",
+        "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+          "bytes": 178870,
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+        }
+      }
+    ],
+    "artifact": {
+      "path": "../gallery-main-1798807533369-run2/attempts/liquid-glass-hud/1/images/liquid-glass-hud.png",
+      "bytes": 263375,
+      "hash": "512692dd657ca746"
+    },
+    "assetDigests": [],
+    "nodeCount": 0,
+    "errors": []
+  }
+}

@@ -6,7 +6,7 @@
 
 对象：`examples/physics-3d-basic`（计划书 G1：默认发行产物里 3D 物理后端 = builtin，逐 API 钉死能力边界）。
 断言位置：`tools/verify/browser-matrix-contract.json` 的 `physics-3d-basic` 行（组 LV12-15，三引擎，
-**304 条 `probeEquals`（274 顶层 + 15 条 `before.*` + 15 条 `unsynced.*`）+ 2 条 `probeNonEmpty`**，
+**307 条 `probeEquals`（275 顶层 + 16 条 `before.*` + 16 条 `unsynced.*`）+ 2 条 `probeNonEmpty`**，
 `waitMs 3500`、`click 240,180`、`afterClickMs 1500`、`minPngBytes 8000`、`frameChanged false`）。
 本笔记每条引擎行为结论都附「实测命令 + JSON 产物路径」；未附的即「待核」，不作为结论使用。
 诊断证据目录：`E:/AIProMax/cocosair-scratch/v12-diag/`（仓库外 scratch，清单见第 10 节）。
@@ -18,12 +18,12 @@
 
 单看 `crateDriftX/Y/Z = 0` 会以为是自己没驱动它。四条独立证据（三引擎一致，见第 9 节）：
 
-| 证据 | 实测键 = 值 |
-| --- | --- |
-| 60 轮手动步进后世界形状与节点都不动 | `stepsRun 60`、`crateDriftX/Y/Z 0`、`crateObbCenterDriftX 0`、`obbCenterAfterFirstSyncX -2.2`（初始位置本身） |
-| 速度接口连输出参数都不写 | `linearSentinelX/Y/Z 9`、`angularSentinelX/Z 8`（用 (9,9,9)/(8,8,8) 哨兵调 `getLinearVelocity(out)`，读回原值） |
-| 刚体属性只是组件记账 | `massReadBack 2.5`、`useGravityReadBack true`、`allowSleepReadBack true`、`linearDampingReadBack 0.2`、`angularDampingReadBack 0.3`、`sleepThresholdReadBack 0`、`useCcdReadBack false`、`isAwakeReadBack true`、`isSleepingReadBack false` |
-| 材质根本没有下行通道 | `matShapeHasNoMaterial true`、`matShapeCtorStillBuiltin "BuiltinBoxShape"`（`BuiltinShape.setMaterial(v){}` 是空函数） |
+| 证据                                | 实测键 = 值                                                                                                                                                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 60 轮手动步进后世界形状与节点都不动 | `stepsRun 60`、`crateDriftX/Y/Z 0`、`crateObbCenterDriftX 0`、`obbCenterAfterFirstSyncX -2.2`（初始位置本身）                                                                                                                               |
+| 速度接口连输出参数都不写            | `linearSentinelX/Y/Z 9`、`angularSentinelX/Z 8`（用 (9,9,9)/(8,8,8) 哨兵调 `getLinearVelocity(out)`，读回原值）                                                                                                                             |
+| 刚体属性只是组件记账                | `massReadBack 2.5`、`useGravityReadBack true`、`allowSleepReadBack true`、`linearDampingReadBack 0.2`、`angularDampingReadBack 0.3`、`sleepThresholdReadBack 0`、`useCcdReadBack false`、`isAwakeReadBack true`、`isSleepingReadBack false` |
+| 材质根本没有下行通道                | `matShapeHasNoMaterial true`、`matShapeCtorStillBuiltin "BuiltinBoxShape"`（`BuiltinShape.setMaterial(v){}` 是空函数）                                                                                                                      |
 
 源码侧对应：`BuiltinRigidBody` 的 setMass/setType/useGravity/apply 系列/setLinearVelocity 为空函数，
 `getLinearVelocity(out)` 不写 out（`builtin-rigid-body.ts:63-89`）；`BuiltInWorld.setGravity` 空实现
@@ -73,13 +73,13 @@ builtin 的 `step()` 本来就不积分，关掉 autoSimulation 会连帧内 sce
 契约用 15 条 `before.*` + 15 条 `unsynced.*` + 顶层（= `now`）钉这三态；判据是 `before` 与 `unsynced`
 逐字段全等、`now` 相对它们只在 33 个字段上变化。举五组（全量见 `probe-lines.txt`）：
 
-| 路径 | `before.*` = `unsynced.*` | 顶层 `now` |
-| --- | --- | --- |
-| `crateAabbcY` | `0.75` | `3.6` |
-| `nearXName` | `"Crate"` | `"Ball"`（`nearXDist 5.3` vs `3.05`） |
-| `castXNames` | `"Ball,Capsule,Crate"`（`castXCount 3`） | `"Ball,Capsule"`（`castXCount 2`） |
-| `castCrateOnlyHit` | `true`（`castCrateOnlyNames "Crate"`） | `false`（`castCrateOnlyCount 0`） |
-| `stripCount` | `3`（`stripNames "Ball,Capsule,Crate"`） | `2`（`stripNames "Ball,Capsule"`） |
+| 路径               | `before.*` = `unsynced.*`                | 顶层 `now`                            |
+| ------------------ | ---------------------------------------- | ------------------------------------- |
+| `crateAabbcY`      | `0.75`                                   | `3.6`                                 |
+| `nearXName`        | `"Crate"`                                | `"Ball"`（`nearXDist 5.3` vs `3.05`） |
+| `castXNames`       | `"Ball,Capsule,Crate"`（`castXCount 3`） | `"Ball,Capsule"`（`castXCount 2`）    |
+| `castCrateOnlyHit` | `true`（`castCrateOnlyNames "Crate"`）   | `false`（`castCrateOnlyCount 0`）     |
+| `stripCount`       | `3`（`stripNames "Ball,Capsule,Crate"`） | `2`（`stripNames "Ball,Capsule"`）    |
 
 源码依据：改 `node.setPosition` 后 `collider.worldBounds` 仍是旧世界形状，直到 `syncSceneToPhysics()`
 （或下一帧 postUpdate）按 `node.hasChangedFlags` 重算（`builtin-shared-body.ts:147-157`）。
@@ -117,17 +117,16 @@ builtin 的 `step()` 本来就不积分，关掉 autoSimulation 会连帧内 sce
 `castCrateOnly*` 0 条（点击后木箱已在半空）、`castMiss*`/`castTooFar*`/`castNear*` 未命中族
 （未命中时 `distance` 与法线读回 `-1`，是本例的「未命中哨兵」而非引擎值）。
 
-## 6. 尺寸合同：世界胶囊初始化与网格构造签名
+## 6. 胶囊总高和圆柱段高度
 
-- **当前行为（#112 已修复）**：`BuiltinCapsuleShape.onLoad` 同步 `radius`、`direction` 和
-  `cylinderHeight`；圆柱高为总高减去两端半球直径。实测组件侧 `capsuleHeight 1.6`、
-  `capsuleRadius 0.4`、`capsuleCylinderHeight 0.8`、`capsuleDirection 1`，
-  世界侧 `capsuleShapeHalfHeight 0.4`、`capsuleShapeRadius 0.4`、`capsuleShapeTotalHeight 1.6`，
-  `capsuleAabbhy 0.8`。历史 bug 修复前分别是 0.5、1.8、0.9，不再属于正确合同。
+- 自 `18cfbe22` 起，`BuiltinCapsuleShape.onLoad` 同步组件的圆柱段高度。
+  本例总高 1.6，半径 0.4，圆柱段高度为 0.8，故 `capsuleShapeHalfHeight` 为 0.4。
+  单位缩放下沿 Y 轴放置，`capsuleShapeTotalHeight` 为 1.6，`capsuleAabbhy` 为 0.8。
+  早期记录中的总高 1.8 来自当时沿用的默认圆柱段半高 0.5。
 - **`primitives` 三个入口签名不对称**：`box(opts)` 收对象、`sphere(radius)` 收半径、
   `capsule(radiusTop, radiusBottom, height)` 收三个位置参数且 `height` 是含两端球的总高
   （`src/cocos/primitive/capsule.ts:52-53`）。照 `sphere` 的习惯写 `capsule(0.4, 1.6)` 会得到
-  `torsoHeight = 0` 的退化碗状体且不报错 ⇒ 本例写 `capsule(0.4, 0.4, 1.6)`，网格高 1.6 与当前正确碰撞体总高 1.6 一致。
+  `torsoHeight = 0` 的退化碗状体。本例使用 `capsule(0.4, 0.4, 1.6)`，网格和碰撞体总高一致。
 - 视觉是否正确只能靠网格 min/max 回读判定（`*_MeshMax.x` 一类）：`groundMeshMax 4.5/0.15/3`、
   `crateMeshMax 0.75³`、`ballMeshMax 0.7³`、`capsuleMeshMax 0.4/0.8/0.4`、`capsuleMeshMin -0.4/-0.8/-0.4`、
   `trimeshMeshMax 0.68/0.18/0.68`。
@@ -217,17 +216,17 @@ chromium 11402 B `d1aaeb5bc0e179ce`、firefox 13690 B `3107a3292153d018`、webki
 
 ## 11. 证据清单（诊断轮次 → 结论）
 
-| 产物（scratch `v12-diag/`） | 内容 |
-| --- | --- |
-| `gen-example-json.cjs` | `examples/physics-3d-basic/example.json` 的唯一权威生成器（69 claims、validator 绑定表、契约数字） |
-| `matrix-physics3d-3eng-r4.json` | 首次把 24 条类构造探针接入后的 3/3 PASS；`harvest-r4.cjs` 由此导出未断言键并做跨引擎/跨轮对照 |
-| `matrix-physics3d-3eng-r5.json` | 修 `colliderBareBounds*`（零盒假设被证伪）与 restitution 默认值后的 3/3 PASS，契约 304 条 |
-| `matrix-physics3d-3eng-r6.json` | 契约追加后复跑：3/3 PASS、`contractFingerprint 1b545ae5a7bef3f3`、截图字节不变 |
-| `matrix-physics3d-3eng-r7.json` | 两处证据行纠偏后复跑：3/3 PASS、`completed:true`、`subset:true`、截图与 r6 逐字节一致 |
-| `r3-*.png` / `r6-*.png` | 覆盖前逐字节快照（一文件名 = 一次捕获） |
-| `append-row.cjs` | 契约行追加器：跨引擎不一致 / 三态值不同 / 非有限数一律拒写（本轮 `rejected 0`） |
-| `dump-probe.cjs` → `probe-lines.txt` | 304 条 `path = value` 全清单（本笔记引用值的来源） |
-| `show-evidence.cjs` | 69 条 `api → 行号 → 该行内容` 复核表（第 10 节 3 条结论的来源） |
+| 产物（scratch `v12-diag/`）          | 内容                                                                                               |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `gen-example-json.cjs`               | `examples/physics-3d-basic/example.json` 的唯一权威生成器（69 claims、validator 绑定表、契约数字） |
+| `matrix-physics3d-3eng-r4.json`      | 首次把 24 条类构造探针接入后的 3/3 PASS；`harvest-r4.cjs` 由此导出未断言键并做跨引擎/跨轮对照      |
+| `matrix-physics3d-3eng-r5.json`      | 修 `colliderBareBounds*`（零盒假设被证伪）与 restitution 默认值后的 3/3 PASS，契约 304 条          |
+| `matrix-physics3d-3eng-r6.json`      | 契约追加后复跑：3/3 PASS、`contractFingerprint 1b545ae5a7bef3f3`、截图字节不变                     |
+| `matrix-physics3d-3eng-r7.json`      | 两处证据行纠偏后复跑：3/3 PASS、`completed:true`、`subset:true`、截图与 r6 逐字节一致              |
+| `r3-*.png` / `r6-*.png`              | 覆盖前逐字节快照（一文件名 = 一次捕获）                                                            |
+| `append-row.cjs`                     | 契约行追加器：跨引擎不一致 / 三态值不同 / 非有限数一律拒写（本轮 `rejected 0`）                    |
+| `dump-probe.cjs` → `probe-lines.txt` | 304 条 `path = value` 全清单（本笔记引用值的来源）                                                 |
+| `show-evidence.cjs`                  | 69 条 `api → 行号 → 该行内容` 复核表（第 10 节 3 条结论的来源）                                    |
 
 实测命令（单例轮，可复跑）：
 
@@ -275,11 +274,11 @@ NODE_PATH=E:/AIProMax/Y2026M08/AIShaderBenchmark/node_modules node tools/verify/
 
 本组三张截图（覆盖前已快照在 `snapshot-official-physics3d-r39/`）：
 
-| 引擎 | 字节 | sha256（前 16） |
-| --- | --- | --- |
+| 引擎     | 字节   | sha256（前 16）    |
+| -------- | ------ | ------------------ |
 | chromium | 11,402 | `d1aaeb5bc0e179ce` |
-| firefox | 13,690 | `3107a3292153d018` |
-| webkit | 12,828 | `f30950970319ae68` |
+| firefox  | 13,690 | `3107a3292153d018` |
+| webkit   | 12,828 | `f30950970319ae68` |
 
 ## 14. 冻结后改源码的复发链（本轮踩过，必须记全）
 
@@ -363,16 +362,16 @@ runner 在 HTTP 层把任意 `*cocosair.module.js` 请求重定向到变体产�
 结果落 `cannon-behavior-<engine>.png`。两个产物的 `completed=true`，18 条断言 0 抛错。
 **三引擎读数逐字相同**（手工 `step()` 驱动，不吃帧率）：
 
-| 断言（同一节点/同一次 60 步） | builtin `35496aebda066ab5` | cannon `9ef1f01b24da043a` |
-| --- | --- | --- |
-| `worldCtor` / `PhysicsSystem.PHYSICS_BUILTIN` | `BuiltInWorld` / `true` | `CannonWorld` / `false` |
-| `freeFall60Steps`（60×1/60 s 自由落体） | `dy=0`，`y1=6` 原地不动 | `dy=-4.9123`，`y1=1.0877` 落地 |
-| `velocityWriteBack`（`setLinearVelocity(3,0,0)` 后读回） | `[0,0,0]` | `[3,0,0]` |
-| `boundingSphereReal`（半径 0.4 的球） | `r=1 / cy=0`（`geometry.Sphere` 默认值，= F-109） | `r=0.4 / cy=1.088`（跟随节点真实位置） |
-| `raycastClosest` 的池对象读回（自上而下射线） | `distance=1.6`、`hitPoint y=6.4`（打在默认半径 1 的虚构球面上） | `distance=6.5123`、`hitPoint y=1.488`（打在实际球顶 1.0877+0.4） |
-| `worldBodyNames` | `Ball,Capsule,Crate,Ground,ProbeBall,Sensor`（**Trimesh 不在世界里** = 第 6 节事实 11） | 同上 **+ `Trimesh`** ⇒ MeshCollider 在 cannon 下真的进世界 |
-| `raycast` 结果集（`queryTrigger=false`） | `Ball,Ground,ProbeBall`（3） | `Ball,Ground,Ground,ProbeBall`（4，`Ground` 计两次） |
-| 示例自带 `window.__probe()` | 不抛（`null`） | **抛**，三引擎各自的消息：`reading 'center'` / `can't access property "center"` / `evaluating 'crateCollider.shape.worldObb.center'` |
+| 断言（同一节点/同一次 60 步）                            | builtin `35496aebda066ab5`                                                              | cannon `9ef1f01b24da043a`                                                                                                            |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `worldCtor` / `PhysicsSystem.PHYSICS_BUILTIN`            | `BuiltInWorld` / `true`                                                                 | `CannonWorld` / `false`                                                                                                              |
+| `freeFall60Steps`（60×1/60 s 自由落体）                  | `dy=0`，`y1=6` 原地不动                                                                 | `dy=-4.9123`，`y1=1.0877` 落地                                                                                                       |
+| `velocityWriteBack`（`setLinearVelocity(3,0,0)` 后读回） | `[0,0,0]`                                                                               | `[3,0,0]`                                                                                                                            |
+| `boundingSphereReal`（半径 0.4 的球）                    | `r=1 / cy=0`（`geometry.Sphere` 默认值，= F-109）                                       | `r=0.4 / cy=1.088`（跟随节点真实位置）                                                                                               |
+| `raycastClosest` 的池对象读回（自上而下射线）            | `distance=1.6`、`hitPoint y=6.4`（打在默认半径 1 的虚构球面上）                         | `distance=6.5123`、`hitPoint y=1.488`（打在实际球顶 1.0877+0.4）                                                                     |
+| `worldBodyNames`                                         | `Ball,Capsule,Crate,Ground,ProbeBall,Sensor`（**Trimesh 不在世界里** = 第 6 节事实 11） | 同上 **+ `Trimesh`** ⇒ MeshCollider 在 cannon 下真的进世界                                                                           |
+| `raycast` 结果集（`queryTrigger=false`）                 | `Ball,Ground,ProbeBall`（3）                                                            | `Ball,Ground,Ground,ProbeBall`（4，`Ground` 计两次）                                                                                 |
+| 示例自带 `window.__probe()`                              | 不抛（`null`）                                                                          | **抛**，三引擎各自的消息：`reading 'center'` / `can't access property "center"` / `evaluating 'crateCollider.shape.worldObb.center'` |
 
 ⇒ 第 1 节那套「builtin 不模拟」的独立证据（位移 0、速度不回写、包围球是默认值、
 MeshCollider 不进世界、查询几何失真）在 cannon 下**逐条反转**，因此它们是**后端事实**，
@@ -385,11 +384,11 @@ MeshCollider 不进世界、查询几何失真）在 cannon 下**逐条反转**�
    （`physics-system.ts:223-230`）在 `builtinResMgr.get('default-physics-material')` 取不到内置资源时
    只 `errorID(9642)` 就 return ⇒ `defaultMaterial` 恒 `undefined` ⇒ 读 `.id` 抛 `TypeError`。
    实测：cannon 加载示例页 3 引擎各有 5 条 `... reading 'id'` 崩溃（BoxShape×3、SphereShape×1、TrimeshShape×1）
-   + 197~211 条 `reading 'center'`（`proveNoSimulation ← readback`，条数随帧数变化）；
-   builtin 侧同样条件下控制台只有 1 条良性 `initDefaultMaterial` 错误。builtin 因为 `BuiltinShape.setMaterial (v) {}` 是空实现而**免疫**
-   （同一个缺口，一侧崩一侧静默 —— 与 F-109 同族）。**变体后端在 AIR Code First 下不可用，属资产缺口家族**
-   （与 `box2d-wasm` 缺 `.wasm`、bullet/physx 不随快照分发同类），不是代码回归缺陷。
-   绕过方式（本探针采用，属公开 API）：`PhysicsSystem.instance.setDefaultPhysicsMaterial(new PhysicsMaterial('ProbeDefault'))`。
+   - 197~211 条 `reading 'center'`（`proveNoSimulation ← readback`，条数随帧数变化）；
+     builtin 侧同样条件下控制台只有 1 条良性 `initDefaultMaterial` 错误。builtin 因为 `BuiltinShape.setMaterial (v) {}` 是空实现而**免疫**
+     （同一个缺口，一侧崩一侧静默 —— 与 F-109 同族）。**变体后端在 AIR Code First 下不可用，属资产缺口家族**
+     （与 `box2d-wasm` 缺 `.wasm`、bullet/physx 不随快照分发同类），不是代码回归缺陷。
+     绕过方式（本探针采用，属公开 API）：`PhysicsSystem.instance.setDefaultPhysicsMaterial(new PhysicsMaterial('ProbeDefault'))`。
 2. **`Collider.material` 无读回口**：两后端 `col.shape.material` 都 `=== undefined`（cannon 的 `CannonShape`
    只有私有 `_material`），所以「材质有没有真的落到形状上」只能从行为侧（摩擦/恢复系数引起的滑动与反弹）取证，
    不能从属性读回取证。本组未做该行为取证 ⇒ **待核**。
@@ -403,4 +402,3 @@ MeshCollider 不进世界、查询几何失真）在 cannon 下**逐条反转**�
 - `Ground` 在 cannon `raycast` 结果里出现两次：未判定是「一个节点两个 Collider」还是「shape 粒度重复」⇒ **待核**。
 - 变体证据不进官方链（15 开头两条约束）。要让非默认后端进官方证据，需要门禁侧改动
   （给 `browser-matrix.cjs` 加产物环境变量出口 + 契约行按 bundle 指纹分列），属 owner 决策项，见 F-113。
-

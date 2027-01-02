@@ -30,6 +30,8 @@ const UPDATE = options.includes('--update');
 const DISCOVER = options.includes('--discover');
 const ACCEPT_REMOVALS = options.includes('--accept-removals');
 const extraArgs = argv.includes('--') ? argv.slice(argv.indexOf('--') + 1) : [];
+const retainOptions = options.filter((arg) => arg.startsWith('--retain-jest='));
+const retained = retainOptions[0]?.slice('--retain-jest='.length);
 
 function rel(p) {
     return path.relative(root, p).split(path.sep).join('/');
@@ -164,7 +166,13 @@ function discover() {
 
 // Keep JSON separate from live stdout/stderr; neither a quiet suite nor a heartbeat
 // proves progress. Never impose a new timeout on the project's full Jest run.
-async function runJest({ rootDir = root, bin = jestBin(), args = extraArgs, heartbeatMs = 30000 } = {}) {
+async function runJest({
+    rootDir = root,
+    bin = jestBin(),
+    args = extraArgs,
+    heartbeatMs = 30000,
+    retain = retained,
+} = {}) {
     if (!bin) {
         return { error: 'jest binary not resolvable (install deps or set NODE_PATH)', exitCode: 1 };
     }
@@ -213,10 +221,13 @@ async function runJest({ rootDir = root, bin = jestBin(), args = extraArgs, hear
     let report;
     let reportError;
     try {
-        report = JSON.parse(fs.readFileSync(outFile, 'utf8'));
+        const bytes = fs.readFileSync(outFile);
+        // Keep the exact bytes even for a RED or truncated run. These are observations, not acceptance.
+        if (retain) fs.writeFileSync(retain, bytes, { flag: 'wx' });
+        report = JSON.parse(bytes);
         reportError = validateReport(report);
     } catch (error) {
-        reportError = `jest --json produced no parseable report: ${error.message}`;
+        reportError = `jest --json produced no parseable report or report could not be retained: ${error.message}`;
     } finally {
         fs.rmSync(outFile, { force: true });
     }
@@ -288,7 +299,12 @@ function validateReport(report) {
 
 async function main() {
     if (
-        options.some((arg) => !['--discover', '--update', '--accept-removals'].includes(arg)) ||
+        options.some(
+            (arg) => !['--discover', '--update', '--accept-removals'].includes(arg) && !retainOptions.includes(arg),
+        ) ||
+        retainOptions.length > 1 ||
+        (retainOptions.length === 1 &&
+            (!retained || DISCOVER || !path.isAbsolute(retained) || fs.existsSync(retained))) ||
         new Set(options).size !== options.length ||
         (DISCOVER && (UPDATE || ACCEPT_REMOVALS || extraArgs.length)) ||
         (ACCEPT_REMOVALS && !UPDATE)

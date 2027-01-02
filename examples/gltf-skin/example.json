@@ -19,8 +19,14 @@
     "visual": "双骨骼蒙皮方块随动画绕关节弯曲摆动，网格顶点逐帧变形"
   },
   "api": {
-    "primary": ["GLTFLoader.parseAsync", "Animation.play"],
-    "supporting": ["GLTFAsset.instantiate", "Animation"],
+    "primary": [
+      "GLTFLoader.parseAsync",
+      "Animation.play"
+    ],
+    "supporting": [
+      "GLTFAsset.instantiate",
+      "Animation"
+    ],
     "claims": [
       "createAirApp",
       "Scene",
@@ -42,7 +48,10 @@
       "GLTFAsset.destroy",
       "isValid"
     ],
-    "forbiddenShortcut": ["用 morph 变形冒充骨骼蒙皮", "用整体旋转冒充关节弯曲"],
+    "forbiddenShortcut": [
+      "用 morph 变形冒充骨骼蒙皮",
+      "用整体旋转冒充关节弯曲"
+    ],
     "evidence": [
       {
         "api": "createAirApp",
@@ -160,24 +169,45 @@
       }
     ]
   },
-  "capabilities": ["gltf", "animation"],
-  "assets": ["assets/SimpleSkin.gltf"],
+  "capabilities": [
+    "gltf",
+    "animation"
+  ],
+  "assets": [
+    "assets/SimpleSkin.gltf"
+  ],
   "scene": {
     "expectedGraph": {
-      "nodes": ["Main Camera", "Main Light"]
+      "nodes": [
+        "Main Camera",
+        "Main Light"
+      ]
     }
   },
   "interaction": {
     "steps": []
   },
   "ready": {
-    "validators": ["scene-ready"]
+    "validators": [
+      "scene-ready"
+    ]
   },
   "validation": {
-    "functional": ["node-exists", "asset-loaded", "animation-playing", "no-runtime-error", "transform-equals"],
+    "functional": [
+      "node-exists",
+      "asset-loaded",
+      "animation-playing",
+      "no-runtime-error",
+      "transform-equals"
+    ],
     "interaction": [],
-    "visual": ["visible-frame", "frame-diff"],
-    "lifecycle": ["resource-released"],
+    "visual": [
+      "visible-frame",
+      "frame-diff"
+    ],
+    "lifecycle": [
+      "resource-released"
+    ],
     "capability": []
   },
   "coverage": {
@@ -191,7 +221,11 @@
   "validationExpectations": {
     "transform-equals": {
       "Main Light": {
-        "position": [0, 8, 0],
+        "position": [
+          0,
+          8,
+          0
+        ],
         "provenance": [
           {
             "source": "src/main.ts",
@@ -199,7 +233,11 @@
             "text": "lightNode.setPosition(new Vec3(0, 8, 0));"
           }
         ],
-        "rotationEuler": [-45, -30, 0]
+        "rotationEuler": [
+          -45,
+          -30,
+          0
+        ]
       }
     },
     "asset-loaded": {
@@ -226,9 +264,9 @@
     }
   },
   "promotion": {
-    "spec": "258a34080cbb",
-    "source": "a5ca2316c2c79165",
-    "candidate": "0a6c249084b50f2f",
+    "spec": "93ded2fd9943",
+    "source": "c9b8b1aa2f9b6af5",
+    "candidate": "e274d2d6a0ff997a",
     "verified": 19,
     "attested": 0,
     "units": 19

@@ -404,7 +404,8 @@ void main () {
     flick = step(0.12, fract(sin(slot * 91.7) * 43758.5453));
   }
   vec3 c = glowColor.rgb * glowColor.a * pulse * flick * (1.0 - v_fog) * 4.0;
-  cc_FragColor = vec4(c, 1.0);
+  // Keep these additive radiance contributions on a binary grid for repeatable RGBA16F blending.
+  cc_FragColor = vec4(floor(c * 128.0 + 0.5) / 128.0, 1.0);
 }`;
 
 const GLOW_VERT_GLSL1 = `${UBO_CC_CAMERA_GLSL1}
@@ -1262,7 +1263,7 @@ async function main(): Promise<void> {
             {
                 name: name + ' glow Texture2D',
                 ref: texture,
-                released: () => !isValid(texture) && !texture.getGFXTexture(),
+                released: () => !texture.getGFXTexture() && !isValid(texture),
             },
             { name: name + ' glow ImageAsset', ref: texture.image },
         ]),

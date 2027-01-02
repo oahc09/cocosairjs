@@ -1,0 +1,1153 @@
+// ../../../tmp/v11-example-bW3mqj/examples/shader-noise-dissolve/src/main.ts
+import {
+  createAirApp,
+  createStepClock,
+  Scene,
+  Node,
+  Camera,
+  MeshRenderer,
+  Material,
+  EffectAsset,
+  Texture2D,
+  Color,
+  Vec4,
+  utils,
+  director as director2,
+  Director as Director2,
+  game,
+  gfx
+} from "cocosair";
+
+// ../../../tmp/v11-example-bW3mqj/examples/shader-noise-dissolve/src/parameters.ts
+var definition = {
+  schemaVersion: "shaders-effect-contract/1",
+  name: "shader-noise-dissolve",
+  version: "1.0.0",
+  params: {
+    progress: {
+      type: "number",
+      defaultValue: 0.5,
+      min: 0,
+      max: 1,
+      step: 0.01,
+      unit: "ratio",
+      updateMode: "uniform",
+      description: "0 fully visible, 1 fully removed."
+    },
+    scale: {
+      type: "number",
+      defaultValue: 3,
+      min: 0.5,
+      max: 20,
+      step: 0.1,
+      unit: "UV-frequency",
+      updateMode: "uniform",
+      description: "Frequency in the aspect-correct UV domain."
+    },
+    softness: {
+      type: "number",
+      defaultValue: 0.25,
+      min: 0,
+      max: 1,
+      step: 0.01,
+      unit: "coverage",
+      updateMode: "uniform",
+      description: "Feather width; exactly zero uses a hard step."
+    },
+    seed: {
+      type: "number",
+      defaultValue: 0,
+      min: 0,
+      max: 100,
+      step: 0.01,
+      unit: "continuous-offset",
+      updateMode: "uniform",
+      description: "Continuous domain offset, never rounded into an integer seed."
+    },
+    invert: {
+      type: "boolean",
+      defaultValue: false,
+      updateMode: "uniform",
+      description: "Invert coverage, not progress."
+    }
+  }
+};
+var defaults = { progress: 0.5, scale: 3, softness: 0.25, seed: 0, invert: false };
+function validateParameters(value) {
+  if (value === null || typeof value !== "object" || Array.isArray(value) || ![Object.prototype, null].includes(Object.getPrototypeOf(value)))
+    throw new Error("E01_INVALID_PARAMETERS");
+  const record = value;
+  for (const key of Reflect.ownKeys(record)) {
+    if (typeof key !== "string" || !Object.hasOwn(definition.params, key)) throw new Error("E01_UNKNOWN_PARAMETER");
+    if (!Object.hasOwn(Object.getOwnPropertyDescriptor(record, key), "value"))
+      throw new Error("E01_INVALID_PARAMETERS");
+  }
+  for (const [key, descriptor] of Object.entries(definition.params)) {
+    const v = record[key];
+    if (descriptor.type === "boolean") {
+      if (typeof v !== "boolean") throw new Error("E01_INVALID_TYPE");
+    } else {
+      if (typeof v !== "number" || !Number.isFinite(v)) throw new Error("E01_INVALID_NUMBER");
+      if ("min" in descriptor && (v < descriptor.min || v > descriptor.max)) throw new Error("E01_OUT_OF_RANGE");
+    }
+  }
+  return { ...record };
+}
+
+// ../../../tmp/v11-example-bW3mqj/examples/shader-noise-dissolve/src/effect.generated.ts
+var effectDefinition = {
+  name: "shader-noise-dissolve",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "shader-noise-dissolve|7dee7725447adb22",
+          rasterizerState: {
+            cullMode: 0
+          },
+          depthStencilState: {
+            depthTest: false,
+            depthWrite: false
+          },
+          blendState: {
+            targets: [
+              {
+                blend: false
+              }
+            ]
+          },
+          properties: {
+            params: {
+              type: 16,
+              value: [0.5, 3, 0.25, 0]
+            },
+            geometry: {
+              type: 16,
+              value: [1, 0, 0, 0]
+            },
+            sourceTexture: {
+              type: 28,
+              value: "white"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "shader-noise-dissolve|7dee7725447adb22",
+      hash: 2112780069,
+      builtins: {
+        statistics: {
+          CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 49,
+          CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 6
+        },
+        globals: {
+          blocks: [
+            {
+              name: "CCGlobal",
+              defines: [],
+              set: 0,
+              binding: 0
+            },
+            {
+              name: "CCCamera",
+              defines: [],
+              set: 0,
+              binding: 1
+            }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [
+            {
+              name: "CCLocal",
+              defines: [],
+              set: 2,
+              binding: 0
+            }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [],
+      attributes: [
+        {
+          name: "a_position",
+          defines: [],
+          format: 32,
+          location: 0
+        },
+        {
+          name: "a_texCoord",
+          defines: [],
+          format: 21,
+          location: 2
+        }
+      ],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 17,
+          members: [
+            {
+              name: "params",
+              type: 16,
+              count: 1
+            },
+            {
+              name: "geometry",
+              type: 16,
+              count: 1
+            }
+          ]
+        }
+      ],
+      samplerTextures: [
+        {
+          name: "sourceTexture",
+          type: 28,
+          count: 1,
+          defines: [],
+          stageFlags: 16,
+          set: 1,
+          binding: 1
+        }
+      ],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 params;\n  vec4 geometry;\n};\nlayout(location = 0) in vec3 a_position;\nlayout(location = 2) in vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main(){ v_uv=a_texCoord; gl_Position=vec4(a_position,1.0); }",
+        frag: "precision highp float;\nlayout(set = 0, binding = 0) uniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nlayout(set = 1, binding = 0) uniform Constants {\n  vec4 params;\n  vec4 geometry;\n};\nlayout(set = 1, binding = 1) uniform sampler2D sourceTexture;\nin highp vec2 v_uv;\nlayout(location = 0) out vec4 cc_FragColor;\n// Modified GLSL port, 2026-10-09: MaterialX/OSL 2D gradient/hash only.\n// Copyright (c) 2009-2010 Sony Pictures Imageworks Inc., et al.\n// SPDX-License-Identifier: BSD-3-Clause\n// MaterialX modifications: conservatively retain Apache-2.0; shader-effects port MIT.\n// Full notices accompany this example in THIRD_PARTY_NOTICES.txt; not Fi-hash.\nuint rotate32(uint x, uint k) { return (x << k) | (x >> (32u-k)); }\nuint latticeHash(ivec2 xy) {\n    uint origin=0xdeadbeefu+8u+13u;\n    uint a=origin+uint(xy.x), b=origin+uint(xy.y), c=origin;\n    c^=b; c-=rotate32(b,14u); a^=c; a-=rotate32(c,11u);\n    b^=a; b-=rotate32(a,25u); c^=b; c-=rotate32(b,16u);\n    a^=c; a-=rotate32(c,4u); b^=a; b-=rotate32(a,14u);\n    c^=b; c-=rotate32(b,24u); return c;\n}\nfloat gradient(ivec2 xy, vec2 delta) {\n    uint h=latticeHash(xy)&7u;\n    float a=h<4u?delta.x:delta.y;\n    float b=2.0*(h<4u?delta.y:delta.x);\n    return ((h&1u)!=0u?-a:a)+((h&2u)!=0u?-b:b);\n}\nfloat perlin(vec2 p) {\n    ivec2 cell=ivec2(floor(p)); vec2 f=fract(p);\n    vec2 q=f*f*f*(f*(f*6.0-15.0)+10.0);\n    float a=gradient(cell,f),b=gradient(cell+ivec2(1,0),f-vec2(1,0));\n    float c=gradient(cell+ivec2(0,1),f-vec2(0,1)),d=gradient(cell+ivec2(1,1),f-vec2(1,1));\n    return 0.6616*mix(mix(a,b,q.x),mix(c,d,q.x),q.y);\n}\nfloat coverage(vec2 uv) {\n    vec2 p=vec2(uv.x*geometry.x*params.y+params.w*13.7,uv.y*params.y+params.w*7.9);\n    float a=perlin(p),b=perlin(p*2.0+vec2(17.3+params.w*3.1,9.1));\n    float c=perlin(p*4.0+vec2(41.7,27.9+params.w*5.3));\n    return clamp(0.5+0.9*(a+0.5*b+0.25*c)/1.75,0.0,1.0);\n}\nvoid main() {\n    vec2 uv=vec2(v_uv.x,1.0-v_uv.y); // visual top y=0, independent of source upload orientation\n    float check=mod(floor(uv.x*16.0)+floor(uv.y*16.0),2.0);\n    if (geometry.z>2.5) { cc_FragColor=vec4(vec3(mix(0.125490196,0.250980392,check)),1.0); return; }\n    vec4 color=texture(sourceTexture,uv); float c=coverage(uv);\n    if (geometry.y>0.5) c=1.0-c;\n    float mask;\n    if(params.x<=0.0) mask=1.0;\n    else if(params.x>=1.0) mask=0.0;\n    else if(params.z==0.0) mask=step(params.x,c);\n    else { float f=max(params.z,0.0001);float front=params.x*(1.0+2.0*f)-f;mask=smoothstep(front-f,front+f,c); }\n    if (geometry.z>1.5) cc_FragColor=vec4(color.rgb,color.a*mask); // diagnostic straight-alpha output\n    else if (geometry.z>0.5) cc_FragColor=vec4(c,mask,color.a*mask,1.0);\n    else cc_FragColor=vec4(color.rgb,color.a*mask); // only alpha changes\n}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nuniform Constants {\n  vec4 params;\n  vec4 geometry;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main(){ v_uv=a_texCoord; gl_Position=vec4(a_position,1.0); }",
+        frag: "precision highp float;\nuniform CCGlobal {\n  highp   vec4 cc_time;\n  mediump vec4 cc_screenSize;\n  mediump vec4 cc_nativeSize;\n  mediump vec4 cc_debug_view_mode;\n};\nuniform Constants {\n  vec4 params;\n  vec4 geometry;\n};\nuniform sampler2D sourceTexture;\nin highp vec2 v_uv;\nout vec4 cc_FragColor;\n// Modified GLSL port, 2026-10-09: MaterialX/OSL 2D gradient/hash only.\n// Copyright (c) 2009-2010 Sony Pictures Imageworks Inc., et al.\n// SPDX-License-Identifier: BSD-3-Clause\n// MaterialX modifications: conservatively retain Apache-2.0; shader-effects port MIT.\n// Full notices accompany this example in THIRD_PARTY_NOTICES.txt; not Fi-hash.\nuint rotate32(uint x, uint k) { return (x << k) | (x >> (32u-k)); }\nuint latticeHash(ivec2 xy) {\n    uint origin=0xdeadbeefu+8u+13u;\n    uint a=origin+uint(xy.x), b=origin+uint(xy.y), c=origin;\n    c^=b; c-=rotate32(b,14u); a^=c; a-=rotate32(c,11u);\n    b^=a; b-=rotate32(a,25u); c^=b; c-=rotate32(b,16u);\n    a^=c; a-=rotate32(c,4u); b^=a; b-=rotate32(a,14u);\n    c^=b; c-=rotate32(b,24u); return c;\n}\nfloat gradient(ivec2 xy, vec2 delta) {\n    uint h=latticeHash(xy)&7u;\n    float a=h<4u?delta.x:delta.y;\n    float b=2.0*(h<4u?delta.y:delta.x);\n    return ((h&1u)!=0u?-a:a)+((h&2u)!=0u?-b:b);\n}\nfloat perlin(vec2 p) {\n    ivec2 cell=ivec2(floor(p)); vec2 f=fract(p);\n    vec2 q=f*f*f*(f*(f*6.0-15.0)+10.0);\n    float a=gradient(cell,f),b=gradient(cell+ivec2(1,0),f-vec2(1,0));\n    float c=gradient(cell+ivec2(0,1),f-vec2(0,1)),d=gradient(cell+ivec2(1,1),f-vec2(1,1));\n    return 0.6616*mix(mix(a,b,q.x),mix(c,d,q.x),q.y);\n}\nfloat coverage(vec2 uv) {\n    vec2 p=vec2(uv.x*geometry.x*params.y+params.w*13.7,uv.y*params.y+params.w*7.9);\n    float a=perlin(p),b=perlin(p*2.0+vec2(17.3+params.w*3.1,9.1));\n    float c=perlin(p*4.0+vec2(41.7,27.9+params.w*5.3));\n    return clamp(0.5+0.9*(a+0.5*b+0.25*c)/1.75,0.0,1.0);\n}\nvoid main() {\n    vec2 uv=vec2(v_uv.x,1.0-v_uv.y); // visual top y=0, independent of source upload orientation\n    float check=mod(floor(uv.x*16.0)+floor(uv.y*16.0),2.0);\n    if (geometry.z>2.5) { cc_FragColor=vec4(vec3(mix(0.125490196,0.250980392,check)),1.0); return; }\n    vec4 color=texture(sourceTexture,uv); float c=coverage(uv);\n    if (geometry.y>0.5) c=1.0-c;\n    float mask;\n    if(params.x<=0.0) mask=1.0;\n    else if(params.x>=1.0) mask=0.0;\n    else if(params.z==0.0) mask=step(params.x,c);\n    else { float f=max(params.z,0.0001);float front=params.x*(1.0+2.0*f)-f;mask=smoothstep(front-f,front+f,c); }\n    if (geometry.z>1.5) cc_FragColor=vec4(color.rgb,color.a*mask); // diagnostic straight-alpha output\n    else if (geometry.z>0.5) cc_FragColor=vec4(c,mask,color.a*mask,1.0);\n    else cc_FragColor=vec4(color.rgb,color.a*mask); // only alpha changes\n}"
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+
+// ../../../tmp/v11-example-bW3mqj/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer2);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer2 = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-bW3mqj/examples/shared/shader-lifecycle.ts
+var DISPOSED_CODE = "SHADER_LIFECYCLE_DISPOSED";
+function installShaderLifecycle(options) {
+  let cachedPromise = null;
+  let disposed = false;
+  const bridgeErrors = [];
+  const checkDisposed = () => {
+    if (disposed || options.isDisposed()) {
+      disposed = true;
+      const error = new Error("Shader example has been terminally released");
+      Object.assign(error, { code: DISPOSED_CODE });
+      throw error;
+    }
+  };
+  const settle2 = async () => {
+    if (options.stepClock) {
+      await options.stepClock();
+      await options.stepClock();
+      return;
+    }
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 250)));
+    });
+  };
+  let retiredInstance = null;
+  let originalAssetNames = [];
+  let retiredAssets = [];
+  const retirementReceipt = [];
+  const shared = installAssetLifecycle({
+    label: options.label,
+    hold: () => {
+      if (disposed || options.isDisposed()) return [];
+      const current2 = options.getInstance();
+      if (!current2) return [];
+      const assets = options.ownedAssets(current2);
+      originalAssetNames = assets.map((a) => a.name);
+      return assets.map((entry) => ({
+        ...entry,
+        released: () => entry.ref.refCount === 0 && entry.ref.isValid === false
+      }));
+    },
+    release: async () => {
+      checkDisposed();
+      const current2 = options.getInstance();
+      if (!current2) return;
+      const assets = options.ownedAssets(current2);
+      retiredAssets = assets;
+      const beforeRefs = assets.map((asset) => asset.ref.refCount);
+      const trace = options.retireInstance(current2);
+      retiredInstance = current2;
+      const stillCurrent = options.getInstance();
+      if (stillCurrent === current2) {
+        bridgeErrors.push("retire did not clear the current instance pointer");
+      }
+      if (!Array.isArray(trace.refs) || trace.refs.length !== assets.length) {
+        bridgeErrors.push("retirement trace does not cover every owned asset");
+      }
+      for (const [index, asset] of assets.entries()) {
+        const refRow = trace.refs?.[index];
+        if (!refRow || !Number.isSafeInteger(beforeRefs[index]) || beforeRefs[index] < 1 || refRow.before !== beforeRefs[index] || refRow.after !== asset.ref.refCount || refRow.after !== 0) {
+          bridgeErrors.push(`retirement trace ${asset.name}: references do not match the actual owned asset`);
+        }
+      }
+      await settle2();
+      retirementReceipt.push(
+        ...assets.map((asset, index) => ({
+          name: asset.name,
+          before: beforeRefs[index],
+          after: asset.ref.refCount,
+          validAfterSettle: asset.ref.isValid
+        }))
+      );
+    },
+    reacquire: async () => {
+      checkDisposed();
+      const fresh = options.createInstance();
+      if (retiredInstance !== null && fresh === retiredInstance) {
+        bridgeErrors.push("reacquire returned the retired instance (not a distinct replacement)");
+      }
+      const freshAssets = options.ownedAssets(fresh);
+      const freshNames = new Set(freshAssets.map((a) => a.name));
+      const missing = originalAssetNames.filter((name) => !freshNames.has(name));
+      if (missing.length > 0 || freshNames.size !== freshAssets.length || freshAssets.length !== originalAssetNames.length) {
+        bridgeErrors.push(`reacquire missing previously owned asset kinds: ${missing.join(", ")}`);
+      }
+      if (new Set(freshAssets.map((asset) => asset.ref)).size !== freshAssets.length || freshAssets.some((asset) => retiredAssets.some((retired) => retired.ref === asset.ref))) {
+        bridgeErrors.push("reacquire reused retired assets instead of fresh owned assets");
+      }
+      await settle2();
+      return freshAssets;
+    }
+  });
+  const lifecycleWindow = window;
+  const sharedLifecycle = lifecycleWindow.__lifecycle;
+  if (sharedLifecycle) {
+    lifecycleWindow.__lifecycle = () => {
+      if (cachedPromise) return cachedPromise;
+      if (disposed || options.isDisposed()) {
+        disposed = true;
+        return Promise.reject(
+          Object.assign(new Error("Shader example has been terminally released"), { code: DISPOSED_CODE })
+        );
+      }
+      cachedPromise = (async () => {
+        const report = await sharedLifecycle();
+        const record = report;
+        record.retirement = retirementReceipt;
+        if (bridgeErrors.length > 0) {
+          const errors = record.errors ?? [];
+          errors.push(...bridgeErrors);
+          record.errors = errors;
+          record.released = false;
+          record.reloaded = false;
+        }
+        if (disposed || options.isDisposed()) {
+          disposed = true;
+          record.reloaded = false;
+          const errors = record.errors ?? [];
+          errors.push(DISPOSED_CODE + ": terminal release during pending settle");
+          record.errors = errors;
+        }
+        return record;
+      })();
+      return cachedPromise;
+    };
+  }
+  const sharedHold = lifecycleWindow.__lifecycleHold;
+  if (sharedHold) {
+    lifecycleWindow.__lifecycleHold = () => {
+      if (disposed || options.isDisposed()) {
+        disposed = true;
+        return 0;
+      }
+      return sharedHold();
+    };
+  }
+}
+
+// ../../../tmp/v11-example-bW3mqj/examples/shader-noise-dissolve/src/main.ts
+var canvas = document.querySelector("#GameCanvas");
+var test = new URLSearchParams(location.search).has("test");
+if (test) document.body.classList.add("test");
+var app = await createAirApp({ canvas });
+var scene = new Scene("NoiseDissolve");
+var layer = 1 << 20;
+var camNode = new Node("Camera");
+scene.addChild(camNode);
+camNode.setPosition(0, 0, 5);
+var camera = camNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.ORTHO;
+camera.orthoHeight = 1;
+camera.near = 0.1;
+camera.far = 20;
+camera.visibility = layer;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(0, 0, 0, 255);
+var registered = Object.assign(new EffectAsset(), JSON.parse(JSON.stringify(effectDefinition)));
+registered.addRef();
+registered.onLoaded();
+var clock = createStepClock();
+var parameters = { ...defaults };
+var mode = 0;
+var input = "checker";
+var serial = 0;
+var closed = false;
+var updates = 0;
+var current = null;
+var abort = new AbortController();
+var events = [];
+var registrations = [];
+function listen(target, type, callback) {
+  target.addEventListener(type, callback, { signal: abort.signal });
+  registrations.push({ target, type, callback });
+}
+var latest = {};
+var performanceCapture = false;
+var warmFrames = 0;
+var targetFrames = 0;
+var resolvePerformance = null;
+var lastFrameStart = 0;
+var frameStart = 0;
+var updateMs = 0;
+var encodingMs = 0;
+var submissionMs = 0;
+var dispatchMs = 0;
+var encodingStart = 0;
+var samples = {
+  cpuUpdateMs: [],
+  cpuEncodingMs: [],
+  cpuSubmissionMs: [],
+  cpuDrawDispatchMs: [],
+  frameMs: [],
+  drawCalls: [],
+  frameNumbers: []
+};
+var device = director2.root.device;
+var gl = canvas.getContext("webgl2");
+var timer = gl.getExtension("EXT_disjoint_timer_query_webgl2");
+var queries = [];
+var query = null;
+var undo = [];
+var restoredChecks = [];
+var shaderCompiles = [];
+var programLinks = [];
+function instrument(object, key, wrap) {
+  const record = object, original = record[key];
+  if (typeof original !== "function") throw new Error("E01_DIAGNOSTIC_MISSING_" + key);
+  record[key] = wrap(original);
+  undo.push(() => {
+    record[key] = original;
+  });
+  restoredChecks.push(() => record[key] === original);
+}
+instrument(
+  gl,
+  "compileShader",
+  (original) => function(...args) {
+    const value = original.apply(gl, args);
+    const shader = args[0];
+    shaderCompiles.push({
+      type: gl.getShaderParameter(shader, gl.SHADER_TYPE),
+      status: Boolean(gl.getShaderParameter(shader, gl.COMPILE_STATUS)),
+      log: gl.getShaderInfoLog(shader),
+      source: gl.getShaderSource(shader)
+    });
+    return value;
+  }
+);
+instrument(
+  gl,
+  "linkProgram",
+  (original) => function(...args) {
+    const value = original.apply(gl, args);
+    const program = args[0];
+    programLinks.push({
+      status: Boolean(gl.getProgramParameter(program, gl.LINK_STATUS)),
+      log: gl.getProgramInfoLog(program)
+    });
+    return value;
+  }
+);
+instrument(
+  device.commandBuffer,
+  "begin",
+  (original) => function(...args) {
+    encodingStart = performance.now();
+    if (performanceCapture && warmFrames === 0 && timer && !query) {
+      query = gl.createQuery();
+      if (query) gl.beginQuery(timer.TIME_ELAPSED_EXT, query);
+    }
+    return original.apply(device.commandBuffer, args);
+  }
+);
+instrument(
+  device.commandBuffer,
+  "end",
+  (original) => function(...args) {
+    const r = original.apply(device.commandBuffer, args);
+    encodingMs += performance.now() - encodingStart;
+    if (query && timer) {
+      gl.endQuery(timer.TIME_ELAPSED_EXT);
+      queries.push({ query, frame: director2.getTotalFrames(), warmup: false });
+      query = null;
+    }
+    return r;
+  }
+);
+instrument(
+  device.queue,
+  "submit",
+  (original) => function(...args) {
+    const start = performance.now();
+    try {
+      return original.apply(device.queue, args);
+    } finally {
+      submissionMs += performance.now() - start;
+    }
+  }
+);
+for (const key of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"])
+  instrument(
+    gl,
+    key,
+    (original) => function(...args) {
+      const start = performance.now();
+      try {
+        return original.apply(gl, args);
+      } finally {
+        dispatchMs += performance.now() - start;
+      }
+    }
+  );
+function inputBytes(kind) {
+  const bytes = new Uint8Array(16 * 16 * 4);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const i = (y * 16 + x) * 4;
+      bytes[i] = x % 2 ? 220 : 40;
+      bytes[i + 1] = y % 2 ? 180 : 60;
+      bytes[i + 2] = (x + y) % 2 ? 200 : 100;
+      bytes[i + 3] = kind === "opaque" ? 255 : [0, 128, 255, 128][(x + 2 * y) % 4];
+    }
+  return bytes;
+}
+function createOwned(background2 = false) {
+  if (closed) throw new Error("E01_DISPOSED");
+  const node = new Node(background2 ? "CheckerBackground" : "Dissolve-" + ++serial);
+  scene.addChild(node);
+  node.layer = layer;
+  const renderer = node.addComponent(MeshRenderer);
+  const mesh = utils.createMesh(
+    {
+      positions: [-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0],
+      uvs: [0, 0, 1, 0, 0, 1, 1, 1],
+      indices: [0, 1, 2, 1, 3, 2]
+    },
+    void 0,
+    { calculateBounds: true }
+  );
+  mesh.addRef();
+  const texture = new Texture2D();
+  texture.reset({ width: 16, height: 16, format: Texture2D.PixelFormat.RGBA8888 });
+  texture.setFilters(Texture2D.Filter.NEAREST, Texture2D.Filter.NEAREST);
+  texture.uploadData(inputBytes(input));
+  texture.addRef();
+  const material = new Material();
+  material.initialize({
+    effectName: "shader-noise-dissolve",
+    states: {
+      depthStencilState: { depthTest: false, depthWrite: false },
+      blendState: {
+        targets: [
+          {
+            blend: !background2 && mode === 0,
+            blendSrc: gfx.BlendFactor.SRC_ALPHA,
+            blendDst: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA,
+            blendSrcAlpha: gfx.BlendFactor.ONE,
+            blendDstAlpha: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA
+          }
+        ]
+      }
+    }
+  });
+  material.addRef();
+  material.setProperty("sourceTexture", texture);
+  renderer.mesh = mesh;
+  renderer.setSharedMaterial(material, 0);
+  const owned = { node, renderer, mesh, material, texture, id: serial };
+  if (background2) write(owned, 3);
+  else write(owned, mode);
+  return owned;
+}
+function write(o, m) {
+  o.material.setProperty(
+    "params",
+    new Vec4(parameters.progress, parameters.scale, parameters.softness, parameters.seed)
+  );
+  o.material.setProperty("geometry", new Vec4(canvas.width / canvas.height, parameters.invert ? 1 : 0, m, 0));
+}
+var background = createOwned(true);
+function set(values) {
+  if (closed || !current) throw new Error("E01_DISPOSED");
+  parameters = validateParameters(values);
+  write(current, mode);
+  updates++;
+  return snapshot();
+}
+async function configure(m) {
+  if (![0, 1, 2].includes(m)) throw new Error("E01_INVALID_MODE");
+  mode = m;
+  await recreate();
+}
+function memory() {
+  return {
+    texture: device.memoryStatus.textureSize,
+    buffer: device.memoryStatus.bufferSize,
+    material: current ? 1 : 0,
+    listener: (director2.hasEventListener(Director2.EVENT_BEFORE_UPDATE, beforeUpdate) ? 1 : 0) + (director2.hasEventListener(Director2.EVENT_AFTER_DRAW, afterDraw) ? 1 : 0) + (abort.signal.aborted ? 0 : registrations.length),
+    raf: 0,
+    gpuResource: device.memoryStatus.textureSize + device.memoryStatus.bufferSize
+  };
+}
+function inventory() {
+  const objects = closed ? [] : [background, ...current ? [current] : []], buffers = /* @__PURE__ */ new Set(), textures = /* @__PURE__ */ new Set();
+  let passes = 0;
+  for (const o of objects) {
+    for (const sub of o.mesh.renderingSubMeshes) {
+      for (const buffer of sub.vertexBuffers) buffers.add(buffer);
+      if (sub.indexBuffer) buffers.add(sub.indexBuffer);
+    }
+    for (const pass of o.material.passes) {
+      passes++;
+      const buffer = pass.descriptorSet?.getBuffer(0);
+      if (buffer) buffers.add(buffer);
+    }
+    if (o.renderer.model?.localBuffer) buffers.add(o.renderer.model.localBuffer);
+    const texture = o.texture.getGFXTexture();
+    if (texture) textures.add(texture);
+  }
+  return {
+    passCount: passes,
+    textureCount: textures.size,
+    bufferCount: buffers.size,
+    buffers: Array.from(buffers).map((b) => ({ id: b.objectID, size: b.size })),
+    textures: Array.from(textures).map((tex) => ({
+      id: tex.objectID,
+      width: tex.width,
+      height: tex.height,
+      size: tex.size
+    })),
+    textureBytes: Array.from(textures).reduce((sum, tex) => sum + tex.size, 0),
+    bufferBytes: Array.from(buffers).reduce((sum, b) => sum + b.size, 0)
+  };
+}
+function snapshot() {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    parameters: { ...parameters },
+    mode,
+    input,
+    updates,
+    inventory: inventory(),
+    instance: current?.id ?? null,
+    frames: director2.getTotalFrames(),
+    paused: game.isPaused(),
+    closed,
+    shaderCompiles: [...shaderCompiles],
+    programLinks: [...programLinks],
+    canvasCount: document.querySelectorAll("canvas").length,
+    backing: { width: canvas.width, height: canvas.height },
+    rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+    dpr: devicePixelRatio,
+    memory: memory(),
+    owned: current ? [current.mesh, current.material, current.texture].map((a) => ({
+      id: "owned-" + current.id + "-" + a.constructor.name,
+      refCount: a.refCount,
+      isValid: a.isValid
+    })) : [],
+    events: [...events]
+  };
+}
+function retire(o) {
+  const refs = [o.mesh, o.material, o.texture].map((a) => ({
+    id: "owned-" + o.id + "-" + a.constructor.name,
+    kind: a instanceof Material ? "material" : a instanceof Texture2D ? "texture" : "buffer",
+    before: a.refCount,
+    after: 0
+  }));
+  o.renderer.mesh = null;
+  o.renderer.setSharedMaterial(null, 0);
+  o.material.setProperty("sourceTexture", null);
+  const detached = o.renderer.mesh === null && o.renderer.getSharedMaterial(0) === null;
+  o.node.removeFromParent();
+  o.node.destroy();
+  for (let i = 0; i < 3; i++) {
+    const a = [o.mesh, o.material, o.texture][i];
+    a.decRef();
+    a.destroy();
+    refs[i].after = a.refCount;
+  }
+  return { refs, detached, node: o.node };
+}
+async function destroy() {
+  if (!current) return { idempotent: true, refs: [] };
+  const o = current;
+  current = null;
+  const r = retire(o);
+  if (clock.stepping) {
+    await clock.step(1 / 60);
+    await clock.step(1 / 60);
+  }
+  return { refs: r.refs, detached: r.detached, nodeValid: o.node.isValid, memory: memory() };
+}
+async function recreate() {
+  if (closed) throw new Error("E01_DISPOSED");
+  await destroy();
+  current = createOwned();
+  return snapshot();
+}
+function beforeUpdate() {
+  frameStart = performance.now();
+  encodingMs = 0;
+  submissionMs = 0;
+  dispatchMs = 0;
+  const start = performance.now();
+  if (current) {
+    write(current, mode);
+  }
+  updateMs = performance.now() - start;
+}
+function afterDraw() {
+  const raw = [];
+  if (test && !performanceCapture) {
+    for (let gy = 0; gy < 7; gy++)
+      for (let gx = 0; gx < 9; gx++) {
+        const x = Math.floor((gx + 0.5) * canvas.width / 9), y = Math.floor((gy + 0.5) * canvas.height / 7), pixel = new Uint8Array(4);
+        gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        raw.push({ x, y, rgba: Array.from(pixel) });
+      }
+  }
+  latest = {
+    raw,
+    glError: gl.getError(),
+    parameters: { ...parameters },
+    mode,
+    input,
+    contextAlpha: gl.getContextAttributes()?.alpha,
+    width: canvas.width,
+    height: canvas.height,
+    frame: director2.getTotalFrames(),
+    afterDraw: true,
+    stepped: clock.stepped
+  };
+  if (performanceCapture) {
+    if (warmFrames > 0) warmFrames--;
+    else {
+      samples.cpuUpdateMs.push(updateMs);
+      samples.cpuEncodingMs.push(encodingMs);
+      samples.cpuSubmissionMs.push(submissionMs);
+      samples.cpuDrawDispatchMs.push(dispatchMs);
+      samples.frameMs.push(lastFrameStart ? frameStart - lastFrameStart : 0);
+      samples.drawCalls.push(device.numDrawCalls);
+      samples.frameNumbers.push(director2.getTotalFrames());
+    }
+    if (samples.frameMs.length >= targetFrames) {
+      performanceCapture = false;
+      game.pause();
+      resolvePerformance?.({ samples, queries: queries.length, snapshot: snapshot() });
+      resolvePerformance = null;
+    }
+  }
+  lastFrameStart = frameStart;
+}
+director2.on(Director2.EVENT_BEFORE_UPDATE, beforeUpdate);
+director2.on(Director2.EVENT_AFTER_DRAW, afterDraw);
+current = createOwned();
+app.run(scene);
+if (test) {
+  clock.begin();
+  await clock.step(1 / 60);
+  await clock.step(1 / 60);
+}
+var status = document.querySelector("#status");
+var root = document.querySelector("#parameters");
+for (const [key, d] of Object.entries(definition.params)) {
+  const label = document.createElement("label");
+  label.textContent = key;
+  const control = document.createElement("input");
+  control.id = key;
+  control.type = d.type === "boolean" ? "checkbox" : "range";
+  if ("min" in d) {
+    control.min = String(d.min);
+    control.max = String(d.max);
+    control.step = String(d.step);
+    control.value = String(d.defaultValue);
+  } else control.checked = d.defaultValue;
+  listen(control, "input", (event) => {
+    events.push({ type: "input", key, isTrusted: event.isTrusted });
+    const values = { ...parameters, [key]: d.type === "boolean" ? control.checked : Number(control.value) };
+    set(values);
+    status.textContent = JSON.stringify(parameters);
+  });
+  label.append(control);
+  root.append(label);
+}
+var button = (id, handler) => listen(document.querySelector("#" + id), "click", (event) => {
+  events.push({ type: id, isTrusted: event.isTrusted });
+  Promise.resolve(handler()).then(() => {
+    status.textContent = JSON.stringify({ active: !!current, paused: game.isPaused(), updates });
+  });
+});
+button("pause", () => {
+  if (game.isPaused()) game.resume();
+  else game.pause();
+});
+button("reset", async () => {
+  parameters = { ...defaults };
+  await recreate();
+});
+button("destroy", destroy);
+button("recreate", recreate);
+listen(document.querySelector("#input"), "change", (event) => {
+  input = event.target.value;
+  if (current) current.texture.uploadData(inputBytes(input));
+});
+var releasePromise = null;
+function release() {
+  if (releasePromise) return releasePromise;
+  closed = true;
+  releasePromise = (async () => {
+    clock.begin();
+    const own = await destroy();
+    const ownedBackground = retire(background);
+    const effectBefore = registered.refCount;
+    EffectAsset.remove(registered);
+    const registryDetached = EffectAsset.get(registered.name) !== registered;
+    registered.decRef();
+    registered.destroy();
+    abort.abort();
+    director2.off(Director2.EVENT_BEFORE_UPDATE, beforeUpdate);
+    director2.off(Director2.EVENT_AFTER_DRAW, afterDraw);
+    for (const element of Array.from(
+      document.querySelectorAll("input,button,select")
+    ))
+      element.disabled = true;
+    for (const restore of undo) restore();
+    for (const q of queries) gl.deleteQuery(q.query);
+    queries.length = 0;
+    if (!app.close) throw new Error("E01_CLOSE_UNAVAILABLE");
+    await app.close();
+    return {
+      own,
+      ownedBackgroundRefs: ownedBackground.refs,
+      effect: {
+        before: effectBefore,
+        after: registered.refCount,
+        registryDetached,
+        validAfterClose: registered.isValid
+      },
+      listeners: memory().listener,
+      controlsDisabled: Array.from(document.querySelectorAll("input,button,select")).every(
+        (el) => el.disabled
+      ),
+      instrumentsRestored: restoredChecks.every((check) => check()),
+      closed
+    };
+  })();
+  return releasePromise;
+}
+listen(window, "pagehide", () => {
+  void release();
+});
+status.textContent = "\u5C31\u7EEA \xB7 \u539F\u751F pacer";
+var api = {
+  set,
+  snapshot,
+  latest: () => latest,
+  configure,
+  defaults,
+  definition,
+  step: async () => {
+    if (closed) throw new Error("E01_DISPOSED");
+    clock.begin();
+    await clock.step(1 / 60);
+    return latest;
+  },
+  destroy,
+  recreate,
+  release,
+  setInput: (kind) => {
+    input = kind;
+    if (current) current.texture.uploadData(inputBytes(input));
+  },
+  pause: () => {
+    game.pause();
+    return snapshot();
+  },
+  resume: () => {
+    clock.end();
+    return snapshot();
+  },
+  resource: async () => {
+    clock.begin();
+    await destroy();
+    const cycles = [];
+    for (let index = 0; index < 100; index++) {
+      const before = memory();
+      current = createOwned();
+      await clock.step(1 / 60);
+      const created = memory();
+      const active = current;
+      const retired = await destroy();
+      const after = memory();
+      const allocations = retired.refs.map(
+        (r) => ({ id: r.id, kind: r.kind, unit: "refs", baseline: 0, allocated: r.before, released: r.after })
+      );
+      cycles.push({
+        index,
+        before,
+        created,
+        after,
+        allocations,
+        detached: retired.detached,
+        nodeValid: active.node.isValid
+      });
+    }
+    current = createOwned();
+    return cycles;
+  },
+  performance: async (warmup = 30, frames = 60) => {
+    clock.end();
+    samples = {
+      cpuUpdateMs: [],
+      cpuEncodingMs: [],
+      cpuSubmissionMs: [],
+      cpuDrawDispatchMs: [],
+      frameMs: [],
+      drawCalls: [],
+      frameNumbers: []
+    };
+    warmFrames = warmup;
+    targetFrames = frames;
+    performanceCapture = true;
+    return await new Promise((resolve) => {
+      resolvePerformance = resolve;
+    });
+  },
+  timerResults: async () => {
+    if (!timer)
+      return { status: "unavailable", reason: "EXT_disjoint_timer_query_webgl2 absent in engine context" };
+    const start = performance.now();
+    while (queries.some((q) => !gl.getQueryParameter(q.query, gl.QUERY_RESULT_AVAILABLE)) && performance.now() - start < 1e4)
+      await new Promise((r) => setTimeout(r, 20));
+    const disjoint = Boolean(gl.getParameter(timer.GPU_DISJOINT_EXT));
+    const observations = queries.map((q) => ({
+      frame: q.frame,
+      warmup: q.warmup,
+      available: Boolean(gl.getQueryParameter(q.query, gl.QUERY_RESULT_AVAILABLE)),
+      milliseconds: gl.getQueryParameter(q.query, gl.QUERY_RESULT_AVAILABLE) ? Number(gl.getQueryParameter(q.query, gl.QUERY_RESULT)) / 1e6 : null,
+      wasQuery: gl.isQuery(q.query),
+      deleted: false
+    }));
+    queries.forEach((q, i) => {
+      gl.deleteQuery(q.query);
+      observations[i].deleted = !gl.isQuery(q.query);
+    });
+    queries.length = 0;
+    const values = observations.filter((q) => q.available && !q.warmup).map((q) => q.milliseconds);
+    return {
+      status: values.length === targetFrames && !disjoint ? "measured" : "unavailable",
+      milliseconds: values,
+      observations,
+      extension: "EXT_disjoint_timer_query_webgl2",
+      disjoint,
+      reason: values.length === targetFrames && !disjoint ? "" : "query results unavailable/timeout/disjoint",
+      scope: "TOOL_DIAGNOSTIC native commandBuffer.begin/end immediate Cocos GL dispatch; no independent draw"
+    };
+  }
+};
+window.__e01 = api;
+installShaderLifecycle({
+  label: "shader-noise-dissolve",
+  isDisposed: () => closed,
+  getInstance: () => current,
+  createInstance: () => {
+    if (closed) throw new Error("E01_DISPOSED");
+    current = createOwned();
+    return current;
+  },
+  retireInstance: (target) => {
+    const trace = retire(target);
+    if (current === target) current = null;
+    return trace;
+  },
+  ownedAssets: (item) => [
+    { name: "noise-mesh", ref: item.mesh },
+    { name: "noise-material", ref: item.material },
+    { name: "noise-texture", ref: item.texture }
+  ],
+  stepClock: clock.stepping ? async () => {
+    await clock.step(1 / 60);
+  } : void 0
+});

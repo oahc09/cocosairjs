@@ -1,0 +1,34 @@
+(async function(){
+  const cc = await import('/build/cocosair.module.js');
+  const deadline = Date.now() + 30000;
+  while (!window.__airApp && !window.__apiTrace?.app && Date.now() < deadline) { await new Promise(r => setTimeout(r, 50)); }
+  const app = window.__airApp || window.__apiTrace?.app;
+  if (!app) { throw new Error('no real AirApp observed from the example (benchmark contract)'); }
+  const { createAgentSession } = await import('/__debug/agent-session.js');
+  const sceneNow = app.getScene ? app.getScene() : null;
+  const session = createAgentSession({ app, writableScenes: sceneNow ? [sceneNow] : [] });
+  const canvas = document.getElementById('GameCanvas');
+  window.__benchSession = {
+    inspectScene: () => session.inspectScene(),
+    inspectNode: (id) => session.inspectNode(id),
+    inspectAsset: () => session.inspectAsset(),
+    getRuntimeErrors: (q) => session.getRuntimeErrors(q),
+    dispatch: (req) => session.dispatch(req),
+    close: () => session.close(),
+    canvasSize: () => ({ width: canvas.width, height: canvas.height }),
+    capture: () => new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { cc.director.off(cc.Director.EVENT_AFTER_DRAW, onDraw); reject(new Error('no rendered frame')); }, 8000);
+      function onDraw() {
+        cc.director.off(cc.Director.EVENT_AFTER_DRAW, onDraw); clearTimeout(timer);
+        try {
+          const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+          const px = new Uint8Array(4);
+          gl.readPixels(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          resolve({ png: canvas.toDataURL('image/png'), center: [px[0], px[1], px[2]] });
+        } catch (e) { reject(e); }
+      }
+      cc.director.on(cc.Director.EVENT_AFTER_DRAW, onDraw);
+    }),
+  };
+  window.__benchReady = true;
+})().catch(e => { window.__benchError = String(e && e.stack || e); });
