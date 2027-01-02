@@ -40,7 +40,7 @@ console原始消息全保留，报告consoleGroups仅按类型+完整文本汇�
 合法入口的模块求值使用既有 JSDOM 浏览器全局，仅证明安装包解析/导出，不证明 GPU 画面。
 同候选 CI 的 `consumer.log` 保留原生错误、真实入口和传输结果；旧浏览器报告不因此升级。
 
-命令：`node tools/verify/interactive-misuse-browser.cjs --out=<new.json>`采集三浏览器，临时生成既有effect fixture并清理；`--verify=<report.json>`只读重算身份/原生状态与范围，不启动浏览器。运行需既有Playwright环境。原误用首轮console归因失败及工具函数丢失的失败日志均保留。
+命令：`node tools/verify/interactive/interactive-misuse-browser.cjs --out=<new.json>`采集三浏览器，临时生成既有effect fixture并清理；`--verify=<report.json>`只读重算身份/原生状态与范围，不启动浏览器。运行需既有Playwright环境。原误用首轮console归因失败及工具函数丢失的失败日志均保留。
 
 ## 浏览器网络观察合同（2026-10-19）
 

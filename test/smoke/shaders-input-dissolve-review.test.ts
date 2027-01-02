@@ -4,10 +4,10 @@ import path from 'node:path';
 const root = path.resolve(__dirname, '../..');
 const main = fs.readFileSync(path.join(root, 'examples/shader-input-dissolve/src/main.ts'), 'utf8');
 const shader = fs.readFileSync(path.join(root, 'examples/shader-input-dissolve/src/dissolve.frag'), 'utf8');
-const browserSource = fs.readFileSync(path.join(root, 'tools/verify/shaders-input-dissolve-browser.cjs'), 'utf8');
-const O = require('../../tools/verify/shaders-input-dissolve-oracle.cjs');
-const B = require('../../tools/verify/shaders-input-dissolve-browser.cjs');
-const P = require('../../tools/verify/shaders-input-dissolve-performance.cjs');
+const browserSource = fs.readFileSync(path.join(root, 'tools/verify/shaders/shaders-input-dissolve-browser.cjs'), 'utf8');
+const O = require('../../tools/verify/shaders/shaders-input-dissolve-oracle.cjs');
+const B = require('../../tools/verify/shaders/shaders-input-dissolve-browser.cjs');
+const P = require('../../tools/verify/shaders/shaders-input-dissolve-performance.cjs');
 
 function resourceFixture() {
     return {

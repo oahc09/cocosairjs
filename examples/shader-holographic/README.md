@@ -12,9 +12,9 @@
 - shape（circle/rounded-box）切换重建变体；其余参数仅同步 uniform；sphere3D/volumetric/SDF 贴图/shape JSON 平台 NOT_SUPPORTED。
 - 旋转使用归一化的 `(cos(rad), sin(rad))`，防止 GPU 三角函数的径向近似误差缩放 SDF、法线 stencil 和表面图案；它不保证三角函数的角度误差消失。输入仍由参数合同限制为有限 rotation 0–360、scale 0.4–2，不以恒等旋转掩盖无效输入。修改 `src/holographic.frag` 后必须运行本例 `generate-effect.cjs`，并用原采样点及原容差重新验证本例与共享此 effect 的 Driver Pilot；CPU 单位基回归不能替代真实 GPU 证据。
 
-验证工具：[六门采集器](../../tools/verify/shaders-holographic-browser.cjs)、[CPU oracle](../../tools/verify/shaders-holographic-oracle.cjs)、[单遍性能校验](../../tools/verify/shaders-holographic-performance.cjs)。`--out` 必须新路径，`--verify` 只读。性能窗口须 Lead 串行授权且要求 `--authorization`。
+验证工具：[六门采集器](../../tools/verify/shaders/shaders-holographic-browser.cjs)、[CPU oracle](../../tools/verify/shaders/shaders-holographic-oracle.cjs)、[单遍性能校验](../../tools/verify/shaders/shaders-holographic-performance.cjs)。`--out` 必须新路径，`--verify` 只读。性能窗口须 Lead 串行授权且要求 `--authorization`。
 
-旋转专项 CPU 回归：`node --test tools/verify/shaders-holographic-rotation.test.cjs`，包括原径向误差反例、四象限/形状/scale 边界及两个独立目录中的官方生成一致性；真实 GPU 结论仍来自上述采集器。
+旋转专项 CPU 回归：`node --test tools/verify/shaders/shaders-holographic-rotation.test.cjs`，包括原径向误差反例、四象限/形状/scale 边界及两个独立目录中的官方生成一致性；真实 GPU 结论仍来自上述采集器。
 
 生命周期：每实例 mesh/material/effect 三份显式引用；renderer 先解绑；100 轮同 app 分配/释放预热后固定基线；释放 Promise 幂等、终态抛 `HOLOGRAPHIC_DISPOSED`。Gallery 桥接 `window.__lifecycle`/`__lifecycleHold`，浏览器证据 RESOLVED_NOT_RUN。
 

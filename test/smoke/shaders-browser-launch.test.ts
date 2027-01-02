@@ -10,7 +10,7 @@ const {
     shaderLaunchOptions,
     isWindows,
     ACCELERATED_COMPOSITING_FLAG,
-} = require('../../tools/verify/shaders-browser-launch.cjs');
+} = require('../../tools/verify/shaders/shaders-browser-launch.cjs');
 // Mock browser-engines to avoid its internal require('playwright') in Jest VM
 jest.mock('../../tools/verify/browser-engines.cjs', () => ({
     ENGINES: {
@@ -137,7 +137,7 @@ describe('shader-browser-launch: SDK identity invariant', () => {
         const originalPlatform = process.platform;
         try {
             jest.isolateModules(() => {
-                const helper = require('../../tools/verify/shaders-browser-launch.cjs');
+                const helper = require('../../tools/verify/shaders/shaders-browser-launch.cjs');
                 for (const platform of ['win32', 'linux', 'darwin']) {
                     Object.defineProperty(process, 'platform', { value: platform });
                     for (const engine of ['chromium', 'firefox', 'webkit']) {

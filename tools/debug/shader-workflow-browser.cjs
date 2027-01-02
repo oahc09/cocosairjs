@@ -5,7 +5,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { chromium } = require('playwright');
 const { PNG } = require('pngjs');
-const { startExampleServer } = require('../verify/competitive-example-server.cjs');
+const { startExampleServer } = require('../verify/competitive/competitive-example-server.cjs');
 const root = path.resolve(__dirname, '../..');
 const arg = (name) => process.argv.find((v) => v.startsWith('--' + name + '='))?.split('=')[1];
 const out = arg('out');

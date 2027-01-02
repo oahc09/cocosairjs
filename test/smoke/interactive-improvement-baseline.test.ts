@@ -22,7 +22,7 @@ const {
     INVENTORY_APIS,
     CAPABILITY_STATUS,
     TASK_DOC_MODULE_SHA256,
-} = require('../../tools/verify/interactive-improvement-baseline.cjs');
+} = require('../../tools/verify/interactive/interactive-improvement-baseline.cjs');
 const {
     validateEvidence,
     makeSyntheticRecord,
@@ -30,7 +30,7 @@ const {
     REQUIRED_FIELDS,
     RESULT_ENUM,
     METHOD_ENUM,
-} = require('../../tools/verify/interactive-improvement-evidence.cjs');
+} = require('../../tools/verify/interactive/interactive-improvement-evidence.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 
@@ -417,7 +417,7 @@ describe('IER-00 baseline: file presence is not executed evidence', () => {
                 'build/cocosair.module.d.ts',
                 'build/npm/cocosair.module.js',
             ].map((file) => ['artifactIdentity', file, 'sha256']),
-            ['harnessIdentity', 'tools/verify/interactive-improvement-browser.cjs', 'sha256'],
+            ['harnessIdentity', 'tools/verify/interactive/interactive-improvement-browser.cjs', 'sha256'],
         ];
         for (const fields of changedPaths) {
             const report = makeReport();
@@ -445,7 +445,7 @@ describe('IER-00 baseline: file presence is not executed evidence', () => {
         try {
             fs.mkdirSync(path.join(dir, 'src'));
             fs.writeFileSync(path.join(dir, 'src/application.js'), 'export const value = 1;\n');
-            const collect = require('../../tools/verify/port-gap-candidate-snapshot.cjs').collectSnapshot;
+            const collect = require('../../tools/verify/port-gap/port-gap-candidate-snapshot.cjs').collectSnapshot;
             const snapshot = collect({ root: dir });
             expect(snapshot.git.available).toBe(false);
             const baseline = baselineCopy();

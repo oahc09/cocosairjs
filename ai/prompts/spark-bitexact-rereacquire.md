@@ -90,23 +90,23 @@ PW=E:/AIProMax/TraeStyler/trae-styler-web/node_modules/playwright/index.js
 CASES=seeded-random400,procedural-text-splats,orthographic-camera,inset-viewport-scissor
 
 # 11 个窗口，逐条跑（每条写自己的 --out）
-node tools/verify/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-square-dpr1.json    --cases=$CASES --playwright="$PW" --width=256 --height=256 --dpr=1
-node tools/verify/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-5x4-dpr1.json       --cases=$CASES --playwright="$PW" --width=320 --height=256 --dpr=1
-node tools/verify/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-ultra-dpr1.json     --cases=$CASES --playwright="$PW" --width=512 --height=224 --dpr=1
-node tools/verify/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-square-dpr2.json    --cases=$CASES --playwright="$PW" --width=256 --height=256 --dpr=2
-node tools/verify/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-tall-dpr2.json      --cases=$CASES --playwright="$PW" --width=224 --height=512 --dpr=2
-node tools/verify/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-5x4-dpr15.json      --cases=$CASES --playwright="$PW" --width=320 --height=256 --dpr=1.5
-node tools/verify/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-tall-dpr15.json     --cases=$CASES --playwright="$PW" --width=224 --height=512 --dpr=1.5
-node tools/verify/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-square-dpr3.json    --cases=$CASES --playwright="$PW" --width=256 --height=256 --dpr=3
-node tools/verify/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-5x4-dpr125.json     --cases=$CASES --playwright="$PW" --width=320 --height=256 --dpr=1.25
-node tools/verify/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-ultra-dpr125.json   --cases=$CASES --playwright="$PW" --width=512 --height=224 --dpr=1.25
-node tools/verify/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-square-dpr1375.json --cases=$CASES --playwright="$PW" --width=256 --height=256 --dpr=1.375
+node tools/verify/spark/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-square-dpr1.json    --cases=$CASES --playwright="$PW" --width=256 --height=256 --dpr=1
+node tools/verify/spark/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-5x4-dpr1.json       --cases=$CASES --playwright="$PW" --width=320 --height=256 --dpr=1
+node tools/verify/spark/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-ultra-dpr1.json     --cases=$CASES --playwright="$PW" --width=512 --height=224 --dpr=1
+node tools/verify/spark/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-square-dpr2.json    --cases=$CASES --playwright="$PW" --width=256 --height=256 --dpr=2
+node tools/verify/spark/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-tall-dpr2.json      --cases=$CASES --playwright="$PW" --width=224 --height=512 --dpr=2
+node tools/verify/spark/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-5x4-dpr15.json      --cases=$CASES --playwright="$PW" --width=320 --height=256 --dpr=1.5
+node tools/verify/spark/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-tall-dpr15.json     --cases=$CASES --playwright="$PW" --width=224 --height=512 --dpr=1.5
+node tools/verify/spark/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-square-dpr3.json    --cases=$CASES --playwright="$PW" --width=256 --height=256 --dpr=3
+node tools/verify/spark/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-5x4-dpr125.json     --cases=$CASES --playwright="$PW" --width=320 --height=256 --dpr=1.25
+node tools/verify/spark/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-ultra-dpr125.json   --cases=$CASES --playwright="$PW" --width=512 --height=224 --dpr=1.25
+node tools/verify/spark/spark-pixel-parity.cjs --out=output/spark-pixel-parity-be-square-dpr1375.json --cases=$CASES --playwright="$PW" --width=256 --height=256 --dpr=1.375
 ```
 
 另外两条整轮像素行（三浏览器 × 6 场景 / 默认窗口）：
 
 ```bash
-node tools/verify/spark-pixel-parity.cjs --out=output/spk13-pixel-parity-20261013.json --playwright="$PW"
+node tools/verify/spark/spark-pixel-parity.cjs --out=output/spk13-pixel-parity-20261013.json --playwright="$PW"
 ```
 
 > 「固定 6 场景」的默认窗口像素行是否要重采，取决于发布口径：矩阵 11 行覆盖的是视口/DPR 敏感面，
@@ -115,27 +115,27 @@ node tools/verify/spark-pixel-parity.cjs --out=output/spk13-pixel-parity-2026101
 ### 3.2 DPR 不一致门禁（三浏览器，各一份）
 
 ```bash
-node tools/verify/spark-dpr-mismatch-parity.cjs --out=output/spk13-dpr-mismatch-parity-chromium-20261013.json --browser=chromium --playwright="$PW"
-node tools/verify/spark-dpr-mismatch-parity.cjs --out=output/spk13-dpr-mismatch-parity-firefox-20261013.json  --browser=firefox  --playwright="$PW"
-node tools/verify/spark-dpr-mismatch-parity.cjs --out=output/spk13-dpr-mismatch-parity-webkit-20261013.json   --browser=webkit   --playwright="$PW"
+node tools/verify/spark/spark-dpr-mismatch-parity.cjs --out=output/spk13-dpr-mismatch-parity-chromium-20261013.json --browser=chromium --playwright="$PW"
+node tools/verify/spark/spark-dpr-mismatch-parity.cjs --out=output/spk13-dpr-mismatch-parity-firefox-20261013.json  --browser=firefox  --playwright="$PW"
+node tools/verify/spark/spark-dpr-mismatch-parity.cjs --out=output/spk13-dpr-mismatch-parity-webkit-20261013.json   --browser=webkit   --playwright="$PW"
 ```
 
 ### 3.3 CPU 面 parity（三浏览器）
 
 ```bash
-node tools/verify/spark-cpu-parity.cjs --out=output/spk13-cpu-parity-3engine-20261013.json --browser=all --playwright="$PW"
+node tools/verify/spark/spark-cpu-parity.cjs --out=output/spk13-cpu-parity-3engine-20261013.json --browser=all --playwright="$PW"
 ```
 
 ### 3.4 原生 gfx 探针（可选，视发布口径）
 
 ```bash
-node tools/verify/spark-native-gfx-probe.cjs --out=output/spk13-native-gfx-probe-20261013.json --browser=all --playwright="$PW"
+node tools/verify/spark/spark-native-gfx-probe.cjs --out=output/spk13-native-gfx-probe-20261013.json --browser=all --playwright="$PW"
 ```
 
 ### 3.5 数学层逐位 parity（不出浏览器，但必跑）
 
 ```bash
-node tools/verify/spark-math-parity.cjs --evidence=output/spk04-math-parity-20261013.json
+node tools/verify/spark/spark-math-parity.cjs --evidence=output/spk04-math-parity-20261013.json
 ```
 
 **预期 `exit 1` / PARTIAL，这是已知且被接受的 OPEN 偏差，不是失败信号**：

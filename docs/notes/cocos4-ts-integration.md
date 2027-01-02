@@ -68,7 +68,7 @@ node tools/build/prepare-package.cjs
 node tools/verify/published-artifacts.cjs
 node tools/verify/consumer-acceptance.cjs --modern-ts="$MODERN_TSC"
 node --test tools/verify/worker-web-adapter.test.cjs
-node --test tools/verify/ci-scope.test.cjs tools/verify/upstream-sdk-contracts.test.cjs
+node --test tools/verify/ci-scope.test.cjs tools/verify/upstream/upstream-sdk-contracts.test.cjs
 ```
 
 The 35 Jest suites are enumerated here so the reported subset can be reproduced independently of full Jest discovery:
@@ -115,10 +115,10 @@ npx jest --runInBand --runTestsByPath \
 For browser reproduction, install Playwright 1.62.1 with matching Chromium/WebKit binaries in your tooling setup and make its module resolvable (for example, through `NODE_PATH`). Use the existing `AIR_EVIDENCE_BROWSER_EXECUTABLE` override if required by that setup. On software-only Chromium hosts, set `AIR_CI_SOFTWARE_GL=1`. Run sequentially with exclusive browser/GPU use and a fresh output directory per attempt:
 
 ```sh
-node tools/verify/cocos4-ts-update-browser.cjs --browser=chromium --out=output/cocos4-chromium-dev
-node tools/verify/cocos4-ts-update-browser.cjs --browser=chromium --min --out=output/cocos4-chromium-min
-node tools/verify/cocos4-ts-update-browser.cjs --browser=webkit --out=output/cocos4-webkit-dev
-node tools/verify/cocos4-ts-update-browser.cjs --browser=webkit --min --out=output/cocos4-webkit-min
+node tools/verify/upstream/cocos4-ts-update-browser.cjs --browser=chromium --out=output/cocos4-chromium-dev
+node tools/verify/upstream/cocos4-ts-update-browser.cjs --browser=chromium --min --out=output/cocos4-chromium-min
+node tools/verify/upstream/cocos4-ts-update-browser.cjs --browser=webkit --out=output/cocos4-webkit-dev
+node tools/verify/upstream/cocos4-ts-update-browser.cjs --browser=webkit --min --out=output/cocos4-webkit-min
 ```
 
-To inspect the separately disclosed baseline failures, run `npm run format:check`, `node --test tools/verify/upstream-ci-contract.test.cjs`, and `npm run verify:licenses`. These were not reported as passing.
+To inspect the separately disclosed baseline failures, run `npm run format:check`, `node --test tools/verify/upstream/upstream-ci-contract.test.cjs`, and `npm run verify:licenses`. These were not reported as passing.

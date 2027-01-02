@@ -1,6 +1,6 @@
 import * as http from 'http';
 
-const environment = require('../../tools/verify/shaders-browser-environment.cjs');
+const environment = require('../../tools/verify/shaders/shaders-browser-environment.cjs');
 
 const expected = () => ({
     viewport: { width: 390, height: 844 },

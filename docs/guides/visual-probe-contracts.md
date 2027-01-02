@@ -27,6 +27,6 @@ director.once(Director.EVENT_AFTER_DRAW, () => {
 - 比例差异采用绝对百分点:两者 0.20 与 0.205 相差 0.5 个百分点,不是相对误差 2.5%。CB-17 验收要求差异小于 1 个百分点。
 - 填充率应按投影后像素面积估计;粒子数量、世界空间尺寸不能直接推导屏幕占比。
 
-tools/verify/competitive-pixel-regions.mjs 对合成反例与实际 Fox 截图独立调用公开 harness 的 litRatio 复核。外部 harness 路径必须显式传入,不读取 private Reference。结果写 output/competitive-benchmark/pixel-regions.json,不覆写正式发布证据。
+tools/verify/competitive/competitive-pixel-regions.mjs 对合成反例与实际 Fox 截图独立调用公开 harness 的 litRatio 复核。外部 harness 路径必须显式传入,不读取 private Reference。结果写 output/competitive-benchmark/pixel-regions.json,不覆写正式发布证据。
 
 CB21的E01回放验证了这个差别:Three/AIR从动作前120分别缩短到约49/57,画面变化通过,但冻结P4检查的是等待500ms后的before到随后300ms的after,实际只缩短3.40/3.04,小于要求的5。诊断只给公开验证器增加断言输入记录,没有修改采样时序、阈值或原失败;不能把这次回放算成新冷启动样本。记录见 `docs/evidence/examples/competitive-benchmark/cost-sampling-diagnostic.json`。

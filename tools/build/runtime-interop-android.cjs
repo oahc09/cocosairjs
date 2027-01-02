@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { sourceBinding } = require('../verify/runtime-interop.cjs');
+const { sourceBinding } = require('../verify/runtime-interop/runtime-interop.cjs');
 const root = path.resolve(__dirname, '../..');
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const portable = (file) => path.relative(root, file).replace(/\\/g, '/');

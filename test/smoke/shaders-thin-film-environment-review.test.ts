@@ -1,4 +1,4 @@
-const collector = require('../../tools/verify/shaders-thin-film-browser.cjs');
+const collector = require('../../tools/verify/shaders/shaders-thin-film-browser.cjs');
 
 // NODE_SYNTHETIC contract data; never a browser observation or an Engine Gate PASS.
 function environmentReport(): any {

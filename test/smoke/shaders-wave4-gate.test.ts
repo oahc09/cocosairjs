@@ -1,5 +1,5 @@
 /** NODE_CONTRACT only: workflow decisions from independently measured leaf state. */
-const G = require('../../tools/verify/shaders-wave4-gate.cjs');
+const G = require('../../tools/verify/shaders/shaders-wave4-gate.cjs');
 const actual = {
     effects: ['C01', 'C02', 'C03', 'C04'].map((id) => ({ id, validation: { ok: true, errors: [] } })),
     counts: { combinations: 4, dimensionRows: 72, performanceProfiles: 54 },
@@ -19,7 +19,7 @@ function fixture() {
         projectCompleted: false,
         agentGate: 'NOT_RUN',
         independentGalleryGate: 'NOT_RUN',
-        verifier: G.fingerprint('tools/verify/shaders-wave4-gate.cjs'),
+        verifier: G.fingerprint('tools/verify/shaders/shaders-wave4-gate.cjs'),
     };
 }
 describe('Wave4 current candidate status isolation', () => {

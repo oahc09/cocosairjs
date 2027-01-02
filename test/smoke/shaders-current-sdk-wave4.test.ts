@@ -1,6 +1,6 @@
 /** NODE_CONTRACT: status reduction only; actual browser proof is independently recollected. */
-const G = require('../../tools/verify/shaders-current-sdk-wave4-gate.cjs');
-const base = require('../../tools/verify/shaders-wave4-gate.cjs');
+const G = require('../../tools/verify/shaders/shaders-current-sdk-wave4-gate.cjs');
+const base = require('../../tools/verify/shaders/shaders-wave4-gate.cjs');
 const measured = () => ({
     effects: G.PLAN.map(([id]: [string]) => ({ id, validation: { ok: true, errors: [] } })),
     counts: { engines: 3, combinations: 4, dimensionRows: 72, performanceProfiles: 54 },
@@ -21,7 +21,7 @@ function fixture(actual: any) {
         projectCompleted: false,
         agentGate: 'NOT_RUN',
         independentGalleryGate: 'NOT_RUN',
-        verifier: base.fingerprint('tools/verify/shaders-wave4-gate.cjs'),
+        verifier: base.fingerprint('tools/verify/shaders/shaders-wave4-gate.cjs'),
     };
 }
 describe('Wave4 current SDK predecessor and status isolation', () => {

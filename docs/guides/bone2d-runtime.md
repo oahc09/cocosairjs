@@ -107,7 +107,7 @@ Compare AIR results against the pinned authoring runtime with independent fixtur
 ```sh
 npm test -- --runInBand test/smoke/air-bone2d.test.ts
 npm run build
-node tools/verify/air-bone2d-browser.cjs webkit /tmp/bone2d-fresh.json
+node tools/verify/air/air-bone2d-browser.cjs webkit /tmp/bone2d-fresh.json
 ```
 
 The browser probe serves a synthetic two-bone authoring-format fixture with embedded PNGs, asserts real WebGL2 render pixels and affine transforms, checks event timing and releases resources. It does not update canonical example evidence or establish WebGPU/physical-device support.
@@ -119,7 +119,7 @@ Run the comparable WebGL 2 canvas check after building AIR's development SDK. In
 ```sh
 npm run build
 NODE_PATH=<playwright-node_modules> AIR_CHROMIUM_PATH=<chrome-headless-shell> \
-  node tools/verify/air-bone2d-kit.cjs <pinned-editor-checkout> <new-evidence-dir>
+  node tools/verify/air/air-bone2d-kit.cjs <pinned-editor-checkout> <new-evidence-dir>
 ```
 
 The gate generates a fresh real Web Game ZIP with the editor and loads only its character JSON in AIR. It compares all 198 frames of idle, walk, wave and jump at 30 Hz on matching transparent, antialiased WebGL 2 canvases. A visible pixel differs if any premultiplied RGBA channel differs by more than 6; every frame must stay below 0.2%. The gate also compares 12 paired controls with springs removed from both inputs. Keep the export, source-bound receipt and raw pixels together; they are evidence, not redistributable fixtures. The matching canvas test does not assert that a single-sample RenderTexture and a multisampled canvas have the same edges, or that all exporters and spring channel combinations have been covered.

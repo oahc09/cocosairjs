@@ -1,4 +1,4 @@
-const { validateEvidence, CASES, RECIPES, SCOPE } = require('../../tools/verify/competitive-batching-evidence.cjs');
+const { validateEvidence, CASES, RECIPES, SCOPE } = require('../../tools/verify/competitive/competitive-batching-evidence.cjs');
 
 const inputFiles = [{ path: 'candidate', bytes: 1, sha256: 'a'.repeat(64) }];
 function valid() {

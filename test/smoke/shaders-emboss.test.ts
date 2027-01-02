@@ -1,9 +1,9 @@
 // Synthetic NODE_CONTRACT fixtures only. Real browser claims come from the Lead-run collector.
 import { validate } from '../../examples/shader-emboss/src/parameters';
-const oracle = require('../../tools/verify/shaders-emboss-oracle.cjs');
-const perf = require('../../tools/verify/shaders-emboss-performance.cjs');
-const contract = require('../../tools/verify/shaders-effect-contract.cjs');
-const collector = require('../../tools/verify/shaders-emboss-browser.cjs');
+const oracle = require('../../tools/verify/shaders/shaders-emboss-oracle.cjs');
+const perf = require('../../tools/verify/shaders/shaders-emboss-performance.cjs');
+const contract = require('../../tools/verify/shaders/shaders-effect-contract.cjs');
+const collector = require('../../tools/verify/shaders/shaders-emboss-browser.cjs');
 const fs = require('node:fs'),
     path = require('node:path'),
     os = require('node:os');

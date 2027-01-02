@@ -6,7 +6,7 @@
 import * as http from 'http';
 import * as net from 'net';
 
-const { startIsolationProxy, validateEnvironmentReceipt } = require('../../tools/verify/shaders-browser-environment.cjs');
+const { startIsolationProxy, validateEnvironmentReceipt } = require('../../tools/verify/shaders/shaders-browser-environment.cjs');
 
 // The production checker is used directly — no local re-implementation.
 const checker = validateEnvironmentReceipt;

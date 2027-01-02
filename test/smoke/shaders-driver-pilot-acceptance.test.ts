@@ -18,10 +18,10 @@ const fs = require('node:fs'),
     path = require('node:path'),
     crypto = require('node:crypto'),
     zlib = require('node:zlib');
-const B = require('../../tools/verify/shaders-driver-pilot-browser.cjs');
-const O = require('../../tools/verify/shaders-driver-pilot-oracle.cjs');
-const P = require('../../tools/verify/shaders-driver-pilot-performance.cjs');
-const ENV = require('../../tools/verify/shaders-browser-environment.cjs');
+const B = require('../../tools/verify/shaders/shaders-driver-pilot-browser.cjs');
+const O = require('../../tools/verify/shaders/shaders-driver-pilot-oracle.cjs');
+const P = require('../../tools/verify/shaders/shaders-driver-pilot-performance.cjs');
+const ENV = require('../../tools/verify/shaders/shaders-browser-environment.cjs');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'air-driver-acceptance-'));
 const clone = (v: any): any =>
     Array.isArray(v)

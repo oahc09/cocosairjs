@@ -3,9 +3,9 @@ const fs = require('fs'),
     path = require('path'),
     crypto = require('crypto'),
     { PNG } = require('pngjs');
-const { checkRow, visiblePixels } = require('../../tools/verify/interactive-kit-evidence.cjs');
+const { checkRow, visiblePixels } = require('../../tools/verify/interactive/interactive-kit-evidence.cjs');
 describe('official installed npm CLI resolution', () => {
-    const { resolveNpmCli } = require('../../tools/verify/interactive-kit-consumer.cjs');
+    const { resolveNpmCli } = require('../../tools/verify/interactive/interactive-kit-consumer.cjs');
     let dir: string;
     beforeEach(() => {
         dir = fs.mkdtempSync(path.join(os.tmpdir(), 'air-kit-npm-'));
@@ -115,7 +115,7 @@ const {
     checkInstalledIdentity,
     checkReport,
     selectedEngines,
-} = require('../../tools/verify/interactive-kit-evidence.cjs');
+} = require('../../tools/verify/interactive/interactive-kit-evidence.cjs');
 const repository = path.resolve(__dirname, '../..');
 const identity = (file: string) => {
     const bytes = fs.readFileSync(path.join(repository, file));

@@ -24,14 +24,14 @@ npx jest --runInBand --runTestsByPath test/smoke/gltf-sheen.test.ts
 浏览器回归使用当前主 bundle 与 Playwright CLI，先在一个终端启动静态服务器：
 
 ```sh
-node tools/verify/serve-gltf.cjs
+node tools/verify/gltf/serve-gltf.cjs
 ```
 
 在另一终端运行：
 
 ```sh
 playwright-cli open http://127.0.0.1:7462/gltf-viewer/
-playwright-cli run-code --filename=tools/verify/gltf-sheen-browser.js
+playwright-cli run-code --filename=tools/verify/gltf/gltf-sheen-browser.js
 playwright-cli close
 ```
 

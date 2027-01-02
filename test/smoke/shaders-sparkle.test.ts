@@ -1,8 +1,8 @@
 /** Node-only SYNTHETIC contract fixtures; no browser/GPU claims. */
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 import { defaults,validate } from '../../examples/shader-sparkle/src/parameters';
-const O=require('../../tools/verify/shaders-sparkle-oracle.cjs');
-const B=require('../../tools/verify/shaders-sparkle-browser.cjs');
+const O=require('../../tools/verify/shaders/shaders-sparkle-oracle.cjs');
+const B=require('../../tools/verify/shaders/shaders-sparkle-browser.cjs');
 const {PNG}=require('pngjs');
 const clone=(x:any)=>JSON.parse(JSON.stringify(x));
 let tmp:string;beforeEach(()=>{tmp=fs.mkdtempSync(path.join(os.tmpdir(),'air-sparkle-'));});afterEach(()=>fs.rmSync(tmp,{recursive:true,force:true}));

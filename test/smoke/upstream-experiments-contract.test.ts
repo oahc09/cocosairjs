@@ -6,7 +6,7 @@ import { Camera as NativeCamera } from '../../src/cocos/render-scene/scene/camer
 import { transparentCompareFn } from '../../src/cocos/rendering/render-queue';
 import { createAirDepthSamplerTemplate, prepareEffectForRegistration } from '../../tools/debug/effect-layout';
 import { fragmentSource } from '../fixtures/upstream-color-contract/final-source';
-const { requireDepthPrecision } = require('../../tools/verify/upstream-depth-source-audit.cjs');
+const { requireDepthPrecision } = require('../../tools/verify/upstream/upstream-depth-source-audit.cjs');
 
 // Load test-only ESM through a bounded syntax transform, not a runtime bundle build.
 function fixture(path: string): any {

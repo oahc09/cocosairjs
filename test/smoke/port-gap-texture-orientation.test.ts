@@ -1,5 +1,5 @@
 // PG-24 纹理方向合同单测：图样生成、行翻转数学、纹素反查与几何方向判定（纯函数，无引擎依赖）。
-// 浏览器侧三引擎实证由 tools/verify/air-texture-orientation-browser.cjs 承担（报告 --out 显式）。
+// 浏览器侧三引擎实证由 tools/verify/air/air-texture-orientation-browser.cjs 承担（报告 --out 显式）。
 import {
     MARKER_COLORS,
     PATTERN_WIDTH,

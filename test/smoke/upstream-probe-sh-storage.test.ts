@@ -1,7 +1,7 @@
 import { SH } from '../../src/cocos/gi/light-probe/sh';
 import { Vec3, Quat } from '../../src/cocos/core';
 import { UBOSHEnum } from '../../src/cocos/rendering/define';
-const reference = require('../../tools/verify/upstream-probe-sh-reference.js');
+const reference = require('../../tools/verify/upstream/upstream-probe-sh-reference.js');
 const epsilon = 1e-5;
 const close = (a: number, b: number): void => {
     expect(Math.abs(a - b)).toBeLessThanOrEqual(epsilon);

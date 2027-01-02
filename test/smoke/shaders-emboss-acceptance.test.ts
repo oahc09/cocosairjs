@@ -9,8 +9,8 @@ import * as os from 'os';
 import * as path from 'path';
 import * as crypto from 'crypto';
 
-const collector = require('../../tools/verify/shaders-emboss-browser.cjs');
-const oracle = require('../../tools/verify/shaders-emboss-oracle.cjs');
+const collector = require('../../tools/verify/shaders/shaders-emboss-browser.cjs');
+const oracle = require('../../tools/verify/shaders/shaders-emboss-oracle.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const defaults = oracle.defaults();
 const CAPTURE_TIME = collector.CAPTURE_TIME;
@@ -279,7 +279,7 @@ function buildReport(): any {
         requestedEngines: ['chromium'],
         startedAt: '2026-10-11T10:00:00.000Z',
         endedAt: '2026-10-11T10:01:00.000Z',
-        command: 'node tools/verify/shaders-emboss-browser.cjs --phase=functional --browser=chromium --out=x.json',
+        command: 'node tools/verify/shaders/shaders-emboss-browser.cjs --phase=functional --browser=chromium --out=x.json',
         cwd: ROOT,
         identity: identitySnapshot,
         inputs: identitySnapshot.inputs,
@@ -492,7 +492,7 @@ describe('E05 collector acceptance (NODE_CONTRACT, production validator, synthet
         report.phase = 'performance';
         report.authorization = 'quiet-window-x';
         report.command =
-            'node tools/verify/shaders-emboss-browser.cjs --phase=performance --authorization=quiet-window-x';
+            'node tools/verify/shaders/shaders-emboss-browser.cjs --phase=performance --authorization=quiet-window-x';
         report.cleanup = { proxyClosed: true, serverClosed: true, errors: [] };
         report.engines[0].performance = [{ profile: collector.profiles[0] }];
         const result = collector.validateFiles(report);

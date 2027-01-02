@@ -17,7 +17,7 @@
 - CPU：5 项生命周期回归通过。typecheck、verify:file-map 通过。
 - 隔离 baseline/candidate ESM 构建通过，输出在 `output/web-engine-absorption/{baseline,candidate}/build/`；未覆盖默认 build 产物。主构建计数遵循现有脚本行为，没有更改版本号。
 - Chromium WebGPU：`wa01-after-boundaries/report.json`，completed=true、subset=true、8 项通过、errors=[]。包含旧蓝/新红像素、两个 CommandBuffer 与不同 sampler、Compute→Render、MSAA samples+resolve、放弃命令、注入同步 submit 异常、destroy-before-submit、真实 native device loss；被退休的旧资源各销毁一次。初版 5 项报告 `wa01-after/` 保留。
-- 命令：`node tools/verify/webgpu-texture-retirement.cjs --bundle=output/web-engine-absorption/candidate/build/cocosair.module.js --out=<新目录>`。需要可解析 Playwright 和可用 WebGPU 浏览器。工具已登记到 tools/README，输出只写新目录。
+- 命令：`node tools/verify/webgpu/webgpu-texture-retirement.cjs --bundle=output/web-engine-absorption/candidate/build/cocosair.module.js --out=<新目录>`。需要可解析 Playwright 和可用 WebGPU 浏览器。工具已登记到 tools/README，输出只写新目录。
 - 状态：WA-01 已实现并完成上述 Chromium 定向验证；仍需普通 WebGL2 路径回归、扩大资源循环验证及后续集成。WA-02～08 尚未完成，不把本批视作八项任务全部通过或发布验收。未提交 Git。
 
 ### WA-01 定向收口 / WA-02 开始

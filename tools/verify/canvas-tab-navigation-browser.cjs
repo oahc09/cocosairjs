@@ -6,7 +6,7 @@ const { createHash } = require('node:crypto');
 const { chromium } = require('playwright');
 const { verifySourceBinding } = require('../build/source-binding.cjs');
 const { launchOptions } = require('./browser-engines.cjs');
-const { startExampleServer } = require('./competitive-example-server.cjs');
+const { startExampleServer } = require('./competitive/competitive-example-server.cjs');
 
 async function main() {
     const root = path.resolve(__dirname, '../..');

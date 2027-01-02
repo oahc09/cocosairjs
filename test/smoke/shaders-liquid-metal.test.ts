@@ -1,10 +1,10 @@
 // Synthetic NODE_CONTRACT fixtures only. Real browser claims come from the Lead-run collector.
 import { validate } from '../../examples/shader-liquid-metal/src/parameters';
 import { effectDefinition } from '../../examples/shader-liquid-metal/src/effect.generated';
-const oracle = require('../../tools/verify/shaders-liquid-metal-oracle.cjs');
-const perf = require('../../tools/verify/shaders-liquid-metal-performance.cjs');
-const contract = require('../../tools/verify/shaders-effect-contract.cjs');
-const collector = require('../../tools/verify/shaders-liquid-metal-browser.cjs');
+const oracle = require('../../tools/verify/shaders/shaders-liquid-metal-oracle.cjs');
+const perf = require('../../tools/verify/shaders/shaders-liquid-metal-performance.cjs');
+const contract = require('../../tools/verify/shaders/shaders-effect-contract.cjs');
+const collector = require('../../tools/verify/shaders/shaders-liquid-metal-browser.cjs');
 const fs = require('node:fs'),
     path = require('node:path'),
     os = require('node:os');

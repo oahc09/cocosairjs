@@ -81,7 +81,7 @@ referenceComparison 记 NOT_RUN。
 
 ## 证据与验收
 
-- 采集器：`tools/verify/interactive-multipass-browser.cjs --browser=all --out=<new.json>`
+- 采集器：`tools/verify/interactive/interactive-multipass-browser.cjs --browser=all --out=<new.json>`
   （纯导出 `checkCase/validateReport` + require.main guard；三浏览器 DPR1/2；
   AFTER_DRAW 后等两次浏览器 rAF 再 compositor 截图，不推进引擎时钟）。
 - 合同测试：`test/smoke/interactive-multipass.test.ts`（22 用例，临时目录与合成 PNG；不依赖历史 output），

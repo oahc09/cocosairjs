@@ -59,7 +59,7 @@ node node_modules/jest/bin/jest.js --runInBand test/smoke/competitive-uniform-co
 
 ```powershell
 # NODE_PATH 指向已有 Playwright 的 node_modules，按实际环境配置。
-node tools/verify/competitive-uniform-browser.cjs --browser=chromium --out=output/playwright/competitive-uniform-chromium.json
+node tools/verify/competitive/competitive-uniform-browser.cjs --browser=chromium --out=output/playwright/competitive-uniform-chromium.json
 ```
 
 最终复核 Chromium、Firefox、WebKit 各 30/30 PASS；运行器记录浏览器版本、bundle 与相关源码 SHA-256，并拒绝运行中产物变化、console error、缺失或失败检查。三个报告使用同一候选 bundle SHA-256 `006ae858d4e75dcb4c716afccd2eedcbefe81300304cb0cfca9d1fffa918c03e`，位于本地 `output/competitive-benchmark/final-review/uniform-{chromium,firefox,webkit}.json`。其他驱动或不同 shader 布局尚不能据此声称通过。

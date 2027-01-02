@@ -5,9 +5,9 @@ import {
     embossEffectDefinition,
     sparkleEffectDefinition,
 } from '../../examples/shader-laser-card/src/effect.generated';
-const oracle = require('../../tools/verify/shaders-laser-card-oracle.cjs');
-const contract = require('../../tools/verify/shaders-effect-contract.cjs');
-const collector = require('../../tools/verify/shaders-laser-card-browser.cjs');
+const oracle = require('../../tools/verify/shaders/shaders-laser-card-oracle.cjs');
+const contract = require('../../tools/verify/shaders/shaders-effect-contract.cjs');
+const collector = require('../../tools/verify/shaders/shaders-laser-card-browser.cjs');
 
 const defaults = oracle.defaults();
 const W = 640,

@@ -12,7 +12,7 @@ DOM capture is an observation channel in this example; it does not zoom again. T
 The focused browser regression uses the current development bundle and a temporary server with in-memory TS compilation:
 
 ```bash
-node tools/verify/competitive-input-browser.cjs --engine=all --screenshots=output/playwright/competitive-input
+node tools/verify/competitive/competitive-input-browser.cjs --engine=all --screenshots=output/playwright/competitive-input
 ```
 
 Run it from the repository root with Playwright resolvable (use the configured tooling environment or `NODE_PATH`) and matching browser binaries installed. It checks real DOM drag/wheel delivery, changed canvas screenshots, capture/bubble behavior, exception reporting, and subsequent listeners/events. It does not rebuild or write canonical evidence; screenshots are written only when `--screenshots` is supplied. `--engine=chromium` limits a diagnostic run to one browser.

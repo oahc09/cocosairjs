@@ -1,6 +1,6 @@
 // NODE_CONTRACT fixtures exercise production rejection directly, not cached reports.
-const O = require('../../tools/verify/shaders-cursor-trail-oracle.cjs');
-const C = require('../../tools/verify/shaders-cursor-trail-browser.cjs');
+const O = require('../../tools/verify/shaders/shaders-cursor-trail-oracle.cjs');
+const C = require('../../tools/verify/shaders/shaders-cursor-trail-browser.cjs');
 function trustedFixture() {
     const line = C.PLAN[0].path;
     const rec = O.makeOracleRecorder(line[0]),
@@ -189,9 +189,9 @@ describe('E08 protocol touch receipt (NODE_CONTRACT, not physical device)', () =
 });
 
 describe('Lead E08 native timed workload (NODE_CONTRACT)', () => {
-    const G = require('../../tools/verify/shaders-cursor-trail-gate.cjs');
+    const G = require('../../tools/verify/shaders/shaders-cursor-trail-gate.cjs');
     function fixture() {
-        const profile = require('../../tools/verify/shaders-cursor-trail-performance.cjs').PROFILES[0];
+        const profile = require('../../tools/verify/shaders/shaders-cursor-trail-performance.cjs').PROFILES[0];
         const state = {
             viewport: profile.viewport,
             dpr: profile.dpr,

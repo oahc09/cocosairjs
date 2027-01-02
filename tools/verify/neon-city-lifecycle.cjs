@@ -7,7 +7,7 @@ const outArg = process.argv.find((a) => a.startsWith('--out='));
 assert.ok(outArg, '--out=<new-directory> required');
 const out = path.resolve(root, outArg.slice(6));
 const { launchOptions } = require('./browser-engines.cjs');
-const { startExampleServer } = require(path.join(root, 'tools/verify/competitive-example-server.cjs'));
+const { startExampleServer } = require(path.join(root, 'tools/verify/competitive/competitive-example-server.cjs'));
 const { verifySourceBinding } = require(path.join(root, 'tools/build/source-binding.cjs'));
 const { PNG } = require(path.join(root, 'node_modules/pngjs'));
 const { chromium } = require('playwright-core');

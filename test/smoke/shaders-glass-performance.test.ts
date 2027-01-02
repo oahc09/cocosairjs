@@ -1,5 +1,5 @@
-const P = require('../../tools/verify/shaders-glass-performance.cjs');
-const O = require('../../tools/verify/shaders-glass-oracle.cjs');
+const P = require('../../tools/verify/shaders/shaders-glass-performance.cjs');
+const O = require('../../tools/verify/shaders/shaders-glass-oracle.cjs');
 function fixture() {
     const profile = P.PROFILES[0];
     const state = {

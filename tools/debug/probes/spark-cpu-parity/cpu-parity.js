@@ -1,5 +1,5 @@
 /**
- * SPK-13 CPU-parity harness — measurement only, judgement lives in tools/verify/spark-cpu-parity.cjs.
+ * SPK-13 CPU-parity harness — measurement only, judgement lives in tools/verify/spark/spark-cpu-parity.cjs.
  *
  * Re-runs the port repo's `tests/data-parity.mjs` `cpu-package/*` family against the artifact THIS repo
  * actually ships: the Spark body inside `build/spark.module.js` (`cc.sparkRuntime`) compared

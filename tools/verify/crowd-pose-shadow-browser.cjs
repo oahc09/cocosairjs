@@ -5,7 +5,7 @@ const root = path.resolve(__dirname, '../..');
 const assert = require('node:assert/strict');
 const hash = (bytes) => require('node:crypto').createHash('sha256').update(bytes).digest('hex');
 const { execFileSync } = require('node:child_process');
-const { startExampleServer } = require('./competitive-example-server.cjs');
+const { startExampleServer } = require('./competitive/competitive-example-server.cjs');
 const { loopbackBrowserEnv } = require('./loopback-browser-env.cjs');
 const { launchOptions } = require('./browser-engines.cjs');
 const { verifySourceBinding } = require('../build/source-binding.cjs');

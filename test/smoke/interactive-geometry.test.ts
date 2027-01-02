@@ -21,7 +21,7 @@ const {
     CUT_ERROR_BUDGET,
     BLADE_ERROR_BUDGET,
     INPUTS,
-} = require('../../tools/verify/interactive-geometry-browser.cjs');
+} = require('../../tools/verify/interactive/interactive-geometry-browser.cjs');
 // pure geometry-contract module (compiled by ts-jest via babel? no — use the runner copy):
 // import the pure functions through a tiny esbuild-free transpile: replicate key invariants here
 // by importing the contract as text is overkill; instead test through checkCase/plan gates plus
@@ -774,7 +774,7 @@ describe('IER-04 explicit browser scope and complete runtime identity', () => {
     test.each([
         'examples/shared/asset-lifecycle.js',
         'examples/shared/asset-lifecycle.d.ts',
-        'tools/verify/interactive-geometry-audit.cjs',
+        'tools/verify/interactive/interactive-geometry-audit.cjs',
     ])('binds actual runtime/auditor dependency %s', (file) => {
         expect(INPUTS).toContain(file);
         const report = selected();

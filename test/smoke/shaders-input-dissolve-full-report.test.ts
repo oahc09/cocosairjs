@@ -6,9 +6,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type {} from 'jest';
-const collector = require('../../tools/verify/shaders-input-dissolve-browser.cjs');
-const performanceOracle = require('../../tools/verify/shaders-input-dissolve-performance.cjs');
-const oracle = require('../../tools/verify/shaders-input-dissolve-oracle.cjs');
+const collector = require('../../tools/verify/shaders/shaders-input-dissolve-browser.cjs');
+const performanceOracle = require('../../tools/verify/shaders/shaders-input-dissolve-performance.cjs');
+const oracle = require('../../tools/verify/shaders/shaders-input-dissolve-oracle.cjs');
 const { PNG } = require('pngjs');
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -305,7 +305,7 @@ function buildFunctional(): any {
         requestedEngines: [...ENGINES],
         startedAt: '2026-10-20T12:00:00.000Z',
         endedAt: '2026-10-20T12:01:00.000Z',
-        command: 'node tools/verify/shaders-input-dissolve-browser.cjs --phase=functional --browser=all --out=x.json',
+        command: 'node tools/verify/shaders/shaders-input-dissolve-browser.cjs --phase=functional --browser=all --out=x.json',
         cwd: ROOT,
         identity: identitySnapshot,
         inputs: identitySnapshot.inputs,
@@ -384,7 +384,7 @@ function buildPerformance(): any {
     base.phase = 'performance';
     base.authorization = 'quiet-window-x';
     base.command =
-        'node tools/verify/shaders-input-dissolve-browser.cjs --phase=performance --browser=all --authorization=quiet-window-x';
+        'node tools/verify/shaders/shaders-input-dissolve-browser.cjs --phase=performance --browser=all --authorization=quiet-window-x';
     base.engines[0].performance = collector.PERFORMANCE_PLAN.map((tuple: any) => {
         const passes = performanceOracle.expectedPasses(tuple.route);
         const frames = Array.from({ length: 120 }, (_, i) => ({

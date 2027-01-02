@@ -5,9 +5,9 @@ import { validateParams, createDriverState, driverFrame } from '../../examples/s
 const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
-const browser = require('../../tools/verify/shaders-driver-pilot-browser.cjs');
-const oracle = require('../../tools/verify/shaders-driver-pilot-oracle.cjs');
-const perf = require('../../tools/verify/shaders-driver-pilot-performance.cjs');
+const browser = require('../../tools/verify/shaders/shaders-driver-pilot-browser.cjs');
+const oracle = require('../../tools/verify/shaders/shaders-driver-pilot-oracle.cjs');
+const perf = require('../../tools/verify/shaders/shaders-driver-pilot-performance.cjs');
 const root = path.resolve(__dirname, '../..');
 
 function scalar(defaultValue: unknown) {

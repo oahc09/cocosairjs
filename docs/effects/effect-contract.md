@@ -10,8 +10,8 @@ CocosAirJS 公共 API，也没有 SDF/Noise/Color 公共实现。先实现真实
 
 ## 参数单一事实源
 
-实现入口：[shaders-effect-contract.cjs](../../tools/verify/shaders-effect-contract.cjs)，
-工具类型：[shaders-effect-contract.d.ts](../../tools/verify/shaders-effect-contract.d.ts)。
+实现入口：[shaders-effect-contract.cjs](../../tools/verify/shaders/shaders-effect-contract.cjs)，
+工具类型：[shaders-effect-contract.d.ts](../../tools/verify/shaders/shaders-effect-contract.d.ts)。
 
 `EffectContract` 是 `EffectDefinition` 的可序列化元数据投影：
 
@@ -119,7 +119,7 @@ Visual/Boundary/Resource/Performance 的 effect-specific cases 必须与调用�
 ## 独立 oracle 接线
 
 ```js
-const { validateEngineReport } = require('./tools/verify/shaders-effect-contract.cjs');
+const { validateEngineReport } = require('./tools/verify/shaders/shaders-effect-contract.cjs');
 const checked = validateEngineReport(report, {
   definition,                  // 实际 example-local 参数事实源
   expectedIdentity,            // 采集前冻结，非报告自拷贝
@@ -172,8 +172,8 @@ engine_verified/agent_verified/stable 的升级由真实对应交付证明，不
 ## CLI 与本批验证
 
 ```bash
-node tools/verify/shaders-effect-contract.cjs --selftest
-node tools/verify/shaders-effect-contract.cjs --file=<contract-or-report.json> --verify-files
+node tools/verify/shaders/shaders-effect-contract.cjs --selftest
+node tools/verify/shaders/shaders-effect-contract.cjs --file=<contract-or-report.json> --verify-files
 npx jest --runInBand test/smoke/shaders-effect-contract.test.ts
 ```
 

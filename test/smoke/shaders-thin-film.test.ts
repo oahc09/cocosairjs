@@ -1,9 +1,9 @@
 // Synthetic contract fixtures only. Real browser claims come from the collector.
 import { validate } from '../../examples/shader-thin-film/src/parameters';
-const oracle = require('../../tools/verify/shaders-thin-film-oracle.cjs');
-const perf = require('../../tools/verify/shaders-thin-film-performance.cjs');
-const contract = require('../../tools/verify/shaders-effect-contract.cjs');
-const evidence = require('../../tools/verify/shaders-thin-film-evidence.cjs');
+const oracle = require('../../tools/verify/shaders/shaders-thin-film-oracle.cjs');
+const perf = require('../../tools/verify/shaders/shaders-thin-film-performance.cjs');
+const contract = require('../../tools/verify/shaders/shaders-effect-contract.cjs');
+const evidence = require('../../tools/verify/shaders/shaders-thin-film-evidence.cjs');
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
 const { PNG } = require('pngjs');
 describe('Thin Film independent math and evidence (synthetic fixtures)', () => {

@@ -29,7 +29,7 @@
 | 批次            | 状态                                                                                                        | 关键产物                                                                                                                                                                     |
 | --------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | G0 诊断         | ✅ 完成                                                                                                     | `docs/reference/api-scenario-gap-matrix.md`（基线/Top20/盘点/§0.2 并发/§7 缺口）                                                                                                       |
-| G4 Shader 探针  | ✅ 完成（判「路径可用」→ G4.2 分支）                                                                        | `tools/verify/shader-probe.cjs`、`docs/evidence/g4-shader-probe.json`（双后端 28/28 PASS）、截图 ×2、探针页 `ai/g1-staging/shader-probe/`                                 |
+| G4 Shader 探针  | ✅ 完成（判「路径可用」→ G4.2 分支）                                                                        | `tools/verify/shaders/shader-probe.cjs`、`docs/evidence/g4-shader-probe.json`（双后端 28/28 PASS）、截图 ×2、探针页 `ai/g1-staging/shader-probe/`                                 |
 | G1 组合场景 ×5  | 🟢 试验级完成（5/5 试验绿 + 5/5 spec-validate 0 issues）                                                    | `ai/g1-staging/{scene-switch-reentry,ui-asset-loading,model-character-interaction,physics-interaction,render-composite}/`                                                    |
 | G2 游戏/应用 ×6 | 🟢 试验级完成（6/6 试验绿 + 6/6 spec-validate 0 issues）                                                    | `ai/g1-staging/{tetris-classic,match3-classic,tank-battle,contra-action,collector-dodge,product-viewer}/`                                                                    |
 | G4 正式交付     | 🟢 试验级完成（两级示例 + 共享 GLSL 样板 + 手册页）                                                         | `ai/g1-staging/{shader-custom-gradient,shader-dissolve}/`、`ai/g1-staging/shared/shader-blocks.js`、`docs/manual/custom-shaders.md`、shadertoy.md/debugging-glsl.md 状态升级 |
@@ -53,7 +53,7 @@ product-viewer 11。G4 探针双后端 28/28。GAP-L1 光照诊断页（light-co
 - `tools/verify/trial-probes.cjs`：staging 试验运行器（--root/--ids/--click；browser-runtime 同源
   tsc 类型合同；pageerror 捕获含堆栈；证据写 OS 临时目录 `%TEMP%/cocosair-g1-trial/`）。
 - `tools/examples/spec-fixlines.cjs`：scoped 行号/出处回填（spec-evidence.cjs 同款定位规则，--root/--check）。
-- `tools/verify/shader-probe.cjs`：Shader 探针双后端运行器（--root；正典证据 g4-shader-probe.json）。
+- `tools/verify/shaders/shader-probe.cjs`：Shader 探针双后端运行器（--root；正典证据 g4-shader-probe.json）。
 - prettier 3.9.9（devDependency 精确锁定）+ `.prettierrc.json`（4 空格/单引号/120 列，JSON/MD 2 空格）
   - `.prettierignore`（src/** 上游逐字节区、生成物、证据、既有 tools 全排除）
   - `npm run format` / `format:check`（首批范围：examples、docs/manual/examples、自有新工具、staging）。

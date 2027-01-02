@@ -93,11 +93,11 @@ for (const file of [
     });
 }
 for (const [file, family] of [
-    ['tools/verify/interactive-timeline-browser.cjs', 'timeline'],
+    ['tools/verify/interactive/interactive-timeline-browser.cjs', 'timeline'],
     ['test/smoke/interactive-geometry.test.ts', 'geometry'],
     ['examples/interactive-input/src/main.ts', 'input'],
     ['examples/water-multipass/src/main.ts', 'color'],
-    ['tools/verify/interactive-performance.cjs', 'performance'],
+    ['tools/verify/interactive/interactive-performance.cjs', 'performance'],
     ['docs/manual/examples/interactive-kit/main.js', 'kit'],
 ]) {
     test('related module retains its complete suite: ' + family, () => {
@@ -404,7 +404,7 @@ function checkBrowserCommands(text) {
     const workflow = yaml.load(text, { schema: yaml.JSON_SCHEMA });
     const actual = [];
     for (const step of workflow.jobs.quality.steps) {
-        for (const match of (step.run || '').matchAll(/\bnode (tools\/verify\/interactive-[\w-]+\.cjs)([^\n]*)/g)) {
+        for (const match of (step.run || '').matchAll(/\bnode (tools\/verify\/interactive\/interactive-[\w-]+\.cjs)([^\n]*)/g)) {
             if (!BROWSER_COMMAND_CONTRACTS.some(([id]) => id === step.id)) continue;
             const options = {};
             const args = match[2]
@@ -432,7 +432,7 @@ function checkBrowserCommands(text) {
     assert.match(mixed, /!validation\.valid/);
     assert.match(mixed, /!validation\.notRun\.length/);
     const shell = workflow.jobs.quality.steps.map((s) => s.run || '').join('\n');
-    assert.doesNotMatch(shell, /node tools\/verify\/interactive-performance(?:-audit)?\.cjs/);
+    assert.doesNotMatch(shell, /node tools\/verify\/interactive\/interactive-performance(?:-audit)?\.cjs/);
 }
 const workflowText = () => fs.readFileSync(path.join(root, '.github/workflows/format.yml'), 'utf8');
 function checkFreshMapPhase(text) {

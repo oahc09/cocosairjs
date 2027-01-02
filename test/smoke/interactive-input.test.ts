@@ -4,7 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { PNG } = require('pngjs');
-const { checkOperation, checkSupplementary, checkReport } = require('../../tools/verify/interactive-input-browser.cjs');
+const { checkOperation, checkSupplementary, checkReport } = require('../../tools/verify/interactive/interactive-input-browser.cjs');
 const clone = (v: any) => JSON.parse(JSON.stringify(v));
 let directory: string;
 beforeAll(() => {
@@ -349,19 +349,19 @@ describe('IER-05 recorded focus evidence is validated, not merely counted', () =
         },
     );
     test('fingerprints dynamically imported lifecycle helper and the report auditor', () => {
-        const { INPUTS } = require('../../tools/verify/interactive-input-browser.cjs');
+        const { INPUTS } = require('../../tools/verify/interactive/interactive-input-browser.cjs');
         expect(INPUTS).toEqual(
             expect.arrayContaining([
                 'examples/shared/asset-lifecycle.js',
                 'examples/shared/asset-lifecycle.d.ts',
-                'tools/verify/interactive-input-audit.cjs',
+                'tools/verify/interactive/interactive-input-audit.cjs',
             ]),
         );
     });
 });
 
 describe('IER-05 explicit diagnostic engine selection', () => {
-    const { checkSelectedReport } = require('../../tools/verify/interactive-input-browser.cjs');
+    const { checkSelectedReport } = require('../../tools/verify/interactive/interactive-input-browser.cjs');
     function sparseReport(): any {
         return {
             schemaVersion: 'ier-input/1',

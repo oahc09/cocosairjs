@@ -1,4 +1,4 @@
-const { stats } = require('../../tools/verify/interactive-performance.cjs');
+const { stats } = require('../../tools/verify/interactive/interactive-performance.cjs');
 describe('local performance raw-statistics contract', () => {
     test('percentiles use documented sorted lower-order statistic without mutating samples', () => {
         const values = [8, 0, 3, 2, 1];
@@ -21,8 +21,8 @@ describe('local performance raw-statistics contract', () => {
 const fs = require('node:fs'),
     os = require('node:os'),
     path = require('node:path');
-const { INPUTS, PILOT_BUDGET } = require('../../tools/verify/interactive-performance.cjs');
-const { checkReport } = require('../../tools/verify/interactive-performance-audit.cjs');
+const { INPUTS, PILOT_BUDGET } = require('../../tools/verify/interactive/interactive-performance.cjs');
+const { checkReport } = require('../../tools/verify/interactive/interactive-performance-audit.cjs');
 const { fixture } = require('./interactive-performance-fixture.cjs');
 describe('pilot identity and attribution gates (synthetic CPU only)', () => {
     let dir: string, report: any;
@@ -43,7 +43,7 @@ describe('pilot identity and attribution gates (synthetic CPU only)', () => {
             expect.arrayContaining([
                 'examples/shared/asset-lifecycle.js',
                 'examples/shared/asset-lifecycle.d.ts',
-                'tools/verify/interactive-performance-audit.cjs',
+                'tools/verify/interactive/interactive-performance-audit.cjs',
             ]),
         ));
     test.each(['duplicate', 'missing', 'unknown', 'drift', 'budget', 'device', 'first-interval', 'tool', 'frame'])(

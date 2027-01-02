@@ -4,9 +4,9 @@
 
 ```powershell
 $env:NODE_PATH='output/playwright/tooling/node_modules'
-node tools/verify/interactive-container-browser.cjs --out=<new.json>
-node tools/verify/interactive-container-browser.cjs --verify=<recorded.json>
-node tools/verify/interactive-container-audit.cjs --report=<recorded.json> --out=<new-audit.json>
+node tools/verify/interactive/interactive-container-browser.cjs --out=<new.json>
+node tools/verify/interactive/interactive-container-browser.cjs --verify=<recorded.json>
+node tools/verify/interactive/interactive-container-audit.cjs --report=<recorded.json> --out=<new-audit.json>
 ```
 
 采集启动浏览器，服务现有SDK，写显式报告及相邻PNG。verify/audit不启动浏览器，重算当前SHA、原始布局/提交/模型、PNG及实际范围；audit只写显式新路径。所有输出拒绝覆盖。页面导航采用可信浏览器mouse协议及DOM命中检查；不依赖WebKit后台帧停顿时的locator RAF稳定检查，不合成DOM click。

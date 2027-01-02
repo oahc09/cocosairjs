@@ -10,7 +10,7 @@
  *      in T8) and writes capabilities.json.
  *
  * verification.level:
- *   'browser-evidence' - real WebGL2 driver proof (tools/verify/gltf-*-browser.js ok:true)
+ *   'browser-evidence' - real WebGL2 driver proof (tools/verify/gltf/gltf-*-browser.js ok:true)
  *   'smoke'            - headless jest suite green, no separate browser pixel proof yet
  *   'cataloged'        - in the matrix but no automated proof (T8 comparison pending)
  */
@@ -75,8 +75,8 @@ if (fs.existsSync(path.join(root, physicalReportPath))) {
     try {
         physicalEvidence = validatePhysicalEvidence(JSON.parse(fs.readFileSync(path.join(root, physicalReportPath), 'utf8')), {
             bundleSha256: digest('build/cocosair.module.js'),
-            sourceSha256: digest('tools/verify/competitive-transmission-browser.js'),
-            runnerSha256: digest('tools/verify/competitive-physical-browser.cjs'),
+            sourceSha256: digest('tools/verify/competitive/competitive-transmission-browser.js'),
+            runnerSha256: digest('tools/verify/competitive/competitive-physical-browser.cjs'),
             fixtureSha256: digest('examples/gltf-viewer/assets/physical.glb'),
         });
     } catch (error) { physicalEvidence = { ok: false, reason: `unreadable physical evidence: ${error.message}` }; }

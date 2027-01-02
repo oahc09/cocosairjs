@@ -538,14 +538,15 @@
       "layer": "subsystem",
       "family": "scene-3d",
       "path": "cocosair-rendering/SKILL.md",
-      "description": "Configure lighting, shadows, render targets, MSAA and sRGB. Use for offscreen pixels, post-processing, AIR_E_RENDER_TARGET_SAMPLES or AIR_E_TEXTURE_COLOR.",
+      "description": "Configure lighting, shadows, render targets, MSAA and sRGB. Use for offscreen pixels, timed VFX visual review, AirVfxSpec, post-processing, AIR_E_RENDER_TARGET_SAMPLES or AIR_E_TEXTURE_COLOR.",
       "owns": ["lighting", "shadows", "render-target", "msaa", "srgb", "post-process"],
       "when_to_use": [
         "scene brightness looks wrong",
         "no shadows from lights",
         "render mirror or refraction into a texture",
         "texture looks washed out after load",
-        "can bloom or post-processing run"
+        "can bloom or post-processing run",
+        "author or review layered VFX at exact frames"
       ],
       "not_for": [
         "material property types -> cocosair-materials-effects",
@@ -560,7 +561,15 @@
         { "file": "references/shadow-matrix.md", "answers": "Support grid and switches" },
         { "file": "references/render-target.md", "answers": "Targets, MSAA and capture" },
         { "file": "references/color-contract.md", "answers": "Format and decode" },
-        { "file": "references/pipeline-reachability.md", "answers": "Pipeline reachability" }
+        { "file": "references/pipeline-reachability.md", "answers": "Pipeline reachability" },
+        {
+          "file": "references/vfx-visual-review.md",
+          "answers": "Beats, layer roles, deterministic capture and negative controls"
+        },
+        {
+          "file": "references/air-vfx-spec-fields.md",
+          "answers": "and [source authoring examples](../../tools/vfx-spec/README.md). This is not an Effect JSON replacement."
+        }
       ],
       "last_updated": "2026-10-13"
     },

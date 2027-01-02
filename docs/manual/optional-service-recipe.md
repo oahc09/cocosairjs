@@ -40,8 +40,8 @@ AudioService.load 交付的 AudioClip 由本模块显式 addRef 一份；AssetBa
 
 ```powershell
 $env:NODE_PATH='output/playwright/tooling/node_modules'
-node tools/verify/air-port-recipes-browser.cjs --browser=all --out=output/playwright/new-six-recipes.json
-node tools/verify/air-port-recipes-browser.cjs --installed --browser=all --out=output/playwright/new-installed-six-recipes.json
+node tools/verify/air/air-port-recipes-browser.cjs --browser=all --out=output/playwright/new-six-recipes.json
+node tools/verify/air/air-port-recipes-browser.cjs --installed --browser=all --out=output/playwright/new-installed-six-recipes.json
 ```
 
 air-optional-recipe-browser.cjs 保留为共同六类 collector 的兼容入口，参数和报告范围与上述入口相同，不再运行另一份可选服务实现。out 必须是新文件。安装模式读取实际离线安装包的 main.ts、optional-recipe.ts 和两份资产，核对字节与 SHA；真实 TS4.9 类型检查覆盖实际包源码，浏览器拒绝任何仓库 /build 请求。

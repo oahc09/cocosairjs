@@ -22,7 +22,7 @@ const ARTIFACT = path.join(REPO, 'build', 'examples'); // 已编译 boot.js 的�
 const outArg = process.argv.find((arg) => arg.startsWith('--out='))?.slice(6);
 const OUT = outArg ? path.resolve(REPO, outArg) : path.join(REPO, 'docs', 'evidence', 'perf-lifecycle.json');
 if (outArg && fs.existsSync(OUT)) throw new Error('--out must name a new report');
-const { chromiumOptions } = require('./upstream-sdk-browser-options.cjs');
+const { chromiumOptions } = require('./upstream/upstream-sdk-browser-options.cjs');
 const EXT = {
     '.js': 'text/javascript',
     '.html': 'text/html',

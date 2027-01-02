@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 const ROOT = path.resolve(__dirname, '../..');
 const G = require('../../examples/shader-uv-fusion-pilot/generate-effect.cjs');
-const B = require('../../tools/verify/shaders-uv-fusion-browser.cjs');
+const B = require('../../tools/verify/shaders/shaders-uv-fusion-browser.cjs');
 import { definitions } from '../../examples/shader-uv-fusion-pilot/src/effect.generated';
 import { validateParameters } from '../../examples/shader-uv-fusion-pilot/src/parameters';
 
@@ -136,7 +136,7 @@ describe('W5 UV fusion contracts', () => {
     test('frozen source closure includes both mother algorithms and SDK', () => {
         const identity = B.currentIdentity();
         expect(identity.files.some((x: any) => x.path === 'examples/shader-glass/src/glass.frag')).toBe(true);
-        expect(identity.files.some((x: any) => x.path === 'tools/verify/shaders-emboss-oracle.cjs')).toBe(true);
+        expect(identity.files.some((x: any) => x.path === 'tools/verify/shaders/shaders-emboss-oracle.cjs')).toBe(true);
         expect(identity.sdk).toHaveLength(3);
     });
 });

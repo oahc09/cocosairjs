@@ -68,9 +68,9 @@ Noise Dissolve：gradient noise/fBM、可重复seed、progress前沿、softness�
 
 ```powershell
 $env:NODE_PATH='output/playwright/tooling/node_modules'
-node tools/verify/shaders-noise-dissolve-precision-closure.cjs --verify=output/shaders-absorption/e01-engine-precision-final.json
-node tools/verify/shaders-thin-film-summary.cjs --verify=docs/evidence/shaders-absorption/e02-thin-film-summary.json
-node tools/verify/shaders-sparkle-final.cjs --verify=docs/evidence/shaders-absorption/e06-final-summary.json
+node tools/verify/shaders/shaders-noise-dissolve-precision-closure.cjs --verify=output/shaders-absorption/e01-engine-precision-final.json
+node tools/verify/shaders/shaders-thin-film-summary.cjs --verify=docs/evidence/shaders-absorption/e02-thin-film-summary.json
+node tools/verify/shaders/shaders-sparkle-final.cjs --verify=docs/evidence/shaders-absorption/e06-final-summary.json
 ```
 
 以上Lead实际执行均exit0，含义是当前证据/分类有效，仍scopePassed=false或effectStatus=BLOCKED。E01 summary工具只生成摘要，没有--verify模式；只读验证应使用上述precision-closure入口。

@@ -64,7 +64,7 @@ Gallery新增Liquid Metal，178个旧条目逐项保持，现179项。此Gate证
 
 六维Engine冻结范围PASS，Wave3/Agent Gate尚未通过。首轮Chromium attempt1实际exit1与90个错误保留；修复后functional-attempt2三引擎、performance-attempt1十八窗口均exit0，无输入漂移。
 
-只读复核：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders-wave3-gate.cjs --verify=docs/evidence/shaders-absorption/e07-liquid-metal-current-gate.json`。复算原始报告、OS/闭包与参数状态，不启动浏览器或写报告。
+只读复核：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders/shaders-wave3-gate.cjs --verify=docs/evidence/shaders-absorption/e07-liquid-metal-current-gate.json`。复算原始报告、OS/闭包与参数状态，不启动浏览器或写报告。
 
 ## 13. Known limitations
 

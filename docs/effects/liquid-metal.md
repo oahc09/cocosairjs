@@ -25,7 +25,7 @@ Wave 3 独立原生单通道重实现。参考 shader-effects-inc/shaders@`dbfd4
 | Resource    | 100 轮单通道实例（3 引用、内存基线）                                                                           | 待 Lead 采集 |
 | Performance | 720p/1080p/mobileDPR2 × 3 引擎；单遍合同；真实 HTTP 隔离+DPR 修复+25000 时钟；须 `--authorization`             | 待 Lead 采集 |
 
-工具：[oracle](../../tools/verify/shaders-liquid-metal-oracle.cjs)（helper/studio/quality 分层复算）、[collector](../../tools/verify/shaders-liquid-metal-browser.cjs)（六门/`--verify` 只读/temporal 数据裁定）、[performance](../../tools/verify/shaders-liquid-metal-performance.cjs)（单遍冻结校验）。
+工具：[oracle](../../tools/verify/shaders/shaders-liquid-metal-oracle.cjs)（helper/studio/quality 分层复算）、[collector](../../tools/verify/shaders/shaders-liquid-metal-browser.cjs)（六门/`--verify` 只读/temporal 数据裁定）、[performance](../../tools/verify/shaders/shaders-liquid-metal-performance.cjs)（单遍冻结校验）。
 
 ## 支持范围（NOT_SUPPORTED 明确披露）
 

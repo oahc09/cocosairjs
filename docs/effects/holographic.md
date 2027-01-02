@@ -28,7 +28,7 @@ Wave 2 独立原生单通道重实现。参考 shader-effects-inc/shaders@`dbfd4
 | Resource    | 100 轮单通道实例（3 引用、内存基线）                                                                                            | PASS（三浏览器） |
 | Performance | 720p/1080p/mobileDPR2 三冻结 profile×3 引擎（单遍合同 ≥1 draw）；真实 HTTP 隔离+DPR 修复+25000 次时钟标定；须 `--authorization` | PASS（三浏览器） |
 
-工具：[oracle](../../tools/verify/shaders-holographic-oracle.cjs)（mx 噪声/法线/hue/光照/flake/grain 分层复算）、[collector](../../tools/verify/shaders-holographic-browser.cjs)（六门/`--verify` 只读/显式错误数组合同）、[performance](../../tools/verify/shaders-holographic-performance.cjs)（单遍冻结校验）。
+工具：[oracle](../../tools/verify/shaders/shaders-holographic-oracle.cjs)（mx 噪声/法线/hue/光照/flake/grain 分层复算）、[collector](../../tools/verify/shaders/shaders-holographic-browser.cjs)（六门/`--verify` 只读/显式错误数组合同）、[performance](../../tools/verify/shaders/shaders-holographic-performance.cjs)（单遍冻结校验）。
 
 ## 支持范围（NOT_SUPPORTED 明确披露）
 

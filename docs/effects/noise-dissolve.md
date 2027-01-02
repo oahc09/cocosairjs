@@ -28,13 +28,13 @@
 
 shader 保持输入 RGB，仅缩放 alpha；普通路径 Material.initialize 创建 SRC_ALPHA/ONE_MINUS_SRC_ALPHA 状态。诊断材质在创建时关闭 blend，不调用基类 Material.overridePipelineStates warn stub。诊断 RGB 分别显示 coverage、mask、inputAlpha*mask，使独立 oracle 可以在 opaque WebGL context 中验证 alpha。context alpha=false 时 readPixels A恒255，不能把它当输入透明度证据。
 
-[CPU oracle](../../tools/verify/shaders-noise-dissolve-oracle.cjs) 独立重算 uint32 lookup3、gradient/fade、float32 fBM 和 front/mask；真实 AFTER_DRAW 9×7 采样与期望逐通道比较（RGBA8/float量化容差2），PNG 从实际 compositor 截图解码再与读回比较（RGB容差1）。seed重复/变化、progress单调、端点、softness0、invert、原 RGB/透明棋盘均有固定案例；不以视觉相似代替数值正确性。
+[CPU oracle](../../tools/verify/shaders/shaders-noise-dissolve-oracle.cjs) 独立重算 uint32 lookup3、gradient/fade、float32 fBM 和 front/mask；真实 AFTER_DRAW 9×7 采样与期望逐通道比较（RGBA8/float量化容差2），PNG 从实际 compositor 截图解码再与读回比较（RGB容差1）。seed重复/变化、progress单调、端点、softness0、invert、原 RGB/透明棋盘均有固定案例；不以视觉相似代替数值正确性。
 
 ## 验证与资源
 
-[collector](../../tools/verify/shaders-noise-dissolve.cjs) 纯导出与 require.main 分开，`--out` 只写新路径，`--verify` 只读；冻结 identity/scope 从当前磁盘和例内契约重算，不信报告自报。Build、Runtime、Visual、Boundary、Resource、Performance 均按 [effect-contract](effect-contract.md) 校验。Jest 夹具采用 tmpdir 合成 PNG，明确不是浏览器证据。
+[collector](../../tools/verify/shaders/shaders-noise-dissolve.cjs) 纯导出与 require.main 分开，`--out` 只写新路径，`--verify` 只读；冻结 identity/scope 从当前磁盘和例内契约重算，不信报告自报。Build、Runtime、Visual、Boundary、Resource、Performance 均按 [effect-contract](effect-contract.md) 校验。Jest 夹具采用 tmpdir 合成 PNG，明确不是浏览器证据。
 
-当前正式功能尝试：e01-functional-attempt6.json（本地历史产物：`../../output/shaders-absorption/e01-functional-attempt6.json`）。实际命令 `NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders-noise-dissolve.cjs --browser=all --functional --out=output/shaders-absorption/e01-functional-attempt6.json`，exit=1：CH/FF 功能均通过；WebKit Runtime live-resize PNG 拒绝。该报告没有身份漂移。尝试1..5保留；attempt5的runner修改漂移被校验器拒收，不继承旧绿。
+当前正式功能尝试：e01-functional-attempt6.json（本地历史产物：`../../output/shaders-absorption/e01-functional-attempt6.json`）。实际命令 `NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders/shaders-noise-dissolve.cjs --browser=all --functional --out=output/shaders-absorption/e01-functional-attempt6.json`，exit=1：CH/FF 功能均通过；WebKit Runtime live-resize PNG 拒绝。该报告没有身份漂移。尝试1..5保留；attempt5的runner修改漂移被校验器拒收，不继承旧绿。
 
 资源在同一 app 下循环100个效果实例，shared effect/background保持到app终态：每实例mesh/material/texture显式持一份，先解除renderer/材质纹理绑定再node destroy、decRef、destroy；逐轮创建非零texture/buffer基线、退役回差和ref1→0记录。终态还释放自有背景三资产，自建EffectAsset持ref1，在全部材料解绑后remove(asset身份守卫)、decRef至0并destroy；registry不再指向自身、validAfterClose=false。release同步terminal且缓存同一Promise；DOM AbortController、Director named callback、工具包装恢复与控件禁用均实际观察。引擎cache/pacer不是本例独立RAF或自有共享资产。
 
@@ -54,7 +54,7 @@ Performance已在Lead独占TOKEN窗口完成；E02明确关闭后采集、E06与
 
 冻结 222 个案例：216 PASS、5 LIMITED、1 BLOCKED；整体 scopePassed=false/subset=true/completed=false。Firefox 三档与 WebKit 1080p/mobile 档的全部 60 个 CPU draw-dispatch 区间均为0，低于本次可观测时钟精度，归类 INFRA_FAILURE/LIMITED，不能解释为零成本或已证实的 PERFORMANCE_GAP。CPU 必需阶段不可观测也不能用可测 GPU timestamp 补偿；当前 CH 有正样本，分类未被改变。timer resolution=NOT_RECORDED。
 
-实际完整采集命令 `NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders-noise-dissolve.cjs --browser=all --performance-authorized --out=output/shaders-absorption/e01-engine-attempt7.json` exit1，schema/oracle validation ok=true/errors=[]。当前SDK与例/收集器身份来自该实测文件，未借用别例的硬件信息。随后只读独立 [normalize工具](../../tools/verify/shaders-noise-dissolve-normalize.cjs) 绑定原报告与 Lead控制证据（本地历史产物：`../../output/shaders-absorption/lead-wave1-resize-layer-diagnostic-attempt1.json`） 的hash并纠正分类，browserRunsAdded=0；重插canvas阶段因 rect.y 变化被明确排除。
+实际完整采集命令 `NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders/shaders-noise-dissolve.cjs --browser=all --performance-authorized --out=output/shaders-absorption/e01-engine-attempt7.json` exit1，schema/oracle validation ok=true/errors=[]。当前SDK与例/收集器身份来自该实测文件，未借用别例的硬件信息。随后只读独立 [normalize工具](../../tools/verify/shaders/shaders-noise-dissolve-normalize.cjs) 绑定原报告与 Lead控制证据（本地历史产物：`../../output/shaders-absorption/lead-wave1-resize-layer-diagnostic-attempt1.json`） 的hash并纠正分类，browserRunsAdded=0；重插canvas阶段因 rect.y 变化被明确排除。
 
 | 引擎     | 720p native间隔 P50/P95 ms | 1080p P50/P95 ms | 390×844 DPR2 P50/P95 ms | 同context GPU P50 ms（720/1080/mobile） |
 | -------- | -------------------------- | ---------------- | ----------------------- | --------------------------------------- |
@@ -70,18 +70,18 @@ Engine Gate整体仍BLOCKED（WK resize呈现未达，5档计时 LIMITED），�
 
 ## Actual execution 补查
 
-原采集器总CLI实际exit1；原始部分叶子行把该command的exit写0，属于AGENT_FAILURE证据元数据问题，不计为引擎算法错误。独立 [scoped-gate工具](../../tools/verify/shaders-noise-dissolve-scoped-gate.cjs) 已只读真实raw、PNG、refs、性能和固定identity，每engine×gate用真实子进程验证实际数据子范围（性能精度局限由下一层收窄），并把新execution用途明确为 `VALIDATION_OF_REAL_BROWSER_CAPTURE`；`collectionExecution` 保留原总CLI/exit1/rawReportSHA。它不启动浏览器、不生成draw，不补偿WK BLOCKED。新 [normalize-scoped工具](../../tools/verify/shaders-noise-dissolve-normalize-scoped.cjs) 还从真实uniformDraw修正已接受Boundary行的fixed视口/参数模板；模型/像素未被改写。18 个独立子命令实际 exit0；它们只证明所选原始数据校验，不把原采集总命令改成成功。原始实际工具回执的事后转录 host-tool-receipt（本地历史产物：`../../output/shaders-absorption/e01-attempt7-host-tool-receipt.json`） 与输出 hash 保留；它不是当时 OS stdout 重定向文件。后续只读原 collector `--verify` 实际 exit1，见当前判定见证（本地历史产物：`../../output/shaders-absorption/e01-readonly-original-verify.json`），不是重新采集。
+原采集器总CLI实际exit1；原始部分叶子行把该command的exit写0，属于AGENT_FAILURE证据元数据问题，不计为引擎算法错误。独立 [scoped-gate工具](../../tools/verify/shaders/shaders-noise-dissolve-scoped-gate.cjs) 已只读真实raw、PNG、refs、性能和固定identity，每engine×gate用真实子进程验证实际数据子范围（性能精度局限由下一层收窄），并把新execution用途明确为 `VALIDATION_OF_REAL_BROWSER_CAPTURE`；`collectionExecution` 保留原总CLI/exit1/rawReportSHA。它不启动浏览器、不生成draw，不补偿WK BLOCKED。新 [normalize-scoped工具](../../tools/verify/shaders/shaders-noise-dissolve-normalize-scoped.cjs) 还从真实uniformDraw修正已接受Boundary行的fixed视口/参数模板；模型/像素未被改写。18 个独立子命令实际 exit0；它们只证明所选原始数据校验，不把原采集总命令改成成功。原始实际工具回执的事后转录 host-tool-receipt（本地历史产物：`../../output/shaders-absorption/e01-attempt7-host-tool-receipt.json`） 与输出 hash 保留；它不是当时 OS stdout 重定向文件。后续只读原 collector `--verify` 实际 exit1，见当前判定见证（本地历史产物：`../../output/shaders-absorption/e01-readonly-original-verify.json`），不是重新采集。
 
 最终纯规范化/审计命令（无新增浏览器）：
 
 ```powershell
 $env:NODE_PATH='output/playwright/tooling/node_modules'
-node tools/verify/shaders-noise-dissolve-precision-closure.cjs --report=docs/evidence/shaders-absorption/e01-engine-scoped.json --out=output/shaders-absorption/e01-engine-precision-final.json
-node tools/verify/shaders-noise-dissolve-precision-closure-audit.cjs --report=output/shaders-absorption/e01-engine-precision-final.json --out=output/shaders-absorption/e01-precision-final-audit.json
-node tools/verify/shaders-noise-dissolve-summary.cjs --report=output/shaders-absorption/e01-engine-precision-final.json --audit=output/shaders-absorption/e01-precision-final-audit.json --out=docs/evidence/shaders-absorption/e01-summary.json
+node tools/verify/shaders/shaders-noise-dissolve-precision-closure.cjs --report=docs/evidence/shaders-absorption/e01-engine-scoped.json --out=output/shaders-absorption/e01-engine-precision-final.json
+node tools/verify/shaders/shaders-noise-dissolve-precision-closure-audit.cjs --report=output/shaders-absorption/e01-engine-precision-final.json --out=output/shaders-absorption/e01-precision-final-audit.json
+node tools/verify/shaders/shaders-noise-dissolve-summary.cjs --report=output/shaders-absorption/e01-engine-precision-final.json --audit=output/shaders-absorption/e01-precision-final-audit.json --out=docs/evidence/shaders-absorption/e01-summary.json
 ```
 
-上述三个命令本次实际 exit0；路径以 wx 新建，重做须换新输出。只读复核用 `node tools/verify/shaders-noise-dissolve-precision-closure.cjs --verify=output/shaders-absorption/e01-engine-precision-final.json`，exit0 的含义是分类/谱系有效，仍报告 scopePassed=false。
+上述三个命令本次实际 exit0；路径以 wx 新建，重做须换新输出。只读复核用 `node tools/verify/shaders/shaders-noise-dissolve-precision-closure.cjs --verify=output/shaders-absorption/e01-engine-precision-final.json`，exit0 的含义是分类/谱系有效，仍报告 scopePassed=false。
 
 必要截图：alpha 棋盘混合（本地历史产物：`../../output/shaders-absorption/e01-engine-attempt7-artifacts/chromium-display-alpha.png`）、零宽硬边（本地历史产物：`../../output/shaders-absorption/e01-engine-attempt7-artifacts/chromium-hard.png`）、实际控件（本地历史产物：`../../output/shaders-absorption/e01-engine-attempt7-artifacts/chromium-controls.png`）；全部数值/PNG绑定在最终报告。WK same-page live resize 失败截图保留，不以 canvas 导出图代替 compositor。许可、Gallery metadata、本地 strict tsconfig 已补齐；全局清单/库存/台账由 Lead 集成，本批不修改。
 

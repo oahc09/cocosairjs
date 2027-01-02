@@ -1,10 +1,10 @@
 // Synthetic NODE_CONTRACT fixtures only. Real browser claims come from the Lead-run collector.
 import { validate } from '../../examples/shader-film-neon/src/parameters';
 import { effectDefinition } from '../../examples/shader-film-neon/src/effect.generated';
-const oracle = require('../../tools/verify/shaders-film-neon-oracle.cjs');
-const perf = require('../../tools/verify/shaders-film-neon-performance.cjs');
-const contract = require('../../tools/verify/shaders-effect-contract.cjs');
-const collector = require('../../tools/verify/shaders-film-neon-browser.cjs');
+const oracle = require('../../tools/verify/shaders/shaders-film-neon-oracle.cjs');
+const perf = require('../../tools/verify/shaders/shaders-film-neon-performance.cjs');
+const contract = require('../../tools/verify/shaders/shaders-effect-contract.cjs');
+const collector = require('../../tools/verify/shaders/shaders-film-neon-browser.cjs');
 const fs = require('node:fs'),
     path = require('node:path'),
     os = require('node:os');
@@ -131,7 +131,7 @@ describe('C02 composition math (synthetic goldens)', () => {
     });
     test('single OETF: display is not double-encoded', () => {
         const m = oracle.model(320, edgeY, W, H, defaults, 0.25);
-        const film = require('../../tools/verify/shaders-thin-film-oracle.cjs').model(
+        const film = require('../../tools/verify/shaders/shaders-thin-film-oracle.cjs').model(
             320,
             edgeY,
             W,
@@ -139,7 +139,7 @@ describe('C02 composition math (synthetic goldens)', () => {
             oracle.filmParamsOf(defaults),
             0.25,
         );
-        const neon = require('../../tools/verify/shaders-neon-oracle.cjs').model(
+        const neon = require('../../tools/verify/shaders/shaders-neon-oracle.cjs').model(
             320,
             edgeY,
             W,

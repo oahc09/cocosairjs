@@ -53,7 +53,7 @@ bone.setScale(scaleX, scaleY, scaleZ);
 
 实时蒙皮根据设备UBO容量选择uniform或关节纹理；自动切纹理仍是实时模式。当前原生纹理布局固定为256个关节槽。实际使用的槽必须小于所选传输容量，超出时 `AIR_E_SKINNING_CAPACITY` 给出网格、根、全局关节、局部palette、slot与容量，建议拆分局部关节表。300关节骨架使用局部 `[299]` 映射到槽0是合法的；没有使用的骨架尾部也不会被误拒。不要用骨架总数或“绑定数/总关节数”推断绑定成功率。
 
-[独立容量探针](../../tools/verify/air-skinning-capacity-browser.cjs)记录实际设备uniform上限、回退纹理格式和GPU像素。本机三个浏览器均为256个uniform槽，合法局部palette触发的纹理格式为RGBA32F。未强迫模拟RGBA8设备，GPU分配量为unavailable。
+[独立容量探针](../../tools/verify/air/air-skinning-capacity-browser.cjs)记录实际设备uniform上限、回退纹理格式和GPU像素。本机三个浏览器均为256个uniform槽，合法局部palette触发的纹理格式为RGBA32F。未强迫模拟RGBA8设备，GPU分配量为unavailable。
 
 开发工具 `AgentSession.inspectNode(...).visual.mesh.skinning` 复用[只读观察器](../../tools/debug/skinning-inspector.ts)，提供请求偏好、有效模型/传输、实际加权绑定数量（可观察时）、palette容量、根空间bounds和世界矩阵反射标志。没有模型时明确返回NOT_READY，不猜测；palette最多展示80项并披露截断。工具不创建材质实例、不加资产引用、不渲染、不改模式，默认运行包不导出它。内部数组观察仅适用于当前固定引擎版本，不是稳定的原生私有API或GPU测量。
 

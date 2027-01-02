@@ -1,5 +1,5 @@
 // Synthetic reports below test the validator only. They are NOT GPU observations or acceptance evidence.
-const { validateObservations } = require('../../tools/verify/upstream-color-observations.cjs');
+const { validateObservations } = require('../../tools/verify/upstream/upstream-color-observations.cjs');
 const reference = require('../fixtures/upstream-color-contract/reference.cjs');
 const frozen = require('../fixtures/upstream-color-contract/vectors.json');
 function synthetic() {

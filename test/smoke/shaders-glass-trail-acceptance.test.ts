@@ -1,9 +1,9 @@
 // C03 Glass Trail acceptance: production validators accept real baselines, then reject
 // ≥20 structuredClone mutations. Every layer has assertions. No output/ dependency.
 import type {} from 'jest';
-const C = require('../../tools/verify/shaders-glass-trail-oracle.cjs');
-const G = require('../../tools/verify/shaders-glass-oracle.cjs');
-const T = require('../../tools/verify/shaders-cursor-trail-oracle.cjs');
+const C = require('../../tools/verify/shaders/shaders-glass-trail-oracle.cjs');
+const G = require('../../tools/verify/shaders/shaders-glass-oracle.cjs');
+const T = require('../../tools/verify/shaders/shaders-cursor-trail-oracle.cjs');
 
 const width = 640,
     height = 400;

@@ -9,12 +9,12 @@ const {
     collectSnapshot,
     compareSnapshots,
     sha256File,
-} = require('../../tools/verify/port-gap-candidate-snapshot.cjs');
+} = require('../../tools/verify/port-gap/port-gap-candidate-snapshot.cjs');
 const {
     validatePortGapReport,
     makeValidReport,
     SCHEMA_VERSION,
-} = require('../../tools/verify/port-gap-evidence-schema.cjs');
+} = require('../../tools/verify/port-gap/port-gap-evidence-schema.cjs');
 
 function write(abs, content) {
     fs.mkdirSync(path.dirname(abs), { recursive: true });

@@ -7,7 +7,7 @@
 // (6) a snapshot getter that throws does NOT produce a fake PASS.
 // Pure Node: NODE_CONTRACT, not browser evidence.
 import type {} from 'jest';
-const { INSTALL_RESET_CAPTURE, READ_RESET_CAPTURE } = require('../../tools/verify/shaders-native-reset-capture.cjs');
+const { INSTALL_RESET_CAPTURE, READ_RESET_CAPTURE } = require('../../tools/verify/shaders/shaders-native-reset-capture.cjs');
 
 /** Minimal fake DOM: window + document.querySelector + addEventListener/removeEventListener. */
 function fakePage(apiOverrides: Record<string, unknown> = {}) {

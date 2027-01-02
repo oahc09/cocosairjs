@@ -356,14 +356,14 @@ Atlas追加审查：`port-atlas-review-current.log` EXIT=0，原五项libGDX兼�
 
 初步验证（均不代表整项完成）：
 
-- `node tools/verify/air-signature-usage.test.cjs` EXIT=0：JS/TS真实类型正负例，三种语义误用、primitive参数、非原生同名对象与缺失路径；PG-31的descriptor和npm消费者仍未实施。
+- `node tools/verify/air/air-signature-usage.test.cjs` EXIT=0：JS/TS真实类型正负例，三种语义误用、primitive参数、非原生同名对象与缺失路径；PG-31的descriptor和npm消费者仍未实施。
 - `npm test -- --runInBand test/smoke/competitive-bootstrap-contract.test.ts` EXIT=0：实际输出1套件/2测试通过。npm11没有透传runInBand（输出已有warning），该次只匹配一个套件；后续需要serial时直接调用Jest CLI。测试证明早期Effect注册/材质时序及默认camera mask，未验证GPU。
 - `npm run verify:doc-refs` EXIT=0：122份文档/1033个引用，无新增断链或过期baseline。此后有新文档改动时须更新该scope检查。
 - Worker环境预检发现Playwright模块不可解析，浏览器缓存存在。Lead在 `output/playwright/tooling/` 安装独立 `playwright@1.63.0`，未改项目package.json/lockfile。三浏览器输入探针已启动，尚待终态结果；不计PASS。
 
 ### S1 浏览器终态（Lead执行，非委派）
 
-`NODE_PATH=output/playwright/tooling/node_modules` 下执行 `node tools/verify/air-input-browser.cjs --browser=all --out=output/playwright/air-input-s1-matched.json`，EXIT=0，6个场景/42条检查通过，completed=true、subset=true。报告与原始日志分别为 `output/playwright/air-input-s1-matched.json` / `.log`，六张截图位于 `output/playwright/air-input-s1-matched-artifacts/`；Lead实际查看了webkit-custom.png，确认文本输入与无可渲染区域的页面结果。报告存已加载bundle和探针/工具源码SHA256，前后无漂移；当前尚未转换为PG-34正式schema，不认定完整EG2/AIG完成。
+`NODE_PATH=output/playwright/tooling/node_modules` 下执行 `node tools/verify/air/air-input-browser.cjs --browser=all --out=output/playwright/air-input-s1-matched.json`，EXIT=0，6个场景/42条检查通过，completed=true、subset=true。报告与原始日志分别为 `output/playwright/air-input-s1-matched.json` / `.log`，六张截图位于 `output/playwright/air-input-s1-matched-artifacts/`；Lead实际查看了webkit-custom.png，确认文本输入与无可渲染区域的页面结果。报告存已加载bundle和探针/工具源码SHA256，前后无漂移；当前尚未转换为PG-34正式schema，不认定完整EG2/AIG完成。
 
 首轮 `air-input-s1-initial.json` / `.log` EXIT=1：Chromium/Firefox的4个场景已通过，WebKit协议报 `Unknown setting: PushAPIEnabled`。根因是新Playwright使用旧webkit-2311；结束该不匹配browser进程并安装模块要求的webkit-2359后重跑全scope，不删旧失败。运行器新增匹配WebKit检查，避免再静默回落到不匹配revision。
 

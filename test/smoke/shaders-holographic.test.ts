@@ -1,9 +1,9 @@
 // Synthetic NODE_CONTRACT fixtures only. Real browser claims come from the Lead-run collector.
 import { validate } from '../../examples/shader-holographic/src/parameters';
-const oracle = require('../../tools/verify/shaders-holographic-oracle.cjs');
-const perf = require('../../tools/verify/shaders-holographic-performance.cjs');
-const contract = require('../../tools/verify/shaders-effect-contract.cjs');
-const collector = require('../../tools/verify/shaders-holographic-browser.cjs');
+const oracle = require('../../tools/verify/shaders/shaders-holographic-oracle.cjs');
+const perf = require('../../tools/verify/shaders/shaders-holographic-performance.cjs');
+const contract = require('../../tools/verify/shaders/shaders-effect-contract.cjs');
+const collector = require('../../tools/verify/shaders/shaders-holographic-browser.cjs');
 const fs = require('node:fs'),
     path = require('node:path'),
     os = require('node:os');

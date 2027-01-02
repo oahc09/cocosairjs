@@ -273,7 +273,7 @@ AIR 自有 XR 管理器 `src/CocosXrManager.js`（13 566 B，`CocosXrManager ext
 ### SPK-13 验证与证据
 
 - 静态：`npm run typecheck`、`npm run format:check`（新文件范围内 `npx prettier --check <paths>`）、`npm run verify:web-only`、`npm run verify:file-map`、`npm run verify:licenses`、`npm run verify:feature-exports`、`npm run verify:decoders`。
-- **适配层归属静态检查（新增，落实 §1.3）**：新增工具（建议 `tools/verify/spark-adapter-elements.cjs`），从 `src/air/spark/spark-api-adapter.ts` 提取全部导出成员与其 `@air-element` 标注，断言：① 成员集合与标注集合一一对应（无未标注成员、无悬空标注）；② 标为 `cc.*` 的成员实现体内不含自身算法主体（仅构造/转发/字段映射）；③ 标为 `none:` 的条目理由非空；④ 归属标签落在四类之内。输出终端 JSON 与退出码，不写固定产物。该检查为源码级，不依赖浏览器，纳入 SPK-12 的 `verify:feature-exports` 同级门禁。
+- **适配层归属静态检查（新增，落实 §1.3）**：新增工具（建议 `tools/verify/spark/spark-adapter-elements.cjs`），从 `src/air/spark/spark-api-adapter.ts` 提取全部导出成员与其 `@air-element` 标注，断言：① 成员集合与标注集合一一对应（无未标注成员、无悬空标注）；② 标为 `cc.*` 的成员实现体内不含自身算法主体（仅构造/转发/字段映射）；③ 标为 `none:` 的条目理由非空；④ 归属标签落在四类之内。输出终端 JSON 与退出码，不写固定产物。该检查为源码级，不依赖浏览器，纳入 SPK-12 的 `verify:feature-exports` 同级门禁。
 - 回归：移植件既有 CPU/WASM 与数学套件在**新仓等价复跑**（如保留：`tests/math-parity`、`tests/data-parity` 的等价物），比较最终上传 float32 完整位模式。
 - 浏览器行为与像素：以本仓 `tools/verify` 家族采集真实 Chromium/Firefox/WebKit 证据（`npm run verify:browser-matrix` 或新增 spark 专项 collector），**不做**「同机通过泛化到所有 GPU/设备」的声明。严格通过条件沿用「每 RGBA8 通道字节差为 0 + 画面非空 + 两端自身重复稳定 + JS/GL 无错误 + 运行前后源/资产不变」。
 - 消费者：`npm run verify:consumer`（含 TS 4.9 node16 与捆绑器解析实际消费）。

@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-const P = require('../../tools/verify/shaders-sparkle-environment-performance.cjs');
+const P = require('../../tools/verify/shaders/shaders-sparkle-environment-performance.cjs');
 const { makeReport } = require('../fixtures/shaders-sparkle-performance-contract.cjs');
 const crypto = require('node:crypto');
 let tmp: string;

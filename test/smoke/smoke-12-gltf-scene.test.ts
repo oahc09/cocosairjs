@@ -155,7 +155,7 @@ describe('glTF scene extensions', () => {
     });
 
     test.each([5120, 5122])('instancing accepts normalized signed rotation component %s', async (type) => {
-        const { makePackedRotationGlb } = require('../../tools/verify/gltf-packed-rotation-fixture.cjs');
+        const { makePackedRotationGlb } = require('../../tools/verify/gltf/gltf-packed-rotation-fixture.cjs');
         const asset = await loader.parseAsync(makePackedRotationGlb(type, true));
         const instance = asset.instantiate();
         try {
@@ -174,7 +174,7 @@ describe('glTF scene extensions', () => {
         [5121, true],
         [5120, false],
     ])('instancing rejects incompatible rotation component %s normalized=%s', async (type, normalized) => {
-        const { makePackedRotationGlb } = require('../../tools/verify/gltf-packed-rotation-fixture.cjs');
+        const { makePackedRotationGlb } = require('../../tools/verify/gltf/gltf-packed-rotation-fixture.cjs');
         await expect(loader.parseAsync(makePackedRotationGlb(type, normalized))).rejects
             .toMatchObject({ code: 'GLTF_EXTENSION_INVALID' });
     });

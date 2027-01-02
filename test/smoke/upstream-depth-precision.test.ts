@@ -4,7 +4,7 @@ import { validateAirTextureColorContract } from '../../src/air/rendering/color-c
 import { createAirDepthSamplerTemplate, prepareEffectForRegistration } from '../../tools/debug/effect-layout';
 import { fragmentSource } from '../fixtures/upstream-color-contract/final-source';
 const reference = require('../fixtures/upstream-color-contract/reference.cjs');
-const { requireDepthPrecision } = require('../../tools/verify/upstream-depth-source-audit.cjs');
+const { requireDepthPrecision } = require('../../tools/verify/upstream/upstream-depth-source-audit.cjs');
 const depthEffect = require('../../tools/debug/probes/rendering-contracts/depth.effect.json');
 
 export function depthFixture(): any {

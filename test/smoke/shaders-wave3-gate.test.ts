@@ -1,5 +1,5 @@
-const gate = require('../../tools/verify/shaders-wave3-gate.cjs');
-const oracle = require('../../tools/verify/shaders-liquid-metal-oracle.cjs');
+const gate = require('../../tools/verify/shaders/shaders-wave3-gate.cjs');
+const oracle = require('../../tools/verify/shaders/shaders-liquid-metal-oracle.cjs');
 
 function qualityRow() {
     const params = { ...oracle.defaults(), quality: 'low' };

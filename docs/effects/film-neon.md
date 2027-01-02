@@ -25,7 +25,7 @@ Wave 4 第二个原生组合。上游 `dbfd42abe3…`（MIT），各母效果已
 
 2026-10-10当前范围见[六维Gate](../evidence/shaders-absorption/c02-film-neon-current-gate.json)及[十三项交付](film-neon-validation-delivery.md)。34输入+6参考同闭包，48PNG/39标准视觉；Wave4整体、独立Gallery和Agent Gate仍NOT_RUN。
 
-工具：[组合 oracle](../../tools/verify/shaders-film-neon-oracle.cjs)（读 E02/E04 母 CPU 函数+独立合成，不读 GLSL）、[collector](../../tools/verify/shaders-film-neon-browser.cjs)、[performance](../../tools/verify/shaders-film-neon-performance.cjs)。
+工具：[组合 oracle](../../tools/verify/shaders/shaders-film-neon-oracle.cjs)（读 E02/E04 母 CPU 函数+独立合成，不读 GLSL）、[collector](../../tools/verify/shaders/shaders-film-neon-browser.cjs)、[performance](../../tools/verify/shaders/shaders-film-neon-performance.cjs)。
 
 ## 支持范围（NOT_SUPPORTED 明确披露）
 

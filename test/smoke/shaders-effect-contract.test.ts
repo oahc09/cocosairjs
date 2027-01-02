@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const contract = require('../../tools/verify/shaders-effect-contract.cjs');
+const contract = require('../../tools/verify/shaders/shaders-effect-contract.cjs');
 
 describe('shaders effect contract (synthetic data, not engine/browser evidence)', () => {
   let directory: string;

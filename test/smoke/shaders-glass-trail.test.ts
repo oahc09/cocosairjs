@@ -1,9 +1,9 @@
 // C03 Glass Trail golden tests: parameter contract, oracle math, resource audit, boundary plan.
 // CPU-only; browser evidence remains NOT_RUN (Lead's frozen collector owns it).
 import type {} from 'jest';
-const C = require('../../tools/verify/shaders-glass-trail-oracle.cjs');
-const G = require('../../tools/verify/shaders-glass-oracle.cjs');
-const T = require('../../tools/verify/shaders-cursor-trail-oracle.cjs');
+const C = require('../../tools/verify/shaders/shaders-glass-trail-oracle.cjs');
+const G = require('../../tools/verify/shaders/shaders-glass-oracle.cjs');
+const T = require('../../tools/verify/shaders/shaders-cursor-trail-oracle.cjs');
 const P = require('../../examples/shader-glass-trail/src/parameters.ts');
 
 const width = 640,

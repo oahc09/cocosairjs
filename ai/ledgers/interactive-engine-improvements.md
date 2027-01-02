@@ -59,7 +59,7 @@ Orca Worker 修复普通入口的误暂停，补充三浏览器原生模式按�
 
 Lead 独立复核仍不接受资源收口：Chromium 真浏览器连续调用 reset/step 十轮，`ownedRefCount` 从 8 增至 88，旧节点退役 60 个，但旧资产引用仍在 owned 数组。最终释放仅归还全部历史引用，并不能证明重置不积累；`rendererInvalidAfterClose:true` 常量仍在源码中，与 Worker 回执声称已移除不一致。
 
-新增 `tools/verify/interactive-multipass-audit.cjs`，只读校验实际报告并做 16 种内存篡改。首轮基线被现有 collector 接受，但只有 8/16 篡改被拒，审计 exit=1：NOT_RUN 状态、错浏览器/格式、未来 inputSequence、afterDraw=false、跳过 full 检查、normal.error 及空可信事件仍误收。输出保留 `output/interactive-engine-improvements/lead-multipass-review-s2-audit.json`，browserRunsAdded=0。Lead 七条 helper 回归补入有效矩阵接受前提，避免缺字段导致的无效拒绝掩盖目标问题。
+新增 `tools/verify/interactive/interactive-multipass-audit.cjs`，只读校验实际报告并做 16 种内存篡改。首轮基线被现有 collector 接受，但只有 8/16 篡改被拒，审计 exit=1：NOT_RUN 状态、错浏览器/格式、未来 inputSequence、afterDraw=false、跳过 full 检查、normal.error 及空可信事件仍误收。输出保留 `output/interactive-engine-improvements/lead-multipass-review-s2-audit.json`，browserRunsAdded=0。Lead 七条 helper 回归补入有效矩阵接受前提，避免缺字段导致的无效拒绝掩盖目标问题。
 
 共享工作区新增的 agent-skills 计划和 graphics-package 改动来自其他工作，不纳入 IER 实施。继续委托原 Worker 修真实资产退役、原始 normal 观察和精确身份/状态门槛；保持 SDK 和已有证据原样。
 

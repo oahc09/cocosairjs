@@ -1,9 +1,9 @@
 import { nodeRequire } from '../shims';
 
 const path = nodeRequire('path');
-const O = nodeRequire(path.resolve('tools/verify/shaders-neon-oracle.cjs'));
-const P = nodeRequire(path.resolve('tools/verify/shaders-neon-performance.cjs'));
-const C = nodeRequire(path.resolve('tools/verify/shaders-neon-browser.cjs'));
+const O = nodeRequire(path.resolve('tools/verify/shaders/shaders-neon-oracle.cjs'));
+const P = nodeRequire(path.resolve('tools/verify/shaders/shaders-neon-performance.cjs'));
+const C = nodeRequire(path.resolve('tools/verify/shaders/shaders-neon-browser.cjs'));
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 function linearProbe() {

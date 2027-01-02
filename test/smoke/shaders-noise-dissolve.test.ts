@@ -2,9 +2,9 @@ import { defaults, validateParameters, definition } from '../../examples/shader-
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-const oracle = require('../../tools/verify/shaders-noise-dissolve-oracle.cjs');
-const contract = require('../../tools/verify/shaders-effect-contract.cjs');
-const runner = require('../../tools/verify/shaders-noise-dissolve.cjs');
+const oracle = require('../../tools/verify/shaders/shaders-noise-dissolve-oracle.cjs');
+const contract = require('../../tools/verify/shaders/shaders-effect-contract.cjs');
+const runner = require('../../tools/verify/shaders/shaders-noise-dissolve.cjs');
 
 describe('E01 example-local contracts (synthetic CPU/PNG only, not browser evidence)', () => {
     test('definition matches executable defaults; continuous seed is never rounded', () => {
@@ -102,8 +102,8 @@ describe('E01 example-local contracts (synthetic CPU/PNG only, not browser evide
     });
 
     test('scoped normalization and verifier reject malformed structures without throwing', () => {
-        const scoped = require('../../tools/verify/shaders-noise-dissolve-normalize-scoped.cjs');
-        const verifier = require('../../tools/verify/shaders-noise-dissolve-scoped-gate.cjs');
+        const scoped = require('../../tools/verify/shaders/shaders-noise-dissolve-normalize-scoped.cjs');
+        const verifier = require('../../tools/verify/shaders/shaders-noise-dissolve-scoped-gate.cjs');
         for (const value of [null, undefined, [], {}, 1, 'invalid', { engines: [null] }]) {
             expect(() => scoped.validateScoped(value)).not.toThrow();
             expect(scoped.validateScoped(value).ok).toBe(false);

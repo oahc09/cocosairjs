@@ -1,6 +1,6 @@
 /** IER-06: generated PNGs validate the gate only; browser evidence is collected separately. */
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),{PNG}=require('pngjs');
-const {checkState,checkReport}=require('../../tools/verify/interactive-container-browser.cjs');
+const {checkState,checkReport}=require('../../tools/verify/interactive/interactive-container-browser.cjs');
 let dir:string;
 beforeAll(()=>dir=fs.mkdtempSync(path.join(os.tmpdir(),'ier-container-')));
 afterAll(()=>fs.rmSync(dir,{recursive:true,force:true}));

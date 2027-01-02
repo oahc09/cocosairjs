@@ -7,10 +7,10 @@ This is the executable browser companion to `test/smoke/upstream-request-policy.
 A fresh main bundle, matching Playwright/browser installation, and authorization to launch the selected browser and local HTTP servers are required. Run from the repository root:
 
 ```sh
-node --test tools/verify/upstream-request-policy-browser.test.cjs
-node tools/verify/upstream-request-policy-browser.cjs --browser=chromium --out=<new-chromium-attempt-directory>
-node tools/verify/upstream-request-policy-browser.cjs --browser=firefox --out=<new-firefox-attempt-directory>
-node tools/verify/upstream-request-policy-browser.cjs --browser=webkit --out=<new-webkit-attempt-directory>
+node --test tools/verify/upstream/upstream-request-policy-browser.test.cjs
+node tools/verify/upstream/upstream-request-policy-browser.cjs --browser=chromium --out=<new-chromium-attempt-directory>
+node tools/verify/upstream/upstream-request-policy-browser.cjs --browser=firefox --out=<new-firefox-attempt-directory>
+node tools/verify/upstream/upstream-request-policy-browser.cjs --browser=webkit --out=<new-webkit-attempt-directory>
 ```
 
 The browser defaults to Chromium; each command runs only the explicitly selected dimension. The existing `browser-engines.cjs` `launchOptions()` resolves the executable and options, including its documented explicit executable override and software-GL setting. A launch failure does not switch browsers, executables, URLs, environments, or transports. Browser-specific HTTP/cache behavior is measured: a mismatch remains a failed assertion, not an inferred PASS or silent skip. All three retained current-input runs are needed to establish the frozen desktop matrix.
@@ -18,7 +18,7 @@ The browser defaults to Chromium; each command runs only the explicitly selected
 `--help` is side-effect free. `--record-not-run=<verified blocker>` records NOT_RUN without opening a browser or starting a server, and exits nonzero. It is a limitation record, not a failed launch attempt or execution proof. For example:
 
 ```sh
-node tools/verify/upstream-request-policy-browser.cjs --browser=chromium --out=<new-not-run-directory> --record-not-run='Browser launch unavailable in the current authorized environment; no launch attempted'
+node tools/verify/upstream/upstream-request-policy-browser.cjs --browser=chromium --out=<new-not-run-directory> --record-not-run='Browser launch unavailable in the current authorized environment; no launch attempted'
 ```
 
 The output directory must not already exist. Source, fixture, lockfile, SDK and collector hashes are frozen before execution and checked again afterwards. Any change invalidates the attempt. Runtime bundle and fixture response bodies are matched against those hashes. Retained output includes an initial input receipt, per-case raw outcomes, partial snapshots (including failures), browser/page/network logs, HTTP event JSONL and final receipts, separate case validation, and process-close state. A failed case is retained and later cases continue in new contexts. Neither this collector nor its unit tests modify canonical evidence, the acceptance manifest, release ledgers, runtime sources, package scripts, or remote state.

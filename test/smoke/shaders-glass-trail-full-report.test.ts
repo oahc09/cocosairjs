@@ -6,9 +6,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type {} from 'jest';
-const collector = require('../../tools/verify/shaders-glass-trail-browser.cjs');
-const performanceOracle = require('../../tools/verify/shaders-glass-trail-performance.cjs');
-const oracle = require('../../tools/verify/shaders-glass-trail-oracle.cjs');
+const collector = require('../../tools/verify/shaders/shaders-glass-trail-browser.cjs');
+const performanceOracle = require('../../tools/verify/shaders/shaders-glass-trail-performance.cjs');
+const oracle = require('../../tools/verify/shaders/shaders-glass-trail-oracle.cjs');
 const { PNG } = require('pngjs');
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -459,7 +459,7 @@ function buildFunctional(): any {
         requestedEngines: [...ENGINES],
         startedAt: '2026-10-12T12:00:00.000Z',
         endedAt: '2026-10-12T12:01:00.000Z',
-        command: 'node tools/verify/shaders-glass-trail-browser.cjs --phase=functional --browser=all --out=x.json',
+        command: 'node tools/verify/shaders/shaders-glass-trail-browser.cjs --phase=functional --browser=all --out=x.json',
         cwd: ROOT,
         identity: identitySnapshot,
         inputs: identitySnapshot.inputs,
@@ -574,7 +574,7 @@ function buildPerformance(): any {
     base.phase = 'performance';
     base.authorization = 'quiet-window-x';
     base.command =
-        'node tools/verify/shaders-glass-trail-browser.cjs --phase=performance --browser=all --authorization=quiet-window-x';
+        'node tools/verify/shaders/shaders-glass-trail-browser.cjs --phase=performance --browser=all --authorization=quiet-window-x';
     base.engines[0].performance = collector.PERFORMANCE_PLAN.map((plan: any) => {
         const frames = Array.from({ length: 120 }, (_, i) => ({
             frame: i + 1,
@@ -1574,7 +1574,7 @@ describe('C03 actual-Chromium regressions (attempt-1 evidence)', () => {
         expect([...withZero.bits]).toEqual([...without.bits]);
     });
     test('variable-dt replay matches direct recorder ticks', () => {
-        const T = require('../../tools/verify/shaders-cursor-trail-oracle.cjs');
+        const T = require('../../tools/verify/shaders/shaders-cursor-trail-oracle.cjs');
         const rec = T.makeOracleRecorder();
         rec.tick({ x: 0.3, y: 0.5 }, 0.02, defaults.trailLength, defaults.trailRadius, 640 / 400);
         rec.tick({ x: 0.4, y: 0.55 }, 0.005, defaults.trailLength, defaults.trailRadius, 640 / 400);
@@ -1721,7 +1721,7 @@ describe('C03 actual-Chromium regressions (attempt-1 evidence)', () => {
     });
 
     test('model() consumes the production replay: mixed-aspect equals direct recorder ticks', () => {
-        const T = require('../../tools/verify/shaders-cursor-trail-oracle.cjs');
+        const T = require('../../tools/verify/shaders/shaders-cursor-trail-oracle.cjs');
         const frames = [
             { x: 0.3, y: 0.5, dt: 1 / 60, aspect: 1.6 },
             { x: 0.4, y: 0.5, dt: 1 / 60, aspect: 1.5 },

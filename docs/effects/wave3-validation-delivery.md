@@ -50,7 +50,7 @@ Lead实际完整库存：2026-10-10T04:02:33.271Z–04:08:22.776Z，`node tools/
 
 ## 12. Validation status
 
-通过汇总、叶级专用门禁、来源身份及计数交叉校验；E08以r2刷新元数据后重新采集为当前。只读入口：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders-wave3-closure.cjs --verify=docs/evidence/shaders-absorption/wave3-current-gate.json`。它追加E08活数据/原生pass和E09双遍/毛玻璃状态检查，并绑定各关闭与审计证据，不重写E07已固定的旧验证器。
+通过汇总、叶级专用门禁、来源身份及计数交叉校验；E08以r2刷新元数据后重新采集为当前。只读入口：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders/shaders-wave3-closure.cjs --verify=docs/evidence/shaders-absorption/wave3-current-gate.json`。它追加E08活数据/原生pass和E09双遍/毛玻璃状态检查，并绑定各关闭与审计证据，不重写E07已固定的旧验证器。
 
 首次汇总命令遗漏NODE_PATH，pngjs解析失败，未生成Gate；配置已有tooling路径后完整重算通过，属Lead命令环境错误，非算法失败或补造PNG。
 

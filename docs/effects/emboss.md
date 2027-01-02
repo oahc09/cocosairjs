@@ -28,7 +28,7 @@ Wave 2 独立原生重实现。参考 shader-effects-inc/shaders@`dbfd42abe3…`
 | Resource    | 100 轮双通道实例（6 引用+RT detach/dispose、内存基线、纹理分配平衡）                                                                            | PASS（Lead 实测） |
 | Performance | 720p/1080p/mobileDPR2 三冻结 profile；两遍 RTT 帧合同（≥2 draw/≥2 render pass）；真实 HTTP 隔离+DPR 修复+25000 次时钟标定；须 `--authorization` | PASS（Lead 实测） |
 
-工具：[oracle](../../tools/verify/shaders-emboss-oracle.cjs)（图案纹素/预乘/高度/阴影逐级复算）、[collector](../../tools/verify/shaders-emboss-browser.cjs)（六门/`--verify` 只读）、[performance](../../tools/verify/shaders-emboss-performance.cjs)（两遍帧冻结校验）。
+工具：[oracle](../../tools/verify/shaders/shaders-emboss-oracle.cjs)（图案纹素/预乘/高度/阴影逐级复算）、[collector](../../tools/verify/shaders/shaders-emboss-browser.cjs)（六门/`--verify` 只读）、[performance](../../tools/verify/shaders/shaders-emboss-performance.cjs)（两遍帧冻结校验）。
 
 ## 审查轮次
 

@@ -10,7 +10,7 @@ PG-12 的限定配方已由 Lead 在当前默认运行包上验证：真实 TMX/
 
 ```powershell
 $env:NODE_PATH=(Resolve-Path output/playwright/tooling/node_modules).Path
-node tools/verify/air-platformer-browser.cjs --browser=all --out=output/playwright/platformer-new.json
+node tools/verify/air/air-platformer-browser.cjs --browser=all --out=output/playwright/platformer-new.json
 ```
 
 当前原始执行为 `output/playwright/air-platformer-s14-terminal.json` 和同名 `.log`，截图及逐浏览器日志在对应 `-artifacts/`。报告是 `subset=true`、`completed=false`，只覆盖本配方。GPU 内存不可测；资产引用和对象失效检查不等于所有 GPU 分配永久无泄漏。

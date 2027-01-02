@@ -1,5 +1,5 @@
 /** Lead review: production contracts, NODE_CONTRACT only; no browser evidence. */
-const P = require('../../tools/verify/shaders-sparkle-environment-performance.cjs');
+const P = require('../../tools/verify/shaders/shaders-sparkle-environment-performance.cjs');
 
 describe('Sparkle environment collector Lead review', () => {
     test.each([null, undefined, 'x', 3, [], {}, { schemaVersion: 'sparkle-env-performance/1', rows: {} }])(
@@ -27,7 +27,7 @@ describe('Sparkle environment collector Lead review', () => {
     });
 
     test('identity includes all original source, SDK, runner and reference inputs', () => {
-        const base = require('../../tools/verify/shaders-sparkle-browser.cjs').currentIdentity();
+        const base = require('../../tools/verify/shaders/shaders-sparkle-browser.cjs').currentIdentity();
         const closure = JSON.stringify(P.collectorIdentity());
         const visit = (x: any) => {
             if (!x || typeof x !== 'object') return;
@@ -41,7 +41,7 @@ describe('Sparkle environment collector Lead review', () => {
     });
 
     test('environment and release receipts alone cannot establish measured performance', () => {
-        const profiles = require('../../tools/verify/shaders-sparkle-browser.cjs').PROFILES;
+        const profiles = require('../../tools/verify/shaders/shaders-sparkle-browser.cjs').PROFILES;
         const rows = ['chromium', 'firefox', 'webkit'].flatMap(browser => profiles.map((p: any) => ({
             browser, profile: { ...p }, status: 'PASS',
             environmentReceipt: {

@@ -69,7 +69,7 @@ loader.unregister?.(...)  // 可注销；未注入对应 provider 时：optional
 - **worker**：本版无 worker 集成（draco/meshopt 主线程执行，capabilities 报告注明）；应用若自备
   worker 池，属应用侧资产，引擎不生成也不共享。
 - 现成参考实现：`tools/dev/dev-server.cjs`（MIME 表 + importmap 注入）、
-  `tools/verify/serve-gltf.cjs`（模型+解码器静态路由）；
+  `tools/verify/gltf/serve-gltf.cjs`（模型+解码器静态路由）；
   `tools/verify/prepare-static.cjs` 已把 `build/gltf-decoders/` 复制进离线静态目录（T7 修复项）。
 
 ## 4. 路径与嵌套部署
@@ -88,7 +88,7 @@ npm run verify:decoders
 # npm pack → 解包 → require(meshopt decoder) 得 decodeGltfBuffer/ready → 解包哈希复验
 ```
 
-浏览器侧真实 wasm 证据：`tools/verify/gltf-ktx2-browser.js`（basis 全链）与官方样本
+浏览器侧真实 wasm 证据：`tools/verify/gltf/gltf-ktx2-browser.js`（basis 全链）与官方样本
 KTX-BasisU 变体（见性能基线文档 §2）。
 
 ## 6. 失败语义速查

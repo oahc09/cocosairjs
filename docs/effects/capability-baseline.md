@@ -303,13 +303,13 @@ WebGL2扩展`EXT_disjoint_timer_query_webgl2`是否设备可用由实际预检�
 | --- | --- | --- | --- |
 | authoring | [tools/build/effect-json.mjs](../../tools/build/effect-json.mjs) | [docs/manual/custom-shaders.md](../../docs/manual/custom-shaders.md) | 不继承PASS |
 | layout-preflight | [tools/debug/effect-layout.ts](../../tools/debug/effect-layout.ts) | [docs/manual/custom-shaders.md](../../docs/manual/custom-shaders.md) | 不继承PASS |
-| multi-pass | [tools/verify/interactive-multipass-browser.cjs](../../tools/verify/interactive-multipass-browser.cjs) | [docs/manual/interactive-multipass.md](../../docs/manual/interactive-multipass.md) | 不继承PASS |
-| geometry | [tools/verify/interactive-geometry-browser.cjs](../../tools/verify/interactive-geometry-browser.cjs) | [docs/manual/interactive-geometry.md](../../docs/manual/interactive-geometry.md) | 不继承PASS |
-| input | [tools/verify/interactive-input-browser.cjs](../../tools/verify/interactive-input-browser.cjs) | [docs/manual/interactive-input.md](../../docs/manual/interactive-input.md) | 不继承PASS |
-| resize | [tools/verify/interactive-container-browser.cjs](../../tools/verify/interactive-container-browser.cjs) | [docs/manual/interactive-container.md](../../docs/manual/interactive-container.md) | 不继承PASS |
-| color | [tools/verify/interactive-color-compare-browser.cjs](../../tools/verify/interactive-color-compare-browser.cjs) | [docs/manual/interactive-color-controls.md](../../docs/manual/interactive-color-controls.md) | 不继承PASS |
-| perf | [tools/verify/interactive-performance.cjs](../../tools/verify/interactive-performance.cjs) | [docs/manual/interactive-performance.md](../../docs/manual/interactive-performance.md) | 不继承PASS |
-| native-target consumer | [tools/verify/interactive-water-browser.cjs](../../tools/verify/interactive-water-browser.cjs) | [docs/manual/interactive-consumer-kit.md](../../docs/manual/interactive-consumer-kit.md) | 不继承PASS |
+| multi-pass | [tools/verify/interactive/interactive-multipass-browser.cjs](../../tools/verify/interactive/interactive-multipass-browser.cjs) | [docs/manual/interactive-multipass.md](../../docs/manual/interactive-multipass.md) | 不继承PASS |
+| geometry | [tools/verify/interactive/interactive-geometry-browser.cjs](../../tools/verify/interactive/interactive-geometry-browser.cjs) | [docs/manual/interactive-geometry.md](../../docs/manual/interactive-geometry.md) | 不继承PASS |
+| input | [tools/verify/interactive/interactive-input-browser.cjs](../../tools/verify/interactive/interactive-input-browser.cjs) | [docs/manual/interactive-input.md](../../docs/manual/interactive-input.md) | 不继承PASS |
+| resize | [tools/verify/interactive/interactive-container-browser.cjs](../../tools/verify/interactive/interactive-container-browser.cjs) | [docs/manual/interactive-container.md](../../docs/manual/interactive-container.md) | 不继承PASS |
+| color | [tools/verify/interactive/interactive-color-compare-browser.cjs](../../tools/verify/interactive/interactive-color-compare-browser.cjs) | [docs/manual/interactive-color-controls.md](../../docs/manual/interactive-color-controls.md) | 不继承PASS |
+| perf | [tools/verify/interactive/interactive-performance.cjs](../../tools/verify/interactive/interactive-performance.cjs) | [docs/manual/interactive-performance.md](../../docs/manual/interactive-performance.md) | 不继承PASS |
+| native-target consumer | [tools/verify/interactive/interactive-water-browser.cjs](../../tools/verify/interactive/interactive-water-browser.cjs) | [docs/manual/interactive-consumer-kit.md](../../docs/manual/interactive-consumer-kit.md) | 不继承PASS |
 
 旧interactive记录仅方法/限制参考；本轮没有解析旧PASS提升新effect。特别是历史WebKit活resize/compositor差异只当复查case，不预判ENGINE_BUG或通用浏览器失败；需当前SDK+控制arm+错误/像素证据再分类。只有Device等源码确认的接口缺口标API_GAP；环境/启动工具故障进INFRA_FAILURE且不影响Engine/Agent成功率分母。
 

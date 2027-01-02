@@ -2,9 +2,9 @@
 import { TrailRecorder, toHalfFloat, fromHalfFloat } from '../../examples/shader-cursor-trail/src/recorder';
 import { validate } from '../../examples/shader-cursor-trail/src/parameters';
 import { effectDefinition } from '../../examples/shader-cursor-trail/src/effect.generated';
-const O = require('../../tools/verify/shaders-cursor-trail-oracle.cjs');
-const C = require('../../tools/verify/shaders-cursor-trail-browser.cjs');
-const P = require('../../tools/verify/shaders-cursor-trail-performance.cjs');
+const O = require('../../tools/verify/shaders/shaders-cursor-trail-oracle.cjs');
+const C = require('../../tools/verify/shaders/shaders-cursor-trail-browser.cjs');
+const P = require('../../tools/verify/shaders/shaders-cursor-trail-performance.cjs');
 const defaults = O.defaults();
 describe('E08 host / half / scan numerical contracts', () => {
     test.each([0, -0, 1, -1, 0.5, 65504, -65504, 1 / 1024, 1 / 65536])('half known value %s', (n) => {

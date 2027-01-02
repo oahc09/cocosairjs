@@ -11,7 +11,7 @@
 - shape（circle/rounded-box）切换重建变体；其余 uniform；quality 为 uniform 分支。未知键/NaN/Infinity/越界/非法枚举整批拒绝。
 - seed 本地扩展（噪声域偏移，0=基准域）；动画时间 time×speed（speed 变更重映射相位）。
 
-验证工具：[六门采集器](../../tools/verify/shaders-liquid-metal-browser.cjs)、[CPU oracle](../../tools/verify/shaders-liquid-metal-oracle.cjs)、[单遍性能校验](../../tools/verify/shaders-liquid-metal-performance.cjs)。`--out` 必须新路径，`--verify` 只读。性能窗口须 Lead 串行授权且要求 `--authorization`。
+验证工具：[六门采集器](../../tools/verify/shaders/shaders-liquid-metal-browser.cjs)、[CPU oracle](../../tools/verify/shaders/shaders-liquid-metal-oracle.cjs)、[单遍性能校验](../../tools/verify/shaders/shaders-liquid-metal-performance.cjs)。`--out` 必须新路径，`--verify` 只读。性能窗口须 Lead 串行授权且要求 `--authorization`。
 
 生命周期：每实例 mesh/material/effect 三份显式引用；renderer 先解绑；100 轮同 app 分配/释放预热后固定基线；释放 Promise 幂等、终态抛 `LIQUID_DISPOSED`。Gallery 桥接 `window.__lifecycle`/`__lifecycleHold`，浏览器证据 RESOLVED_NOT_RUN。
 

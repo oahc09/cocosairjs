@@ -3,7 +3,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const oracle = require('./shaders-driver-pilot-oracle.cjs');
+const oracle = require('./shaders/shaders-driver-pilot-oracle.cjs');
 const SCHEMA = 'driver-pixel-diagnostic-replay/1';
 const KEY = '__driverPixelDiagnosticReplay';
 const ANCHOR = 'float transition = insideMaskV * insideMaskV * (3.0 - 2.0 * insideMaskV);';

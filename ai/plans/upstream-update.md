@@ -431,7 +431,7 @@ npm run verify:tarball-consumer
 npm run verify:browser-matrix
 npm run verify:perf-lifecycle
 node tools/build/webgpu-assets.cjs --check
-node tools/verify/webgpu-backend.cjs
+node tools/verify/webgpu/webgpu-backend.cjs
 ```
 
 完整示例按 `docs/reference/example-evidence-campaign.md` 和既有手动工作流执行，冻结时包含构建、Spark、声明、真实依赖、示例与工具；发布候选再运行 `npm run verify:release`。本计划不触发任何远程 workflow。

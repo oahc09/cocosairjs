@@ -34,7 +34,7 @@ Spine availability diagnostics run when an application calls the missing wasmUti
 
 2026-12-06 AIR WebGL2 TAA: balance the stock horizontal jitter in two nonzero strata ordered by Thue–Morse parity. This reduces phase lock between regular camera motion and subpixel vertical edges. The vertical sequence, application effect phases and WebGPU path retain their existing behavior.
 
-2026-12-05 WebGPU first-frame lifecycle: a partial color clear on the swapchain now follows the scissored draw path already used for offscreen textures, so the current canvas texture keeps its surrounding pixels. Native buffers detached by resize/destruction use the existing deferred-use retirement scope: already recorded draws can submit with their original bindings and subsequent draws can bind the replacement. The frozen source baseline, copyright headers, default WebGL2 and depth/stencil clear semantics are unchanged. Focused software browser evidence does not establish physical-GPU parity or support for every indirect buffer/view lifetime. See the opt-in `tools/verify/webgpu-first-frame-lifecycle.cjs` probe.
+2026-12-05 WebGPU first-frame lifecycle: a partial color clear on the swapchain now follows the scissored draw path already used for offscreen textures, so the current canvas texture keeps its surrounding pixels. Native buffers detached by resize/destruction use the existing deferred-use retirement scope: already recorded draws can submit with their original bindings and subsequent draws can bind the replacement. The frozen source baseline, copyright headers, default WebGL2 and depth/stencil clear semantics are unchanged. Focused software browser evidence does not establish physical-GPU parity or support for every indirect buffer/view lifetime. See the opt-in `tools/verify/webgpu/webgpu-first-frame-lifecycle.cjs` probe.
 
 2026-11-29 A06 particle trails: `particle/renderer/trail.ts` now grows vertex and index buffers from active trail segments. The native CPU simulation still generates the trail geometry. Capable devices use 32-bit indices and the upload covers only the active ranges. This addresses the excessive startup allocation exposed by long-lived burst emitters.
 
@@ -331,7 +331,7 @@ Owner 批复「按照建议执行，确保最优」，`docs/reference/scope-deci
   `src/air/spark/` 适配层（`spark-api-adapter.ts`/`spark-math.ts`）**刻意**不出现在 `cocosair` 根导出面——这是计划 §SPK-05a
   **硬约束 1**（构建正确性而非风格）：`cocosair` 根已由 `src/exports/base.ts` 导出引擎 `Scene`，`src/exports/air.ts` 又把
   `src/air/index.ts` 并入同一模块，适配层再导出即出现第二个 `Scene` 并在构建期冲突。该「不泄漏」由
-  `node tools/verify/spark-adapter-elements.cjs`（`npm run verify:spark-adapter`）以源码级 leak 检查断言，而不是仅靠本文字的声明
+  `node tools/verify/spark/spark-adapter-elements.cjs`（`npm run verify:spark-adapter`）以源码级 leak 检查断言，而不是仅靠本文字的声明
   （SPK-14 复跑实测：退出码 **0**、`passed: true`、`exportedMembers=150 / annotatedMembers=150`、`findings: []`、`rootExportLeakage: []`，
   见 §Spark 发运边界与接线状态）。硬约束 1 的**实测代价**已取证（不是理论风险）：SPK-13 曾在 `src/exports/spark.ts` 平铺
   `export * from '../air/spark/spark-api-adapter'`，ccbuild 把入口原文合成进同一 `cc` 模块后，rollup 报
@@ -409,7 +409,7 @@ HEADLESS remains supported. Both extracted files are recorded as modified in
 `docs/upstream-file-map.json`. The legacy backend source remains in the extraction
 tree but is not exported or shipped in the runtime. AIR builtin registration no longer
 generates WebGL 1 shaders. Current positive W01/W03/G4 probes are WebGL 2-only, with
-startup rejection and HEADLESS verified by `tools/verify/webgl2-only.cjs`.
+startup rejection and HEADLESS verified by `tools/verify/webgl2/webgl2-only.cjs`.
 
 Current feature counts: 33 declared AIR units, 55 upstream units, 23 upstream-only
 units, one AIR-only unit, 26 default features. Historical counts in earlier sections
@@ -581,7 +581,7 @@ Realtime skinning additionally validates the weighted palette slots before chang
   `cc.Mat4.invert` / `cc.Mat4.lookAt`（+ `cc.Mat4.transpose` 转置映射与齐次列置零）/ `cc.Mat4.fromSRT` / `cc.Mat4.multiply` /
   `cc.Mat4.fromQuat` / `cc.Quat.fromMat3`（经 `cc.Mat3.fromMat4` 降阶），并删除 `Matrix4.makeRotationFromQuaternion` 的
   `compose(单位平移, q, 单位缩放)` 转发与两个模块级单位向量常量。
-- **回退后的实测**（门禁 `tools/verify/spark-math-parity.cjs`，同种子 `0x5a17c0c0`、1000 迭代、当前 `spark-math.ts`）：
+- **回退后的实测**（门禁 `tools/verify/spark/spark-math-parity.cjs`，同种子 `0x5a17c0c0`、1000 迭代、当前 `spark-math.ts`）：
   `totalChecks 22001 / float32Components 152003 / toleranceViolations 0 / maxAbsoluteError 1.53e-11`，
   `float32BitMismatches 2110`（真实位差 605 + 仅 ±0 符号零 1505），**与 2026-10-12 首版逐项一致**，verdict `PARTIAL`（退出码 1）——
   即回到 deviation 原始状态，未伪造通过。`npm run verify:spark-adapter` 中 `spark-math.ts` 分类恢复 `cc 11 / none 8`、
@@ -630,7 +630,7 @@ Spark 是本项目除 `cocos4` 之外的**第二个上游**，按只读冻结源
 | 构建方式        | **源等价发行件：未在本环境用 Rust 重建。**本仓未执行 `vendor/spark/rust/build_rust_wasm.sh`，也未对重建产物做过任何取证（`cargo` 本身在 PATH 中存在，但「工具链可用」不等于「本仓已重建」），产物字节直接取自上游发行件，与冻结 `rust/` 源码树同源                                                                                                                                                                                                                      |
 | 落位与发运形态  | **审计资产在 `vendor/spark-rs/`**（`MANIFEST.md` 逐文件 bytes + sha256 + 来源/版本行），构建期由 `tools/build/spark-runtime-tree.cjs` 把冻结 `vendor/spark/src/wasm.ts` 的 `spark_rs_bg.wasm?arraybuffer&base64` 说明符解析到该目录并**以 base64 内联进可选 `spark` 变体产物**；**不引入运行时 fetch**，`build/spark-rs/` 独立资产目录**不存在**（2026-10-12 实测订正；与 `build/gltf-decoders/` 先例的这条差异已登记为 Deviation-07 的 WASM 边界，原因与复议条件同节） |
 | 默认产物边界    | **默认**产物（`build/cocosair.module.js`、`.min.js` 及两者 `.map`）内不得出现 WASM magic `00 61 73 6d`，也不得出现 `spark_rs_bg.wasm` / `SparkRenderer` / `SplatMesh` / `sparkjsdev` / `fflate` 字样                                                                                                                                                                                                                                                                    |
-| 审计            | `npm run verify:spark-assets`（`tools/verify/spark-assets.cjs`，SPK-11 交付，decoder-audit 同族）：`vendor/spark-rs` 与 `build/fflate` 清单双向对账（bytes+sha256）、许可原文与来源逐字节一致、默认产物隔离、以及内嵌反漂移——从变体生成运行时 `src/air/spark/generated/spark-runtime.js` 提取最长 base64 字面量解码后，其 sha256/长度/字节必须等于清单里的 `spark_rs_bg.wasm`。实测 `passed=true artifacts=12 failures=0`                                               |
+| 审计            | `npm run verify:spark-assets`（`tools/verify/spark/spark-assets.cjs`，SPK-11 交付，decoder-audit 同族）：`vendor/spark-rs` 与 `build/fflate` 清单双向对账（bytes+sha256）、许可原文与来源逐字节一致、默认产物隔离、以及内嵌反漂移——从变体生成运行时 `src/air/spark/generated/spark-runtime.js` 提取最长 base64 字面量解码后，其 sha256/长度/字节必须等于清单里的 `spark_rs_bg.wasm`。实测 `passed=true artifacts=12 failures=0`                                               |
 | 发布面          | 变体产物**未**列入 `package.json` `files[]`，即不随 npm 包发布；许可链闭合前（`docs/license-decisions.json` 的 spark-rs 条目 = `pending`）不得作为 release 交付物                                                                                                                                                                                                                                                                                                       |
 | 部署责任        | 当前形态下应用无需托管 WASM（字节已在 spark 变体 bundle 内）；若将来改为 decoder 式托管，须同步改写本节并重采全部证据                                                                                                                                                                                                                                                                                                                                                   |
 
@@ -693,7 +693,7 @@ AIR adds `createAirPostProcess` in `src/air/rendering/`, using the existing forw
 
 ### WebGPU unsubmitted texture lifetime (2026-11-15)
 
-`gfx/webgpu/webgpu-command-buffer.ts` defers native render/compute encoding. Replacing a texture between GFX draw/dispatch and native submission previously destroyed an allocation still captured by queued callbacks. The AIR-owned internal `src/air/rendering/webgpu-resource-lifetime.ts` retains detached native texture/resolve allocations until every pre-existing unsubmitted pass submits or is abandoned. `webgpu-commands.ts` detaches retired handles, while `webgpu-device.ts` drains them on loss/destruction. Already submitted work follows native WebGPU resource lifetime; this does not insert queue-wide waits, change the public API, or promise transparent device restoration. The pinned upstream baseline is unchanged. Focused browser regression: `tools/verify/webgpu-texture-retirement.cjs`, with new output directories for pre-fix and candidate attempts.
+`gfx/webgpu/webgpu-command-buffer.ts` defers native render/compute encoding. Replacing a texture between GFX draw/dispatch and native submission previously destroyed an allocation still captured by queued callbacks. The AIR-owned internal `src/air/rendering/webgpu-resource-lifetime.ts` retains detached native texture/resolve allocations until every pre-existing unsubmitted pass submits or is abandoned. `webgpu-commands.ts` detaches retired handles, while `webgpu-device.ts` drains them on loss/destruction. Already submitted work follows native WebGPU resource lifetime; this does not insert queue-wide waits, change the public API, or promise transparent device restoration. The pinned upstream baseline is unchanged. Focused browser regression: `tools/verify/webgpu/webgpu-texture-retirement.cjs`, with new output directories for pre-fix and candidate attempts.
 
 The same device adapter rechecks the native device identity and loss state after asynchronous translator initialization, before creating default resources or reporting success. Loss during WASM fetch rejects with `WEBGPU_DEVICE_LOST`; the existing initialization catch performs cleanup. `--init-loss=1` on the focused probe injects real native device destruction while the translator fetch is pending and rejects late GPU allocation or a falsely successful startup.
 

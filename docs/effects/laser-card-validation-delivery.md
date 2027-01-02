@@ -64,7 +64,7 @@ Chromium GPU timestamp 中位数：720p **1.746944ms**、1080p **3.889152ms**；
 
 2026-10-11 Lead 对当前 SDK 69127f39/5b67a560/b7771393 重新采集：lead-w4-current-sdk-c01-functional-attempt1 UTC08:09:48.583–08:10:36.277；performance-attempt1 UTC08:11:16.448–08:12:52.612。两个 OS 自然 exit0/signal=null/error=null/inputsUnchanged=true，38+11 同闭包；39视觉/48PNG/294边界/18非法/300资源/3resize/九性能窗口，2953稳态帧，56类实际报告篡改全部拒收。未修改效果算法、母 oracle、SDK 或原有报告。当前只读入口改用 `shaders-laser-card-gate.cjs --verify=docs/evidence/shaders-absorption/c01-laser-card-current-sdk-gate.json`。
 
-首次 Chromium、首次三引擎功能的历史实测及首次性能 FAIL、初审17/28条失败、中断前源字节均保留。冻结 README/example.json 的采集前 NOT_RUN 描述记录当时状态；当前裁定以本 Gate 为准，Gallery metadata 保持 draft。只读复核：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders-laser-card-gate.cjs --verify=docs/evidence/shaders-absorption/c01-laser-card-current-gate.json`。
+首次 Chromium、首次三引擎功能的历史实测及首次性能 FAIL、初审17/28条失败、中断前源字节均保留。冻结 README/example.json 的采集前 NOT_RUN 描述记录当时状态；当前裁定以本 Gate 为准，Gallery metadata 保持 draft。只读复核：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders/shaders-laser-card-gate.cjs --verify=docs/evidence/shaders-absorption/c01-laser-card-current-gate.json`。
 
 ## 13. Known limitations
 

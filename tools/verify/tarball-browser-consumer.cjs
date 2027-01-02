@@ -26,7 +26,7 @@ if (outArg && fs.existsSync(OUT)) throw new Error('--out must name a new report'
 const browserName = process.argv.find((arg) => arg.startsWith('--browser='))?.slice(10) || 'chromium';
 if (!['chromium', 'firefox', 'webkit'].includes(browserName)) throw Error('Unsupported --browser');
 const viteRoot = process.argv.find((arg) => arg.startsWith('--vite='))?.slice(7);
-const { verifyInstalledBrowser, vitePackage } = require('./upstream-sdk-browser.cjs');
+const { verifyInstalledBrowser, vitePackage } = require('./upstream/upstream-sdk-browser.cjs');
 if (viteRoot) vitePackage(viteRoot);
 const artifacts = OUT.replace(/\.json$/, '') + '-artifacts';
 

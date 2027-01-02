@@ -43,7 +43,7 @@ describe('IER-04 independent geometry review', () => {
 });
 
 describe('IER-04 raw projection evidence', () => {
-    const { recomputeErrors } = require('../../tools/verify/interactive-geometry-browser.cjs');
+    const { recomputeErrors } = require('../../tools/verify/interactive/interactive-geometry-browser.cjs');
     const record = () => {
         const positions = [-0.1, 0, 0, 0.1, 0, 0, -0.1, 0, 0, 0.1, 0, 0];
         const upload = () => ({ positions: [...positions], indices16: [0, 1, 2, 1, 3, 2], nodeTranslation: [0, 0, 0] });

@@ -1,6 +1,6 @@
 import { glassEffectDefinition } from '../../examples/shader-glass/src/effect.generated';
 import { validate } from '../../examples/shader-glass/src/parameters';
-const O = require('../../tools/verify/shaders-glass-oracle.cjs');
+const O = require('../../tools/verify/shaders/shaders-glass-oracle.cjs');
 const defaults = O.defaults;
 // Independent numeric facts, NODE_CONTRACT only. No cached output/browser assertions.
 describe('E09 Glass mathematical foundation', () => {

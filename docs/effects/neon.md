@@ -34,7 +34,7 @@ Wave 2 独立原生重实现。参考 shader-effects-inc/shaders@`dbfd42abe3…`
 
 前两次失败尝试保留在 Gate 的 historicalAttempts：RGBA8 oracle 未表达目标饱和，以及采集器控件/实例/ready 接线错误均为 AGENT_FAILURE，修复后重采，没有修改着色算法、删案例或放宽容差。完整固定十三项交付见 [Neon 六维交付](neon-validation-delivery.md)。
 
-工具：[oracle](../../tools/verify/shaders-neon-oracle.cjs)（分层 CPU 复算）、[collector](../../tools/verify/shaders-neon-browser.cjs)（六门采集/`--verify`）、[performance](../../tools/verify/shaders-neon-performance.cjs)（冻结 profile 校验）。
+工具：[oracle](../../tools/verify/shaders/shaders-neon-oracle.cjs)（分层 CPU 复算）、[collector](../../tools/verify/shaders/shaders-neon-browser.cjs)（六门采集/`--verify`）、[performance](../../tools/verify/shaders/shaders-neon-performance.cjs)（冻结 profile 校验）。
 
 ## 支持范围（明确缺失）
 

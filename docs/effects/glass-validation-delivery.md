@@ -52,7 +52,7 @@ Gallery180→181，旧180项逐项保持。生命周期桥接已实现；独立G
 
 ## 12. Validation status
 
-功能attempt4和性能attempt1为同一34输入+5参考闭包当前PASS，OS/log/frozen文件逐项绑定；attempt1–3真实报告保留且不借历史身份称为当前。只读：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders-glass-gate.cjs --verify=docs/evidence/shaders-absorption/e09-glass-current-gate.json`。完整Wave3见[汇总交付](wave3-validation-delivery.md)，Engine/Agent Gate隔离。
+功能attempt4和性能attempt1为同一34输入+5参考闭包当前PASS，OS/log/frozen文件逐项绑定；attempt1–3真实报告保留且不借历史身份称为当前。只读：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders/shaders-glass-gate.cjs --verify=docs/evidence/shaders-absorption/e09-glass-current-gate.json`。完整Wave3见[汇总交付](wave3-validation-delivery.md)，Engine/Agent Gate隔离。
 
 ## 13. Known limitations
 

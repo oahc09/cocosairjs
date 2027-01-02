@@ -1,6 +1,6 @@
 # WebGPU partial clear: Dawn software diagnostic
 
-The browser acceptance test is `tools/verify/webgpu-partial-color-clear-browser.cjs`.
+The browser acceptance test is `tools/verify/webgpu/webgpu-partial-color-clear-browser.cjs`.
 The optional Dawn diagnostic is complementary, not a replacement. It extracts
 the committed clear helper and render-pass methods with the TypeScript parser,
 supplies minimal host-side framebuffer and resource-lifecycle doubles, and runs
@@ -22,7 +22,7 @@ Vulkan ICD and confirm that the reported adapter is a fallback device:
 
 ```sh
 VK_ICD_FILENAMES=/path/to/software_icd.json node \
-  tools/verify/webgpu-partial-color-clear-dawn.cjs \
+  tools/verify/webgpu/webgpu-partial-color-clear-dawn.cjs \
   --dawn-module=/path/to/node_modules/webgpu/index.js > mrt-dawn.json
 ```
 
@@ -39,8 +39,8 @@ Run the integer probe separately so lack of integer coverage cannot overwrite a
 float result:
 
 ```sh
-node tools/verify/webgpu-partial-color-clear-browser.cjs --browser=chromium --headed=1 --bundle=output/pr21-rebuilt/cocosair.module.js > mrt-float.json
-node tools/verify/webgpu-partial-color-clear-browser.cjs --browser=chromium --headed=1 --bundle=output/pr21-rebuilt/cocosair.module.js --lane=integer > mrt-integer.json
+node tools/verify/webgpu/webgpu-partial-color-clear-browser.cjs --browser=chromium --headed=1 --bundle=output/pr21-rebuilt/cocosair.module.js > mrt-float.json
+node tools/verify/webgpu/webgpu-partial-color-clear-browser.cjs --browser=chromium --headed=1 --bundle=output/pr21-rebuilt/cocosair.module.js --lane=integer > mrt-integer.json
 ```
 
 The integer lane uses the engine's public texture/render-pass/readback path for

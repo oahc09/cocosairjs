@@ -35,8 +35,8 @@ const GENERATED = Object.freeze({
 const ts = require('typescript');
 const crypto = require('node:crypto');
 const cp = require('node:child_process');
-const contract = require('../verify/shaders-effect-contract.cjs');
-const { validateAPIEvidence } = require('../verify/shaders-api-evidence.cjs');
+const contract = require('../verify/shaders/shaders-effect-contract.cjs');
+const { validateAPIEvidence } = require('../verify/shaders/shaders-api-evidence.cjs');
 const own = (v, k) => Object.prototype.hasOwnProperty.call(v, k);
 const plain = (v) =>
     v !== null &&
@@ -444,8 +444,8 @@ function renderValidation(defs) {
             'Runtime bundle bytes are bound by Engine collectors; documentation binds the SDK declarations it consumes.',
         generatorIdentity: [
             'tools/examples/shaders-effect-docs.cjs',
-            'tools/verify/shaders-effect-contract.cjs',
-            'tools/verify/shaders-api-evidence.cjs',
+            'tools/verify/shaders/shaders-effect-contract.cjs',
+            'tools/verify/shaders/shaders-api-evidence.cjs',
             'tools/examples/spec-evidence.cjs',
             '.prettierrc.json',
             '.editorconfig',

@@ -20,7 +20,7 @@ npm run dev -- --example glass-refraction
 
 ```powershell
 # NODE_PATH 指向已有 Playwright/pngjs 工具环境。
-node tools/verify/competitive-scenes-browser.cjs --scene=glass-refraction --browser=chromium
+node tools/verify/competitive/competitive-scenes-browser.cjs --scene=glass-refraction --browser=chromium
 ```
 
 验收独立观测两次真实 PNG 下载（>10KB、分辨率匹配）、相机往返与切面运动，并冻结旋转后分别比较 IOR/transmission/dispersion 和三盏灯的实际像素。输出 PNG、WebM、状态与候选指纹到 `output/playwright/`，不修改 canonical evidence。只有状态字段变化不能算画面验收通过。
@@ -33,7 +33,7 @@ node tools/verify/competitive-scenes-browser.cjs --scene=glass-refraction --brow
 
 Chromium、Firefox、WebKit 各 27/27，代码/规范/验证器指纹一致，零 console error。候选 SHA-256 为 `572f0a41fc0ac115e566f9596957d81137e26015d2838017624e8dfdbfd2b3f4`。报告分别记录主行为/性能执行与独立视频重放，不将两次运行拼成一次。
 
-Chromium 自包含嵌套静态产物也通过 27/27：`node tools/verify/competitive-scenes-browser.cjs --static`。独立 strict `spec-validate` 对两例为 2/2 frozen、零问题，独立 TS 检查与格式检查通过；Gallery、正典证据注册仍由集成步骤完成。
+Chromium 自包含嵌套静态产物也通过 27/27：`node tools/verify/competitive/competitive-scenes-browser.cjs --static`。独立 strict `spec-validate` 对两例为 2/2 frozen、零问题，独立 TS 检查与格式检查通过；Gallery、正典证据注册仍由集成步骤完成。
 
 ## 折射模式对照
 

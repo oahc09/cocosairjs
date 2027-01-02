@@ -145,7 +145,7 @@ Spark 高斯泼溅是可选特性单元，仅进 spark 变体产物（`build/spa
 
 `build` / `build:min` / `build:system` 在编译前验证 `vendor/webgpu/manifest.json`，复制冻结 JS/WASM 与许可到当前输出目录的 `webgpu/`；不下载资产。`prepack` 同样验证并复制到 `build/npm/webgpu/`，该目录包含在 npm files 清单内。默认 WebGL2 不触发运行时加载。
 
-`node tools/build/webgpu-assets.cjs --check` 只读核对已登记资产哈希；`node tools/verify/webgpu-backend.cjs [--examples] [--custom] [--engine=edge|firefox|webkit]` 需要配置好的 Playwright 和现有 bundle，写 `output/webgpu-backend/report.json` 与截图，不重建、不发布。
+`node tools/build/webgpu-assets.cjs --check` 只读核对已登记资产哈希；`node tools/verify/webgpu/webgpu-backend.cjs [--examples] [--custom] [--engine=edge|firefox|webkit]` 需要配置好的 Playwright 和现有 bundle，写 `output/webgpu-backend/report.json` 与截图，不重建、不发布。
 
 `node tools/build/builtin-assets.cjs --verify` 只读核对冻结 builtin 输入/输出哈希；`--write` 需要显式配置 `COCOS_EFFECT_COMPILER_ROOT` 与 `COCOS_UPSTREAM`，写 `vendor/builtin-source/` 快照和 manifest、两份 `src/air/builtin/` 生成源码及 `licenses/LICENSE_builtin_source.txt`；`--check` 重编到内存比对。后两种模式使用 `build/.tmp-builtin-source-*` 临时目录，成功后清理；不下载编译器或更换冻结上游。
 
@@ -166,7 +166,7 @@ Spark 高斯泼溅是可选特性单元，仅进 spark 变体产物（`build/spa
 
 ### Upstream SDK consumer additions
 
-`consumer-acceptance.cjs` uses the actual installed npm tarball, not source imports. The default type checks use TypeScript 4.9.5; `--modern-ts=<bin/tsc>` requires exactly 5.9.3. An omitted modern compiler is `NOT_RUN`, not a modern-consumer PASS. `skipLibCheck: true` remains the documented consumer contract. `node --test tools/verify/upstream-sdk-contracts.test.cjs` tests the verifier with synthetic packages and is not SDK acceptance evidence.
+`consumer-acceptance.cjs` uses the actual installed npm tarball, not source imports. The default type checks use TypeScript 4.9.5; `--modern-ts=<bin/tsc>` requires exactly 5.9.3. An omitted modern compiler is `NOT_RUN`, not a modern-consumer PASS. `skipLibCheck: true` remains the documented consumer contract. `node --test tools/verify/upstream/upstream-sdk-contracts.test.cjs` tests the verifier with synthetic packages and is not SDK acceptance evidence.
 
 `tarball-browser-consumer.cjs --out=<new.json> [--vite=<package-directory>]` retains existing API, import-map, nested-path, CSP, pixel and source-map checks. Its added matrix checks installed unminified/minified modules, compositor screenshots and release/close. With pinned Vite 7.1.12 it runs seven cases including Vite development/production for both module variants; without Vite those four cases remain `NOT_RUN`. It does not install Vite or change dependencies. The two Chromium collectors use an explicit absolute `AIR_CHROMIUM_PATH`, or Playwright’s matching default executable, and never silently substitute a browser after failure. Screenshots are written next to the requested report. Browser launch errors are infrastructure failures, not rendering passes or unsupported GPU capabilities.
 

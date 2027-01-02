@@ -6,7 +6,7 @@ const cp = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const oracle = require('../../tools/verify/shaders-driver-pilot-oracle.cjs');
+const oracle = require('../../tools/verify/shaders/shaders-driver-pilot-oracle.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const tmpBundle = path.join(os.tmpdir(), `driver-pilot-bundle-${process.pid}.cjs`);

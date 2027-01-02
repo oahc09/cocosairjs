@@ -1,4 +1,4 @@
-const G = require('../../tools/verify/shaders-uv-fusion-gate.cjs');
+const G = require('../../tools/verify/shaders/shaders-uv-fusion-gate.cjs');
 describe('W5 fusion aggregation contracts (NODE_CONTRACT)', () => {
     test('empty GPU evidence stays unavailable, never zero milliseconds', () => {
         expect(G.stats([])).toEqual({ count: 0, median: null, p95: null, min: null, max: null });

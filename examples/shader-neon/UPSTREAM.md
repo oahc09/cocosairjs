@@ -23,4 +23,4 @@ MIT Copyright (c) 2026 Shader Effects Inc.，完整通知束见 [LICENSE.referen
 5. 中心固定画布中心（上游 center/origin 参数面未采纳）；无 boundingBoxDeclaration/编辑器 UI 元数据。
 6. 上游无 per-pixel 分支的 builder 约束不适用：GLSL 中远端截断为显式提前返回。
 
-**支持范围声明**：本例仅支持 circle 与 rounded-box 两个解析 SDF 形状；不声称覆盖上游 shape 平台（SDF 贴图/3D 体积场/任意 shape JSON）。独立 CPU oracle 在 `tools/verify/shaders-neon-oracle.cjs` 逐层（core/tube/glow）复算，不解析或执行 GLSL。
+**支持范围声明**：本例仅支持 circle 与 rounded-box 两个解析 SDF 形状；不声称覆盖上游 shape 平台（SDF 贴图/3D 体积场/任意 shape JSON）。独立 CPU oracle 在 `tools/verify/shaders/shaders-neon-oracle.cjs` 逐层（core/tube/glow）复算，不解析或执行 GLSL。

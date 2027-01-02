@@ -34,7 +34,7 @@ AIR 冒烟使用原有 `Scene`、`Node`、`Camera`、`MeshRenderer` 和 unlit �
 私有 `MaterialInstance` 沿用本项目既有 destroy 合同：显式清空 renderer 的共享材质槽以销毁并解绑实例，继续保留原对象追踪，要求实际 passes 清空和已解绑。其重写的 `destroy()` 不改变 `isValid`，报告保留这个原始值，不伪改为 false；其他普通 Asset/Mesh/Texture/Node 仍须 `isValid=false`。该 fixture 显式清理不代表 `GLTFInstance.dispose()` 单独覆盖所有私有实例，也不代表测得零 GPU 内存。
 
 ```powershell
-node tools/verify/runtime-interop.cjs --matrix --host=browser --bundle=output/runtime-interop/sdk/cocosair.module.js --out=output/runtime-interop/chromium-matrix-run
+node tools/verify/runtime-interop/runtime-interop.cjs --matrix --host=browser --bundle=output/runtime-interop/sdk/cocosair.module.js --out=output/runtime-interop/chromium-matrix-run
 ```
 
 Native 使用相同 `--matrix` 和下述源码/EXE 绑定参数。每个矩阵进程各有不可重置的 90 秒预算。WGC 握手严格限定当前进程/场景/阶段，先取得成功的 before，再在同 PID/HWND 下采 after；比较前重新核对 before 文件 SHA，拒绝替换历史图片。缺阶段、重复捕获、无实际效果、GPU 错误、未释放资源或进程未关闭均失败。
@@ -49,7 +49,7 @@ Native 使用相同 `--matrix` 和下述源码/EXE 绑定参数。每个矩阵�
 $env:AIR_OUT_DIR = Join-Path (Get-Location) 'output/runtime-interop/sdk'
 node tools/build/build.cjs --format esm
 Remove-Item Env:AIR_OUT_DIR
-node tools/verify/runtime-interop.cjs --host=browser --bundle=output/runtime-interop/sdk/cocosair.module.js --out=output/runtime-interop/chromium-run
+node tools/verify/runtime-interop/runtime-interop.cjs --host=browser --bundle=output/runtime-interop/sdk/cocosair.module.js --out=output/runtime-interop/chromium-run
 ```
 
 构建会推进 `tools/build/build-number.json` 的计数，独立 SDK 写入被忽略的输出目录。若已有与当前源码一致的默认 Bundle，可省略 `--bundle`；采集器默认读取 `build/cocosair.module.js`。`--browser=edge` 选择系统 Edge，`--headed` 显示浏览器窗口。每次必须使用未存在的 `--out`，失败重试也使用新目录。
@@ -61,7 +61,7 @@ node tools/verify/runtime-interop.cjs --host=browser --bundle=output/runtime-int
 使用已经获取并校验来源的可执行文件：
 
 ```powershell
-node tools/verify/runtime-interop.cjs --host=mystral --executable=<existing-mystral-executable> --host-label=mystral-v0.1.6-v8-dawn --bundle=output/runtime-interop/sdk/cocosair.module.js --out=output/runtime-interop/mystral-run
+node tools/verify/runtime-interop/runtime-interop.cjs --host=mystral --executable=<existing-mystral-executable> --host-label=mystral-v0.1.6-v8-dawn --bundle=output/runtime-interop/sdk/cocosair.module.js --out=output/runtime-interop/mystral-run
 ```
 
 采集器用 esbuild 将相同探针封装为 IIFE，以便在模块功能缺失时仍可输出诊断；探针中的 URL 动态 import 和 `import.meta.url` 夹具不会内联或替换。原生进程使用与浏览器相同的 HTTP 资产和 Bundle。两个独立进程分别执行通用探针与 AIR 冒烟，各有原始 90 秒执行预算。保留生成的入口、stdout/stderr、唯一 JSON 标记、可执行文件 SHA-256 和真实 exit/close；退出码或截图文件存在均不能单独构成通过。
@@ -76,7 +76,7 @@ node tools/verify/runtime-interop.cjs --host=mystral --executable=<existing-myst
 
 ```powershell
 node tools/build/runtime-interop-capture.cjs --out=output/runtime-interop/capture-build
-node tools/verify/runtime-interop.cjs --host=mystral --headed --capture-executable=output/runtime-interop/capture-build/Release/cocosair-runtime-capture.exe --executable=<existing-mystral-executable> --bundle=output/runtime-interop/sdk/cocosair.module.js --out=output/runtime-interop/mystral-presentation-run
+node tools/verify/runtime-interop/runtime-interop.cjs --host=mystral --headed --capture-executable=output/runtime-interop/capture-build/Release/cocosair-runtime-capture.exe --executable=<existing-mystral-executable> --bundle=output/runtime-interop/sdk/cocosair.module.js --out=output/runtime-interop/mystral-presentation-run
 ```
 
 构建只写显式的新 `output/` 子目录，保留 CMake 日志、命令、源码与可执行文件哈希，不构建 Cocos AIR/Mystral、不安装依赖。采集器要求 helper 相邻构建目录的 `capture-build.json` 与当前 CPP/CMake 源码及实际 EXE 一致；修改捕获源码后必须重新构建。采集必须显式 `--headed`，以便原生 SDL 窗口可被系统捕获；隐藏窗口不能据此声明呈现支持。
@@ -108,7 +108,7 @@ Receipt 是可信生成流程下的一致性检测，**不是数字签名或可�
 若需本地编译宿主身份核验，应先独立确认可执行文件与档案来源，再显式提供：
 
 ```sh
-node tools/verify/runtime-interop.cjs --host=mystral --executable=/trusted/mystral --host-build=/trusted/build.json --host-patches=/trusted/frozen-patches --out=output/runtime-interop/new-attempt
+node tools/verify/runtime-interop/runtime-interop.cjs --host=mystral --executable=/trusted/mystral --host-build=/trusted/build.json --host-patches=/trusted/frozen-patches --out=output/runtime-interop/new-attempt
 ```
 
 `--host-patches` 指向含 `manifest.json` 及其列出的补丁、配置和许可的目录；工具只读验证其哈希。

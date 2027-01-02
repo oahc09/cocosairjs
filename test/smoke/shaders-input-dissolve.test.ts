@@ -1,7 +1,7 @@
 // C04 input-dissolve golden tests: parameter contract, oracle mother math, endpoints,
 // three-route sampling, boundary plan. CPU-only NODE_CONTRACT; browser stays NOT_RUN.
 import type {} from 'jest';
-const oracle = require('../../tools/verify/shaders-input-dissolve-oracle.cjs');
+const oracle = require('../../tools/verify/shaders/shaders-input-dissolve-oracle.cjs');
 const P = require('../../examples/shader-input-dissolve/src/parameters.ts');
 const { PNG } = require('pngjs');
 const fs = require('node:fs');

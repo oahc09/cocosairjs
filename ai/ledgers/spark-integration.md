@@ -23,7 +23,7 @@
 
 ### SPK-00 身份、工具链与环境核查 — PASS
 
-采集器 `tools/verify/spark-identity.cjs`（只读，不覆盖历史报告）→ 证据 `docs/evidence/spark/identity-20261011.json`，采集时点 2026-10-11T14:49:42Z。
+采集器 `tools/verify/spark/spark-identity.cjs`（只读，不覆盖历史报告）→ 证据 `docs/evidence/spark/identity-20261011.json`，采集时点 2026-10-11T14:49:42Z。
 
 | 项 | 冻结值 |
 | --- | --- |
@@ -50,7 +50,7 @@
 复跑命令（退出码 0，日志 `output/spk01-contracts.log`）：
 
 ```
-node tools/verify/webgl2-gfx-contracts.cjs --browser=all \
+node tools/verify/webgl2/webgl2-gfx-contracts.cjs --browser=all \
   --cases=WGL-05,WGL-06,WGL-07,WGL-08,WGL-09 \
   --playwright=E:/AIProMax/github/cocosair.js/output/playwright/tooling/node_modules/playwright/index.js \
   --out=docs/evidence/spark/spk01-wgl0509-20261011.json
@@ -71,7 +71,7 @@ node tools/verify/webgl2-gfx-contracts.cjs --browser=all \
 
 ### SPK-02 资产清单与依赖图分类 — PASS
 
-采集器 `tools/verify/spark-inventory.cjs`（只读扫描移植件，逐文件独立重算 SHA-256；可复算命令 `node tools/verify/spark-inventory.cjs`，实测退出码 0）→ 清单 `docs/evidence/spark/asset-inventory-20261011.json`，生成时点 2026-10-11T15:01:43Z。
+采集器 `tools/verify/spark/spark-inventory.cjs`（只读扫描移植件，逐文件独立重算 SHA-256；可复算命令 `node tools/verify/spark/spark-inventory.cjs`，实测退出码 0）→ 清单 `docs/evidence/spark/asset-inventory-20261011.json`，生成时点 2026-10-11T15:01:43Z。
 
 分类计数（891 文件 / 88 457 833 B，八个固定类别，先命中先返回的有序规则表）：
 
@@ -148,7 +148,7 @@ AIR_FEATURES="air" OUT_DIR=output/spk02-depgraph-air node tools/analyze/dep-grap
 产物 `src/air/spark/spark-api-adapter.ts`（1 909 行／73 026 B，Prettier 干净）。协调者独立复跑并自行做集合对账（不采信子代理自述）：
 
 ```
-SPARK_ADAPTER_FILES=src/air/spark/spark-api-adapter.ts node tools/verify/spark-adapter-elements.cjs
+SPARK_ADAPTER_FILES=src/air/spark/spark-api-adapter.ts node tools/verify/spark/spark-adapter-elements.cjs
 → exit 0；passed=true；exportedMembers=125；annotatedMembers=125；reExportStars=1；findings=[]；rootExportLeakage=[]
 ```
 
@@ -172,12 +172,12 @@ SPARK_ADAPTER_FILES=src/air/spark/spark-api-adapter.ts node tools/verify/spark-a
 
 - **首跑门禁（全 5 文件）**：`exportedMembers 150 / annotatedMembers 149`，本文件 6 项 FAIL：
   `Matrix3` OWN_ALGORITHM_BODY(:1708 `for`)、`Box3` ENGINE_ELEMENT_NOT_EXPORTED(`cc.geometry.AABB`) + OWN_ALGORITHM_BODY(:2313 `for`)、`Ray` ENGINE_ELEMENT_NOT_EXPORTED(`cc.geometry.Ray`) + NO_DELEGATION_REFERENCE。
-- **门禁符号词表实测**（新增探针 `output/spark-gate-probe.ts`，用 `SPARK_ADAPTER_FILES` 跑真门禁）：引擎面被接受的裸符号为 `cc.Mat3 / cc.AABB / cc.Ray / cc.Sphere / cc.Plane / cc.Frustum / cc.Quat / cc.Mat4 / cc.Color / gfx:TextureType / gfx:Camera`；被拒绝的写法为点号路径（`cc.geometry.Ray`、`cc.core.geometry.AABB`）与不在采集面内的 `gfx:Device`、`gfx:WebGL2Device`、`gfx:CommandBuffer`、`gfx:RenderQueue`（`engineSymbolSurface=699`，采集面见 `tools/verify/spark-adapter-elements.cjs:37-43`，depth=2）。**结论：`gfx:*` 标签要表达 Device 时门禁无法核验**，属工具面收窄而非源码缺陷（记入 SPK-13 待办：把 gfx device 面纳入 `ENGINE_SURFACES` 才谈得上核验 CocosRenderer 的委托声明）。
+- **门禁符号词表实测**（新增探针 `output/spark-gate-probe.ts`，用 `SPARK_ADAPTER_FILES` 跑真门禁）：引擎面被接受的裸符号为 `cc.Mat3 / cc.AABB / cc.Ray / cc.Sphere / cc.Plane / cc.Frustum / cc.Quat / cc.Mat4 / cc.Color / gfx:TextureType / gfx:Camera`；被拒绝的写法为点号路径（`cc.geometry.Ray`、`cc.core.geometry.AABB`）与不在采集面内的 `gfx:Device`、`gfx:WebGL2Device`、`gfx:CommandBuffer`、`gfx:RenderQueue`（`engineSymbolSurface=699`，采集面见 `tools/verify/spark/spark-adapter-elements.cjs:37-43`，depth=2）。**结论：`gfx:*` 标签要表达 Device 时门禁无法核验**，属工具面收窄而非源码缺陷（记入 SPK-13 待办：把 gfx device 面纳入 `ENGINE_SURFACES` 才谈得上核验 CocosRenderer 的委托声明）。
 - **修复（行为等价）**：① 标签改裸符号 `cc.AABB` / `cc.Ray`；② 引擎 `AABB` 去别名（`CCAABB`→`AABB`，10 处），使 `Box3` 体内出现真实引擎 token（`applyMatrix4` 走 `AABB.transform`）；③ `Matrix3.transposeIntoArray` 的 3×3 展开循环改为复用引擎镜像（`CCMat3.transpose(m3s, readMat3(...))` + `CCMat3.toArray(a, m3s)`）——列主序推导：`te'[r*3+c] = te[c*3+r]`，与 Three 原式逐元素一致；④ `Box3.setFromPoints` 的 `for-of` 改 `Array.from(p).forEach(...)`，逐点 min/max 仍委托 `CCVec3.min/max`（列表遍历本身不是引擎算法，未放宽任何数值语义）。
-- **复跑（scoped）**：`SPARK_ADAPTER_FILES=src/air/spark/spark-math.ts node tools/verify/spark-adapter-elements.cjs` → `passed=true`，19/19 成员注解，分类 `cc 11 / none 8`，`findings=[]`，exit 0。
+- **复跑（scoped）**：`SPARK_ADAPTER_FILES=src/air/spark/spark-math.ts node tools/verify/spark/spark-adapter-elements.cjs` → `passed=true`，19/19 成员注解，分类 `cc 11 / none 8`，`findings=[]`，exit 0。
 - **typecheck（当次实测）**：全仓 `207` error，其中本文件 `25`（15× `Type 'Matrix4' is not assignable to type 'this'` 属 `writeMat4` 类辅助函数返回类型未按 `this`/泛型收敛；`CCMat4.fromMat3` 在引擎 `Mat4` 静态面不存在；`IMat3Like` 形参不匹配；`Vec2/Vec4/Quaternion` 三处 `this` 形参）。已派 `ageneral-purpose-bd2694fbd48debd1` 做零行为变更闭合。
 - **prettier**：`npx prettier --ignore-path /dev/null --check src/air/spark/spark-math.ts` → **FAIL（exit 1）**，未修（由闭合代理随 `--write` 处理）。
-- **验收另一半（math-parity 等价复跑）**：阻塞事实——`three` 既不在本仓 `node_modules`，也不在移植仓 `E:/AIProMax/github/spark-cocosairjs/node_modules`（实测），移植件 `tests/math-parity.mjs` 无 argv/mode 开关且以真 Three 为 oracle，因此「等价复跑在位模式」必须先解决 oracle 来源。本仓已有隔离参考件先例：`tools/benchmark/prepare-cost-retest.mjs:277` 从 `output/competitive-benchmark/**/node_modules/three` 复制，不污染根依赖。已派 `ageneral-purpose-fe233ab7ebaf0295` 按该先例建 `tools/verify/spark-math-parity.cjs` 并落证据 `docs/evidence/spark/spk04-math-parity-20261011.json`（要求记录命令、three 版本、oracle 指纹、被验文件 sha256 与逐位计数；网络不可用则如实 BLOCKED）。
+- **验收另一半（math-parity 等价复跑）**：阻塞事实——`three` 既不在本仓 `node_modules`，也不在移植仓 `E:/AIProMax/github/spark-cocosairjs/node_modules`（实测），移植件 `tests/math-parity.mjs` 无 argv/mode 开关且以真 Three 为 oracle，因此「等价复跑在位模式」必须先解决 oracle 来源。本仓已有隔离参考件先例：`tools/benchmark/prepare-cost-retest.mjs:277` 从 `output/competitive-benchmark/**/node_modules/three` 复制，不污染根依赖。已派 `ageneral-purpose-fe233ab7ebaf0295` 按该先例建 `tools/verify/spark/spark-math-parity.cjs` 并落证据 `docs/evidence/spark/spk04-math-parity-20261011.json`（要求记录命令、three 版本、oracle 指纹、被验文件 sha256 与逐位计数；网络不可用则如实 BLOCKED）。
 
 ### SPK-06 `pmrem.ts` — PASS（首版门禁 FAIL 已由协调者补注解后清零，失败事实如实保留）
 
@@ -188,7 +188,7 @@ SPARK_ADAPTER_FILES=src/air/spark/spark-api-adapter.ts node tools/verify/spark-a
 失败保留（如实记录，不掩盖）：交付子代理首版**未附任何 `@air-element` 注解**，其自述报告只跑了 prettier/typecheck，声明"gate-clean"不成立；协调者首跑即得 3 条 `FAIL MISSING_ANNOTATION`（`pmrem.ts:78/278/320`）。协调者补三条注解后复跑通过。
 
 ```
-SPARK_ADAPTER_FILES=src/air/spark/pmrem.ts,src/air/spark/cocos-spark-layer.ts node tools/verify/spark-adapter-elements.cjs
+SPARK_ADAPTER_FILES=src/air/spark/pmrem.ts,src/air/spark/cocos-spark-layer.ts node tools/verify/spark/spark-adapter-elements.cjs
 → exit 0；passed=true；findings=[]；rootExportLeakage=[]（原始输出 output/spk-gate-scoped.json）
 npx prettier --check src/air/spark/ → All matched files use Prettier code style!
 ```
@@ -205,10 +205,10 @@ npx prettier --check src/air/spark/ → All matched files use Prettier code styl
 
 归属裁定：SPK-09 为**诊断工装**而非公开 API，故落常驻探针目录 `tools/debug/probes/spark-native-gfx-probe/`（`index.html` 380 B、`main.js` 10 120 B），不进 `src/air/spark/`。结构镜像同族探针 `tools/debug/probes/webgl2-gfx-contracts/`（ES-module 页、`?sdk=` 正则校验后动态 `import()` 构建产物、经 `cc.director.root.device` 取引擎，全仓探针无一处以相对路径引 `src/cocos/**`）；保留原移植件 `cocos-gfx-probe.js` 的 `runCocosGfxProbe(cc)` 导出名与签名，以及 `passed/device/contextAttributes/samples/expected/errors/asyncReadback/integerAttribute/capabilities` 报告键，可与移植件产物逐字节比对。XR 姊妹件 `tests/xr-gfx-probe.html`、`tools/run-xr-gfx-probe.cjs`（驱动 `CocosRenderer` 而非原生 gfx）**未搬运**，归 SPK-10。
 
-采集器由协调者补写：`tools/verify/spark-native-gfx-probe.cjs`（只驱动探针、分类观测到的报告、绑定身份；期望值由探针自身计算而非硬编码，`gl.getError()` 排空在探针内）。三浏览器真实运行，退出码 0：
+采集器由协调者补写：`tools/verify/spark/spark-native-gfx-probe.cjs`（只驱动探针、分类观测到的报告、绑定身份；期望值由探针自身计算而非硬编码，`gl.getError()` 排空在探针内）。三浏览器真实运行，退出码 0：
 
 ```
-node tools/verify/spark-native-gfx-probe.cjs --browser=all \
+node tools/verify/spark/spark-native-gfx-probe.cjs --browser=all \
   --out=docs/evidence/spark/spk09-native-gfx-probe-20261011.json \
   --playwright=E:/AIProMax/github/cocosair.js/output/playwright/tooling/node_modules/playwright/index.js
 → {"engines":["chromium:PASS","firefox:PASS","webkit:PASS"],"pass":3,"fail":0}
@@ -229,7 +229,7 @@ node tools/verify/spark-native-gfx-probe.cjs --browser=all \
 产物 `src/air/spark/cocos-renderer.ts`（1 715 行，Prettier 干净）。逐文件门禁（协调者独立复跑，非引用子代理自述）：
 
 ```
-SPARK_ADAPTER_FILES=src/air/spark/cocos-renderer.ts node tools/verify/spark-adapter-elements.cjs
+SPARK_ADAPTER_FILES=src/air/spark/cocos-renderer.ts node tools/verify/spark/spark-adapter-elements.cjs
 → exit 0；passed=true；categories={"cc":0,"gfx":0,"none":1,"removed":1}；findings=[]；rootExportLeakage=[]
 ```
 
@@ -258,7 +258,7 @@ grep -rn -E "CocosXrManager|updateStereoUnionCamera|SparkXr|xr\.requestSession|n
 | 命中 | 类别 | 判定 |
 | --- | --- | --- |
 | `src/pal/system-info/web/system-info.js:194` `typeof navigator.xr !== 'undefined'` | PAL 既有能力探测 | 与 Spark 无关，既有资产，不改 |
-| `tools/verify/spark-inventory.cjs` 46/54/83/84/194 | SPK-02 分类器的 XR 家族标签与「不搬运」裁定文本 | 属清单元数据，非 XR 实现 |
+| `tools/verify/spark/spark-inventory.cjs` 46/54/83/84/194 | SPK-02 分类器的 XR 家族标签与「不搬运」裁定文本 | 属清单元数据，非 XR 实现 |
 | `docs/UPSTREAM.md` 334/336/338 | SPK-01/10 偏差登记正文 | 文档，非实现 |
 
 `src/cocos/`（引擎源码）命中数 0：本仓引擎层不含 `CocosXrManager`/`updateStereoUnionCamera`/`SparkXr`。移植件 `src/CocosXrManager.js`（13 566 B）**未搬运**，`src/air/spark/` 内不存在该文件。
@@ -273,7 +273,7 @@ grep -rn -E "CocosXrManager|updateStereoUnionCamera|SparkXr|xr\.requestSession|n
 
 - 命令：`grep -rn "CocosXrManager\|updateStereoUnionCamera\|SparkXr\|xr-contract" src tools test docs build licenses`（过滤 `docs/evidence`）。
 - `src/**` 侧命中 **仅 4 处注释**：`cocos-renderer.ts:83 / 675 / 1018 / 1964`，内容是计划要求的「原 XR 管理器已移除」说明；**无任何代码引用**、无 `import`、无具名导出。
-- `tools/verify/spark-inventory.cjs:46/54/83/84/194` 与 `tools/build/register-spark-file-map.cjs:24` 的命中是移植件清单/登记文案（预期保留，非运行时引用）。
+- `tools/verify/spark/spark-inventory.cjs:46/54/83/84/194` 与 `tools/build/register-spark-file-map.cjs:24` 的命中是移植件清单/登记文案（预期保留，非运行时引用）。
 - 未达成项：`npm run typecheck`、`npm run build` 通过与「惰性外壳在无 XR 下正常出帧」的浏览器证据仍阻塞在 SPK-11/12 接线（见下）。
 
 ### SPK-11／SPK-12／SPK-13／SPK-14 — 进行中（2026-10-11 23:40 时点）
@@ -281,9 +281,9 @@ grep -rn -E "CocosXrManager|updateStereoUnionCamera|SparkXr|xr\.requestSession|n
 - **SPK-11/SPK-12（构建接线）未落地，接线子代理已失败退出**：`ageneral-purpose-fa336f4fe18bd6c1` 于 23:44 达 150 轮上限失败退出（`Reached the maximum turn limit`，164 次工具调用、2 460 万 token），**自述未修改任何文件**；实测 `git status` 对 `src/cc.config.json`、`src/exports/**`、`tools/build.mjs`、`tools/build/esm-helpers.cjs`、`tsconfig*.json` **零改动**，`src/exports/spark.ts` 与 `build/spark-rs/` **不存在**。直接症状：`cocos-spark-layer.ts:19` 的相对 import 把冻结树拉进根 `tsc` program，贡献 `vendor/spark/src/**` 182 个 error。
   - **实测外部符号面**（`vendor/spark/src` 全量 grep）：`from "three"` ×29、`from "three/addons/postprocessing/Pass.js"` ×3、`from "spark-rs"` ×5、`from "spark-rs/spark_rs_bg.wasm?arraybuffer&base64"` ×1、`from "fflate"` ×2。
   - **移植件（`E:/AIProMax/github/spark-cocosairjs`，只读）给出了可行架构**：其 `vendor/` 内含 `spark-rs/`、`spark_rs.js`、`spark_rs_bg.wasm`、`FFLATE-LICENSE`、`THREE-LICENSE`、`cocos/`；其 `package.json` devDeps 钉 `three@0.180.0 / fflate@0.8.2 / esbuild@0.25.10`，当前无 `node_modules`。⇒ `three` 由 alias 导向适配层（计划 §2.1 line 78 已把这 21+3 站点判为「不可改基线」）、`spark-rs` 由冻结 wasm-bindgen 胶水 + 冻结 wasm 提供、`fflate` 与 `?arraybuffer&base64` 装载器必须有真实来源。
-  - **三个缺口的处置（00:01 更新）**：① **`vendor/spark-rs/` 已落位**（代理 `af179f27196e7137`）：`spark_rs.js` 47 694 B / SHA `a4b2cc7226f2e4c9bf397b56da3520e6c6f7d65b55e486783ef9bffac3b4bf72`，`spark_rs_bg.wasm` 1 554 721 B / SHA `974320be5859f426967a2d9cc237e5eae1aca98b55e35087022d6d884b2dcce7` —— **与计划 §2.1 line 74 记录的指纹逐字节 MATCH**，且与移植件来源 `cmp` exit 0；新增 `tools/build/vendor-spark-rs-tree.cjs`（照 `vendor-spark-tree.cjs` 的 `--check/--write/--manifest` 结构，`--check` exit 0、`files:2`、`treeDigest 40a430c2…`）与 `tools/verify/spark-rs-audit.cjs`（exit 0），未改动 `decoder-audit.cjs`（其 `meshopt/draco/basis` 循环绑 `build/gltf-decoders/MANIFEST.md`，混入会回归）。清单在 `output/spark-rs/vendor-spark-rs-tree-20261012.json`。许可事实：spark-rs 胶水与 wasm 由 Spark MIT 覆盖（`licenses/LICENSE_spark.txt` == `vendor/spark/LICENSE`，1 088 B，SHA `51829693e5dccd9ca1daa093991faac3aaa93238eb8fd5f5cb4130af85791d64`，Copyright © 2025 WORLD LABS TECHNOLOGIES, INC.；`rust/Cargo.toml license="MIT"`），wasm 为**源等价发行件、未在本环境用 Rust 重建**；残余：编译进 wasm 的 Rust 传递依赖（wasm-bindgen、serde、serde-wasm-buildgen、half、ahash、web-sys）**尚无逐 crate 登记**，待决定是否补 `licenses/` 条目。② `fflate` 可用性已确证：`npm pack fflate@0.8.2` → **exit 0**，`output/spark-deps/fflate-0.8.2.tgz` 168 507 B（npm shasum `fc8631f5347812ad6028bbe4a2308b2792aa1dea`），未装进根 `node_modules`、未改依赖表；正按 `build/gltf-decoders/` 先例落 `build/fflate/` + `MANIFEST.md`（代理 `b7b95d295c45b47a` 进行中）。③ 生成器（代理 `3bc913b4bae51b63` 进行中）。
+  - **三个缺口的处置（00:01 更新）**：① **`vendor/spark-rs/` 已落位**（代理 `af179f27196e7137`）：`spark_rs.js` 47 694 B / SHA `a4b2cc7226f2e4c9bf397b56da3520e6c6f7d65b55e486783ef9bffac3b4bf72`，`spark_rs_bg.wasm` 1 554 721 B / SHA `974320be5859f426967a2d9cc237e5eae1aca98b55e35087022d6d884b2dcce7` —— **与计划 §2.1 line 74 记录的指纹逐字节 MATCH**，且与移植件来源 `cmp` exit 0；新增 `tools/build/vendor-spark-rs-tree.cjs`（照 `vendor-spark-tree.cjs` 的 `--check/--write/--manifest` 结构，`--check` exit 0、`files:2`、`treeDigest 40a430c2…`）与 `tools/verify/spark/spark-rs-audit.cjs`（exit 0），未改动 `decoder-audit.cjs`（其 `meshopt/draco/basis` 循环绑 `build/gltf-decoders/MANIFEST.md`，混入会回归）。清单在 `output/spark-rs/vendor-spark-rs-tree-20261012.json`。许可事实：spark-rs 胶水与 wasm 由 Spark MIT 覆盖（`licenses/LICENSE_spark.txt` == `vendor/spark/LICENSE`，1 088 B，SHA `51829693e5dccd9ca1daa093991faac3aaa93238eb8fd5f5cb4130af85791d64`，Copyright © 2025 WORLD LABS TECHNOLOGIES, INC.；`rust/Cargo.toml license="MIT"`），wasm 为**源等价发行件、未在本环境用 Rust 重建**；残余：编译进 wasm 的 Rust 传递依赖（wasm-bindgen、serde、serde-wasm-buildgen、half、ahash、web-sys）**尚无逐 crate 登记**，待决定是否补 `licenses/` 条目。② `fflate` 可用性已确证：`npm pack fflate@0.8.2` → **exit 0**，`output/spark-deps/fflate-0.8.2.tgz` 168 507 B（npm shasum `fc8631f5347812ad6028bbe4a2308b2792aa1dea`），未装进根 `node_modules`、未改依赖表；正按 `build/gltf-decoders/` 先例落 `build/fflate/` + `MANIFEST.md`（代理 `b7b95d295c45b47a` 进行中）。③ 生成器（代理 `3bc913b4bae51b63` 进行中）。
   - **`spark_rs.js` 的 wasm 加载事实（影响 alias 设计）**：该胶水**不含任何硬编码 wasm 路径**——标准 wasm-bindgen ESM（`export default __wbg_init(module_or_path)` + `initSync(module)` 接收 wasm 字节，仅当传入字符串/URL 时才 `fetch`），冻结的 `vendor/spark/src/wasm.ts` 通过 `spark-rs/spark_rs_bg.wasm?arraybuffer&base64` 由打包器把字节内联提供。⇒ 接线必须在**构建期内联** wasm 字节，不引入运行时 fetch 路径。
-- **SPK-13（验证与证据）**：静态门禁全量快照以后台任务采集（`verify:web-only`/`file-map`/`licenses`/`feature-exports`/`decoders`/`spark-adapter` + spark 路径 prettier）；当次全仓 `npm run typecheck` 实测 **207** error（其中 `spark-math.ts` 25、`cocos-renderer.ts` 由闭合代理处理中）。浏览器端到端（泼溅像素）证据阻塞在 SPK-11/12：SPK-09 专项探针已如实标 `SPK-INT=BLOCKED`——`CocosSparkLayer`/`CocosRenderer` 尚未进 `build/cocosair.module.js` 导出面。另记：`spark-adapter-elements.cjs` 的 `ENGINE_SURFACES`（`tools/verify/spark-adapter-elements.cjs:37-43`，depth=2）不含 gfx device 面，故 `gfx:Device`/`gfx:CommandBuffer` 一类标签**门禁无法核验**（实测拒绝），属工具面收窄，需在 SPK-13 终态前决定是否扩面。
+- **SPK-13（验证与证据）**：静态门禁全量快照以后台任务采集（`verify:web-only`/`file-map`/`licenses`/`feature-exports`/`decoders`/`spark-adapter` + spark 路径 prettier）；当次全仓 `npm run typecheck` 实测 **207** error（其中 `spark-math.ts` 25、`cocos-renderer.ts` 由闭合代理处理中）。浏览器端到端（泼溅像素）证据阻塞在 SPK-11/12：SPK-09 专项探针已如实标 `SPK-INT=BLOCKED`——`CocosSparkLayer`/`CocosRenderer` 尚未进 `build/cocosair.module.js` 导出面。另记：`spark-adapter-elements.cjs` 的 `ENGINE_SURFACES`（`tools/verify/spark/spark-adapter-elements.cjs:37-43`，depth=2）不含 gfx device 面，故 `gfx:Device`/`gfx:CommandBuffer` 一类标签**门禁无法核验**（实测拒绝），属工具面收窄，需在 SPK-13 终态前决定是否扩面。
 - **SPK-14（文档登记）**：子代理 `ageneral-purpose-b1bfb1f9cd7b79c8` 正在写 `docs/UPSTREAM.md` Spark 节（冻结提交 `c57ebb936a5d364e021a66a118204d599f6fdaa8`，MIT，`vendor/spark/`）、`docs/reference/spark-optional-entry.md`、`docs/reference/web-features.md`、`ai/README.md` 索引行与 `README.md` 边界说明；`docs/upstream-file-map.json` 的集成层行由本仓登记器 `tools/build/register-spark-file-map.cjs` 写入（当前 4 行 + `modifiedCount 202`），`spark-math.ts` 行待文件终态后重跑登记器。
 - **typecheck 闭合分工**：`cocos-renderer.ts` → `ageneral-purpose-7f14e3ca6020f635`；`spark-api-adapter.ts` + `cocos-spark-layer.ts` → `ageneral-purpose-e44a5d5427564837`；`spark-math.ts`（25 error，`writeMat4` 类辅助函数返回 `this` 不收敛 + `CCMat4.fromMat3` 引擎静态不存在）→ `ageneral-purpose-bd2694fbd48debd1`；`tests/math-parity` 等价复跑（`three` oracle 缺失，走 `output/` 隔离参考安装先例 `tools/benchmark/prepare-cost-retest.mjs:277`）→ `ageneral-purpose-fe233ab7ebaf0295`。
 
@@ -324,7 +324,7 @@ vendor 侧错误码直方：`TS2339` 54、`TS2307` 48（`Cannot find module 'thr
 ### SPK-04 落盘 / SPK-11 资产落位（2026-10-12 00:06 时点实测）
 
 - **`spark-math.ts` 类型闭合完成**：全仓 `npm run typecheck` 由 **207 → 182**（exit 2）。剩余 182 处**全部**在冻结树侧，按目录分布 `vendor/spark/src` 150 / `vendor/spark/src/dyno` 28 / `vendor/spark/src/generators` 4（原始输出留档 `output/spark-typecheck-20261012.txt`）；`src/air/spark/*.ts` 与仓内其余 **0 error**。⇒ 类型面唯一残留项即 SPK-11 接入形态问题（`cocos-spark-layer.ts:19` 相对 import 把冻结树拉进根 tsc 程序），与上文「硬事实 1」一致，生成式接入落地后应归零。
-- **适配层归属门禁**：`node tools/verify/spark-adapter-elements.cjs` → **exit 0**，`passed=true`，`exportedMembers 150 / annotatedMembers 150`，`findings=[]`，`rootExportLeakage=[]`，`categories cc 11 / gfx 1 / none 138 / removed 0`，`engineSymbolSurface 702`。
+- **适配层归属门禁**：`node tools/verify/spark/spark-adapter-elements.cjs` → **exit 0**，`passed=true`，`exportedMembers 150 / annotatedMembers 150`，`findings=[]`，`rootExportLeakage=[]`，`categories cc 11 / gfx 1 / none 138 / removed 0`，`engineSymbolSurface 702`。
 - **SPK-04 验收项 prettier**：`npx prettier --ignore-path /dev/null --write src/air/spark/cocos-renderer.ts` → exit 0；`--check src/air/spark/*.ts` → **exit 0（All matched files use Prettier code style!）**。此项此前为红（唯一红项 `spark-math.ts`，随后 `cocos-renderer.ts`），现全绿。
 - **`fflate` 资产已落位**（代理 `b7b95d295c45b47a`，接管此前提到的 `npm pack` 结论）：`npm pack fflate@0.8.2` → exit 0，`output/spark-deps/fflate-0.8.2.tgz` 168 507 B / SHA-256 `61fd5061e2fc8e5e3e3129f7f2fec7bd78a313e1bf4becbf1cc1cc9998d141dc`；发运目录 `build/fflate/` = `esm/browser.js` 89 198 B（`8cc1f687…22ea43e7`）+ `esm/browser.d.ts` 50 889 B + `LICENSE` 1 069 B（MIT，`Copyright (c) 2023 Arjun Barrett`）+ `package.json` 23 B（`{"type":"module"}`，照 gltf-decoders 惯例）+ `MANIFEST.md`。动态 `import()` 实测 **49** 个导出、exit 0，vendor 用到的 `unzipSync`/`Gunzip` 均在面上；`browser.js` 自身零 import（worker 走内联 Blob），故无额外依赖。未装进根 `node_modules`、未改 `package.json` 依赖表。
   - 事实修正：包内**无** `esm/index.js`，ESM 浏览器入口即 `esm/browser.js`（`esm/index.mjs` 是 import Node 内建 `module` 的纯 Node 入口，与 `lib/*.cjs`/`umd` 一并按 require/unpkg 条件丢弃）。
@@ -343,13 +343,13 @@ vendor 侧错误码直方：`TS2339` 54、`TS2307` 48（`Cannot find module 'thr
   - 接线踩到并修掉的一处构建事实：ccbuild 会把入口文件原文合成 `cc` 模块再交 rollup，**入口层不识别 TS 的内联 `type` 标注语法**——首次变体构建报 `Expected ',', got 'CocosRendererOptions'`，故 `src/exports/spark.ts` 只列值导出（与 `src/exports/spine.ts` 同形）；另 `pmrem.ts` 未导出 `PMREMLayout` 类型，已从入口去掉。
 - **门禁实测（00:26-00:28 逐条真实退出码）**：`npm run typecheck` → **exit 0，0 error**（路径：227 → 207 → 182 → 6 → **0**；vendor 182 处随接线整体消解）；`npm run build` → exit 0，默认 `build/cocosair.module.min.js` **3 713 427 B / sha 前缀 `779c288e647c17f63a08fee5`，与 spark 之前基线逐字节一致**，dev/min 两 bundle 的 `SparkRenderer|SplatMesh|CocosSparkLayer|spark-api-adapter|spark-runtime` 命中 **0** ⇒ §1.3 体积边界在接线后仍成立；spark **变体构建** `AIR_FEATURES=air,base,gfx-webgl2,spark AIR_OUT_DIR=output/spark-variant npm run build` → **exit 0**，`output/spark-variant/cocosair.module.js` 8 995 395 B 且含 `SparkRenderer`（5 处）/`CocosSparkLayer`（14 处）⇒ feature unit 真被编入可选产物；`npm run build:dts` → exit 0；`verify:file-map`（rows 1403 / modified 204，新增 `src/exports/spark.ts` 行）/ `verify:web-only` / `verify:licenses` / `verify:feature-exports` / `verify:decoders` / `verify:consumer` / `verify:spark-adapter`（150/150）全部 **exit 0**；`npx prettier --ignore-path /dev/null --check` 对集成层 5 文件 + 2 个工具文件 → exit 0。
 - **簿记被并发进程改坏的事件（如实记录，非本项目引入）**：23:48 一次并发写入把 `docs/upstream-file-map.json` 从 1397 行改为 **1194 行**（删 203 行）并把 **94 条 `upstreamPath: null` 改成 `air/…` 前缀**（AIR 原创行被当成上游抽取件），`docs/extraction-manifest.json` 从 1283 条改为 **1103 条**（删 263 加 83，新增项把 `src/air/action-input.ts` 等 AIR 文件登记为抽取条目）。症状：`verify:file-map` **exit 1 / FAIL 486 项**（`上游文件解析不到` + `缺 manifest 条目`），23:43 同命令还是 PASS。处置（可逆、先存档再复原）：损坏件留档 `output/upstream-file-map-corrupt-2348.json`、`output/extraction-manifest-corrupt-2348.json`，两份从 HEAD 复原，重跑 `tools/build/register-spark-file-map.cjs` → `verify:file-map` **exit 0**。风险提示：同一并发会话若再次跑该写入，簿记会再红；本仓 `docs/effects/**` 同时存在其他批次的未提交改动。
-- **SPK-04 数学对账（代理 `fe233ab7ebaf0295` 交付，verdict `PARTIAL`，未伪造 PASS）**：新增 `tools/verify/spark-math-parity.cjs` + `test/parity/spark-math-parity.test.ts` + `test/spark-math-parity.jest.config.js`，证据 `docs/evidence/spark/spk04-math-parity-20261011.json`（1000 迭代、种子 `0x5a17c0c0` 与移植件同序列）：`totalChecks 22001 / float32Components 152003 / float32BitMismatches 78497 / signedZeroMismatches 1502 / toleranceViolations 77000`（容差保持 2e-10/1e-8 **未放宽**）。隔离趟把残余定位到三类根因：① `spark-math.ts:1230` 四元数 `_w` 末因子写成 `cz`，应为 `sz`（three r180 与移植件 `air-math.js:497` 一致）——**真缺陷**；② `Matrix4.lookAt` 委托 `cc.Mat4.lookAt` 得 gl-matrix **视图基**，与 three 的**世界基**互为 3×3 转置（64/64 例转置后落入 2e-10，直接比较最大偏差 1.97）；③ `Matrix4.decompose`→`cc.Mat4.toSRT` 四元数取 `air = -reference`（504/1000，符号分支不同）。另记 ④ `makePerspective` 缺 `reversedDepth` 形参，默认 `coordinateSystem=2` 路径下逐位等价、本轮未触发。该代理另如实修正了自己一版 orchestrator 的缺陷（`shell:true` 导致 jest 未真正执行、复用了陈旧 results.json → 已改 argv 直调 + 新鲜度校验）。修复由代理 `ffde6f264f6f381a` 进行中，约束是「保持 `cc.*` 委托、不得写自有算法主体、不得靠改标签绕过门禁」。
+- **SPK-04 数学对账（代理 `fe233ab7ebaf0295` 交付，verdict `PARTIAL`，未伪造 PASS）**：新增 `tools/verify/spark/spark-math-parity.cjs` + `test/parity/spark-math-parity.test.ts` + `test/spark-math-parity.jest.config.js`，证据 `docs/evidence/spark/spk04-math-parity-20261011.json`（1000 迭代、种子 `0x5a17c0c0` 与移植件同序列）：`totalChecks 22001 / float32Components 152003 / float32BitMismatches 78497 / signedZeroMismatches 1502 / toleranceViolations 77000`（容差保持 2e-10/1e-8 **未放宽**）。隔离趟把残余定位到三类根因：① `spark-math.ts:1230` 四元数 `_w` 末因子写成 `cz`，应为 `sz`（three r180 与移植件 `air-math.js:497` 一致）——**真缺陷**；② `Matrix4.lookAt` 委托 `cc.Mat4.lookAt` 得 gl-matrix **视图基**，与 three 的**世界基**互为 3×3 转置（64/64 例转置后落入 2e-10，直接比较最大偏差 1.97）；③ `Matrix4.decompose`→`cc.Mat4.toSRT` 四元数取 `air = -reference`（504/1000，符号分支不同）。另记 ④ `makePerspective` 缺 `reversedDepth` 形参，默认 `coordinateSystem=2` 路径下逐位等价、本轮未触发。该代理另如实修正了自己一版 orchestrator 的缺陷（`shell:true` 导致 jest 未真正执行、复用了陈旧 results.json → 已改 argv 直调 + 新鲜度校验）。修复由代理 `ffde6f264f6f381a` 进行中，约束是「保持 `cc.*` 委托、不得写自有算法主体、不得靠改标签绕过门禁」。
 - **探针复跑**：`--playwright=` 必须传**绝对路径**（相对路径被 `require.resolve` 当包名，首轮三浏览器均 `Cannot find module`，属工具调用错误而非 SDK 失败；错误报告留档 `output/spark-probe-int-20261012.json`，`passed=false` 原样保留不重标）。复跑用 `--sdk=build/cocosair.module.spark.js`（探针只接受 `build/<name>.js` 形态）。
 
 ### SPK-13 浏览器证据：原生 gfx 全用例 + 逐通道像素对账（2026-10-12 实测，两项均 PASS）
 
-- **原生 gfx 全用例集**（`npm run verify:spark-adapter` 之外的运行侧）：`tools/verify/spark-native-gfx-probe.cjs --sdk=build/cocosair.module.spark.js --cases=SPK-C1,SPK-C2,SPK-C3,SPK-C4,SPK-C5,SPK-C6,SPK-INT` → **exit 0，`passed=true`，`fullyVerified=true`，`drift=[]`**，三引擎各 **7/7 PASS**（chromium 149.0.7827.55 / firefox 155.0 / webkit 26.6），`failCases`/`blockedCases`/`pageErrors`/`consoleErrors` 全空，逐用例 `glClean:true` 且 expected↔actual 逐项相等（整数 MRT 颜色、异步 PBO fence 回读精确性、array-layer view attach 等）。证据 `docs/evidence/spark/spk13-native-gfx-probe-full-20261012.json`（+ `-artifacts`）。此前 2026-10-11 的部分覆盖轮 `spk09-native-gfx-probe-20261011.json` 与调用错误轮 `output/spark-probe-int-20261012.json`（`passed=false`）**原样保留**，不重标。
-- **像素对账**（新增门禁 `tools/verify/spark-pixel-parity.cjs` + 探针页 `tools/debug/probes/spark-pixel-parity/frame.js`）：`--sdk=build/cocosair.module.spark.js` → **exit 0，`passed=true`，`drift=[]`，`sourceUnchanged=true`**；6 个程序化泼溅用例 × 3 引擎逐 **RGBA8 四通道**比对，**channelMismatch 全为 0**（`maxError=0`、`meanAbsoluteError=0`，无容差、无遮罩）：`procedural-grid-axes / seeded-random400 / procedural-sphere-points / procedural-text-splats / orthographic-camera / inset-viewport-scissor`（256×256，DPR 1）。
+- **原生 gfx 全用例集**（`npm run verify:spark-adapter` 之外的运行侧）：`tools/verify/spark/spark-native-gfx-probe.cjs --sdk=build/cocosair.module.spark.js --cases=SPK-C1,SPK-C2,SPK-C3,SPK-C4,SPK-C5,SPK-C6,SPK-INT` → **exit 0，`passed=true`，`fullyVerified=true`，`drift=[]`**，三引擎各 **7/7 PASS**（chromium 149.0.7827.55 / firefox 155.0 / webkit 26.6），`failCases`/`blockedCases`/`pageErrors`/`consoleErrors` 全空，逐用例 `glClean:true` 且 expected↔actual 逐项相等（整数 MRT 颜色、异步 PBO fence 回读精确性、array-layer view attach 等）。证据 `docs/evidence/spark/spk13-native-gfx-probe-full-20261012.json`（+ `-artifacts`）。此前 2026-10-11 的部分覆盖轮 `spk09-native-gfx-probe-20261011.json` 与调用错误轮 `output/spark-probe-int-20261012.json`（`passed=false`）**原样保留**，不重标。
+- **像素对账**（新增门禁 `tools/verify/spark/spark-pixel-parity.cjs` + 探针页 `tools/debug/probes/spark-pixel-parity/frame.js`）：`--sdk=build/cocosair.module.spark.js` → **exit 0，`passed=true`，`drift=[]`，`sourceUnchanged=true`**；6 个程序化泼溅用例 × 3 引擎逐 **RGBA8 四通道**比对，**channelMismatch 全为 0**（`maxError=0`、`meanAbsoluteError=0`，无容差、无遮罩）：`procedural-grid-axes / seeded-random400 / procedural-sphere-points / procedural-text-splats / orthographic-camera / inset-viewport-scissor`（256×256，DPR 1）。
   - 画面非空且两端相等：41 076 / 168 103 / 47 259 / 38 959 / 80 397 个非零 RGB 像素在三引擎上一致；`procedural-text-splats` 按引擎不同（chromium 34 648 / firefox 34 077 / webkit 33 370），但**同一引擎内 target==reference** 成立——文字泼溅依赖各引擎字体光栅化，这是如实读数而非缺陷。
   - 各自重复稳定：每端二次采样 `repeatStableSelf:true`（`channelMismatch=0`）；GL 错误 0、JS 错误 0；`splatsMatch`（激活数与逐网格 splat 数 `[250,6]` 相等）；`environmentMatch`（`contextAttributes` + unmasked renderer 同引擎一致）。
   - **走的是引擎自己的 gfx**：逐用例 `nativeIdentity` 七项断言全 true——`renderer.device === cc.director.root.device`、`renderer.getContext() === device.gl`、`pipeline instanceof cc.RenderPipeline`、`camera.window === 主窗口`、`layerOwnsApp:false`。
@@ -375,7 +375,7 @@ vendor 侧错误码直方：`TS2339` 54、`TS2307` 48（`Cannot find module 'thr
 ### SPK-11 资产/许可收口与 SPK-14 文档订正（2026-10-12）
 
 - **新增受审计面**：`vendor/spark-rs/{spark_rs_bg.wasm 1 554 721 B / 974320be…, spark_rs.js 47 694 B / a4b2cc72…, LICENSE 1 088 B / 51829693…（与 vendor/spark/LICENSE、licenses/LICENSE_spark.txt 逐字节）, MANIFEST.md}`；`licenses/LICENSE_fflate.txt` 1 069 B（= `build/fflate/LICENSE`）；`build/fflate/MANIFEST.md` 的消费段按实态改写为「构建期 alias 解析裸说明符，vendor 原文不改」，撤销原先「generator 重写两条 import」的失实措辞。
-- **新增门禁 `npm run verify:spark-assets`**（`tools/verify/spark-assets.cjs`，已入 `package.json`）：实测 `passed=true artifacts=12 failures=0`，exit 0。五组断言 = 两目录清单双向对账 + 许可原文一致 + `build/fflate/package.json {type:"module"}` + 默认产物隔离（两个 JS 与两份 map 无 WASM magic 且无 6 个 spark/fflate 标记）+ **内嵌反漂移**（生成运行时最长 base64 字面量解码后 sha/长度/字节 == 清单 `spark_rs_bg.wasm`，实测 `embedded-wasm 1 554 721 B / 974320be…` matchesAsset=true）。
+- **新增门禁 `npm run verify:spark-assets`**（`tools/verify/spark/spark-assets.cjs`，已入 `package.json`）：实测 `passed=true artifacts=12 failures=0`，exit 0。五组断言 = 两目录清单双向对账 + 许可原文一致 + `build/fflate/package.json {type:"module"}` + 默认产物隔离（两个 JS 与两份 map 无 WASM magic 且无 6 个 spark/fflate 标记）+ **内嵌反漂移**（生成运行时最长 base64 字面量解码后 sha/长度/字节 == 清单 `spark_rs_bg.wasm`，实测 `embedded-wasm 1 554 721 B / 974320be…` matchesAsset=true）。
   - 标记表有效性的正控制：变体产物里 `SparkRenderer`×5、`SplatMesh`×7 命中，默认产物 0；`spark_rs_bg.wasm`/`sparkjsdev`/`fflate` 在变体里同为 0 属预期（字节已内联、裸说明符已 alias），不是断言失效——已在证据 JSON 与 §9 写明，避免后人误读为漏检。
 - **许可登记**：`tools/verify/verify-licenses.cjs` REGISTRY 由 1 条 Spark（`ships: source`）改为 **3 条**（Spark 本体 `variant`、spark-rs WASM+glue `variant` + `decisionRequired:true`、fflate `variant` 且 `sourceOfTruth` 指 `build/fflate/LICENSE`）；`docs/license-decisions.json` 新增 `spark-rs WASM 与 wasm-bindgen glue` 处置 = **`pending`**（附三条备选路径与证据指针，明示「owner 闭合前 spark 变体不得作为 release 交付物；不阻塞默认产物」）。`npm run verify:licenses` → **exit 0，13 项登记 0 FAIL / 1 ATTENTION**（ATTENTION 即该 pending，如实暴露）。
 - **接线后的体积边界复采**（见 `docs/evidence/spark/spk12-bundle-boundary-wired-20261012.json`）：默认 26 项扫描 1379 / 可达 1152，**spark 可达节点 0**（8 个 spark 文件全 UNREACHABLE）；`,spark` 27 项可达 1159（+7）。默认 min 产物 3 713 427 B / `779c288e…` 与接线前逐字节一致。两轮 dep-graph 重写 `docs/upstream-file-map.json` 与运行前副本逐字节相同（425 695 B，unchanged=true），六行 `src/air/spark/**` + `src/exports/spark.ts` 保持 `upstreamPath:null` + `AIR Spark integration`。
@@ -386,12 +386,12 @@ vendor 侧错误码直方：`TS2339` 54、`TS2307` 48（`Cannot find module 'thr
 ### SPK-13 画布比例 × DPR 矩阵 + 采集器单位差（2026-10-12 18:04–18:42 UTC 实测）
 
 - **动机**：既有像素验收只在 256×256 / devicePixelRatio 1 单一窗口采集，比例恒定 ⇒ 无法暴露 viewport / 投影形状类不对称（用户既有验收纪律：UI/渲染验收须覆盖 5:4 / 1:1 / 超宽 + DPR≠1）。
-- **工具参数化**：`tools/verify/spark-pixel-parity.cjs` 新增 `--width/--height/--dpr`（允许集、整数与 [64,1024] 边界、`dpr ∈ {1,2}` 断言），同一组值以查询串**同时**下发到 target 与 reference 两个文档（`frame.js` 由 `width/height/dpr` 推导 `PHYS_W/PHYS_H`，两侧对称地驱动 `canvas.width/height`、`spark.renderSize`、`renderer.setPixelRatio`、`cc.createAirApp({pixelRatioCap})` 与 `cc.director.root.resize`）；报告 `viewport` 字段记录 css 尺寸、DPR、backing store 与推导说明。默认值 256×256×1 ⇒ 不传参时与历史采集逐字节同形。
+- **工具参数化**：`tools/verify/spark/spark-pixel-parity.cjs` 新增 `--width/--height/--dpr`（允许集、整数与 [64,1024] 边界、`dpr ∈ {1,2}` 断言），同一组值以查询串**同时**下发到 target 与 reference 两个文档（`frame.js` 由 `width/height/dpr` 推导 `PHYS_W/PHYS_H`，两侧对称地驱动 `canvas.width/height`、`spark.renderSize`、`renderer.setPixelRatio`、`cc.createAirApp({pixelRatioCap})` 与 `cc.director.root.resize`）；报告 `viewport` 字段记录 css 尺寸、DPR、backing store 与推导说明。默认值 256×256×1 ⇒ 不传参时与历史采集逐字节同形。
 - **矩阵结果（5 窗口 × 4 场景 × 3 浏览器 = 60 行，全部 `channelMismatch=0`）**：`square-dpr1` 256×256（非空像素 168 103 / 34 648 / 38 959 / 80 397，与接线前基线逐项一致）、`5x4-dpr1` 320×256（175 263 / 34 648 / 38 967 / 81 859）、`ultra-dpr1` 512×224（134 238 / 26 648 / 29 843 / 62 706）、`square-dpr2` 512×512（671 960 / 137 291 / 155 617 / 321 076）、`tall-dpr2` 448×1024（1 260 213 / 422 475 / 442 444 / 612 679）。三浏览器版本：chromium 149.0.7827.55 / firefox 155.0 / webkit 26.6；每窗口 `glErrors=0 jsErrors=0`、两端自身重复稳定、`splatsMatch`、`environmentMatch`、`nativeIdentity` 七项断言全通过、anti-cheat 请求集为空；负控（只扰动 target 相机）逐窗口把差异从 0 推到 239 534 / 261 715 / 201 631 / 957 666 / 1 742 525。绑定产物 `build/cocosair.module.spark.js` sha `689c29100803ad10…`（与 SPK-12 变体构建同字节）。汇总证据 `docs/evidence/spark/spk13-pixel-parity-viewport-matrix-20261012.json`（69 470 B，逐行含 dims / viewport / 非空计数 / 各类断言位 / 产物路径）。
 - **矩阵抓到的真实缺陷（在采集器，不在引擎）**：首轮 DPR=2 趟三浏览器一致 FAIL，`channelMismatch 983560/1048576`（94 % 通道），两端各自稳定而 reference 画面是 target 的 **2× 放大裁切**。根因是**单位制差**：target 上报的是原生 gfx 的**设备像素** viewport，而 three 的 `WebGLRenderer.setViewport/setScissor` 收 **CSS 像素**并在内部乘渲染器像素比（只读移植件 `dist/three-reference.js:15570`、渲染路径 `:17621-17622`）；DPR=1 时两制重合 ⇒ 单窗口采集**结构上不可能**发现它。修复只动 `tools/debug/probes/spark-pixel-parity/frame.js` 的 `adopt()`（除以 `DPR` 后再交给 reference 渲染器），引擎侧零改动。
   - 交叉验证（不靠断言声明）：修复前 `output/spark-pixel-parity-viewport-square-dpr2.json` 原样留档并转录 `docs/evidence/spark/spk13-pixel-parity-viewport-dpr2-before-unit-fix-20261012.json`（`passed=false` 不重标）；PNG 由确定性写盘（同一 `writePng`，仅行序翻转），故字节相等 ⇔ 像素相等。修复后 `target.png` 与 `reference.png` md5 同为 `edf9cd3ebc2c878b76c6230a109528ab`，而修复前的 `target.png` 也是同一 md5、只有 `reference.png` 是 `8aa1d9d26b4f4239c62e16d1ad676843` ⇒ 同时证明「达到一致」与「改动没有触碰引擎路径」。
 - **本轮被自己污染的一次采集（如实记录）**：`square-dpr1` 首趟 12 行像素全 PASS，但 `drift=1 ["ai/plans/spark-integration.md"]` ⇒ 门禁判 `passed=false`（该文件在采集器的 `fingerprintFiles` 面上，我在窗口运行期间编辑了计划文件）。未重标、未删除，留档 `output/spark-pixel-parity-final-square-dpr1.json`，并在窗口外重采得 `...-square-dpr1-02.json`（`drift=0`）。教训：跑采集窗口期间不得改动 `src/vendor/build/tools/docs` 与 `fingerprintFiles` 覆盖的任何文件（含 `ai/**`）。
-- **Prettier 与门禁复跑（矩阵之后、逐条真实退出码）**：`npx prettier --ignore-path /dev/null --write` 对 `tools/debug/probes/spark-pixel-parity/frame.js`、`tools/verify/spark-pixel-parity.cjs`、`tools/verify/verify-licenses.cjs`、`tools/verify/license-audit.cjs` → exit 0，随后 `--check` 上述四件 + `tools/verify/spark-assets.cjs` → **exit 0（All matched files use Prettier code style!）**；`verify:doc-refs` exit 0（216 docs / 1742 refs / unresolved 0）、`verify:licenses` / `verify:spark-assets` / `verify:file-map`（PASS）/ `verify:feature-exports` / `verify:spark-adapter` 全 exit 0。
+- **Prettier 与门禁复跑（矩阵之后、逐条真实退出码）**：`npx prettier --ignore-path /dev/null --write` 对 `tools/debug/probes/spark-pixel-parity/frame.js`、`tools/verify/spark/spark-pixel-parity.cjs`、`tools/verify/verify-licenses.cjs`、`tools/verify/license-audit.cjs` → exit 0，随后 `--check` 上述四件 + `tools/verify/spark/spark-assets.cjs` → **exit 0（All matched files use Prettier code style!）**；`verify:doc-refs` exit 0（216 docs / 1742 refs / unresolved 0）、`verify:licenses` / `verify:spark-assets` / `verify:file-map`（PASS）/ `verify:feature-exports` / `verify:spark-adapter` 全 exit 0。
 - **文档订正（消除接线后残留的预言式表述）**：`README.md` §限制（原称「可选入口尚未接入构建、`build/spark-rs/` 未落位」）改实态：feature unit 已落地但只经变体构建、`package.json` 无 `./spark` 子路径与 `files` 条目（受 crate 许可 `pending` 阻塞）、WASM 构建期内联且无可替换路径；`docs/reference/web-features.md` §Spark 同批订正（含「不内嵌任何 JS 产物」「需应用托管」两条）；`docs/notes/spark-asset-sourcing.md` §1 加「2026-10-12 接线后的实态订正」段（§2 表格保留 2026-10-11 采集原样，因其标题即「采集时点结果」）；`docs/reference/spark-optional-entry.md` 补矩阵证据指针。`ai/plans/spark-integration.md` §1.2 状态列由「待实施」回写为实测状态（SPK-04 标 **PARTIAL**、SPK-11/12 标形态偏离/范围收窄），并新增 §5.1 三条 owner 待决项。
 
 ### SPK-13 收尾：16 门禁电池的两条红灯与 dev 产物哈希漂移（2026-10-12 19:52–19:56 UTC 实测）
@@ -404,12 +404,12 @@ vendor 侧错误码直方：`TS2339` 54、`TS2307` 48（`Cannot find module 'thr
 
 ### SPK-13 扩展档：分数 DPR 与 DPR 3 窗口 + 采集器允许集自审（2026-10-12 19:00–19:11 UTC 实测）
 
-- **盲区的来源是我自己**：首批矩阵把采集器的 `--dpr` 允许集写成 `{1,2}`，等于把「单窗口盲区」复制成了「双档位盲区」——分数设备像素比（1.25/1.5 这类实际笔电档位）与 DPR 3 结构上不可测。本轮把它扩到 `{1, 1.5, 2, 3}`，两端镜像断言：`tools/verify/spark-pixel-parity.cjs`（`[1,1.5,2,3].includes(requestedDpr)`）与 `tools/debug/probes/spark-pixel-parity/frame.js`（同一集合 + 拒绝 `WIDTH*DPR`/`HEIGHT*DPR` 非整数 + 设备边长 ≤ 1024）。加整数性守卫是为了不让 `Math.round` 把双重舍入悄悄吃掉。引擎与 `vendor/` 零改动；两件文件 `npx prettier --ignore-path /dev/null --check` → exit 0。
+- **盲区的来源是我自己**：首批矩阵把采集器的 `--dpr` 允许集写成 `{1,2}`，等于把「单窗口盲区」复制成了「双档位盲区」——分数设备像素比（1.25/1.5 这类实际笔电档位）与 DPR 3 结构上不可测。本轮把它扩到 `{1, 1.5, 2, 3}`，两端镜像断言：`tools/verify/spark/spark-pixel-parity.cjs`（`[1,1.5,2,3].includes(requestedDpr)`）与 `tools/debug/probes/spark-pixel-parity/frame.js`（同一集合 + 拒绝 `WIDTH*DPR`/`HEIGHT*DPR` 非整数 + 设备边长 ≤ 1024）。加整数性守卫是为了不让 `Math.round` 把双重舍入悄悄吃掉。引擎与 `vendor/` 零改动；两件文件 `npx prettier --ignore-path /dev/null --check` → exit 0。
 - **冒烟趟（1 场景 × 3 引擎，320×256@1.5）**：`output/spark-pixel-parity-frac-smoke.json` → `passed=true`，三引擎 `channelMismatch=0`、非空 394 091、负控 0→588 444、`drift=0`。
 - **正式三窗口 36 行（逐档退出码见 `output/log-frac-summary.txt`，全部 exit=0）**：`5x4-dpr15`（320×256@1.5，背衬 480×384）、`tall-dpr15`（224×512@1.5，336×768）、`square-dpr3`（256×256@3，768×768；chromium 非空 1 511 791，webkit 负控 0→2 154 476）。每窗口 4 场景 × 三浏览器 = 12 行，**36 行全部 `channelMismatch=0`**、`glErrors=0 jsErrors=0`、两端自身重复稳定、`splatsMatch`、`environmentMatch`、`nativeIdentity` 七项断言全真、`drift=0`、`sourceUnchanged=true`。装配产物 `docs/evidence/spark/spk13-pixel-parity-viewport-matrix-extended-20261012.json`（40 241 B，rollup 含 `windowsAllPassed=true` 与 4 条 `notClaimed`），24 张 chromium target/reference PNG 随件落 `...-extended-20261012-artifacts/<tag>/<case>-{target,reference}.png` 供肉眼复核。
 - **与首批 60 行的关系（不夸大）**：首批在允许集收窄之前采集，其 `sourceFreeze` 摘要绑定旧采集器字节，所以本轮**没有**冒充「同一采集器下的 96 行」；理由与限度写进扩展文件的 `noteOnPredecessorEvidence`——入参断言只做了放宽，DPR∈{1,2} 的采集路径逐字等价，新加的尺寸守卫对旧窗口尺寸恒真。
 - **门禁面两条自审（合成 fixture 实测，跑完即删）**：
-  1. `tools/verify/spark-adapter-elements.cjs` 的 `ENGINE_SURFACES` 现含 `src/cocos/gfx/base/device.ts` 与 `src/exports/gfx-webgl2.ts`；用四行 fixture 验证：伪造符号报 `ENGINE_ELEMENT_NOT_EXPORTED`，而 `gfx:Device` / `gfx:CommandBuffer` / `gfx:WebGL2Device` 均**不**报该码 ⇒ 标签可核验。台账 SPK-13 段早前记的「`ENGINE_SURFACES` 不含 gfx device 面，需在终态前决定是否扩面」**判定过期，已闭合**。
+  1. `tools/verify/spark/spark-adapter-elements.cjs` 的 `ENGINE_SURFACES` 现含 `src/cocos/gfx/base/device.ts` 与 `src/exports/gfx-webgl2.ts`；用四行 fixture 验证：伪造符号报 `ENGINE_ELEMENT_NOT_EXPORTED`，而 `gfx:Device` / `gfx:CommandBuffer` / `gfx:WebGL2Device` 均**不**报该码 ⇒ 标签可核验。台账 SPK-13 段早前记的「`ENGINE_SURFACES` 不含 gfx device 面，需在终态前决定是否扩面」**判定过期，已闭合**。
   2. `docs/upstream-file-map.json` 的 spark 行实测为 **6 行**（五个 `src/air/spark/` 文件 + `src/exports/spark.ts`），形态 `upstreamPath: null` + `baseline: "AIR Spark integration"`，且 `node tools/build/register-spark-file-map.cjs --check` → `wouldAdd=[]`、`modifiedCount 204 == declared 204`、exit 0。据此订正 `docs/UPSTREAM.md` Deviation-07 内那句「复跑时该五行实测为 `upstreamPath: "air/spark/…"` + cocos4 baseline」——它是对当前态的假陈述。
 - **SPK-04 逐位残差已转为正式偏差登记**：新增 `docs/UPSTREAM.md` §Spark 数学层逐位残差 deviation，写明两类根因（真实位差 605 = `parented lookAt matrix` 602 + `Euler from quaternion` 3，isolated 趟不归零；仅 ±0 符号零 1505 = `projection inverse` 1000 + `inverse` 505）、`toleranceViolations 0` 与最大绝对误差 1.53e-11、与 §1.3 复用纪律的冲突点、96 行像素证据的影响面界定，以及收紧判据到 `float32BitMismatches == 0` 的恢复路径。残余事项 6 里「是否另立条目」待定项就此定为**已立**，owner 仍需裁定的只剩「是否放弃委托」。
 
@@ -417,7 +417,7 @@ vendor 侧错误码直方：`TS2339` 54、`TS2307` 48（`Cannot find module 'thr
 
 ### SPK-13 扩展档第二批：Windows 缩放档 1.25 / 1.375 入允许集（2026-10-12 19:19–19:23 UTC 实测）
 
-- **上一批自己留下的第二层盲区**：允许集当时是 `{1, 1.5, 2, 3}`，即「分数档只测了 1.5」——而 Windows 缩放的默认档位恰恰是 **1.25 与 1.375**（100/125/150/175% 序列）。残余事项 9 里这条当时是**写明的未覆盖**，本轮按自己的口径收口：`tools/verify/spark-pixel-parity.cjs` 与 `tools/debug/probes/spark-pixel-parity/frame.js` 同步放宽到 `{1, 1.25, 1.375, 1.5, 2, 3}`，整数设备像素与 ≤1024 边长两条守卫不变（1.25/1.375 只有在 `WIDTH`/`HEIGHT` 为 4 或 32 的倍数时才允许，否则采集器直接拒绝，避免用 `Math.round` 掩盖双重舍入）。两件文件 `node --check` 通过、`npx prettier --ignore-path /dev/null --check` exit 0；引擎与 `vendor/` 零改动。
+- **上一批自己留下的第二层盲区**：允许集当时是 `{1, 1.5, 2, 3}`，即「分数档只测了 1.5」——而 Windows 缩放的默认档位恰恰是 **1.25 与 1.375**（100/125/150/175% 序列）。残余事项 9 里这条当时是**写明的未覆盖**，本轮按自己的口径收口：`tools/verify/spark/spark-pixel-parity.cjs` 与 `tools/debug/probes/spark-pixel-parity/frame.js` 同步放宽到 `{1, 1.25, 1.375, 1.5, 2, 3}`，整数设备像素与 ≤1024 边长两条守卫不变（1.25/1.375 只有在 `WIDTH`/`HEIGHT` 为 4 或 32 的倍数时才允许，否则采集器直接拒绝，避免用 `Math.round` 掩盖双重舍入）。两件文件 `node --check` 通过、`npx prettier --ignore-path /dev/null --check` exit 0；引擎与 `vendor/` 零改动。
 - **冒烟趟（chromium，256×256@1.375）**：`output/spark-pixel-parity-frac375-smoke.json` → `passed=true`、`channelMismatch=0`、非空 317 700、负控 0→452 698、`drift=0`、`sourceUnchanged=true`，exit 0。
 - **正式三窗口 36 行（逐档退出码见 `output/log-frac2-summary.txt`，三条全 exit=0）**：`5x4-dpr125`（320×256@1.25，背衬 400×320）、`ultra-dpr125`（512×224@1.25 超宽，640×280）、`square-dpr1375`（256×256@1.375，352×352）。每窗口 4 场景 × 三浏览器 = 12 行，**36 行全部 `channelMismatch=0`**、`glErrors=0 jsErrors=0`、两端自身重复稳定、`splatsMatch`/`environmentMatch`/`nativeIdentity` 全真、`drift=0`、`sourceUnchanged=true`；三引擎负控同值且非零（408 733 / 314 954 / 452 698 ⇒ 比较面确实在动）。chromium 侧非空像素数样例：`seeded-random400` 273 770（1.25 5:4）、209 610（1.25 超宽）、317 700（1.375 方屏）。
 - **累计与装配**：扩展证据文件由装配器 `output/assemble-frac-evidence.cjs` **整体重生成**（不手改 JSON）→ `docs/evidence/spark/spk13-pixel-parity-viewport-matrix-extended-20261012.json`（78 676 B，`windows` 6 个 / `rowsTotal 72` / `rowsPassed 72` / `channelMismatchSum 0` / `maxErrorSum 0` / `windowsAllPassed true`），PNG 证据 24 → **48** 张（每窗口 chromium 的 target+reference × 4 场景）。与首批 60 行合计 **132 行**，档位覆盖 `{1, 1.25, 1.375, 1.5, 2, 3}` × 比例 `{1:1, 5:4, 超宽 512×224, 竖屏 224×512}`。
@@ -425,16 +425,16 @@ vendor 侧错误码直方：`TS2339` 54、`TS2307` 48（`Cannot find module 'thr
 
 - **文档改动后的门禁复跑**：`verify:doc-refs` exit 0（216 docs / 1746 refs / unresolved 0 / staleBaseline 0）。**格式面口径核实**：`format:check` 的 glob 只覆盖 `examples/**`、`docs/manual/examples/**`、`tools/debug/probes/**/*.{ts,js,json,html}` 与列名的几件文件，**不含** `ai/**.md`、`docs/UPSTREAM.md`、`docs/reference/**.md`，且 `.prettierignore` 直接排除 `docs/evidence/`；`npx prettier --ignore-path /dev/null --check` 对 `ai/plans/*.md`+`ai/ledgers/*.md` 的实测是 **34 个同批任务书/台账同样 warn**，`docs/UPSTREAM.md` 在 HEAD 版本就已 warn（提取到 `output/_pre_upstream.md` 复验）。⇒ 本页与计划页保持不重排（与仓内既有惯例一致），本轮只保证**在格式面内**的两件采集器文件 exit 0。
 
-### SPK-13 数据面缺口闭合：`tools/verify/spark-data-parity.cjs`（移植件 `tests/data-parity.mjs` 的等价复跑，2026-10-12 19:30–19:35 UTC 实测）
+### SPK-13 数据面缺口闭合：`tools/verify/spark/spark-data-parity.cjs`（移植件 `tests/data-parity.mjs` 的等价复跑，2026-10-12 19:30–19:35 UTC 实测）
 
-- **缺口是完成度审计查出来的，不是别人指出的**：§SPK-13 要求「移植件既有 **CPU/WASM** 与数学套件在新仓等价复跑（如保留：`tests/math-parity`、`tests/data-parity` 的等价物）」。本仓只有 `tools/verify/spark-math-parity.cjs`（SPK-04 那条），而移植件 `tests/` 下确实存在 `data-parity.mjs`（521 行）——条件「如保留」成立，此前**从未复跑**，且 `tools/verify/decoder-audit.cjs` 里 `spark|spz|ply|splat` 零命中（它审的是引擎自有解码器），132 行像素证据的 6 个场景又全是程序化生成（无文件解码路径）。三条合起来证明：数据面当时**没有任何**门禁覆盖。
-- **落地的采集器**：`tools/verify/spark-data-parity.cjs`（+ `package.json` 的 `verify:spark-data-parity`）。它测的是**本仓实际发运的那份** WASM 与 glue：先断言 `vendor/spark-rs/spark_rs_bg.wasm` SHA `974320be…` / `spark_rs.js` SHA `a4b2cc72…` 与 SPK-11 审计值一致，且 fixture manifest 的 `wasmSha256` 与之相同；因本仓 `type: commonjs` 而 glue 是 ESM，改为**按已断言字节的 data URL 双实例导入**（尾标记区分实例），不复制文件、不改 `vendor/`。契约族：`fixture-hash`（逐件字节数 + SHA-256）、`header`（.rad 头）、`decode/packed|extended`（整体推流 vs `[1,2,5,13,257,65536,65537…]` 不规则分块必须逐字节同解，含 `expectError` 双实例同文本抛错）、`sort16|sort32`（5 变体 × 独立稳定无符号键 oracle，含越界写守卫 `0xdeadbeef` 哨兵）、`lod`（建树 + `init/share/dispose` + standard/dynamic 遍历）、`raycast`（packed/extended 缓冲）。
+- **缺口是完成度审计查出来的，不是别人指出的**：§SPK-13 要求「移植件既有 **CPU/WASM** 与数学套件在新仓等价复跑（如保留：`tests/math-parity`、`tests/data-parity` 的等价物）」。本仓只有 `tools/verify/spark/spark-math-parity.cjs`（SPK-04 那条），而移植件 `tests/` 下确实存在 `data-parity.mjs`（521 行）——条件「如保留」成立，此前**从未复跑**，且 `tools/verify/decoder-audit.cjs` 里 `spark|spz|ply|splat` 零命中（它审的是引擎自有解码器），132 行像素证据的 6 个场景又全是程序化生成（无文件解码路径）。三条合起来证明：数据面当时**没有任何**门禁覆盖。
+- **落地的采集器**：`tools/verify/spark/spark-data-parity.cjs`（+ `package.json` 的 `verify:spark-data-parity`）。它测的是**本仓实际发运的那份** WASM 与 glue：先断言 `vendor/spark-rs/spark_rs_bg.wasm` SHA `974320be…` / `spark_rs.js` SHA `a4b2cc72…` 与 SPK-11 审计值一致，且 fixture manifest 的 `wasmSha256` 与之相同；因本仓 `type: commonjs` 而 glue 是 ESM，改为**按已断言字节的 data URL 双实例导入**（尾标记区分实例），不复制文件、不改 `vendor/`。契约族：`fixture-hash`（逐件字节数 + SHA-256）、`header`（.rad 头）、`decode/packed|extended`（整体推流 vs `[1,2,5,13,257,65536,65537…]` 不规则分块必须逐字节同解，含 `expectError` 双实例同文本抛错）、`sort16|sort32`（5 变体 × 独立稳定无符号键 oracle，含越界写守卫 `0xdeadbeef` 哨兵）、`lod`（建树 + `init/share/dispose` + standard/dynamic 遍历）、`raycast`（packed/extended 缓冲）。
 - **结果（真实计数）**：`{"passed":72,"failed":0,"skipped":3,"goldenMatch":39,"goldenOwnBaseline":10,"goldenAbsent":0}`，`simd=true`，exit 0；连跑两次逐字节同解 ⇒ 确定性。39 例与外部冻结金标准逐位一致（每个 typed array 的 `{type,length,sha256}`，即最终上传缓冲的完整位模式），10 例是 `sort*`——移植件对这一族**本就不冻 golden**（它靠独立 oracle 断言），本页额外把它们写入本仓自持基线 `docs/evidence/spark/spk13-data-parity-goldens-20261012.json`（49 例），此后 `--own-goldens` 默认同时校验外部与仓内两份。证据 `docs/evidence/spark/spk13-data-parity-20261012.json`（111 699 B）。
 - **门禁自证（不是「跑绿就算」）**：把仓内基线复制一份、只翻转 `packed/synthetic-sh3.ply` 的 `packed.sha256` 首位十六进制字符，再跑 → `{"passed":71,"failed":1,…}` 且 **exit 1**（临时件跑完即删）。⇒ golden 比较分支真实可达，不是空断言。
 - **默认跳过 3 个上游示例资产（`butterfly.spz`/`furry-logo-pedestal.spz`/`sutro.zip`）**：manifest 明写仓库代码 MIT、但**资产级再分发许可未确认**（`license.status: asset-specific-license-unverified`），本采集器默认不读取，需 `--include-remote` 显式开启；`--fixtures` 目录**只读**，工具唯一写面是 `--out` 与 `--write-own-goldens`，且后者拒绝覆盖外部金标准。
 - **移植件最后一族未复跑，已如实写进 `notClaimed`**：`cpu-package/*`（导入两份已构建 Spark 包，比 65536 个 half 模式的 `fromHalf`/`toHalf` 与 256 组 `setPackedSplat`/`unpackSplat`/`encodeExtSplat` 边界）比较的是**发行包对发行包**，本仓无同形可导入产物（变体 bundle 面向浏览器）。本仓的等价保证改由三条承担：`vendor-spark-tree.cjs --check`（本体逐字节冻结）、`spark-runtime-tree.cjs --check`（运行时子图由冻结树再生成）、132 行像素证据（编码若不同必然移动像素）。此为**口径替换**而非同一族复跑，记在残余事项 12。**该口径替换已于同日撤销**：`verify:spark-cpu-parity` 在浏览器内以本仓变体产物复跑了这一族，见文末「SPK-13 CPU 编码面收口」补记。
 
-- **落地面与复跑门禁（19:37 UTC 实测退出码）**：新增文件 `tools/verify/spark-data-parity.cjs`、`docs/evidence/spark/spk13-data-parity-20261012.json`、`docs/evidence/spark/spk13-data-parity-goldens-20261012.json`；`package.json` 加一条 `verify:spark-data-parity`（门禁面 16 → **17 项**）；文档面 `docs/reference/spark-optional-entry.md`（新增解码段）与 `docs/reference/web-features.md`（把「字节身份」与「解码行为」两条门禁并列）。`typecheck` exit 0、`verify:spark-adapter` / `verify:spark-assets` / `verify:licenses` / `verify:file-map` / `verify:feature-exports` / `verify:web-only` / `verify:decoders` / `vendor-spark-tree --check` / `spark-runtime-tree --check` / `register-spark-file-map --check` / `verify:doc-refs`（216 docs / **1749** refs / unresolved 0）全部 exit 0。`package.json` 在 prettier 下 warn 属**既存**（HEAD 版本同样 warn，且它不在 `format:check` glob 内）；新工具自身 prettier `--check` exit 0。**未跑** `npm run build`：构建会自增 `AIR_BUILD_NUMBER` 并改写 `build/` 指纹（见残余事项 11），本轮无源码改动，不需要以失效既有指纹为代价。
+- **落地面与复跑门禁（19:37 UTC 实测退出码）**：新增文件 `tools/verify/spark/spark-data-parity.cjs`、`docs/evidence/spark/spk13-data-parity-20261012.json`、`docs/evidence/spark/spk13-data-parity-goldens-20261012.json`；`package.json` 加一条 `verify:spark-data-parity`（门禁面 16 → **17 项**）；文档面 `docs/reference/spark-optional-entry.md`（新增解码段）与 `docs/reference/web-features.md`（把「字节身份」与「解码行为」两条门禁并列）。`typecheck` exit 0、`verify:spark-adapter` / `verify:spark-assets` / `verify:licenses` / `verify:file-map` / `verify:feature-exports` / `verify:web-only` / `verify:decoders` / `vendor-spark-tree --check` / `spark-runtime-tree --check` / `register-spark-file-map --check` / `verify:doc-refs`（216 docs / **1749** refs / unresolved 0）全部 exit 0。`package.json` 在 prettier 下 warn 属**既存**（HEAD 版本同样 warn，且它不在 `format:check` glob 内）；新工具自身 prettier `--check` exit 0。**未跑** `npm run build`：构建会自增 `AIR_BUILD_NUMBER` 并改写 `build/` 指纹（见残余事项 11），本轮无源码改动，不需要以失效既有指纹为代价。
 
 ## 残余事项
 
@@ -455,7 +455,7 @@ vendor 侧错误码直方：`TS2339` 54、`TS2307` 48（`Cannot find module 'thr
 ## SPK-13 CPU 编码面收口：`verify:spark-cpu-parity`（2026-10-12 补记）
 
 **来路**：上一轮做「任务书条款 → 实际产物」对账时，发现移植件 `tests/data-parity.mjs` 的 `cpu-package/*` 族没有被复跑，当时以口径替换登记（残余事项 12 ①）。
-这一轮不满足口径替换，按 §1.3 复用纪律与 SPK-13 验收条把它**真跑了**：新增 `tools/verify/spark-cpu-parity.cjs` + `tools/debug/probes/spark-cpu-parity/{index.html,cpu-parity.js}`。
+这一轮不满足口径替换，按 §1.3 复用纪律与 SPK-13 验收条把它**真跑了**：新增 `tools/verify/spark/spark-cpu-parity.cjs` + `tools/debug/probes/spark-cpu-parity/{index.html,cpu-parity.js}`。
 
 **与被比较产物的关系**：被测一侧是**本仓实际发运的产物** `build/cocosair.module.spark.js` 里的 `cc.sparkRuntime`（不是 vendor 源、也不是移植件的发行包），
 对照一侧是只读移植仓的冻结参考包 `dist/spark-reference.js`。因此本门禁替代了原来的三条间接承担（vendor 逐字节冻结 + 子图再生成 + 像素证据）在**编码语义**这一层的缺口，
@@ -498,18 +498,18 @@ vendor 侧错误码直方：`TS2339` 54、`TS2307` 48（`Cannot find module 'thr
 
 ```bash
 npm run verify:spark-cpu-parity   # 需 --out=<output/*.json>，参考包路径默认 ../spark-cocosairjs（只读）
-node tools/verify/spark-cpu-parity.cjs --out=output/spark-cpu-parity-full-20261012.json --playwright=<绝对路径 playwright>
+node tools/verify/spark/spark-cpu-parity.cjs --out=output/spark-cpu-parity-full-20261012.json --playwright=<绝对路径 playwright>
 ```
 
 ## SPK-13 比例不一致像素面收口：`verify:spark-dpr-mismatch`（2026-10-12 补记）
 
 - **来路**：残余事项 9 的第一条方法面缺口。此前 72 行像素矩阵里每行的 `deviceScaleFactor` 与页面被要求渲染的 `dpr` 始终相等，于是「浏览器缩放与实际请求比例不一致」这条最日常的 Windows 路径从未进过比较面——加档位补不了它。
-- **做法**：不新建探针。`tools/verify/spark-dpr-mismatch-parity.cjs` **只读**驱动 `spark-pixel-parity` 已验收的探针文档（`index.html`/`reference.html`/`frame.js` 本轮一字未改），每行给浏览器 context 设一个 `deviceScaleFactor`、再在 URL 里要求另一个 `dpr`；参考端仍 adopt 目标端原生 float32 相机/视口/裁剪矩形，所以声称的仍是 splat 光栅化/排序/混合链。
+- **做法**：不新建探针。`tools/verify/spark/spark-dpr-mismatch-parity.cjs` **只读**驱动 `spark-pixel-parity` 已验收的探针文档（`index.html`/`reference.html`/`frame.js` 本轮一字未改），每行给浏览器 context 设一个 `deviceScaleFactor`、再在 URL 里要求另一个 `dpr`；参考端仍 adopt 目标端原生 float32 相机/视口/裁剪矩形，所以声称的仍是 splat 光栅化/排序/混合链。
 - **矩阵**：4 组错配 `2↔1`(256²)、`1↔2`(256²)、`3↔1.5`(320×256，5:4)、`1.5↔3`(224×340，竖屏) × 6 场景 × 3 浏览器 = **72 行**。6 场景不是手抄：采集器把 case id 从 `spark-pixel-parity.cjs` 只读解析出来做**等值断言**，上游增删或改名场景会直接把本门禁打红，而不是静默缩面（这条断言本身是补记时发现的：早先注释声称有守卫但代码里没有）。
 - **结果**：72/72 行 PASS，`rowsWithMismatchProven=72`（每行两端实测 `devicePixelRatio` 确实 ≠ 请求比例且两端一致）、`rowsByteIdentical=72`（sha256 over raw bytes，等价每 RGBA8 通道字节差为 0）、`rowsBackingStoreFollowsAskedRatio=72`（drawing buffer 跟随**请求**比例而非设备比例）、GL/JS 错误 0、每行 negative control（目标端相机 x+=0.2 且不回头 adopt）必须让哈希变化才算 PASS。证据三份：`docs/evidence/spark/spk13-dpr-mismatch-parity-{chromium,firefox,webkit}-20261012.json`。
 - **与像素门禁的方法差异（写进报告 `methodDifference`）**：单回环源，不复制像素门禁的双源反作弊；隔离性改由请求集合承担，且只按请求 **pathname** 判定——探针文档的导航 URL 天然在 query 里带 `sdk=`，按整串子串匹配会把文档自身误判成「参考端拉了 SDK」。这条误判在本门禁首次整跑时真实发生（24/24 行 PASS 但 4 组结果全 FAIL），改成 pathname 匹配后实测参考端网络路径集合只有 `reference.html`/`frame.js`/`dist/three-reference.js`/`dist/three.core.js`/`dist/spark-reference.js`/`dist/reference-addons/**`，不含任何 `/build/`。另加一条交叉锚：三个探针文档的当前 sha 必须出现在已验收像素证据内（三份报告均 `pixelGateFingerprintsAgree=true`），SDK 字节刻意排除——`AIR_BUILD_NUMBER` 使 dev 产物逐次变化（残余事项 11、`docs/UPSTREAM.md` Deviation-07）。
 - **顺带堵住的完整性缺口**：做交叉锚时发现 `spk13-pixel-parity-20261012.json`（01:36 采）记录的 `frame.js` 哈希与磁盘现状不一致——那是本文件 03:16 分数 DPR 二档扩展时改的探针，此后没有任何验收证据重新绑过这些字节（两份 viewport-matrix 报告根本不记录探针哈希）。已用同一门禁在现状上重采 `docs/evidence/spark/spk13-pixel-parity-20261012-refresh.json`：3 浏览器 × 6 场景 + negative control 全 PASS，`drift=0`、`sourceUnchanged=true`。第一次重采被并行 wave6 会话在采集窗口内写入 `docs/effects/wave6-kickoff.md` 触发整树冻结判红（21 行本身全 PASS，`sourceFreeze.changed` 点名了该文件），诚实记为被污染、未当证据使用；第二次窗口干净。
-- **入口与格式**：`package.json` 补 `verify:spark-dpr-mismatch`、`verify:spark-pixel-parity`（后者此前只能手敲 node）；`format:check` 追加点名 `spark-pixel-parity.cjs`/`spark-dpr-mismatch-parity.cjs`/`spark-cpu-parity.cjs` 三件（已 `--check` 干净），warn 数仍为既存的 215 且全在 `examples/**`——未把 wildcard `tools/verify/spark-*.cjs` 加进 glob，那会因 `spark-identity/inventory/rs-audit` 三件既存未格式化而新增红。
+- **入口与格式**：`package.json` 补 `verify:spark-dpr-mismatch`、`verify:spark-pixel-parity`（后者此前只能手敲 node）；`format:check` 追加点名 `spark-pixel-parity.cjs`/`spark-dpr-mismatch-parity.cjs`/`spark-cpu-parity.cjs` 三件（已 `--check` 干净），warn 数仍为既存的 215 且全在 `examples/**`——未把 wildcard `tools/verify/spark/spark-*.cjs` 加进 glob，那会因 `spark-identity/inventory/rs-audit` 三件既存未格式化而新增红。
 - **采证后指纹复核（2026-10-12，逐份对磁盘重算）**：新收的四份（refresh + 三份 DPR）除 `ai/plans/spark-integration.md` 外全部指纹仍与磁盘一致，SDK 也一致（这几轮之间没有再构建）；`ai/plans/spark-integration.md` 变脏是**本补记自己的传播编辑**造成的，属于计划文档作为活文档的固有次序问题——要让证据完全自洽，必须「先改计划行、再采证据」。旧 `spk13-pixel-parity-20261012.json` 则脏在 3 件（`frame.js`、`spark-pixel-parity.cjs`、计划），前两件正是上面说的探针/采集器演进，refresh 已重绑。两份 viewport-matrix 报告经自查确认**根本不含 `fingerprints`/`sourceFreeze`/任何摘要键**（`Object.keys` 为 ABSENT，故它们的「stale=none」是空集合上的真，不是匹配上了）——这也解释了为什么探针字节的漂移没被那两批矩阵发现。审计脚本形态：读每份报告的 `fingerprints` 逐条 `sha256` 重算并点名差异，负向结论前先看筛选器本身是否为空。
 - **诚实边界**：per-engine、per-machine 证据，不外推到别的 GPU/驱动/真实设备缩放组合；`mismatchProven` 由浏览器实际给出的 `devicePixelRatio` 判定，若某平台把请求比例钳到与页面一致，该行记 `mismatchProven=false` 且不计入收口（本轮 72/72 未发生）；真实触摸/事件通道仍是未覆盖的方法面缺口，补它需要另建交互专项 collector 并由 owner 决定；不构成 release READY。
 - **复跑**：
@@ -536,7 +536,7 @@ npm run verify:spark-pixel-parity
   范围归因推导（`declaredGroups > 0`、无未归因组、适配层范围块已声明且计入判定、`adapterScope.status === 'passed'`），
   并在报告里写明「PASS == 计划书 §SPK-04 的验收行，不等于移植件全套件复跑」。负控：`--skip-adapter` → `PARTIAL`、退出码 1。
 - **标注门禁随之升级（规则 ⑥）**：类级 `@air-element cc.Mat4` 对这 6 个自持成员已不成立，但整类改标 `none:` 会 misdescribe
-  仍在委托的其余成员，故给 `tools/verify/spark-adapter-elements.cjs` 增加**成员级**标注：`// @air-element none:<Class>.<member> —— 理由`，
+  仍在委托的其余成员，故给 `tools/verify/spark/spark-adapter-elements.cjs` 增加**成员级**标注：`// @air-element none:<Class>.<member> —— 理由`，
   只审计该方法主体、`none:` 必须限定成员名（否则 `EXCEPTION_LABEL_NOT_QUALIFIED`）、类外使用判 `MEMBER_ANNOTATION_OUTSIDE_CLASS`。
   实跑 `passed: true`、`exportedMembers 150 / annotatedMembers 150 / memberAnnotations 6`、类级计数仍 `cc 11 / gfx 1 / none 138`、
   `findings: []`、`rootExportLeakage: []`。负例夹具 `output/_spark-gate-member-fixture.ts` 实测判红 7 条
@@ -586,7 +586,7 @@ npm run verify:spark-pixel-parity
   不构成 release READY（spark-rs crate 许可仍 `pending`）。
 - **顺带修掉的两个门禁缺陷（第二个是我自己踩出来的）**：
   1. `package.json` 此前**没有** `verify:spark-math-parity` 脚本（其余 6 个 spark 门禁都有），只能手敲 node。已补。
-  2. `tools/verify/spark-math-parity.cjs` 的 `arg()` **只认空格式** `--evidence <path>`，`--evidence=<path>` 被静默忽略；
+  2. `tools/verify/spark/spark-math-parity.cjs` 的 `arg()` **只认空格式** `--evidence <path>`，`--evidence=<path>` 被静默忽略；
      同时 `--evidence` 的默认值就是**已验收证据路径** `docs/evidence/spark/spk04-math-parity-20261011.json`（原 `:51`）。
      两者叠加的后果在我补脚本时当场发生：新脚本写了 `--evidence=output/...`，被忽略 → 裸跑与紧随其后的 `--skip-adapter`
      负控跑**又一次覆盖**了该验收文件（第二次覆盖，第一次见披露 1）。修法落在根因上而不是脚本上：`arg()` 现同时接受
@@ -620,9 +620,9 @@ npm run verify:licenses                                            # 0 FAIL（1 
   - `Matrix4.lookAt` → `cc.Mat4.lookAt` 取基（引擎产 gl-matrix **视图基**），再 `cc.Mat4.transpose` 转成 Three 要的**世界基**并把
     `m03/m07/m11` 置零；退化输入（视线长度 0 或与 up 平行，引擎此时产 NaN）按 Three 原文用 `cc.Vec3` 原语（normalize/cross）重建世界基。
 - **源码级验证（真实退出码）**：
-  - `SPARK_ADAPTER_FILES=src/air/spark/spark-math.ts node tools/verify/spark-adapter-elements.cjs` → `passed: true`、`exportedMembers 19 / annotatedMembers 19 / memberAnnotations 0`、分类恢复 **`cc 11 / none 8`**、`findings: []`，exit 0。
+  - `SPARK_ADAPTER_FILES=src/air/spark/spark-math.ts node tools/verify/spark/spark-adapter-elements.cjs` → `passed: true`、`exportedMembers 19 / annotatedMembers 19 / memberAnnotations 0`、分类恢复 **`cc 11 / none 8`**、`findings: []`，exit 0。
   - `npx tsc --noEmit -p tsconfig.json` → exit 0。
-  - `node tools/verify/spark-math-parity.cjs --skip-install --evidence output/spk04-math-parity-reuse-revert.json` → verdict **`PARTIAL`**（退出码 1）：
+  - `node tools/verify/spark/spark-math-parity.cjs --skip-install --evidence output/spk04-math-parity-reuse-revert.json` → verdict **`PARTIAL`**（退出码 1）：
     `totalChecks 22001 / float32Components 152003 / float32BitMismatches 2110（真实 605 + ±0 1505）/ toleranceViolations 0 / maxAbsoluteError 1.53e-11`，
     与 2026-10-12 首版逐项一致——即回到 deviation 原始状态，未伪造通过。
   - `node tools/verify/verify-licenses.cjs` → **13 项登记 / 0 FAIL / 1 ATTENTION**（既存 spark-rs crate `pending`）；three 条目与 `licenses/LICENSE_three.txt` 已删除。

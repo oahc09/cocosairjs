@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { glassEffectDefinition } from '../../examples/shader-glass-trail/src/effect.generated';
-const C = require('../../tools/verify/shaders-glass-trail-oracle.cjs');
-const G = require('../../tools/verify/shaders-glass-oracle.cjs');
-const B = require('../../tools/verify/shaders-glass-trail-browser.cjs');
+const C = require('../../tools/verify/shaders/shaders-glass-trail-oracle.cjs');
+const G = require('../../tools/verify/shaders/shaders-glass-oracle.cjs');
+const B = require('../../tools/verify/shaders/shaders-glass-trail-browser.cjs');
 const { PNG } = require('pngjs');
 function resources() {
     return {
@@ -87,8 +87,8 @@ describe('C03 Lead production contract review', () => {
     test('collector closure binds actual Glass and Trail mothers', () => {
         expect(B.INPUTS).toEqual(
             expect.arrayContaining([
-                'tools/verify/shaders-cursor-trail-oracle.cjs',
-                'tools/verify/shaders-glass-oracle.cjs',
+                'tools/verify/shaders/shaders-cursor-trail-oracle.cjs',
+                'tools/verify/shaders/shaders-glass-oracle.cjs',
                 'examples/shader-cursor-trail/parameters.json',
                 'examples/shader-glass/parameters.json',
             ]),

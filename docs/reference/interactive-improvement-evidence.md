@@ -1,6 +1,6 @@
 # IER-01 输入到画面的证据合同（S0 审查修订版）
 
-任务书 ENG-01 的最小字段冻结与校验。工具 `tools/verify/interactive-improvement-evidence.cjs`。
+任务书 ENG-01 的最小字段冻结与校验。工具 `tools/verify/interactive/interactive-improvement-evidence.cjs`。
 
 > **本轮（IER-S0-REVIEW-FIX）纠正**：首版 `observed + PASS` + 全 UNKNOWN 指纹 + 无 PNG 竟然通过；
 > app/harness 漂移无检查；`result` 无枚举。现 PASS 门槛收紧如下，known 漂移不限 PASS 一律拒绝，
@@ -58,5 +58,5 @@ Worker S0 批未采真实链路。随后 Lead 已采集 STEP_CLOCK 原生链路�
 ## 用法
 
 ```bash
-NODE_PATH=output/playwright/tooling/node_modules node tools/verify/interactive-improvement-evidence.cjs --verify=<report.json>
+NODE_PATH=output/playwright/tooling/node_modules node tools/verify/interactive/interactive-improvement-evidence.cjs --verify=<report.json>
 ```

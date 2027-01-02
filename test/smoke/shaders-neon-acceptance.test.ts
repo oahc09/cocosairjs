@@ -10,8 +10,8 @@ import * as path from 'path';
 import * as crypto from 'crypto';
 import { PNG } from 'pngjs';
 
-const collector = require('../../tools/verify/shaders-neon-browser.cjs');
-const oracle = require('../../tools/verify/shaders-neon-oracle.cjs');
+const collector = require('../../tools/verify/shaders/shaders-neon-browser.cjs');
+const oracle = require('../../tools/verify/shaders/shaders-neon-oracle.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const defaults = oracle.defaults();
 const CAPTURE_TIME = collector.CAPTURE_TIME;
@@ -315,7 +315,7 @@ function buildReport(): any {
         requestedEngines: ['chromium'],
         startedAt: '2026-10-11T08:00:00.000Z',
         endedAt: '2026-10-11T08:01:00.000Z',
-        command: 'node tools/verify/shaders-neon-browser.cjs --phase=functional --browser=chromium --out=x.json',
+        command: 'node tools/verify/shaders/shaders-neon-browser.cjs --phase=functional --browser=chromium --out=x.json',
         cwd: ROOT,
         identity: identitySnapshot,
         inputs: identitySnapshot.inputs,
@@ -513,7 +513,7 @@ describe('E04 collector acceptance (NODE_CONTRACT, production validator, synthet
         report.phase = 'performance';
         report.authorization = 'quiet-window-x';
         report.command =
-            'node tools/verify/shaders-neon-browser.cjs --phase=performance --authorization=quiet-window-x';
+            'node tools/verify/shaders/shaders-neon-browser.cjs --phase=performance --authorization=quiet-window-x';
         report.cleanup = { proxyClosed: true, serverClosed: true, errors: [] };
         report.engines[0].performance = [{ profile: collector.profiles[0] }];
         const result = collector.validateFiles(report);

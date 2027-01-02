@@ -1,6 +1,6 @@
 /** Synthetic pixel-contract checks; actual browser evidence is collected separately. */
-const { oracleFor, checkCase, validateBrowserReport } = require('../../tools/verify/interactive-improvement-browser.cjs');
-const { evaluateVisibility } = require('../../tools/verify/interactive-improvement-evidence.cjs');
+const { oracleFor, checkCase, validateBrowserReport } = require('../../tools/verify/interactive/interactive-improvement-browser.cjs');
+const { evaluateVisibility } = require('../../tools/verify/interactive/interactive-improvement-evidence.cjs');
 
 describe('IER independent analytic projection and pixel rejection', () => {
     test('orthographic target projection scales with screenshot DPR', () => {

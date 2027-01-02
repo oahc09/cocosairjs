@@ -1,4 +1,4 @@
-const { differences } = require('../../tools/verify/interactive-color-compare-browser.cjs');
+const { differences } = require('../../tools/verify/interactive/interactive-color-compare-browser.cjs');
 describe('frozen RGBA8 color comparison (synthetic arithmetic, not browser proof)', () => {
     test('identical capture has zero difference', () => {
         const pixels = Array(256 * 256 * 4).fill(0);
@@ -26,7 +26,7 @@ const {
     checkReport,
     selectedEngines,
     DESIGN,
-} = require('../../tools/verify/interactive-color-compare-browser.cjs');
+} = require('../../tools/verify/interactive/interactive-color-compare-browser.cjs');
 describe('explicit selected color scope and complete native captures', () => {
     test('default requests all three browsers and single selection is explicit', () => {
         expect(selectedEngines()).toEqual(['chromium', 'firefox', 'webkit']);

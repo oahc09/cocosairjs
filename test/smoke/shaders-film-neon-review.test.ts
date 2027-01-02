@@ -2,10 +2,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
-const O = require('../../tools/verify/shaders-film-neon-oracle.cjs');
-const N = require('../../tools/verify/shaders-neon-oracle.cjs');
-const P = require('../../tools/verify/shaders-film-neon-performance.cjs');
-const C = require('../../tools/verify/shaders-film-neon-browser.cjs');
+const O = require('../../tools/verify/shaders/shaders-film-neon-oracle.cjs');
+const N = require('../../tools/verify/shaders/shaders-neon-oracle.cjs');
+const P = require('../../tools/verify/shaders/shaders-film-neon-performance.cjs');
+const C = require('../../tools/verify/shaders/shaders-film-neon-browser.cjs');
 
 describe('Lead C02 independent composition and collection regressions', () => {
     test('disabling film preserves parent neon HDR before target quantization', () => {
@@ -54,8 +54,8 @@ describe('Lead C02 independent composition and collection regressions', () => {
     test('identity closure covers imported mother oracle code and both parameter definitions', () => {
         const files = new Set(C.currentIdentity().inputs.map((x: any) => x.path));
         for (const file of [
-            'tools/verify/shaders-thin-film-oracle.cjs',
-            'tools/verify/shaders-neon-oracle.cjs',
+            'tools/verify/shaders/shaders-thin-film-oracle.cjs',
+            'tools/verify/shaders/shaders-neon-oracle.cjs',
             'examples/shader-thin-film/parameters.json',
             'examples/shader-neon/parameters.json',
         ])
@@ -69,7 +69,7 @@ describe('Lead C02 independent composition and collection regressions', () => {
     });
     test('collector does not submit an absent speed parameter copied from another effect', () => {
         expect(O.definition.params).not.toHaveProperty('speed');
-        const source = fs.readFileSync(path.join(root, 'tools/verify/shaders-film-neon-browser.cjs'), 'utf8');
+        const source = fs.readFileSync(path.join(root, 'tools/verify/shaders/shaders-film-neon-browser.cjs'), 'utf8');
         expect(source).not.toMatch(/\bspeed\s*:\s*0\b/);
     });
 
@@ -301,7 +301,7 @@ describe('Lead C02 temporal observation bindings (NODE_CONTRACT synthetic pixels
         expect(O.pngAudit(pngOff.path, { ...params, filmEnabled: 'off', neonEnabled: 'off' }, 0.25).errors).toEqual([]);
     });
     test('pause observation generation uses the in-scope temporal snapshot', () => {
-        const source = fs.readFileSync(path.join(root, 'tools/verify/shaders-film-neon-browser.cjs'), 'utf8');
+        const source = fs.readFileSync(path.join(root, 'tools/verify/shaders/shaders-film-neon-browser.cjs'), 'utf8');
         expect(/after:\s*temporalPauseAfter,\s*paused:\s*temporalPauseAfter\??\.paused\s*===\s*true/.test(source)).toBe(
             true,
         );

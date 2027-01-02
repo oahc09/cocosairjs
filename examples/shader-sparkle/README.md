@@ -11,7 +11,7 @@
 - 预览单独 unassociate→OETF→associate，以具名 `ONE/ONE_MINUS_SRC_ALPHA` 做 native blend；不以黑背景截图替代 alpha 验证。原生 rgba16f Camera→AirRenderTarget 诊断逐点读回核心四通道。
 - 本地独立 uint hash/seed 量化与上游位置不同；不声明 Fi hash 或全量 upstream byte-equivalence。来源与 MIT 通知：[UPSTREAM.md](UPSTREAM.md)。
 
-验证工具：[功能/六门校验器](../../tools/verify/shaders-sparkle-browser.cjs)、[CPU oracle](../../tools/verify/shaders-sparkle-oracle.cjs)、[串行性能采集](../../tools/verify/shaders-sparkle-performance.cjs)。`--out` 必须新路径，`--verify` 只读。性能脚本须在 Lead 分配的 quiet window 使用；报告区分 native gfx envelope、GL draw dispatch、queue bookkeeping、frame callback 与真实 extension timestamp。
+验证工具：[功能/六门校验器](../../tools/verify/shaders/shaders-sparkle-browser.cjs)、[CPU oracle](../../tools/verify/shaders/shaders-sparkle-oracle.cjs)、[串行性能采集](../../tools/verify/shaders/shaders-sparkle-performance.cjs)。`--out` 必须新路径，`--verify` 只读。性能脚本须在 Lead 分配的 quiet window 使用；报告区分 native gfx envelope、GL draw dispatch、queue bookkeeping、frame callback 与真实 extension timestamp。
 
 生命周期：renderer 先解绑，再退役组件/节点，再归还 mesh/material/texture 各一份显式引用。100 轮同 app 原生实例分配/释放，缓存先预热后固定基线；两份自有 EffectAsset 在同 app 的 100 实例间共享，app.release 核验 registry identity 后 remove、各自 refs 1→0/destroy；program/PSO/builtin/runtime 缓存仅借用保留。诊断临时 RT/material 用 finally 归还。释放 Promise 幂等、终态禁止更新并禁用控件。
 

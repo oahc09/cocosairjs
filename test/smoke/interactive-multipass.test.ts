@@ -26,7 +26,7 @@ const {
     MIP_EXPECTED,
     INPUTS,
     PLAN,
-} = require('../../tools/verify/interactive-multipass-browser.cjs');
+} = require('../../tools/verify/interactive/interactive-multipass-browser.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const sha = (b: Buffer) => crypto.createHash('sha256').update(b).digest('hex');

@@ -3,8 +3,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as crypto from 'crypto';
-const { buildBaseline, verifyBaseline } = require('../../tools/verify/interactive-improvement-baseline.cjs');
-const { validateEvidence, makeSyntheticRecord } = require('../../tools/verify/interactive-improvement-evidence.cjs');
+const { buildBaseline, verifyBaseline } = require('../../tools/verify/interactive/interactive-improvement-baseline.cjs');
+const { validateEvidence, makeSyntheticRecord } = require('../../tools/verify/interactive/interactive-improvement-evidence.cjs');
 
 describe('IER baseline must distinguish file presence from executed evidence', () => {
     test('existing suite names cannot establish a tested-passed capability without execution evidence', () => {
@@ -25,7 +25,7 @@ describe('IER baseline must distinguish file presence from executed evidence', (
         report.sdkModuleSha256 = 'a'.repeat(64);
         expect(verifyBaseline(report).ok).toBe(false);
         const harnessReport = buildBaseline();
-        const file = 'tools/verify/interactive-improvement-baseline.cjs';
+        const file = 'tools/verify/interactive/interactive-improvement-baseline.cjs';
         harnessReport.harnessIdentity[file].sha256 = 'b'.repeat(64);
         expect(verifyBaseline(harnessReport).ok).toBe(false);
     });

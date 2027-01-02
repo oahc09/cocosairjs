@@ -8,7 +8,7 @@
 - 层开关真 identity：holo=off → 中性输入；emboss=off → 直接采样 RT1，关闭 Emboss 相机（默认三 pass → 两 pass）；sparkle=off → display copy（仍一个 pass）。
 - 参数命名空间隔离（holo*/emboss*/sparkle*），shape 共享。
 
-验证工具：[六门采集器](../../tools/verify/shaders-laser-card-browser.cjs)、[组合 CPU oracle](../../tools/verify/shaders-laser-card-oracle.cjs)。Gallery RESOLVED_NOT_RUN。
+验证工具：[六门采集器](../../tools/verify/shaders/shaders-laser-card-browser.cjs)、[组合 CPU oracle](../../tools/verify/shaders/shaders-laser-card-oracle.cjs)。Gallery RESOLVED_NOT_RUN。
 
 来源与 MIT 通知：[UPSTREAM.md](UPSTREAM.md)、[LICENSE.reference.txt](LICENSE.reference.txt)。
 

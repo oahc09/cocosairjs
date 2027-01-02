@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-const { checkRow } = require('../../tools/verify/k0-r2-examples.cjs');
+const { checkRow } = require('../../tools/verify/k0-r2/k0-r2-examples.cjs');
 const report = JSON.parse(readFileSync(resolve(__dirname, '../../docs/evidence/examples/k0-r2/examples-verified.json'), 'utf8'));
 const clone = () => JSON.parse(JSON.stringify(report.rows[0]));
 

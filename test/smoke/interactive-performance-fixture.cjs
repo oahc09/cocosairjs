@@ -4,7 +4,7 @@ const fs = require('node:fs'),
     path = require('node:path'),
     crypto = require('node:crypto');
 const { PNG } = require('pngjs');
-const { DESIGN, stats } = require('../../tools/verify/interactive-performance.cjs');
+const { DESIGN, stats } = require('../../tools/verify/interactive/interactive-performance.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const LEGACY_INPUTS = [
     'build/cocosair.module.js',
@@ -13,9 +13,9 @@ const LEGACY_INPUTS = [
     'examples/interactive-timeline/src/main.ts',
     'examples/interactive-timeline/src/timeline-contract.ts',
     'examples/interactive-timeline/assets/original-16s.wav',
-    'tools/verify/interactive-performance.cjs',
+    'tools/verify/interactive/interactive-performance.cjs',
     'tools/verify/browser-engines.cjs',
-    'tools/verify/competitive-example-server.cjs',
+    'tools/verify/competitive/competitive-example-server.cjs',
 ];
 function fp(p) {
     const bytes = fs.readFileSync(path.resolve(ROOT, p));

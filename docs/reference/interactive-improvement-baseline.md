@@ -1,6 +1,6 @@
 # IER-00 基线身份与历史去重（S0 审查修订版）
 
-任务书 1.2–1.4 节、ENG-00 的最小合同实现。工具 `tools/verify/interactive-improvement-baseline.cjs`。
+任务书 1.2–1.4 节、ENG-00 的最小合同实现。工具 `tools/verify/interactive/interactive-improvement-baseline.cjs`。
 
 > **本轮（IER-S0-REVIEW-FIX）纠正**：首版的 `tested-passed` 是文件存在性伪通过；测试文件现在只标
 > `testAvailable`，`testExecution` 一律 `NOT_RUN`。历史 SHA 首版抄错（63 位），已修正为精确 64 位。
@@ -96,6 +96,6 @@ Lead 集成还检查平铺 SDK/声明/npm SHA 与产物表一致，以及每个�
 ## 用法
 
 ```bash
-node tools/verify/interactive-improvement-baseline.cjs --out=<new.json>   # wx，拒绝覆盖
-node tools/verify/interactive-improvement-baseline.cjs --verify=<report.json>
+node tools/verify/interactive/interactive-improvement-baseline.cjs --out=<new.json>   # wx，拒绝覆盖
+node tools/verify/interactive/interactive-improvement-baseline.cjs --verify=<report.json>
 ```

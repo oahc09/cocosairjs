@@ -1,4 +1,4 @@
-const gate = require('../../tools/verify/shaders-wave2-gate.cjs');
+const gate = require('../../tools/verify/shaders/shaders-wave2-gate.cjs');
 
 describe('Wave 2 observed error integrity (NODE_CONTRACT)', () => {
     test('accepts explicit empty page and console observations', () => {

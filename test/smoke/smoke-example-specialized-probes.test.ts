@@ -3,8 +3,8 @@ import { nodeRequire } from '../shims';
 const fs = nodeRequire('fs');
 const path = nodeRequire('path');
 const yaml = nodeRequire('js-yaml');
-const B = nodeRequire(path.resolve('tools/verify/shaders-driver-pilot-browser.cjs'));
-const O = nodeRequire(path.resolve('tools/verify/shaders-driver-pilot-oracle.cjs'));
+const B = nodeRequire(path.resolve('tools/verify/shaders/shaders-driver-pilot-browser.cjs'));
+const O = nodeRequire(path.resolve('tools/verify/shaders/shaders-driver-pilot-oracle.cjs'));
 const P = nodeRequire(path.resolve('tools/verify/example-specialized-probes.cjs'));
 test('interaction proof rejects missing audio results and a stationary rig after resume', () => {
     expect(() => P.checkInteraction('audio-basic', undefined)).toThrow(/playback/);

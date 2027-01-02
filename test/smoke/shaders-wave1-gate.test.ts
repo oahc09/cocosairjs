@@ -2,8 +2,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
-const gate = require('../../tools/verify/shaders-wave1-gate.cjs');
-const { observedIsolation } = require('../../tools/verify/shaders-thin-film-evidence.cjs');
+const gate = require('../../tools/verify/shaders/shaders-wave1-gate.cjs');
+const { observedIsolation } = require('../../tools/verify/shaders/shaders-thin-film-evidence.cjs');
 
 describe('Thin Film isolation receipt migration (NODE_CONTRACT)', () => {
     const legacy = { 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'require-corp' };

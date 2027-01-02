@@ -35,8 +35,8 @@ Mozilla 的默认配置中，Windows 不允许 WebGPU 在父进程运行，GPU �
 ```powershell
 $env:AIR_CHROMIUM_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 $webgpuRun = 'output/webgpu-completion/run-' + (Get-Date -Format yyyyMMdd-HHmmss)
-node tools/verify/webgpu-completion-runner.cjs --out=$webgpuRun
-node tools/verify/webgpu-acceptance.cjs --reports=$webgpuRun
+node tools/verify/webgpu/webgpu-completion-runner.cjs --out=$webgpuRun
+node tools/verify/webgpu/webgpu-acceptance.cjs --reports=$webgpuRun
 ```
 
 runner 只接受新输出目录；先运行原生环境对照，再采集浏览器矩阵及独立安装包 dev/min，记录真实命令、开始/结束时间、退出码和超时。它不构建、不提交、不发布；consumer 会更新 `build/npm/`，在独立临时目录打包安装并清理本轮临时文件。

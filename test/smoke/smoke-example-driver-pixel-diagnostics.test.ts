@@ -4,8 +4,8 @@ const fs = nodeRequire('fs');
 const path = nodeRequire('path');
 const D = nodeRequire(path.resolve('tools/verify/driver-pixel-diagnostics.cjs'));
 const P = nodeRequire(path.resolve('tools/verify/example-specialized-probes.cjs'));
-const O = nodeRequire(path.resolve('tools/verify/shaders-driver-pilot-oracle.cjs'));
-const B = nodeRequire(path.resolve('tools/verify/shaders-driver-pilot-browser.cjs'));
+const O = nodeRequire(path.resolve('tools/verify/shaders/shaders-driver-pilot-oracle.cjs'));
+const B = nodeRequire(path.resolve('tools/verify/shaders/shaders-driver-pilot-browser.cjs'));
 const fragment = fs.readFileSync('examples/shader-holographic/src/holographic.frag', 'utf8');
 const scope = { id: P.ID, mode: 'primary', query: '', viewport: { width: 480, height: 360 } };
 function rawPixels() {

@@ -18,7 +18,7 @@ const { pathToFileURL } = require('url');
 const sha256 = (bytes) => require('node:crypto').createHash('sha256').update(bytes).digest('hex');
 const root = path.resolve(__dirname, '../..');
 const failures = [];
-const sdkChecks = require('./upstream-sdk-contracts.cjs');
+const sdkChecks = require('./upstream/upstream-sdk-contracts.cjs');
 let upstreamSDK = { status: 'NOT_RUN' };
 let runtimeExports = [];
 let mathBoundary;
@@ -601,7 +601,7 @@ async function main() {
         upstreamSDK.fingerprints = Object.fromEntries(
             [
                 'tools/verify/consumer-acceptance.cjs',
-                'tools/verify/upstream-sdk-contracts.cjs',
+                'tools/verify/upstream/upstream-sdk-contracts.cjs',
                 'test/fixtures/upstream-sdk/contracts.ts',
             ].map((file) => [file, sha256(fs.readFileSync(path.join(root, file)))]),
         );
@@ -666,7 +666,7 @@ async function main() {
                 const log = execFileSync(
                     process.execPath,
                     [
-                        path.join(root, 'tools/verify/webgpu-backend.cjs'),
+                        path.join(root, 'tools/verify/webgpu/webgpu-backend.cjs'),
                         `--package-root=${nodeModules}`,
                         ...variant,
                         ...(process.argv.includes('--webgpu-full') ? ['--examples', '--custom'] : []),

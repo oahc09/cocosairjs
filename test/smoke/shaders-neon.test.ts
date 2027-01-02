@@ -1,9 +1,9 @@
 // Synthetic NODE_CONTRACT fixtures only. Real browser claims come from the Lead-run collector.
 import { validate, decodeColor } from '../../examples/shader-neon/src/parameters';
-const oracle = require('../../tools/verify/shaders-neon-oracle.cjs');
-const perf = require('../../tools/verify/shaders-neon-performance.cjs');
-const contract = require('../../tools/verify/shaders-effect-contract.cjs');
-const collector = require('../../tools/verify/shaders-neon-browser.cjs');
+const oracle = require('../../tools/verify/shaders/shaders-neon-oracle.cjs');
+const perf = require('../../tools/verify/shaders/shaders-neon-performance.cjs');
+const contract = require('../../tools/verify/shaders/shaders-effect-contract.cjs');
+const collector = require('../../tools/verify/shaders/shaders-neon-browser.cjs');
 const fs = require('node:fs'),
     path = require('node:path'),
     os = require('node:os');

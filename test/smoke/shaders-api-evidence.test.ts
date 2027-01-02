@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { validateAPIEvidence } = require('../../tools/verify/shaders-api-evidence.cjs');
+const { validateAPIEvidence } = require('../../tools/verify/shaders/shaders-api-evidence.cjs');
 describe('shader example executable API locations', () => {
     for (const id of ['shader-cursor-trail', 'shader-glass']) {
         const dir = path.resolve(__dirname, '../../examples', id);

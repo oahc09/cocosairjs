@@ -45,7 +45,7 @@ if (layer && column >= 0 && row >= 0
 
 现有 [tiledmap-basic 示例](../../examples/tiledmap-basic/) 覆盖正交/等距、外链 TSX、对象与瓦片动画。
 定向原生测试检查两类地图的原始/换算坐标、字符串/形状查询、快照冻结和重复初始化；
-`tools/verify/air-tiled-objects-browser.cjs --out=<new.json>` 对照原始 XML，并复跑该示例现有 P1–P8 合同。
+`tools/verify/air/air-tiled-objects-browser.cjs --out=<new.json>` 对照原始 XML，并复跑该示例现有 P1–P8 合同。
 
 ## 从对象 class 创建业务节点
 

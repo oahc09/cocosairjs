@@ -8,13 +8,13 @@
 
 ```powershell
 $env:NODE_PATH='output/playwright/tooling/node_modules'
-node tools/verify/shaders-thin-film-browser.cjs --browser=all --phase=functional --out=output/shaders-absorption/e02-new.json
-node tools/verify/shaders-thin-film-browser.cjs --verify=output/shaders-absorption/e02-new.json
+node tools/verify/shaders/shaders-thin-film-browser.cjs --browser=all --phase=functional --out=output/shaders-absorption/e02-new.json
+node tools/verify/shaders/shaders-thin-film-browser.cjs --verify=output/shaders-absorption/e02-new.json
 ```
 
 输出必须为新路径，不覆盖旧尝试；performance 模式仅在独占性能窗口运行。所有计时/PNG验证属于 Engine Gate；Agent Gate 未执行。
 
-最终只读索引校验：`node tools/verify/shaders-thin-film-summary.cjs --verify=docs/evidence/shaders-absorption/e02-thin-film-summary.json`。历史冻结采集的 Chromium 六维 PASS；Firefox 请求 DPR2 的 mobile 性能只观测到 DPR1（LIMITED）；WebKit 同页 resize compositor BLOCKED。完整 Engine Gate 保持 BLOCKED，不能用 schema-valid 或其他正常 PNG 补偿这些未达项。全量实际数据位于 `output/shaders-absorption/`，仓库 evidence 只保轻量 summary。
+最终只读索引校验：`node tools/verify/shaders/shaders-thin-film-summary.cjs --verify=docs/evidence/shaders-absorption/e02-thin-film-summary.json`。历史冻结采集的 Chromium 六维 PASS；Firefox 请求 DPR2 的 mobile 性能只观测到 DPR1（LIMITED）；WebKit 同页 resize compositor BLOCKED。完整 Engine Gate 保持 BLOCKED，不能用 schema-valid 或其他正常 PNG 补偿这些未达项。全量实际数据位于 `output/shaders-absorption/`，仓库 evidence 只保轻量 summary。
 
 Gallery metadata 的 `api.claims` 和源码行号是可执行调用绑定，不等于 API 验收 PASS。**已实现 `window.__lifecycle` / `__lifecycleHold`**：`installShaderLifecycle` 桥接实例级 create/retire 到共享合同，`validation.lifecycle` 声明 `resource-released`。Lead 已在三浏览器的 step/native 两种模式实际采集生命周期；当前证据由下述新 Gate 绑定，旧报告保留其原指纹。历史独立 collector 300 实例周期证据保留为历史。
 

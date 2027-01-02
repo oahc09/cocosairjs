@@ -82,7 +82,7 @@ const clientY = rect.top + (canvas.height - screen.y) * rect.height / canvas.hei
 
 ## 当前验收
 
-`node tools/verify/k0-r2-rendering.cjs --browser=all --out=<新.json>` 采当前工作区；加 `--installed` 会本地pack、离线安装、仅加载安装包的esbuild产物，并用其声明做TS4.9消费检查。两种运行都不编译引擎、不下载浏览器、不发布包，输出只写指定新JSON与相邻原生PNG。需要当前bundle与配置好的Playwright/pngjs。
+`node tools/verify/k0-r2/k0-r2-rendering.cjs --browser=all --out=<新.json>` 采当前工作区；加 `--installed` 会本地pack、离线安装、仅加载安装包的esbuild产物，并用其声明做TS4.9消费检查。两种运行都不编译引擎、不下载浏览器、不发布包，输出只写指定新JSON与相邻原生PNG。需要当前bundle与配置好的Playwright/pngjs。
 
 runner从PNG字节重新计算颜色与面积，检查真实输入装配器、native动画状态、Fog恢复、实际主光、引用归还和错误。CANVAS_NATIVE证明渲染结果，不提供浏览器页面合成或显示器present/FPS证明。来源、历史失败及完整命令见[本次台账](../../ai/ledgers/k0-r2-engine-traps.md)；CPU合同由Orca Worker执行，最终采集器与安装消费由Lead执行。
 
@@ -94,4 +94,4 @@ runner从PNG字节重新计算颜色与面积，检查真实输入装配器、na
 
 已有 [动态批处理](../../examples/batching-dynamic/index.html) 现在仅更新 positions/bounds 并通知渲染器；[蒙皮示例](../../examples/gltf-skin/index.html) 在挂载前调用实例级循环 API，复用自动 Animation，直接使用默认 glTF 材质；[线条示例](examples/manual-drawing-lines/index.html) 的宏已同步为 USE_VERTEX_COLOR。
 
-`node node_modules/typescript/bin/tsc -p tools/verify/k0-r2-examples.tsconfig.json` 单独检查这四份示例及当前 SDK 声明；root typecheck 不代替此检查。`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/k0-r2-examples.cjs --browser=all --out=<新.json>` 启动只读服务器和三浏览器，核对实际按钮、PNG 颜色/帧变化、暂停、实例动画、资源释放及移动视口，写新报告及相邻截图，不构建 SDK、不发布。实际记录见 [examples-verified.json](../evidence/examples/k0-r2/examples-verified.json)；这是四个示例的限定验收。
+`node node_modules/typescript/bin/tsc -p tools/verify/k0-r2/k0-r2-examples.tsconfig.json` 单独检查这四份示例及当前 SDK 声明；root typecheck 不代替此检查。`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/k0-r2/k0-r2-examples.cjs --browser=all --out=<新.json>` 启动只读服务器和三浏览器，核对实际按钮、PNG 颜色/帧变化、暂停、实例动画、资源释放及移动视口，写新报告及相邻截图，不构建 SDK、不发布。实际记录见 [examples-verified.json](../evidence/examples/k0-r2/examples-verified.json)；这是四个示例的限定验收。

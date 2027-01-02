@@ -1,10 +1,10 @@
 // Lead review: independent mother mathematics and observable native wiring, not browser evidence.
 import fs from 'node:fs';
 import path from 'node:path';
-const C = require('../../tools/verify/shaders-laser-card-oracle.cjs');
-const H = require('../../tools/verify/shaders-holographic-oracle.cjs');
-const E = require('../../tools/verify/shaders-emboss-oracle.cjs');
-const S = require('../../tools/verify/shaders-sparkle-oracle.cjs');
+const C = require('../../tools/verify/shaders/shaders-laser-card-oracle.cjs');
+const H = require('../../tools/verify/shaders/shaders-holographic-oracle.cjs');
+const E = require('../../tools/verify/shaders/shaders-emboss-oracle.cjs');
+const S = require('../../tools/verify/shaders/shaders-sparkle-oracle.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const read = (name: string) => fs.readFileSync(path.join(ROOT, 'examples/shader-laser-card/src', name), 'utf8');
 const W = 640,
@@ -111,11 +111,11 @@ describe('C01 Lead independent algorithm review', () => {
             expect(source).toMatch(new RegExp('\\w+\\s*=\\s*' + target + '\\.attachCamera\\('));
     });
     test('C01 timed workload does not demand nonexistent C02 layer parameters', () => {
-        const collectorSource = fs.readFileSync(path.join(ROOT, 'tools/verify/shaders-laser-card-browser.cjs'), 'utf8');
+        const collectorSource = fs.readFileSync(path.join(ROOT, 'tools/verify/shaders/shaders-laser-card-browser.cjs'), 'utf8');
         expect(collectorSource).not.toMatch(/state\.params\?\.(?:filmEnabled|neonEnabled)/);
     });
     test('C01 collector does not require C02 three-reference release shape', () => {
-        const collectorSource = fs.readFileSync(path.join(ROOT, 'tools/verify/shaders-laser-card-browser.cjs'), 'utf8');
+        const collectorSource = fs.readFileSync(path.join(ROOT, 'tools/verify/shaders/shaders-laser-card-browser.cjs'), 'utf8');
         expect(collectorSource).not.toMatch(/(?:relRefs|release\.retirement\??\.refs\??)\.?(?:length)?\s*!==\s*3/);
         expect(collectorSource).not.toContain('relRefs.length !== 3');
     });
@@ -225,15 +225,15 @@ describe('C01 Lead independent algorithm review', () => {
         expect((shader.match(/blink\s*\*=\s*blink\s*;/g) || []).length).toBeLessThanOrEqual(3);
     });
     test('C01 collector checks the actual plural retirement observations', () => {
-        const source = fs.readFileSync(path.join(ROOT, 'tools/verify/shaders-laser-card-browser.cjs'), 'utf8');
+        const source = fs.readFileSync(path.join(ROOT, 'tools/verify/shaders/shaders-laser-card-browser.cjs'), 'utf8');
         expect(source).not.toMatch(/retirement\.(?:rendererUnbound|nodeRemoved)\b/);
         expect(source).toContain('renderersUnbound');
         expect(source).toContain('nodesRemoved');
     });
     test('identity closure includes all three consumed mother oracles and their definitions', () => {
-        const source = fs.readFileSync(path.join(ROOT, 'tools/verify/shaders-laser-card-browser.cjs'), 'utf8');
+        const source = fs.readFileSync(path.join(ROOT, 'tools/verify/shaders/shaders-laser-card-browser.cjs'), 'utf8');
         for (const id of ['holographic', 'emboss', 'sparkle']) {
-            expect(source).toContain(`tools/verify/shaders-${id}-oracle.cjs`);
+            expect(source).toContain(`tools/verify/shaders/shaders-${id}-oracle.cjs`);
             expect(source).toContain(`examples/shader-${id}/parameters.json`);
         }
     });

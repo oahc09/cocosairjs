@@ -4,7 +4,7 @@ import { CCObject } from '../../src/cocos/core/data/object';
 
 describe('competitive bootstrap contract', () => {
     // This HEADLESS test covers metadata and renderer timing. The former FULL Web enableEffectImport
-    // capabilities TypeError is regressed separately by tools/verify/competitive-early-effect-browser.cjs.
+    // capabilities TypeError is regressed separately by tools/verify/competitive/competitive-early-effect-browser.cjs.
     test('early effect registration remains legal; material creation before renderer gives a diagnostic', async () => {
         const data = JSON.parse(JSON.stringify(effects.find((effect) => effect.name === 'builtin-unlit')));
         const effect = Object.assign(new EffectAsset(), data);

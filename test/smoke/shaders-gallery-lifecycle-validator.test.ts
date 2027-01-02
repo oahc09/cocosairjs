@@ -15,7 +15,7 @@ const {
     validateFiles,
     INPUTS,
     comparePNG,
-} = require('../../tools/verify/shaders-gallery-lifecycle.cjs');
+} = require('../../tools/verify/shaders/shaders-gallery-lifecycle.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 let tmp: string;

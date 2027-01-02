@@ -47,7 +47,7 @@ collection.json 使用 `{ "effects": [...], "references": [{ "effectIndex": 0 }]
 ```bash
 node tools/build/shader-preflight.cjs
 node build/shader-preflight-cli.cjs effect.json --out=preflight-report.json
-node --test tools/verify/shader-preflight.test.cjs
+node --test tools/verify/shaders/shader-preflight.test.cjs
 ```
 
 构建也支持 `--out=output/new-preflight`，输出 ESM、独立 `.d.ts`、CJS CLI 和输入/输出哈希收据。`prepack` 会生成并收纳对应 npm 文件。部署普通应用不需要这些文件。
@@ -56,6 +56,6 @@ node --test tools/verify/shader-preflight.test.cjs
 
 CPU 回归覆盖缺数组、hash/名称碰撞、引用优先级、行号、unknown、非 JSON 输入，以及按原生启动转换装配的全部 22 个内建 Effect。内建宏保留 unknown，不追求把它们全部刷成 passed。
 
-`node tools/verify/shader-preflight-package.cjs --out=output/new-preflight-package` 会生成可选入口并复制到 `build/npm/`，用 `npm pack --ignore-scripts` 打真实 tarball，再离线安装验证公共子入口、CLI 和无 lib.dom 的 TypeScript 消费；它需要既有主引擎发布副本，但不重写或认证这些副本。写入范围包括可选构建产物及指定新输出目录。静态预检和安装通过不等于引擎浏览器渲染或完整发布验收。
+`node tools/verify/shaders/shader-preflight-package.cjs --out=output/new-preflight-package` 会生成可选入口并复制到 `build/npm/`，用 `npm pack --ignore-scripts` 打真实 tarball，再离线安装验证公共子入口、CLI 和无 lib.dom 的 TypeScript 消费；它需要既有主引擎发布副本，但不重写或认证这些副本。写入范围包括可选构建产物及指定新输出目录。静态预检和安装通过不等于引擎浏览器渲染或完整发布验收。
 
-`node tools/verify/shader-preflight-browser.cjs --bundle=build/cocosair.module.js --out=output/new-preflight-browser` 对当前独立构建收据与源码绑定 SDK 做 Chromium WebGL2 定向对照：预检后的源码经原生 GFX 编译/绘制，验证结构体按值传递、提前 return 与两个 MRT 输出。它保留精确像素和实际提交源码，不修改静态报告的 gpuValidated，也不覆盖所有 GLSL 或其他后端。需要可解析的 Playwright 与对应浏览器。
+`node tools/verify/shaders/shader-preflight-browser.cjs --bundle=build/cocosair.module.js --out=output/new-preflight-browser` 对当前独立构建收据与源码绑定 SDK 做 Chromium WebGL2 定向对照：预检后的源码经原生 GFX 编译/绘制，验证结构体按值传递、提前 return 与两个 MRT 输出。它保留精确像素和实际提交源码，不修改静态报告的 gpuValidated，也不覆盖所有 GLSL 或其他后端。需要可解析的 Playwright 与对应浏览器。

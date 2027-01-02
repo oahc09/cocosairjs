@@ -1,7 +1,7 @@
 // NODE_CONTRACT: synthetic metadata fixtures and real temporary OS-receipt files.
 // The production validateWaveGate obtains its own assessment; this reducer never collects browsers.
 import type {} from 'jest';
-const C = require('../../tools/verify/shaders-current-sdk-wave-chain.cjs');
+const C = require('../../tools/verify/shaders/shaders-current-sdk-wave-chain.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -14,7 +14,7 @@ const clone = (v: any): any =>
 const fp = (p: string) => ({ path: p, bytes: 20, sha256: 'a'.repeat(64) });
 describe('leaf scopes preserve effect-specific interaction evidence', () => {
     test('E08 counts exactly match its independent production reducer', () => {
-        const G = require('../../tools/verify/shaders-cursor-trail-gate.cjs');
+        const G = require('../../tools/verify/shaders/shaders-cursor-trail-gate.cjs');
         const functional = {
             engines: Array.from({ length: 3 }, () => ({
                 captures: [{ png: {} }, { png: {} }],
@@ -47,7 +47,7 @@ function fixture(waveId = 'wave2') {
     const metadata = {
         effects: wave.leaves.map((l: any) => fp(l.newGate)),
         previousWave: fp(C.previousPath(waveId)),
-        verifier: fp('tools/verify/shaders-' + waveId + '-gate.cjs'),
+        verifier: fp('tools/verify/shaders/shaders-' + waveId + '-gate.cjs'),
         scope: { effectCount: 3, dimensionRows: 54, measuredDimensions: 54, skippedDimensions: 0, visualCases: 117 },
         sdk: ['module', 'declarations', 'npm'].map(fp),
         screenshots: waveId === 'wave2' ? 132 : [fp('render.png')],

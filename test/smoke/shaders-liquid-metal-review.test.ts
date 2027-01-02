@@ -1,6 +1,6 @@
 import { effectDefinition } from '../../examples/shader-liquid-metal/src/effect.generated';
 
-const collector = require('../../tools/verify/shaders-liquid-metal-browser.cjs');
+const collector = require('../../tools/verify/shaders/shaders-liquid-metal-browser.cjs');
 const decode = (byte: number) => {
     const c = byte / 255;
     return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);

@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
-const { normalizeBrowserEvidence } = require('../../tools/verify/port-gap-browser-evidence.cjs');
+const { normalizeBrowserEvidence } = require('../../tools/verify/port-gap/port-gap-browser-evidence.cjs');
 
 describe('Browser evidence normalization preserves execution limits', () => {
     let root: string;

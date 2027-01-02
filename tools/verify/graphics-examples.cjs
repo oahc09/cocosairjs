@@ -2,7 +2,7 @@ const fs = require('node:fs'),
     path = require('node:path'),
     crypto = require('node:crypto'),
     assert = require('node:assert/strict');
-const { startExampleServer } = require('./competitive-example-server.cjs');
+const { startExampleServer } = require('./competitive/competitive-example-server.cjs');
 const { launchOptions } = require('./browser-engines.cjs');
 const root = path.resolve(__dirname, '../..');
 const allIds = ['graphics-svg-paints', 'sprite-mask-blend', 'dom-overlay-texture', 'html-texture-experimental'];
@@ -39,7 +39,7 @@ async function main() {
         'examples/shared/capability-lab.css',
         'tools/verify/graphics-examples.cjs',
         'tools/verify/gallery-artifact.cjs',
-        'tools/verify/competitive-example-server.cjs',
+        'tools/verify/competitive/competitive-example-server.cjs',
         ...ids.flatMap((id) => [
             `examples/${id}/src/main.ts`,
             `examples/${id}/index.html`,

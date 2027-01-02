@@ -1,7 +1,7 @@
 // Lead review: independent mother math, not browser evidence.
-const C = require('../../tools/verify/shaders-glass-trail-oracle.cjs');
-const G = require('../../tools/verify/shaders-glass-oracle.cjs');
-const T = require('../../tools/verify/shaders-cursor-trail-oracle.cjs');
+const C = require('../../tools/verify/shaders/shaders-glass-trail-oracle.cjs');
+const G = require('../../tools/verify/shaders/shaders-glass-oracle.cjs');
+const T = require('../../tools/verify/shaders/shaders-cursor-trail-oracle.cjs');
 const width = 640,
     height = 400;
 const path = [

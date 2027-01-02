@@ -16,6 +16,6 @@
 
 文件校验值见 [SHA256.json](SHA256.json)。原创 fixtures 可从仓库根目录运行 `node tools/fixtures/generate-gltf-viewer-fixtures.cjs` 重建，不需要网络。
 
-追加的官方测试文件使用独立的 [manifest.json](official/manifest.json)，记录来源 URL、固定 revision、字节数和 SHA-256；可运行 `node tools/verify/fetch-official-gltf.cjs` 重新获取。前三项固定在 glTF-Sample-Assets 的 `90d7ede14c7e280af263824604b427a1ca02cb66`，透明混合测试固定在 glTF-Asset-Generator 的 `3d99767e9a67fbfe109f0d298c1e8d909bcac9db`。下载只使用官方 GitHub API，不改写文件内容。
+追加的官方测试文件使用独立的 [manifest.json](official/manifest.json)，记录来源 URL、固定 revision、字节数和 SHA-256；可运行 `node tools/verify/gltf/fetch-official-gltf.cjs` 重新获取。前三项固定在 glTF-Sample-Assets 的 `90d7ede14c7e280af263824604b427a1ca02cb66`，透明混合测试固定在 glTF-Asset-Generator 的 `3d99767e9a67fbfe109f0d298c1e8d909bcac9db`。下载只使用官方 GitHub API，不改写文件内容。
 
 许可正文：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)、[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode)、[Cesium 标志声明](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/LICENSES/LicenseRef-LegalMark-Cesium.txt)。

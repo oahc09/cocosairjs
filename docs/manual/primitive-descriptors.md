@@ -40,7 +40,7 @@ arc 为弧度，范围 `(0, 2π]`。段数为整数：球/径向至少3，其他
 | `AirAppImpl`                                                    | 保留已发布导出和旧构造方式；推荐通过createAirApp初始化                    |
 | `cocosair.js`                                                   | 浏览器主入口；启动与 HTML helper 均从此导入，支持先 import、后创建 canvas |
 
-`node tools/verify/air-signature-usage.cjs --types <file.ts|file.js>` 可查指定业务文件的签名误用。
+`node tools/verify/air/air-signature-usage.cjs --types <file.ts|file.js>` 可查指定业务文件的签名误用。
 描述入口采用 TypeScript discriminated union，四种默认/自定义输出均用完整geometry数据对照原生函数；
 该一致性测试不是GPU像素或独立安装包验收。
 

@@ -1,6 +1,6 @@
 /** NODE_CONTRACT fixtures; no browser execution or visual claims. */
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
-const P = require('../../tools/verify/shaders-noise-dissolve-environment-performance.cjs');
+const P = require('../../tools/verify/shaders/shaders-noise-dissolve-environment-performance.cjs');
 const crypto = require('node:crypto');
 function makeReport(): any {
     const id = P.collectorIdentity();
