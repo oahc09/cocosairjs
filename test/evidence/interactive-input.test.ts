@@ -4,7 +4,11 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { PNG } = require('pngjs');
-const { checkOperation, checkSupplementary, checkReport } = require('../../tools/verify/interactive/interactive-input-browser.cjs');
+const {
+    checkOperation,
+    checkSupplementary,
+    checkReport,
+} = require('../../tools/verify/interactive/interactive-input-browser.cjs');
 const clone = (v: any) => JSON.parse(JSON.stringify(v));
 let directory: string;
 beforeAll(() => {

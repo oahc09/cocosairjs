@@ -308,7 +308,7 @@ cocosair.js/
 | `npm run typecheck`             | Standalone TypeScript check without Creator                                                                                                                                                                              |
 | `npm run verify:web-only`       | Dependency-reachability guard against native/minigame code entering the Web graph                                                                                                                                        |
 | `npm run verify:file-map`       | Checks upstream mappings, byte identity, intentional modifications, and `moduleOverrides` replacements                                                                                                                   |
-| `npm run verify:licenses`       | Checks distribution authorization and license material integrity; defaults to the repository scope, and reports PAL history as an accepted risk                                                                          |
+| `npm run verify:licenses`       | Checks distribution authorization and license material integrity; defaults to the repository scope, which blocks if the historical PAL grant is missing                                                                  |
 | `npm run verify:browser-matrix` | Per-example screenshots and probe assertions across Chromium/Firefox/WebKit; see `docs/reference/verification.md` for artifact locations; evidence directories are not shipped in npm                                    |
 | `npm run verify:wasm-backends`  | Read-only A1–A7 guards for extracted closure completeness, counts, registered byte differences, dynamic Emscripten imports, feature declarations, type-waiver reopening conditions, and registered missing physics files |
 | `npm run verify:custom-exports` | Read-only C1–C5 guards for post-processing/custom pipeline entry wiring, subtree bytes, mappings, feature declarations, and default distribution boundaries                                                              |
@@ -417,7 +417,7 @@ AIR-owned code uses MIT; see `LICENSE`. Embedded third-party code follows its ow
 
 The default bundle includes Spine-related code. Use and redistribution must satisfy the supplied Spine Runtimes License Agreement and its referenced Spine Editor license conditions; the complete bundle cannot be treated as MIT-only.
 
-Current PAL code is generated from a fixed, public MIT-licensed cocos4 source snapshot; the old `@cocos/engine-pal` package is no longer used. Licenses and copyright notices are supplied with the package. This replacement does not close the authorization question for old bytes in public Git history. The owner accepted that risk; no third-party grant was obtained. See [third-party licenses](docs/THIRD_PARTY_LICENSES.md) and [distribution authorization status](docs/reference/distribution-authorization.md).
+Current PAL code is generated from a fixed, public MIT-licensed cocos4 source snapshot; the old `@cocos/engine-pal` package is no longer used. Licenses and copyright notices are supplied with the package. This replacement does not close the authorization question for old bytes in public Git history. Historical PAL authorization is still pending; the default SDK and Spark are evaluated separately. See [third-party licenses](docs/THIRD_PARTY_LICENSES.md) and [distribution authorization status](docs/reference/distribution-authorization.md).
 
 ## AIR skills routing and maintenance
 

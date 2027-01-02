@@ -404,7 +404,9 @@ function checkBrowserCommands(text) {
     const workflow = yaml.load(text, { schema: yaml.JSON_SCHEMA });
     const actual = [];
     for (const step of workflow.jobs.quality.steps) {
-        for (const match of (step.run || '').matchAll(/\bnode (tools\/verify\/interactive\/interactive-[\w-]+\.cjs)([^\n]*)/g)) {
+        for (const match of (step.run || '').matchAll(
+            /\bnode (tools\/verify\/interactive\/interactive-[\w-]+\.cjs)([^\n]*)/g,
+        )) {
             if (!BROWSER_COMMAND_CONTRACTS.some(([id]) => id === step.id)) continue;
             const options = {};
             const args = match[2]
@@ -440,7 +442,9 @@ function checkFreshMapPhase(text) {
     const build = steps.findIndex((s) => s.id === 'build');
     const packageIndex = steps.findIndex((s) => s.id === 'package');
     assert(build >= 0 && packageIndex > build);
-    const matches = steps.filter((s) => /npx jest[^\n]*test\/evidence\/generated-source-maps\.test\.ts/.test(s.run || ''));
+    const matches = steps.filter((s) =>
+        /npx jest[^\n]*test\/evidence\/generated-source-maps\.test\.ts/.test(s.run || ''),
+    );
     assert.equal(matches.length, 1);
     assert.equal(matches[0], steps[packageIndex]);
     assert.equal(matches[0].if, "steps.classify.outputs.code == 'true'");

@@ -310,7 +310,7 @@ cocosair.js/
 | `npm run typecheck`             | TypeScript 独立编译校验（0 依赖 Creator）                                                                                                                                                                |
 | `npm run verify:web-only`       | Web-only 依赖守卫（按依赖可达性判定，禁止 native/minigame 泄入）                                                                                                                                         |
 | `npm run verify:file-map`       | 簿记一致性：每行上游可解析 + 逐字节比对 + `modified` 标记互证 + `moduleOverrides` 替换件清点                                                                                                             |
-| `npm run verify:licenses`       | 分发授权与许可材料完整性检查；默认覆盖公开仓库范围，PAL 历史按风险接受提示                                                                                                                               |
+| `npm run verify:licenses`       | 分发授权与许可材料完整性检查；默认覆盖公开仓库范围，旧 PAL 历史缺少第三方授权时失败                                                                                                                      |
 | `npm run verify:browser-matrix` | 三引擎（chromium/firefox/webkit）逐例截图 + probe 断言矩阵 → 产物指针见 `docs/reference/verification.md`（证据目录未随 npm 包发布）                                                                      |
 | `npm run verify:wasm-backends`  | wasm 三后端护栏（只读，A1–A7）：抽取闭包落盘 / 范围计数不漂移 / 字节偏差 ⊆ 在册 / emscripten 说明符只在动态分支 / feature 声明面对账 / **A6 = 类型豁免解禁触发器** / **A7 = 物理子树缺件必须登记在差集** |
 | `npm run verify:custom-exports` | 后处理与 custom 管线交付面护栏（只读，C1–C5）：接线门面与子图逐字节 + 簿记在册 + feature unit 声明与默认发行姿态不漂移                                                                                   |
@@ -423,7 +423,7 @@ cocosair.js/
 本项目自有代码使用 MIT（见 LICENSE），内嵌第三方代码分别遵循其许可。
 默认 bundle 包含 Spine 相关代码，使用与再分发须满足随包的 Spine Runtimes License Agreement 及其引用的 Spine Editor 授权条件；不能将整个 bundle 视为仅受 MIT 约束。
 PAL 已改由公开、带 MIT 许可的 cocos4 固定源码生成，旧 `@cocos/engine-pal` 包不再使用。许可及版权 notice 随包提供，完整来源登记见 [第三方许可](docs/THIRD_PARTY_LICENSES.md)。
-当前替换不代表公开 Git 中旧 PAL 历史授权已经闭环；该项由 owner 接受风险后放行，并非第三方授权，见[分发授权状态](docs/reference/distribution-authorization.md)。
+当前替换不代表公开 Git 中旧 PAL 历史授权已经闭环；旧 PAL 历史授权仍为 pending；默认 SDK 与 Spark 分别核验，见[分发授权状态](docs/reference/distribution-authorization.md)。
 
 ## AIR skills 路由与维护
 

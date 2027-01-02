@@ -6,17 +6,15 @@ const decisions = require('../../docs/license-decisions.json').decisions;
 const PAL = '@cocos/engine-pal (src/pal/** 原始字节)';
 const SPARK = 'spark-rs WASM 与 wasm-bindgen glue';
 
-test('repository scope passes only through the recorded owner decision on PAL history', () => {
-    assert.deepEqual(distributionFailures(decisions, 'repository'), []);
-    for (const change of [
-        { disposition: 'pending-license-grant' },
-        { decidedBy: undefined },
-        { recorded: undefined },
-    ]) {
-        const copy = JSON.parse(JSON.stringify(decisions));
-        Object.assign(copy[PAL].historyAuthorization, change);
-        assert.match(distributionFailures(copy, 'repository').join('\n'), /PAL/);
-    }
+test('repository scope requires a grant for old PAL bytes, not an owner risk record', () => {
+    assert.match(distributionFailures(decisions, 'repository').join('\n'), /PAL/);
+    const copy = JSON.parse(JSON.stringify(decisions));
+    Object.assign(copy[PAL].historyAuthorization, {
+        disposition: 'owner-risk-accepted',
+        decidedBy: 'owner',
+        recorded: '2027-01-02',
+    });
+    assert.match(distributionFailures(copy, 'repository').join('\n'), /PAL/);
 });
 
 test('default SDK isolation never grants permission to distribute Spark or Git history', () => {

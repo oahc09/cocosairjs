@@ -125,7 +125,10 @@ describe('IER-02 Lead review: refuse false coverage and self-reported flags', ()
 });
 
 describe('IER-02 explicit selected browser scope', () => {
-    const { validateReport, validateSelectedReport } = require('../../tools/verify/interactive/interactive-multipass-browser.cjs');
+    const {
+        validateReport,
+        validateSelectedReport,
+    } = require('../../tools/verify/interactive/interactive-multipass-browser.cjs');
     test.each([['chromium'], ['webkit']])('single %s never passes the full-matrix header', (engine) => {
         const report = { schemaVersion: 'ier-multipass/2', engines: [engine], rows: [] };
         expect(validateReport(report).errors).toContain('invalid report header');

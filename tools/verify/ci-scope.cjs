@@ -9,7 +9,8 @@ const FAMILY_PATHS = {
     timeline: [
         'examples/interactive-timeline/',
         'tools/verify/interactive/interactive-timeline',
-        'test/evidence/interactive-timeline', 'test/unit/interactive-timeline',
+        'test/evidence/interactive-timeline',
+        'test/unit/interactive-timeline',
     ],
     geometry: [
         'examples/interactive-geometry/',
@@ -21,7 +22,11 @@ const FAMILY_PATHS = {
         'tools/verify/interactive/interactive-multipass',
         'test/evidence/interactive-multipass',
     ],
-    input: ['examples/interactive-input/', 'tools/verify/interactive/interactive-input', 'test/evidence/interactive-input'],
+    input: [
+        'examples/interactive-input/',
+        'tools/verify/interactive/interactive-input',
+        'test/evidence/interactive-input',
+    ],
     color: [
         'examples/hdr-color-pipeline/',
         'examples/water-multipass/',
@@ -36,7 +41,10 @@ const FAMILY_PATHS = {
         'tools/verify/interactive/interactive-improvement-browser',
         'tools/verify/interactive/interactive-improvement-evidence',
     ],
-    identity: ['tools/verify/interactive/interactive-improvement-baseline', 'test/evidence/interactive-improvement-baseline'],
+    identity: [
+        'tools/verify/interactive/interactive-improvement-baseline',
+        'test/evidence/interactive-improvement-baseline',
+    ],
     kit: [
         'tools/examples/interactive-kit',
         'tools/verify/interactive/interactive-kit',

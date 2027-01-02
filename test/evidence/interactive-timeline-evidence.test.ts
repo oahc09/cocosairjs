@@ -4,7 +4,12 @@ const fs = require('node:fs'),
     os = require('node:os'),
     crypto = require('node:crypto'),
     { PNG } = require('pngjs');
-const { expected, poseError, checkState, checkReport } = require('../../tools/verify/interactive/interactive-timeline-browser.cjs');
+const {
+    expected,
+    poseError,
+    checkState,
+    checkReport,
+} = require('../../tools/verify/interactive/interactive-timeline-browser.cjs');
 let dir: string;
 beforeAll(() => (dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ier-timeline-'))));
 afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -97,7 +102,10 @@ describe('IER-07/08 independent evidence validation', () => {
 export {};
 
 // Synthetic receipts below test rejection only; real EOS requires browser collection.
-const { checkAudioCompletion, requestedEngines } = require('../../tools/verify/interactive/interactive-timeline-browser.cjs');
+const {
+    checkAudioCompletion,
+    requestedEngines,
+} = require('../../tools/verify/interactive/interactive-timeline-browser.cjs');
 function completionFixture(): any {
     const snapshot = (
         playing: boolean,
@@ -150,7 +158,10 @@ describe('timeline selection and independent completion contract', () => {
     });
 });
 
-const { submittedSnapshot, waitForSubmittedSnapshot } = require('../../tools/verify/interactive/interactive-timeline-browser.cjs');
+const {
+    submittedSnapshot,
+    waitForSubmittedSnapshot,
+} = require('../../tools/verify/interactive/interactive-timeline-browser.cjs');
 describe('native submission synchronization', () => {
     const failed = {
         disposed: false,
