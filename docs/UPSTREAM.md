@@ -1,5 +1,7 @@
 # UPSTREAM
 
+2027-01-02 plane projection: `Vec3.projectOnPlane` retains the tangent component when its output aliases the input, as used by Spark `Vector3.projectOnPlane`. The existing near-zero-normal fallback is unchanged. Regression: `test/smoke/vec3-plane-projection-alias.test.ts`.
+
 2027-01-02 UI bounds: `UITransform.getBoundingBoxTo` now maps each source rectangle into the target coordinate system as `inverse(targetWorld) * sourceWorld`, including active direct children. Regression: `test/smoke/ui-target-bounds.test.ts`.
 
 2027-01-02 legacy particle curves: sample each Hermite segment with the left key’s outgoing tangent and the right key’s incoming tangent, matching the authored envelope and the public particle `CurveRange.evaluate` result. Symmetric ramps and keyframe insertion behavior are unchanged. Regression: `test/smoke/animation-curve-asymmetric-tangents.test.ts`.
