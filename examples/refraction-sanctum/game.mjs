@@ -1,4 +1,4 @@
-import {createAirApp,Scene,Node,Camera,DirectionalLight,SphereLight,MeshRenderer,Material,Layers,Vec3,Vec4,Color,utils,primitives,createUICanvas,labelNode,Label,Button,UITransform,Graphics} from './node_modules/cocosair/build/npm/cocosair.module.js';
+import {createAirApp,Scene,Node,Camera,DirectionalLight,SphereLight,MeshRenderer,Material,Layers,Vec3,Vec4,Color,utils,primitives,createUICanvas,labelNode,Label,Button,UITransform,Graphics,Animation,AnimationClip,animation} from './node_modules/cocosair/build/npm/cocosair.module.js';
 import {REFRACTION_LEVELS,RefractionPuzzle} from './rules/refraction-sanctum.js';
 import {createSanctumSound} from './sound.mjs';
 import {createMenuActions} from './menu-actions.mjs';
@@ -27,6 +27,30 @@ let focusId=null,focusRing=null,focusMode=false,lastScreen=null,inputRAF=0;
 const TILE_BATCH_SIZE=5;
 const meshCache=new Map(),materialCache=new Map(),tileBatchCache=new Map();
 let tileRendererCount=0,tileLogicalCount=0;
+// A visual-only native animation for an active optical receiver. Rule state, hit
+// geometry and saves are independent of this pulse. Retire the prior board's
+// states before replacing its nodes so no old loop callback can survive redraw.
+const receiverPulse=new AnimationClip('receiver-pulse');
+receiverPulse.duration=.9;receiverPulse.wrapMode=AnimationClip.WrapMode.Loop;
+const receiverScale=new animation.VectorTrack();
+receiverScale.componentsCount=3;receiverScale.path=new animation.TrackPath().toProperty('scale');
+for(const channel of receiverScale.channels().slice(0,3))channel.curve.assignSorted([0,.45,.9],[.42,.56,.42]);
+receiverPulse.addTrack(receiverScale);
+const receiverAnimations=new Set();let receiverLoops=0,receiverStarts=0,receiverRetired=0;
+function animateReceiver(node){
+ const component=node.addComponent(Animation);component.addClip(receiverPulse,receiverPulse.name);
+ const entry={component,loop:null};
+ entry.loop=()=>{if(receiverAnimations.has(entry))receiverLoops++};
+ component.on(Animation.EventType.LASTFRAME,entry.loop);
+ receiverAnimations.add(entry);receiverStarts++;component.play(receiverPulse.name);
+}
+function stopReceiverAnimations(){
+ for(const entry of receiverAnimations){
+  receiverAnimations.delete(entry);receiverRetired++;
+  if(entry.component.isValid){entry.component.off(Animation.EventType.LASTFRAME,entry.loop);entry.component.stop()}
+ }
+}
+app.session?.own(()=>{stopReceiverAnimations();receiverPulse.destroy()},'sanctum-receiver-feedback');
 app.session?.own(()=>{for(const batch of tileBatchCache.values())for(const g of batch)g.mesh.destroy();tileBatchCache.clear()},'sanctum-static-tile-batches');
 function drawTiles(theme){
  const key=level.width+'x'+level.height+'@'+TILE_BATCH_SIZE;let batch=tileBatchCache.get(key);
@@ -39,13 +63,14 @@ function object(id,shape,hex,x,y,z,sx,sy,sz,unlit=false,metal=0){const n=new Nod
 const pos=p=>[p.x-(level.width-1)/2,p.y-(level.height-1)/2];
 function cameraPose(){const focus=new Vec3(Math.cos(angle)*3.2,.15,-Math.sin(angle)*3.2),radius=15;cameraNode.setPosition(focus.x+Math.sin(angle)*radius,13,Math.cos(angle)*radius);cameraNode.lookAt(focus);camera.clearColor=col(themes[level.theme].background)}
 function drawBoard(){
+ stopReceiverAnimations();
  if(root){root.removeFromParent();root.destroy()}root=new Node('board-'+epoch);scene.addChild(root);meshCount=0;lightCount=0;tileRendererCount=0;tileLogicalCount=0;pickList=[];cameraPose();if(screen==='title'||screen==='levels'||screen==='settings'||screen==='ending'||screen==='exit'||screen==='controls'||screen==='loading'||screen==='load-error')return;
  const theme=themes[level.theme];
  object('base','box',theme.frame,0,-.45,0,level.width+.45,.55,level.height+.45,false,.25);
  drawTiles(theme);
  for(const w of level.walls){const [x,z]=pos(w);object('wall','box',theme.frame,x,.5,z,.8,1,.8,false,.2)}
  for(const a of level.sources){const [x,z]=pos(a);object('emitter-base','cyl',theme.frame,x,.18,z,.82,.5,.82,false,.25);const n=object('emitter','cone',lightColor[a.color],x,.73,z,.62,.75,.62,true);n.setRotationFromEuler(90,a.direction*90,0)}
- for(const r of level.receivers){const [x,z]=pos(r),active=((state.received[r.id]||0)&r.mask)===r.mask;object('receiver-base','cyl',theme.frame,x,.16,z,.86,.48,.86,false,.3);const n=object('receiver','torus',active?lightColor[r.mask]:'#697387',x,.64,z,.95,.95,.95,active,false);n.setRotationFromEuler(0,0,0);if(active)object('receiver-core','sphere',lightColor[r.mask],x,.65,z,.42,.42,.42,true)}
+ for(const r of level.receivers){const [x,z]=pos(r),active=((state.received[r.id]||0)&r.mask)===r.mask;object('receiver-base','cyl',theme.frame,x,.16,z,.86,.48,.86,false,.3);const n=object('receiver','torus',active?lightColor[r.mask]:'#697387',x,.64,z,.95,.95,.95,active,false);n.setRotationFromEuler(0,0,0);if(active)animateReceiver(object('receiver-core','sphere',lightColor[r.mask],x,.65,z,.42,.42,.42,true))}
  for(const r of level.sensors){const [x,z]=pos(r),active=((state.sensed[r.id]||0)&r.mask)===r.mask;object('sensor','cyl',active?lightColor[r.mask]:'#535f74',x,.08,z,.52,.18,.52,true)}
  for(const p of state.pieces){const [x,z]=pos(p);if(p.kind==='gate'){const open=state.openGates.includes(p.id);object('gate','box',open?'#55d39b':'#df6778',x,open?.09:.58,z,.74,open?.16:1.1,.38,false,.2);continue}
  pickList.push({id:p.id,x,z});object('piece-base','cyl',selected===p.id?theme.accent:theme.frame,x,.14,z,.83,.26,.83,selected===p.id,.2);
@@ -121,5 +146,5 @@ function pick(e){if(!e.isTrusted||screen!=='puzzle')return;const box=canvas.getB
 canvas.addEventListener('pointerup',pick);
 window.addEventListener('keydown',e=>{if(!e.isTrusted||e.repeat)return;if(e.code==='Escape'){e.preventDefault();backFocus();return}if(e.code==='Tab'||e.code==='ArrowUp'||e.code==='ArrowDown'){e.preventDefault();moveFocus(e.shiftKey||e.code==='ArrowUp'?-1:1);return}if(e.code==='Enter'){e.preventDefault();confirmFocus();return}if(screen!=='puzzle')return;if(e.code==='KeyR')controls.rotate?.invoke();if(e.code==='ArrowLeft')controls.minus?.invoke();if(e.code==='ArrowRight')controls.plus?.invoke()},{capture:true});
 app.run(scene);render();inputRAF=requestAnimationFrame(pollMenu);
-window.__sanctum={inspect:()=>({screen,levelIndex,level:level.id,state,completed:[...completed],selected,epoch,focusId,levelLoader:levelLoader.inspect(),inputBindings:menuInput.inspect(),controls:Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,{x:v.x,y:v.y,w:v.w,h:v.h}])),projected:pickList.map(p=>{const q=camera.worldToScreen(new Vec3(p.x,.56,p.z));return {id:p.id,x:q.x*W/canvas.width,y:H-q.y*H/canvas.height}}),notice,meshCount,tileRendererCount,tileLogicalCount,tileBatchCache:tileBatchCache.size,quality:{shadowMap:scene.globals.shadows.shadowMapSize,shadowEnabled:sun.shadowEnabled,localLights:lightCount,ambient:scene.globals.ambient.skyIllum,key:sun.illuminance},meshCache:meshCache.size,materialCache:materialCache.size,cameraAngle:angle,levelPage,locale,saveError,audio:sound.inspect(),framebuffer:[canvas.width,canvas.height]})};
-window.__ready=true;window.addEventListener('pagehide',()=>{cancelAnimationFrame(inputRAF);menuInput.dispose();levelLoader.dispose();if(screen==='puzzle')persist();sound.dispose()},{once:true});
+window.__sanctum={inspect:()=>({screen,levelIndex,level:level.id,state,completed:[...completed],selected,epoch,focusId,levelLoader:levelLoader.inspect(),inputBindings:menuInput.inspect(),controls:Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,{x:v.x,y:v.y,w:v.w,h:v.h}])),projected:pickList.map(p=>{const q=camera.worldToScreen(new Vec3(p.x,.56,p.z));return {id:p.id,x:q.x*W/canvas.width,y:H-q.y*H/canvas.height}}),notice,meshCount,tileRendererCount,tileLogicalCount,tileBatchCache:tileBatchCache.size,receiverFeedback:{active:receiverAnimations.size,starts:receiverStarts,retired:receiverRetired,loops:receiverLoops},quality:{shadowMap:scene.globals.shadows.shadowMapSize,shadowEnabled:sun.shadowEnabled,localLights:lightCount,ambient:scene.globals.ambient.skyIllum,key:sun.illuminance},meshCache:meshCache.size,materialCache:materialCache.size,cameraAngle:angle,levelPage,locale,saveError,audio:sound.inspect(),framebuffer:[canvas.width,canvas.height]})};
+window.__ready=true;window.addEventListener('pagehide',()=>{cancelAnimationFrame(inputRAF);stopReceiverAnimations();menuInput.dispose();levelLoader.dispose();if(screen==='puzzle')persist();sound.dispose()},{once:true});

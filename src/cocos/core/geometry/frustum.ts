@@ -82,6 +82,7 @@ export class Frustum {
         vec3Set(_temp_v3, halfWidth, -halfHeight, -far);
         vec3TransformMat4(out.vertices[7], _temp_v3, transform);
 
+        out._firstRingIsFar = false;
         out.updatePlanes();
     }
 
@@ -139,6 +140,7 @@ export class Frustum {
         _temp_v3.set(_farTemp.x, -_farTemp.y, -_farTemp.z);
         vec3TransformMat4(vertexes[7], _temp_v3, transform);
 
+        out._firstRingIsFar = false;
         out.updatePlanes();
     }
 
@@ -167,6 +169,7 @@ export class Frustum {
         vertices[6].set(vec3_min.x, vec3_min.y, -vec3_max.z);
         vertices[7].set(vec3_max.x, vec3_min.y, -vec3_max.z);
 
+        out._firstRingIsFar = false;
         out.updatePlanes();
 
         return out;
@@ -221,6 +224,7 @@ export class Frustum {
      */
     public static copy (out: Frustum, f: Readonly<Frustum>): Frustum {
         out._type = f.type;
+        out._firstRingIsFar = f instanceof Frustum && f._firstRingIsFar;
         for (let i = 0; i < 6; ++i) {
             Plane.copy(out.planes[i], f.planes[i]);
         }
@@ -270,6 +274,10 @@ export class Frustum {
     public vertices: Vec3[];
 
     protected _type: number;
+
+    // Preserve both public vertex layouts: update() unprojects clip +Z first,
+    // while the shape builders put the near ring first.
+    private _firstRingIsFar = false;
 
     constructor () {
         this._type = ShapeType.SHAPE_FRUSTUM;
@@ -325,6 +333,7 @@ export class Frustum {
         }
 
         // update frustum vertices
+        this._firstRingIsFar = true;
         for (let i = 0; i < 8; i++) {
             vec3TransformMat4(this.vertices[i], _v[i], inv);
         }
@@ -350,6 +359,7 @@ export class Frustum {
      */
     public zero (): void {
         // reset to initial state
+        this._firstRingIsFar = false;
         for (let i = 0; i < 8; i++) {
             this.vertices[i].set(0.0, 0.0, 0.0);
         }
@@ -373,9 +383,17 @@ export class Frustum {
         planeFromPoints(planes[2], vertices[6], vertices[3], vertices[7]);
         // top plane
         planeFromPoints(planes[3], vertices[0], vertices[5], vertices[4]);
-        // near plane
-        planeFromPoints(planes[4], vertices[2], vertices[0], vertices[3]);
-        // far plane
-        planeFromPoints(planes[5], vertices[7], vertices[5], vertices[6]);
+        // Keep the named near/far slots independent of the input ring order.
+        planeFromPoints(planes[this._firstRingIsFar ? 5 : 4], vertices[2], vertices[0], vertices[3]);
+        planeFromPoints(planes[this._firstRingIsFar ? 4 : 5], vertices[7], vertices[5], vertices[6]);
+
+        // A depth-ring reversal or a reflection reverses every triangle's winding.
+        // Vertex 0 belongs to the opposite (right) face, so it must be inside the left plane.
+        if (Vec3.dot(planes[0].n, vertices[0]) < planes[0].d) {
+            for (const plane of planes) {
+                Vec3.negate(plane.n, plane.n);
+                plane.d = -plane.d;
+            }
+        }
     }
 }

@@ -1,0 +1,128 @@
+{
+  "scope": "True strict CLI build: Atlas/font/glTF actual native loads, KTX2 raw delivery only; decode blocked in separate strict test",
+  "result": {
+    "atlasFrames": [
+      16,
+      16
+    ],
+    "font": true,
+    "vertices": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "ktx2Transport": [
+      1280,
+      "b41770d69de232d4534a03931339ac5d8cc47a4df1430dc748aeab4fab4f5279"
+    ]
+  },
+  "served": {
+    "assets/atlas.atlas": {
+      "status": 200,
+      "mime": "text/plain;charset=utf-8"
+    },
+    "assets/atlas.png": {
+      "status": 200,
+      "mime": "image/png"
+    },
+    "assets/font.fnt": {
+      "status": 200,
+      "mime": "text/plain;charset=utf-8"
+    },
+    "assets/font.png": {
+      "status": 200,
+      "mime": "image/png"
+    },
+    "assets/triangle.gltf": {
+      "status": 200,
+      "mime": "model/gltf+json"
+    },
+    "assets/tri.bin": {
+      "status": 200,
+      "mime": "application/octet-stream"
+    },
+    "assets/checker.ktx2": {
+      "status": 200,
+      "mime": "image/ktx2"
+    },
+    "assets/basis_transcoder.wasm": {
+      "status": 200,
+      "mime": "application/wasm"
+    }
+  },
+  "errors": [],
+  "pixelCounts": {
+    "red": 6318,
+    "green": 6320,
+    "glyph": 1762
+  },
+  "oldBuild": {
+    "exit": 1,
+    "diagnostic": "air-commercial: Invalid or duplicate declared project asset",
+    "outputPresent": false
+  },
+  "fullStrictDecodeBlocked": {
+    "scope": "Strict existing CLI CSP; decoder initialization blocked and not signed",
+    "outcome": {
+      "error": "EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self' 'wasm-unsafe-eval'\".\n",
+      "stack": "EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self' 'wasm-unsafe-eval'\".\n\n    at new Function (<anonymous>)\n    at createNamedFunction (http://127.0.0.1:37973/assets/basis_transcoder.js:9:14120)\n    at extendError (http://127.0.0.1:37973/assets/basis_transcoder.js:9:14312)\n    at http://127.0.0.1:37973/assets/basis_transcoder.js:9:58557\n    at http://127.0.0.1:37973/game.mjs:9:45\n    at async Object.transcode (http://127.0.0.1:37973/engine/cocosair.module.js:169296:22)\n    at async http://127.0.0.1:37973/game.mjs:10:11"
+    },
+    "served": {
+      "assets/basis_transcoder.js": {
+        "status": 200,
+        "mime": "text/javascript;charset=utf-8"
+      },
+      "assets/atlas.atlas": {
+        "status": 200,
+        "mime": "text/plain;charset=utf-8"
+      },
+      "assets/atlas.png": {
+        "status": 200,
+        "mime": "image/png"
+      },
+      "assets/font.fnt": {
+        "status": 200,
+        "mime": "text/plain;charset=utf-8"
+      },
+      "assets/font.png": {
+        "status": 200,
+        "mime": "image/png"
+      },
+      "assets/triangle.gltf": {
+        "status": 200,
+        "mime": "model/gltf+json"
+      },
+      "assets/tri.bin": {
+        "status": 200,
+        "mime": "application/octet-stream"
+      },
+      "assets/checker.ktx2": {
+        "status": 200,
+        "mime": "image/ktx2"
+      }
+    }
+  },
+  "newBuild": {
+    "scope": "verified local web package, not Windows or Steam acceptance",
+    "sdkHash": "e8878cf87a2338c25d1dbbe7b42ff665b0eafd528e3f731a1d109b649b2e6e3a",
+    "bundleHash": "8a6311ec6003b64dce6a20d5fa98619390e84016b8ac7ed5e870305198aad255",
+    "releaseManifestSha256": "6e8148b12917f00c0b1bf83911eef5e0c73e3d66faa5dde1544e9eb50e97e51f",
+    "candidateCommit": "c49c3f2bfd48f1fbddadd564569c2ea75762a4f5",
+    "assets": 14,
+    "resourceBytes": 10093205
+  },
+  "targetedNode": {
+    "pass": 12,
+    "fail": 0
+  },
+  "basisJsSHA256": "48a0ef319a28bf0224ee88ded34f74eaf97c175bba9eb18b47fb9720510ad6c4",
+  "basisWasmSHA256": "79ae97d781e10a566659c689b7bb1de91726453f55f9f5e3bcc07a4e3904070f",
+  "newCliTarballSHA256": "12e4e85093f69e5c945f33b867dc409cde9a2a66927d1c1fb5af2f90859aff16",
+  "screenshotSha256": "a313d9b8c19c98e1aeafbc9cfe68f20ddcd77be471d9c59ea6e5513c247bfb6b"
+}

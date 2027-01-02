@@ -133,7 +133,7 @@ groundCollider.on('onCollisionEnter', onEnter);
 // BallA / BallB：动态球，B 从更高处落下叠上已静置的 A
 const ballANode = makeNode('BallA', 0, 3, 0);
 scene.addChild(ballANode);
-bindVisual(ballANode, 'BallA', () => primitives.sphere({ radius: 0.5 }), new Color(214, 148, 62, 255));
+bindVisual(ballANode, 'BallA', () => primitives.sphere(0.5), new Color(214, 148, 62, 255));
 const ballA = ballANode.addComponent(RigidBody);
 ballA.type = ERigidBodyType.DYNAMIC;
 const ballACollider = ballANode.addComponent(SphereCollider);
@@ -141,7 +141,7 @@ ballACollider.radius = 0.5;
 
 const ballBNode = makeNode('BallB', 0, 5.5, 0);
 scene.addChild(ballBNode);
-bindVisual(ballBNode, 'BallB', () => primitives.sphere({ radius: 0.5 }), new Color(96, 148, 210, 255));
+bindVisual(ballBNode, 'BallB', () => primitives.sphere(0.5), new Color(96, 148, 210, 255));
 const ballB = ballBNode.addComponent(RigidBody);
 ballB.type = ERigidBodyType.DYNAMIC;
 const ballBCollider = ballBNode.addComponent(SphereCollider);

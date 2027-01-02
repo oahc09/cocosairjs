@@ -2,6 +2,14 @@
 
 Tween repeat boundaries. `Repeat.update` converts total progress into the active cycle's progress using completed repetitions. This prevents an exact boundary from rewinding a chained relative tween and preserves fractional progress after crossing a boundary. See `test/smoke/tween-repeat-boundary.test.ts`.
 
+2027-01-02 plane projection: `Vec3.projectOnPlane` retains the tangent component when its output aliases the input, as used by Spark `Vector3.projectOnPlane`. The existing near-zero-normal fallback is unchanged. Regression: `test/smoke/vec3-plane-projection-alias.test.ts`.
+
+2027-01-02 UI bounds: `UITransform.getBoundingBoxTo` now maps each source rectangle into the target coordinate system as `inverse(targetWorld) * sourceWorld`, including active direct children. Regression: `test/smoke/ui-target-bounds.test.ts`.
+
+2027-01-02 legacy particle curves: sample each Hermite segment with the left key’s outgoing tangent and the right key’s incoming tangent, matching the authored envelope and the public particle `CurveRange.evaluate` result. Symmetric ramps and keyframe insertion behavior are unchanged. Regression: `test/smoke/animation-curve-asymmetric-tangents.test.ts`.
+
+2027-01-01 frustum plane reconstruction: preserve matrix-created and shape-created vertex ring order while rebuilding inward-facing planes in left/right/bottom/top/near/far order. This fixes CPU culling after transforming a matrix-created frustum or reflecting a shape-created one. Regression: `test/smoke/frustum-plane-rebuild.test.ts`.
+
 2026-12-30 static mesh batching: `Mesh.merge` repacks each indexed primitive using its largest actual post-merge vertex reference (not the combined index count), avoids WebGL2 fixed-restart values, uses only uint16/uint32 on WebGPU, and records the aligned buffer offset. Regression: `test/smoke/static-mesh-batch-indices.test.ts`; WebGL2/WebGPU fixture: `test/fixtures/static-mesh-batch/index.html?vertices=257&backend=webgl2` (or `backend=webgpu`). No changes to `createMesh` input handling.
 
 Reflection probes use `packRGBE` in `core/math/color.ts` to quantize the three channels independently while preserving the input vector. See `test/smoke/reflection-probe-rgbe.test.ts`.
@@ -367,6 +375,10 @@ extraction provenance and is excluded from the default bundle.
 ## Intentional AIR adaptation: host canvas override (`__CC_CANVAS__`)
 
 The Web PAL input sources (keyboard/mouse/touch) and the screen adapter resolve the game canvas once, at module-evaluation time, via `document.getElementById("GameCanvas")`. AIR adds an element-reference override read before that lookup: assigning `globalThis.__CC_CANVAS__ = <canvas>` **before importing the engine** binds input and screen adaptation to any canvas regardless of its DOM id, without renaming user DOM. Affected files: `src/pal/input/web/{keyboard,mouse,touch}-input.js` and `src/pal/screen-adapter/web/screen-adapter.js` (the adapter also keeps the `__CCDPR_CAP__` override above). The screen adapter now throws a specific import-time error when neither binding is available. `createAirApp` additionally rejects a conflicting `#GameCanvas`, leaves custom IDs unchanged, and defaults `tabIndex = 0` so PAL click/touch auto-focus can receive keyboard events. Regression locked by `tools/verify/canvas-binding.cjs` (classic / any-id-via-override / decoy-conflict / unbound-import modes).
+
+## Whole-path spline sampling
+
+`Spline.getPoint(t)` derives its segment index and local interpolation time from one scaled coordinate. This avoids transient jumps at interior knots (for example, halfway through a ten-segment Catmull–Rom tween) and leaves explicit segment sampling unchanged.
 
 ## 基线快照统计（2026-09-12）
 
@@ -786,6 +798,14 @@ AIR uses absolute scale components for OBB half extents in both transforms and b
 
 2026-12-29 primitives: `wireframed()` and its legacy index-array helper now deduplicate triangle edges without truncating 32-bit vertex indices. First-visit orientation and order are unchanged. Regression: `test/smoke/wide-wireframe-indices.test.ts`.
 
+### Ray intersections with a capsule
+
+AIR checks the finite cylinder wall and the outward hemispheres. A ray starting inside can hit the forward exit; a sphere surface buried inside the capsule is not a hit. The builtin physics queries use this distance for picking and maximum-distance filtering. Regression: `test/smoke/ray-capsule-surface.test.ts`.
+
+### Capsule overlap with a zero-length center segment
+
+AIR routes a collapsed capsule center segment through the existing sphere-capsule test, regardless of operand order. Strict contact exclusion is preserved, and ordinary nonzero segments retain the original closest-line algorithm. Regression: `test/smoke/capsule-zero-height-overlap.test.ts`.
+
 ### Ray intersections on oriented box faces
 
 For a ray parallel to an OBB slab, the origin must lie between its two faces, inclusive. A parallel slab does not shorten the hit interval; a stationary ray has no forward hit. Regression: `test/smoke/ray-obb-parallel.test.ts`.
@@ -797,3 +817,7 @@ index 65535 in a 32-bit element buffer: in a 16-bit WebGL2 indexed draw it is th
 primitive-restart token, so a triangle referencing that vertex disappears without a GL error.
 The width is chosen by the indices used, not by the total vertex count. Indices up to 65534
 remain 16-bit; dynamic geometry with explicit index widths is unchanged.
+
+## Accurate sphere / frustum intersections
+
+The fast plane-only predicate is unchanged. For a finite convex frustum, the accurate query tests face projections and finite edge segments (including endpoints); it counts tangency as contact. Testing one point offset from the sphere center for each plane could reject a sphere that actually crossed a frustum edge. Regression: `test/smoke/sphere-frustum-accurate.test.ts`.

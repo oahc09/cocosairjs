@@ -291,8 +291,8 @@ export class AnimationCurve {
     public calcOptimizedKey (optKey: OptimizedKey, leftIndex: number, rightIndex: number): void {
         const lhsTime = this._curve.getKeyframeTime(leftIndex);
         const rhsTime = this._curve.getKeyframeTime(rightIndex);
-        const { value: lhsValue, leftTangent: lhsOutTangent } = this._curve.getKeyframeValue(leftIndex);
-        const { value: rhsValue, rightTangent: rhsInTangent  } = this._curve.getKeyframeValue(rightIndex);
+        const { value: lhsValue, rightTangent: lhsOutTangent } = this._curve.getKeyframeValue(leftIndex);
+        const { value: rhsValue, leftTangent: rhsInTangent } = this._curve.getKeyframeValue(rightIndex);
         optKey.index = leftIndex;
         optKey.time = lhsTime;
         optKey.endTime = rhsTime;

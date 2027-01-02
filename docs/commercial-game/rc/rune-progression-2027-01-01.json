@@ -1,0 +1,46 @@
+{
+  "scope": "Actual installed Rune title and localStorage in normal software Chromium; future data is a controlled test record, not actual future Steam release.",
+  "sdkManifestPin": "6e8148b12917f00c0b1bf83911eef5e0c73e3d66faa5dde1544e9eb50e97e51f",
+  "testedContentCommit": "f4687d9ad870b7c6c2511b72e7a46e1c1b7347b7",
+  "progressionSourceSHA256": "580d75e18b87afef0cf9583f151df16b83f14f8ef7c813e9c52f169238727dc5",
+  "old": {
+    "mode": "baseline",
+    "probes": [
+      {
+        "name": "future",
+        "preserved": false,
+        "writes": 1,
+        "notice": ""
+      },
+      {
+        "name": "invalid",
+        "preserved": false,
+        "writes": 1,
+        "notice": ""
+      }
+    ],
+    "validIdempotent": true,
+    "actualSavePreserved": true,
+    "discoveredCards": 7
+  },
+  "new": {
+    "mode": "candidate",
+    "probes": [
+      {
+        "name": "future",
+        "preserved": true,
+        "writes": 0,
+        "notice": "Save could not be read: Future progression version; retain it and reopen a compatible game."
+      },
+      {
+        "name": "invalid",
+        "preserved": true,
+        "writes": 0,
+        "notice": "Save could not be read: Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+      }
+    ],
+    "validIdempotent": true,
+    "actualSavePreserved": true,
+    "discoveredCards": 7
+  }
+}

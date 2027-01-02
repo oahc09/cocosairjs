@@ -46,7 +46,6 @@ const vec3Dot = Vec3.dot;
 const vec3Set = Vec3.set;
 const vec3Cross = Vec3.cross;
 const vec3MultiplyScalar = Vec3.multiplyScalar;
-const vec3Copy = Vec3.copy;
 const vec3Add = Vec3.add;
 const vec3ScaleAndAdd = Vec3.scaleAndAdd;
 const mathMax = Math.max;
@@ -273,80 +272,64 @@ const rayOBB = (function (): (ray: Ray, obb: OBB) => number {
  * @returns @zh 如果没有相交，返回 0 ，否则返回非 0。 @en zero if no intersection, otherwise returns a non-zero value.
  */
 const rayCapsule = (function (): (ray: Ray, capsule: Capsule) => number {
-    const v3_0 = v3();
-    const v3_1 = v3();
-    const v3_2 = v3();
-    const v3_3 = v3();
-    const v3_4 = v3();
-    const v3_5 = v3();
-    const v3_6 = v3();
-    const sphere_0 = new Sphere();
+    const axis = v3();
+    const direction = v3();
+    const offset = v3();
+    const crossD = v3();
+    const crossO = v3();
+    const sphere = new Sphere();
+
+    // A full endpoint sphere includes a surface buried inside the capsule. Only
+    // admit roots on its outward hemisphere, including the shared rim.
+    function capHit (origin: Vec3, center: Vec3, radiusSq: number, axialOrigin: number, axialDir: number): number {
+        vec3Subtract(offset, center, origin);
+        const along = vec3Dot(offset, direction);
+        const delta = radiusSq - vec3Cross(crossO, offset, direction).lengthSqr();
+        if (delta < 0) { return Infinity; }
+        const span = Math.sqrt(delta);
+        const entry = along - span;
+        if (entry >= 0 && axialOrigin + entry * axialDir >= 0) { return entry; }
+        const exit = along + span;
+        return exit >= 0 && axialOrigin + exit * axialDir >= 0 ? exit : Infinity;
+    }
+
     return function (ray: Ray, capsule: Capsule): number {
+        if (ray.d.lengthSqr() === 0) { return 0; }
         const A = capsule.ellipseCenter0;
         const B = capsule.ellipseCenter1;
-        const BA = vec3Subtract(v3_1, B, A);
-        if (BA.length() < EPSILON) {
-            // deduce to sphere
-            sphere_0.radius = capsule.radius;
-            sphere_0.center.set(capsule.ellipseCenter0);
-            return intersect.raySphere(ray, sphere_0);
+        vec3Subtract(axis, B, A);
+        const axisSq = axis.lengthSqr();
+        if (axisSq < EPSILON * EPSILON) {
+            sphere.radius = capsule.radius;
+            sphere.center.set(A);
+            return intersect.raySphere(ray, sphere);
         }
 
-        const O = ray.o;
-        const OA = vec3Subtract(v3_2, O, A);
-        const vRayNorm = Vec3.normalize(v3_0, ray.d);
-        const VxBA = vec3Cross(v3_3, vRayNorm, BA);
-        const a = VxBA.lengthSqr();
-        if (a === 0) {
-            sphere_0.radius = capsule.radius;
-            const BO = vec3Subtract(v3_4, B, O);
-            if (OA.lengthSqr() < BO.lengthSqr()) {
-                sphere_0.center.set(A);
-            } else {
-                sphere_0.center.set(B);
-            }
-            return intersect.raySphere(ray, sphere_0);
+        Vec3.normalize(direction, ray.d);
+        vec3Subtract(offset, ray.o, A);
+        const axialOrigin = vec3Dot(offset, axis);
+        const axialDir = vec3Dot(direction, axis);
+        const radiusSq = capsule.radius * capsule.radius;
+        const a = vec3Cross(crossD, direction, axis).lengthSqr();
+        let nearest = Infinity;
+        if (a > 0) {
+            vec3Cross(crossO, offset, axis);
+            const b = vec3Dot(crossD, crossO);
+            const c = crossO.lengthSqr() - radiusSq * axisSq;
+            const delta = b * b - a * c;
+            if (delta < 0) { return 0; } // The entire capsule lies within the infinite cylinder.
+            const span = Math.sqrt(delta);
+            const entry = (-b - span) / a;
+            const entryAxis = axialOrigin + entry * axialDir;
+            if (entry >= 0 && entryAxis >= 0 && entryAxis <= axisSq) { return entry; }
+            const exit = (-b + span) / a;
+            const exitAxis = axialOrigin + exit * axialDir;
+            if (exit >= 0 && exitAxis >= 0 && exitAxis <= axisSq) { nearest = exit; }
         }
 
-        const OAxBA = vec3Cross(v3_4, OA, BA);
-        const ab2 = BA.lengthSqr();
-        const b = 2 * vec3Dot(VxBA, OAxBA);
-        const radiusSqr = capsule.radius * capsule.radius;
-        const c = OAxBA.lengthSqr() - (radiusSqr * ab2);
-        const d = b * b - 4 * a * c;
-
-        if (d < 0) { return 0; }
-
-        const t = (-b - Math.sqrt(d)) / (2 * a);
-        if (t < 0) {
-            sphere_0.radius = capsule.radius;
-            const BO = vec3Subtract(v3_5, B, O);
-            if (OA.lengthSqr() < BO.lengthSqr()) {
-                sphere_0.center.set(capsule.ellipseCenter0);
-            } else {
-                sphere_0.center.set(capsule.ellipseCenter1);
-            }
-            return intersect.raySphere(ray, sphere_0);
-        } else {
-            // Limit intersection between the bounds of the cylinder's end caps.
-            const iPos = vec3ScaleAndAdd(v3_5, ray.o, vRayNorm, t);
-            const iPosLen = vec3Subtract(v3_6, iPos, A);
-            const tLimit = vec3Dot(iPosLen, BA) / ab2;
-
-            if (tLimit >= 0 && tLimit <= 1) {
-                return t;
-            } else if (tLimit < 0) {
-                sphere_0.radius = capsule.radius;
-                sphere_0.center.set(capsule.ellipseCenter0);
-                return intersect.raySphere(ray, sphere_0);
-            } else if (tLimit > 1) {
-                sphere_0.radius = capsule.radius;
-                sphere_0.center.set(capsule.ellipseCenter1);
-                return intersect.raySphere(ray, sphere_0);
-            } else {
-                return 0;
-            }
-        }
+        nearest = mathMin(nearest, capHit(ray.o, A, radiusSq, -axialOrigin, -axialDir),
+            capHit(ray.o, B, radiusSq, axialOrigin - axisSq, axialDir));
+        return nearest < Infinity ? nearest : 0;
     };
 }());
 
@@ -954,7 +937,6 @@ const obbWithOBB = (function (): (obb1: OBB, obb2: OBB) => number {
     };
 }());
 
-// https://github.com/diku-dk/bvh-tvcg18/blob/1fd3348c17bc8cf3da0b4ae60fdb8f2aa90a6ff0/FOUNDATION/GEOMETRY/GEOMETRY/include/overlap/geometry_overlap_obb_capsule.h
 /**
  * @en
  * OBB-capsule intersect detect.
@@ -965,62 +947,79 @@ const obbWithOBB = (function (): (obb1: OBB, obb2: OBB) => number {
  * @returns @zh 如果没有相交，返回 0 ，否则返回非 0。 @en zero if no intersection, otherwise returns a non-zero value.
  */
 const obbCapsule = (function (): (obb: OBB, capsule: Capsule) => boolean | 1 | 0 {
-    const sphere_0 = new Sphere();
-    const v3_0 = v3();
-    const v3_1 = v3();
-    const v3_2 = v3();
-    const v3_verts8 = new Array<Vec3>(8);
-    for (let i = 0; i < 8; i++) { v3_verts8[i] = v3(); }
-    const v3_axis8 = new Array<Vec3>(8);
-    for (let i = 0; i < 8; i++) { v3_axis8[i] = v3(); }
+    const sphere = new Sphere();
+    const start = new Float64Array(3);
+    const delta = new Float64Array(3);
+    const extent = new Float64Array(3);
+    const cuts = new Float64Array(8); // two endpoints and at most six face crossings
+
+    function distanceSquared (t: number): number {
+        let sum = 0;
+        for (let i = 0; i < 3; ++i) {
+            const gap = mathMax(0, mathAbs(start[i] + t * delta[i]) - extent[i]);
+            sum += gap * gap;
+        }
+        return sum;
+    }
+
     return function (obb: OBB, capsule: Capsule): boolean | 1 | 0 {
-        const capsuleEllipseCenter0 = capsule.ellipseCenter0;
-        const capsuleEllipseCenter1 = capsule.ellipseCenter1;
-        const capsuleRadius = capsule.radius;
-        const h = vec3SquaredDistance(capsuleEllipseCenter0, capsuleEllipseCenter1);
-        if (h === 0) {
-            sphere_0.radius = capsule.radius;
-            sphere_0.center.set(capsuleEllipseCenter0);
-            return intersect.sphereOBB(sphere_0, obb);
-        } else {
-            const orientation = obb.orientation;
-            v3_0.x = orientation.m00;
-            v3_0.y = orientation.m01;
-            v3_0.z = orientation.m02;
-            v3_1.x = orientation.m03;
-            v3_1.y = orientation.m04;
-            v3_1.z = orientation.m05;
-            v3_2.x = orientation.m06;
-            v3_2.y = orientation.m07;
-            v3_2.z = orientation.m08;
-            getOBBVertices(obb.center, obb.halfExtents, v3_0, v3_1, v3_2, v3_verts8);
-
-            const axes = v3_axis8;
-            const a0 = vec3Copy(axes[0], v3_0);
-            const a1 = vec3Copy(axes[1], v3_1);
-            const a2 = vec3Copy(axes[2], v3_2);
-            const C = vec3Subtract(axes[3], capsule.center, obb.center);
-            C.normalize();
-            const B = vec3Subtract(axes[4], capsuleEllipseCenter0, capsuleEllipseCenter1);
-            B.normalize();
-            vec3Cross(axes[5], a0, B);
-            vec3Cross(axes[6], a1, B);
-            vec3Cross(axes[7], a2, B);
-
-            for (let i = 0; i < 8; ++i) {
-                const a = getInterval(v3_verts8, axes[i]);
-                const d0 = vec3Dot(axes[i], capsuleEllipseCenter0);
-                const d1 = vec3Dot(axes[i], capsuleEllipseCenter1);
-                const max_d = mathMax(d0, d1);
-                const min_d = mathMin(d0, d1);
-                const d_min = min_d - capsuleRadius;
-                const d_max = max_d + capsuleRadius;
-                if (d_min > a[1] || a[0] > d_max) {
-                    return 0; // Seperating axis found
+        const a = capsule.ellipseCenter0;
+        const b = capsule.ellipseCenter1;
+        if (vec3SquaredDistance(a, b) === 0) {
+            sphere.radius = capsule.radius;
+            sphere.center.set(a);
+            return intersect.sphereOBB(sphere, obb);
+        }
+        // The capsule overlaps iff its finite spine comes within its radius of the solid box.
+        // Transform both into the box basis; the squared gaps to its slabs add in Euclidean space.
+        const x = a.x - obb.center.x; const y = a.y - obb.center.y; const z = a.z - obb.center.z;
+        const dx = b.x - a.x; const dy = b.y - a.y; const dz = b.z - a.z;
+        const m = obb.orientation;
+        start[0] = x * m.m00 + y * m.m01 + z * m.m02;
+        start[1] = x * m.m03 + y * m.m04 + z * m.m05;
+        start[2] = x * m.m06 + y * m.m07 + z * m.m08;
+        delta[0] = dx * m.m00 + dy * m.m01 + dz * m.m02;
+        delta[1] = dx * m.m03 + dy * m.m04 + dz * m.m05;
+        delta[2] = dx * m.m06 + dy * m.m07 + dz * m.m08;
+        extent[0] = obb.halfExtents.x; extent[1] = obb.halfExtents.y; extent[2] = obb.halfExtents.z;
+        const radius = capsule.radius;
+        const r2 = radius * radius;
+        cuts[0] = 0;
+        let count = 1;
+        for (let i = 0; i < 3; ++i) {
+            const p = start[i]; const q = p + delta[i]; const e = extent[i];
+            if (mathMin(p, q) > e + radius || mathMax(p, q) < -e - radius) return 0;
+            if (delta[i] === 0) continue;
+            for (let side = -1; side <= 1; side += 2) {
+                const t = (side * e - p) / delta[i];
+                if (t <= 0 || t >= 1) continue;
+                let j = count++;
+                while (j > 1 && cuts[j - 1] > t) {
+                    cuts[j] = cuts[j - 1];
+                    --j;
+                }
+                cuts[j] = t;
+            }
+        }
+        cuts[count++] = 1;
+        // On each interval the active faces are fixed and distance² is quadratic.
+        // Evaluate its clamped minimum (constant for parallel motion).
+        for (let j = 1; j < count; ++j) {
+            const lo = cuts[j - 1]; const hi = cuts[j];
+            if (lo === hi) continue;
+            const mid = (lo + hi) * 0.5;
+            let slope = 0; let curvature = 0;
+            for (let i = 0; i < 3; ++i) {
+                const p = start[i] + mid * delta[i]; const e = extent[i];
+                if (p < -e || p > e) {
+                    slope += delta[i] * (start[i] - (p < -e ? -e : e));
+                    curvature += delta[i] * delta[i];
                 }
             }
-            return 1;
+            const t = curvature === 0 ? mid : mathMax(lo, mathMin(hi, -slope / curvature));
+            if (distanceSquared(t) <= r2) return 1;
         }
+        return 0;
     };
 }());
 
@@ -1073,28 +1072,48 @@ const sphereFrustum = function (sphere: Sphere, frustum: Frustum): number {
  */
 const sphereFrustumAccurate = (function (): (sphere: Sphere, frustum: Frustum) => number {
     const pt = v3();
-    const map = [1, -1, 1, -1, 1, -1];
+    const edge = v3();
+    const offset = v3();
+    // Two four-corner rings and their four connecting edges (Frustum.vertices).
+    const edges = [0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7];
     return function (sphere: Sphere, frustum: Frustum): number {
-        for (let i = 0; i < 6; i++) {
-            const plane = frustum.planes[i];
-            const r = sphere.radius;
-            const c = sphere.center;
-            const n = plane.n;
-            const d = plane.d;
-            const dot = vec3Dot(n, c);
-            // frustum plane normal points to the inside
-            if (dot + r < d) return 0; // completely outside
-            else if (dot - r > d) { continue; }
-            // in case of false positives
-            // has false negatives, still working on it
-            vec3Add(pt, c, vec3MultiplyScalar(pt, n, r));
-            for (let j = 0; j < 6; j++) {
-                if (j === i || j === i + map[i]) { continue; }
-                const test = frustum.planes[j];
-                if (vec3Dot(test.n, pt) < test.d) { return 0; }
-            }
+        const c = sphere.center;
+        const r2 = sphere.radius * sphere.radius;
+        const planes = frustum.planes;
+        let outside = 0;
+        for (let i = 0; i < 6; ++i) {
+            const p = planes[i];
+            const signed = vec3Dot(p.n, c) - p.d;
+            if (signed >= 0) { continue; }
+            if (signed * signed > r2 * Vec3.lengthSqr(p.n)) { return 0; }
+            outside |= 1 << i;
         }
-        return 1;
+        if (!outside) { return 1; }
+
+        // A closest point on a finite convex frustum lies on a face interior,
+        // an edge, or a vertex. First try orthogonal projections onto visible faces.
+        for (let i = 0; i < 6; ++i) {
+            if (!(outside & (1 << i))) { continue; }
+            distance.pt_point_plane(pt, c, planes[i]);
+            let j = 0;
+            for (; j < 6; ++j) {
+                if (j !== i && vec3Dot(planes[j].n, pt) < planes[j].d) { break; }
+            }
+            if (j === 6) { return 1; }
+        }
+
+        // Clamping to finite segments also covers both endpoints. No per-query allocations.
+        const vertices = frustum.vertices;
+        for (let k = 0; k < edges.length; k += 2) {
+            const a = vertices[edges[k]];
+            vec3Subtract(edge, vertices[edges[k + 1]], a);
+            vec3Subtract(offset, c, a);
+            const length2 = Vec3.lengthSqr(edge);
+            const t = length2 > 0 ? mathMin(1, mathMax(0, vec3Dot(offset, edge) / length2)) : 0;
+            vec3ScaleAndAdd(pt, a, edge, t);
+            if (vec3SquaredDistance(c, pt) <= r2) { return 1; }
+        }
+        return 0;
     };
 }());
 
@@ -1202,6 +1221,7 @@ const capsuleWithCapsule = (function (): (capsuleA: Capsule, capsuleB: Capsule) 
     const v3_3 = v3();
     const v3_4 = v3();
     const v3_5 = v3();
+    const pointSphere = new Sphere();
     return function capsuleWithCapsule (capsuleA: Capsule, capsuleB: Capsule): boolean {
         const capsuleAEllipseCenter0 = capsuleA.ellipseCenter0;
         const capsuleAEllipseCenter1 = capsuleA.ellipseCenter1;
@@ -1213,6 +1233,13 @@ const capsuleWithCapsule = (function (): (capsuleA: Capsule, capsuleB: Capsule) 
         const a = vec3Dot(u, u);         // always >= 0
         const b = vec3Dot(u, v);
         const c = vec3Dot(v, v);         // always >= 0
+        // A collapsed center segment represents a sphere, not a parallel line.
+        if (a === 0 || c === 0) {
+            const point = a === 0 ? capsuleA : capsuleB;
+            pointSphere.center.set(point.ellipseCenter0);
+            pointSphere.radius = point.radius;
+            return sphereCapsule(pointSphere, a === 0 ? capsuleB : capsuleA);
+        }
         const d = vec3Dot(u, w);
         const e = vec3Dot(v, w);
         const D = a * c - b * b;        // always >= 0

@@ -1,15 +1,13 @@
-# RC01 verification only: one dedicated branch, no deployment or repository writes.
+# Explicit milestone verification on the current main. No PR trigger, deployment, or repository write.
 name: Commercial SDK RC01 verification
 "on":
-  push:
-    branches:
-      - ci/commercial-sdk-rc01-validation-20261227
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   inventory:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 120
     env:
       AIR_CI_SOFTWARE_GL: "1"
       LIBGL_ALWAYS_SOFTWARE: "1"
@@ -18,7 +16,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 1
           ref: ${{ github.sha }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -29,8 +27,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/rc01-receipt"
           {
             git rev-parse HEAD
-            git merge-base --is-ancestor 2a1398320789dfe8c5a4cd08a3901cf58312a885 HEAD
-            printf 'baseline=%s\n' 2a1398320789dfe8c5a4cd08a3901cf58312a885
+            test "$GITHUB_REF" = refs/heads/main
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            printf 'candidate=%s\n' "$GITHUB_SHA"
             node --version
             npm --version
             sha256sum package-lock.json docs/test-inventory.json
@@ -42,12 +41,22 @@ jobs:
         id: discovery
         if: steps.install.outcome == 'success'
         run: npm run discover:test-inventory
-      - name: Validate the full Jest inventory once
-        id: inventory
-        if: always() && steps.install.outcome == 'success'
+      - name: Build the actual candidate, npm package inputs and Spark before Jest
+        id: build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+          AIR_BUILD_INCREMENTAL: "0"
         run: |
           set -euo pipefail
-          npm run verify:test-inventory -- -- --maxWorkers=2
+          npm run build:all
+          npm run build:spark
+          node node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/smoke/generated-source-maps.test.ts
+      - name: Validate the full Jest inventory once
+        id: inventory
+        if: success() && steps.build.outcome == 'success'
+        run: |
+          set -euo pipefail
+          npm run verify:test-inventory -- --retain-jest="$RUNNER_TEMP/rc01-receipt/jest.json" -- --maxWorkers=2
       - name: Run separate commercial Node regression lane
         id: commercial
         if: always() && steps.install.outcome == 'success'
@@ -59,6 +68,7 @@ jobs:
         env:
           INSTALL_OUTCOME: ${{ steps.install.outcome }}
           DISCOVERY_OUTCOME: ${{ steps.discovery.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
           INVENTORY_OUTCOME: ${{ steps.inventory.outcome }}
           COMMERCIAL_OUTCOME: ${{ steps.commercial.outcome }}
         run: |
@@ -67,6 +77,7 @@ jobs:
           {
             printf 'install=%s\n' "$INSTALL_OUTCOME"
             printf 'discovery=%s\n' "$DISCOVERY_OUTCOME"
+            printf 'build=%s\n' "$BUILD_OUTCOME"
             printf 'inventory=%s\n' "$INVENTORY_OUTCOME"
             printf 'commercial=%s\n' "$COMMERCIAL_OUTCOME"
             printf 'scope=public source and synthetic Node fixtures only; no Windows/GPU/Steam acceptance\n'
@@ -76,6 +87,8 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: rc01-public-receipt
-          path: ${{ runner.temp }}/rc01-receipt/*.txt
+          path: |
+            ${{ runner.temp }}/rc01-receipt/*.txt
+            ${{ runner.temp }}/rc01-receipt/jest.json
           if-no-files-found: error
           retention-days: 14

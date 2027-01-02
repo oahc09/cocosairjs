@@ -137,7 +137,9 @@ if (!viewer && FEATURES.includes('air-viewer')) {
                     buildMetadataPlugin(ROOT, buildDate, buildNumber),
                 ],
             );
-        if (!min && moduleFormat === 'esm' && !VARIANT) await withIncrementalCache(ROOT, build);
+        // Single-shot qualification builds need no reusable module graph or JSON cache.
+        if (!min && moduleFormat === 'esm' && !VARIANT && process.env.AIR_BUILD_INCREMENTAL !== '0')
+            await withIncrementalCache(ROOT, build);
         else await build();
         console.log(`[build] ccbuild done in ${((Date.now() - started) / 1000).toFixed(1)}s`);
 

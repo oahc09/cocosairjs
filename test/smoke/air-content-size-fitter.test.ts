@@ -252,6 +252,46 @@ describe('AirContentSizeFitter', () => {
         scene.destroy();
     });
 
+    test('a live container anchor change re-fits the same children automatically', () => {
+        const node = makeNode('popup', 0, 0);
+        addChild(node, 20, 10, 30, 20, 0);
+        const component = fitter(node, 'preferred', 'preferred');
+        const scene = activate(node);
+        tick(component);
+        expect(sizeOf(node)).toEqual([100, 60]);
+
+        node.getComponent(UITransform)!.setAnchorPoint(0, 0);
+        tick(component);
+        expect(sizeOf(node)).toEqual([50, 30]);
+
+        node.getComponent(UITransform)!.setAnchorPoint(0.75, 0.25);
+        tick(component);
+        expect(sizeOf(node)).toEqual([200, 40]);
+        scene.destroy();
+    });
+
+    test('container anchor events do not write on an off axis or when fitting is manual', () => {
+        const node = makeNode('fixed-width-popup', 77, 0);
+        const child = addChild(node, 10, 20, 20, 10, 0);
+        const component = fitter(node, 'off', 'preferred');
+        const scene = activate(node);
+        tick(component);
+        expect(sizeOf(node)).toEqual([77, 60]);
+
+        component.autoFit = false;
+        node.getComponent(UITransform)!.setAnchorPoint(0, 0);
+        tick(component);
+        expect(sizeOf(node)).toEqual([77, 60]);
+        component.fitNow();
+        expect(sizeOf(node)).toEqual([77, 30]);
+
+        child.setPosition(10, 30, 0);
+        component.autoFit = true;
+        tick(component);
+        expect(sizeOf(node)).toEqual([77, 40]);
+        scene.destroy();
+    });
+
     test('disable stops the chase and re-enable refits from current content', () => {
         const node = makeNode('card', 20, 20);
         const child = addChild(node, 0, 0, 10, 10);
