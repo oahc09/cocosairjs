@@ -12,7 +12,7 @@ The public `renderer.onGeometryChanged()` remains compatible but is unnecessary 
 Direct struct/buffer mutations are outside this automatic contract.
 
 The regression checks both the stale-frustum case and actual indexed draw counts (6→3→0→6).
-See `test/unit/dynamic-mesh-renderer-sync.test.ts` and `tools/verify/effect-runtime-contracts.cjs`.
+See `test/smoke/dynamic-mesh-renderer-sync.test.ts` and `tools/verify/effect-runtime-contracts.cjs`.
 Historical E02/E04 attribution is still unconfirmed without the original arm inputs.
 
 <details>

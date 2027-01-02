@@ -51,7 +51,7 @@ buttonNode.on('click', () => {
 `SafeArea` offsets its node into the device safe region (`src/cocos/ui/safe-area.ts:62`,
 `src/cocos/ui/block-input-events.ts:51`). Hit testing requires a `UITransform` on every interactive
 node and a UI camera whose `visibility` includes the node layer - both enforced by `createUICanvas`
-(`docs/manual/2d-ui.md:56-57`, `src/air/ui/ui-kit.ts:38-66`).
+(`docs/manual/2d-ui.md:56-57`, `src/air/ui-kit.ts:38-66`).
 
 ## Component versus sprite backing
 

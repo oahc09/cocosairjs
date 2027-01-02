@@ -41,3 +41,41 @@
 `src/node_modules/` 是已登记的 vendored 运行库，decoder 中的编码器也用于夹具重建；这类资产与普通依赖缓存分别处理。许可原文、冻结参考、故意损坏的测试资产及 `.gitkeep` 不按文件大小或表面重复自动删除。
 
 移动文件后同步相对导入、npm scripts、文档与索引，并按影响范围验证。目录整理不等于重新采证或发布验收。
+
+## 冻结技能包中的源码路径
+
+技能包的 42 份参考文档属于按原始字节核验的语料。目录重构不改写这些历史输入；遇到旧源码或测试路径，用下表定位现在的文件。链接指向源码仓库，不要求 npm 安装包包含测试或工具。此表不代表对当前技能包重新执行了阅读测评。
+
+| 技能文档中的原路径                                      | 现在的位置                                                                                                                                                    |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/air/action-input.ts`                               | [`src/air/input/action-input.ts`](https://github.com/oahc09/cocosairjs/blob/main/src/air/input/action-input.ts)                                               |
+| `src/air/action-state.ts`                               | [`src/air/input/action-state.ts`](https://github.com/oahc09/cocosairjs/blob/main/src/air/input/action-state.ts)                                               |
+| `src/air/audio-service.ts`                              | [`src/air/audio/audio-service.ts`](https://github.com/oahc09/cocosairjs/blob/main/src/air/audio/audio-service.ts)                                             |
+| `src/air/dom-overlay.ts`                                | [`src/air/ui/dom-overlay.ts`](https://github.com/oahc09/cocosairjs/blob/main/src/air/ui/dom-overlay.ts)                                                       |
+| `src/air/graphics-commands.ts`                          | [`src/air/ui/graphics-commands.ts`](https://github.com/oahc09/cocosairjs/blob/main/src/air/ui/graphics-commands.ts)                                           |
+| `src/air/graphics-raster.ts`                            | [`src/air/ui/graphics-raster.ts`](https://github.com/oahc09/cocosairjs/blob/main/src/air/ui/graphics-raster.ts)                                               |
+| `src/air/texture-sprite.ts`                             | [`src/air/ui/texture-sprite.ts`](https://github.com/oahc09/cocosairjs/blob/main/src/air/ui/texture-sprite.ts)                                                 |
+| `src/air/ui-blend.ts`                                   | [`src/air/ui/ui-blend.ts`](https://github.com/oahc09/cocosairjs/blob/main/src/air/ui/ui-blend.ts)                                                             |
+| `src/air/ui-kit.ts`                                     | [`src/air/ui/ui-kit.ts`](https://github.com/oahc09/cocosairjs/blob/main/src/air/ui/ui-kit.ts)                                                                 |
+| `src/air/ui-mesh.ts`                                    | [`src/air/ui/ui-mesh.ts`](https://github.com/oahc09/cocosairjs/blob/main/src/air/ui/ui-mesh.ts)                                                               |
+| `test/smoke/competitive-early-effect.test.ts`           | [`test/unit/competitive-early-effect.test.ts`](https://github.com/oahc09/cocosairjs/blob/main/test/unit/competitive-early-effect.test.ts)                     |
+| `test/smoke/dynamic-mesh-renderer-sync.test.ts`         | [`test/unit/dynamic-mesh-renderer-sync.test.ts`](https://github.com/oahc09/cocosairjs/blob/main/test/unit/dynamic-mesh-renderer-sync.test.ts)                 |
+| `test/smoke/effect-json-contract.test.ts`               | [`test/contract/effect-json-contract.test.ts`](https://github.com/oahc09/cocosairjs/blob/main/test/contract/effect-json-contract.test.ts)                     |
+| `test/smoke/port-gap-asset-bank-races.test.ts`          | [`test/unit/port-gap-asset-bank-races.test.ts`](https://github.com/oahc09/cocosairjs/blob/main/test/unit/port-gap-asset-bank-races.test.ts)                   |
+| `test/smoke/port-gap-asset-bank.test.ts`                | [`test/unit/port-gap-asset-bank.test.ts`](https://github.com/oahc09/cocosairjs/blob/main/test/unit/port-gap-asset-bank.test.ts)                               |
+| `test/smoke/port-gap-atlas.test.ts`                     | [`test/unit/port-gap-atlas.test.ts`](https://github.com/oahc09/cocosairjs/blob/main/test/unit/port-gap-atlas.test.ts)                                         |
+| `test/smoke/port-gap-audio-service.test.ts`             | [`test/unit/port-gap-audio-service.test.ts`](https://github.com/oahc09/cocosairjs/blob/main/test/unit/port-gap-audio-service.test.ts)                         |
+| `test/smoke/port-gap-bmfont.test.ts`                    | [`test/unit/port-gap-bmfont.test.ts`](https://github.com/oahc09/cocosairjs/blob/main/test/unit/port-gap-bmfont.test.ts)                                       |
+| `test/smoke/port-gap-bootstrap-singleton.test.ts`       | [`test/unit/port-gap-bootstrap-singleton.test.ts`](https://github.com/oahc09/cocosairjs/blob/main/test/unit/port-gap-bootstrap-singleton.test.ts)             |
+| `test/smoke/port-gap-initial-session-ownership.test.ts` | [`test/unit/port-gap-initial-session-ownership.test.ts`](https://github.com/oahc09/cocosairjs/blob/main/test/unit/port-gap-initial-session-ownership.test.ts) |
+| `test/smoke/port-gap-primitive-descriptor.test.ts`      | [`test/unit/port-gap-primitive-descriptor.test.ts`](https://github.com/oahc09/cocosairjs/blob/main/test/unit/port-gap-primitive-descriptor.test.ts)           |
+| `test/smoke/port-gap-scene-release.test.ts`             | [`test/unit/port-gap-scene-release.test.ts`](https://github.com/oahc09/cocosairjs/blob/main/test/unit/port-gap-scene-release.test.ts)                         |
+| `test/smoke/port-gap-session-scope.test.ts`             | [`test/unit/port-gap-session-scope.test.ts`](https://github.com/oahc09/cocosairjs/blob/main/test/unit/port-gap-session-scope.test.ts)                         |
+| `test/smoke/render-dx-color-contract.test.ts`           | [`test/contract/render-dx-color-contract.test.ts`](https://github.com/oahc09/cocosairjs/blob/main/test/contract/render-dx-color-contract.test.ts)             |
+| `test/smoke/shader-driver-diagnostics.test.ts`          | [`test/unit/shader-driver-diagnostics.test.ts`](https://github.com/oahc09/cocosairjs/blob/main/test/unit/shader-driver-diagnostics.test.ts)                   |
+| `tools/verify/air-atlas-browser-review.cjs`             | [`tools/verify/air/air-atlas-browser-review.cjs`](https://github.com/oahc09/cocosairjs/blob/main/tools/verify/air/air-atlas-browser-review.cjs)               |
+| `tools/verify/air-bmfont-browser.cjs`                   | [`tools/verify/air/air-bmfont-browser.cjs`](https://github.com/oahc09/cocosairjs/blob/main/tools/verify/air/air-bmfont-browser.cjs)                           |
+| `tools/verify/air-bootstrap-browser.cjs`                | [`tools/verify/air/air-bootstrap-browser.cjs`](https://github.com/oahc09/cocosairjs/blob/main/tools/verify/air/air-bootstrap-browser.cjs)                     |
+| `tools/verify/air-skinning-capacity-browser.cjs`        | [`tools/verify/air/air-skinning-capacity-browser.cjs`](https://github.com/oahc09/cocosairjs/blob/main/tools/verify/air/air-skinning-capacity-browser.cjs)     |
+| `tools/verify/interactive-performance.cjs`              | [`tools/verify/interactive/interactive-performance.cjs`](https://github.com/oahc09/cocosairjs/blob/main/tools/verify/interactive/interactive-performance.cjs) |
+| `tools/verify/serve-gltf.cjs`                           | [`tools/verify/gltf/serve-gltf.cjs`](https://github.com/oahc09/cocosairjs/blob/main/tools/verify/gltf/serve-gltf.cjs)                                         |

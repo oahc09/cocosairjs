@@ -19,7 +19,7 @@ await new Promise((r) => setTimeout(r, 500));
 const advanced = audio.bgmState().currentTime > a;   // real progress evidence
 ```
 
-`bgmState().currentTime` is the measured clock (`src/air/audio/audio-service.ts:23-32`, `:199-204`); the service header names this exact discipline (`:8`) and states that playback never unlocked by a gesture honestly shows as a non-advancing head (`:10-12`); `playing` only mirrors the backend state machine (`src/cocos/audio/audio-source.ts:518-530`), and pre-gesture ops are queued, not audibly started (`src/cocos/audio/audio-source.ts:367-370`, measured in `docs/notes/audio-notes.md:51`).
+`bgmState().currentTime` is the measured clock (`src/air/audio-service.ts:23-32`, `:199-204`); the service header names this exact discipline (`:8`) and states that playback never unlocked by a gesture honestly shows as a non-advancing head (`:10-12`); `playing` only mirrors the backend state machine (`src/cocos/audio/audio-source.ts:518-530`), and pre-gesture ops are queued, not audibly started (`src/cocos/audio/audio-source.ts:367-370`, measured in `docs/notes/audio-notes.md:51`).
 
 ### [HIGH] Mounting WebView on an active node before setting the url
 

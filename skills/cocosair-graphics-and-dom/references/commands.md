@@ -1,4 +1,4 @@
-Derived from src/air/ui/graphics-commands.ts and docs/manual/graphics-and-dom.md (as of 2026-10-10)
+Derived from src/air/graphics-commands.ts and docs/manual/graphics-and-dom.md (as of 2026-10-10)
 
 # Graphics commands, native replay, and SVG export
 
@@ -9,7 +9,7 @@ source of truth.
 
 ## Command set and argument shapes
 
-The union type lists the operations (`src/air/ui/graphics-commands.ts:5`):
+The union type lists the operations (`src/air/graphics-commands.ts:5`):
 
 - Path/shape: `moveTo`, `lineTo`, `bezierCurveTo`, `quadraticCurveTo`, `arc`, `rect`,
   `roundRect`, `ellipse`, `circle`, `close`.
@@ -18,16 +18,16 @@ The union type lists the operations (`src/air/ui/graphics-commands.ts:5`):
 
 `arc` args are `[cx, cy, r, startAngle, endAngle, counterClockwise]`; the trailing boolean is
 `false`-meaning-clockwise and keeps native Cocos direction semantics
-(`src/air/ui/graphics-commands.ts:9`, `docs/manual/graphics-and-dom.md:54`). Each op has a fixed
-arg count and finite-number check driven by a sizes table (`src/air/ui/graphics-commands.ts:25`).
+(`src/air/graphics-commands.ts:9`, `docs/manual/graphics-and-dom.md:54`). Each op has a fixed
+arg count and finite-number check driven by a sizes table (`src/air/graphics-commands.ts:25`).
 
 ## Paint objects
 
 `AirSolidPaint` is `{ color, opacity? }`; color must match `#rrggbb` and opacity stays in
 `[0,1]`, or `AIR_E_GRAPHICS_COMMAND` is thrown before any replay or upload
-(`src/air/ui/graphics-commands.ts:16`, `:26-31`). A path/line/curve command followed by `fill`
+(`src/air/graphics-commands.ts:16`, `:26-31`). A path/line/curve command followed by `fill`
 or `stroke` requires an active path; a fresh shape starts a new draw batch, so a solid fill
-then a stroke can reuse the same path (`src/air/ui/graphics-commands.ts:32-70`,
+then a stroke can reuse the same path (`src/air/graphics-commands.ts:32-70`,
 `docs/manual/graphics-and-dom.md:56`).
 
 Gradient (`linear`/`radial`) and `pattern` paints are described in
@@ -36,12 +36,12 @@ Gradient (`linear`/`radial`) and `pattern` paints are described in
 ## drawAirGraphics: solid native replay
 
 `drawAirGraphics(graphics, commands, clear = true)` replays onto the native `Graphics`
-component (`graphics` is a `Node.addComponent(Graphics)`) (`src/air/ui/graphics-commands.ts:74`).
+component (`graphics` is a `Node.addComponent(Graphics)`) (`src/air/graphics-commands.ts:74`).
 It validates first, then throws `AIR_E_GRAPHICS_COMMAND` if any fill carries a `kind` (a
 gradient/pattern) or uses `evenodd` - "native replay supports solid nonzero fills; use
-rasterizeAirGraphics for gradients/patterns/holes" (`src/air/ui/graphics-commands.ts:76`). It
+rasterizeAirGraphics for gradients/patterns/holes" (`src/air/graphics-commands.ts:76`). It
 maps solid color+opacity into a native `Color`, and cap/join onto `Graphics.LineCap`/
-`Graphics.LineJoin` (`src/air/ui/graphics-commands.ts:71`, `:81-83`).
+`Graphics.LineJoin` (`src/air/graphics-commands.ts:71`, `:81-83`).
 
 Wrong:
 
@@ -68,18 +68,18 @@ drawAirGraphics(g, [
 
 `airGraphicsCommandsToSvg(commands, bounds)` returns an `<svg>` string and preserves the
 original curves; it never reconstructs geometry from a subdivided `Graphics.impl`, and it does
-not take a `Graphics` instance at all (`src/air/ui/graphics-commands.ts:92`,
+not take a `Graphics` instance at all (`src/air/graphics-commands.ts:92`,
 `docs/manual/graphics-and-dom.md:56`). Coordinates are Y-up; the root viewBox plus a single
-`scale(1 -1)` group flip the axis exactly once (`src/air/ui/graphics-commands.ts:156`).
+`scale(1 -1)` group flip the axis exactly once (`src/air/graphics-commands.ts:156`).
 
 SVG supports solid fills, linear/radial gradients, local patterns, opacity, and `evenodd`
 holes, but with two hard rules (`docs/manual/graphics-and-dom.md:58`):
 
 - `textureSpace: 'global'` patterns are rejected; convert them to a local transform first
-  (`src/air/ui/graphics-commands.ts:106`).
+  (`src/air/graphics-commands.ts:106`).
 - Every pattern needs an explicit `sourceURL` that is a `data:image/(png|jpeg|webp);base64,`
   or `http(s)` value; the exporter does not fetch or embed external URLs and is not a general
-  SVG text parser (`src/air/ui/graphics-commands.ts:107`).
+  SVG text parser (`src/air/graphics-commands.ts:107`).
 
 ## Verification
 

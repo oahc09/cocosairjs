@@ -428,3 +428,5 @@ PAL 已改由公开、带 MIT 许可的 cocos4 固定源码生成，旧 `@cocos/
 ## AIR skills 路由与维护
 
 [技能说明](skills/README.md) 介绍 Profile A 的按需读取、完整目录分发与预算；[生成索引](skills/INDEX.md) 来自各技能 frontmatter 和 Reference map，不另维护路由表。修改这些字段后执行 `node tools/skills/gen-index.cjs --write`，再用 `--check` 检查一致性。技能目录随 npm 包分发，不自动安装到宿主；阶段一保留完整参考内容，未实施大文件切片或单技能 bundle。
+
+源码或测试目录重构后，旧版技能文档中引用的位置见[技能源码路径对照](docs/reference/repository-layout.md#冻结技能包中的源码路径)。

@@ -19,7 +19,7 @@ const adapter = createActionInput({ state, backend: 'dom', canvas });
 adapter.attach();
 ```
 
-`dom` binds pointer events to that canvas, so the factory throws `AIR_E_INVALID_SOURCE` when it is missing (`src/air/input/action-input.ts:156-158`); unlike `SceneStack` it does not fall back to `document.getElementById('GameCanvas')`, and it never auto-discovers (`src/air/input/action-input.ts:110-113`).
+`dom` binds pointer events to that canvas, so the factory throws `AIR_E_INVALID_SOURCE` when it is missing (`src/air/action-input.ts:156-158`); unlike `SceneStack` it does not fall back to `document.getElementById('GameCanvas')`, and it never auto-discovers (`src/air/action-input.ts:110-113`).
 
 ### [HIGH] Assuming reset() unhooked the event listeners
 
@@ -36,7 +36,7 @@ state.reset('pause'); // clears held state only
 adapter.detach();     // or adapter.dispose() to also unbind the gate
 ```
 
-`reset(reason)` clears active sources and the pending queue but keeps bindings and touches no listener (`src/air/input/action-state.ts:165-171`, impl `:446-453`); detaching is the adapter's separate concern (`src/air/input/action-input.ts:24-26`, `:129-130`).
+`reset(reason)` clears active sources and the pending queue but keeps bindings and touches no listener (`src/air/action-state.ts:165-171`, impl `:446-453`); detaching is the adapter's separate concern (`src/air/action-input.ts:24-26`, `:129-130`).
 
 ### [MEDIUM] Expecting keys to keep firing while an input element has focus
 
@@ -53,4 +53,4 @@ Correct:
 adapter.requestFocus(); // Start/Resume path only; attach never steals focus
 ```
 
-An admitted keydown is skipped when the target is `INPUT`/`TEXTAREA`/`SELECT` or contenteditable (`src/air/input/action-input.ts:139-146`, `:208-215`), and `attach` does not grab focus, so without a `requestFocus()` a canvas-bound native feed can miss presses (`src/air/input/action-input.ts:22`, `:395-399`).
+An admitted keydown is skipped when the target is `INPUT`/`TEXTAREA`/`SELECT` or contenteditable (`src/air/action-input.ts:139-146`, `:208-215`), and `attach` does not grab focus, so without a `requestFocus()` a canvas-bound native feed can miss presses (`src/air/action-input.ts:22`, `:395-399`).

@@ -1,4 +1,4 @@
-Derived from src/cocos/2d/components/label.ts, src/cocos/2d/components/label-outline.ts, src/cocos/2d/components/label-shadow.ts, src/cocos/2d/components/rich-text.ts, src/cocos/2d/assets/bitmap-font.ts, src/cocos/2d/assets/label-atlas.ts, src/air/ui/ui-kit.ts, docs/manual/creating-text.md, docs/manual/bitmap-font-loading.md - 2026-10-10
+Derived from src/cocos/2d/components/label.ts, src/cocos/2d/components/label-outline.ts, src/cocos/2d/components/label-shadow.ts, src/cocos/2d/components/rich-text.ts, src/cocos/2d/assets/bitmap-font.ts, src/cocos/2d/assets/label-atlas.ts, src/air/ui-kit.ts, docs/manual/creating-text.md, docs/manual/bitmap-font-loading.md - 2026-10-10
 
 # Label and text
 
@@ -17,25 +17,25 @@ path (`docs/manual/creating-text.md:14`, `:38`).
 ## labelNode helper
 
 `labelNode(parent, text, name = 'Label', options)` builds a `UITransform` + `Label` child
-(`src/air/ui/ui-kit.ts:111-131`). Real defaults:
+(`src/air/ui-kit.ts:111-131`). Real defaults:
 
 | Option         | Default                        | Line                    |
 | -------------- | ------------------------------ | ----------------------- |
-| layer          | `Layers.Enum.UI_2D`            | `src/air/ui/ui-kit.ts:116` |
-| fontSize       | 28                             | `src/air/ui/ui-kit.ts:117` |
-| lineHeight     | `Math.round(fontSize * 1.25)`  | `src/air/ui/ui-kit.ts:124` |
-| color          | `options.color ?? Color.WHITE` | `src/air/ui/ui-kit.ts:125` |
-| boxSize        | `[0, 0]` (auto measure)        | `src/air/ui/ui-kit.ts:119` |
-| overflow       | applied only if supplied       | `src/air/ui/ui-kit.ts:126` |
-| enableWrapText | applied only if supplied       | `src/air/ui/ui-kit.ts:127` |
+| layer          | `Layers.Enum.UI_2D`            | `src/air/ui-kit.ts:116` |
+| fontSize       | 28                             | `src/air/ui-kit.ts:117` |
+| lineHeight     | `Math.round(fontSize * 1.25)`  | `src/air/ui-kit.ts:124` |
+| color          | `options.color ?? Color.WHITE` | `src/air/ui-kit.ts:125` |
+| boxSize        | `[0, 0]` (auto measure)        | `src/air/ui-kit.ts:119` |
+| overflow       | applied only if supplied       | `src/air/ui-kit.ts:126` |
+| enableWrapText | applied only if supplied       | `src/air/ui-kit.ts:127` |
 
-`fontSize * 1.25` is rounded, so `fontSize: 28` yields `lineHeight: 35` (`src/air/ui/ui-kit.ts:117`,
+`fontSize * 1.25` is rounded, so `fontSize: 28` yields `lineHeight: 35` (`src/air/ui-kit.ts:117`,
 `:124`). This matches the manual's own `addLabel` recipe (`docs/manual/creating-text.md:26`,
 `docs/manual/2d-ui.md:76`).
 
 `enableWrapText` is validated: passing a non-boolean throws
 `Object.assign(new Error('[AIR_E_LABEL_WRAP] enableWrapText must be boolean'), { code: 'AIR_E_LABEL_WRAP' })`
-(`src/air/ui/ui-kit.ts:112-113`). Omitting it keeps the native `Label` default.
+(`src/air/ui-kit.ts:112-113`). Omitting it keeps the native `Label` default.
 
 ## Overflow semantics
 

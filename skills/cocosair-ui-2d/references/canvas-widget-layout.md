@@ -1,4 +1,4 @@
-Derived from src/air/ui/ui-kit.ts, src/cocos/2d/framework/canvas.ts, src/cocos/ui/widget.ts, src/cocos/ui/layout.ts, src/cocos/scene-graph/layers.ts, docs/manual/2d-ui.md, docs/manual/ui-layout-and-interaction.md - 2026-10-10
+Derived from src/air/ui-kit.ts, src/cocos/2d/framework/canvas.ts, src/cocos/ui/widget.ts, src/cocos/ui/layout.ts, src/cocos/scene-graph/layers.ts, docs/manual/2d-ui.md, docs/manual/ui-layout-and-interaction.md - 2026-10-10
 
 # Canvas, Widget and Layout
 
@@ -8,14 +8,14 @@ keeps nodes pinned to edges across viewport changes, and how `Layout` arranges c
 ## createUICanvas
 
 `createUICanvas(scene, name = 'UICanvas', options = {})` is a pure builder that returns the Canvas
-root `Node`, not a `Canvas` component instance (`src/air/ui/ui-kit.ts:37`, `:66`). It does not touch the
+root `Node`, not a `Canvas` component instance (`src/air/ui-kit.ts:37`, `:66`). It does not touch the
 3D scene beyond `scene.addChild(node)` (`:52`).
 
 | Option       | Type   | Default             | Effect                                                                                                    |
 | ------------ | ------ | ------------------- | --------------------------------------------------------------------------------------------------------- |
-| designWidth  | number | 1280                | `UITransform.setContentSize` width (`src/air/ui/ui-kit.ts:39`, `:45`)                                        |
-| designHeight | number | 720                 | `UITransform.setContentSize` height (`src/air/ui/ui-kit.ts:40`, `:45`)                                       |
-| layer        | number | `Layers.Enum.UI_2D` | root `node.layer`, camera `node.layer`, camera `visibility` (`src/air/ui/ui-kit.ts:38`, `:43`, `:55`, `:61`) |
+| designWidth  | number | 1280                | `UITransform.setContentSize` width (`src/air/ui-kit.ts:39`, `:45`)                                        |
+| designHeight | number | 720                 | `UITransform.setContentSize` height (`src/air/ui-kit.ts:40`, `:45`)                                       |
+| layer        | number | `Layers.Enum.UI_2D` | root `node.layer`, camera `node.layer`, camera `visibility` (`src/air/ui-kit.ts:38`, `:43`, `:55`, `:61`) |
 
 Sequence it performs on the root node:
 
@@ -42,7 +42,7 @@ Canvas but no bound camera renders nothing, because the 2D batcher has no view t
 (`examples/ui-components/main.js:49`, `examples/ui-layout/main.js:36`). The rule that actually
 controls visibility is: the node's layer bit must be included in the UI camera's `visibility`.
 `createUICanvas` guarantees this by using one `layer` value for root, camera and visibility
-(`src/air/ui/ui-kit.ts:38`, `:55`, `:61`).
+(`src/air/ui-kit.ts:38`, `:55`, `:61`).
 
 ## Widget alignment and relayout
 
