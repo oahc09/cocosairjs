@@ -1,6 +1,6 @@
 # Review a runnable build
 
-Use this when deciding whether a browser change works, not when only reviewing a code diff. The CLI is source-checkout tooling, not an installed runtime feature. It needs Node.js 22+, the local Cocos AIR dev server, its current source-bound development bundle, and Playwright Chromium from `tools/mcp` (or an executable selected with `AIR_CHROMIUM`). See the [agent review guide](../../../docs/guides/agent-review.md) for setup, commands, and limitations.
+Use this when deciding whether a browser change works, not when only reviewing a code diff. The CLI is source-checkout tooling, not an installed runtime feature. It needs Node.js 22+, the local Cocos AIR dev server, its current source-bound development bundle, and Playwright Chromium from `tools/mcp` (or an executable selected with `AIR_CHROMIUM`). See the [agent review guide](https://github.com/oahc09/cocosairjs/blob/main/docs/guides/agent-review.md) for setup, commands, and limitations.
 
 1. Define the behavior and what would falsify it before taking screenshots. Capture from the existing application rather than building a second scene just to make an assertion green.
 2. Run `doctor`, then `inspect` to identify the scene, backend, and expected node. Scene IDs only have meaning with their session identity. The command uses a fresh browser each time; do not carry IDs over after reload or between commands.

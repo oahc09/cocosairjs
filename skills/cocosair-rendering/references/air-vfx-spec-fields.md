@@ -46,3 +46,5 @@
 - Effect IDs resolve through an explicit host catalog of compiled Effect JSON artifacts. Use existing shader preflight before binding host-owned materials; spec validation is not shader validation.
 
 See [authoring and verification](./vfx-visual-review.md) for phase review. This source tool is not an installed SDK format or a Godot import path.
+
+[Source authoring examples](https://github.com/oahc09/cocosairjs/blob/main/tools/vfx-spec/README.md).
