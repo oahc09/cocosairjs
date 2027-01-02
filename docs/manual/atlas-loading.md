@@ -2,7 +2,7 @@
 
 `src/air/assets/atlas/` 提供libGDX TexturePacker 文本图集（.atlas/.pack）的纯解析器、原生 SpriteFrame 工厂与 AssetBank 加载上下文。共同合同见[端口缺口实施合同](../reference/port-gap-contracts.md)；加载/取消/所有权语义与 [AssetBank](asset-bank-loading.md) 完全一致。
 
-> 状态与证据口径：纯解析与原生工厂/所有权已有 Jest 正负例（`test/smoke/port-gap-atlas.test.ts`，jsdom + 受控 loadRemote + 真实引擎 SpriteFrame/Texture2D）。GPU 像素/安装消费已由 Lead 通道验收（Lead 报告：air-atlas-s6-top-origin.json 三浏览器旧/新格式/旋转/trim/多页/index 与正常释放 PASS；port-atlas-action-build-all.log unmin/min/dts/npm PASS；port-atlas-action-installed-types.log 实际包 601 导出 + TS4.9/7.0.2 正负例 PASS；air-atlas-s6-installed-path-pixels.json tarball 离线安装后三浏览器像素/所有权 PASS，无 /build 替代引擎）。`parseAtlasText`/`createAtlasHandle`/`createAtlasSpriteFrame`/`loadAtlas` 已由统一集成流程公开导出。
+> 状态与证据口径：纯解析与原生工厂/所有权已有 Jest 正负例（`test/unit/port-gap-atlas.test.ts`，jsdom + 受控 loadRemote + 真实引擎 SpriteFrame/Texture2D）。GPU 像素/安装消费已由 Lead 通道验收（Lead 报告：air-atlas-s6-top-origin.json 三浏览器旧/新格式/旋转/trim/多页/index 与正常释放 PASS；port-atlas-action-build-all.log unmin/min/dts/npm PASS；port-atlas-action-installed-types.log 实际包 601 导出 + TS4.9/7.0.2 正负例 PASS；air-atlas-s6-installed-path-pixels.json tarball 离线安装后三浏览器像素/所有权 PASS，无 /build 替代引擎）。`parseAtlasText`/`createAtlasHandle`/`createAtlasSpriteFrame`/`loadAtlas` 已由统一集成流程公开导出。
 
 ## 解析合同（parseAtlasText）
 

@@ -48,7 +48,7 @@ source.play(); await stopped;` does **not** establish that the later play is sto
 
 ## Verification and limits
 
-`test/smoke/audio-cancellation.test.ts` runs actual engine classes against explicit CPU media and
+`test/unit/audio-cancellation.test.ts` runs actual engine classes against explicit CPU media and
 promise doubles. It covers cancellation, late callbacks, gesture retries, EOS ordering, same-player
 manager races, public stop completion, clip-load ownership, destruction, and one-shot cancellation.
 It does not establish native browser playback, audible output, or product acceptance.

@@ -125,7 +125,7 @@ async function main() {
             'tools/verify/upstream/upstream-experiments-observations.cjs',
             'tools/verify/upstream/upstream-experiments-observations.test.cjs',
             'docs/reference/upstream-depth-experiments.md',
-            'test/smoke/upstream-experiments-contract.test.ts',
+            'test/contract/upstream-experiments-contract.test.ts',
             'ai/ledgers/upstream-update/acceptance-manifest.json',
             'package-lock.json',
         ]),

@@ -94,7 +94,7 @@ for (const file of [
 }
 for (const [file, family] of [
     ['tools/verify/interactive/interactive-timeline-browser.cjs', 'timeline'],
-    ['test/smoke/interactive-geometry.test.ts', 'geometry'],
+    ['test/evidence/interactive-geometry.test.ts', 'geometry'],
     ['examples/interactive-input/src/main.ts', 'input'],
     ['examples/water-multipass/src/main.ts', 'color'],
     ['tools/verify/interactive/interactive-performance.cjs', 'performance'],
@@ -440,7 +440,7 @@ function checkFreshMapPhase(text) {
     const build = steps.findIndex((s) => s.id === 'build');
     const packageIndex = steps.findIndex((s) => s.id === 'package');
     assert(build >= 0 && packageIndex > build);
-    const matches = steps.filter((s) => /npx jest[^\n]*test\/smoke\/generated-source-maps\.test\.ts/.test(s.run || ''));
+    const matches = steps.filter((s) => /npx jest[^\n]*test\/evidence\/generated-source-maps\.test\.ts/.test(s.run || ''));
     assert.equal(matches.length, 1);
     assert.equal(matches[0], steps[packageIndex]);
     assert.equal(matches[0].if, "steps.classify.outputs.code == 'true'");
@@ -451,13 +451,13 @@ function checkFreshMapPhase(text) {
     );
     assert.match(matches[0].run, /--json --outputFile=output\/sdk-ci\/generated-source-maps-tests\.json/);
     const core = steps.find((s) => s.id === 'core_cpu');
-    assert.match(core.run, /test\/smoke\/smoke-example-evidence-integration\.test\.ts/);
+    assert.match(core.run, /test\/evidence\/smoke-example-evidence-integration\.test\.ts/);
     assert.doesNotMatch(core.run, /--testNamePattern|generated-source-maps\.test/);
 }
 test('fresh source-map positive runs exactly once after the build; CPU negatives remain before it', () => {
     checkFreshMapPhase(workflowText());
-    const cpu = fs.readFileSync(path.join(root, 'test/smoke/smoke-example-evidence-integration.test.ts'), 'utf8');
-    const built = fs.readFileSync(path.join(root, 'test/smoke/generated-source-maps.test.ts'), 'utf8');
+    const cpu = fs.readFileSync(path.join(root, 'test/evidence/smoke-example-evidence-integration.test.ts'), 'utf8');
+    const built = fs.readFileSync(path.join(root, 'test/evidence/generated-source-maps.test.ts'), 'utf8');
     assert.doesNotMatch(cpu, /current generated source maps match real current inputs/);
     assert.match(cpu, /stale source map contents fail before evidence collection/);
     assert.equal((built.match(/test\(/g) || []).length, 1);
@@ -467,19 +467,19 @@ test('fresh source-map positive runs exactly once after the build; CPU negatives
 for (const [name, from, to] of [
     [
         'missing run',
-        'npx jest --runInBand --no-cache --runTestsByPath test/smoke/generated-source-maps.test.ts',
+        'npx jest --runInBand --no-cache --runTestsByPath test/evidence/generated-source-maps.test.ts',
         'echo missing-fresh-map-run',
     ],
     ['missing exact count', 'r.numPassedTests!==1', 'false'],
     [
         'test filter',
-        '--runTestsByPath test/smoke/generated-source-maps.test.ts',
-        '--testNamePattern=never --runTestsByPath test/smoke/generated-source-maps.test.ts',
+        '--runTestsByPath test/evidence/generated-source-maps.test.ts',
+        '--testNamePattern=never --runTestsByPath test/evidence/generated-source-maps.test.ts',
     ],
     [
         'prebuild run',
-        'test/smoke/webgl2-state-audit.test.ts',
-        'test/smoke/generated-source-maps.test.ts test/smoke/webgl2-state-audit.test.ts',
+        'test/evidence/webgl2-state-audit.test.ts',
+        'test/evidence/generated-source-maps.test.ts test/evidence/webgl2-state-audit.test.ts',
     ],
 ]) {
     test('fresh source-map phase rejects ' + name, () => {

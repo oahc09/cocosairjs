@@ -229,9 +229,9 @@ describe('IER-00 baseline: file presence is not executed evidence', () => {
 
     test('createSessionGate maps to action-input suites (not scene-release)', () => {
         const api = INVENTORY_APIS.find((a: any) => a.name === 'createSessionGate')!;
-        expect(api.tests).toContain('test/smoke/port-gap-action-input-dom.test.ts');
-        expect(api.tests).toContain('test/smoke/port-gap-action-input-native.test.ts');
-        expect(api.tests).not.toContain('test/smoke/port-gap-scene-release.test.ts');
+        expect(api.tests).toContain('test/unit/port-gap-action-input-dom.test.ts');
+        expect(api.tests).toContain('test/unit/port-gap-action-input-native.test.ts');
+        expect(api.tests).not.toContain('test/unit/port-gap-scene-release.test.ts');
         const cap = baselineCopy().capabilities.find((c: any) => c.name === 'createSessionGate');
         expect(cap.testAvailable).toBe(true);
         expect(cap.testExecution).toBe('NOT_RUN');
@@ -353,7 +353,7 @@ describe('IER-00 baseline: file presence is not executed evidence', () => {
     test('applyExecutionReport: only identity-bound passing suites upgrade to tested-passed', () => {
         const baseline = baselineCopy();
         const goodSuite = {
-            file: 'test/smoke/port-gap-action-state.test.ts',
+            file: 'test/unit/port-gap-action-state.test.ts',
             exitCode: 0,
             testsPassed: 12,
             testsTotal: 12,
@@ -377,7 +377,7 @@ describe('IER-00 baseline: file presence is not executed evidence', () => {
         // 失败套件不升级
         const b2 = baselineCopy();
         const failing = {
-            file: 'test/smoke/port-gap-action-state.test.ts',
+            file: 'test/unit/port-gap-action-state.test.ts',
             exitCode: 1,
             testsPassed: 11,
             testsTotal: 12,
@@ -399,7 +399,7 @@ describe('IER-00 baseline: file presence is not executed evidence', () => {
             schemaVersion: EXECUTION_SCHEMA_VERSION,
             identity: executionIdentity(baseline),
             suites: [
-                { file: 'test/smoke/port-gap-action-state.test.ts', exitCode: 0, testsTotal: 12, testsPassed: 12 },
+                { file: 'test/unit/port-gap-action-state.test.ts', exitCode: 0, testsTotal: 12, testsPassed: 12 },
             ],
         });
         const changedPaths = [
@@ -458,7 +458,7 @@ describe('IER-00 baseline: file presence is not executed evidence', () => {
                 schemaVersion: EXECUTION_SCHEMA_VERSION,
                 identity: executionIdentity(baseline),
                 suites: [
-                    { file: 'test/smoke/port-gap-action-state.test.ts', exitCode: 0, testsTotal: 1, testsPassed: 1 },
+                    { file: 'test/unit/port-gap-action-state.test.ts', exitCode: 0, testsTotal: 1, testsPassed: 1 },
                 ],
             };
             expect(applyExecutionReport(baseline, report).upgraded).toBeGreaterThan(0);
@@ -474,7 +474,7 @@ describe('IER-00 baseline: file presence is not executed evidence', () => {
 
     test('duplicate, invalid, failed and empty suite results cannot preserve or create PASS', () => {
         const baseline = baselineCopy();
-        const good = { file: 'test/smoke/port-gap-action-state.test.ts', exitCode: 0, testsTotal: 12, testsPassed: 12 };
+        const good = { file: 'test/unit/port-gap-action-state.test.ts', exitCode: 0, testsTotal: 12, testsPassed: 12 };
         const report = {
             schemaVersion: EXECUTION_SCHEMA_VERSION,
             identity: executionIdentity(baseline),

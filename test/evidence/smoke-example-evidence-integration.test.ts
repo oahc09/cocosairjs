@@ -683,7 +683,7 @@ describe('Committed example evidence workflow safeguards', () => {
             'node tools/build/spark-runtime-tree.cjs',
         ]);
         expect(shell).not.toMatch(/\bln\s+[^\n]*node_modules/);
-        expect(workflowText).toContain('test/smoke/smoke-example-driver-pixel-diagnostics.test.ts');
+        expect(workflowText).toContain('test/evidence/smoke-example-driver-pixel-diagnostics.test.ts');
     });
 
     test('one immutable frozen ID list runs the HTML, driver and Spark pilots before every remaining ID', () => {

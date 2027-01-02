@@ -2,7 +2,7 @@
 
 `AssetBank` 是 raw 远程加载（图片/音频/文本等 `loadRemote` 类资源）的官方答案：Promise API、并发去重、ext 推断/显式声明、订阅者取消与迟到结果归还。业务不要再自包装 `assetManager.loadRemote`（端口工程 `loadRemoteAsset()` 即此类绕行，能力覆盖后可回收）。实现位于 `src/air/assets/asset-bank.ts`（`src/air/ui-kit.ts` 按原名重导出），共同合同见[端口缺口实施合同](../reference/port-gap-contracts.md)。
 
-> 状态与证据口径：本模块已有 Jest 正负例（`test/smoke/port-gap-asset-bank.test.ts` + `port-gap-asset-bank-races.test.ts`：受控 `loadRemote`/`loadAny` 传输层边界 + 真实引擎 `Asset`/`factory`/强缓存链路）。**受控桩与 jsdom 不是真实网络/浏览器证据**；真实 HTTP、CORS/CSP/404 与解码器配置下的表现由发布流程统一采集。公共导出状态以 `src/air/index.ts` 当前集成为准。
+> 状态与证据口径：本模块已有 Jest 正负例（`test/unit/port-gap-asset-bank.test.ts` + `port-gap-asset-bank-races.test.ts`：受控 `loadRemote`/`loadAny` 传输层边界 + 真实引擎 `Asset`/`factory`/强缓存链路）。**受控桩与 jsdom 不是真实网络/浏览器证据**；真实 HTTP、CORS/CSP/404 与解码器配置下的表现由发布流程统一采集。公共导出状态以 `src/air/index.ts` 当前集成为准。
 
 ## 加载 API
 

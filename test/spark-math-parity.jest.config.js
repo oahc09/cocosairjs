@@ -1,5 +1,5 @@
 // SPK-04 math-parity 专用 jest 配置。
-// 独立于根 jest.config.js：默认 testMatch（test/smoke/*.test.ts）不受影响，
+// 独立于根 jest.config.js：默认 testMatch（test/{unit,contract,evidence,smoke}/*.test.ts）不受影响，
 // `npm test` 不会跑到本用例；仅由 tools/verify/spark/spark-math-parity.cjs 显式调用。
 //
 // 唯一新增的解析规则是把 `three` 指向「隔离参考安装」

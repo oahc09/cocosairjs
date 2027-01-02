@@ -3,18 +3,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const cp = require('node:child_process');
 const crypto = require('node:crypto');
-const { validateReport } = require('../test-inventory.cjs');
+const { suitesOnDisk, validateReport } = require('../test-inventory.cjs');
 const root = path.resolve(__dirname, '../../..');
 const requested = process.argv.find((arg) => arg.startsWith('--out='))?.slice(6);
 if (!requested) throw new Error('--out=<new directory> required');
 const out = path.resolve(requested);
 if (fs.existsSync(out)) throw new Error('Output exists; keep all failed attempts');
 fs.mkdirSync(out, { recursive: true });
-const files = fs
-    .readdirSync(path.join(root, 'test/smoke'))
-    .filter((file) => /\.test\.(ts|tsx|js)$/.test(file))
-    .map((file) => 'test/smoke/' + file)
-    .sort();
+const files = suitesOnDisk();
 const expected = Object.fromEntries(
     files.map((file) => [
         file,
@@ -109,11 +105,7 @@ fs.writeFileSync(
         )
             errors.push(`changed during collection ${file}`);
     }
-    const now = fs
-        .readdirSync(path.join(root, 'test/smoke'))
-        .filter((file) => /\.test\.(ts|tsx|js)$/.test(file))
-        .map((file) => 'test/smoke/' + file)
-        .sort();
+    const now = suitesOnDisk();
     if (JSON.stringify(now) !== JSON.stringify(files)) errors.push('suite inventory changed during collection');
     const assertions = [...observed.values()].flatMap((suite) => suite.assertionResults),
         total = assertions.length;

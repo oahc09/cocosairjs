@@ -58,9 +58,9 @@ CPU/source regressions, without launching a browser:
 
 ```bash
 NODE_OPTIONS=--max-old-space-size=3072 node node_modules/jest/bin/jest.js --runInBand \
-  test/smoke/upstream-color-contract.test.ts \
-  test/smoke/upstream-depth-precision.test.ts \
-  test/smoke/upstream-color-evidence.test.ts
+  test/contract/upstream-color-contract.test.ts \
+  test/evidence/upstream-depth-precision.test.ts \
+  test/evidence/upstream-color-evidence.test.ts
 NODE_OPTIONS=--max-old-space-size=3072 node node_modules/typescript/bin/tsc \
   --noEmit
 ```

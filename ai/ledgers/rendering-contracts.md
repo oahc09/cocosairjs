@@ -46,6 +46,6 @@
 | `node examples/hdr-color-pipeline/verify.cjs` | 新独立 attempt 下三浏览器各 15 PASS；原始目录写入归档索引。 |
 | `node tools/verify/example-spec-browser.cjs --ids=water-multipass,hdr-color-pipeline --browser=<engine> --out=docs/evidence/examples/rendering-contracts/formal-<engine>.json --artifact-dir=<显式新目录>` | Chromium 最终文件带 `-attempt2`；保留首轮 FAIL，最终三浏览器各 2/2 定向通过。 |
 | `npm run typecheck` / `npm run verify:web-only` / `npm run verify:file-map` / `npm run verify:consumer` | 当前原始日志见证据 `logs/`；不会发布。 |
-| `node node_modules/jest/bin/jest.js --runInBand test/smoke/render-dx-native-attachments.test.ts test/smoke/render-dx-target-options.test.ts test/smoke/render-dx-color-contract.test.ts test/smoke/render-dx-depth-layout.test.ts test/smoke/render-dx-material-diagnostics.test.ts test/smoke/render-dx-render-queue.test.ts --silent` | 本轮六个 suite、22 PASS；没有运行整仓 Jest。 |
+| `node node_modules/jest/bin/jest.js --runInBand test/unit/render-dx-native-attachments.test.ts test/unit/render-dx-target-options.test.ts test/contract/render-dx-color-contract.test.ts test/unit/render-dx-depth-layout.test.ts test/unit/render-dx-material-diagnostics.test.ts test/unit/render-dx-render-queue.test.ts --silent` | 本轮六个 suite、22 PASS；没有运行整仓 Jest。 |
 
 没有提交、推送、部署、发布或版本变更；保留 `build/build.zip`、`err.txt`、`out.txt`。旧完整 Gallery/矩阵证据因候选变化不能解释为当前就绪。

@@ -17,7 +17,7 @@ mat.initialize({ effectName: "builtin-standard" });
 - **`Material.initialize` 必须在 renderer 就绪后调用**，推荐在 `await createAirApp` 之后。
   当前未就绪路径明确抛 `AIR_E_MATERIAL_NOT_READY`。`EffectAsset.onLoaded` 可在引导前注册，
   编译与设备相关注册延迟到 renderer 就绪；它与材质初始化的时机不同。
-  当前合同见 `test/smoke/competitive-bootstrap-contract.test.ts` 和
+  当前合同见 `test/contract/competitive-bootstrap-contract.test.ts` 和
   `tools/verify/competitive/competitive-early-effect-browser.cjs`；旧 `registerBeforeBoot` 报告记录的是历史缺陷。
 - canvas 可以在引擎模块 import 后创建。使用任意 id 时，将元素或 selector 传给 createAirApp；
   启动时绑定 PAL，不要求预写全局，也不改写该 id。键盘事件要求 canvas 聚焦。

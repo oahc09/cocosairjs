@@ -64,7 +64,7 @@ Performance已在Lead独占TOKEN窗口完成；E02明确关闭后采集、E06与
 
 每帧实际2 draw/2 pass/2 Texture/8 Buffer；自有gfx分配估计2744B=2×16×16×4纹理+8个去重buffer size合计696B，排除framebuffer与borrowed builtin缓存，不是物理VRAM。CH每profile60个steady查询具frame编号、available=true/deleted=true、无warmup混入；释放时wrapper恢复和监听0实际通过。FF/WK大量CPU小区间因计时精度为0，不等于没有成本。renderer/vendor/hardware=NOT_RECORDED，不从其他效果硬件字符串补写E01“实测”。不据native间隔宣布present帧率或预算。
 
-最终真实报告篡改审计（本地历史产物：`../../output/shaders-absorption/e01-precision-final-audit.json`） baseline schema/oracle接受、47/47变造拒绝，browserRunsAdded=0（缺行/黑raw/错参数/NaN/源与PNG漂移/refs/注销/监听/错误浏览器、execution 冒用、precision 提升与错误归因等）。Jest `NODE_PATH=output/playwright/tooling/node_modules node node_modules/jest/bin/jest.js --runInBand test/smoke/shaders-noise-dissolve.test.ts` 19/19 PASS；该合成CPU/PNG合同测试不是真实浏览器正例。严格TS和esbuild及真实GL shader compile/link在attempt7逐引擎Build行有实际日志与状态。
+最终真实报告篡改审计（本地历史产物：`../../output/shaders-absorption/e01-precision-final-audit.json`） baseline schema/oracle接受、47/47变造拒绝，browserRunsAdded=0（缺行/黑raw/错参数/NaN/源与PNG漂移/refs/注销/监听/错误浏览器、execution 冒用、precision 提升与错误归因等）。Jest `NODE_PATH=output/playwright/tooling/node_modules node node_modules/jest/bin/jest.js --runInBand test/evidence/shaders-noise-dissolve.test.ts` 19/19 PASS；该合成CPU/PNG合同测试不是真实浏览器正例。严格TS和esbuild及真实GL shader compile/link在attempt7逐引擎Build行有实际日志与状态。
 
 Engine Gate整体仍BLOCKED（WK resize呈现未达，5档计时 LIMITED），其他已通过范围不补偿Runtime或精度缺口；Agent Gate未执行。未验证真实上游外部图像/渲染纹理输入、物理移动设备、长时干扰、多标签页、公用能力提炼；不推进Wave2。
 

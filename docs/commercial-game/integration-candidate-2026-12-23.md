@@ -16,7 +16,7 @@
 npm run typecheck
 node --test --test-concurrency=1 tools/verify/{gamepad-action-input,gamepad-snapshot-source,audio-mixer,menu-focus,i18n,game-asset-manifest,card-battle-recipe,rune-expedition-content,rune-expedition-run,grid-navigation}.test.cjs tools/build/upstream-dts-surface.test.cjs tools/verify/box3d/game-clock-control-source.test.cjs examples/box3d-trigger-lifecycle/tests/cleanup.test.mjs examples/rune-expedition/campaign-store.test.mjs examples/refraction-sanctum/{board-finish,tile-batches}.test.mjs
 node --test tools/commercial-sdk/{game-platform,local-resource-contract,save-slot}.test.mjs
-npm test -- --runInBand test/smoke/port-gap-audio-service.test.ts test/smoke/port-gap-scene-release.test.ts
+npm test -- --runInBand test/unit/port-gap-audio-service.test.ts test/unit/port-gap-scene-release.test.ts
 ```
 
 ## 未完成的正式验收

@@ -109,7 +109,7 @@ Web Audio 播放器销毁会停止/断开旧 AudioBufferSourceNode、清除其 b
 ## 聚焦回归
 
 ```bash
-npx jest --runInBand --runTestsByPath test/smoke/audio-readiness.test.ts test/smoke/audio-cancellation.test.ts test/smoke/dynamic-atlas-ownership.test.ts
+npx jest --runInBand --runTestsByPath test/unit/audio-readiness.test.ts test/unit/audio-cancellation.test.ts test/unit/dynamic-atlas-ownership.test.ts
 node tools/verify/audio-ownership-browser.cjs --bundle=output/audio-ownership/candidate/cocosair.module.js --out=output/audio-ownership/browser-run
 ```
 

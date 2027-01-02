@@ -430,7 +430,7 @@ fixture reusing the native glass shader. It only writes an output report when
 
 ```sh
 npm run build
-npm test -- --runInBand --runTestsByPath test/smoke/air-motion.test.ts
+npm test -- --runInBand --runTestsByPath test/unit/air-motion.test.ts
 NODE_PATH=<playwright-node_modules> \
 AIR_PROBE_CHROMIUM_EXECUTABLE=<chrome-headless-shell> \
 AIR_PROBE_OUTPUT=/tmp/e11-motion.json \

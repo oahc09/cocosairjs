@@ -180,7 +180,7 @@ Orca Worker小三实施ThinFilm+Neon原生组合，报告44项Node合同、stric
 
 Lead源码与独立数值复核发现AGENT_FAILURE：Thin Film的phase读错uniform（c1.x实际为saturation）、theta错误使用phase替代time且main未上传time；source-over后提前clamp破坏关闭Film时Neon HDR等价；alpha≤0.001阈值将仍非零的Film RGB丢失；collector残留不存在的quality/speed参数及六profile档位；母oracle及其参数定义未纳入身份闭包。性能checker能接受非beginRenderPass命令、非draw派发及窗口readPixels，还会对非法profile抛TypeError。
 
-Lead新增13项独立回归实际2通过/11失败，命令`npx jest --runInBand test/smoke/shaders-film-neon-review.test.ts` exit1。接受基线与删除某帧命令负例通过，三个错误派发/读回篡改从真正接受基线出发仍未拒绝；不是借失败基线制造审计绿。纯数值：Neon母模型蓝1.570336而组合被clamp至1；Film alpha约0.000002595仍含非零RGB却被归零。要求Worker先修复接线及独立正例/篡改合同，冻结前不启动浏览器/性能，不放宽±2或改母效果oracle。SDK/既有九例及Wave1–3关闭输入保持不变。
+Lead新增13项独立回归实际2通过/11失败，命令`npx jest --runInBand test/evidence/shaders-film-neon-review.test.ts` exit1。接受基线与删除某帧命令负例通过，三个错误派发/读回篡改从真正接受基线出发仍未拒绝；不是借失败基线制造审计绿。纯数值：Neon母模型蓝1.570336而组合被clamp至1；Film alpha约0.000002595仍含非零RGB却被归零。要求Worker先修复接线及独立正例/篡改合同，冻结前不启动浏览器/性能，不放宽±2或改母效果oracle。SDK/既有九例及Wave1–3关闭输入保持不变。
 
 Worker修复HDR/小alpha/phase时间槽及初轮checker，Lead首次真实Chromium采集（2026-10-10T04:42:32.895Z–04:42:49.514Z）`lead-w4-c02-functional-attempt1.json` OS自然exit1/signal=null/inputsUnchanged=true，90个验证错误；page/console errors均零。13组透明RT数学probe和100轮资源独立审计通过，画面原生呈现，但不能升完整功能Gate。
 

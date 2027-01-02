@@ -12,7 +12,7 @@ import {
     texelCenterFractions,
     classifyTexelGrid,
     type ObservedTexelGrid,
-} from '../../test/fixtures/texture-orientation/contract';
+} from '../fixtures/texture-orientation/contract';
 
 function grid (tl: [number, number], tr: [number, number], bl: [number, number], br: [number, number]): ObservedTexelGrid {
     return { TL: tl, TR: tr, BL: bl, BR: br };

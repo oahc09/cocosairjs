@@ -84,7 +84,7 @@ referenceComparison 记 NOT_RUN。
 - 采集器：`tools/verify/interactive/interactive-multipass-browser.cjs --browser=all --out=<new.json>`
   （纯导出 `checkCase/validateReport` + require.main guard；三浏览器 DPR1/2；
   AFTER_DRAW 后等两次浏览器 rAF 再 compositor 截图，不推进引擎时钟）。
-- 合同测试：`test/smoke/interactive-multipass.test.ts`（22 用例，临时目录与合成 PNG；不依赖历史 output），
+- 合同测试：`test/evidence/interactive-multipass.test.ts`（22 用例，临时目录与合成 PNG；不依赖历史 output），
   以及 Lead 的七条拒绝回归；合成 PNG 不作为真实浏览器证据。
 - [归档报告](../../docs/evidence/examples/interactive-engine-improvements/multipass-s3.json)：
   Orca Worker 实际采集 45 个定步状态与 6 个普通模式可见状态；Lead 归档相同 PNG 字节，

@@ -52,7 +52,7 @@ slerp。重复时间戳精确命中时最后一帧胜出。范围外 clamp，循
 
 ## 实测（headless/jsdom，非真机）
 
-`test/smoke/animation-flat-track.test.ts`（R08–R10）：
+`test/unit/animation-flat-track.test.ts`（R08–R10）：
 
 - 与原生 `RealCurve.evaluate` 对照（linear/step/cubic 混合，501 点）：
   最大误差 2.3e-7（门槛 1e-5）；四元数角度误差 ≤0.01°。

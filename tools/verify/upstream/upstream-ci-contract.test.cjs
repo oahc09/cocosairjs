@@ -11,7 +11,7 @@ for (const file of [
     'tools/verify/upstream/upstream-gates.cjs',
     'tools/benchmark/upstream/public-inputs.json',
     'tools/benchmark/upstream/references/three-reference.mjs',
-    'test/smoke/upstream-showroom-contract.test.ts',
+    'test/contract/upstream-showroom-contract.test.ts',
     'examples/material-inspection-showroom/src/showroom.ts',
     'examples/files.json',
 ])

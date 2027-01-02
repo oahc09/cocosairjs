@@ -18,7 +18,7 @@
 CPU 回归：
 
 ```sh
-npx jest --runInBand --runTestsByPath test/smoke/gltf-sheen.test.ts
+npx jest --runInBand --runTestsByPath test/unit/gltf-sheen.test.ts
 ```
 
 浏览器回归使用当前主 bundle 与 Playwright CLI，先在一个终端启动静态服务器：

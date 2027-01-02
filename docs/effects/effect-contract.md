@@ -174,7 +174,7 @@ engine_verified/agent_verified/stable 的升级由真实对应交付证明，不
 ```bash
 node tools/verify/shaders/shaders-effect-contract.cjs --selftest
 node tools/verify/shaders/shaders-effect-contract.cjs --file=<contract-or-report.json> --verify-files
-npx jest --runInBand test/smoke/shaders-effect-contract.test.ts
+npx jest --runInBand test/contract/shaders-effect-contract.test.ts
 ```
 
 CLI 只读、打印结果，不写 report、不启动浏览器/安装/构建。exit0=结构/合同有效，

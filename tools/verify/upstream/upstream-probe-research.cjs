@@ -41,7 +41,7 @@ const artifacts = [
     'tools/verify/upstream/upstream-probe-sh-reference.js',
     'tools/verify/upstream/upstream-probe-sh-reference.test.cjs',
     'tools/verify/upstream/upstream-probe-research.cjs',
-    'test/smoke/upstream-probe-sh-storage.test.ts',
+    'test/evidence/upstream-probe-sh-storage.test.ts',
     'test/fixtures/upstream-probe-capture/upstream-probe-capture.html',
     'test/fixtures/upstream-probe-capture/upstream-probe-capture.js',
     'docs/reference/upstream-probe-sh-research.md',

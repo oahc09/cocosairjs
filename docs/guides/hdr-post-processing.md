@@ -61,7 +61,7 @@ post.dispose(); // 恢复相机原目标；重复调用安全
 
 运行开发服务器后打开 [霓虹夜城](../../examples/neon-city/index.html)，可交互切换 Bloom、ACES/Reinhard 和曝光。窗灯与光条直接输出 HDR 值，Bloom 在几何外产生光晕。
 
-CPU 回归：`npx jest --runInBand --runTestsByPath test/smoke/hdr-post-process.test.ts`。
+CPU 回归：`npx jest --runInBand --runTestsByPath test/unit/hdr-post-process.test.ts`。
 
 真实浏览器定向回归：`node tools/verify/hdr-post-process.cjs --out=output/hdr-attempt`。可用 `--bundle=output/candidate/cocosair.module.js` 指向候选构建；需要 Playwright、pngjs、esbuild 和匹配浏览器。输出新目录中的原始截图及报告，保留失败尝试；不会更新规范示例证据，不构成全浏览器或发布验收。
 

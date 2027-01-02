@@ -60,7 +60,7 @@ water.setDepth({
 ## 验证
 
 ```bash
-npm test -- --runInBand --runTestsByPath test/smoke/aquarium.test.ts
+npm test -- --runInBand --runTestsByPath test/unit/aquarium.test.ts
 node tools/verify/aquarium.cjs --bundle=build/cocosair.module.js --out=output/aquarium-check
 ```
 

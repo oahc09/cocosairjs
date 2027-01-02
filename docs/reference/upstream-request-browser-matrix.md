@@ -1,6 +1,6 @@
 # Native glTF HTTP request-policy matrix
 
-This is the executable browser companion to `test/smoke/upstream-request-policy.test.ts` for upstream U01/T01–T06. It is a prepared harness, **not browser PASS evidence**. It uses the built browser runtime from the current `build/cocosair.module.js`, native `createAirApp()`, `GLTFLoader`, Cocos assets, real Fetch, and real loopback HTTP responses. It does not use EmptyDevice, intercepted Playwright responses, a replacement Image constructor, or a mocked engine.
+This is the executable browser companion to `test/unit/upstream-request-policy.test.ts` for upstream U01/T01–T06. It is a prepared harness, **not browser PASS evidence**. It uses the built browser runtime from the current `build/cocosair.module.js`, native `createAirApp()`, `GLTFLoader`, Cocos assets, real Fetch, and real loopback HTTP responses. It does not use EmptyDevice, intercepted Playwright responses, a replacement Image constructor, or a mocked engine.
 
 ## Run and retain evidence
 

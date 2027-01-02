@@ -155,7 +155,7 @@ owner #6(b)原生三效果像素交付在此限定范围已完成。此结果不
 
 本节记录的是 §2 三闸门判定下**可达的那条机器**：`src/air/rendering/screen-effect.ts` 运行期装配 `EffectAsset`（自带 glsl3/glsl4 双方言、MATERIAL set=1 的 `Constants` 块 binding 0、采样器从 binding 1 顺延），`src/air/rendering/screen-pass.ts` 用 `AirRenderTarget` 接管源相机输出、以恒等 clip 坐标 quad（`gl_Position = vec4(a_position.xy, 0.0, 1.0)`）加自持高优先级输出相机把结果铺回屏幕，`src/air/effects/vignette.ts`/`bloom.ts` 在其上定义参数面。quad 图层取用户位 `1 << 19`（20~31 为引擎保留，`1 << 25` 是会被所有 UI 相机看到的 UI_2D），串联第二个 pass 时换 `1 << 18`，否则内层 pass 的输出相机会看见自己的 quad。这条路**不是**上游 `pipeline/post-process/*` 原生管线，§2/§5 的不可达判定维持原判，不改默认构建、不并入 owner #6(b) 的原生三效果口径。
 
-无头侧 `test/smoke/air-screen-pass.test.ts` 7 例覆盖装配模板、材质 uniform 句柄面、`AIR_E_SCREEN_EFFECT_*`/`AIR_E_SCREEN_PASS_*`/效果参数三张校验矩阵，以及设备失败时的释放合同（调用方持有引用则 effect 存活、不持有则同步摘注册并 destroy，`CCObject.destroy()` 是延迟的所以断言用 destroy spy 而不是 `isValid`）；与 `air-pixel-perfect.test.ts` 合计 37/37。无头 renderMode 3 给的是非 WebGL2 设备，`createAirRenderTarget` 必抛 `AIR_E_RENDER_TARGET_DEVICE`，因此**渲染正确性只在浏览器门禁里证明**。
+无头侧 `test/unit/air-screen-pass.test.ts` 7 例覆盖装配模板、材质 uniform 句柄面、`AIR_E_SCREEN_EFFECT_*`/`AIR_E_SCREEN_PASS_*`/效果参数三张校验矩阵，以及设备失败时的释放合同（调用方持有引用则 effect 存活、不持有则同步摘注册并 destroy，`CCObject.destroy()` 是延迟的所以断言用 destroy spy 而不是 `isValid`）；与 `air-pixel-perfect.test.ts` 合计 37/37。无头 renderMode 3 给的是非 WebGL2 设备，`createAirRenderTarget` 必抛 `AIR_E_RENDER_TARGET_DEVICE`，因此**渲染正确性只在浏览器门禁里证明**。
 
 浏览器门禁在复刻工程：`E:/AIProMax/Hack/probably-stolen-web/_check/post-gate.mjs`，11 例全 PASS，逐例度量与截图见 `_check/post/summary.json`、`_check/post/*.png`（`?post=1&fx=vig|bloom|both`，`?msaa=N`、`?fmt=srgb|rgba8` 为 A/B 开关）。度量口径：所有像素算术在门禁脚本里重算，不读被验应用自己的预测；参考帧是同一页面关掉 pass 的直连帧。
 

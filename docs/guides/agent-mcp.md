@@ -56,7 +56,7 @@ npm run dev -- --port 7454
 ```bash
 npm test --prefix tools/mcp
 node tools/mcp/check-bridge-types.cjs
-node node_modules/jest/bin/jest.js --runInBand test/smoke/mcp-bridge.test.ts test/smoke/smoke-22-agent-session.test.ts test/smoke/smoke-23-debug-isolation.test.ts
+node node_modules/jest/bin/jest.js --runInBand test/unit/mcp-bridge.test.ts test/smoke/smoke-22-agent-session.test.ts test/smoke/smoke-23-debug-isolation.test.ts
 npm run test:browser --prefix tools/mcp
 ```
 

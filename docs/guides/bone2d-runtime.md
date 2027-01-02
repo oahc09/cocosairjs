@@ -105,7 +105,7 @@ Compare AIR results against the pinned authoring runtime with independent fixtur
 ## Focused verification
 
 ```sh
-npm test -- --runInBand test/smoke/air-bone2d.test.ts
+npm test -- --runInBand test/unit/air-bone2d.test.ts
 npm run build
 node tools/verify/air/air-bone2d-browser.cjs webkit /tmp/bone2d-fresh.json
 ```

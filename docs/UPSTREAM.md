@@ -1,20 +1,20 @@
 # UPSTREAM
 
-Tween repeat boundaries. `Repeat.update` converts total progress into the active cycle's progress using completed repetitions. This prevents an exact boundary from rewinding a chained relative tween and preserves fractional progress after crossing a boundary. See `test/smoke/tween-repeat-boundary.test.ts`.
+Tween repeat boundaries. `Repeat.update` converts total progress into the active cycle's progress using completed repetitions. This prevents an exact boundary from rewinding a chained relative tween and preserves fractional progress after crossing a boundary. See `test/unit/tween-repeat-boundary.test.ts`.
 
-2027-01-02 plane projection: `Vec3.projectOnPlane` retains the tangent component when its output aliases the input, as used by Spark `Vector3.projectOnPlane`. The existing near-zero-normal fallback is unchanged. Regression: `test/smoke/vec3-plane-projection-alias.test.ts`.
+2027-01-02 plane projection: `Vec3.projectOnPlane` retains the tangent component when its output aliases the input, as used by Spark `Vector3.projectOnPlane`. The existing near-zero-normal fallback is unchanged. Regression: `test/unit/vec3-plane-projection-alias.test.ts`.
 
-2027-01-02 UI bounds: `UITransform.getBoundingBoxTo` now maps each source rectangle into the target coordinate system as `inverse(targetWorld) * sourceWorld`, including active direct children. Regression: `test/smoke/ui-target-bounds.test.ts`.
+2027-01-02 UI bounds: `UITransform.getBoundingBoxTo` now maps each source rectangle into the target coordinate system as `inverse(targetWorld) * sourceWorld`, including active direct children. Regression: `test/unit/ui-target-bounds.test.ts`.
 
-2027-01-02 legacy particle curves: sample each Hermite segment with the left key’s outgoing tangent and the right key’s incoming tangent, matching the authored envelope and the public particle `CurveRange.evaluate` result. Symmetric ramps and keyframe insertion behavior are unchanged. Regression: `test/smoke/animation-curve-asymmetric-tangents.test.ts`.
+2027-01-02 legacy particle curves: sample each Hermite segment with the left key’s outgoing tangent and the right key’s incoming tangent, matching the authored envelope and the public particle `CurveRange.evaluate` result. Symmetric ramps and keyframe insertion behavior are unchanged. Regression: `test/unit/animation-curve-asymmetric-tangents.test.ts`.
 
-2027-01-01 frustum plane reconstruction: preserve matrix-created and shape-created vertex ring order while rebuilding inward-facing planes in left/right/bottom/top/near/far order. This fixes CPU culling after transforming a matrix-created frustum or reflecting a shape-created one. Regression: `test/smoke/frustum-plane-rebuild.test.ts`.
+2027-01-01 frustum plane reconstruction: preserve matrix-created and shape-created vertex ring order while rebuilding inward-facing planes in left/right/bottom/top/near/far order. This fixes CPU culling after transforming a matrix-created frustum or reflecting a shape-created one. Regression: `test/unit/frustum-plane-rebuild.test.ts`.
 
-2026-12-30 static mesh batching: `Mesh.merge` repacks each indexed primitive using its largest actual post-merge vertex reference (not the combined index count), avoids WebGL2 fixed-restart values, uses only uint16/uint32 on WebGPU, and records the aligned buffer offset. Regression: `test/smoke/static-mesh-batch-indices.test.ts`; WebGL2/WebGPU fixture: `test/fixtures/static-mesh-batch/index.html?vertices=257&backend=webgl2` (or `backend=webgpu`). No changes to `createMesh` input handling.
+2026-12-30 static mesh batching: `Mesh.merge` repacks each indexed primitive using its largest actual post-merge vertex reference (not the combined index count), avoids WebGL2 fixed-restart values, uses only uint16/uint32 on WebGPU, and records the aligned buffer offset. Regression: `test/unit/static-mesh-batch-indices.test.ts`; WebGL2/WebGPU fixture: `test/fixtures/static-mesh-batch/index.html?vertices=257&backend=webgl2` (or `backend=webgpu`). No changes to `createMesh` input handling.
 
-Reflection probes use `packRGBE` in `core/math/color.ts` to quantize the three channels independently while preserving the input vector. See `test/smoke/reflection-probe-rgbe.test.ts`.
+Reflection probes use `packRGBE` in `core/math/color.ts` to quantize the three channels independently while preserving the input vector. See `test/unit/reflection-probe-rgbe.test.ts`.
 
-2026-12-27 tapered primitive normals: cylinder side normals now use the radial change per unit height, including cones generated through the same path. End caps and equal-radius cylinders are unchanged. See `test/smoke/tapered-cylinder-normals.test.ts`.
+2026-12-27 tapered primitive normals: cylinder side normals now use the radial change per unit height, including cones generated through the same path. End caps and equal-radius cylinders are unchanged. See `test/unit/tapered-cylinder-normals.test.ts`.
 
 Spine availability diagnostics run when an application calls the missing wasmUtil backend. The shared startup hook only selects the Spine version, so unrelated glTF scenes can enable warning capture without receiving a false deployment warning.
 
@@ -26,9 +26,9 @@ Spine availability diagnostics run when an application calls the missing wasmUti
 
 2026-12-19 Web PAL touch ownership: register the existing orphaned-continuation and expired-slot fixes in the reproducible PAL generator. Generated touch-manager and touch-input bytes match the committed implementations.
 
-2026-12-12 D10-02 dynamic buffer update ranges: `Buffer.update(buffer, size, offset)` gains an optional destination byte offset (default 0, original semantics unchanged) across the base class and the WebGL/WebGL2/WebGPU/empty backends. The GFX command layer always accepted an offset, but `Buffer.update` hard-coded 0, so partial uploads re-uploaded whole buffers or bypassed the public API (AIR instance-batch called `WebGL2CmdFuncUpdateBuffer` directly; it now uses `buffer.update`). AIR adds `AirBufferUpdateBatch`/`mergeAirBufferUpdateRanges` (`src/air/rendering/buffer-update-ranges.ts`): an explicit queue/flush boundary that merges overlapping/adjacent ranges, bridges sparse gaps only with a complete CPU shadow within a byte threshold, snapshots queued data, and rejects batches queued before a resize. Regression: `test/smoke/buffer-update-ranges.test.ts` (R05-R07). GPU/physical-device upload timing is BLOCKED on real hardware and is not claimed here; see `docs/guides/buffer-updates.md`.
+2026-12-12 D10-02 dynamic buffer update ranges: `Buffer.update(buffer, size, offset)` gains an optional destination byte offset (default 0, original semantics unchanged) across the base class and the WebGL/WebGL2/WebGPU/empty backends. The GFX command layer always accepted an offset, but `Buffer.update` hard-coded 0, so partial uploads re-uploaded whole buffers or bypassed the public API (AIR instance-batch called `WebGL2CmdFuncUpdateBuffer` directly; it now uses `buffer.update`). AIR adds `AirBufferUpdateBatch`/`mergeAirBufferUpdateRanges` (`src/air/rendering/buffer-update-ranges.ts`): an explicit queue/flush boundary that merges overlapping/adjacent ranges, bridges sparse gaps only with a complete CPU shadow within a byte threshold, snapshots queued data, and rejects batches queued before a resize. Regression: `test/unit/buffer-update-ranges.test.ts` (R05-R07). GPU/physical-device upload timing is BLOCKED on real hardware and is not claimed here; see `docs/guides/buffer-updates.md`.
 
-2026-12-10 D10-01 attachment lifecycle: the WebGL2 backend now honours `StoreOp.DISCARD`. Previously it only invalidated `LoadOp.DISCARD` attachments at `beginRenderPass` and never read any store op, so depth/stencil DISCARD declared by the shadow, custom-pipeline, deferred and render-pipeline passes — and colour DISCARD opted into through the AIR MRT helper — was silently stored on the default backend while WebGPU already mapped it to `storeOp: 'discard'`. `WebGL2CmdFuncEndRenderPass` (`webgl2-commands.ts`) invalidates DISCARD colour/depth/stencil attachments of offscreen framebuffers, and `WebGL2PrimaryCommandBuffer.endRenderPass` invokes it after the MSAA resolve blits so a resolve source is read before it is discarded. The default (swapchain) framebuffer is deliberately skipped — its attachment enums differ and the browser owns presentation/drawing-buffer lifetime — so the main-window depth/stencil DISCARD in `root.ts` stays conservative. AIR post-process/render-target/screen-pass helpers keep conservative `CLEAR`/`STORE` defaults: Bloom intermediates are sampled by the next stage and the output pass loads depth, so no helper attachment was proven discardable. Regression: `test/smoke/attachment-lifecycle.test.ts` (recording GL stub). Mobile TBDR bandwidth benefit is BLOCKED on physical-device measurement and is not claimed here.
+2026-12-10 D10-01 attachment lifecycle: the WebGL2 backend now honours `StoreOp.DISCARD`. Previously it only invalidated `LoadOp.DISCARD` attachments at `beginRenderPass` and never read any store op, so depth/stencil DISCARD declared by the shadow, custom-pipeline, deferred and render-pipeline passes — and colour DISCARD opted into through the AIR MRT helper — was silently stored on the default backend while WebGPU already mapped it to `storeOp: 'discard'`. `WebGL2CmdFuncEndRenderPass` (`webgl2-commands.ts`) invalidates DISCARD colour/depth/stencil attachments of offscreen framebuffers, and `WebGL2PrimaryCommandBuffer.endRenderPass` invokes it after the MSAA resolve blits so a resolve source is read before it is discarded. The default (swapchain) framebuffer is deliberately skipped — its attachment enums differ and the browser owns presentation/drawing-buffer lifetime — so the main-window depth/stencil DISCARD in `root.ts` stays conservative. AIR post-process/render-target/screen-pass helpers keep conservative `CLEAR`/`STORE` defaults: Bloom intermediates are sampled by the next stage and the output pass loads depth, so no helper attachment was proven discardable. Regression: `test/unit/attachment-lifecycle.test.ts` (recording GL stub). Mobile TBDR bandwidth benefit is BLOCKED on physical-device measurement and is not claimed here.
 
 2026-12-10 AIR agent pain points: PAL web mouse/touch input now scales CSS offsets by the canvas buffer/CSS ratio instead of bare DPR (patch lives in `tools/build/pal-source.cjs`, `src/pal` regenerated; standard full-window layout is unchanged because buffer/CSS == DPR there, CSS-shrunk/embedded canvases regain hit tests aligned with visible pixels). `MeshRenderer` warns once when placed under a Canvas, where the 3D pass draws before the UI batch and UI silently covers it. `createAirApp` failures now carry a structured `airDiagnostic` (stage/code/environment/hint), log via console.error, set `canvas.dataset.airStartupError`, and dispatch `cocosair:startup-error`. See `docs/guides/bundle-size.md` for the default bundle composition and slim-variant recipe.
 
@@ -768,11 +768,11 @@ The AIR PAL transformation adds a canvas-bound render-scale multiplier to the al
 
 ### Mesh picking on AABB faces
 
-The core intersection and the mesh/submesh broad phase share a closed-slab test. A parallel ray on either face no longer produces NaN or suppresses a valid triangle edge hit. A stationary ray has no positive hit; moving rays from inside still return the exit distance. Regression: `test/smoke/parallel-ray-picking.test.ts`. The OBB algorithm is unchanged.
+The core intersection and the mesh/submesh broad phase share a closed-slab test. A parallel ray on either face no longer produces NaN or suppresses a valid triangle edge hit. A stationary ray has no positive hit; moving rays from inside still return the exit distance. Regression: `test/unit/parallel-ray-picking.test.ts`. The OBB algorithm is unchanged.
 
 ### Closest point on a transformed plane
 
-AIR projects using the squared normal length, since transforming a plane can change the length of its normal without changing its geometric meaning. `geometry.distance.pt_point_plane` supports snapping a point in place; its zero-normal fallback leaves the point unchanged. The plane-equation numerator used by ray/line intersection is unchanged. Regression: `test/smoke/closest-point-on-plane.test.ts`.
+AIR projects using the squared normal length, since transforming a plane can change the length of its normal without changing its geometric meaning. `geometry.distance.pt_point_plane` supports snapping a point in place; its zero-normal fallback leaves the point unchanged. The plane-equation numerator used by ray/line intersection is unchanged. Regression: `test/unit/closest-point-on-plane.test.ts`.
 
 ### Mirrored sphere bounds
 
@@ -780,35 +780,35 @@ AIR uses the largest absolute scale component for a transformed geometry sphere.
 
 ### Initial builtin capsule collider dimensions
 
-The builtin physics backend applies the configured cylinder height when a capsule collider first loads, including a height set while its node was inactive. Initialization and subsequent height changes use the same setter. Regression: `test/smoke/builtin-capsule-initial-height.test.ts`.
+The builtin physics backend applies the configured cylinder height when a capsule collider first loads, including a height set while its node was inactive. Initialization and subsequent height changes use the same setter. Regression: `test/unit/builtin-capsule-initial-height.test.ts`.
 
-For the three registered builtin collider shapes, `Collider.boundingSphere` returns the last synchronized world center and shape radius: the sphere radius, the oriented box half diagonal, or capsule half-height plus cap radius. Reading the cached result does not force a physics step or mutate the shape. Unsupported shapes and other backends are unchanged. Regression: `test/smoke/builtin-collider-bounding-sphere.test.ts`.
+For the three registered builtin collider shapes, `Collider.boundingSphere` returns the last synchronized world center and shape radius: the sphere radius, the oriented box half diagonal, or capsule half-height plus cap radius. Reading the cached result does not force a physics step or mutate the shape. Unsupported shapes and other backends are unchanged. Regression: `test/unit/builtin-collider-bounding-sphere.test.ts`.
 
 ### Capsule transform axis
 
-AIR scales the capsule’s total height along its declared local X, Y or Z axis, including reflected scales, and reads source dimensions before updating an aliased output. The existing maximum-component radius and zero-length clamp are unchanged. Regression: `test/smoke/capsule-axis-transform.test.ts` (geometry queries and builtin collider AABBs).
+AIR scales the capsule’s total height along its declared local X, Y or Z axis, including reflected scales, and reads source dimensions before updating an aliased output. The existing maximum-component radius and zero-length clamp are unchanged. Regression: `test/unit/capsule-axis-transform.test.ts` (geometry queries and builtin collider AABBs).
 
 ### Mirrored box bounds
 
-AIR uses absolute scale components for OBB half extents in both transforms and builtin box collider size updates. Centers still follow the signed transform; the supplied rotation still determines the box axes. This preserves valid closest-point, sphere intersection, and AABB queries on reflected boxes; it does not add shear support. Regression: `test/smoke/mirrored-obb-bounds.test.ts`.
+AIR uses absolute scale components for OBB half extents in both transforms and builtin box collider size updates. Centers still follow the signed transform; the supplied rotation still determines the box axes. This preserves valid closest-point, sphere intersection, and AABB queries on reflected boxes; it does not add shear support. Regression: `test/unit/mirrored-obb-bounds.test.ts`.
 
-2026-12-27 Geometry: `geometry.distance.pt_point_line` projects onto the finite segment using B − A. The upstream extraction reversed this direction, so interior points could snap to the wrong endpoint. Endpoint clamping and the zero-length fallback are retained. Regression: `test/smoke/closest-point-on-segment.test.ts`.
+2026-12-27 Geometry: `geometry.distance.pt_point_line` projects onto the finite segment using B − A. The upstream extraction reversed this direction, so interior points could snap to the wrong endpoint. Endpoint clamping and the zero-length fallback are retained. Regression: `test/unit/closest-point-on-segment.test.ts`.
 
 2026-12-27 animation key insertion: `KeyframeCurve.addKeyFrame()` and `updateTime()` use the binary-search insertion position for intermediate keys. This keeps times sorted and preserves sampling for real, quaternion and legacy animation curves; duplicate-time policy is unchanged.
 
-2026-12-29 primitives: `wireframed()` and its legacy index-array helper now deduplicate triangle edges without truncating 32-bit vertex indices. First-visit orientation and order are unchanged. Regression: `test/smoke/wide-wireframe-indices.test.ts`.
+2026-12-29 primitives: `wireframed()` and its legacy index-array helper now deduplicate triangle edges without truncating 32-bit vertex indices. First-visit orientation and order are unchanged. Regression: `test/unit/wide-wireframe-indices.test.ts`.
 
 ### Ray intersections with a capsule
 
-AIR checks the finite cylinder wall and the outward hemispheres. A ray starting inside can hit the forward exit; a sphere surface buried inside the capsule is not a hit. The builtin physics queries use this distance for picking and maximum-distance filtering. Regression: `test/smoke/ray-capsule-surface.test.ts`.
+AIR checks the finite cylinder wall and the outward hemispheres. A ray starting inside can hit the forward exit; a sphere surface buried inside the capsule is not a hit. The builtin physics queries use this distance for picking and maximum-distance filtering. Regression: `test/unit/ray-capsule-surface.test.ts`.
 
 ### Capsule overlap with a zero-length center segment
 
-AIR routes a collapsed capsule center segment through the existing sphere-capsule test, regardless of operand order. Strict contact exclusion is preserved, and ordinary nonzero segments retain the original closest-line algorithm. Regression: `test/smoke/capsule-zero-height-overlap.test.ts`.
+AIR routes a collapsed capsule center segment through the existing sphere-capsule test, regardless of operand order. Strict contact exclusion is preserved, and ordinary nonzero segments retain the original closest-line algorithm. Regression: `test/unit/capsule-zero-height-overlap.test.ts`.
 
 ### Ray intersections on oriented box faces
 
-For a ray parallel to an OBB slab, the origin must lie between its two faces, inclusive. A parallel slab does not shorten the hit interval; a stationary ray has no forward hit. Regression: `test/smoke/ray-obb-parallel.test.ts`.
+For a ray parallel to an OBB slab, the origin must lie between its two faces, inclusive. A parallel slab does not shorten the hit interval; a stationary ray has no forward hit. Regression: `test/unit/ray-obb-parallel.test.ts`.
 
 ### Static mesh index at the 16-bit restart boundary
 
@@ -820,4 +820,4 @@ remain 16-bit; dynamic geometry with explicit index widths is unchanged.
 
 ## Accurate sphere / frustum intersections
 
-The fast plane-only predicate is unchanged. For a finite convex frustum, the accurate query tests face projections and finite edge segments (including endpoints); it counts tangency as contact. Testing one point offset from the sphere center for each plane could reject a sphere that actually crossed a frustum edge. Regression: `test/smoke/sphere-frustum-accurate.test.ts`.
+The fast plane-only predicate is unchanged. For a finite convex frustum, the accurate query tests face projections and finite edge segments (including endpoints); it counts tangency as contact. Testing one point offset from the sphere center for each plane could reject a sphere that actually crossed a frustum edge. Regression: `test/unit/sphere-frustum-accurate.test.ts`.

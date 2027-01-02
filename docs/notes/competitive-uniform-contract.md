@@ -50,7 +50,7 @@ FLOAT4 单值不能传 `[1, 2, 3, 4]`。旧路径会将它作为四个 uniform �
 定向测试：
 
 ```powershell
-node node_modules/jest/bin/jest.js --runInBand test/smoke/competitive-uniform-contract.test.ts
+node node_modules/jest/bin/jest.js --runInBand test/contract/competitive-uniform-contract.test.ts
 ```
 
 21 项测试覆盖非法数组、NaN/Infinity/float32 溢出、转换后溢出、数组容量及 sparse 孔、多 pass 不同 linear 元数据、转换/快照异常原子性、合法 Color/Quat/矩阵/标量数组、xyzw 完整 block 上传，以及两层灯光颜色合同。修复后 21/21 PASS；`npm run typecheck` PASS。NaN 用分量赋值构造，避免 Vec3/Vec4 构造函数将 NaN 归零而使复现失真。

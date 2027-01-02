@@ -19,6 +19,6 @@
 | 12. 光照量纲          | HDR/LDR、曝光、方向光 illuminance、点/聚光 luminousFlux 不能混为一个亮度系数。先固定管线与相机曝光，再选择对应物理/显示口径。                                                                                                                                   | 详见 [光照](lights.md) 与 [颜色管理](color-management.md)；禁止用一个常数跨场景补偿。                                               |
 
 本批以文档和定向测试处置，未增加别名、未修改原生返回值或坐标约定。
-[competitive-api-tail.test.ts](../../test/smoke/competitive-api-tail.test.ts) 回归几何、Quat、组件名、ray 参数形状、
+[competitive-api-tail.test.ts](../../test/unit/competitive-api-tail.test.ts) 回归几何、Quat、组件名、ray 参数形状、
 fog 顺序、bounds 和动态网格入口；它不是颜色、光照或投影的浏览器像素验收。
 包侧 [consumer-acceptance.cjs](../../tools/verify/consumer-acceptance.cjs) 检查实际安装模块的动态网格入口和严格 TS 消费。

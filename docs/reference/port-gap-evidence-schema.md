@@ -92,7 +92,7 @@ node tools/verify/port-gap/port-gap-candidate-snapshot.cjs check --snapshot=<fil
 
 ## 回归验证
 
-[port-gap-evidence-tooling.test.ts](../../test/smoke/port-gap-evidence-tooling.test.ts)（Jest，临时目录夹具，不触碰仓库）：快照工具覆盖同版本源码漂移、产物字节漂移、产物删除、loadUrl 与 AIR 身份输入变化、非 git 环境退化；schema 覆盖 14 类虚假/缺披露报告的逐规则拒绝与诚实 NOT_RUN 放行。`port-gap-evidence-schema.cjs --selftest` 提供无 Jest 的等价自检。
+[port-gap-evidence-tooling.test.ts](../../test/evidence/port-gap-evidence-tooling.test.ts)（Jest，临时目录夹具，不触碰仓库）：快照工具覆盖同版本源码漂移、产物字节漂移、产物删除、loadUrl 与 AIR 身份输入变化、非 git 环境退化；schema 覆盖 14 类虚假/缺披露报告的逐规则拒绝与诚实 NOT_RUN 放行。`port-gap-evidence-schema.cjs --selftest` 提供无 Jest 的等价自检。
 
 ## S0历史批次边界
 

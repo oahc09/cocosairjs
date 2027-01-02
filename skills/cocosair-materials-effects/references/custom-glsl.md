@@ -127,7 +127,7 @@ automatically invalid (for example, a depth-only shader). Link failures use `AIR
 Failed stages/programs are released before the exception; correct the source before retrying.
 
 See `src/air/rendering/effect-json-contract.ts`, `src/air/rendering/shader-diagnostics.ts`,
-`test/smoke/effect-json-contract.test.ts` and `test/smoke/shader-driver-diagnostics.test.ts`.
+`test/contract/effect-json-contract.test.ts` and `test/unit/shader-driver-diagnostics.test.ts`.
 
 ## Registration sequence and timing
 

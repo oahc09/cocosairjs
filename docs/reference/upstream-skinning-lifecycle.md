@@ -150,10 +150,10 @@ Run the focused suites without a bundle rebuild:
 
 ```sh
 NODE_OPTIONS=--max-old-space-size=3072 node node_modules/jest/bin/jest.js --runInBand \
-  test/smoke/upstream-skinning-instance-lifecycle.test.ts \
-  test/smoke/upstream-skinning-oracle.test.ts \
-  test/smoke/upstream-lifecycle-settlement-protocol.test.ts \
-  test/smoke/competitive-asset-lifecycle-contract.test.ts
+  test/unit/upstream-skinning-instance-lifecycle.test.ts \
+  test/evidence/upstream-skinning-oracle.test.ts \
+  test/unit/upstream-lifecycle-settlement-protocol.test.ts \
+  test/contract/competitive-asset-lifecycle-contract.test.ts
 node --test tools/verify/upstream/upstream-skinning-observations.test.cjs \
   tools/verify/upstream/upstream-skinning-browser.test.cjs
 ```

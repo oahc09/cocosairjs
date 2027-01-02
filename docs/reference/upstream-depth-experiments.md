@@ -84,7 +84,7 @@ For provenance, retain before/after source, fixture, compiler, dependency, SDK a
 
 ```sh
 node --test tools/verify/upstream/upstream-depth-experiments.test.cjs tools/verify/upstream/upstream-experiments-observations.test.cjs tools/verify/upstream/upstream-experiment-browser.test.cjs
-NODE_OPTIONS=--max-old-space-size=2048 node node_modules/jest/bin/jest.js --runInBand test/smoke/upstream-experiments-contract.test.ts
+NODE_OPTIONS=--max-old-space-size=2048 node node_modules/jest/bin/jest.js --runInBand test/contract/upstream-experiments-contract.test.ts
 node tools/verify/upstream/upstream-experiments.cjs --out=output/upstream-update/m3-experiments/<new-source-report>.json
 ```
 

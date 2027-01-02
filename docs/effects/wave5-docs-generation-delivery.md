@@ -36,7 +36,7 @@
 
 ## 5. Tests performed
 
-`npx jest --runInBand test/smoke/shaders-effect-docs-review.test.ts test/smoke/shaders-effect-docs.test.ts`：2026-10-12 两套件 **47/47 PASS，exit=0**。Lead review 16 条与自有合同 31 条包含孤立产物写入、字节幂等、missing/drift 不修复、纯解析拒执行、getter 不调用、cycle 拒、结构键、注释伪参数、额外参数、未知 API、源行号与 SDK 声明指纹漂移。新增回归实际拦截文件读取，证明生成过程中没有读取两个运行时 JS，仍绑定声明，并保持 engineVerified 为空。当前 CLI `--check` exit=0；历史报告中的 46 项结果保留，不改写为新结果。
+`npx jest --runInBand test/evidence/shaders-effect-docs-review.test.ts test/unit/shaders-effect-docs.test.ts`：2026-10-12 两套件 **47/47 PASS，exit=0**。Lead review 16 条与自有合同 31 条包含孤立产物写入、字节幂等、missing/drift 不修复、纯解析拒执行、getter 不调用、cycle 拒、结构键、注释伪参数、额外参数、未知 API、源行号与 SDK 声明指纹漂移。新增回归实际拦截文件读取，证明生成过程中没有读取两个运行时 JS，仍绑定声明，并保持 engineVerified 为空。当前 CLI `--check` exit=0；历史报告中的 46 项结果保留，不改写为新结果。
 
 CLI `--write → --check` 两轮，所有五产物 SHA/bytes 精确一致。TS 4.9.5 实际消费者编译十三个接口及 SDK import：`strict/noEmit/skipLibCheck/ES2022/commonjs` **exit=0**；追加非法 shape 枚举赋值 **exit=2 / TS2322**。`skipLibCheck` 保留现有 SDK 声明消费合同，消费者本身仍严格检查。临时消费者已清理，正式报告保留实际 OS 命令、stdout、exit/signal/error。
 

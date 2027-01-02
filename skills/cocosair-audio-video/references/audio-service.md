@@ -1,4 +1,4 @@
-Derived from `src/air/audio-service.ts`, `src/air/index.ts`, `src/cocos/audio/audio-source.ts`, `src/cocos/audio/audio-clip.ts`, `src/cocos/audio/audio-manager.ts`, `src/pal/audio/web/player-web.js`, `src/pal/audio/web/player-dom.js`, `test/fixtures/audio-service/main.ts`, `test/smoke/port-gap-audio-service.test.ts`, `examples/audio-basic/main.js`, `docs/manual/audio-video-webview.md`, `docs/notes/audio-notes.md`, `build/cocosair.module.js` (as of 2026-10-10).
+Derived from `src/air/audio-service.ts`, `src/air/index.ts`, `src/cocos/audio/audio-source.ts`, `src/cocos/audio/audio-clip.ts`, `src/cocos/audio/audio-manager.ts`, `src/pal/audio/web/player-web.js`, `src/pal/audio/web/player-dom.js`, `test/fixtures/audio-service/main.ts`, `test/unit/port-gap-audio-service.test.ts`, `examples/audio-basic/main.js`, `docs/manual/audio-video-webview.md`, `docs/notes/audio-notes.md`, `build/cocosair.module.js` (as of 2026-10-10).
 
 ## The full AudioService surface
 
@@ -41,4 +41,4 @@ On Web the first audible play needs a user gesture. PAL installs capture-phase `
 
 ## Test and fixture entry points
 
-The service has a smoke test (`test/smoke/port-gap-audio-service.test.ts`) and a runnable fixture (`test/fixtures/audio-service/main.ts`); both track the contract that `stopBgm` zeroes the head, `resumeBgm` continues from the pause point, and overflow bumps `sfxDropped`. Import it from the package root - it is on the bundle export list - and construct it after `createAirApp` with the running scene.
+The service has a smoke test (`test/unit/port-gap-audio-service.test.ts`) and a runnable fixture (`test/fixtures/audio-service/main.ts`); both track the contract that `stopBgm` zeroes the head, `resumeBgm` continues from the pause point, and overflow bumps `sfxDropped`. Import it from the package root - it is on the bundle export list - and construct it after `createAirApp` with the running scene.

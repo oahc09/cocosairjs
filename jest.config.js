@@ -9,7 +9,12 @@ module.exports = {
         '<rootDir>/docs/evidence/examples/rendering-contracts/sources/',
     ],
     setupFiles: ['<rootDir>/test/setup-dom.js', '<rootDir>/test/setup-engine.js'],
-    testMatch: ['<rootDir>/test/smoke/*.test.ts'],
+    testMatch: [
+        '<rootDir>/test/unit/*.test.ts',
+        '<rootDir>/test/contract/*.test.ts',
+        '<rootDir>/test/evidence/*.test.ts',
+        '<rootDir>/test/smoke/*.test.ts',
+    ],
     transform: {
         '^.+\\.tsx?$': [
             'ts-jest',

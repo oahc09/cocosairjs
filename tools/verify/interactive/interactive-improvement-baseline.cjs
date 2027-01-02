@@ -46,62 +46,62 @@ const TEST_EXECUTION = { NOT_RUN: 'NOT_RUN' };
 // kind: 'top-level'  → 解析 bundle 末尾 export 列表（含 "orig as alias"），dts 需有声明
 // kind: 'member'     → dts 成员声明（\bname\s*\??\s*[<(:]）+ bundle 实现体（\bname\s*[(<:]）
 const INVENTORY_APIS = [
-    { name: 'createAirRenderTarget', kind: 'top-level', tests: ['test/smoke/render-dx-target-options.test.ts'] },
-    { name: 'AirRenderTarget', kind: 'top-level', tests: ['test/smoke/render-dx-target-options.test.ts'] },
-    { name: 'resolveAirTextureFormat', kind: 'top-level', tests: ['test/smoke/render-dx-color-contract.test.ts'] },
+    { name: 'createAirRenderTarget', kind: 'top-level', tests: ['test/unit/render-dx-target-options.test.ts'] },
+    { name: 'AirRenderTarget', kind: 'top-level', tests: ['test/unit/render-dx-target-options.test.ts'] },
+    { name: 'resolveAirTextureFormat', kind: 'top-level', tests: ['test/contract/render-dx-color-contract.test.ts'] },
     {
         name: 'validateAirTextureColorContract',
         kind: 'top-level',
-        tests: ['test/smoke/render-dx-color-contract.test.ts'],
+        tests: ['test/contract/render-dx-color-contract.test.ts'],
     },
     { name: 'validateAirPrefilteredEnvironment', kind: 'top-level', tests: [] },
     { name: 'bindAirPrefilteredEnvironment', kind: 'top-level', tests: [] },
-    { name: 'inspectAirMaterial', kind: 'top-level', tests: ['test/smoke/render-dx-material-diagnostics.test.ts'] },
-    { name: 'inspectAirMeshMaterial', kind: 'top-level', tests: ['test/smoke/engine-contract-inspection.test.ts'] },
-    { name: 'inspectAirGeometry', kind: 'top-level', tests: ['test/smoke/engine-contract-inspection.test.ts'] },
-    { name: 'createActionState', kind: 'top-level', tests: ['test/smoke/port-gap-action-state.test.ts'] },
+    { name: 'inspectAirMaterial', kind: 'top-level', tests: ['test/unit/render-dx-material-diagnostics.test.ts'] },
+    { name: 'inspectAirMeshMaterial', kind: 'top-level', tests: ['test/contract/engine-contract-inspection.test.ts'] },
+    { name: 'inspectAirGeometry', kind: 'top-level', tests: ['test/contract/engine-contract-inspection.test.ts'] },
+    { name: 'createActionState', kind: 'top-level', tests: ['test/unit/port-gap-action-state.test.ts'] },
     {
         name: 'createActionInput',
         kind: 'top-level',
-        tests: ['test/smoke/port-gap-action-input-dom.test.ts', 'test/smoke/port-gap-action-input-native.test.ts'],
+        tests: ['test/unit/port-gap-action-input-dom.test.ts', 'test/unit/port-gap-action-input-native.test.ts'],
     },
     {
         name: 'createSessionGate',
         kind: 'top-level',
-        tests: ['test/smoke/port-gap-action-input-dom.test.ts', 'test/smoke/port-gap-action-input-native.test.ts'],
+        tests: ['test/unit/port-gap-action-input-dom.test.ts', 'test/unit/port-gap-action-input-native.test.ts'],
     },
     {
         name: 'createSessionScope (sessionScope)',
         kind: 'top-level',
         surface: 'createSessionScope',
-        tests: ['test/smoke/port-gap-session-scope.test.ts', 'test/smoke/port-gap-action-scope-integration.test.ts'],
+        tests: ['test/unit/port-gap-session-scope.test.ts', 'test/unit/port-gap-action-scope-integration.test.ts'],
     },
     {
         name: 'releaseScene',
         kind: 'member',
-        tests: ['test/smoke/port-gap-scene-release.test.ts', 'test/smoke/port-gap-initial-session-ownership.test.ts'],
+        tests: ['test/unit/port-gap-scene-release.test.ts', 'test/unit/port-gap-initial-session-ownership.test.ts'],
     },
     { name: 'createStepClock', kind: 'top-level', tests: [] }, // 无 Jest 套件；fixtures 使用不属于测试执行证据
     {
         name: 'utils.MeshUtils.createDynamicMesh',
         kind: 'member',
         surface: 'createDynamicMesh',
-        tests: ['test/smoke/engine-contract-mesh.test.ts', 'test/smoke/k0-r2-native-contracts.test.ts'],
+        tests: ['test/contract/engine-contract-mesh.test.ts', 'test/contract/k0-r2-native-contracts.test.ts'],
     },
     {
         name: 'mesh.updateSubMesh',
         kind: 'member',
         surface: 'updateSubMesh',
-        tests: ['test/smoke/engine-contract-mesh.test.ts', 'test/smoke/k0-r2-native-contracts.test.ts'],
+        tests: ['test/contract/engine-contract-mesh.test.ts', 'test/contract/k0-r2-native-contracts.test.ts'],
     },
     { name: 'Camera.calculateObliqueMat', kind: 'member', surface: 'calculateObliqueMat', tests: [] },
     {
         name: 'screenMode / container',
         kind: 'member',
         surface: 'screenMode',
-        tests: ['test/smoke/responsive-host-layout.test.ts'],
+        tests: ['test/unit/responsive-host-layout.test.ts'],
     },
-    { name: 'pixelRatioCap', kind: 'member', tests: ['test/smoke/responsive-host-layout.test.ts'] },
+    { name: 'pixelRatioCap', kind: 'member', tests: ['test/unit/responsive-host-layout.test.ts'] },
 ];
 
 // ── 去重表：IER-00..11 → 原任务书建议 → 本仓现有复用物 → 动作 ──
@@ -139,7 +139,7 @@ const DEDUP_TABLE = [
         recommendation: 'A1',
         action: 'add-tests',
         reuse: [
-            'test/smoke/render-dx-target-options.test.ts',
+            'test/unit/render-dx-target-options.test.ts',
             'docs/manual/examples/manual-render-targets',
             'src/air/rendering',
         ],
@@ -150,7 +150,7 @@ const DEDUP_TABLE = [
         original: 'ENG-03',
         recommendation: 'A2',
         action: 'needs-rerun',
-        reuse: ['test/smoke/render-dx-color-contract.test.ts', 'examples/hdr-color-pipeline'],
+        reuse: ['test/contract/render-dx-color-contract.test.ts', 'examples/hdr-color-pipeline'],
         note: '旧 HDR 报告 72f37ee6… 身份不符当前 3a448f02…，不可继承 PASS，需当前 SHA 重跑',
     },
     {
@@ -159,9 +159,9 @@ const DEDUP_TABLE = [
         recommendation: 'B1',
         action: 'add-tests',
         reuse: [
-            'test/smoke/k0-r2-native-contracts.test.ts',
-            'test/smoke/engine-contract-mesh.test.ts',
-            'test/smoke/responsive-host-layout.test.ts',
+            'test/contract/k0-r2-native-contracts.test.ts',
+            'test/contract/engine-contract-mesh.test.ts',
+            'test/unit/responsive-host-layout.test.ts',
             'examples/k0-r2-porting-contracts',
         ],
         note: '动态网格合同已有；calculateObliqueMat 无专测，仅补用例',
@@ -172,8 +172,8 @@ const DEDUP_TABLE = [
         recommendation: 'C1',
         action: 'add-tests',
         reuse: [
-            'test/smoke/port-gap-action-input-dom.test.ts',
-            'test/smoke/port-gap-action-input-native.test.ts',
+            'test/unit/port-gap-action-input-dom.test.ts',
+            'test/unit/port-gap-action-input-native.test.ts',
             'tools/debug/input-inspector.ts',
         ],
         note: '输入栈已有 DOM/native 测试；缺 Canvas/HTML 混合页回归示例',
@@ -183,7 +183,7 @@ const DEDUP_TABLE = [
         original: 'ENG-06',
         recommendation: 'C2',
         action: 'needs-rerun',
-        reuse: ['test/smoke/responsive-host-layout.test.ts', 'examples/responsive-board-recipes'],
+        reuse: ['test/unit/responsive-host-layout.test.ts', 'examples/responsive-board-recipes'],
         note: '通用容器路径可验；原 Puzzle50 材料须逐项匹配来源、身份和验收要求，不能沿用历史缺失结论或直接判 PASS',
     },
     {
@@ -191,7 +191,7 @@ const DEDUP_TABLE = [
         original: 'ENG-07',
         recommendation: 'D1',
         action: 'add-tests',
-        reuse: ['src/air/session-scope.ts', 'examples/tween-basic', 'test/smoke/port-gap-session-scope.test.ts'],
+        reuse: ['src/air/session-scope.ts', 'examples/tween-basic', 'test/unit/port-gap-session-scope.test.ts'],
         note: '单时钟暂停/恢复模式已有；缺形变/相机/滚动时间轴取消专测',
     },
     {
@@ -199,7 +199,7 @@ const DEDUP_TABLE = [
         original: 'ENG-08',
         recommendation: 'D1',
         action: 'add-tests',
-        reuse: ['test/smoke/port-gap-audio-service.test.ts', 'src/air/audio-service.ts'],
+        reuse: ['test/unit/port-gap-audio-service.test.ts', 'src/air/audio-service.ts'],
         note: 'AudioService 已有实现与单测；缺 12 落点/Seek/Mute 音画观测组合',
     },
     {

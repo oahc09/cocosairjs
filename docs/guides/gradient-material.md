@@ -151,6 +151,6 @@ Intentional differences from Babylon's historical material:
 - Output encoding and the extra RGB multiplication are explicit defines; defaults
   never silently claim visual equivalence to an unrelated standard material.
 
-Focused CPU contracts are in `test/smoke/gradient-effect.test.ts`. Actual pixel
+Focused CPU contracts are in `test/unit/gradient-effect.test.ts`. Actual pixel
 validation must additionally compile/draw the shader in a real WebGL2 context;
 headless tests and source-string assertions alone do not establish rendered parity.

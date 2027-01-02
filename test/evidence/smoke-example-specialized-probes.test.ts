@@ -138,9 +138,9 @@ describe('ordinary Driver Pilot specialized proof contract (synthetic CPU only)'
                 .find(
                     (line: string) =>
                         line.includes('npx jest --runInBand --no-cache --runTestsByPath') &&
-                        line.includes('test/smoke/smoke-example-specialized-probes.test.ts'),
+                        line.includes('test/evidence/smoke-example-specialized-probes.test.ts'),
                 );
-            expect(command).toContain('test/smoke/smoke-example-specialized-probes.test.ts');
+            expect(command).toContain('test/evidence/smoke-example-specialized-probes.test.ts');
             const capture = text.indexOf(
                 workflow === 'format' ? 'id: core_browser' : 'node tools/verify/run-example-evidence-campaign.cjs',
             );

@@ -57,7 +57,7 @@ From the repository root, with the existing installed dependencies:
 
 ```sh
 node --test tools/verify/upstream/upstream-probe-sh-reference.test.cjs tools/verify/upstream/upstream-experiment-browser.test.cjs
-node node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/smoke/upstream-probe-sh-storage.test.ts
+node node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/evidence/upstream-probe-sh-storage.test.ts
 node tools/verify/upstream/upstream-probe-research.cjs
 ```
 

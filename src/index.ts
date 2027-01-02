@@ -5,7 +5,7 @@
  * 两者导出面保持一致：Code First API + 引擎公共类型。
  * 导出顺序与 src/exports/air.ts 一致（含物理后端注册顺序：
  * 后注册者胜出，默认 2D box2d + 3D builtin，见 air.ts 决策 D7/D12 注释）；
- * test/smoke/source-entry-export-parity.test.ts 守卫两者不漂移。
+ * test/unit/source-entry-export-parity.test.ts 守卫两者不漂移。
  */
 
 export * from './exports/base';

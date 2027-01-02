@@ -22,7 +22,7 @@
 
 ## 5. Tests
 
-[聚焦 Jest](../../test/smoke/shaders-thin-film.test.ts) 为 tmpdir 合成合同夹具，不称浏览器实证；本轮 `npx jest --runInBand test/smoke/shaders-thin-film.test.ts` 实际 31/31、exit 0。覆盖参数整体拒绝、56 descriptor 边界、SDF 符号/gradient、phase 周期、OETF、像素 oracle、资源全零伪基线/引用泄漏/重复 owner、性能 NaN/缺帧/DPR/预热/GPU timeout、查询 steady 完整覆盖及 operation 集合。
+[聚焦 Jest](../../test/evidence/shaders-thin-film.test.ts) 为 tmpdir 合成合同夹具，不称浏览器实证；本轮 `npx jest --runInBand test/evidence/shaders-thin-film.test.ts` 实际 31/31、exit 0。覆盖参数整体拒绝、56 descriptor 边界、SDF 符号/gradient、phase 周期、OETF、像素 oracle、资源全零伪基线/引用泄漏/重复 owner、性能 NaN/缺帧/DPR/预热/GPU timeout、查询 steady 完整覆盖及 operation 集合。
 
 严格 TypeScript：`node node_modules/typescript/bin/tsc -p tools/verify/shaders/shaders-thin-film.tsconfig.json`，exit 0。collector 用 esbuild 内存编译并保存字节数，真实 WebGL2 compileShader 的源码/状态/日志单独记录。
 

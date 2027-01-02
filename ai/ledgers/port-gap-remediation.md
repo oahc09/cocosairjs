@@ -357,7 +357,7 @@ Atlas追加审查：`port-atlas-review-current.log` EXIT=0，原五项libGDX兼�
 初步验证（均不代表整项完成）：
 
 - `node tools/verify/air/air-signature-usage.test.cjs` EXIT=0：JS/TS真实类型正负例，三种语义误用、primitive参数、非原生同名对象与缺失路径；PG-31的descriptor和npm消费者仍未实施。
-- `npm test -- --runInBand test/smoke/competitive-bootstrap-contract.test.ts` EXIT=0：实际输出1套件/2测试通过。npm11没有透传runInBand（输出已有warning），该次只匹配一个套件；后续需要serial时直接调用Jest CLI。测试证明早期Effect注册/材质时序及默认camera mask，未验证GPU。
+- `npm test -- --runInBand test/contract/competitive-bootstrap-contract.test.ts` EXIT=0：实际输出1套件/2测试通过。npm11没有透传runInBand（输出已有warning），该次只匹配一个套件；后续需要serial时直接调用Jest CLI。测试证明早期Effect注册/材质时序及默认camera mask，未验证GPU。
 - `npm run verify:doc-refs` EXIT=0：122份文档/1033个引用，无新增断链或过期baseline。此后有新文档改动时须更新该scope检查。
 - Worker环境预检发现Playwright模块不可解析，浏览器缓存存在。Lead在 `output/playwright/tooling/` 安装独立 `playwright@1.63.0`，未改项目package.json/lockfile。三浏览器输入探针已启动，尚待终态结果；不计PASS。
 

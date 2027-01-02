@@ -3,7 +3,7 @@ import {
     verifyAccumulatorSteps,
     classifySpeedDecay,
     TEXTURE_SOURCES,
-} from '../../test/fixtures/port-recipes/contract';
+} from '../fixtures/port-recipes/contract';
 
 describe('PG-33 fixed-step accumulator', () => {
     test('dt=0ms consumes 0 steps', () => {

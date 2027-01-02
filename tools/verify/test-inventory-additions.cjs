@@ -6,6 +6,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
+const { suitesOnDisk } = require('./test-inventory.cjs');
 const root = path.resolve(__dirname, '../..');
 const arg = (name) => process.argv.find((v) => v.startsWith(`--${name}=`))?.slice(name.length + 3);
 const reportPath = path.resolve(root, arg('report') || '');
@@ -26,11 +27,7 @@ assert.equal(report.numFailedTests, 0);
 assert.equal(report.numPendingTests, 0);
 const relative = (file) => path.relative(root, file).replace(/\\/g, '/');
 const discovered = JSON.parse(fs.readFileSync(discoveryPath)).map(relative).sort();
-const disk = fs
-    .readdirSync(path.join(root, 'test/smoke'))
-    .filter((f) => /\.test\.(ts|tsx|js)$/.test(f))
-    .map((f) => 'test/smoke/' + f)
-    .sort();
+const disk = suitesOnDisk();
 assert.deepEqual(discovered, disk, 'complete discovery must match all suites on disk');
 const prior = new Map(old.suites.map((s) => [s.file, s]));
 assert.equal(prior.size, old.suites.length, 'no duplicate old suite paths');
