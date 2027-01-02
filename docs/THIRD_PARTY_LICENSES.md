@@ -149,7 +149,7 @@ Box2D、Cannon 和 DragonBones 为源码构建及类型检查保留在 devDepend
   故 `cocosair.module.spark.js（旧整合产物，已退役）` 从不被它拦截；该门禁只扫目录名，`vendor/` 不在其扫描面。首版预写的「必须扩展 `build/` 白名单否则变红」
   在实态路径下不成立；本轮实际需要的只是把新增目录 `build/fflate/` 加入白名单（已加，`license-audit` 的 issues 从 6 回到既存 5 项，均与本任务无关）。
 - **许可补核仍未闭环**：已保留同一 WASM 哈希、相同冻结 Cargo.lock 对应的 84 节点候选闭包材料、82 个 registry crate 的许可及 Rust 标准库 NOTICE，见 [材料清单](licenses/spark-materials.json) 和 [分发授权状态](reference/distribution-authorization.md)。本次按已有文件清单复核原文字节和锁表 checksum，未重新下载 crate 原包；候选清单不等于实际链接 SBOM。
-  `npm run verify:licenses` 默认包含公开 Git 当前树及已知历史，PAL 历史与 Spark 未决项均为 FAIL；`-- --scope=default` 只证明默认 SDK 范围。Spark 构建在授权证据闭环前拒绝生成新变体。
+  `npm run verify:licenses` 默认包含公开 Git 当前树及已知历史，PAL 历史按 owner 风险接受输出提示，Spark 未决项为 FAIL；`-- --scope=default` 只证明默认 SDK 范围。Spark 构建在授权证据闭环前拒绝生成新变体。
 
 ## 10. Three.js r180 抄写主体（SPK-04 数学层）—— **已撤销（2026-10-13，复用纪律恢复）**
 

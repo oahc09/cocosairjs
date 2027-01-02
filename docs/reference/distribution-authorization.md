@@ -1,14 +1,14 @@
 # 分发授权与依赖安全状态
 
-更新日期：2026-12-24。
-仓库整体结论仍为 **BLOCKED**（旧 PAL 历史），不是侵权认定。Spark 单独范围见下文。仓库风险接受记录不能替代第三方授权。
+更新日期：2027-01-02。
+仓库整体结论为 **RISK-ACCEPTED**：owner 决定旧 PAL 历史不再阻塞分发。这是风险决定，不是第三方授权。Spark 单独范围见下文。
 
 ## PAL 历史
 
 当前运行时采用冻结 MIT PAL 来源，但不能据此推断旧 `@cocos/engine-pal` 字节的历史分发授权。
 `docs/license-decisions.json` 的 `historyAuthorization` 保存了一处实际历史提交、路径和 SHA-256，作为调查入口；没有声称穷尽历史大文件、二进制、标签或其他引用。
 
-闭环需要将旧代码及包含它的历史产物对应到可核验的适用许可或书面授权。当前没有这些授权证据，状态保持 pending。仓库可见性、历史重写、对外联系和已下载副本的处置需要单独决定，本轮没有执行。
+闭环需要将旧代码及包含它的历史产物对应到可核验的适用许可或书面授权。当前没有这些授权证据；2027-01-02 起按 owner 风险接受放行，门禁保留 `RISK-ACCEPTED` 提示。仓库可见性、历史重写、对外联系和已下载副本的处置需要单独决定，本轮没有执行。
 
 ## Spark WASM
 
@@ -34,7 +34,7 @@ npm run verify:licenses -- --scope=default
 npm run verify:licenses -- --scope=spark
 ```
 
-默认 `repository` 范围仍因旧 PAL 历史授权失败。`default` 仅核验默认 SDK；它的 PASS 不代表公开仓库或历史已获授权。`spark` 对已评审、精确绑定、完整原文的冻结产物核验，任何 pending 或材料不匹配均在写新产物前失败。发布就绪门禁仍使用默认 repository 范围。
+默认 `repository` 范围对旧 PAL 历史输出 `RISK-ACCEPTED` 提示，不再失败；该登记缺失或被改动时仍会失败。`default` 仅核验默认 SDK；它的 PASS 不代表公开仓库或历史已获授权。`spark` 对已评审、精确绑定、完整原文的冻结产物核验，任何 pending 或材料不匹配均在写新产物前失败。发布就绪门禁仍使用默认 repository 范围。
 
 ## 开发依赖与 Actions
 

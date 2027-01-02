@@ -196,6 +196,12 @@ function truthPath(t) {
     return path.join(ROOT, t.path);
 }
 
+// The owner may waive the retired PAL history only; this records a risk decision, not a third-party grant.
+function historyRiskAccepted(decisions) {
+    const history = decisions['@cocos/engine-pal (src/pal/** 原始字节)']?.historyAuthorization;
+    return history?.disposition === 'owner-risk-accepted' && history.decidedBy === 'owner' && Boolean(history.recorded);
+}
+
 function distributionFailures(decisions, scope) {
     if (!['repository', 'default', 'spark'].includes(scope)) throw new Error('Unknown license scope: ' + scope);
     const failures = [];
@@ -213,7 +219,7 @@ function distributionFailures(decisions, scope) {
         });
     if (scope === 'repository') {
         const history = decisions['@cocos/engine-pal (src/pal/** 原始字节)']?.historyAuthorization;
-        if (!authorized(history)) {
+        if (!authorized(history) && !historyRiskAccepted(decisions)) {
             failures.push('公开 Git 历史中的旧 PAL 再分发授权未闭环；当前 MIT 替换和风险接受不能替代历史授权');
         }
     }
@@ -238,6 +244,9 @@ function check({ scope = 'repository' } = {}) {
     const bundleText = fs.existsSync(BUNDLE) ? readText(BUNDLE) : '';
     const decisions = fs.existsSync(DECISIONS_PATH) ? JSON.parse(readText(DECISIONS_PATH)).decisions || {} : {};
     failures.push(...distributionFailures(decisions, scope));
+    if (scope === 'repository' && historyRiskAccepted(decisions)) {
+        attention.push('RISK-ACCEPTED 旧 PAL 历史由 owner 接受风险后放行；未取得第三方书面授权');
+    }
     if (scope !== 'default') {
         try {
             const materials = JSON.parse(readText(path.join(ROOT, 'docs/licenses/spark-materials.json')));

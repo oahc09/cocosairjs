@@ -13,7 +13,7 @@
  *      （同一对面 `verify:wasm-backends` A4/A5 也查一遍 —— 故意两路独立实现，写错任一侧都会对不上。）
  *   D2 入口名与单元名对账：`src/exports/*.ts` 里「文件名不是已声明 unit」的集合 = 登记集合（增删都算发行面变化）。
  *   D3 聚合面：`src/exports/air.ts` 的静态 `export *` 目标全部有对应文件；且 D2 那批未声明入口里被 air 入口聚合的 = 登记集合
- *      （`gfx-webgpu` 必须**不**在 —— 它未声明、未聚合、未进默认产物）。
+ *      （`gfx-webgl` / `gfx-webgpu` 必须**不**在 —— 后端由 feature 选择，不经 air 入口聚合）。
  *   D4 产物组成锁（仅当 `build/cocosair.module.js` 在盘；否则记 `skipped` 不判红）：
  *      默认集带来的能力符号整词命中 ≥1，非默认后端的世界类整词命中 == 0。
  *      ⇒ 把「默认 feature 集」与「发布 bundle 实际内容」钉在一起：改默认集而忘重采 = 红；后端悄悄进默认 bundle = 红。
@@ -29,9 +29,14 @@ const UPSTREAM = path.resolve(process.env.COCOS_UPSTREAM || 'E:/AIProMax/github/
 const EXPECT = {
     // SPK-12：新增**可选** feature unit `spark`（`src/exports/spark.ts`，不并入 `air` 聚合、不进默认集，
     // 见 ai/plans/spark-integration.md §1.3 体积边界与 §SPK-12），故 Air 声明数 +1、airOnly 增列 spark。
-    declared: { air: 34, upstream: 55, missing: 23, airOnly: ['air', 'spark'], defaultAirFeatures: 26 }, // WebGL 2-only: gfx-webgl retired by owner.
+    // Box3D、viewer 与 worker/webassembly 单元后续加入声明面；worker、worker-pool、webassembly 进默认集。
+    declared: {
+        air: 40, upstream: 55, missing: 22,
+        airOnly: ['air', 'air-viewer', 'physics-box3d', 'spark', 'webassembly', 'worker', 'worker-pool'],
+        defaultAirFeatures: 30,
+    },
     undeclaredExportNames: [
-        'geometry-renderer', 'gfx-webgl', 'gfx-webgpu', 'graphics', 'intersection-2d', 'mask',
+        'geometry-renderer', 'gfx-webgl', 'graphics', 'intersection-2d', 'mask',
         'physics-framework', 'sorting', 'sorting-2d', 'spine',
     ],
     aggregatedByAirEntry: [
@@ -62,6 +67,11 @@ const EXPECT = {
     },
 };
 
+if (!fs.existsSync(path.join(UPSTREAM, 'cc.config.json'))) {
+    console.error(`[feature-exports] FAILED: 找不到上游快照 ${UPSTREAM}（用 COCOS_UPSTREAM 指定）`);
+    process.exit(2);
+}
+
 const errors = [];
 const fail = (m) => errors.push(m);
 const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -69,13 +79,12 @@ const airFeatures = readJson(path.join(ROOT, 'src/cc.config.json')).features;
 const upFeatures = readJson(path.join(UPSTREAM, 'cc.config.json')).features;
 const airNames = Object.keys(airFeatures);
 const upNames = Object.keys(upFeatures);
-const buildSrc = fs.readFileSync(path.join(ROOT, 'tools/build/build.cjs'), 'utf8');
-const defaultSet = buildSrc.match(/const AIR_FEATURES = \[([\s\S]*?)\];/)[1]
-    .split('\n').map((l) => (l.match(/'([^']+)'/g) || [])).flat().map((s) => s.replace(/'/g, ''));
+// 与 JS / 声明构建共用同一常量，不再从 build.cjs 源码文本解析。
+const defaultSet = require(path.join(ROOT, 'tools/build/default-features.cjs')).DEFAULT_FEATURES;
 
 // --- D1 ---
 const missing = upNames.filter((n) => !airNames.includes(n));
-const airOnly = airNames.filter((n) => !upNames.includes(n));
+const airOnly = airNames.filter((n) => !upNames.includes(n)).sort();
 if (airNames.length !== EXPECT.declared.air) fail(`D1 Air 声明 unit 数漂移：实测 ${airNames.length}，登记 ${EXPECT.declared.air}`);
 if (upNames.length !== EXPECT.declared.upstream) fail(`D1 上游声明 unit 数漂移：实测 ${upNames.length}，登记 ${EXPECT.declared.upstream}`);
 if (missing.length !== EXPECT.declared.missing) fail(`D1 上游有而 Air 无 数漂移：实测 ${missing.length}，登记 ${EXPECT.declared.missing}`);
@@ -102,7 +111,7 @@ if (JSON.stringify(aggUndeclared) !== JSON.stringify([...EXPECT.aggregatedByAirE
     fail(`D3 未声明却被 air 入口聚合的集合漂移：实测 ${JSON.stringify(aggUndeclared)}，登记 ${JSON.stringify(EXPECT.aggregatedByAirEntry)}`);
 }
 for (const n of EXPECT.notAggregatedByAirEntry) {
-    if (reExported.includes(n)) fail(`D3 ${n} 不得被 air 入口聚合（未声明 + 默认产物不含其能力 ⇒ 会变成「文档不含、产物含」的偏差，同 F-129 同类）`);
+    if (reExported.includes(n)) fail(`D3 ${n} 不得被 air 入口聚合（渲染后端只能由 feature 选择进入产物）`);
 }
 
 // --- D4 / D5 需要默认 bundle ---

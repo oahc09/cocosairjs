@@ -48,3 +48,12 @@ node tools/verify/box2d3-archive.cjs --check=docs/evidence/box2d3-acceptance/arc
 
 需要查看原件时，在一个新目录中依次执行 `tar -xzf <archive-path>`，恢复归档清单中的原始逻辑路径。
 整合最新主干后的验收会另立记录，不覆盖或重标本记录。
+
+### 分卷取回
+
+2027-01-02 起，`*.tar.gz` 分卷不再随当前版本检出，`archive.json` 中的大小与 SHA-256 保持不变。
+运行上面的核验命令前，先从 Git 历史取回（分卷已被忽略，不会再次入库）：
+
+```bash
+git restore --source=6ba820ac --worktree -- docs/evidence/box2d3-acceptance/archives/initial
+```

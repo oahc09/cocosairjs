@@ -59587,7 +59587,8 @@ export class AirPixelPerfect extends Component {
     /** @en Rounding for the automatic ratio. @zh 自动倍率的舍入方式。 */
     rounding: AirPixelRounding;
     /** @en Camera to drive; otherwise take this node's `Canvas` camera or its own `Camera`. @zh 要驱动的相机；留空则取本节点 `Canvas` 的相机或本节点自身的 `Camera`。 */
-    camera: Camera | null;
+    get camera(): Camera | null;
+    set camera(value: Camera | null);
     /** @en Snap once per `BEFORE_DRAW`. @zh 是否每帧 `BEFORE_DRAW` 吸附一次。 */
     autoSnap: boolean;
     /** @en Device pixels per UI unit currently applied to this layer; `0` before the first snap. */

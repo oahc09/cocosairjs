@@ -56,7 +56,7 @@ AIR 集成层的声明由 TypeScript 从真实源码生成，native-gfx 类型�
 
 WASM 是 vendor/spark-rs 中的上游发行字节，未经本环境 Rust 重建；JS/glue/WASM 及 fflate 的来源、许可与 SHA 仍由原 MANIFEST 和资产门禁检查。见 [上游差异](../UPSTREAM.md)、[第三方许可](../THIRD_PARTY_LICENSES.md) 和 docs/license-decisions.json。
 
-2026-12-24 已复核确切冻结 WASM 的实际编译依赖及原文材料，详见 [Spark 许可评审](../licenses/spark-actual-build/REVIEW.md)。独立模块仍不纳入 npm files/exports，也不新增 cocosair.js/spark 包子入口；旧 PAL 历史仍阻塞仓库整体发行，不宣称 npm 发布就绪。
+2026-12-24 已复核确切冻结 WASM 的实际编译依赖及原文材料，详见 [Spark 许可评审](../licenses/spark-actual-build/REVIEW.md)。独立模块仍不纳入 npm files/exports，也不新增 cocosair.js/spark 包子入口；旧 PAL 历史已由 owner 接受风险（2027-01-02，非第三方授权），不宣称 npm 发布就绪。
 
 ## 验证
 

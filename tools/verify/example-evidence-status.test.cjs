@@ -19,12 +19,18 @@ function fixture(t, specification = 'stable', gallery = specification) {
     // not collect API coverage or claim a browser execution.
     for (const name of [
         'example-evidence-campaign.cjs',
+        'example-workspace.cjs',
         'example-spec-common.cjs',
         'api-trace.cjs',
         'example-evidence-limits.json',
     ]) {
         write('tools/verify/' + name, fs.readFileSync(path.join(__dirname, name), 'utf8'));
     }
+    // example-workspace.cjs resolves TypeScript from the fixture root.
+    write(
+        'node_modules/typescript/index.js',
+        `module.exports = require(${JSON.stringify(require.resolve('typescript'))});\n`,
+    );
     write('docs/example-api-inventory.json', { units: {} });
     write('examples/one/index.html', '<canvas></canvas>');
     const spec = {

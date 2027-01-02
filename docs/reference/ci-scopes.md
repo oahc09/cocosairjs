@@ -1,8 +1,9 @@
 # CI scopes and same-head artifacts
 
-`Code quality / quality` is the general pull-request workflow. Box2D acceptance is a
-separate path-selected physics regression workflow (see below). It also runs
-on main pushes and release tags. All jobs use read-only contents access; no branch
+`Code quality / quality` is the general pull-request workflow. It also runs
+on main pushes and release tags. Box2D acceptance is a separate path-selected
+physics regression workflow (see below); its automatic events are paused, so start
+it manually. All jobs use read-only contents access; no branch
 protection or repository permissions are changed. At implementation review, main
 had no enforced required contexts. The former `recipes` and `skills-p1` workflows
 are manual wrappers around the same implementation, not duplicate PR checks.
@@ -77,9 +78,8 @@ This is a small policy regression suite, not a replacement for engine acceptance
 
 ## Box2D mainline acceptance
 
-`.github/workflows/box2d3.yml` runs a cheap selection job for PRs targeting main,
-pushes to main and the existing `feat/box2d-*` branches. Manual dispatch always
-selects acceptance. PRs test the checkout merge SHA against the PR base SHA;
+`.github/workflows/box2d3.yml` currently has only a manual trigger. Manual dispatch always
+selects acceptance. Its retained selection job supports PR and push events if they are re-enabled. PRs test the checkout merge SHA against the PR base SHA;
 pushes compare the event's before SHA to its current SHA.
 
 `tools/ci/box2d-scope.cjs` reads the full NUL-delimited Git diff with rename

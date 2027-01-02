@@ -62,13 +62,19 @@ function fixture(
                 }
             },
         },
+        '../../../cocos/input/transition-touch-retirement': { transitionTouchSources: new WeakMap() },
         '../touch-manager': {
             touchManager: {
                 getOrCreateTouch(id, x, y) {
-                    const t = { id, x, y };
-                    touches.set(id, t);
+                    const t = touches.get(id) || { id };
+                    touches.set(id, Object.assign(t, { x, y }));
                     return t;
                 },
+                updateTouch(id, x, y) {
+                    const t = touches.get(id);
+                    return t && Object.assign(t, { x, y });
+                },
+                getTouch: (id) => touches.get(id),
                 releaseTouch(id) {
                     released.push(id);
                     touches.delete(id);
@@ -122,7 +128,13 @@ function fixture(
         listeners.get(type)(event);
         return { event, cancellations, stops };
     }
-    return { dispatch, touches, emitted, released, focused: () => focused };
+    // Later events only update a contact whose START reached PAL; drop that START's own observations.
+    function admit(ids = [7]) {
+        dispatch(types.TOUCH_START, true, { ids, clientX: 1, clientY: 1 });
+        emitted.length = 0;
+        focused = 0;
+    }
+    return { dispatch, admit, touches, emitted, released, focused: () => focused };
 }
 test('frozen public inputs reproduce every committed PAL byte including the touch guard', () => {
     const { outputs } = require('../build/pal-source.cjs').generate();
@@ -135,8 +147,9 @@ test('frozen public inputs reproduce every committed PAL byte including the touc
 for (const type of Object.values(types))
     for (const cancelable of [false, true])
         test(`${type}: native cancelable=${cancelable} preserves dispatch, coordinates and retirement`, () => {
-            const f = fixture(),
-                r = f.dispatch(type, cancelable);
+            const f = fixture();
+            if (type !== types.TOUCH_START) f.admit();
+            const r = f.dispatch(type, cancelable);
             assert.equal(r.cancellations, Number(cancelable));
             assert.equal(r.event.defaultPrevented, cancelable);
             assert.equal(r.stops, 1);
@@ -151,8 +164,9 @@ for (const type of Object.values(types))
             assert.equal(f.focused(), Number(type === types.TOUCH_START));
         });
 test('a different target is not canceled even when cancelable', () => {
-    const f = fixture(),
-        r = f.dispatch(types.TOUCH_CANCEL, true, { target: {} });
+    const f = fixture();
+    f.admit();
+    const r = f.dispatch(types.TOUCH_CANCEL, true, { target: {} });
     assert.equal(r.cancellations, 0);
     assert.equal(r.event.defaultPrevented, false);
     assert.equal(f.touches.size, 0);
@@ -171,6 +185,15 @@ test('non-cancelable cancellation retires all contacts and permits a fresh gestu
     assert.equal(f.touches.size, 0);
     assert.equal(f.emitted.length, 4);
 });
+test('later events without an admitted START neither create a contact nor dispatch', () => {
+    for (const type of [types.TOUCH_MOVE, types.TOUCH_END, types.TOUCH_CANCEL]) {
+        const f = fixture(),
+            r = f.dispatch(type, true);
+        assert.equal(r.cancellations, 1);
+        assert.equal(f.touches.size, 0);
+        assert.equal(f.emitted.length, 0);
+    }
+});
 test('empty or invalid contacts retain the existing no-dispatch behavior', () => {
     for (const ids of [[], [null]]) {
         const f = fixture(),
@@ -183,8 +206,9 @@ test('empty or invalid contacts retain the existing no-dispatch behavior', () =>
 test('original unguarded callback attempts to cancel a native non-cancelable event', () => {
     const guard = 'event.target === this._canvas && event.cancelable';
     assert.equal(source().split(guard).length - 1, 1);
-    const f = fixture(source().replace(guard, 'event.target === this._canvas')),
-        r = f.dispatch(types.TOUCH_CANCEL, false);
+    const f = fixture(source().replace(guard, 'event.target === this._canvas'));
+    f.admit();
+    const r = f.dispatch(types.TOUCH_CANCEL, false);
     assert.equal(r.cancellations, 1);
     assert.equal(r.event.defaultPrevented, false);
     assert.equal(f.emitted.length, 1);

@@ -11,7 +11,20 @@ const packageDir = path.join(buildDir, 'npm');
 const { runtimeBundles: bundles, removeRetiredEntries, stripRuntimeSourceMap } = require('./runtime-layout.cjs');
 removeRetiredEntries(buildDir);
 
+// npm pack must never ship bundles older than src/. CI hydration and build:all call this script
+// without the flag, because they run before or as part of the build itself.
+function requireCurrentBundles() {
+    const { verifySourceBinding } = require('./source-binding.cjs');
+    for (const bundle of bundles) {
+        const binding = verifySourceBinding(root, path.join(buildDir, bundle));
+        if (binding.matches) continue;
+        const detail = binding.reason || `${binding.mismatches.length} changed: ${binding.mismatches.join(', ')}`;
+        throw new Error(`build/${bundle} does not match src/ (${detail}); run npm run build:all before packaging.`);
+    }
+}
+
 async function preparePackage() {
+    if (process.argv.includes('--require-current')) requireCurrentBundles();
     for (const bundle of bundles) {
         const source = path.join(buildDir, bundle);
         const map = `${source}.map`;

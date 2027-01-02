@@ -535,7 +535,7 @@ test('single quality preserves bounded core coverage and plans related checks wi
     const text = fs.readFileSync(path.join(root, '.github/workflows/format.yml'), 'utf8');
     const workflow = yaml.load(text, { schema: yaml.JSON_SCHEMA });
     expect(Object.keys(workflow.jobs)).toEqual(['quality']);
-    expect(Object.keys(workflow.on).sort()).toEqual(['workflow_call', 'workflow_dispatch']);
+    expect(Object.keys(workflow.on).sort()).toEqual(['pull_request', 'push', 'workflow_call', 'workflow_dispatch']);
     expect(workflow.permissions).toEqual({ contents: 'read' });
     const job = workflow.jobs.quality;
     expect(job['timeout-minutes']).toBe(35);

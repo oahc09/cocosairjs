@@ -39,3 +39,9 @@
 ```bash
 node tools/verify/box2d3-archive.cjs --check=docs/evidence/box2d3-merge-main/archives
 ```
+
+2027-01-02 起，分卷不再随当前版本检出。核验前先从 Git 历史取回：
+
+```bash
+git restore --source=6ba820ac --worktree -- docs/evidence/box2d3-merge-main/archives
+```

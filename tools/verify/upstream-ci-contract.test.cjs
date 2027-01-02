@@ -49,7 +49,7 @@ test('original workflow triggers, five browser examples, retention and mandatory
     assert.ok(
         steps.some(
             (step) =>
-                step.uses === 'actions/upload-artifact@v4' &&
+                /^actions\/upload-artifact@[0-9a-f]{40}$/.test(step.uses) &&
                 step.if === 'always()' &&
                 step.with.path.includes('core-example-smoke/'),
         ),
