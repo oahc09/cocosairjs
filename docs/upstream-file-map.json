@@ -3557,7 +3557,7 @@
       "upstreamPath": "cocos/game/game.ts",
       "baseline": "cocos4 @ 4.0.0-alpha.33 (snapshot 2026-09-12)",
       "modified": true,
-      "reason": "extraction copy | Box3D integration 2026-10-31: Registers game-clock source and routes pause/resume/step through reason and terminal-state admission; legacy engine pause reasons remain distinct."
+      "reason": "extraction copy | Box3D integration 2026-10-31: Registers game-clock source and routes pause/resume/step through reason and terminal-state admission; legacy engine pause reasons remain distinct. | 2027-01-02: Native WebGL2 clock admission skips a frame when the context is already lost before the queued loss event; explicit GFX operations and manual steps retain fail-closed admission."
     },
     {
       "airPath": "src/cocos/game/index.ts",

@@ -34,7 +34,9 @@ import { EventTarget, AsyncDelegate, sys, macro, VERSION, cclegacy, screen, sett
     SettingsCategory,
     Settings } from '../core';
 import { input } from '../input';
-import { deviceManager, LegacyRenderMode } from '../gfx';
+import { API, deviceManager, LegacyRenderMode } from '../gfx';
+import type { WebGL2Device } from '../gfx/webgl2/webgl2-device';
+import { isWebGL2ContextActive } from '../../air/rendering/webgl2-context-health';
 import { SplashScreen } from './splash-screen';
 import { Layers, Node } from '../scene-graph';
 import { builtinResMgr } from '../asset/asset-manager/builtin-res-mgr';
@@ -1090,6 +1092,10 @@ export class Game extends EventTarget {
 
     private _updateCallback (): void {
         if (!this._inited) return;
+        // Native context loss can precede the queued event that pauses this clock.
+        // Do not start a frame that cannot render; explicit GFX operations still fail closed.
+        const device = deviceManager.gfxDevice;
+        if (device?.gfxAPI === API.WEBGL2 && !isWebGL2ContextActive((device as WebGL2Device).gl)) return;
         if (!WECHAT && SplashScreen.instance && !SplashScreen.instance.isFinished) {
             SplashScreen.instance.update(this._calculateDT(false));
         } else if (this._shouldLoadLaunchScene) {
