@@ -46,7 +46,6 @@ const vec3Dot = Vec3.dot;
 const vec3Set = Vec3.set;
 const vec3Cross = Vec3.cross;
 const vec3MultiplyScalar = Vec3.multiplyScalar;
-const vec3Copy = Vec3.copy;
 const vec3Add = Vec3.add;
 const vec3ScaleAndAdd = Vec3.scaleAndAdd;
 const mathMax = Math.max;
@@ -938,7 +937,6 @@ const obbWithOBB = (function (): (obb1: OBB, obb2: OBB) => number {
     };
 }());
 
-// https://github.com/diku-dk/bvh-tvcg18/blob/1fd3348c17bc8cf3da0b4ae60fdb8f2aa90a6ff0/FOUNDATION/GEOMETRY/GEOMETRY/include/overlap/geometry_overlap_obb_capsule.h
 /**
  * @en
  * OBB-capsule intersect detect.
@@ -949,62 +947,79 @@ const obbWithOBB = (function (): (obb1: OBB, obb2: OBB) => number {
  * @returns @zh 如果没有相交，返回 0 ，否则返回非 0。 @en zero if no intersection, otherwise returns a non-zero value.
  */
 const obbCapsule = (function (): (obb: OBB, capsule: Capsule) => boolean | 1 | 0 {
-    const sphere_0 = new Sphere();
-    const v3_0 = v3();
-    const v3_1 = v3();
-    const v3_2 = v3();
-    const v3_verts8 = new Array<Vec3>(8);
-    for (let i = 0; i < 8; i++) { v3_verts8[i] = v3(); }
-    const v3_axis8 = new Array<Vec3>(8);
-    for (let i = 0; i < 8; i++) { v3_axis8[i] = v3(); }
+    const sphere = new Sphere();
+    const start = new Float64Array(3);
+    const delta = new Float64Array(3);
+    const extent = new Float64Array(3);
+    const cuts = new Float64Array(8); // two endpoints and at most six face crossings
+
+    function distanceSquared (t: number): number {
+        let sum = 0;
+        for (let i = 0; i < 3; ++i) {
+            const gap = mathMax(0, mathAbs(start[i] + t * delta[i]) - extent[i]);
+            sum += gap * gap;
+        }
+        return sum;
+    }
+
     return function (obb: OBB, capsule: Capsule): boolean | 1 | 0 {
-        const capsuleEllipseCenter0 = capsule.ellipseCenter0;
-        const capsuleEllipseCenter1 = capsule.ellipseCenter1;
-        const capsuleRadius = capsule.radius;
-        const h = vec3SquaredDistance(capsuleEllipseCenter0, capsuleEllipseCenter1);
-        if (h === 0) {
-            sphere_0.radius = capsule.radius;
-            sphere_0.center.set(capsuleEllipseCenter0);
-            return intersect.sphereOBB(sphere_0, obb);
-        } else {
-            const orientation = obb.orientation;
-            v3_0.x = orientation.m00;
-            v3_0.y = orientation.m01;
-            v3_0.z = orientation.m02;
-            v3_1.x = orientation.m03;
-            v3_1.y = orientation.m04;
-            v3_1.z = orientation.m05;
-            v3_2.x = orientation.m06;
-            v3_2.y = orientation.m07;
-            v3_2.z = orientation.m08;
-            getOBBVertices(obb.center, obb.halfExtents, v3_0, v3_1, v3_2, v3_verts8);
-
-            const axes = v3_axis8;
-            const a0 = vec3Copy(axes[0], v3_0);
-            const a1 = vec3Copy(axes[1], v3_1);
-            const a2 = vec3Copy(axes[2], v3_2);
-            const C = vec3Subtract(axes[3], capsule.center, obb.center);
-            C.normalize();
-            const B = vec3Subtract(axes[4], capsuleEllipseCenter0, capsuleEllipseCenter1);
-            B.normalize();
-            vec3Cross(axes[5], a0, B);
-            vec3Cross(axes[6], a1, B);
-            vec3Cross(axes[7], a2, B);
-
-            for (let i = 0; i < 8; ++i) {
-                const a = getInterval(v3_verts8, axes[i]);
-                const d0 = vec3Dot(axes[i], capsuleEllipseCenter0);
-                const d1 = vec3Dot(axes[i], capsuleEllipseCenter1);
-                const max_d = mathMax(d0, d1);
-                const min_d = mathMin(d0, d1);
-                const d_min = min_d - capsuleRadius;
-                const d_max = max_d + capsuleRadius;
-                if (d_min > a[1] || a[0] > d_max) {
-                    return 0; // Seperating axis found
+        const a = capsule.ellipseCenter0;
+        const b = capsule.ellipseCenter1;
+        if (vec3SquaredDistance(a, b) === 0) {
+            sphere.radius = capsule.radius;
+            sphere.center.set(a);
+            return intersect.sphereOBB(sphere, obb);
+        }
+        // The capsule overlaps iff its finite spine comes within its radius of the solid box.
+        // Transform both into the box basis; the squared gaps to its slabs add in Euclidean space.
+        const x = a.x - obb.center.x; const y = a.y - obb.center.y; const z = a.z - obb.center.z;
+        const dx = b.x - a.x; const dy = b.y - a.y; const dz = b.z - a.z;
+        const m = obb.orientation;
+        start[0] = x * m.m00 + y * m.m01 + z * m.m02;
+        start[1] = x * m.m03 + y * m.m04 + z * m.m05;
+        start[2] = x * m.m06 + y * m.m07 + z * m.m08;
+        delta[0] = dx * m.m00 + dy * m.m01 + dz * m.m02;
+        delta[1] = dx * m.m03 + dy * m.m04 + dz * m.m05;
+        delta[2] = dx * m.m06 + dy * m.m07 + dz * m.m08;
+        extent[0] = obb.halfExtents.x; extent[1] = obb.halfExtents.y; extent[2] = obb.halfExtents.z;
+        const radius = capsule.radius;
+        const r2 = radius * radius;
+        cuts[0] = 0;
+        let count = 1;
+        for (let i = 0; i < 3; ++i) {
+            const p = start[i]; const q = p + delta[i]; const e = extent[i];
+            if (mathMin(p, q) > e + radius || mathMax(p, q) < -e - radius) return 0;
+            if (delta[i] === 0) continue;
+            for (let side = -1; side <= 1; side += 2) {
+                const t = (side * e - p) / delta[i];
+                if (t <= 0 || t >= 1) continue;
+                let j = count++;
+                while (j > 1 && cuts[j - 1] > t) {
+                    cuts[j] = cuts[j - 1];
+                    --j;
+                }
+                cuts[j] = t;
+            }
+        }
+        cuts[count++] = 1;
+        // On each interval the active faces are fixed and distance² is quadratic.
+        // Evaluate its clamped minimum (constant for parallel motion).
+        for (let j = 1; j < count; ++j) {
+            const lo = cuts[j - 1]; const hi = cuts[j];
+            if (lo === hi) continue;
+            const mid = (lo + hi) * 0.5;
+            let slope = 0; let curvature = 0;
+            for (let i = 0; i < 3; ++i) {
+                const p = start[i] + mid * delta[i]; const e = extent[i];
+                if (p < -e || p > e) {
+                    slope += delta[i] * (start[i] - (p < -e ? -e : e));
+                    curvature += delta[i] * delta[i];
                 }
             }
-            return 1;
+            const t = curvature === 0 ? mid : mathMax(lo, mathMin(hi, -slope / curvature));
+            if (distanceSquared(t) <= r2) return 1;
         }
+        return 0;
     };
 }());
 
