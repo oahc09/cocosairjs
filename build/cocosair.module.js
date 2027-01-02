@@ -3510,6 +3510,12 @@ class CallbacksInvoker {
     (_this$_offCallback = this._offCallback) == null ? void 0 : _this$_offCallback.call(this);
   }
   emit(key, arg0, arg1, arg2, arg3, arg4) {
+    this._emit(key, undefined, arg0, arg1, arg2, arg3, arg4);
+  }
+  emitNodeEvent(key, event, path) {
+    this._emit(key, event, event, path);
+  }
+  _emit(key, event, arg0, arg1, arg2, arg3, arg4) {
     const list = this._callbackTable && this._callbackTable[key];
     if (list) {
       const rootInvoker = !list.isInvoking;
@@ -3528,6 +3534,9 @@ class CallbacksInvoker {
               this.off(key, callback, target);
             } else {
               this._invokeCallback(key, callback, target, arg0, arg1, arg2, arg3, arg4);
+              if (event != null && event.propagationImmediateStopped) {
+                break;
+              }
             }
           }
         }
@@ -5898,6 +5907,8 @@ function FormatSize(format, width, height, depth) {
     return width * height * depth * FormatInfos[format].size;
   } else {
     switch (format) {
+      case Format.BC4:
+      case Format.BC4_SNORM:
       case Format.BC1:
       case Format.BC1_ALPHA:
       case Format.BC1_SRGB:
@@ -5907,25 +5918,23 @@ function FormatSize(format, width, height, depth) {
       case Format.BC2_SRGB:
       case Format.BC3:
       case Format.BC3_SRGB:
-      case Format.BC4:
-      case Format.BC4_SNORM:
+      case Format.BC5:
+      case Format.BC5_SNORM:
       case Format.BC6H_SF16:
       case Format.BC6H_UF16:
       case Format.BC7:
       case Format.BC7_SRGB:
         return ceil$4(width / 4) * ceil$4(height / 4) * 16 * depth;
-      case Format.BC5:
-      case Format.BC5_SNORM:
-        return ceil$4(width / 4) * ceil$4(height / 4) * 32 * depth;
       case Format.ETC_RGB8:
       case Format.ETC2_RGB8:
       case Format.ETC2_SRGB8:
       case Format.ETC2_RGB8_A1:
+      case Format.ETC2_SRGB8_A1:
       case Format.EAC_R11:
       case Format.EAC_R11SN:
         return ceil$4(width / 4) * ceil$4(height / 4) * 8 * depth;
       case Format.ETC2_RGBA8:
-      case Format.ETC2_SRGB8_A1:
+      case Format.ETC2_SRGB8_A8:
       case Format.EAC_RG11:
       case Format.EAC_RG11SN:
         return ceil$4(width / 4) * ceil$4(height / 4) * 16 * depth;
@@ -6074,6 +6083,7 @@ function formatAlignment(format) {
     case Format.EAC_R11SN:
     case Format.ETC2_RGBA8:
     case Format.ETC2_SRGB8_A1:
+    case Format.ETC2_SRGB8_A8:
     case Format.EAC_RG11:
     case Format.EAC_RG11SN:
       return {
@@ -9077,7 +9087,12 @@ class Vec3 extends ValueType {
     return acos$4(cosine);
   }
   static projectOnPlane(out, a, n) {
-    return Vec3.subtract(out, a, Vec3.project(out, a, n));
+    const sqrLen = Vec3.lengthSqr(n);
+    if (sqrLen < 0.000001) {
+      return Vec3.copy(out, a);
+    }
+    const scale = Vec3.dot(a, n) / sqrLen;
+    return Vec3.set(out, a.x - n.x * scale, a.y - n.y * scale, a.z - n.z * scale);
   }
   static project(out, a, b) {
     const sqrLen = Vec3.lengthSqr(b);
@@ -13644,6 +13659,15 @@ class Sphere {
     a.getBoundary(_min$1, _max$1);
     this.mergePoint(_min$1);
     this.mergePoint(_max$1);
+    const {
+      x,
+      y,
+      z
+    } = this.center;
+    const dx = Math.max(Math.abs(_min$1.x - x), Math.abs(_max$1.x - x));
+    const dy = Math.max(Math.abs(_min$1.y - y), Math.abs(_max$1.y - y));
+    const dz = Math.max(Math.abs(_min$1.z - z), Math.abs(_max$1.z - z));
+    this.radius = Math.max(this.radius, Math.sqrt(dx * dx + dy * dy + dz * dz));
   }
 }
 
@@ -13653,7 +13677,6 @@ const vec3Dot = Vec3.dot;
 const vec3Set$1 = Vec3.set;
 const vec3Cross = Vec3.cross;
 const vec3MultiplyScalar$2 = Vec3.multiplyScalar;
-const vec3Copy = Vec3.copy;
 const vec3Add$2 = Vec3.add;
 const vec3ScaleAndAdd = Vec3.scaleAndAdd;
 const mathMax = Math.max;
@@ -13807,75 +13830,69 @@ const rayOBB = function () {
   };
 }();
 const rayCapsule = function () {
-  const v3_0 = v3();
-  const v3_1 = v3();
-  const v3_2 = v3();
-  const v3_3 = v3();
-  const v3_4 = v3();
-  const v3_5 = v3();
-  const v3_6 = v3();
-  const sphere_0 = new Sphere();
+  const axis = v3();
+  const direction = v3();
+  const offset = v3();
+  const crossD = v3();
+  const crossO = v3();
+  const sphere = new Sphere();
+  function capHit(origin, center, radiusSq, axialOrigin, axialDir) {
+    vec3Subtract$1(offset, center, origin);
+    const along = vec3Dot(offset, direction);
+    const delta = radiusSq - vec3Cross(crossO, offset, direction).lengthSqr();
+    if (delta < 0) {
+      return Infinity;
+    }
+    const span = Math.sqrt(delta);
+    const entry = along - span;
+    if (entry >= 0 && axialOrigin + entry * axialDir >= 0) {
+      return entry;
+    }
+    const exit = along + span;
+    return exit >= 0 && axialOrigin + exit * axialDir >= 0 ? exit : Infinity;
+  }
   return function (ray, capsule) {
-    const A = capsule.ellipseCenter0;
-    const B = capsule.ellipseCenter1;
-    const BA = vec3Subtract$1(v3_1, B, A);
-    if (BA.length() < EPSILON$3) {
-      sphere_0.radius = capsule.radius;
-      sphere_0.center.set(capsule.ellipseCenter0);
-      return intersect.raySphere(ray, sphere_0);
-    }
-    const O = ray.o;
-    const OA = vec3Subtract$1(v3_2, O, A);
-    const vRayNorm = Vec3.normalize(v3_0, ray.d);
-    const VxBA = vec3Cross(v3_3, vRayNorm, BA);
-    const a = VxBA.lengthSqr();
-    if (a === 0) {
-      sphere_0.radius = capsule.radius;
-      const BO = vec3Subtract$1(v3_4, B, O);
-      if (OA.lengthSqr() < BO.lengthSqr()) {
-        sphere_0.center.set(A);
-      } else {
-        sphere_0.center.set(B);
-      }
-      return intersect.raySphere(ray, sphere_0);
-    }
-    const OAxBA = vec3Cross(v3_4, OA, BA);
-    const ab2 = BA.lengthSqr();
-    const b = 2 * vec3Dot(VxBA, OAxBA);
-    const radiusSqr = capsule.radius * capsule.radius;
-    const c = OAxBA.lengthSqr() - radiusSqr * ab2;
-    const d = b * b - 4 * a * c;
-    if (d < 0) {
+    if (ray.d.lengthSqr() === 0) {
       return 0;
     }
-    const t = (-b - Math.sqrt(d)) / (2 * a);
-    if (t < 0) {
-      sphere_0.radius = capsule.radius;
-      const BO = vec3Subtract$1(v3_5, B, O);
-      if (OA.lengthSqr() < BO.lengthSqr()) {
-        sphere_0.center.set(capsule.ellipseCenter0);
-      } else {
-        sphere_0.center.set(capsule.ellipseCenter1);
-      }
-      return intersect.raySphere(ray, sphere_0);
-    } else {
-      const iPos = vec3ScaleAndAdd(v3_5, ray.o, vRayNorm, t);
-      const iPosLen = vec3Subtract$1(v3_6, iPos, A);
-      const tLimit = vec3Dot(iPosLen, BA) / ab2;
-      if (tLimit >= 0 && tLimit <= 1) {
-        return t;
-      } else if (tLimit < 0) {
-        sphere_0.radius = capsule.radius;
-        sphere_0.center.set(capsule.ellipseCenter0);
-        return intersect.raySphere(ray, sphere_0);
-      } else if (tLimit > 1) {
-        sphere_0.radius = capsule.radius;
-        sphere_0.center.set(capsule.ellipseCenter1);
-        return intersect.raySphere(ray, sphere_0);
-      } else {
+    const A = capsule.ellipseCenter0;
+    const B = capsule.ellipseCenter1;
+    vec3Subtract$1(axis, B, A);
+    const axisSq = axis.lengthSqr();
+    if (axisSq < EPSILON$3 * EPSILON$3) {
+      sphere.radius = capsule.radius;
+      sphere.center.set(A);
+      return intersect.raySphere(ray, sphere);
+    }
+    Vec3.normalize(direction, ray.d);
+    vec3Subtract$1(offset, ray.o, A);
+    const axialOrigin = vec3Dot(offset, axis);
+    const axialDir = vec3Dot(direction, axis);
+    const radiusSq = capsule.radius * capsule.radius;
+    const a = vec3Cross(crossD, direction, axis).lengthSqr();
+    let nearest = Infinity;
+    if (a > 0) {
+      vec3Cross(crossO, offset, axis);
+      const b = vec3Dot(crossD, crossO);
+      const c = crossO.lengthSqr() - radiusSq * axisSq;
+      const delta = b * b - a * c;
+      if (delta < 0) {
         return 0;
       }
+      const span = Math.sqrt(delta);
+      const entry = (-b - span) / a;
+      const entryAxis = axialOrigin + entry * axialDir;
+      if (entry >= 0 && entryAxis >= 0 && entryAxis <= axisSq) {
+        return entry;
+      }
+      const exit = (-b + span) / a;
+      const exitAxis = axialOrigin + exit * axialDir;
+      if (exit >= 0 && exitAxis >= 0 && exitAxis <= axisSq) {
+        nearest = exit;
+      }
     }
+    nearest = mathMin(nearest, capHit(ray.o, A, radiusSq, -axialOrigin, -axialDir), capHit(ray.o, B, radiusSq, axialOrigin - axisSq, axialDir));
+    return nearest < Infinity ? nearest : 0;
   };
 }();
 const linePlane = function () {
@@ -14291,64 +14308,84 @@ const obbWithOBB = function () {
   };
 }();
 const obbCapsule = function () {
-  const sphere_0 = new Sphere();
-  const v3_0 = v3();
-  const v3_1 = v3();
-  const v3_2 = v3();
-  const v3_verts8 = new Array(8);
-  for (let i = 0; i < 8; i++) {
-    v3_verts8[i] = v3();
-  }
-  const v3_axis8 = new Array(8);
-  for (let i = 0; i < 8; i++) {
-    v3_axis8[i] = v3();
+  const sphere = new Sphere();
+  const start = new Float64Array(3);
+  const delta = new Float64Array(3);
+  const extent = new Float64Array(3);
+  const cuts = new Float64Array(8);
+  function distanceSquared(t) {
+    let sum = 0;
+    for (let i = 0; i < 3; ++i) {
+      const gap = mathMax(0, mathAbs$2(start[i] + t * delta[i]) - extent[i]);
+      sum += gap * gap;
+    }
+    return sum;
   }
   return function (obb, capsule) {
-    const capsuleEllipseCenter0 = capsule.ellipseCenter0;
-    const capsuleEllipseCenter1 = capsule.ellipseCenter1;
-    const capsuleRadius = capsule.radius;
-    const h = vec3SquaredDistance(capsuleEllipseCenter0, capsuleEllipseCenter1);
-    if (h === 0) {
-      sphere_0.radius = capsule.radius;
-      sphere_0.center.set(capsuleEllipseCenter0);
-      return intersect.sphereOBB(sphere_0, obb);
-    } else {
-      const orientation = obb.orientation;
-      v3_0.x = orientation.m00;
-      v3_0.y = orientation.m01;
-      v3_0.z = orientation.m02;
-      v3_1.x = orientation.m03;
-      v3_1.y = orientation.m04;
-      v3_1.z = orientation.m05;
-      v3_2.x = orientation.m06;
-      v3_2.y = orientation.m07;
-      v3_2.z = orientation.m08;
-      getOBBVertices(obb.center, obb.halfExtents, v3_0, v3_1, v3_2, v3_verts8);
-      const axes = v3_axis8;
-      const a0 = vec3Copy(axes[0], v3_0);
-      const a1 = vec3Copy(axes[1], v3_1);
-      const a2 = vec3Copy(axes[2], v3_2);
-      const C = vec3Subtract$1(axes[3], capsule.center, obb.center);
-      C.normalize();
-      const B = vec3Subtract$1(axes[4], capsuleEllipseCenter0, capsuleEllipseCenter1);
-      B.normalize();
-      vec3Cross(axes[5], a0, B);
-      vec3Cross(axes[6], a1, B);
-      vec3Cross(axes[7], a2, B);
-      for (let i = 0; i < 8; ++i) {
-        const a = getInterval(v3_verts8, axes[i]);
-        const d0 = vec3Dot(axes[i], capsuleEllipseCenter0);
-        const d1 = vec3Dot(axes[i], capsuleEllipseCenter1);
-        const max_d = mathMax(d0, d1);
-        const min_d = mathMin(d0, d1);
-        const d_min = min_d - capsuleRadius;
-        const d_max = max_d + capsuleRadius;
-        if (d_min > a[1] || a[0] > d_max) {
-          return 0;
+    const a = capsule.ellipseCenter0;
+    const b = capsule.ellipseCenter1;
+    if (vec3SquaredDistance(a, b) === 0) {
+      sphere.radius = capsule.radius;
+      sphere.center.set(a);
+      return intersect.sphereOBB(sphere, obb);
+    }
+    const x = a.x - obb.center.x;
+    const y = a.y - obb.center.y;
+    const z = a.z - obb.center.z;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const dz = b.z - a.z;
+    const m = obb.orientation;
+    start[0] = x * m.m00 + y * m.m01 + z * m.m02;
+    start[1] = x * m.m03 + y * m.m04 + z * m.m05;
+    start[2] = x * m.m06 + y * m.m07 + z * m.m08;
+    delta[0] = dx * m.m00 + dy * m.m01 + dz * m.m02;
+    delta[1] = dx * m.m03 + dy * m.m04 + dz * m.m05;
+    delta[2] = dx * m.m06 + dy * m.m07 + dz * m.m08;
+    extent[0] = obb.halfExtents.x;
+    extent[1] = obb.halfExtents.y;
+    extent[2] = obb.halfExtents.z;
+    const radius = capsule.radius;
+    const r2 = radius * radius;
+    cuts[0] = 0;
+    let count = 1;
+    for (let i = 0; i < 3; ++i) {
+      const p = start[i];
+      const q = p + delta[i];
+      const e = extent[i];
+      if (mathMin(p, q) > e + radius || mathMax(p, q) < -e - radius) return 0;
+      if (delta[i] === 0) continue;
+      for (let side = -1; side <= 1; side += 2) {
+        const t = (side * e - p) / delta[i];
+        if (t <= 0 || t >= 1) continue;
+        let j = count++;
+        while (j > 1 && cuts[j - 1] > t) {
+          cuts[j] = cuts[j - 1];
+          --j;
+        }
+        cuts[j] = t;
+      }
+    }
+    cuts[count++] = 1;
+    for (let j = 1; j < count; ++j) {
+      const lo = cuts[j - 1];
+      const hi = cuts[j];
+      if (lo === hi) continue;
+      const mid = (lo + hi) * 0.5;
+      let slope = 0;
+      let curvature = 0;
+      for (let i = 0; i < 3; ++i) {
+        const p = start[i] + mid * delta[i];
+        const e = extent[i];
+        if (p < -e || p > e) {
+          slope += delta[i] * (start[i] - (p < -e ? -e : e));
+          curvature += delta[i] * delta[i];
         }
       }
-      return 1;
+      const t = curvature === 0 ? mid : mathMax(lo, mathMin(hi, -slope / curvature));
+      if (distanceSquared(t) <= r2) return 1;
     }
+    return 0;
   };
 }();
 const spherePlane = function (sphere, plane) {
@@ -14372,30 +14409,56 @@ const sphereFrustum = function (sphere, frustum) {
 };
 const sphereFrustumAccurate = function () {
   const pt = v3();
-  const map = [1, -1, 1, -1, 1, -1];
+  const edge = v3();
+  const offset = v3();
+  const edges = [0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7];
   return function (sphere, frustum) {
-    for (let i = 0; i < 6; i++) {
-      const plane = frustum.planes[i];
-      const r = sphere.radius;
-      const c = sphere.center;
-      const n = plane.n;
-      const d = plane.d;
-      const dot = vec3Dot(n, c);
-      if (dot + r < d) return 0;else if (dot - r > d) {
+    const c = sphere.center;
+    const r2 = sphere.radius * sphere.radius;
+    const planes = frustum.planes;
+    let outside = 0;
+    for (let i = 0; i < 6; ++i) {
+      const p = planes[i];
+      const signed = vec3Dot(p.n, c) - p.d;
+      if (signed >= 0) {
         continue;
       }
-      vec3Add$2(pt, c, vec3MultiplyScalar$2(pt, n, r));
-      for (let j = 0; j < 6; j++) {
-        if (j === i || j === i + map[i]) {
-          continue;
-        }
-        const test = frustum.planes[j];
-        if (vec3Dot(test.n, pt) < test.d) {
-          return 0;
+      if (signed * signed > r2 * Vec3.lengthSqr(p.n)) {
+        return 0;
+      }
+      outside |= 1 << i;
+    }
+    if (!outside) {
+      return 1;
+    }
+    for (let i = 0; i < 6; ++i) {
+      if (!(outside & 1 << i)) {
+        continue;
+      }
+      pt_point_plane(pt, c, planes[i]);
+      let j = 0;
+      for (; j < 6; ++j) {
+        if (j !== i && vec3Dot(planes[j].n, pt) < planes[j].d) {
+          break;
         }
       }
+      if (j === 6) {
+        return 1;
+      }
     }
-    return 1;
+    const vertices = frustum.vertices;
+    for (let k = 0; k < edges.length; k += 2) {
+      const a = vertices[edges[k]];
+      vec3Subtract$1(edge, vertices[edges[k + 1]], a);
+      vec3Subtract$1(offset, c, a);
+      const length2 = Vec3.lengthSqr(edge);
+      const t = length2 > 0 ? mathMin(1, mathMax(0, vec3Dot(offset, edge) / length2)) : 0;
+      vec3ScaleAndAdd(pt, a, edge, t);
+      if (vec3SquaredDistance(c, pt) <= r2) {
+        return 1;
+      }
+    }
+    return 0;
   };
 }();
 const sphereWithSphere = function (sphere0, sphere1) {
@@ -14452,6 +14515,7 @@ const capsuleWithCapsule = function () {
   const v3_3 = v3();
   const v3_4 = v3();
   const v3_5 = v3();
+  const pointSphere = new Sphere();
   return function capsuleWithCapsule(capsuleA, capsuleB) {
     const capsuleAEllipseCenter0 = capsuleA.ellipseCenter0;
     const capsuleAEllipseCenter1 = capsuleA.ellipseCenter1;
@@ -14463,6 +14527,12 @@ const capsuleWithCapsule = function () {
     const a = vec3Dot(u, u);
     const b = vec3Dot(u, v);
     const c = vec3Dot(v, v);
+    if (a === 0 || c === 0) {
+      const point = a === 0 ? capsuleA : capsuleB;
+      pointSphere.center.set(point.ellipseCenter0);
+      pointSphere.radius = point.radius;
+      return sphereCapsule(pointSphere, a === 0 ? capsuleB : capsuleA);
+    }
     const d = vec3Dot(u, w);
     const e = vec3Dot(v, w);
     const D = a * c - b * b;
@@ -15902,6 +15972,7 @@ class Frustum {
     vec3TransformMat4$2(out.vertices[6], _temp_v3$3, transform);
     vec3Set(_temp_v3$3, halfWidth, -halfHeight, -far);
     vec3TransformMat4$2(out.vertices[7], _temp_v3$3, transform);
+    out._firstRingIsFar = false;
     out.updatePlanes();
   }
   static createOrtho(out, width, height, near, far, transform) {
@@ -15929,6 +16000,7 @@ class Frustum {
     vec3TransformMat4$2(vertexes[6], _temp_v3$3, transform);
     _temp_v3$3.set(_farTemp.x, -_farTemp.y, -_farTemp.z);
     vec3TransformMat4$2(vertexes[7], _temp_v3$3, transform);
+    out._firstRingIsFar = false;
     out.updatePlanes();
   }
   static createFromAABB(out, aabb) {
@@ -15945,6 +16017,7 @@ class Frustum {
     vertices[5].set(vec3_min.x, vec3_max.y, -vec3_max.z);
     vertices[6].set(vec3_min.x, vec3_min.y, -vec3_max.z);
     vertices[7].set(vec3_max.x, vec3_min.y, -vec3_max.z);
+    out._firstRingIsFar = false;
     out.updatePlanes();
     return out;
   }
@@ -15959,6 +16032,7 @@ class Frustum {
   }
   static copy(out, f) {
     out._type = f.type;
+    out._firstRingIsFar = f instanceof Frustum && f._firstRingIsFar;
     for (let i = 0; i < 6; ++i) {
       Plane.copy(out.planes[i], f.planes[i]);
     }
@@ -15977,6 +16051,7 @@ class Frustum {
     this.planes = void 0;
     this.vertices = void 0;
     this._type = void 0;
+    this._firstRingIsFar = false;
     this._type = ShapeType.SHAPE_FRUSTUM;
     this.planes = new Array(6);
     for (let i = 0; i < 6; ++i) {
@@ -16007,6 +16082,7 @@ class Frustum {
       Vec3.multiplyScalar(pl.n, pl.n, invDist);
       pl.d *= invDist;
     }
+    this._firstRingIsFar = true;
     for (let i = 0; i < 8; i++) {
       vec3TransformMat4$2(this.vertices[i], _v[i], inv);
     }
@@ -16018,6 +16094,7 @@ class Frustum {
     this.updatePlanes();
   }
   zero() {
+    this._firstRingIsFar = false;
     for (let i = 0; i < 8; i++) {
       this.vertices[i].set(0.0, 0.0, 0.0);
     }
@@ -16032,8 +16109,14 @@ class Frustum {
     planeFromPoints(planes[1], vertices[3], vertices[4], vertices[7]);
     planeFromPoints(planes[2], vertices[6], vertices[3], vertices[7]);
     planeFromPoints(planes[3], vertices[0], vertices[5], vertices[4]);
-    planeFromPoints(planes[4], vertices[2], vertices[0], vertices[3]);
-    planeFromPoints(planes[5], vertices[7], vertices[5], vertices[6]);
+    planeFromPoints(planes[this._firstRingIsFar ? 5 : 4], vertices[2], vertices[0], vertices[3]);
+    planeFromPoints(planes[this._firstRingIsFar ? 4 : 5], vertices[7], vertices[5], vertices[6]);
+    if (Vec3.dot(planes[0].n, vertices[0]) < planes[0].d) {
+      for (const plane of planes) {
+        Vec3.negate(plane.n, plane.n);
+        plane.d = -plane.d;
+      }
+    }
   }
 }
 
@@ -16549,7 +16632,7 @@ const slide = emptyDecorator ;
 const displayOrder = emptyDecoratorFn ;
 const disallowAnimation = emptyDecorator ;
 
-const integer$3 = type$b(CCInteger);
+const integer$4 = type$b(CCInteger);
 const float = type$b(CCFloat);
 const boolean = type$b(CCBoolean);
 const string = type$b(CCString);
@@ -16589,7 +16672,7 @@ var _decorator = /*#__PURE__*/Object.freeze({
     help: help,
     icon: icon,
     inspector: inspector,
-    integer: integer$3,
+    integer: integer$4,
     menu: menu,
     override: override$1,
     playOnFocus: playOnFocus,
@@ -16606,7 +16689,7 @@ var _decorator = /*#__PURE__*/Object.freeze({
     visible: visible
 });
 
-var _dec$3u, _class$3v, _class2$2P, _initializer$2I, _initializer2$2b, _initializer3$1F, _initializer4$1o, _CompactValueTypeArray;
+var _dec$3u, _class$3v, _class2$2P, _initializer$2I, _initializer2$2b, _initializer3$1F, _initializer4$1p, _CompactValueTypeArray;
 let StorageUnit;
 (function (StorageUnit) {
   StorageUnit[StorageUnit["Uint8"] = 0] = "Uint8";
@@ -16642,7 +16725,7 @@ let CompactValueTypeArray = (_dec$3u = ccclass$x('cc.CompactValueTypeArray'), _d
     this._byteOffset = _initializer$2I && _initializer$2I();
     this._unitCount = _initializer2$2b && _initializer2$2b();
     this._unitElement = _initializer3$1F && _initializer3$1F();
-    this._length = _initializer4$1o && _initializer4$1o();
+    this._length = _initializer4$1p && _initializer4$1p();
   }
   static lengthFor(values, elementType, unit) {
     const elementTraits = getElementTraits(elementType);
@@ -16683,7 +16766,7 @@ let CompactValueTypeArray = (_dec$3u = ccclass$x('cc.CompactValueTypeArray'), _d
   return 0;
 }), _initializer3$1F = applyDecoratedInitializer(_class2$2P.prototype, "_unitElement", [serializable$c], function () {
   return combineStorageUnitElementType(StorageUnit.Uint8, ElementType.Scalar);
-}), _initializer4$1o = applyDecoratedInitializer(_class2$2P.prototype, "_length", [serializable$c], function () {
+}), _initializer4$1p = applyDecoratedInitializer(_class2$2P.prototype, "_length", [serializable$c], function () {
   return 0;
 }), _class2$2P)) || _class$3v);
 function getElementTraits(elementType) {
@@ -17753,7 +17836,7 @@ function bezierByTime(controlPoints, x) {
 }
 legacyCC.bezierByTime = bezierByTime;
 
-var _dec$3t, _class$3u, _class2$2O, _initializer$2H, _initializer2$2a, _initializer3$1E, _dec2$2u, _class3$m, _class4$l, _initializer4$1n, _initializer5$16;
+var _dec$3t, _class$3u, _class2$2O, _initializer$2H, _initializer2$2a, _initializer3$1E, _dec2$2u, _class3$m, _class4$l, _initializer4$1o, _initializer5$16;
 let QuatInterpolationMode;
 (function (QuatInterpolationMode) {
   QuatInterpolationMode[QuatInterpolationMode["SLERP"] = 0] = "SLERP";
@@ -17785,7 +17868,7 @@ function createQuatKeyframeValue(params) {
 let QuatCurve = (_dec2$2u = ccclass$x('cc.QuatCurve'), _dec2$2u(_class3$m = (_class4$l = class QuatCurve extends KeyframeCurve {
   constructor() {
     super();
-    this.preExtrapolation = _initializer4$1n && _initializer4$1n();
+    this.preExtrapolation = _initializer4$1o && _initializer4$1o();
     this.postExtrapolation = _initializer5$16 && _initializer5$16();
   }
   evaluate(time, quat) {
@@ -18012,7 +18095,7 @@ let QuatCurve = (_dec2$2u = ccclass$x('cc.QuatCurve'), _dec2$2u(_class3$m = (_cl
     this._times = times;
     this._values = keyframeValues;
   }
-}, _initializer4$1n = applyDecoratedInitializer(_class4$l.prototype, "preExtrapolation", [serializable$c], function () {
+}, _initializer4$1o = applyDecoratedInitializer(_class4$l.prototype, "preExtrapolation", [serializable$c], function () {
   return ExtrapolationMode.CLAMP;
 }), _initializer5$16 = applyDecoratedInitializer(_class4$l.prototype, "postExtrapolation", [serializable$c], function () {
   return ExtrapolationMode.CLAMP;
@@ -18332,11 +18415,11 @@ class AnimationCurve {
     const rhsTime = this._curve.getKeyframeTime(rightIndex);
     const {
       value: lhsValue,
-      leftTangent: lhsOutTangent
+      rightTangent: lhsOutTangent
     } = this._curve.getKeyframeValue(leftIndex);
     const {
       value: rhsValue,
-      rightTangent: rhsInTangent
+      leftTangent: rhsInTangent
     } = this._curve.getKeyframeValue(rightIndex);
     optKey.index = leftIndex;
     optKey.time = lhsTime;
@@ -18541,9 +18624,9 @@ class Spline {
       return v3();
     }
     if (index === SPLINE_WHOLE_INDEX) {
-      const deltaT = 1.0 / segments;
-      index = Math.floor(t / deltaT);
-      t = t % deltaT / deltaT;
+      const segmentTime = t * segments;
+      index = Math.floor(segmentTime);
+      t = segmentTime - index;
     }
     const knots = this._knots;
     if (index >= segments) {
@@ -22544,16 +22627,19 @@ let Camera$1 = class Camera {
     }
     this._isProjDirty = true;
     this.update(true);
-    const clipFar = new Vec4(Math.sign(viewSpacePlane.x), Math.sign(viewSpacePlane.y), 1.0, 1.0);
-    const viewFar = clipFar.transformMat4(this._matProjInv);
+    const inv = this._matProjInv;
+    const px = viewSpacePlane.x * inv.m00 + viewSpacePlane.y * inv.m01 + viewSpacePlane.z * inv.m02 + viewSpacePlane.w * inv.m03;
+    const py = viewSpacePlane.x * inv.m04 + viewSpacePlane.y * inv.m05 + viewSpacePlane.z * inv.m06 + viewSpacePlane.w * inv.m07;
+    const clipFar = new Vec4(Math.sign(px), Math.sign(py), 1.0, 1.0);
+    const viewFar = clipFar.transformMat4(inv);
     const m4 = new Vec4(this._matProj.m03, this._matProj.m07, this._matProj.m11, this._matProj.m15);
     const denominator = Vec4.dot(viewSpacePlane, viewFar);
     if (!Number.isFinite(denominator) || Math.abs(denominator) < 1e-8) {
       throw new RangeError('[AIR_E_CLIP_PLANE] plane is degenerate against the projection');
     }
-    const scale = 2.0 / denominator;
-    const newViewSpaceNearPlane = viewSpacePlane.clone().multiplyScalar(scale);
-    const m3 = newViewSpaceNearPlane.subtract(m4);
+    const minZ = this._device.capabilities.clipSpaceMinZ;
+    const scale = (1.0 - minZ) / denominator;
+    const m3 = viewSpacePlane.clone().multiplyScalar(scale).add(m4.multiplyScalar(minZ));
     this._matProj.m02 = m3.x;
     this._matProj.m06 = m3.y;
     this._matProj.m10 = m3.z;
@@ -22897,7 +22983,7 @@ function getUrlWithUuid(uuid, options) {
 function isScene(asset) {
   return !!asset && (asset instanceof cclegacy.SceneAsset || asset instanceof cclegacy.Scene);
 }
-function normalize$1(url) {
+function normalize$2(url) {
   if (url) {
     if (url.charCodeAt(0) === 46 && url.charCodeAt(1) === 47) {
       url = url.slice(2);
@@ -22936,7 +23022,7 @@ var helper = /*#__PURE__*/Object.freeze({
     getUrlWithUuid: getUrlWithUuid,
     getUuidFromURL: getUuidFromURL,
     isScene: isScene,
-    normalize: normalize$1,
+    normalize: normalize$2,
     transform: transform
 });
 
@@ -23140,47 +23226,14 @@ const ASTC_HEADER_LENGTH = 16;
 const ASTC_HEADER_MAGIC = 4;
 const ASTC_HEADER_SIZE_X_BEGIN = 7;
 const ASTC_HEADER_SIZE_Y_BEGIN = 10;
+const ASTC_HEADER_SIZE_Z_BEGIN = 13;
 function getASTCFormat(xdim, ydim) {
-  if (xdim === 4) {
-    return PixelFormat.RGBA_ASTC_4x4;
+  const name = `RGBA_ASTC_${xdim}x${ydim}`;
+  const format = PixelFormat[name];
+  if (typeof format !== 'number' || format < Format.ASTC_RGBA_4X4 || format > Format.ASTC_RGBA_12X12) {
+    throw new Error('Unsupported 2D ASTC block footprint');
   }
-  if (xdim === 5) {
-    if (ydim === 4) {
-      return PixelFormat.RGBA_ASTC_5x4;
-    }
-    return PixelFormat.RGBA_ASTC_5x5;
-  }
-  if (xdim === 6) {
-    if (ydim === 5) {
-      return PixelFormat.RGBA_ASTC_6x5;
-    }
-    return PixelFormat.RGBA_ASTC_6x6;
-  }
-  if (xdim === 8) {
-    if (ydim === 5) {
-      return PixelFormat.RGBA_ASTC_8x5;
-    }
-    if (ydim === 6) {
-      return PixelFormat.RGBA_ASTC_8x6;
-    }
-    return PixelFormat.RGBA_ASTC_8x8;
-  }
-  if (xdim === 10) {
-    if (ydim === 5) {
-      return PixelFormat.RGBA_ASTC_10x5;
-    }
-    if (ydim === 6) {
-      return PixelFormat.RGBA_ASTC_10x6;
-    }
-    if (ydim === 8) {
-      return PixelFormat.RGBA_ASTC_10x8;
-    }
-    return PixelFormat.RGBA_ASTC_10x10;
-  }
-  if (ydim === 10) {
-    return PixelFormat.RGBA_ASTC_12x10;
-  }
-  return PixelFormat.RGBA_ASTC_12x12;
+  return format;
 }
 function readBEUint16(header, offset) {
   return header[offset] << 8 | header[offset + 1];
@@ -23235,7 +23288,7 @@ let ImageAsset = (_dec$3q = ccclass$x('cc.ImageAsset'), _dec$3q(_class$3r = (_cl
       mipmapLevelDataSize: []
     };
     const buffer = file instanceof ArrayBuffer ? file : file.buffer;
-    const bufferView = new DataView(buffer);
+    const bufferView = type === compressType.ASTC && !(file instanceof ArrayBuffer) ? new DataView(file.buffer, file.byteOffset, file.byteLength) : new DataView(buffer);
     const magicNumber = bufferView.getUint32(0, true);
     if (magicNumber === COMPRESSED_MIPMAP_MAGIC) {
       const mipmapLevelNumber = bufferView.getUint32(COMPRESSED_HEADER_LENGTH, true);
@@ -23326,8 +23379,12 @@ let ImageAsset = (_dec$3q = ccclass$x('cc.ImageAsset'), _dec$3q(_class$3r = (_cl
     out.height = levelIndex > 0 ? out.height : readBEUint16(header, ETC_PKM_HEIGHT_OFFSET);
   }
   static parseASTCTexture(file, levelIndex, beginOffset, endOffset, out) {
-    const buffer = file instanceof ArrayBuffer ? file : file.buffer;
-    const header = new Uint8Array(buffer, beginOffset, ASTC_HEADER_LENGTH);
+    const view = file instanceof ArrayBuffer ? new Uint8Array(file) : new Uint8Array(file.buffer, file.byteOffset, file.byteLength);
+    const size = endOffset > 0 ? endOffset : view.byteLength - beginOffset;
+    if (beginOffset < 0 || size < ASTC_HEADER_LENGTH || beginOffset + size > view.byteLength) {
+      throw new Error('Incomplete ASTC image');
+    }
+    const header = view.subarray(beginOffset, beginOffset + ASTC_HEADER_LENGTH);
     const magicval = header[0] + (header[1] << 8) + (header[2] << 16) + (header[3] << 24);
     if (magicval !== ASTC_MAGIC) {
       throw new Error('Invalid magic number in ASTC header');
@@ -23335,24 +23392,34 @@ let ImageAsset = (_dec$3q = ccclass$x('cc.ImageAsset'), _dec$3q(_class$3r = (_cl
     const xdim = header[ASTC_HEADER_MAGIC];
     const ydim = header[ASTC_HEADER_MAGIC + 1];
     const zdim = header[ASTC_HEADER_MAGIC + 2];
-    if ((xdim < 3 || xdim > 6 || ydim < 3 || ydim > 6 || zdim < 3 || zdim > 6) && (xdim < 4 || xdim === 7 || xdim === 9 || xdim === 11 || xdim > 12 || ydim < 4 || ydim === 7 || ydim === 9 || ydim === 11 || ydim > 12 || zdim !== 1)) {
-      throw new Error('Invalid block number in ASTC header');
+    const u24 = offset => header[offset] + (header[offset + 1] << 8) + (header[offset + 2] << 16);
+    const width = u24(ASTC_HEADER_SIZE_X_BEGIN);
+    const height = u24(ASTC_HEADER_SIZE_Y_BEGIN);
+    if (zdim !== 1 || u24(ASTC_HEADER_SIZE_Z_BEGIN) !== 1 || !width || !height) {
+      throw new Error('Unsupported ASTC image dimensions (2D only)');
     }
     const format = getASTCFormat(xdim, ydim);
-    const byteOffset = beginOffset + ASTC_HEADER_LENGTH;
-    const length = endOffset - ASTC_HEADER_LENGTH;
+    const length = Math.ceil(width / xdim) * Math.ceil(height / ydim) * 16;
+    if (size !== ASTC_HEADER_LENGTH + length) {
+      throw new Error('ASTC payload size does not match block footprint');
+    }
+    if (levelIndex > 0 && (format !== out.format || width !== Math.max(1, Math.floor(out.width / 2 ** levelIndex)) || height !== Math.max(1, Math.floor(out.height / 2 ** levelIndex)))) {
+      throw new Error('ASTC mip dimensions or block footprint changed');
+    }
+    const srcView = view.subarray(beginOffset + ASTC_HEADER_LENGTH, beginOffset + size);
     if (endOffset > 0) {
-      const srcView = new Uint8Array(buffer, byteOffset, length);
       const dstView = new Uint8Array(out._data.byteLength + srcView.byteLength);
       dstView.set(out._data);
       dstView.set(srcView, out._data.byteLength);
       out._data = dstView;
       out.mipmapLevelDataSize[levelIndex] = length;
     } else {
-      out._data = new Uint8Array(buffer, byteOffset);
+      out._data = srcView;
     }
-    out.width = levelIndex > 0 ? out.width : header[ASTC_HEADER_SIZE_X_BEGIN] + (header[ASTC_HEADER_SIZE_X_BEGIN + 1] << 8) + (header[ASTC_HEADER_SIZE_X_BEGIN + 2] << 16);
-    out.height = levelIndex > 0 ? out.height : header[ASTC_HEADER_SIZE_Y_BEGIN] + (header[ASTC_HEADER_SIZE_Y_BEGIN + 1] << 8) + (header[ASTC_HEADER_SIZE_Y_BEGIN + 2] << 16);
+    if (levelIndex === 0) {
+      out.width = width;
+      out.height = height;
+    }
     out.format = format;
   }
   extractMipmap0() {
@@ -23428,7 +23495,8 @@ let ImageAsset = (_dec$3q = ccclass$x('cc.ImageAsset'), _dec$3q(_class$3r = (_cl
     return this._format;
   }
   get isCompressed() {
-    return this._format >= PixelFormat.RGB_ETC1 && this._format <= PixelFormat.RGBA_ASTC_12x12 || this._format >= PixelFormat.RGB_A_PVRTC_2BPPV1 && this._format <= PixelFormat.RGBA_ETC1;
+    var _FormatInfos$this$_fo;
+    return !!((_FormatInfos$this$_fo = FormatInfos[this._format]) != null && _FormatInfos$this$_fo.isCompressed) || this._format >= PixelFormat.RGB_ETC1 && this._format <= PixelFormat.RGBA_ASTC_12x12 || this._format >= PixelFormat.RGB_A_PVRTC_2BPPV1 && this._format <= PixelFormat.RGBA_ETC1;
   }
   get mipmapLevelDataSize() {
     return this._nativeData.mipmapLevelDataSize;
@@ -23545,12 +23613,13 @@ function _getGlobalDevice() {
 }
 cclegacy.ImageAsset = ImageAsset;
 
-var _dec$3p, _class$3q, _class2$2L, _initializer$2F, _initializer2$29, _initializer3$1D, _initializer4$1m, _initializer5$15, _initializer6$S, _initializer7$H, _initializer8$E, _TextureBase;
+var _dec$3p, _class$3q, _class2$2L, _initializer$2F, _initializer2$29, _initializer3$1D, _initializer4$1n, _initializer5$15, _initializer6$S, _initializer7$H, _initializer8$E, _TextureBase;
 ccenum(Format);
 const idGenerator$2 = new IDGenerator('Tex');
 let TextureBase = (_dec$3p = ccclass$x('cc.TextureBase'), _dec$3p(_class$3q = (_class2$2L = (_TextureBase = class TextureBase extends Asset {
   get isCompressed() {
-    return this._format >= PixelFormat.RGB_ETC1 && this._format <= PixelFormat.RGBA_ASTC_12x12 || this._format >= PixelFormat.RGB_A_PVRTC_2BPPV1 && this._format <= PixelFormat.RGBA_ETC1;
+    var _FormatInfos$this$_fo;
+    return !!((_FormatInfos$this$_fo = FormatInfos[this._format]) != null && _FormatInfos$this$_fo.isCompressed) || this._format >= PixelFormat.RGB_ETC1 && this._format <= PixelFormat.RGBA_ASTC_12x12 || this._format >= PixelFormat.RGB_A_PVRTC_2BPPV1 && this._format <= PixelFormat.RGBA_ETC1;
   }
   get isAlphaAtlas() {
     return this._format === PixelFormat.RGBA_ETC1 || this._format === PixelFormat.RGB_A_PVRTC_4BPPV1 || this._format === PixelFormat.RGB_A_PVRTC_2BPPV1;
@@ -23566,7 +23635,7 @@ let TextureBase = (_dec$3p = ccclass$x('cc.TextureBase'), _dec$3p(_class$3q = (_
     this._format = _initializer$2F && _initializer$2F();
     this._minFilter = _initializer2$29 && _initializer2$29();
     this._magFilter = _initializer3$1D && _initializer3$1D();
-    this._mipFilter = _initializer4$1m && _initializer4$1m();
+    this._mipFilter = _initializer4$1n && _initializer4$1n();
     this._wrapS = _initializer5$15 && _initializer5$15();
     this._wrapT = _initializer6$S && _initializer6$S();
     this._wrapR = _initializer7$H && _initializer7$H();
@@ -23694,7 +23763,7 @@ let TextureBase = (_dec$3p = ccclass$x('cc.TextureBase'), _dec$3p(_class$3q = (_
   return TextureFilter.LINEAR;
 }), _initializer3$1D = applyDecoratedInitializer(_class2$2L.prototype, "_magFilter", [serializable$c], function () {
   return TextureFilter.LINEAR;
-}), _initializer4$1m = applyDecoratedInitializer(_class2$2L.prototype, "_mipFilter", [serializable$c], function () {
+}), _initializer4$1n = applyDecoratedInitializer(_class2$2L.prototype, "_mipFilter", [serializable$c], function () {
   return TextureFilter.NONE;
 }), _initializer5$15 = applyDecoratedInitializer(_class2$2L.prototype, "_wrapS", [serializable$c], function () {
   return WrapMode$1.REPEAT;
@@ -23742,13 +23811,13 @@ let TypeScript = (_dec3$1G = ccclass$x('cc.TypeScript'), _dec3$1G(_class3$l = cl
 }) || _class3$l);
 cclegacy._TypeScript = TypeScript;
 
-var _dec$3n, _class$3o, _class2$2J, _initializer$2E, _initializer2$28, _initializer3$1C, _initializer4$1l, _initializer5$14;
+var _dec$3n, _class$3o, _class2$2J, _initializer$2E, _initializer2$28, _initializer3$1C, _initializer4$1m, _initializer5$14;
 let EventHandler = (_dec$3n = ccclass$x('cc.ClickEvent'), _dec$3n(_class$3o = (_class2$2J = class EventHandler {
   constructor() {
     this.target = _initializer$2E && _initializer$2E();
     this.component = _initializer2$28 && _initializer2$28();
     this._componentId = _initializer3$1C && _initializer3$1C();
-    this.handler = _initializer4$1l && _initializer4$1l();
+    this.handler = _initializer4$1m && _initializer4$1m();
     this.customEventData = _initializer5$14 && _initializer5$14();
   }
   get _componentName() {
@@ -23808,7 +23877,7 @@ let EventHandler = (_dec$3n = ccclass$x('cc.ClickEvent'), _dec$3n(_class$3o = (_
   return '';
 }), _initializer3$1C = applyDecoratedInitializer(_class2$2J.prototype, "_componentId", [serializable$c], function () {
   return '';
-}), _initializer4$1l = applyDecoratedInitializer(_class2$2J.prototype, "handler", [serializable$c], function () {
+}), _initializer4$1m = applyDecoratedInitializer(_class2$2J.prototype, "handler", [serializable$c], function () {
   return '';
 }), _initializer5$14 = applyDecoratedInitializer(_class2$2J.prototype, "customEventData", [serializable$c], function () {
   return '';
@@ -25943,15 +26012,15 @@ let SimpleTexture = (_dec$3k = ccclass$x('cc.SimpleTexture'), _dec$3k(_class$3l 
       return;
     }
     let flags = TextureFlagBit.NONE;
-    if (this._mipmapLevel === 1 && this._mipFilter !== TextureFilter.NONE && canGenerateMipmap(device, this._width, this._height)) {
+    const format = this._getGFXFormat();
+    const renderable = device.gfxAPI !== API.WEBGPU || !!(device.getFormatFeatures(format) & FormatFeatureBit.RENDER_TARGET);
+    if (this._mipmapLevel === 1 && this._mipFilter !== TextureFilter.NONE && canGenerateMipmap(device, this._width, this._height) && renderable && !this.isUsingOfflineMipmaps() && !this.isCompressed) {
       this._mipmapLevel = getMipLevel(this._width, this._height);
-      if (!this.isUsingOfflineMipmaps() && !this.isCompressed) {
-        flags = TextureFlagBit.GEN_MIPMAP;
-      }
+      flags = TextureFlagBit.GEN_MIPMAP;
     }
     const textureCreateInfo = this._getGfxTextureCreateInfo({
-      usage: TextureUsageBit.SAMPLED | TextureUsageBit.TRANSFER_DST | TextureUsageBit.COLOR_ATTACHMENT,
-      format: this._getGFXFormat(),
+      usage: TextureUsageBit.SAMPLED | TextureUsageBit.TRANSFER_DST | (renderable ? TextureUsageBit.COLOR_ATTACHMENT : 0),
+      format,
       levelCount: this._mipmapLevel,
       flags
     });
@@ -26148,7 +26217,7 @@ let Texture2D = (_dec$3j = ccclass$x('cc.Texture2D'), _dec2$2r = type$b([ImageAs
 }), _class2$2G)) || _class$3k);
 cclegacy.Texture2D = Texture2D;
 
-var _dec$3i, _class$3j, _class2$2F, _initializer$2A, _initializer2$26, _initializer3$1A, _initializer4$1k, _TextureCube;
+var _dec$3i, _class$3j, _class2$2F, _initializer$2A, _initializer2$26, _initializer3$1A, _initializer4$1l, _TextureCube;
 var FaceIndex;
 (function (FaceIndex) {
   FaceIndex[FaceIndex["right"] = 0] = "right";
@@ -26170,7 +26239,7 @@ let TextureCube = (_dec$3i = ccclass$x('cc.TextureCube'), _dec$3i(_class$3j = (_
     this.isRGBE = _initializer$2A && _initializer$2A();
     this._mipmapAtlas = _initializer2$26 && _initializer2$26();
     this._mipmapMode = _initializer3$1A && _initializer3$1A();
-    this._mipmaps = _initializer4$1k && _initializer4$1k();
+    this._mipmaps = _initializer4$1l && _initializer4$1l();
     this._generatedMipmaps = [];
   }
   get mipmaps() {
@@ -26498,7 +26567,7 @@ let TextureCube = (_dec$3i = ccclass$x('cc.TextureCube'), _dec$3i(_class$3j = (_
   return null;
 }), _initializer3$1A = applyDecoratedInitializer(_class2$2F.prototype, "_mipmapMode", [serializable$c], function () {
   return MipmapMode.NONE;
-}), _initializer4$1k = applyDecoratedInitializer(_class2$2F.prototype, "_mipmaps", [serializable$c], function () {
+}), _initializer4$1l = applyDecoratedInitializer(_class2$2F.prototype, "_mipmaps", [serializable$c], function () {
   return [];
 }), _class2$2F)) || _class$3j);
 legacyCC.TextureCube = TextureCube;
@@ -26626,7 +26695,7 @@ class Config {
     if (!path) {
       return null;
     }
-    path = normalize$1(path);
+    path = normalize$2(path);
     const items = this.paths.get(path);
     if (items) {
       if (type) {
@@ -26643,7 +26712,7 @@ class Config {
     return null;
   }
   getDirWithPath(path, type, out) {
-    path = normalize$1(path);
+    path = normalize$2(path);
     if (path[path.length - 1] === '/') {
       path = path.slice(0, -1);
     }
@@ -27089,7 +27158,7 @@ function getDepends(uuid, data, exclude, depends, config) {
     error$1(e.message, e.stack);
   }
 }
-function cache(id, asset, cacheAsset) {
+function cache$1(id, asset, cacheAsset) {
   if (!asset) {
     return;
   }
@@ -27997,7 +28066,7 @@ class Factory {
       if (!err && atlasResponse && result instanceof TextAsset) rememberAtlasResponseURL(result, atlasResponse.responseURL);
       if (!err && result instanceof Asset) {
         result._uuid = id;
-        cache(id, result, options.cacheAsset);
+        cache$1(id, result, options.cacheAsset);
       }
       const callbacks = this._creating.remove(id);
       for (let i = 0, l = callbacks.length; i < l; i++) {
@@ -28739,7 +28808,7 @@ function loadDepends(task, asset, done) {
         }
         files.remove(id);
         parsed.remove(id);
-        cache(uuid, asset, cacheAsset);
+        cache$1(uuid, asset, cacheAsset);
         subTask.recycle();
       }
       const callbacks = repeatItem.callbacks;
@@ -29568,7 +29637,7 @@ const getPhaseID$1 = (() => {
 
 const arrays = ['defines', 'attributes', 'blocks', 'samplerTextures', 'samplers', 'textures', 'buffers', 'images', 'subpassInputs', 'descriptors'];
 const automaticHashes = new WeakMap();
-function invalid$4(effect, shader, path, expected, missing = false) {
+function invalid$5(effect, shader, path, expected, missing = false) {
   const code = missing ? 'AIR_E_EFFECT_JSON_MISSING_FIELD' : 'AIR_E_EFFECT_JSON_TYPE';
   throw Object.assign(new TypeError(`[${code}] effect '${effect}', shader '${shader}', ${path}: expected ${expected}`), {
     code,
@@ -29579,7 +29648,7 @@ function invalid$4(effect, shader, path, expected, missing = false) {
   });
 }
 function record$2(value, effect, shader, path) {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) invalid$4(effect, shader, path, 'object');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) invalid$5(effect, shader, path, 'object');
   return value;
 }
 function copy(value) {
@@ -29611,31 +29680,31 @@ function effectShaderSignature(shader) {
 function normalizeEffectShader(input, effect = '<direct>', path = 'shader') {
   const source = record$2(input, effect, '<unnamed>', path);
   const name = source.name;
-  if (typeof name !== 'string' || !name) invalid$4(effect, '<unnamed>', `${path}.name`, 'non-empty string', name === undefined);
+  if (typeof name !== 'string' || !name) invalid$5(effect, '<unnamed>', `${path}.name`, 'non-empty string', name === undefined);
   for (const key of arrays) {
-    if (source[key] !== undefined && !Array.isArray(source[key])) invalid$4(effect, name, `${path}.${key}`, 'array');
+    if (source[key] !== undefined && !Array.isArray(source[key])) invalid$5(effect, name, `${path}.${key}`, 'array');
   }
-  if (source.hash !== undefined && !Number.isSafeInteger(source.hash)) invalid$4(effect, name, `${path}.hash`, 'finite safe integer');
+  if (source.hash !== undefined && !Number.isSafeInteger(source.hash)) invalid$5(effect, name, `${path}.hash`, 'finite safe integer');
   const normalized = copy(source);
   if (source.wgsl !== undefined) {
     const variant = record$2(source.wgsl, effect, name, `${path}.wgsl`);
     for (const stage of ['vert', 'frag']) {
       if (typeof variant[stage] !== 'string' || !variant[stage].trim()) {
-        invalid$4(effect, name, `${path}.wgsl.${stage}`, 'non-empty WGSL source', variant[stage] === undefined);
+        invalid$5(effect, name, `${path}.wgsl.${stage}`, 'non-empty WGSL source', variant[stage] === undefined);
       }
     }
     for (const entry of ['vertexEntryPoint', 'fragmentEntryPoint']) {
       if (variant[entry] !== undefined && (typeof variant[entry] !== 'string' || !/^[A-Za-z_][A-Za-z_0-9]*$/.test(variant[entry]))) {
-        invalid$4(effect, name, `${path}.wgsl.${entry}`, 'WGSL entry point identifier');
+        invalid$5(effect, name, `${path}.wgsl.${entry}`, 'WGSL entry point identifier');
       }
     }
     for (const target of ['glsl3', 'glsl4']) {
       var _source$target;
       const fallback = (_source$target = source[target]) !== null && _source$target !== void 0 ? _source$target : {};
-      if (fallback.compute) invalid$4(effect, name, `${path}.wgsl`, 'render shader variant');
+      if (fallback.compute) invalid$5(effect, name, `${path}.wgsl`, 'render shader variant');
       for (const stage of ['vert', 'frag']) {
         if (typeof fallback[stage] !== 'string' || !fallback[stage].trim()) {
-          invalid$4(effect, name, `${path}.${target}.${stage}`, 'non-empty GLSL fallback', fallback[stage] === undefined);
+          invalid$5(effect, name, `${path}.${target}.${stage}`, 'non-empty GLSL fallback', fallback[stage] === undefined);
         }
       }
     }
@@ -29653,7 +29722,7 @@ function normalizeEffectShader(input, effect = '<direct>', path = 'shader') {
     normalized.builtins[group] = copy(members);
     for (const key of ['blocks', 'samplerTextures', 'buffers', 'images']) {
       var _normalized$builtins$, _normalized$builtins$2;
-      if (members[key] !== undefined && !Array.isArray(members[key])) invalid$4(effect, name, `${path}.builtins.${group}.${key}`, 'array');
+      if (members[key] !== undefined && !Array.isArray(members[key])) invalid$5(effect, name, `${path}.builtins.${group}.${key}`, 'array');
       (_normalized$builtins$2 = (_normalized$builtins$ = normalized.builtins[group])[key]) !== null && _normalized$builtins$2 !== void 0 ? _normalized$builtins$2 : _normalized$builtins$[key] = [];
     }
   }
@@ -29697,7 +29766,7 @@ function normalizeEffectShader(input, effect = '<direct>', path = 'shader') {
   return normalized;
 }
 function normalizeEffectShaders(shaders, effect) {
-  if (!Array.isArray(shaders)) invalid$4(effect, '<unnamed>', 'shaders', 'array');
+  if (!Array.isArray(shaders)) invalid$5(effect, '<unnamed>', 'shaders', 'array');
   return shaders.map((shader, index) => normalizeEffectShader(shader, effect, `shaders[${index}]`));
 }
 
@@ -29929,7 +29998,11 @@ function getActiveAttributes(tmpl, gfxAttributes, defines) {
 }
 function getVariantKey(programInfo, defines) {
   const tmplDefs = programInfo.defines;
-  if (programInfo.uber) {
+  const needsDelimitedKey = programInfo.uber || tmplDefs.some(def => {
+    const value = defines[def.name];
+    return def.type === 'number' && typeof value === 'number' && (!Number.isInteger(value) || value < def.range[0] || value > def.range[1]);
+  });
+  if (needsDelimitedKey) {
     let key = '';
     for (let i = 0; i < tmplDefs.length; i++) {
       const tmplDef = tmplDefs[i];
@@ -31571,7 +31644,7 @@ class SubModel {
   }
 }
 
-var _dec$3e, _class$3f, _class2$2B, _initializer$2x, _initializer2$25, _initializer3$1z, _initializer4$1j, _EffectAsset;
+var _dec$3e, _class$3f, _class2$2B, _initializer$2x, _initializer2$25, _initializer3$1z, _initializer4$1k, _EffectAsset;
 const legacyBuiltinEffectNames = ['planar-shadow', 'skybox', 'deferred-lighting', 'bloom', 'hbao', 'copy-pass', 'post-process', 'profiler', 'splash-screen', 'unlit', 'sprite', 'particle', 'particle-gpu', 'particle-trail', 'billboard', 'terrain', 'graphics', 'clear-stencil', 'spine', 'occlusion-query', 'geometry-renderer', 'debug-renderer', 'ssss-blur', 'float-output-process'];
 let EffectAsset = (_dec$3e = ccclass$x('cc.EffectAsset'), _dec$3e(_class$3f = (_class2$2B = (_EffectAsset = class EffectAsset extends Asset {
   static register(asset) {
@@ -31625,7 +31698,7 @@ let EffectAsset = (_dec$3e = ccclass$x('cc.EffectAsset'), _dec$3e(_class$3f = (_
     this.techniques = _initializer$2x && _initializer$2x();
     this.shaders = _initializer2$25 && _initializer2$25();
     this.combinations = _initializer3$1z && _initializer3$1z();
-    this.hideInEditor = _initializer4$1j && _initializer4$1j();
+    this.hideInEditor = _initializer4$1k && _initializer4$1k();
   }
   onLoaded() {
     const previous = EffectAsset._effects[this.name];
@@ -31706,11 +31779,2188 @@ let EffectAsset = (_dec$3e = ccclass$x('cc.EffectAsset'), _dec$3e(_class$3f = (_
   return [];
 }), _initializer3$1z = applyDecoratedInitializer(_class2$2B.prototype, "combinations", [serializable$c], function () {
   return [];
-}), _initializer4$1j = applyDecoratedInitializer(_class2$2B.prototype, "hideInEditor", [serializable$c, editorOnly], function () {
+}), _initializer4$1k = applyDecoratedInitializer(_class2$2B.prototype, "hideInEditor", [serializable$c, editorOnly], function () {
   return false;
 }), _class2$2B)) || _class$3f);
 cclegacy.EffectAsset = EffectAsset;
 
+const integer$3 = (v, min = 0) => Number.isSafeInteger(v) && v >= min;
+const mip = (dimension, level) => Math.max(1, Math.floor(dimension / 2 ** level));
+function invalid$4(kind, region) {
+  throw new RangeError(`TEXTURE_UPLOAD_${kind}: region ${region}`);
+}
+function validateLayeredTextureUploads(buffers, target, regions) {
+  const is3D = target.type === TextureType.TEX3D;
+  if (!is3D && target.type !== TextureType.TEX2D_ARRAY) {
+    return;
+  }
+  const block = formatAlignment(target.format);
+  let index = 0;
+  for (let i = 0; i < regions.length; i++) {
+    const r = regions[i];
+    const {
+      mipLevel: level,
+      baseArrayLayer: base,
+      layerCount: layers
+    } = r.texSubres;
+    const {
+      width: w,
+      height: h,
+      depth: d
+    } = r.texExtent;
+    const {
+      x,
+      y,
+      z
+    } = r.texOffset;
+    if (!integer$3(level) || level >= target.mipLevel || !integer$3(x) || !integer$3(y) || !integer$3(z) || !integer$3(w, 1) || !integer$3(h, 1) || !integer$3(d, 1) || !integer$3(base) || !integer$3(layers, 1)) {
+      invalid$4('RANGE', i);
+    }
+    const mw = mip(target.width, level);
+    const mh = mip(target.height, level);
+    if (x + w > mw || y + h > mh || (is3D ? base !== 0 || layers !== 1 || z + d > mip(target.depth, level) : z !== 0 || d !== 1 || base + layers > target.arrayLayer)) {
+      invalid$4('BOUNDS', i);
+    }
+    if (x % block.width || y % block.height || w % block.width && x + w !== mw || h % block.height && y + h !== mh) {
+      invalid$4('BLOCK', i);
+    }
+    if (!integer$3(r.buffOffset) || !integer$3(r.buffStride) || !integer$3(r.buffTexHeight) || r.buffStride && (r.buffStride < w || r.buffStride % block.width) || r.buffTexHeight && (r.buffTexHeight < h || r.buffTexHeight % block.height)) {
+      invalid$4('LAYOUT', i);
+    }
+    const row = FormatSize(target.format, r.buffStride || w, 1, 1);
+    const rows = Math.ceil(h / block.height);
+    const imageRows = Math.ceil((r.buffTexHeight || h) / block.height);
+    const last = FormatSize(target.format, w, 1, 1);
+    const required = r.buffOffset + row * ((d - 1) * imageRows + rows - 1) + last;
+    if (!integer$3(required, 1) || !row || !last) {
+      invalid$4('SIZE', i);
+    }
+    for (let end = index + layers; index < end; index++) {
+      const view = buffers[index];
+      if (!view || required > view.byteLength) {
+        invalid$4('SOURCE', i);
+      }
+    }
+  }
+  if (index !== buffers.length) {
+    invalid$4('COUNT', regions.length);
+  }
+}
+
+class WebGPUDeviceManager {
+  static get instance() {
+    return WebGPUDeviceManager._instance;
+  }
+  static setInstance(instance) {
+    WebGPUDeviceManager._instance = instance;
+  }
+}
+WebGPUDeviceManager._instance = null;
+function hashCombine(hash, currHash) {
+  return currHash ^= (hash >>> 0) + 0x9e3779b9 + (currHash << 6) + (currHash >> 2);
+}
+function hashCombineNum(val, currHash) {
+  const hash = 5381;
+  return hashCombine(hash * 33 ^ val, currHash);
+}
+function hashCombineStr$1(str, currHash) {
+  let hash = 5381;
+  const strLength = str.length;
+  for (let i = 0; i < strLength; i++) {
+    hash = hash * 33 ^ str.charCodeAt(i);
+  }
+  return hashCombine(hash, currHash);
+}
+const webGPU = {
+  glslang: undefined,
+  twgsl: undefined
+};
+class DefaultResources {
+  constructor() {
+    this.buffersDescLayout = new Map();
+    this.texturesDescLayout = new Map();
+    this.samplersDescLayout = new Map();
+    this.buffer = void 0;
+    this.storageBuffers = [];
+    this.texture = void 0;
+    this.cubeTexture = void 0;
+    this.sampler = void 0;
+    this.setLayout = void 0;
+    this.descSet = void 0;
+  }
+  getStorageBuffer(idx) {
+    if (this.storageBuffers[idx]) {
+      return this.storageBuffers[idx];
+    }
+    const bufferInfo = new BufferInfo(BufferUsageBit.STORAGE, MemoryUsageBit.DEVICE, 16, 16, BufferFlagBit.NONE);
+    const defaultBuff = WebGPUDeviceManager.instance.createBuffer(bufferInfo);
+    this.storageBuffers[idx] = defaultBuff;
+    return defaultBuff;
+  }
+}
+let DescUpdateFrequency;
+(function (DescUpdateFrequency) {
+  DescUpdateFrequency[DescUpdateFrequency["LOW"] = 0] = "LOW";
+  DescUpdateFrequency[DescUpdateFrequency["NORMAL"] = 1] = "NORMAL";
+})(DescUpdateFrequency || (DescUpdateFrequency = {}));
+
+const lifetimes = new WeakMap();
+function assertWebGPUDeviceActive(device) {
+  if (device.isLost || !device.nativeDevice) {
+    throw Object.assign(new Error('WebGPU device is lost or closed.'), {
+      code: 'WEBGPU_DEVICE_LOST'
+    });
+  }
+  return device.nativeDevice;
+}
+function lifetime(device) {
+  let state = lifetimes.get(device);
+  if (!state) {
+    state = {
+      active: new Set(),
+      pending: new Map(),
+      retired: new WeakSet(),
+      closed: false
+    };
+    lifetimes.set(device, state);
+  }
+  return state;
+}
+function beginWebGPUResourceUse(device) {
+  const state = lifetime(device);
+  if (state.closed) throw new Error('WEBGPU_DEVICE_LOST');
+  const token = Symbol();
+  state.active.add(token);
+  return () => {
+    if (!state.active.delete(token)) return;
+    for (const [resource, blockers] of state.pending) {
+      blockers.delete(token);
+      if (!blockers.size) {
+        state.pending.delete(resource);
+        resource.destroy();
+      }
+    }
+  };
+}
+function assertWebGPUResourceUsesIdle(device) {
+  const state = lifetime(device);
+  if (state.closed) throw new Error('WEBGPU_DEVICE_LOST');
+  if (state.active.size) throw new Error('WEBGPU_BUFFER_COPY_PENDING_USE');
+}
+function retireWebGPUResource(device, resource) {
+  const state = lifetime(device);
+  if (state.retired.has(resource)) return;
+  state.retired.add(resource);
+  if (!state.active.size || state.closed) resource.destroy();else state.pending.set(resource, new Set(state.active));
+}
+function closeWebGPUResourceUses(device) {
+  const state = lifetime(device);
+  state.closed = true;
+  state.active.clear();
+  for (const resource of state.pending.keys()) resource.destroy();
+  state.pending.clear();
+}
+
+const WebGPUAdressMode = ['repeat', 'mirror-repeat', 'clamp-to-edge', 'clamp-to-edge'];
+const WebGPUCompareFunc = ['never', 'less', 'equal', 'less-equal', 'greater', 'not-equal', 'greater-equal', 'always'];
+function GFXStageToWebGPUStage(stage) {
+  let flag = 0x0;
+  if (stage & ShaderStageFlagBit.VERTEX) {
+    flag |= GPUShaderStage.VERTEX;
+  }
+  if (stage & ShaderStageFlagBit.FRAGMENT) {
+    flag |= GPUShaderStage.FRAGMENT;
+  }
+  if (stage & ShaderStageFlagBit.COMPUTE) {
+    flag |= GPUShaderStage.COMPUTE;
+  }
+  if (stage === ShaderStageFlagBit.ALL) {
+    flag |= GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT | GPUShaderStage.COMPUTE;
+  }
+  if (flag === 0x0) {
+    throw new Error('shader stage not supported by webGPU!');
+  }
+  return flag;
+}
+function GFXFormatToWGPUVertexFormat(format) {
+  switch (format) {
+    case Format.R32F:
+      return 'float32';
+    case Format.R32UI:
+      return 'uint32';
+    case Format.R32I:
+      return 'sint32';
+    case Format.RG8:
+      return 'unorm8x2';
+    case Format.RG8SN:
+      return 'snorm8x2';
+    case Format.RG8UI:
+      return 'uint8x2';
+    case Format.RG8I:
+      return 'sint8x2';
+    case Format.RG16F:
+      return 'float16x2';
+    case Format.RG16UI:
+      return 'uint16x2';
+    case Format.RG16I:
+      return 'sint16x2';
+    case Format.RG32F:
+      return 'float32x2';
+    case Format.RG32UI:
+      return 'uint32x2';
+    case Format.RG32I:
+      return 'sint32x2';
+    case Format.RGB32F:
+      return 'float32x3';
+    case Format.RGB32UI:
+      return 'uint32x3';
+    case Format.RGB32I:
+      return 'sint32x3';
+    case Format.BGRA8:
+      return 'unorm8x4';
+    case Format.RGBA8:
+      return 'unorm8x4';
+    case Format.SRGB8_A8:
+      return 'uint8x4';
+    case Format.RGBA8SN:
+      return 'snorm8x4';
+    case Format.RGBA8UI:
+      return 'uint8x4';
+    case Format.RGBA8I:
+      return 'sint8x4';
+    case Format.RGBA16F:
+      return 'float16x4';
+    case Format.RGBA16UI:
+      return 'uint16x4';
+    case Format.RGBA16I:
+      return 'sint16x4';
+    case Format.RGBA32F:
+      return 'float32x4';
+    case Format.RGBA32UI:
+      return 'uint32x4';
+    case Format.RGBA32I:
+      return 'sint32x4';
+    default:
+      {
+        warn('Unsupported Format, return sint8x4 in default.');
+        return 'sint8x4';
+      }
+  }
+}
+function GFXFormatToWGPUTextureFormat(format) {
+  switch (format) {
+    case Format.R8:
+      return 'r8unorm';
+    case Format.R8SN:
+      return 'r8snorm';
+    case Format.R8UI:
+      return 'r8uint';
+    case Format.R8I:
+      return 'r8sint';
+    case Format.RG8:
+      return 'rg8unorm';
+    case Format.RG8SN:
+      return 'rg8snorm';
+    case Format.RG8UI:
+      return 'rg8uint';
+    case Format.RG8I:
+      return 'rg8sint';
+    case Format.BGRA8:
+      return 'bgra8unorm';
+    case Format.RGBA8:
+      return 'rgba8unorm';
+    case Format.SRGB8_A8:
+      return 'rgba8unorm-srgb';
+    case Format.RGBA8SN:
+      return 'rgba8snorm';
+    case Format.RGBA8UI:
+      return 'rgba8uint';
+    case Format.RGBA8I:
+      return 'rgba8sint';
+    case Format.R16I:
+      return 'r16sint';
+    case Format.R16UI:
+      return 'r16uint';
+    case Format.R16F:
+      return 'r16float';
+    case Format.RG16I:
+      return 'rg16sint';
+    case Format.RG16UI:
+      return 'rg16uint';
+    case Format.RG16F:
+      return 'rg16float';
+    case Format.RGBA16I:
+      return 'rgba16sint';
+    case Format.RGBA16UI:
+      return 'rgba16uint';
+    case Format.RGBA16F:
+      return 'rgba16float';
+    case Format.R32I:
+      return 'r32sint';
+    case Format.R32UI:
+      return 'r32uint';
+    case Format.R32F:
+      return 'r32float';
+    case Format.RG32I:
+      return 'rg32sint';
+    case Format.RG32UI:
+      return 'rg32uint';
+    case Format.RG32F:
+      return 'rg32float';
+    case Format.RGBA32I:
+      return 'rgba32sint';
+    case Format.RGBA32UI:
+      return 'rgba32uint';
+    case Format.RGBA32F:
+      return 'rgba32float';
+    case Format.RGB10A2:
+      return 'rgb10a2unorm';
+    case Format.R11G11B10F:
+      return 'rg11b10ufloat';
+    case Format.DEPTH:
+      return 'depth24plus';
+    case Format.DEPTH_STENCIL:
+      return 'depth24plus-stencil8';
+    case Format.BC1_ALPHA:
+      return 'bc1-rgba-unorm';
+    case Format.BC1_SRGB_ALPHA:
+      return 'bc1-rgba-unorm-srgb';
+    case Format.BC2:
+      return 'bc2-rgba-unorm';
+    case Format.BC2_SRGB:
+      return 'bc2-rgba-unorm-srgb';
+    case Format.BC3:
+      return 'bc3-rgba-unorm';
+    case Format.BC3_SRGB:
+      return 'bc3-rgba-unorm-srgb';
+    case Format.BC4:
+      return 'bc4-r-unorm';
+    case Format.BC5:
+      return 'bc5-rg-unorm';
+    case Format.BC5_SNORM:
+      return 'bc5-rg-snorm';
+    case Format.BC4_SNORM:
+      return 'bc4-r-snorm';
+    case Format.BC6H_SF16:
+      return 'bc6h-rgb-float';
+    case Format.BC6H_UF16:
+      return 'bc6h-rgb-ufloat';
+    case Format.BC7:
+      return 'bc7-rgba-unorm';
+    case Format.BC7_SRGB:
+      return 'bc7-rgba-unorm-srgb';
+    case Format.ASTC_RGBA_4X4:
+      return 'astc-4x4-unorm';
+    case Format.ASTC_RGBA_5X4:
+      return 'astc-5x4-unorm';
+    case Format.ASTC_RGBA_5X5:
+      return 'astc-5x5-unorm';
+    case Format.ASTC_RGBA_6X5:
+      return 'astc-6x5-unorm';
+    case Format.ASTC_RGBA_6X6:
+      return 'astc-6x6-unorm';
+    case Format.ASTC_RGBA_8X5:
+      return 'astc-8x5-unorm';
+    case Format.ASTC_RGBA_8X6:
+      return 'astc-8x6-unorm';
+    case Format.ASTC_RGBA_8X8:
+      return 'astc-8x8-unorm';
+    case Format.ASTC_RGBA_10X5:
+      return 'astc-10x5-unorm';
+    case Format.ASTC_RGBA_10X6:
+      return 'astc-10x6-unorm';
+    case Format.ASTC_RGBA_10X8:
+      return 'astc-10x8-unorm';
+    case Format.ASTC_RGBA_10X10:
+      return 'astc-10x10-unorm';
+    case Format.ASTC_RGBA_12X10:
+      return 'astc-12x10-unorm';
+    case Format.ASTC_RGBA_12X12:
+      return 'astc-12x12-unorm';
+    case Format.ASTC_SRGBA_4X4:
+      return 'astc-4x4-unorm-srgb';
+    case Format.ASTC_SRGBA_5X4:
+      return 'astc-5x4-unorm-srgb';
+    case Format.ASTC_SRGBA_5X5:
+      return 'astc-5x5-unorm-srgb';
+    case Format.ASTC_SRGBA_6X5:
+      return 'astc-6x5-unorm-srgb';
+    case Format.ASTC_SRGBA_6X6:
+      return 'astc-6x6-unorm-srgb';
+    case Format.ASTC_SRGBA_8X5:
+      return 'astc-8x5-unorm-srgb';
+    case Format.ASTC_SRGBA_8X6:
+      return 'astc-8x6-unorm-srgb';
+    case Format.ASTC_SRGBA_8X8:
+      return 'astc-8x8-unorm-srgb';
+    case Format.ASTC_SRGBA_10X5:
+      return 'astc-10x5-unorm-srgb';
+    case Format.ASTC_SRGBA_10X6:
+      return 'astc-10x6-unorm-srgb';
+    case Format.ASTC_SRGBA_10X8:
+      return 'astc-10x8-unorm-srgb';
+    case Format.ASTC_SRGBA_10X10:
+      return 'astc-10x10-unorm-srgb';
+    case Format.ASTC_SRGBA_12X10:
+      return 'astc-12x10-unorm-srgb';
+    case Format.ASTC_SRGBA_12X12:
+      return 'astc-12x12-unorm-srgb';
+    default:
+      {
+        throw new Error(`WEBGPU_FORMAT_UNSUPPORTED: ${Format[format]}`);
+      }
+  }
+}
+function GFXFormatToWGPUFormat(format) {
+  return GFXFormatToWGPUTextureFormat(format);
+}
+function wGPUTextureFormatToGFXFormat(format) {
+  switch (format) {
+    case 'r8unorm':
+      return Format.R8;
+    case 'r8snorm':
+      return Format.R8SN;
+    case 'r8uint':
+      return Format.R8UI;
+    case 'r8sint':
+      return Format.R8I;
+    case 'rg8unorm':
+      return Format.RG8;
+    case 'rg8snorm':
+      return Format.RG8SN;
+    case 'rg8uint':
+      return Format.RG8UI;
+    case 'rg8sint':
+      return Format.RG8I;
+    case 'bgra8unorm':
+      return Format.BGRA8;
+    case 'rgba8unorm':
+      return Format.RGBA8;
+    case 'rgba8unorm-srgb':
+      return Format.SRGB8_A8;
+    case 'rgba8snorm':
+      return Format.RGBA8SN;
+    case 'rgba8uint':
+      return Format.RGBA8UI;
+    case 'rgba8sint':
+      return Format.RGBA8I;
+    case 'r16sint':
+      return Format.R16I;
+    case 'r16uint':
+      return Format.R16UI;
+    case 'r16float':
+      return Format.R16F;
+    case 'rg16sint':
+      return Format.RG16I;
+    case 'rg16uint':
+      return Format.RG16UI;
+    case 'rg16float':
+      return Format.RG16F;
+    case 'rgba16sint':
+      return Format.RGBA16I;
+    case 'rgba16uint':
+      return Format.RGBA16UI;
+    case 'rgba16float':
+      return Format.RGBA16F;
+    case 'r32sint':
+      return Format.R32I;
+    case 'r32uint':
+      return Format.R32UI;
+    case 'r32float':
+      return Format.R32F;
+    case 'rg32sint':
+      return Format.RG32I;
+    case 'rg32uint':
+      return Format.RG32UI;
+    case 'rg32float':
+      return Format.RG32F;
+    case 'rgba32sint':
+      return Format.RGBA32I;
+    case 'rgba32uint':
+      return Format.RGBA32UI;
+    case 'rgba32float':
+      return Format.RGBA32F;
+    case 'rgb10a2unorm':
+      return Format.RGB10A2;
+    case 'rg11b10ufloat':
+      return Format.R11G11B10F;
+    case 'depth24plus':
+      return Format.DEPTH;
+    case 'depth24plus-stencil8':
+      return Format.DEPTH_STENCIL;
+    case 'bc1-rgba-unorm':
+      return Format.BC1_ALPHA;
+    case 'bc1-rgba-unorm-srgb':
+      return Format.BC1_SRGB_ALPHA;
+    case 'bc2-rgba-unorm':
+      return Format.BC2;
+    case 'bc2-rgba-unorm-srgb':
+      return Format.BC2_SRGB;
+    case 'bc3-rgba-unorm':
+      return Format.BC3;
+    case 'bc3-rgba-unorm-srgb':
+      return Format.BC3_SRGB;
+    case 'bc4-r-unorm':
+      return Format.BC4;
+    case 'bc5-rg-unorm':
+      return Format.BC5;
+    case 'bc5-rg-snorm':
+      return Format.BC5_SNORM;
+    case 'bc4-r-snorm':
+      return Format.BC4_SNORM;
+    case 'bc6h-rgb-float':
+      return Format.BC6H_SF16;
+    case 'bc6h-rgb-ufloat':
+      return Format.BC6H_UF16;
+    case 'bc7-rgba-unorm':
+      return Format.BC7;
+    case 'bc7-rgba-unorm-srgb':
+      return Format.BC7_SRGB;
+    case 'astc-4x4-unorm':
+      return Format.ASTC_RGBA_4X4;
+    case 'astc-5x4-unorm':
+      return Format.ASTC_RGBA_5X4;
+    case 'astc-5x5-unorm':
+      return Format.ASTC_RGBA_5X5;
+    case 'astc-6x5-unorm':
+      return Format.ASTC_RGBA_6X5;
+    case 'astc-6x6-unorm':
+      return Format.ASTC_RGBA_6X6;
+    case 'astc-8x5-unorm':
+      return Format.ASTC_RGBA_8X5;
+    case 'astc-8x6-unorm':
+      return Format.ASTC_RGBA_8X6;
+    case 'astc-8x8-unorm':
+      return Format.ASTC_RGBA_8X8;
+    case 'astc-10x5-unorm':
+      return Format.ASTC_RGBA_10X5;
+    case 'astc-10x6-unorm':
+      return Format.ASTC_RGBA_10X6;
+    case 'astc-10x8-unorm':
+      return Format.ASTC_RGBA_10X8;
+    case 'astc-10x10-unorm':
+      return Format.ASTC_RGBA_10X10;
+    case 'astc-12x10-unorm':
+      return Format.ASTC_RGBA_12X10;
+    case 'astc-12x12-unorm':
+      return Format.ASTC_RGBA_12X12;
+    case 'astc-4x4-unorm-srgb':
+      return Format.ASTC_SRGBA_4X4;
+    case 'astc-5x4-unorm-srgb':
+      return Format.ASTC_SRGBA_5X4;
+    case 'astc-5x5-unorm-srgb':
+      return Format.ASTC_SRGBA_5X5;
+    case 'astc-6x5-unorm-srgb':
+      return Format.ASTC_SRGBA_6X5;
+    case 'astc-6x6-unorm-srgb':
+      return Format.ASTC_SRGBA_6X6;
+    case 'astc-8x5-unorm-srgb':
+      return Format.ASTC_SRGBA_8X5;
+    case 'astc-8x6-unorm-srgb':
+      return Format.ASTC_SRGBA_8X6;
+    case 'astc-8x8-unorm-srgb':
+      return Format.ASTC_SRGBA_8X8;
+    case 'astc-10x5-unorm-srgb':
+      return Format.ASTC_SRGBA_10X5;
+    case 'astc-10x6-unorm-srgb':
+      return Format.ASTC_SRGBA_10X6;
+    case 'astc-10x8-unorm-srgb':
+      return Format.ASTC_SRGBA_10X8;
+    case 'astc-10x10-unorm-srgb':
+      return Format.ASTC_SRGBA_10X10;
+    case 'astc-12x10-unorm-srgb':
+      return Format.ASTC_SRGBA_12X10;
+    case 'astc-12x12-unorm-srgb':
+      return Format.ASTC_SRGBA_12X12;
+    default:
+      return Format.RGBA8;
+  }
+}
+function WGPUFormatToGFXFormat(format) {
+  return wGPUTextureFormatToGFXFormat(format);
+}
+function GFXTextureToWebGPUTexture(textureType) {
+  switch (textureType) {
+    case TextureType.TEX1D:
+      return '1d';
+    case TextureType.TEX2D:
+      return '2d';
+    case TextureType.TEX2D_ARRAY:
+      return '2d-array';
+    case TextureType.TEX3D:
+      return '3d';
+    case TextureType.CUBE:
+      return 'cube';
+    default:
+      {
+        error$1('Unsupported textureType, convert to WebGPUTexture failed.');
+        return '2d';
+      }
+  }
+}
+function GFXTextureUsageToNative(usage) {
+  let nativeUsage = 0;
+  if (usage & TextureUsageBit.TRANSFER_SRC) {
+    nativeUsage |= GPUTextureUsage.COPY_SRC;
+  }
+  if (usage & TextureUsageBit.TRANSFER_DST) {
+    nativeUsage |= GPUTextureUsage.COPY_DST;
+  }
+  if (usage & TextureUsageBit.SAMPLED) {
+    nativeUsage |= GPUTextureUsage.TEXTURE_BINDING;
+  }
+  if (usage & TextureUsageBit.STORAGE) {
+    nativeUsage |= GPUTextureUsage.STORAGE_BINDING;
+  }
+  if (usage & TextureUsageBit.COLOR_ATTACHMENT || usage & TextureUsageBit.DEPTH_STENCIL_ATTACHMENT) {
+    nativeUsage |= GPUTextureUsage.RENDER_ATTACHMENT;
+  }
+  if (!nativeUsage) {
+    nativeUsage = GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT;
+  }
+  return nativeUsage;
+}
+const WebGPUStencilOp = ['zero', 'keep', 'replace', 'increment-clamp', 'decrement-clamp', 'invert', 'increment-wrap', 'decrement-wrap'];
+const WebGPUCompereFunc = ['never', 'less', 'equal', 'less-equal', 'greater', 'not-equal', 'greater-equal', 'always'];
+const WebGPUBlendOps = ['add', 'subtract', 'reverse-subtract', 'min', 'max'];
+function WebGPUBlendMask(mask) {
+  return (mask & ColorMask.R ? GPUColorWrite.RED : 0) | (mask & ColorMask.G ? GPUColorWrite.GREEN : 0) | (mask & ColorMask.B ? GPUColorWrite.BLUE : 0) | (mask & ColorMask.A ? GPUColorWrite.ALPHA : 0);
+}
+const WebGPUBlendFactors = ['zero', 'one', 'src-alpha', 'dst-alpha', 'one-minus-src-alpha', 'one-minus-dst-alpha', 'src', 'dst', 'one-minus-src', 'one-minus-dst', 'src-alpha-saturated', 'constant', 'one-minus-constant', 'constant', 'one-minus-constant'];
+let WebGPUCmd;
+(function (WebGPUCmd) {
+  WebGPUCmd[WebGPUCmd["BEGIN_RENDER_PASS"] = 0] = "BEGIN_RENDER_PASS";
+  WebGPUCmd[WebGPUCmd["END_RENDER_PASS"] = 1] = "END_RENDER_PASS";
+  WebGPUCmd[WebGPUCmd["BIND_STATES"] = 2] = "BIND_STATES";
+  WebGPUCmd[WebGPUCmd["DRAW"] = 3] = "DRAW";
+  WebGPUCmd[WebGPUCmd["UPDATE_BUFFER"] = 4] = "UPDATE_BUFFER";
+  WebGPUCmd[WebGPUCmd["COPY_BUFFER_TO_TEXTURE"] = 5] = "COPY_BUFFER_TO_TEXTURE";
+  WebGPUCmd[WebGPUCmd["COUNT"] = 6] = "COUNT";
+})(WebGPUCmd || (WebGPUCmd = {}));
+class WebGPUCmdObject {
+  constructor(type) {
+    this.cmdType = void 0;
+    this.refCount = 0;
+    this.cmdType = type;
+  }
+}
+class WebGPUCmdBeginRenderPass extends WebGPUCmdObject {
+  constructor() {
+    super(WebGPUCmd.BEGIN_RENDER_PASS);
+    this.gpuRenderPass = null;
+    this.gpuFramebuffer = null;
+    this.renderArea = new Rect$1();
+    this.clearColors = [];
+    this.clearDepth = 1.0;
+    this.clearStencil = 0;
+  }
+  clear() {
+    this.gpuFramebuffer = null;
+    this.clearColors.length = 0;
+  }
+}
+class WebGPUCmdBindStates extends WebGPUCmdObject {
+  constructor() {
+    super(WebGPUCmd.BIND_STATES);
+    this.gpuPipelineState = null;
+    this.gpuInputAssembler = null;
+    this.gpuDescriptorSets = [];
+    this.dynamicOffsets = [];
+    this.viewport = null;
+    this.scissor = null;
+    this.lineWidth = null;
+    this.depthBias = null;
+    this.blendConstants = [];
+    this.depthBounds = null;
+    this.stencilWriteMask = null;
+    this.stencilCompareMask = null;
+  }
+  clear() {
+    this.gpuPipelineState = null;
+    this.gpuInputAssembler = null;
+    this.gpuDescriptorSets.length = 0;
+    this.dynamicOffsets.length = 0;
+    this.viewport = null;
+    this.scissor = null;
+    this.lineWidth = null;
+    this.depthBias = null;
+    this.blendConstants.length = 0;
+    this.depthBounds = null;
+    this.stencilWriteMask = null;
+    this.stencilCompareMask = null;
+  }
+}
+class WebGPUCmdDraw extends WebGPUCmdObject {
+  constructor() {
+    super(WebGPUCmd.DRAW);
+    this.drawInfo = new DrawInfo();
+  }
+  clear() {}
+}
+class WebGPUCmdUpdateBuffer extends WebGPUCmdObject {
+  constructor() {
+    super(WebGPUCmd.UPDATE_BUFFER);
+    this.gpuBuffer = null;
+    this.buffer = null;
+    this.offset = 0;
+    this.size = 0;
+  }
+  clear() {
+    this.gpuBuffer = null;
+    this.buffer = null;
+  }
+}
+class WebGPUCmdCopyBufferToTexture extends WebGPUCmdObject {
+  constructor() {
+    super(WebGPUCmd.COPY_BUFFER_TO_TEXTURE);
+    this.gpuTexture = null;
+    this.buffers = [];
+    this.regions = [];
+  }
+  clear() {
+    this.gpuTexture = null;
+    this.buffers.length = 0;
+    this.regions.length = 0;
+  }
+}
+class WebGPUCmdPackage {
+  constructor() {
+    this.cmds = new CachedArray(1);
+    this.beginRenderPassCmds = new CachedArray(1);
+    this.bindStatesCmds = new CachedArray(1);
+    this.drawCmds = new CachedArray(1);
+    this.updateBufferCmds = new CachedArray(1);
+    this.copyBufferToTextureCmds = new CachedArray(1);
+  }
+  clearCmds(allocator) {
+    if (this.beginRenderPassCmds.length) {
+      allocator.beginRenderPassCmdPool.freeCmds(this.beginRenderPassCmds);
+      this.beginRenderPassCmds.clear();
+    }
+    if (this.bindStatesCmds.length) {
+      allocator.bindStatesCmdPool.freeCmds(this.bindStatesCmds);
+      this.bindStatesCmds.clear();
+    }
+    if (this.drawCmds.length) {
+      allocator.drawCmdPool.freeCmds(this.drawCmds);
+      this.drawCmds.clear();
+    }
+    if (this.updateBufferCmds.length) {
+      allocator.updateBufferCmdPool.freeCmds(this.updateBufferCmds);
+      this.updateBufferCmds.clear();
+    }
+    if (this.copyBufferToTextureCmds.length) {
+      allocator.copyBufferToTextureCmdPool.freeCmds(this.copyBufferToTextureCmds);
+      this.copyBufferToTextureCmds.clear();
+    }
+    this.cmds.clear();
+  }
+}
+function WebGPUCmdFuncCreateBuffer(device, gpuBuffer) {
+  const nativeDevice = device.nativeDevice;
+  const limit = nativeDevice.limits.maxBufferSize;
+  if (!Number.isSafeInteger(gpuBuffer.size) || gpuBuffer.size < 0 || gpuBuffer.size > limit) {
+    throw Object.assign(new RangeError(`WebGPU buffer size ${gpuBuffer.size} exceeds the valid range 0–${limit} bytes.`), {
+      code: 'WEBGPU_BUFFER_SIZE_LIMIT',
+      size: gpuBuffer.size,
+      limit
+    });
+  }
+  const bufferDesc = {};
+  bufferDesc.size = gpuBuffer.size;
+  let bufferUsage = 0x0;
+  if ((gpuBuffer.usage & BufferUsageBit.INDEX || gpuBuffer.usage & BufferUsageBit.VERTEX) && !(gpuBuffer.usage & BufferUsageBit.TRANSFER_DST)) {
+    gpuBuffer.usage |= BufferUsageBit.TRANSFER_DST;
+  }
+  if (gpuBuffer.usage & BufferUsageBit.VERTEX) bufferUsage |= GPUBufferUsage.VERTEX;
+  if (gpuBuffer.usage & BufferUsageBit.INDEX) bufferUsage |= GPUBufferUsage.INDEX;
+  if (gpuBuffer.usage & BufferUsageBit.UNIFORM) bufferUsage |= GPUBufferUsage.UNIFORM;
+  if (gpuBuffer.usage & BufferUsageBit.INDIRECT) bufferUsage |= GPUBufferUsage.INDIRECT;
+  if (gpuBuffer.usage & BufferUsageBit.TRANSFER_SRC) bufferUsage |= GPUBufferUsage.COPY_SRC;
+  if (gpuBuffer.usage & BufferUsageBit.TRANSFER_DST) bufferUsage |= GPUBufferUsage.COPY_DST;
+  if (gpuBuffer.usage & BufferUsageBit.STORAGE) bufferUsage |= GPUBufferUsage.STORAGE;
+  if (bufferUsage === 0x0) {
+    warn('Unsupported GFXBufferType yet, create UNIFORM buffer in default.');
+    bufferUsage |= GPUBufferUsage.UNIFORM;
+  }
+  if (!(bufferUsage & GPUBufferUsage.COPY_DST)) {
+    bufferUsage |= GPUBufferUsage.COPY_DST;
+  }
+  bufferDesc.usage = bufferUsage;
+  gpuBuffer.gpuTarget = bufferUsage;
+  gpuBuffer.gpuBuffer = nativeDevice.createBuffer(bufferDesc);
+}
+function WebGPUCmdFuncDestroyBuffer(device, gpuBuffer, native = device.nativeDevice) {
+  const buffer = gpuBuffer.gpuBuffer;
+  gpuBuffer.gpuBuffer = null;
+  if (!buffer) return;
+  if (native) retireWebGPUResource(native, buffer);else buffer.destroy();
+}
+function WebGPUCmdFuncResizeBuffer(device, gpuBuffer, size) {
+  const replacement = {
+    ...gpuBuffer,
+    size
+  };
+  WebGPUCmdFuncCreateBuffer(device, replacement);
+  WebGPUCmdFuncDestroyBuffer(device, gpuBuffer);
+  Object.assign(gpuBuffer, replacement);
+}
+function WebGPUCmdFuncUpdateBuffer(device, gpuBuffer, buffer, offset, size) {
+  if (gpuBuffer.usage & BufferUsageBit.INDIRECT && buffer.drawInfos) {
+    gpuBuffer.indirects.length = offset;
+    Array.prototype.push.apply(gpuBuffer.indirects, buffer.drawInfos);
+  } else {
+    if (gpuBuffer.usage & BufferUsageBit.INDIRECT) gpuBuffer.indirects.length = 0;
+    const bytes = ArrayBuffer.isView(buffer) ? new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength) : new Uint8Array(buffer);
+    if (!Number.isInteger(offset) || offset < 0 || offset % 4 || !Number.isInteger(size) || size < 0 || size % 4 || offset + size > gpuBuffer.gpuBuffer.size) throw new Error('WEBGPU_BUFFER_UPDATE_RANGE');
+    const data = new Uint8Array(size);
+    data.set(bytes.subarray(0, size));
+    device.nativeDevice.queue.writeBuffer(gpuBuffer.gpuBuffer, offset, data);
+  }
+}
+function WebGPUCmdFuncCreateTexture(device, gpuTexture) {
+  assertWebGPUDeviceActive(device);
+  gpuTexture.gpuTarget = GFXTextureToWebGPUTexture(gpuTexture.type);
+  gpuTexture.gpuInternalFmt = GFXFormatToWGPUTextureFormat(gpuTexture.format);
+  gpuTexture.gpuFormat = GFXFormatToWGPUFormat(gpuTexture.format);
+  gpuTexture.gpuUsage = GFXTextureUsageToNative(gpuTexture.usage);
+  if (gpuTexture.flags & TextureFlagBit.GEN_MIPMAP) gpuTexture.gpuUsage |= GPUTextureUsage.RENDER_ATTACHMENT;
+  gpuTexture.gpuWrapS = gpuTexture.isPowerOf2 ? 'repeat' : 'clamp-to-edge';
+  gpuTexture.gpuWrapT = gpuTexture.isPowerOf2 ? 'repeat' : 'clamp-to-edge';
+  gpuTexture.gpuMinFilter = 'linear';
+  gpuTexture.gpuMagFilter = 'linear';
+  if (gpuTexture.samples !== 1 && gpuTexture.samples !== 4) throw new Error('WEBGPU_SAMPLE_COUNT_UNSUPPORTED');
+  const features = device.getFormatFeatures(gpuTexture.format);
+  if (gpuTexture.gpuTarget === '2d' && gpuTexture.samples === 1 && gpuTexture.gpuUsage & GPUTextureUsage.COPY_DST && !FormatInfos[gpuTexture.format].hasDepth && features & FormatFeatureBit.RENDER_TARGET) {
+    gpuTexture.gpuUsage |= GPUTextureUsage.RENDER_ATTACHMENT;
+  }
+  if (gpuTexture.gpuUsage & GPUTextureUsage.RENDER_ATTACHMENT && !(features & FormatFeatureBit.RENDER_TARGET)) {
+    throw new Error(`WEBGPU_TEXTURE_USAGE_UNSUPPORTED: ${Format[gpuTexture.format]} render attachment`);
+  }
+  if (gpuTexture.gpuUsage & GPUTextureUsage.STORAGE_BINDING && !(features & FormatFeatureBit.STORAGE_TEXTURE)) {
+    throw new Error('WEBGPU_STORAGE_FORMAT_UNSUPPORTED');
+  }
+  const texDescriptor = {
+    dimension: gpuTexture.type === TextureType.TEX3D ? '3d' : gpuTexture.type === TextureType.TEX1D ? '1d' : '2d',
+    size: [gpuTexture.width, gpuTexture.height, gpuTexture.type === TextureType.TEX3D ? gpuTexture.depth : gpuTexture.arrayLayer],
+    mipLevelCount: gpuTexture.mipLevel,
+    sampleCount: gpuTexture.samples,
+    format: gpuTexture.gpuFormat,
+    usage: gpuTexture.gpuUsage
+  };
+  if (gpuTexture.samples > 1) {
+    if (gpuTexture.type !== TextureType.TEX2D || gpuTexture.mipLevel !== 1 || gpuTexture.arrayLayer !== 1) {
+      throw new Error('WEBGPU_MULTISAMPLE_TEXTURE_UNSUPPORTED');
+    }
+    const formatInfo = FormatInfos[gpuTexture.format];
+    if (!formatInfo.hasDepth && (formatInfo.type === FormatType.INT || formatInfo.type === FormatType.UINT || formatInfo.type === FormatType.FLOAT && formatInfo.size / formatInfo.count === 4)) {
+      throw Object.assign(new Error('This GFX MSAA path requires a resolve-capable color format.'), {
+        code: 'WEBGPU_MULTISAMPLE_FORMAT_UNSUPPORTED',
+        format: gpuTexture.format,
+        samples: gpuTexture.samples
+      });
+    }
+    if (!FormatInfos[gpuTexture.format].hasDepth) {
+      const resolved = device.nativeDevice.createTexture({
+        ...texDescriptor,
+        sampleCount: 1,
+        usage: texDescriptor.usage | GPUTextureUsage.COPY_SRC
+      });
+      gpuTexture.resolveTex = {
+        ...gpuTexture,
+        samples: 1,
+        resolveTex: null,
+        gpuTexture: resolved,
+        getTextureView: () => resolved.createView()
+      };
+    }
+    texDescriptor.usage = GPUTextureUsage.RENDER_ATTACHMENT;
+  }
+  gpuTexture.gpuTexture = device.nativeDevice.createTexture(texDescriptor);
+}
+function WebGPUCmdFuncDestroyTexture(gpuTexture) {
+  var _gpuTexture$resolveTe;
+  const resolved = (_gpuTexture$resolveTe = gpuTexture.resolveTex) == null ? void 0 : _gpuTexture$resolveTe.gpuTexture;
+  const texture = gpuTexture.gpuTexture;
+  gpuTexture.resolveTex = null;
+  gpuTexture.gpuTexture = undefined;
+  const nativeDevice = WebGPUDeviceManager.instance.nativeDevice;
+  if (resolved) {
+    if (nativeDevice) retireWebGPUResource(nativeDevice, resolved);else resolved.destroy();
+  }
+  if (texture) {
+    if (nativeDevice) retireWebGPUResource(nativeDevice, texture);else texture.destroy();
+  }
+}
+function WebGPUCmdFuncResizeTexture(device, gpuTexture) {
+  if (gpuTexture.gpuTexture) {
+    WebGPUCmdFuncDestroyTexture(gpuTexture);
+  }
+  WebGPUCmdFuncCreateTexture(device, gpuTexture);
+}
+function WebGPUCmdFuncGetSamplerDescriptor(gpuSampler) {
+  gpuSampler.gpuMinFilter = gpuSampler.minFilter === Filter.LINEAR || gpuSampler.minFilter === Filter.ANISOTROPIC ? 'linear' : 'nearest';
+  gpuSampler.gpuMagFilter = gpuSampler.magFilter === Filter.LINEAR || gpuSampler.magFilter === Filter.ANISOTROPIC ? 'linear' : 'nearest';
+  gpuSampler.gpuMipFilter = gpuSampler.mipFilter === Filter.LINEAR || gpuSampler.mipFilter === Filter.ANISOTROPIC ? 'linear' : 'nearest';
+  gpuSampler.gpuWrapS = WebGPUAdressMode[gpuSampler.addressU];
+  gpuSampler.gpuWrapT = WebGPUAdressMode[gpuSampler.addressV];
+  gpuSampler.gpuWrapR = WebGPUAdressMode[gpuSampler.addressW];
+  const samplerDesc = {};
+  samplerDesc.addressModeU = gpuSampler.gpuWrapS;
+  samplerDesc.addressModeV = gpuSampler.gpuWrapT;
+  samplerDesc.addressModeW = gpuSampler.gpuWrapR;
+  samplerDesc.minFilter = gpuSampler.gpuMinFilter;
+  samplerDesc.magFilter = gpuSampler.gpuMagFilter;
+  samplerDesc.mipmapFilter = gpuSampler.gpuMipFilter;
+  samplerDesc.lodMinClamp = 0;
+  samplerDesc.lodMaxClamp = gpuSampler.mipLevel;
+  if (WebGPUCompareFunc[gpuSampler.compare] !== 'always') {
+    samplerDesc.compare = WebGPUCompareFunc[gpuSampler.compare];
+  }
+  samplerDesc.maxAnisotropy = gpuSampler.maxAnisotropy || 1;
+  return samplerDesc;
+}
+function WebGPUCmdFuncCreateSampler(device, gpuSampler, descriptor = WebGPUCmdFuncGetSamplerDescriptor(gpuSampler)) {
+  gpuSampler.gpuSampler = device.nativeDevice.createSampler(descriptor);
+}
+function WebGPUCmdFuncDestroySampler(device, gpuSampler) {
+  if (gpuSampler.gpuSampler) {
+    gpuSampler.gpuSampler = null;
+  }
+}
+async function WebGPUCmdFuncCopyTextureToBuffer(device, texture, buffers, regions, sourceIsAlive) {
+  const info = FormatInfos[texture.format];
+  if (info.hasDepth || info.hasStencil || info.isCompressed || texture.samples !== 1) {
+    throw new Error('WEBGPU_READBACK_UNSUPPORTED: requires a single-sample uncompressed color texture.');
+  }
+  if (buffers.length !== regions.length) throw new Error('WEBGPU_READBACK_BUFFERS');
+  if (!regions.length) return;
+  const copies = regions.map(region => new BufferTextureCopy().copy(region));
+  const layouts = copies.map((region, index) => {
+    const {
+      width,
+      height,
+      depth
+    } = region.texExtent;
+    const layers = texture.type === TextureType.TEX3D ? depth : region.texSubres.layerCount;
+    const stride = region.buffStride || width;
+    const imageHeight = region.buffTexHeight || height;
+    const required = region.buffOffset + ((layers - 1) * imageHeight * stride + (height - 1) * stride + width) * info.size;
+    if (![width, height, layers, stride, imageHeight, region.buffOffset, region.texSubres.mipLevel, region.texOffset.x, region.texOffset.y, region.texOffset.z, region.texSubres.baseArrayLayer].every(Number.isInteger) || width <= 0 || height <= 0 || layers <= 0 || stride < width || imageHeight < height || region.buffOffset < 0 || region.texSubres.mipLevel < 0 || region.texSubres.mipLevel >= texture.mipLevel || region.texOffset.x < 0 || region.texOffset.y < 0 || region.texOffset.z < 0 || region.texSubres.baseArrayLayer < 0 || region.texOffset.x + width > Math.max(1, texture.width >> region.texSubres.mipLevel) || region.texOffset.y + height > Math.max(1, texture.height >> region.texSubres.mipLevel) || (texture.type === TextureType.TEX3D ? region.texOffset.z + layers > Math.max(1, texture.depth >> region.texSubres.mipLevel) : region.texSubres.baseArrayLayer + layers > texture.arrayLayer) || buffers[index].byteLength < required) throw new Error('WEBGPU_READBACK_RANGE');
+    const bytesPerRow = Math.ceil(width * info.size / 256) * 256;
+    return {
+      width,
+      height,
+      layers,
+      stride,
+      imageHeight,
+      bytesPerRow,
+      required
+    };
+  });
+  const destinations = buffers.map(buffer => new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength));
+  const native = assertWebGPUDeviceActive(device);
+  const sourceTexture = texture.gpuTexture;
+  if (!sourceTexture) throw Object.assign(new Error('Readback texture has been destroyed.'), {
+    code: 'WEBGPU_READBACK_TEXTURE_DESTROYED'
+  });
+  const staging = [];
+  try {
+    const encoder = native.createCommandEncoder();
+    for (let index = 0; index < copies.length; index++) {
+      const region = copies[index];
+      const layout = layouts[index];
+      const buffer = native.createBuffer({
+        size: layout.bytesPerRow * layout.height * layout.layers,
+        usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST
+      });
+      staging.push(buffer);
+      encoder.copyTextureToBuffer({
+        texture: sourceTexture,
+        mipLevel: region.texSubres.mipLevel,
+        origin: {
+          x: region.texOffset.x,
+          y: region.texOffset.y,
+          z: texture.type === TextureType.TEX3D ? region.texOffset.z : region.texSubres.baseArrayLayer
+        }
+      }, {
+        buffer,
+        bytesPerRow: layout.bytesPerRow,
+        rowsPerImage: layout.height
+      }, {
+        width: layout.width,
+        height: layout.height,
+        depthOrArrayLayers: layout.layers
+      });
+    }
+    native.queue.submit([encoder.finish()]);
+    await Promise.all(staging.map(buffer => buffer.mapAsync(GPUMapMode.READ)));
+    if (assertWebGPUDeviceActive(device) !== native) throw Object.assign(new Error('Readback device changed.'), {
+      code: 'WEBGPU_DEVICE_LOST'
+    });
+    if (!texture.gpuTexture || (sourceIsAlive == null ? void 0 : sourceIsAlive()) === false) {
+      throw Object.assign(new Error('Readback source texture or view was destroyed.'), {
+        code: 'WEBGPU_READBACK_TEXTURE_DESTROYED'
+      });
+    }
+    const sources = staging.map(buffer => new Uint8Array(buffer.getMappedRange()));
+    if (destinations.some((buffer, index) => buffer.byteLength < layouts[index].required)) throw new Error('WEBGPU_READBACK_BUFFERS');
+    for (let index = 0; index < copies.length; index++) {
+      const region = copies[index];
+      const layout = layouts[index];
+      const source = sources[index];
+      const destination = destinations[index];
+      for (let layer = 0; layer < layout.layers; layer++) for (let row = 0; row < layout.height; row++) {
+        const from = (layer * layout.height + row) * layout.bytesPerRow;
+        const to = region.buffOffset + (layer * layout.imageHeight + row) * layout.stride * info.size;
+        destination.set(source.subarray(from, from + layout.width * info.size), to);
+      }
+    }
+  } catch (cause) {
+    if (device.isLost || device.nativeDevice !== native) {
+      throw Object.assign(new Error('WebGPU device was lost or closed during readback.'), {
+        code: 'WEBGPU_DEVICE_LOST',
+        cause
+      });
+    }
+    if (cause && typeof cause === 'object' && cause.name === 'AbortError') {
+      throw Object.assign(new Error('WebGPU readback mapping was aborted.'), {
+        code: 'WEBGPU_READBACK_ABORTED',
+        cause
+      });
+    }
+    throw cause;
+  } finally {
+    for (const buffer of staging) {
+      buffer.unmap();
+      buffer.destroy();
+    }
+  }
+}
+const SEPARATE_SAMPLER_BINDING_OFFSET = 64;
+const colorBlitPipelines = new WeakMap();
+function WebGPUCmdFuncBlitTexture(device, src, dst, regions, filter) {
+  var _source$resolveTex;
+  const source = src.gpuTexture;
+  const target = dst.gpuTexture;
+  const native = device.nativeDevice;
+  const sourceTexture = ((_source$resolveTex = source.resolveTex) == null ? void 0 : _source$resolveTex.gpuTexture) || source.gpuTexture;
+  if (dst.samples !== 1 || src.samples > 1 && !source.resolveTex) throw new Error('WEBGPU_BLIT_MULTISAMPLE_UNSUPPORTED');
+  const sourceInfo = FormatInfos[src.format],
+    targetInfo = FormatInfos[dst.format];
+  if (sourceInfo.hasDepth || sourceInfo.hasStencil || targetInfo.hasDepth || targetInfo.hasStencil) {
+    throw new Error('WEBGPU_BLIT_DEPTH_UNSUPPORTED');
+  }
+  const linear = filter === Filter.LINEAR || filter === Filter.ANISOTROPIC;
+  const copies = regions.map(region => {
+    const sourceMip = src.viewInfo.baseLevel + region.srcSubres.mipLevel;
+    const targetMip = dst.viewInfo.baseLevel + region.dstSubres.mipLevel;
+    const sourceLayer = src.viewInfo.baseLayer + region.srcSubres.baseArrayLayer;
+    const targetLayer = dst.viewInfo.baseLayer + region.dstSubres.baseArrayLayer;
+    const layers = region.srcSubres.layerCount;
+    const sw = Math.max(1, source.width >> sourceMip),
+      sh = Math.max(1, source.height >> sourceMip);
+    const tw = Math.max(1, target.width >> targetMip),
+      th = Math.max(1, target.height >> targetMip);
+    if (src.type === TextureType.TEX3D || dst.type === TextureType.TEX3D || region.srcExtent.depth !== 1 || region.dstExtent.depth !== 1) {
+      throw new Error('WEBGPU_BLIT_DIMENSION_UNSUPPORTED');
+    }
+    const values = [region.srcSubres.mipLevel, region.dstSubres.mipLevel, region.srcSubres.baseArrayLayer, region.dstSubres.baseArrayLayer, layers, region.dstSubres.layerCount, region.srcOffset.x, region.srcOffset.y, region.dstOffset.x, region.dstOffset.y, region.srcExtent.width, region.srcExtent.height, region.dstExtent.width, region.dstExtent.height];
+    if (!values.every(value => Number.isInteger(value) && value >= 0) || !layers || layers !== region.dstSubres.layerCount || region.srcSubres.mipLevel >= src.viewInfo.levelCount || region.dstSubres.mipLevel >= dst.viewInfo.levelCount || region.srcSubres.baseArrayLayer + layers > src.viewInfo.layerCount || region.dstSubres.baseArrayLayer + layers > dst.viewInfo.layerCount || !region.srcExtent.width || !region.srcExtent.height || !region.dstExtent.width || !region.dstExtent.height || region.srcOffset.x + region.srcExtent.width > sw || region.srcOffset.y + region.srcExtent.height > sh || region.dstOffset.x + region.dstExtent.width > tw || region.dstOffset.y + region.dstExtent.height > th) {
+      throw new Error('WEBGPU_BLIT_RANGE');
+    }
+    if (sourceTexture === target.gpuTexture && sourceMip === targetMip && sourceLayer < targetLayer + layers && targetLayer < sourceLayer + layers) throw new Error('WEBGPU_BLIT_ALIAS');
+    const copy = src.format === dst.format && region.srcExtent.width === region.dstExtent.width && region.srcExtent.height === region.dstExtent.height && sourceTexture.usage & GPUTextureUsage.COPY_SRC && target.gpuUsage & GPUTextureUsage.COPY_DST;
+    if (!copy && (!(sourceTexture.usage & GPUTextureUsage.TEXTURE_BINDING) || !(target.gpuUsage & GPUTextureUsage.RENDER_ATTACHMENT) || sourceInfo.isCompressed || targetInfo.isCompressed || /(?:uint|sint)$/.test(source.gpuFormat) || /(?:uint|sint)$/.test(target.gpuFormat))) {
+      throw new Error('WEBGPU_BLIT_USAGE_UNSUPPORTED');
+    }
+    if (!copy && linear && !(device.getFormatFeatures(src.format) & FormatFeatureBit.LINEAR_FILTER)) {
+      throw new Error('WEBGPU_BLIT_FILTER_UNSUPPORTED');
+    }
+    return {
+      region,
+      sourceMip,
+      targetMip,
+      sourceLayer,
+      targetLayer,
+      layers,
+      sw,
+      sh,
+      copy
+    };
+  });
+  const encoder = native.createCommandEncoder();
+  const uniforms = [];
+  try {
+    for (const entry of copies) {
+      const {
+        region,
+        sourceMip,
+        targetMip,
+        sourceLayer,
+        targetLayer,
+        layers,
+        sw,
+        sh
+      } = entry;
+      if (entry.copy) {
+        encoder.copyTextureToTexture({
+          texture: sourceTexture,
+          mipLevel: sourceMip,
+          origin: [region.srcOffset.x, region.srcOffset.y, sourceLayer]
+        }, {
+          texture: target.gpuTexture,
+          mipLevel: targetMip,
+          origin: [region.dstOffset.x, region.dstOffset.y, targetLayer]
+        }, [region.dstExtent.width, region.dstExtent.height, layers]);
+        continue;
+      }
+      let cache = colorBlitPipelines.get(native);
+      if (!cache) {
+        cache = new Map();
+        colorBlitPipelines.set(native, cache);
+      }
+      const filterable = !!(device.getFormatFeatures(src.format) & FormatFeatureBit.LINEAR_FILTER);
+      const key = `${target.gpuFormat}/${filterable}`;
+      let pipeline = cache.get(key);
+      if (!pipeline) {
+        const layout = native.createBindGroupLayout({
+          entries: [{
+            binding: 0,
+            visibility: GPUShaderStage.FRAGMENT,
+            sampler: {
+              type: filterable ? 'filtering' : 'non-filtering'
+            }
+          }, {
+            binding: 1,
+            visibility: GPUShaderStage.FRAGMENT,
+            texture: {
+              sampleType: filterable ? 'float' : 'unfilterable-float'
+            }
+          }, {
+            binding: 2,
+            visibility: GPUShaderStage.FRAGMENT,
+            buffer: {
+              type: 'uniform'
+            }
+          }]
+        });
+        const module = native.createShaderModule({
+          code: `
+                    struct Output { @builtin(position) position: vec4<f32>, @location(0) uv: vec2<f32> }
+                    @vertex fn vs(@builtin(vertex_index) i: u32) -> Output {
+                        let p = vec2<f32>(f32((i << 1u) & 2u), f32(i & 2u));
+                        return Output(vec4<f32>(p * 2.0 - 1.0, 0.0, 1.0), vec2<f32>(p.x, 1.0 - p.y));
+                    }
+                    @group(0) @binding(0) var s: sampler;
+                    @group(0) @binding(1) var t: texture_2d<f32>;
+                    @group(0) @binding(2) var<uniform> region: vec4<f32>;
+                    @fragment fn fs(input: Output) -> @location(0) vec4<f32> {
+                        return textureSampleLevel(t, s, region.xy + input.uv * region.zw, 0.0);
+                    }`
+        });
+        pipeline = native.createRenderPipeline({
+          layout: native.createPipelineLayout({
+            bindGroupLayouts: [layout]
+          }),
+          vertex: {
+            module,
+            entryPoint: 'vs'
+          },
+          fragment: {
+            module,
+            entryPoint: 'fs',
+            targets: [{
+              format: target.gpuFormat
+            }]
+          },
+          primitive: {
+            topology: 'triangle-list'
+          }
+        });
+        cache.set(key, pipeline);
+      }
+      const uniform = native.createBuffer({
+        size: 16,
+        usage: GPUBufferUsage.UNIFORM,
+        mappedAtCreation: true
+      });
+      new Float32Array(uniform.getMappedRange()).set([region.srcOffset.x / sw, region.srcOffset.y / sh, region.srcExtent.width / sw, region.srcExtent.height / sh]);
+      uniform.unmap();
+      uniforms.push(uniform);
+      const sampler = native.createSampler({
+        minFilter: linear ? 'linear' : 'nearest',
+        magFilter: linear ? 'linear' : 'nearest'
+      });
+      for (let layer = 0; layer < layers; layer++) {
+        const sourceView = sourceTexture.createView({
+          dimension: '2d',
+          baseMipLevel: sourceMip,
+          mipLevelCount: 1,
+          baseArrayLayer: sourceLayer + layer,
+          arrayLayerCount: 1
+        });
+        const targetView = target.gpuTexture.createView({
+          dimension: '2d',
+          baseMipLevel: targetMip,
+          mipLevelCount: 1,
+          baseArrayLayer: targetLayer + layer,
+          arrayLayerCount: 1
+        });
+        const group = native.createBindGroup({
+          layout: pipeline.getBindGroupLayout(0),
+          entries: [{
+            binding: 0,
+            resource: sampler
+          }, {
+            binding: 1,
+            resource: sourceView
+          }, {
+            binding: 2,
+            resource: {
+              buffer: uniform
+            }
+          }]
+        });
+        const pass = encoder.beginRenderPass({
+          colorAttachments: [{
+            view: targetView,
+            loadOp: 'load',
+            storeOp: 'store'
+          }]
+        });
+        pass.setPipeline(pipeline);
+        pass.setBindGroup(0, group);
+        pass.setViewport(region.dstOffset.x, region.dstOffset.y, region.dstExtent.width, region.dstExtent.height, 0, 1);
+        pass.setScissorRect(region.dstOffset.x, region.dstOffset.y, region.dstExtent.width, region.dstExtent.height);
+        pass.draw(3);
+        pass.end();
+      }
+    }
+    native.queue.submit([encoder.finish()]);
+  } finally {
+    for (const uniform of uniforms) uniform.destroy();
+  }
+}
+function seperateCombinedSamplerTexture(shaderSource) {
+  const samplerReg = /layout\s*\(\s*set\s*=\s*(\d+)\s*,\s*binding\s*=\s*(\d+)\s*\)\s*uniform\s+(?:(?:highp|mediump|lowp)\s+)?([iu]?)sampler(\w+)\s+(\w+)\s*;/g;
+  const referredMap = new Map();
+  let code = shaderSource.replace(samplerReg, (_declaration, set, binding, prefix, dimension, name) => {
+    referredMap.set(name, `${prefix}sampler${dimension}`);
+    return `layout(set = ${set}, binding = ${binding}) uniform ${prefix}texture${dimension} ${name};\n` + `layout(set = ${set}, binding = ${binding} + ${SEPARATE_SAMPLER_BINDING_OFFSET}) uniform sampler ${name}_sampler;\n`;
+  });
+  const builtinSample = ['texture', 'textureSize', 'texelFetch', 'textureLod'];
+  const replaceBultin = (samplerName, samplerType, target) => {
+    builtinSample.forEach(sampleFunc => {
+      const builtinSampleReg = new RegExp(`${sampleFunc}\\s*\\(\\s*${samplerName}\\s*,`);
+      let builtinFuncIter = builtinSampleReg.exec(target);
+      while (builtinFuncIter) {
+        target = target.replace(builtinFuncIter[0], `${sampleFunc}(${samplerType}(${samplerName}, ${samplerName}_sampler),`);
+        builtinFuncIter = builtinSampleReg.exec(target);
+      }
+    });
+    return target;
+  };
+  const funcReg = /\s([\S]+)\s*\(([\w\s,]+)\)[\s|\\|n]*{/g;
+  let funcIter = funcReg.exec(code);
+  const funcSet = new Set();
+  const paramTypeMap = new Map();
+  while (funcIter) {
+    paramTypeMap.clear();
+    const params = funcIter[2];
+    let paramsRes = params.slice();
+    if (params.includes('sampler')) {
+      const paramIndexSet = new Set();
+      const paramArr = params.split(',');
+      const paramSize = paramArr.length;
+      for (let i = 0; i < paramSize; ++i) {
+        const paramDecl = paramArr[i].trim().split(/\s+/);
+        const typeDecl = paramDecl[paramDecl.length - 2];
+        if (typeDecl.includes('sampler') && typeDecl !== 'sampler') {
+          const samplerType = typeDecl;
+          const paramName = paramDecl[paramDecl.length - 1];
+          paramsRes = paramsRes.replace(paramArr[i], ` ${samplerType.replace('sampler', 'texture')} ${paramName}, sampler ${paramName}_sampler`);
+          paramIndexSet.add(i);
+          paramTypeMap.set(paramName, samplerType);
+        }
+      }
+      code = code.replace(params, paramsRes);
+      const funcName = funcIter[1];
+      if (!funcSet.has(funcName)) {
+        const funcSamplerReg = new RegExp(`${funcName}\\s*?\\((\\s*[^;\\{]+)`, 'g');
+        let matched;
+        while ((matched = funcSamplerReg.exec(code)) !== null) {
+          if (!matched[1].match(/\b\w+\b\s*\b\w+\b/g)) {
+            const stripStr = matched[1][matched[1].length - 1] === ')' ? matched[1].slice(0, -1) : matched[1];
+            const params = stripStr.split(',');
+            let queued = 0;
+            let paramIndex = 0;
+            const paramSize = params.length;
+            for (let i = 0; i < paramSize; ++i) {
+              if (params[i].includes('(')) {
+                ++queued;
+              }
+              if (params[i].includes(')')) {
+                --queued;
+              }
+              if (!queued || i === paramSize - 1) {
+                if (paramIndexSet.has(paramIndex)) {
+                  params[i] += `, ${params[i]}_sampler`;
+                }
+                ++paramIndex;
+              }
+            }
+            const newParams = params.join(',');
+            const newInvokeStr = matched[0].replace(stripStr, newParams);
+            code = code.replace(matched[0], newInvokeStr);
+          }
+        }
+      }
+      let count = 1;
+      let startIndex = code.indexOf(funcIter[1], funcIter.index);
+      startIndex = code.indexOf('{', startIndex) + 1;
+      let endIndex = 0;
+      while (count) {
+        if (code.charAt(startIndex) === '{') {
+          ++count;
+        } else if (code.charAt(startIndex) === '}') {
+          --count;
+        }
+        if (count === 0) {
+          endIndex = startIndex;
+          break;
+        }
+        const nextLeft = code.indexOf('{', startIndex + 1);
+        const nextRight = code.indexOf('}', startIndex + 1);
+        startIndex = nextLeft === -1 ? nextRight : Math.min(nextLeft, nextRight);
+      }
+      const funcBody = code.slice(funcIter.index, endIndex);
+      let newFunc = funcBody;
+      paramTypeMap.forEach((type, name) => {
+        newFunc = replaceBultin(name, type, newFunc);
+      });
+      code = code.replace(funcBody, newFunc);
+      funcSet.add(funcIter[1]);
+    }
+    funcIter = funcReg.exec(code);
+  }
+  referredMap.forEach((type, name) => {
+    code = replaceBultin(name, type, code);
+  });
+  let functionDefs = '';
+  const precisionKeyWord = 'highp';
+  const isNanIndex = code.indexOf('isnan');
+  if (isNanIndex !== -1) {
+    functionDefs += `\n
+         bool isNan(${precisionKeyWord} float val) {
+             return (val < 0.0 || 0.0 < val || val == 0.0) ? false : true;
+         }
+         \n`;
+    code = code.replace(/isnan\(/gi, 'isNan(');
+  }
+  const isInfIndex = code.indexOf('isinf');
+  if (isInfIndex !== -1) {
+    functionDefs += `\n
+         bool isInf(${precisionKeyWord} float x) {
+             return x == x * 2.0 && x != 0.0;
+         }
+         \n`;
+    code = code.replace(/isinf\(/gi, 'isInf(');
+  }
+  let firstPrecisionIdx = code.indexOf('precision');
+  firstPrecisionIdx = code.indexOf(';', firstPrecisionIdx);
+  firstPrecisionIdx += 1;
+  code = `${code.slice(0, firstPrecisionIdx)}\n${functionDefs}\n${code.slice(firstPrecisionIdx)}`;
+  return code;
+}
+function reflect(wgsl, native) {
+  const bindingList = [];
+  for (const source of wgsl) {
+    let comments = 0;
+    let lineComment = false;
+    const clean = native ? source.replace(/\/\*|\*\/|\/\/|\r?\n|[^/*\r\n]+|[/*\r]/g, token => {
+      if (token.endsWith('\n')) {
+        lineComment = false;
+        return token;
+      }
+      if (lineComment) return ' ';
+      if (token === '/*') {
+        ++comments;
+        return ' ';
+      }
+      if (token === '*/' && comments) {
+        --comments;
+        return ' ';
+      }
+      if (token === '//' && !comments) lineComment = true;
+      return comments || lineComment ? ' ' : token;
+    }) : source;
+    const reg = /@group\s*\(\s*(\d)\s*\)\s*@binding\s*\(\s*(\d+)\s*\)|@binding\s*\(\s*(\d+)\s*\)\s*@group\s*\(\s*(\d)\s*\)/g;
+    let iter = reg.exec(clean);
+    while (iter) {
+      var _iter$, _iter$2;
+      const set = Number((_iter$ = iter[1]) !== null && _iter$ !== void 0 ? _iter$ : iter[4]);
+      const binding = Number((_iter$2 = iter[2]) !== null && _iter$2 !== void 0 ? _iter$2 : iter[3]);
+      while (bindingList.length <= set) {
+        bindingList.push([]);
+      }
+      bindingList[set][bindingList[set].length] = binding;
+      iter = reg.exec(clean);
+    }
+  }
+  return bindingList;
+}
+const clearPasses = new WeakMap();
+function clearRect(device, view, format, samples, renderArea, color) {
+  const nativeDevice = device.nativeDevice;
+  let passes = clearPasses.get(nativeDevice);
+  if (!passes) {
+    passes = new Map();
+    clearPasses.set(nativeDevice, passes);
+  }
+  const key = `${format}:${samples}`;
+  const scalar = format.endsWith('uint') ? 'u32' : format.endsWith('sint') ? 'i32' : 'f32';
+  let clearPassData = passes.get(key);
+  if (!clearPassData) {
+    const clearQuadVert = `
+        struct VertexOutput {
+            @builtin(position) Position: vec4<f32>,
+        }
+
+        @vertex
+        fn main(@builtin(vertex_index) VertexIndex: u32) -> VertexOutput {
+            var pos = array<vec2<f32>, 6>(
+            vec2<f32>(1.0, 1.0),
+            vec2<f32>(1.0, -1.0),
+            vec2<f32>(-1.0, -1.0),
+            vec2<f32>(1.0, 1.0),
+            vec2<f32>(-1.0, -1.0),
+            vec2<f32>(-1.0, 1.0)
+            );
+
+            var output: VertexOutput;
+            output.Position = vec4<f32>(pos[VertexIndex], 0.0, 1.0);
+            return output;
+        }
+        `;
+    const clearQuadFrag = `
+        struct ClearColor {
+            color: vec4<${scalar}>,
+        }
+
+        @group(0) @binding(0) var<uniform> uClearColor: ClearColor;
+
+        @fragment
+        fn main() -> @location(0) vec4<${scalar}> {
+            return uClearColor.color;
+        }
+        `;
+    const vertShaderModule = nativeDevice.createShaderModule({
+      code: clearQuadVert
+    });
+    const fragShaderModule = nativeDevice.createShaderModule({
+      code: clearQuadFrag
+    });
+    const bufferEntry = {
+      binding: 0,
+      visibility: GPUShaderStage.FRAGMENT,
+      buffer: {
+        type: 'uniform',
+        hasDynamicOffset: false,
+        minBindingSize: 16
+      }
+    };
+    const bgLayoutDesc = {
+      label: 'clearPassBGLayout',
+      entries: [bufferEntry]
+    };
+    const bindGroupLayout = nativeDevice.createBindGroupLayout(bgLayoutDesc);
+    const pipelineLayoutDesc = {
+      label: 'clearPassPipelineLayout',
+      bindGroupLayouts: [bindGroupLayout]
+    };
+    const pipelineLayout = nativeDevice.createPipelineLayout(pipelineLayoutDesc);
+    const vertexState = {
+      module: vertShaderModule,
+      entryPoint: 'main'
+    };
+    const primitiveState = {
+      topology: 'triangle-list',
+      frontFace: 'ccw',
+      cullMode: 'none'
+    };
+    const colorState = {
+      format,
+      writeMask: 0xF
+    };
+    const fragState = {
+      module: fragShaderModule,
+      entryPoint: 'main',
+      targets: [colorState]
+    };
+    const multisample = {
+      count: samples,
+      alphaToCoverageEnabled: false,
+      mask: 0xFFFFFFFF
+    };
+    const pipelineDesc = {
+      label: 'clearPassPipeline',
+      layout: pipelineLayout,
+      vertex: vertexState,
+      primitive: primitiveState,
+      fragment: fragState,
+      multisample
+    };
+    const pipeline = nativeDevice.createRenderPipeline(pipelineDesc);
+    clearPassData = {
+      bindGroupLayout,
+      pipeline
+    };
+    passes.set(key, clearPassData);
+  }
+  const commandEncoder = nativeDevice.createCommandEncoder();
+  const bufferDesc = {
+    usage: GPUBufferUsage.UNIFORM,
+    size: 16,
+    mappedAtCreation: true
+  };
+  const uniformBuffer = nativeDevice.createBuffer(bufferDesc);
+  try {
+    const colorArr = [color.x, color.y, color.z, color.w];
+    const mappedBuffer = uniformBuffer.getMappedRange(0, 16);
+    const clearValues = scalar === 'u32' ? new Uint32Array(mappedBuffer) : scalar === 'i32' ? new Int32Array(mappedBuffer) : new Float32Array(mappedBuffer);
+    clearValues.set(colorArr);
+    uniformBuffer.unmap();
+    const entry = {
+      binding: 0,
+      resource: {
+        buffer: uniformBuffer,
+        offset: 0,
+        size: 16
+      }
+    };
+    const bindgroupDesc = {
+      layout: clearPassData.bindGroupLayout,
+      entries: [entry]
+    };
+    const bindGroup = nativeDevice.createBindGroup(bindgroupDesc);
+    const colorAttachment = {
+      view,
+      loadOp: 'load',
+      storeOp: 'store',
+      clearValue: [0.88, 0.88, 0.88, 1.0]
+    };
+    const rpDesc = {
+      colorAttachments: [colorAttachment]
+    };
+    const renderPassEncoder = commandEncoder.beginRenderPass(rpDesc);
+    renderPassEncoder.setPipeline(clearPassData.pipeline);
+    renderPassEncoder.setBindGroup(0, bindGroup);
+    renderPassEncoder.setViewport(renderArea.x, renderArea.y, renderArea.width, renderArea.height, 0.0, 1.0);
+    renderPassEncoder.setScissorRect(renderArea.x, renderArea.y, renderArea.width, renderArea.height);
+    renderPassEncoder.draw(6, 1, 0, 0);
+    renderPassEncoder.end();
+    const commandBuffer = commandEncoder.finish();
+    nativeDevice.queue.submit([commandBuffer]);
+  } finally {
+    uniformBuffer.destroy();
+  }
+}
+function findEmployAttr(stage) {
+  if (stage.type !== ShaderStageFlagBit.VERTEX) {
+    return;
+  }
+  const locationRegex = /@location\(\d+\)[ ]+\w+/g;
+  const matches = stage.source.match(locationRegex);
+  if (!matches) {
+    return;
+  }
+  matches.forEach(match => {
+    const locRegex = /@location\((\d+)\)/g;
+    const matchLoc = match.match(locRegex);
+    const location = matchLoc[0].slice(matchLoc[0].indexOf('(') + 1, matchLoc[0].indexOf(')')).trim();
+    const locNameRegex = /@location\(\d+\)/;
+    const locName = match.replace(locNameRegex, '').trim();
+    const rmvLocRegex = new RegExp(`,*[ ]*@location\\(\\d+\\)[ ]+${locName}+\\b\\s*:\\s*\\w+\\<\\w+\\>\\s*`);
+    const equalAttr = new RegExp(`\\b(\\w+)\\s*=[ ]*${locName}\\b\\s*;`, 'g');
+    const targetVar = stage.source.match(equalAttr);
+    const targetVarName = targetVar[0];
+    const searchTarVarName = targetVarName.slice(0, targetVarName.indexOf('=')).trim();
+    const matchCountRegex = new RegExp(`\\.*\\b${searchTarVarName}\\b\\.*`, 'g');
+    const matchesCount = stage.source.match(matchCountRegex);
+    const usageCount = matchesCount ? matchesCount.length : 0;
+    if (usageCount <= 2) {
+      stage.source = stage.source.replace(rmvLocRegex, '');
+      stage.source = stage.source.replace(equalAttr, '');
+      const varNameReg = new RegExp(`var\\<\\w+\\>\\s+${searchTarVarName}+\\s*:\\s*\\w+\\<\\w+\\>\\s*;`);
+      stage.source = stage.source.replace(varNameReg, '');
+    } else {
+      stage.attrs.set(parseInt(location), locName);
+    }
+  });
+}
+function WebGPUCmdFuncCreateGPUShader(device, gpuShader) {
+  const nativeDevice = device.nativeDevice;
+  const glslang = device.glslang;
+  const twgsl = device.twgsl;
+  const wgslCodes = [];
+  const stageSize = gpuShader.gpuStages.length;
+  for (let i = 0; i < stageSize; ++i) {
+    var _RegExp$exec;
+    wgslCodes.length = 0;
+    const gpuStage = gpuShader.gpuStages[i];
+    const stageStr = gpuStage.type === ShaderStageFlagBit.VERTEX ? 'vertex' : gpuStage.type === ShaderStageFlagBit.FRAGMENT ? 'fragment' : 'compute';
+    const nativeEntry = gpuStage.wgslEntryPoint;
+    let wgsl = gpuStage.source;
+    let sourceCode = wgsl;
+    if (nativeEntry === undefined) {
+      let source = gpuStage.source;
+      const shadowSample = /\btexture\s*\(\s*(?:shadowMap|cc_shadowMap|cc_spotShadowMap)\s*,/g;
+      let match;
+      while (match = shadowSample.exec(source)) {
+        const open = source.indexOf('(', match.index);
+        let end = open + 1,
+          depth = 1;
+        for (; end < source.length && depth; end++) {
+          if (source[end] === '(') depth++;
+          if (source[end] === ')') depth--;
+        }
+        source = source.slice(0, match.index) + 'textureLod' + source.slice(open, end - 1) + ', 0.0)' + source.slice(end);
+        shadowSample.lastIndex = end + 8;
+      }
+      const glslSource = seperateCombinedSamplerTexture(source);
+      sourceCode = `#version 450\n#define CC_USE_WGPU 1\n${glslSource}`;
+      try {
+        const spv = glslang.compileGLSL(sourceCode, stageStr, false, '1.3');
+        wgsl = twgsl.convertSpirV2WGSL(spv);
+        if (!wgsl) throw new Error('Translator returned empty WGSL.');
+      } catch (cause) {
+        throw Object.assign(new Error(`WebGPU shader '${gpuShader.name}' ${stageStr} translation failed.`), {
+          code: 'WEBGPU_SHADER_TRANSLATION_FAILED',
+          cause
+        });
+      }
+      gpuStage.source = wgsl;
+      findEmployAttr(gpuStage);
+      wgsl = gpuStage.source;
+    }
+    const entry = nativeEntry !== null && nativeEntry !== void 0 ? nativeEntry : (_RegExp$exec = new RegExp(`@${stageStr}\\b[\\s\\S]*?\\bfn\\s+(\\w+)\\s*\\(`).exec(wgsl)) == null ? void 0 : _RegExp$exec[1];
+    if (!entry) throw new Error(`WEBGPU_SHADER_ENTRY_POINT: ${gpuShader.name} ${stageStr}`);
+    const shader = nativeDevice.createShaderModule({
+      code: wgsl,
+      label: `${gpuShader.name} ${stageStr}`
+    });
+    shader.getCompilationInfo().then(compileInfo => {
+      compileInfo.messages.forEach(info => {
+        if (nativeEntry !== undefined && info.type === 'error') {
+          error$1(`[WEBGPU_SHADER_COMPILATION_FAILED] ${gpuShader.name} ${stageStr} ${info.lineNum}:${info.linePos} ${info.message}`);
+        } else {
+          log(sourceCode, wgsl, info.lineNum, info.linePos, info.type, info.message);
+        }
+      });
+    }).catch(cause => {
+      error$1(`WebGPU shader '${gpuShader.name}' ${stageStr} diagnostics failed:`, cause);
+    });
+    const shaderStage = {
+      module: shader,
+      entryPoint: entry
+    };
+    gpuStage.gpuShader = shaderStage;
+    wgslCodes.push(wgsl);
+    const bindingList = reflect(wgslCodes, nativeEntry !== undefined);
+    gpuStage.bindings = bindingList;
+    const bindingListSize = bindingList.length;
+    for (let s = 0; s < bindingListSize; s++) {
+      const currBindingSize = bindingList[s].length;
+      if (currBindingSize) {
+        if (!gpuShader.bindings.has(s)) {
+          gpuShader.bindings.set(s, []);
+        }
+        const bindings = gpuShader.bindings.get(s);
+        for (let b = 0; b < currBindingSize; b++) {
+          if (!bindings.includes(bindingList[s][b])) {
+            bindings.push(bindingList[s][b]);
+          }
+        }
+      }
+    }
+  }
+}
+function WebGPUCmdFuncDestroyShader(device, gpuShader) {
+  if (gpuShader.gpuProgram) {
+    gpuShader.gpuProgram = null;
+  }
+}
+function WebGPUCmdFuncCreateInputAssember(device, gpuInputAssembler) {
+  const attrSize = gpuInputAssembler.attributes.length;
+  gpuInputAssembler.gpuAttribs = new Array(attrSize);
+  const offsets = [0, 0, 0, 0, 0, 0, 0, 0];
+  for (let i = 0; i < attrSize; ++i) {
+    const attrib = gpuInputAssembler.attributes[i];
+    const stream = attrib.stream !== undefined ? attrib.stream : 0;
+    const gpuBuffer = gpuInputAssembler.gpuVertexBuffers[stream];
+    const gpuType = 0;
+    const size = FormatInfos[attrib.format].size;
+    gpuInputAssembler.gpuAttribs[i] = {
+      name: attrib.name,
+      gpuBuffer: gpuBuffer.gpuBuffer,
+      gpuType,
+      size,
+      count: FormatInfos[attrib.format].count,
+      stride: gpuBuffer.stride,
+      componentCount: 4,
+      isNormalized: attrib.isNormalized !== undefined ? attrib.isNormalized : false,
+      isInstanced: attrib.isInstanced !== undefined ? attrib.isInstanced : false,
+      offset: offsets[stream]
+    };
+    offsets[stream] += size;
+  }
+}
+function WebGPUCmdFuncDestroyInputAssembler(device, gpuInputAssembler) {}
+function WebGPUCmdFuncCopyTexImagesToTexture(device, texImages, gpuTexture, regions) {
+  const nativeDevice = device.nativeDevice;
+  const regionSize = regions.length;
+  for (let i = 0; i < regionSize; i++) {
+    const region = regions[i];
+    const texImg = texImages[i];
+    nativeDevice.queue.copyExternalImageToTexture({
+      source: texImg
+    }, {
+      texture: gpuTexture.gpuTexture,
+      mipLevel: region.texSubres.mipLevel,
+      origin: {
+        x: region.texOffset.x,
+        y: region.texOffset.y,
+        z: region.texSubres.baseArrayLayer
+      }
+    }, [regions[i].texExtent.width, regions[i].texExtent.height, regions[i].texExtent.depth]);
+  }
+  if (gpuTexture.flags & TextureFlagBit.GEN_MIPMAP) {
+    genMipMap(device, gpuTexture, 1, gpuTexture.mipLevel - 1, 0);
+  }
+}
+const GFXSampleTypeToGPUTextureSampleType = ['float', 'unfilterable-float', 'sint', 'uint'];
+const GFXViewDimensionToGPUViewDimension = ['2d', '2d', '1d', '1d', '2d', '2d-array', '2d', '2d-array', '3d', 'cube', 'cube-array', '2d'];
+const GFXMemoryAccessToGPUStorageTextureAccess = ['read-only', 'read-only', 'write-only', 'read-write'];
+function createBindGroupLayoutEntry(currBind) {
+  const binding = currBind.binding;
+  const gpuVisibility = GFXStageToWebGPUStage(currBind.stageFlags);
+  const entrys = [];
+  const entry = {
+    binding,
+    visibility: gpuVisibility
+  };
+  entrys.push(entry);
+  let entrySampler = null;
+  let samplerType = GFXSampleTypeToGPUTextureSampleType[currBind.sampleType];
+  const isTexUnFilter = samplerType === 'unfilterable-float';
+  const viewDimension = GFXViewDimensionToGPUViewDimension[currBind.viewDimension];
+  const type = currBind.descriptorType;
+  const multisampled = currBind.viewDimension > 5 && currBind.viewDimension < 8;
+  switch (type) {
+    case DescriptorType.UNIFORM_BUFFER:
+    case DescriptorType.DYNAMIC_UNIFORM_BUFFER:
+      entry.buffer = {
+        type: 'uniform',
+        hasDynamicOffset: type === DescriptorType.DYNAMIC_UNIFORM_BUFFER,
+        minBindingSize: undefined
+      };
+      break;
+    case DescriptorType.STORAGE_BUFFER:
+    case DescriptorType.DYNAMIC_STORAGE_BUFFER:
+      {
+        const readOnly = (currBind.access & MemoryAccessBit.READ_ONLY) !== 0 && (currBind.access & MemoryAccessBit.WRITE_ONLY) === 0;
+        entry.buffer = {
+          type: readOnly ? 'read-only-storage' : 'storage',
+          hasDynamicOffset: type === DescriptorType.DYNAMIC_STORAGE_BUFFER,
+          minBindingSize: undefined
+        };
+      }
+      break;
+    case DescriptorType.SAMPLER_TEXTURE:
+      entry.texture = {
+        sampleType: samplerType,
+        viewDimension,
+        multisampled
+      };
+      entrySampler = {
+        binding: binding + SEPARATE_SAMPLER_BINDING_OFFSET,
+        visibility: gpuVisibility
+      };
+      entrySampler.sampler = {
+        type: isTexUnFilter ? 'non-filtering' : 'filtering'
+      };
+      entrys.push(entrySampler);
+      break;
+    case DescriptorType.SAMPLER:
+      entry.sampler = {
+        type: isTexUnFilter ? 'non-filtering' : 'filtering'
+      };
+      break;
+    case DescriptorType.TEXTURE:
+      entry.texture = {
+        sampleType: samplerType,
+        viewDimension,
+        multisampled
+      };
+      break;
+    case DescriptorType.STORAGE_IMAGE:
+      entry.storageTexture = {
+        access: GFXMemoryAccessToGPUStorageTextureAccess[currBind.access],
+        format: GFXFormatToWGPUFormat(currBind.format),
+        viewDimension
+      };
+      break;
+    case DescriptorType.INPUT_ATTACHMENT:
+      entry.texture = {
+        sampleType: samplerType,
+        viewDimension,
+        multisampled
+      };
+      break;
+    default:
+      throw new Error(`Unsupported descriptor type: ${type}`);
+  }
+  return entrys;
+}
+function TextureSampleTypeTrait(format) {
+  switch (format) {
+    case Format.R8:
+    case Format.R8SN:
+    case Format.RG8:
+    case Format.RGBA8:
+    case Format.BGRA8:
+    case Format.RG8SN:
+    case Format.SRGB8_A8:
+    case Format.RGB10A2:
+    case Format.R11G11B10F:
+    case Format.RGBA16F:
+    case Format.R16F:
+    case Format.RG16F:
+      return 'float';
+    case Format.R8UI:
+    case Format.R16UI:
+    case Format.RG8UI:
+    case Format.R32UI:
+    case Format.RG16UI:
+    case Format.RGBA8UI:
+    case Format.RG32UI:
+    case Format.RGBA32UI:
+    case Format.RGBA16UI:
+    case Format.DEPTH_STENCIL:
+      return 'uint';
+    case Format.R8I:
+    case Format.R16I:
+    case Format.RG8I:
+    case Format.RG16I:
+    case Format.RGBA8I:
+    case Format.RG32I:
+    case Format.RGBA16I:
+    case Format.RGBA32I:
+    case Format.R32I:
+      return 'sint';
+    case Format.R32F:
+    case Format.RG32F:
+    case Format.RGBA32F:
+      return 'unfilterable-float';
+    case Format.DEPTH:
+      return 'depth';
+    default:
+      warn('Unsupported texture sample type yet. Please refer to the documentation for supported formats.');
+      return 'float';
+  }
+}
+function FormatToWGPUFormatType(format) {
+  if (format === Format.DEPTH_STENCIL) {
+    return 'unfilterable-float';
+  }
+  return TextureSampleTypeTrait(format);
+}
+let mipmapData;
+function genMipMap(device, texture, fromLevel, levelCount, baseLayer) {
+  const format = texture.gpuFormat;
+  texture.gpuTarget;
+  const nativeDevice = device.nativeDevice;
+  if (!mipmapData || mipmapData.format !== format) {
+    mipmapData = {
+      format
+    };
+    const texQuadVert = `
+        struct VertexOutput {
+            @builtin(position) Position : vec4<f32>,
+            @location(0) fragUV : vec2<f32>,
+          }
+
+          @vertex
+          fn vert_main(@builtin(vertex_index) VertexIndex : u32) -> VertexOutput {
+            var pos = array<vec2<f32>, 6>(
+              vec2<f32>( 1.0,  1.0),
+              vec2<f32>( 1.0, -1.0),
+              vec2<f32>(-1.0, -1.0),
+              vec2<f32>( 1.0,  1.0),
+              vec2<f32>(-1.0, -1.0),
+              vec2<f32>(-1.0,  1.0)
+            );
+
+            var uv = array<vec2<f32>, 6>(
+              vec2<f32>(1.0, 0.0),
+              vec2<f32>(1.0, 1.0),
+              vec2<f32>(0.0, 1.0),
+              vec2<f32>(1.0, 0.0),
+              vec2<f32>(0.0, 1.0),
+              vec2<f32>(0.0, 0.0)
+            );
+
+            var output : VertexOutput;
+            output.Position = vec4<f32>(pos[VertexIndex], 0.0, 1.0);
+            output.fragUV = uv[VertexIndex];
+            return output;
+          }
+        `;
+    const texQuadFrag = `
+        @group(0) @binding(0) var mySampler : sampler;
+        @group(0) @binding(1) var myTexture : texture_2d<f32>;
+
+        @fragment
+        fn frag_main(@location(0) fragUV : vec2<f32>) -> @location(0) vec4<f32> {
+        return textureSample(myTexture, mySampler, fragUV);
+        }
+        `;
+    const samplerDesc = {};
+    samplerDesc.label = 'filterSampler';
+    samplerDesc.addressModeU = 'mirror-repeat';
+    samplerDesc.addressModeV = 'mirror-repeat';
+    samplerDesc.addressModeW = 'mirror-repeat';
+    samplerDesc.magFilter = 'linear';
+    samplerDesc.minFilter = 'linear';
+    samplerDesc.mipmapFilter = 'linear';
+    samplerDesc.lodMinClamp = 0.0;
+    samplerDesc.lodMaxClamp = 32.0;
+    samplerDesc.maxAnisotropy = 1;
+    mipmapData.sampler = nativeDevice.createSampler(samplerDesc);
+    const shaderDescVert = nativeDevice.createShaderModule({
+      code: texQuadVert
+    });
+    mipmapData.vertShader = shaderDescVert;
+    const shaderDescFrag = nativeDevice.createShaderModule({
+      code: texQuadFrag
+    });
+    mipmapData.fragShader = shaderDescFrag;
+    const samplerEntry = {
+      binding: 0,
+      visibility: GPUShaderStage.FRAGMENT,
+      sampler: {
+        type: 'filtering'
+      }
+    };
+    const textureEntry = {
+      binding: 1,
+      visibility: GPUShaderStage.FRAGMENT,
+      texture: {
+        sampleType: TextureSampleTypeTrait(texture.format),
+        viewDimension: '2d',
+        multisampled: false
+      }
+    };
+    const bgLayoutDesc = {
+      label: 'fullscreenTexturedQuadBGLayout',
+      entries: [samplerEntry, textureEntry]
+    };
+    const bindGroupLayout = nativeDevice.createBindGroupLayout(bgLayoutDesc);
+    mipmapData.bindGroupLayout = bindGroupLayout;
+    const pipelineLayoutDesc = {
+      label: 'fullscreenTexturedQuadPipelineLayout',
+      bindGroupLayouts: [bindGroupLayout]
+    };
+    const pipelineLayout = nativeDevice.createPipelineLayout(pipelineLayoutDesc);
+    mipmapData.pipelineLayout = pipelineLayout;
+    const vertexState = {
+      module: mipmapData.vertShader,
+      entryPoint: 'vert_main',
+      buffers: []
+    };
+    const primitiveState = {
+      topology: 'triangle-list',
+      frontFace: 'ccw',
+      cullMode: 'none'
+    };
+    const colorState = {
+      format,
+      writeMask: 0xF
+    };
+    const fragState = {
+      module: mipmapData.fragShader,
+      entryPoint: 'frag_main',
+      targets: [colorState]
+    };
+    const multisample = {
+      count: 1,
+      alphaToCoverageEnabled: false,
+      mask: 0xFFFFFFFF
+    };
+    const pipelineDesc = {
+      label: 'fullscreenTexturedQuadPipeline',
+      layout: pipelineLayout,
+      vertex: vertexState,
+      primitive: primitiveState,
+      fragment: fragState,
+      multisample
+    };
+    const pipeline = nativeDevice.createRenderPipeline(pipelineDesc);
+    mipmapData.pipeline = pipeline;
+  }
+  const desc = {
+    format,
+    dimension: '2d',
+    baseMipLevel: fromLevel,
+    mipLevelCount: 1,
+    baseArrayLayer: baseLayer,
+    arrayLayerCount: 1,
+    aspect: 'all'
+  };
+  const commandEncoder = nativeDevice.createCommandEncoder();
+  for (let i = fromLevel; i < fromLevel + levelCount; ++i) {
+    desc.baseMipLevel = i - 1;
+    const srcView = texture.gpuTexture.createView(desc);
+    desc.baseMipLevel = i;
+    desc.baseArrayLayer = baseLayer;
+    desc.arrayLayerCount = 1;
+    const dstView = texture.gpuTexture.createView(desc);
+    const entries = [{
+      binding: 0,
+      resource: mipmapData.sampler
+    }, {
+      binding: 1,
+      resource: srcView
+    }];
+    const bindgroupDesc = {
+      layout: mipmapData.bindGroupLayout,
+      entries
+    };
+    const bindGroup = nativeDevice.createBindGroup(bindgroupDesc);
+    const colorAttachment = {
+      view: dstView,
+      loadOp: 'clear',
+      storeOp: 'store',
+      clearValue: [0.88, 0.88, 0.88, 1.0]
+    };
+    const rpDesc = {
+      colorAttachments: [colorAttachment]
+    };
+    const renderPassEncoder = commandEncoder.beginRenderPass(rpDesc);
+    renderPassEncoder.setPipeline(mipmapData.pipeline);
+    renderPassEncoder.setBindGroup(0, bindGroup);
+    renderPassEncoder.draw(6, 1, 0, 0);
+    renderPassEncoder.end();
+  }
+  const commandBuffer = commandEncoder.finish();
+  nativeDevice.queue.submit([commandBuffer]);
+}
+function WebGPUCmdFuncCopyBuffersToTexture(device, buffers, gpuTexture, regions) {
+  validateLayeredTextureUploads(buffers, gpuTexture, regions);
+  const nativeDevice = device.nativeDevice;
+  let bufferIndex = 0;
+  for (const region of regions) {
+    const is3D = gpuTexture.type === TextureType.TEX3D;
+    const layers = is3D ? 1 : region.texSubres.layerCount;
+    const depth = is3D ? region.texExtent.depth : 1;
+    const stride = region.buffStride || region.texExtent.width;
+    const imageHeight = region.buffTexHeight || region.texExtent.height;
+    const alignment = formatAlignment(gpuTexture.format);
+    const width = Math.ceil(region.texExtent.width / alignment.width) * alignment.width;
+    const height = Math.ceil(region.texExtent.height / alignment.height) * alignment.height;
+    const bytesPerRow = FormatSize(gpuTexture.format, stride, 1, 1);
+    const rowsPerImage = Math.ceil(imageHeight / alignment.height);
+    for (let layer = 0; layer < layers; layer++) {
+      const source = buffers[bufferIndex++];
+      if (!source) throw new Error('WEBGPU_UPLOAD_BUFFERS');
+      const data = new Uint8Array(source.buffer, source.byteOffset, source.byteLength);
+      nativeDevice.queue.writeTexture({
+        texture: gpuTexture.gpuTexture,
+        mipLevel: region.texSubres.mipLevel,
+        origin: {
+          x: region.texOffset.x,
+          y: region.texOffset.y,
+          z: is3D ? region.texOffset.z : region.texSubres.baseArrayLayer + layer
+        }
+      }, data, {
+        offset: region.buffOffset,
+        bytesPerRow,
+        rowsPerImage
+      }, {
+        width,
+        height,
+        depthOrArrayLayers: depth
+      });
+      if (gpuTexture.flags & TextureFlagBit.GEN_MIPMAP) {
+        genMipMap(device, gpuTexture, 1, gpuTexture.mipLevel - 1, region.texSubres.baseArrayLayer + layer);
+      }
+    }
+  }
+}
+
+function concreteBindings(pass, shader, sets) {
+  var _gpuShader;
+  const activeSets = (_gpuShader = shader.gpuShader) == null ? void 0 : _gpuShader.bindings;
+  if (!activeSets) throw new Error('AIR_E_PIPELINE_PREPARE_PACKET');
+  const snapshot = [];
+  for (const [group, active] of activeSets) {
+    if ((group < 0 || group >= 3) && active.length) throw new Error('AIR_E_PIPELINE_PREPARE_BINDINGS');
+  }
+  for (let set = 0; set < 3; set++) {
+    const source = sets[set],
+      layout = source == null ? void 0 : source.layout;
+    if (!layout) throw new Error('AIR_E_PIPELINE_PREPARE_BINDINGS');
+    snapshot.push(source, layout);
+    const active = activeSets.get(set) || [];
+    const resolved = new Set();
+    for (const binding of ((_pass$pipelineLayout$ = pass.pipelineLayout.setLayouts[set]) == null ? void 0 : _pass$pipelineLayout$.bindings) || []) {
+      var _pass$pipelineLayout$;
+      const index = binding.binding;
+      const base = active.includes(index);
+      const sampler = active.includes(index + SEPARATE_SAMPLER_BINDING_OFFSET);
+      if (!base && !sampler) continue;
+      if (binding.count !== 1 || layout.bindingIndices[index] === undefined || layout.bindingIndices[index] < 0) {
+        throw new Error('AIR_E_PIPELINE_PREPARE_BINDINGS');
+      }
+      const type = binding.descriptorType;
+      const sourceBinding = layout.bindings[layout.bindingIndices[index]];
+      if (!sourceBinding || sourceBinding.descriptorType !== type) throw new Error('AIR_E_PIPELINE_PREPARE_BINDINGS');
+      const need = resource => {
+        if (!resource) throw new Error('AIR_E_PIPELINE_PREPARE_BINDINGS');
+        snapshot.push(resource);
+      };
+      if (type === DescriptorType.SAMPLER_TEXTURE) {
+        if (base) {
+          const texture = source.getTexture(index);
+          need(texture);
+          snapshot.push(texture == null ? void 0 : texture.format);
+          resolved.add(index);
+        }
+        if (sampler) {
+          need(source.getSampler(index));
+          resolved.add(index + SEPARATE_SAMPLER_BINDING_OFFSET);
+        }
+      } else if (type === DescriptorType.SAMPLER) {
+        if (!base) throw new Error('AIR_E_PIPELINE_PREPARE_BINDINGS');
+        need(source.getSampler(index));
+        resolved.add(index);
+      } else if (type === DescriptorType.TEXTURE || type === DescriptorType.STORAGE_IMAGE || type === DescriptorType.INPUT_ATTACHMENT) {
+        if (!base) throw new Error('AIR_E_PIPELINE_PREPARE_BINDINGS');
+        const texture = source.getTexture(index);
+        need(texture);
+        snapshot.push(texture == null ? void 0 : texture.format);
+        resolved.add(index);
+      } else if (type === DescriptorType.UNIFORM_BUFFER || type === DescriptorType.DYNAMIC_UNIFORM_BUFFER || type === DescriptorType.STORAGE_BUFFER || type === DescriptorType.DYNAMIC_STORAGE_BUFFER) {
+        if (!base) throw new Error('AIR_E_PIPELINE_PREPARE_BINDINGS');
+        need(source.getBuffer(index));
+        resolved.add(index);
+      } else throw new Error('AIR_E_PIPELINE_PREPARE_BINDINGS');
+    }
+    if (active.some(binding => !resolved.has(binding))) throw new Error('AIR_E_PIPELINE_PREPARE_BINDINGS');
+  }
+  return snapshot;
+}
 class PipelineStateManager {
   constructor() {}
   static getOrCreatePipelineState(device, pass, shader, renderPass, ia) {
@@ -31737,6 +33987,79 @@ class PipelineStateManager {
       const psoInfo = new PipelineStateInfo(shader, pipelineLayout, renderPass, inputState, pass.rasterizerState, pass.depthStencilState, pass.blendState, pass.primitive, pass.dynamicStates);
       pso = device.createPipelineState(psoInfo);
       shaders.set(hash4, pso);
+    }
+    return pso;
+  }
+  static async prepareRenderPipelineStateAsync(device, pass, shader, framebuffer, ia, globalSet, localSet, signal) {
+    var _renderPass$depthSten;
+    if (signal != null && signal.aborted) {
+      throw Object.assign(new Error('AIR_E_PIPELINE_PREPARE_ABORTED'), {
+        name: 'AbortError',
+        code: 'AIR_E_PIPELINE_PREPARE_ABORTED'
+      });
+    }
+    if (device.gfxAPI !== API.WEBGPU) throw new Error('AIR_E_PIPELINE_PREPARE_BACKEND');
+    const gpuFramebuffer = framebuffer == null ? void 0 : framebuffer.gpuFramebuffer;
+    const gpuIA = ia == null ? void 0 : ia.gpuInputAssembler;
+    const renderPass = framebuffer == null ? void 0 : framebuffer.renderPass;
+    if (!pass || !shader || !gpuIA || !renderPass || !(gpuFramebuffer != null && gpuFramebuffer.isOffscreen) || !globalSet || !localSet || !pass.descriptorSet) {
+      throw new Error('AIR_E_PIPELINE_PREPARE_PACKET');
+    }
+    const colors = gpuFramebuffer.gpuColorTextures;
+    const attachments = renderPass.colorAttachments;
+    if (!attachments.length || colors.length !== attachments.length || renderPass.subPasses.length) {
+      throw new Error('AIR_E_PIPELINE_PREPARE_TARGET');
+    }
+    let samples = 1;
+    for (const color of colors) {
+      if (color.resolveTex) samples = color.samples > 1 ? 4 : 1;
+    }
+    const depth = gpuFramebuffer.gpuDepthStencilTexture;
+    const depthAttachment = ((_renderPass$depthSten = renderPass.depthStencilAttachment) == null ? void 0 : _renderPass$depthSten.format) !== Format.UNKNOWN ? renderPass.depthStencilAttachment : null;
+    if (attachments.some((attachment, index) => {
+      var _color$resolveTex;
+      const color = colors[index];
+      return !(color != null && color.gpuTexture) || color.format !== attachment.format || color.samples !== samples || samples > 1 && !((_color$resolveTex = color.resolveTex) != null && _color$resolveTex.gpuTexture) || attachment.sampleCount !== samples;
+    }) || !!depth !== !!depthAttachment || depth && depthAttachment && (!depth.gpuTexture || depth.format !== depthAttachment.format || depth.samples !== samples || depthAttachment.sampleCount !== samples)) {
+      throw new Error('AIR_E_PIPELINE_PREPARE_TARGET');
+    }
+    const sets = [globalSet, pass.descriptorSet, localSet];
+    const bindings = concreteBindings(pass, shader, sets);
+    const views = colors.map(color => {
+      var _color$resolveTex2;
+      return {
+        color: color.gpuTexture,
+        resolve: (_color$resolveTex2 = color.resolveTex) == null ? void 0 : _color$resolveTex2.gpuTexture,
+        format: color.format,
+        samples: color.samples
+      };
+    });
+    const depthView = depth == null ? void 0 : depth.gpuTexture,
+      depthFormat = depth == null ? void 0 : depth.format,
+      depthSamples = depth == null ? void 0 : depth.samples;
+    const hash = renderPass.hash,
+      passHash = pass.hash,
+      shaderID = shader.typedID,
+      iaHash = ia.attributesHash;
+    const pso = this.getOrCreatePipelineState(device, pass, shader, renderPass, ia);
+    if (typeof pso.prepareAsync !== 'function') throw new Error('AIR_E_PIPELINE_PREPARE_BACKEND');
+    await pso.prepareAsync({
+      ...gpuIA,
+      samples
+    }, sets, signal);
+    const currentFramebuffer = framebuffer.gpuFramebuffer;
+    const currentColors = currentFramebuffer == null ? void 0 : currentFramebuffer.gpuColorTextures;
+    const currentDepth = currentFramebuffer == null ? void 0 : currentFramebuffer.gpuDepthStencilTexture;
+    if (framebuffer.renderPass !== renderPass || renderPass.hash !== hash || currentFramebuffer !== gpuFramebuffer || !(currentFramebuffer != null && currentFramebuffer.isOffscreen) || currentColors.length !== views.length || currentColors.some((color, index) => {
+      var _color$resolveTex3;
+      const view = views[index];
+      return color.gpuTexture !== view.color || ((_color$resolveTex3 = color.resolveTex) == null ? void 0 : _color$resolveTex3.gpuTexture) !== view.resolve || color.format !== view.format || color.samples !== view.samples;
+    }) || (currentDepth == null ? void 0 : currentDepth.gpuTexture) !== depthView || (currentDepth == null ? void 0 : currentDepth.format) !== depthFormat || (currentDepth == null ? void 0 : currentDepth.samples) !== depthSamples || pass.hash !== passHash || pass.descriptorSet !== sets[1] || shader.typedID !== shaderID || ia.attributesHash !== iaHash || ia.gpuInputAssembler !== gpuIA) {
+      throw new Error('AIR_E_PIPELINE_PREPARE_PACKET_STALE');
+    }
+    const current = concreteBindings(pass, shader, sets);
+    if (bindings.length !== current.length || bindings.some((value, index) => value !== current[index])) {
+      throw new Error('AIR_E_PIPELINE_PREPARE_PACKET_STALE');
     }
     return pso;
   }
@@ -31807,7 +34130,76 @@ function renderProfiler(device, renderPass, cmdBuff, profiler, camera) {
   cmdBuff.draw(inputAssembler);
 }
 
-var _dec$3d, _dec2$2q, _class$3e, _class2$2A, _initializer$2w, _initializer2$24, _initializer3$1y, _initializer4$1i, _initializer5$13;
+const sceneColorCameras = new WeakSet();
+function setAirTransmissionCaptureCamera(camera, active) {
+  if (!camera) return;
+  if (active) sceneColorCameras.add(camera);else sceneColorCameras.delete(camera);
+}
+function isAirTransmissionCaptureCamera(camera) {
+  return sceneColorCameras.has(camera);
+}
+function excludeAirTransmissionCaptureSubModel(subModel) {
+  var _passes$, _passes$$blendState$t;
+  const passes = subModel.passes;
+  return !!((_passes$ = passes[0]) != null && (_passes$$blendState$t = _passes$.blendState.targets[0]) != null && _passes$$blendState$t.blend) || passes.some(pass => !!pass.defines.USE_AIR_TRANSMISSION);
+}
+const mainViewBinders = new WeakMap();
+function setAirTransmissionMainViewBinder(camera, binder) {
+  if (!camera) return;
+  if (binder) mainViewBinders.set(camera, binder);else mainViewBinders.delete(camera);
+}
+function hasAirTransmissionMainViewBinder(camera) {
+  return !!camera && mainViewBinders.has(camera);
+}
+function beginAirTransmissionMainView(camera) {
+  var _mainViewBinders$get;
+  return camera ? (_mainViewBinders$get = mainViewBinders.get(camera)) == null ? void 0 : _mainViewBinders$get() : undefined;
+}
+let activeViewDescriptor;
+function beginAirTransmissionDescriptorScope(resolver) {
+  const before = activeViewDescriptor;
+  activeViewDescriptor = resolver;
+  return () => {
+    activeViewDescriptor = before;
+  };
+}
+function resolveAirTransmissionDrawDescriptor(pass) {
+  return activeViewDescriptor && pass.defines.USE_AIR_TRANSMISSION ? activeViewDescriptor(pass) : pass.descriptorSet;
+}
+const runtimeTransmissionProperties = new WeakMap();
+function setAirTransmissionRuntimeProperty(material, property, value) {
+  var _entries;
+  let entries = runtimeTransmissionProperties.get(material);
+  let entry = (_entries = entries) == null ? void 0 : _entries.get(property);
+  if (!entry) {
+    const authored = new Map();
+    material.passes.forEach((pass, i) => {
+      authored.set(pass.propertyIndex, material.getProperty(property, i));
+    });
+    entry = {
+      authored,
+      borrowed: value
+    };
+  }
+  material.setProperty(property, value);
+  entry.borrowed = value;
+  if (!entries) runtimeTransmissionProperties.set(material, entries = new Map());
+  entries.set(property, entry);
+}
+function restoreAirTransmissionCopiedProperties(source, propertyIndex, copied) {
+  const entries = runtimeTransmissionProperties.get(source);
+  if (!entries) return;
+  for (const [property, entry] of entries) {
+    if (Object.prototype.hasOwnProperty.call(copied, property) && copied[property] === entry.borrowed && entry.authored.has(propertyIndex)) {
+      copied[property] = entry.authored.get(propertyIndex);
+    }
+  }
+}
+function clearAirTransmissionRuntimeProperties(material) {
+  runtimeTransmissionProperties.delete(material);
+}
+
+var _dec$3d, _dec2$2q, _class$3e, _class2$2A, _initializer$2w, _initializer2$24, _initializer3$1y, _initializer4$1j, _initializer5$13;
 let Material = (_dec$3d = ccclass$x('cc.Material'), _dec2$2q = type$b(EffectAsset), _dec$3d(_class$3e = (_class2$2A = class Material extends Asset {
   static getHash(material) {
     let hash = 0;
@@ -31821,7 +34213,7 @@ let Material = (_dec$3d = ccclass$x('cc.Material'), _dec2$2q = type$b(EffectAsse
     this._effectAsset = _initializer$2w && _initializer$2w();
     this._techIdx = _initializer2$24 && _initializer2$24();
     this._defines = _initializer3$1y && _initializer3$1y();
-    this._states = _initializer4$1i && _initializer4$1i();
+    this._states = _initializer4$1j && _initializer4$1j();
     this._props = _initializer5$13 && _initializer5$13();
     this._passes = [];
     this._hash = 0;
@@ -31963,6 +34355,7 @@ let Material = (_dec$3d = ccclass$x('cc.Material'), _dec2$2q = type$b(EffectAsse
       this._props[i] = {
         ...mat._props[i]
       };
+      if (mat !== this) restoreAirTransmissionCopiedProperties(mat, i, this._props[i]);
     }
     this._defines.length = mat._defines.length;
     for (let i = 0; i < mat._defines.length; i++) {
@@ -32151,7 +34544,7 @@ let Material = (_dec$3d = ccclass$x('cc.Material'), _dec2$2q = type$b(EffectAsse
   return 0;
 }), _initializer3$1y = applyDecoratedInitializer(_class2$2A.prototype, "_defines", [serializable$c], function () {
   return [];
-}), _initializer4$1i = applyDecoratedInitializer(_class2$2A.prototype, "_states", [serializable$c], function () {
+}), _initializer4$1j = applyDecoratedInitializer(_class2$2A.prototype, "_states", [serializable$c], function () {
   return [];
 }), _initializer5$13 = applyDecoratedInitializer(_class2$2A.prototype, "_props", [serializable$c], function () {
   return [];
@@ -32529,6 +34922,15 @@ class Event {
   reuse(type, bubbles) {
     this.type = type;
     this.bubbles = bubbles || false;
+  }
+  stopPropagation() {
+    this.propagationStopped = true;
+  }
+  stopImmediatePropagation() {
+    this.propagationImmediateStopped = this.propagationStopped = true;
+  }
+  stopPropagationImmediate() {
+    this.stopImmediatePropagation();
   }
   isStopped() {
     return this.propagationStopped || this.propagationImmediateStopped;
@@ -33202,10 +35604,11 @@ class NodeEventProcessor {
       }
     }
   }
-  reattach() {
+  reattach(excludedMask) {
     this.node.walk(node => {
       const eventProcessor = node.eventProcessor;
-      const currentMaskList = eventProcessor._searchComponentsInParent(NodeEventProcessor._maskComp);
+      if (!eventProcessor) return;
+      const currentMaskList = eventProcessor._searchComponentsInParent(NodeEventProcessor._maskComp, excludedMask);
       eventProcessor.maskList = currentMaskList;
     });
   }
@@ -33293,8 +35696,8 @@ class NodeEventProcessor {
       target = cachedArray[i];
       if (target.eventProcessor.capturingTarget) {
         event.currentTarget = target;
-        target.eventProcessor.capturingTarget.emit(event.type, event, cachedArray);
-        if (event.propagationStopped) {
+        target.eventProcessor.capturingTarget.emitNodeEvent(event.type, event, cachedArray);
+        if (event.propagationStopped || event.propagationImmediateStopped) {
           _arrayPool.free(cachedArray);
           return;
         }
@@ -33303,12 +35706,12 @@ class NodeEventProcessor {
     event.eventPhase = 2;
     event.currentTarget = owner;
     if (this.capturingTarget) {
-      this.capturingTarget.emit(event.type, event);
+      this.capturingTarget.emitNodeEvent(event.type, event);
     }
     if (!event.propagationImmediateStopped && this.bubblingTarget) {
-      this.bubblingTarget.emit(event.type, event);
+      this.bubblingTarget.emitNodeEvent(event.type, event);
     }
-    if (!event.propagationStopped && event.bubbles) {
+    if (!event.propagationStopped && !event.propagationImmediateStopped && event.bubbles) {
       cachedArray.length = 0;
       this.getBubblingTargets(event.type, cachedArray);
       event.eventPhase = 3;
@@ -33316,8 +35719,8 @@ class NodeEventProcessor {
         target = cachedArray[i];
         if (target.eventProcessor.bubblingTarget) {
           event.currentTarget = target;
-          target.eventProcessor.bubblingTarget.emit(event.type, event);
-          if (event.propagationStopped) {
+          target.eventProcessor.bubblingTarget.emitNodeEvent(event.type, event);
+          if (event.propagationStopped || event.propagationImmediateStopped) {
             _arrayPool.free(cachedArray);
             return;
           }
@@ -33359,14 +35762,14 @@ class NodeEventProcessor {
   onUpdatingSiblingIndex() {
     globalCallbacksInvoker.emit(DispatcherEventType.MARK_LIST_DIRTY);
   }
-  _searchComponentsInParent(ctor) {
+  _searchComponentsInParent(ctor, excluded) {
     const node = this.node;
     if (ctor) {
       let index = 0;
       let list = [];
       for (let curr = node; curr && cclegacy.Node.isNode(curr); curr = curr.parent, ++index) {
         const comp = curr.getComponent(ctor);
-        if (comp) {
+        if (comp && comp !== excluded) {
           const next = {
             index,
             comp
@@ -33635,7 +36038,7 @@ NodeEventProcessor._maskComp = null;
 NodeEventProcessor.callbacksInvoker = globalCallbacksInvoker;
 cclegacy.NodeEventProcessor = NodeEventProcessor;
 
-var _dec$3c, _dec2$2p, _dec3$1F, _class$3d, _class2$2z, _initializer$2v, _initializer2$23, _initializer3$1x, _initializer4$1h, _initializer5$12, _initializer6$R, _initializer7$G, _initializer8$D, _initializer9$y, _initializer0$v, _initializer1$t, _Node;
+var _dec$3c, _dec2$2p, _dec3$1F, _class$3d, _class2$2z, _initializer$2v, _initializer2$23, _initializer3$1x, _initializer4$1i, _initializer5$12, _initializer6$R, _initializer7$G, _initializer8$D, _initializer9$y, _initializer0$v, _initializer1$t, _Node;
 const Destroying = CCObjectFlags.Destroying;
 const DontDestroy = CCObjectFlags.DontDestroy;
 const Deactivating$1 = CCObjectFlags.Deactivating;
@@ -34281,7 +36684,7 @@ let Node$1 = (_dec$3c = ccclass$x('cc.Node'), _dec2$2p = type$b(Vec3), _dec3$1F 
     this._parent = _initializer$2v && _initializer$2v();
     this._children = _initializer2$23 && _initializer2$23();
     this._active = _initializer3$1x && _initializer3$1x();
-    this._components = _initializer4$1h && _initializer4$1h();
+    this._components = _initializer4$1i && _initializer4$1i();
     this._prefab = _initializer5$12 && _initializer5$12();
     this._scene = null;
     this._activeInHierarchy = false;
@@ -35043,7 +37446,7 @@ let Node$1 = (_dec$3c = ccclass$x('cc.Node'), _dec2$2p = type$b(Vec3), _dec3$1F 
   return [];
 }), _initializer3$1x = applyDecoratedInitializer(_class2$2z.prototype, "_active", [serializable$c], function () {
   return true;
-}), _initializer4$1h = applyDecoratedInitializer(_class2$2z.prototype, "_components", [serializable$c], function () {
+}), _initializer4$1i = applyDecoratedInitializer(_class2$2z.prototype, "_components", [serializable$c], function () {
   return [];
 }), _initializer5$12 = applyDecoratedInitializer(_class2$2z.prototype, "_prefab", [serializable$c], function () {
   return null;
@@ -39452,7 +41855,7 @@ class RenderingSubMesh {
   }
 }
 
-var _dec$3a, _dec2$2o, _dec3$1E, _dec4$1c, _dec5$13, _class$3b, _class2$2y, _initializer$2u, _initializer2$22, _initializer3$1w, _initializer4$1g, _initializer5$11, _initializer6$Q, _dec6$P, _dec7$E, _dec8$t, _dec9$p, _dec0$f, _dec1$a, _dec10$a, _dec11$9, _dec12$8, _dec13$7, _dec14$6, _dec15$6, _dec16$6, _dec17$6, _dec18$6, _class3$k, _class4$k, _initializer7$F, _initializer8$C, _initializer9$x, _initializer0$u, _initializer1$s, _initializer10$p, _initializer11$m, _initializer12$i, _initializer13$e, _initializer14$e, _initializer15$b, _dec19$6, _dec20$6, _dec21$6, _dec22$6, _dec23$6, _dec24$6, _dec25$6, _dec26$6, _class5$8, _class6$6, _initializer16$b, _initializer17$a, _initializer18$8, _initializer19$8, _initializer20$7, _initializer21$7, _initializer22$6, _initializer23$5, _initializer24$5, _initializer25$4, _FogInfo, _dec27$5, _dec28$4, _dec29$4, _dec30$3, _dec31$3, _dec32$3, _class7$5, _class8$5, _initializer26$4, _initializer27$4, _initializer28$4, _initializer29$4, _initializer30$4, _initializer31$4, _initializer32$4, _initializer33$4, _dec33$3, _dec34$3, _class9$5, _class0$5, _initializer34$3, _initializer35$3, _initializer36$3, _initializer37$3, _dec35$3, _dec36$3, _dec37$3, _class1$3, _class10$3, _initializer38$3, _initializer39$3, _initializer40$2, _dec38$2, _dec39$2, _class11$2, _class12$2, _initializer41$2, _dec40$2, _dec41$2, _dec42$2, _dec43$2, _dec44$2, _dec45$2, _class13$2, _class14$2, _initializer42$1, _initializer43$1, _initializer44$1, _initializer45, _initializer46, _initializer47, _initializer48, _initializer49, _initializer50, _dec46$1, _dec47$1, _class15, _class16, _initializer51, _initializer52, _initializer53, _initializer54, _initializer55, _initializer56, _initializer57, _initializer58, _initializer59, _initializer60;
+var _dec$3a, _dec2$2o, _dec3$1E, _dec4$1c, _dec5$13, _class$3b, _class2$2y, _initializer$2u, _initializer2$22, _initializer3$1w, _initializer4$1h, _initializer5$11, _initializer6$Q, _dec6$P, _dec7$E, _dec8$t, _dec9$p, _dec0$f, _dec1$a, _dec10$a, _dec11$9, _dec12$8, _dec13$7, _dec14$6, _dec15$6, _dec16$6, _dec17$6, _dec18$6, _class3$k, _class4$k, _initializer7$F, _initializer8$C, _initializer9$x, _initializer0$u, _initializer1$s, _initializer10$p, _initializer11$m, _initializer12$i, _initializer13$e, _initializer14$e, _initializer15$b, _dec19$6, _dec20$6, _dec21$6, _dec22$6, _dec23$6, _dec24$6, _dec25$6, _dec26$6, _class5$8, _class6$6, _initializer16$b, _initializer17$a, _initializer18$8, _initializer19$8, _initializer20$7, _initializer21$7, _initializer22$6, _initializer23$5, _initializer24$5, _initializer25$4, _FogInfo, _dec27$5, _dec28$4, _dec29$4, _dec30$3, _dec31$3, _dec32$3, _class7$5, _class8$5, _initializer26$4, _initializer27$4, _initializer28$4, _initializer29$4, _initializer30$4, _initializer31$4, _initializer32$4, _initializer33$4, _dec33$3, _dec34$3, _class9$5, _class0$5, _initializer34$3, _initializer35$3, _initializer36$3, _initializer37$3, _dec35$3, _dec36$3, _dec37$3, _class1$3, _class10$3, _initializer38$3, _initializer39$3, _initializer40$2, _dec38$2, _dec39$2, _class11$2, _class12$2, _initializer41$2, _dec40$2, _dec41$2, _dec42$2, _dec43$2, _dec44$2, _dec45$2, _class13$2, _class14$2, _initializer42$1, _initializer43$1, _initializer44$1, _initializer45, _initializer46, _initializer47, _initializer48, _initializer49, _initializer50, _dec46$1, _dec47$1, _class15, _class16, _initializer51, _initializer52, _initializer53, _initializer54, _initializer55, _initializer56, _initializer57, _initializer58, _initializer59, _initializer60;
 const _up = new Vec3(0, 1, 0);
 const _v3$3 = new Vec3();
 const _v4$1 = new Vec4();
@@ -39471,7 +41874,7 @@ let AmbientInfo = (_dec$3a = ccclass$x('cc.AmbientInfo'), _dec2$2o = type$b(CCFl
     this._skyColorHDR = _initializer$2u && _initializer$2u();
     this._skyIllumHDR = _initializer2$22 && _initializer2$22();
     this._groundAlbedoHDR = _initializer3$1w && _initializer3$1w();
-    this._skyColorLDR = _initializer4$1g && _initializer4$1g();
+    this._skyColorLDR = _initializer4$1h && _initializer4$1h();
     this._skyIllumLDR = _initializer5$11 && _initializer5$11();
     this._groundAlbedoLDR = _initializer6$Q && _initializer6$Q();
     this._resource = null;
@@ -39575,7 +41978,7 @@ let AmbientInfo = (_dec$3a = ccclass$x('cc.AmbientInfo'), _dec2$2o = type$b(CCFl
   return Ambient.SKY_ILLUM;
 }), _initializer3$1w = applyDecoratedInitializer(_class2$2y.prototype, "_groundAlbedoHDR", [serializable$c, _dec5$13], function () {
   return new Vec4(0.2, 0.2, 0.2, 1.0);
-}), _initializer4$1g = applyDecoratedInitializer(_class2$2y.prototype, "_skyColorLDR", [serializable$c], function () {
+}), _initializer4$1h = applyDecoratedInitializer(_class2$2y.prototype, "_skyColorLDR", [serializable$c], function () {
   return new Vec4(0.2, 0.5, 0.8, 1.0);
 }), _initializer5$11 = applyDecoratedInitializer(_class2$2y.prototype, "_skyIllumLDR", [serializable$c], function () {
   return Ambient.SKY_ILLUM;
@@ -40535,7 +42938,7 @@ let SceneGlobals = (_dec46$1 = ccclass$x('cc.SceneGlobals'), _dec47$1 = type$b(S
 }), _class16)) || _class15);
 legacyCC.SceneGlobals = SceneGlobals;
 
-var _dec$39, _dec2$2n, _class$3a, _class2$2x, _initializer$2t, _dec3$1D, _dec4$1b, _dec5$12, _dec6$O, _dec7$D, _dec8$s, _class3$j, _class4$j, _initializer2$21, _initializer3$1v, _initializer4$1f, _initializer5$10, _initializer6$P, _dec9$o, _class5$7, _class6$5, _initializer7$E, _dec0$e, _dec1$9, _dec10$9, _class7$4, _class8$4, _initializer8$B, _initializer9$w, _initializer0$t, _dec11$8, _dec12$7, _dec13$6, _class9$4, _class0$4, _initializer1$r, _initializer10$o, _dec14$5, _dec15$5, _dec16$5, _class1$2, _class10$2, _initializer11$l, _initializer12$h, _dec17$5, _dec18$5, _dec19$5, _dec20$5, _dec21$5, _dec22$5, _class11$1, _class12$1, _initializer13$d, _initializer14$d, _initializer15$a, _initializer16$a, _initializer17$9, _initializer18$7, _dec23$5, _dec24$5, _dec25$5, _dec26$5, _class13$1, _class14$1, _initializer19$7, _initializer20$6, _initializer21$6, _initializer22$5, _initializer23$4, _initializer24$4;
+var _dec$39, _dec2$2n, _class$3a, _class2$2x, _initializer$2t, _dec3$1D, _dec4$1b, _dec5$12, _dec6$O, _dec7$D, _dec8$s, _class3$j, _class4$j, _initializer2$21, _initializer3$1v, _initializer4$1g, _initializer5$10, _initializer6$P, _dec9$o, _class5$7, _class6$5, _initializer7$E, _dec0$e, _dec1$9, _dec10$9, _class7$4, _class8$4, _initializer8$B, _initializer9$w, _initializer0$t, _dec11$8, _dec12$7, _dec13$6, _class9$4, _class0$4, _initializer1$r, _initializer10$o, _dec14$5, _dec15$5, _dec16$5, _class1$2, _class10$2, _initializer11$l, _initializer12$h, _dec17$5, _dec18$5, _dec19$5, _dec20$5, _dec21$5, _dec22$5, _class11$1, _class12$1, _initializer13$d, _initializer14$d, _initializer15$a, _initializer16$a, _initializer17$9, _initializer18$7, _dec23$5, _dec24$5, _dec25$5, _dec26$5, _class13$1, _class14$1, _initializer19$7, _initializer20$6, _initializer21$6, _initializer22$5, _initializer23$4, _initializer24$4;
 let TargetInfo = (_dec$39 = ccclass$x('cc.TargetInfo'), _dec2$2n = type$b([CCString]), _dec$39(_class$3a = (_class2$2x = class TargetInfo {
   constructor() {
     this.localID = _initializer$2t && _initializer$2t();
@@ -40547,7 +42950,7 @@ let TargetOverrideInfo = (_dec3$1D = ccclass$x('cc.TargetOverrideInfo'), _dec4$1
   constructor() {
     this.source = _initializer2$21 && _initializer2$21();
     this.sourceInfo = _initializer3$1v && _initializer3$1v();
-    this.propertyPath = _initializer4$1f && _initializer4$1f();
+    this.propertyPath = _initializer4$1g && _initializer4$1g();
     this.target = _initializer5$10 && _initializer5$10();
     this.targetInfo = _initializer6$P && _initializer6$P();
   }
@@ -40555,7 +42958,7 @@ let TargetOverrideInfo = (_dec3$1D = ccclass$x('cc.TargetOverrideInfo'), _dec4$1
   return null;
 }), _initializer3$1v = applyDecoratedInitializer(_class4$j.prototype, "sourceInfo", [serializable$c, _dec5$12], function () {
   return null;
-}), _initializer4$1f = applyDecoratedInitializer(_class4$j.prototype, "propertyPath", [serializable$c, _dec6$O], function () {
+}), _initializer4$1g = applyDecoratedInitializer(_class4$j.prototype, "propertyPath", [serializable$c, _dec6$O], function () {
   return [];
 }), _initializer5$10 = applyDecoratedInitializer(_class4$j.prototype, "target", [serializable$c, _dec7$D], function () {
   return null;
@@ -44863,7 +47266,7 @@ let PostProcess = (_dec$34 = ccclass$x('cc.PostProcess'), _dec$34(_class$35 = di
   return false;
 }), _class2$2t)) || _class$35) || _class$35);
 
-var _dec$33, _dec2$2m, _dec3$1C, _dec4$1a, _dec5$11, _dec6$N, _dec7$C, _dec8$r, _dec9$n, _dec0$d, _class$34, _class2$2s, _initializer$2o, _initializer2$1Z, _initializer3$1s, _initializer4$1e, _initializer5$$, _initializer6$O, _initializer7$D, _initializer8$A, _initializer9$v, _initializer0$s, _initializer1$q, _initializer10$n, _initializer11$k, _initializer12$g, _initializer13$c, _initializer14$c, _initializer15$9, _initializer16$9, _initializer17$8, _initializer18$6, _initializer19$6, _initializer20$5, _initializer21$5, _Camera;
+var _dec$33, _dec2$2m, _dec3$1C, _dec4$1a, _dec5$11, _dec6$N, _dec7$C, _dec8$r, _dec9$n, _dec0$d, _class$34, _class2$2s, _initializer$2o, _initializer2$1Z, _initializer3$1s, _initializer4$1f, _initializer5$$, _initializer6$O, _initializer7$D, _initializer8$A, _initializer9$v, _initializer0$s, _initializer1$q, _initializer10$n, _initializer11$k, _initializer12$g, _initializer13$c, _initializer14$c, _initializer15$9, _initializer16$9, _initializer17$8, _initializer18$6, _initializer19$6, _initializer20$5, _initializer21$5, _Camera;
 const _temp_vec3_1$1 = new Vec3();
 const ProjectionType = Enum(CameraProjection);
 const FOVAxis = Enum(CameraFOVAxis);
@@ -44886,7 +47289,7 @@ let Camera = (_dec$33 = ccclass$x('cc.Camera'), _dec2$2m = type$b(Layers.BitMask
     this._projection = _initializer$2o && _initializer$2o();
     this._priority = _initializer2$1Z && _initializer2$1Z();
     this._fov = _initializer3$1s && _initializer3$1s();
-    this._fovAxis = _initializer4$1e && _initializer4$1e();
+    this._fovAxis = _initializer4$1f && _initializer4$1f();
     this._orthoHeight = _initializer5$$ && _initializer5$$();
     this._orthoWidth = _initializer6$O && _initializer6$O();
     this._near = _initializer7$D && _initializer7$D();
@@ -45303,7 +47706,7 @@ let Camera = (_dec$33 = ccclass$x('cc.Camera'), _dec2$2m = type$b(Layers.BitMask
   return 0;
 }), _initializer3$1s = applyDecoratedInitializer(_class2$2s.prototype, "_fov", [serializable$c], function () {
   return 45;
-}), _initializer4$1e = applyDecoratedInitializer(_class2$2s.prototype, "_fovAxis", [serializable$c], function () {
+}), _initializer4$1f = applyDecoratedInitializer(_class2$2s.prototype, "_fovAxis", [serializable$c], function () {
   return FOVAxis.VERTICAL;
 }), _initializer5$$ = applyDecoratedInitializer(_class2$2s.prototype, "_orthoHeight", [serializable$c], function () {
   return 10;
@@ -49467,8 +51870,14 @@ function dynamicOptions(value) {
   }
   return result;
 }
+function dynamicIndexStride(value, options) {
+  var _value$primitiveMode;
+  if (!value.indices16) return value.indices32 ? 4 : 0;
+  const mode = (_value$primitiveMode = value.primitiveMode) !== null && _value$primitiveMode !== void 0 ? _value$primitiveMode : PrimitiveMode.TRIANGLE_LIST;
+  return options.maxSubMeshVertices >= 0x10000 && (mode === PrimitiveMode.TRIANGLE_LIST || mode === PrimitiveMode.LINE_LIST || mode === PrimitiveMode.POINT_LIST) ? 4 : 2;
+}
 function planDynamicUpdate(struct, bytes, primitiveIndex, value) {
-  var _value$indices;
+  var _value$indices, _info$indexInputStrid;
   if (!struct.dynamic) meshFailure('AIR_E_MESH_NOT_DYNAMIC', 'updateSubMesh requires a dynamic mesh', {
     primitiveIndex
   });
@@ -49527,10 +51936,11 @@ function planDynamicUpdate(struct, bytes, primitiveIndex, value) {
   if (!indexView && supplied !== undefined) meshFailure('AIR_E_MESH_INDEX_LAYOUT', 'mesh was created without an index buffer', {
     primitiveIndex
   });
-  if (indexView && (value.indices16 && indexView.stride !== 2 || value.indices32 && indexView.stride !== 4)) meshFailure('AIR_E_MESH_INDEX_TYPE', 'index width must match the reserved buffer', {
+  const inputStride = (_info$indexInputStrid = info.indexInputStride) !== null && _info$indexInputStrid !== void 0 ? _info$indexInputStrid : indexView == null ? void 0 : indexView.stride;
+  if (indexView && (value.indices16 && inputStride !== 2 || value.indices32 && inputStride !== 4)) meshFailure('AIR_E_MESH_INDEX_TYPE', 'index width must match the reserved buffer', {
     primitiveIndex
   });
-  if (supplied && (supplied.length > info.maxSubMeshIndices || supplied.byteLength > indexView.length)) meshFailure('AIR_E_MESH_CAPACITY', 'indices exceed reserved capacity', {
+  if (supplied && (supplied.length > info.maxSubMeshIndices || supplied.length * indexView.stride > indexView.length)) meshFailure('AIR_E_MESH_CAPACITY', 'indices exceed reserved capacity', {
     primitiveIndex
   });
   const effectiveIndices = supplied !== null && supplied !== void 0 ? supplied : indexView ? indexView.stride === 2 ? new Uint16Array(bytes.buffer, bytes.byteOffset + indexView.offset, indexView.count) : new Uint32Array(bytes.buffer, bytes.byteOffset + indexView.offset, indexView.count) : undefined;
@@ -49539,9 +51949,10 @@ function planDynamicUpdate(struct, bytes, primitiveIndex, value) {
     index,
     vertexCount
   });
+  const gpuIndices = supplied instanceof Uint16Array && indexView.stride === 4 ? new Uint32Array(supplied) : supplied;
   return {
     streams,
-    indices: supplied,
+    indices: gpuIndices,
     vertexCount,
     primitive
   };
@@ -49609,10 +52020,39 @@ function validateDynamicCreation(geometry, options, primitiveIndex) {
     index,
     vertexCount: count
   });
-  const bytes = options.maxSubMeshes * (options.maxSubMeshVertices * [...channels.keys()].reduce((n, key) => n + sizes[key] * 4, 0) + options.maxSubMeshIndices * (geometry.indices32 ? 4 : geometry.indices16 ? 2 : 0) + 4);
+  const bytes = options.maxSubMeshes * (options.maxSubMeshVertices * [...channels.keys()].reduce((n, key) => n + sizes[key] * 4, 0) + options.maxSubMeshIndices * dynamicIndexStride(geometry, options) + 4);
   if (!Number.isSafeInteger(bytes) || bytes > 512 * 1024 * 1024) meshFailure('AIR_E_MESH_CAPACITY', 'dynamic reservation exceeds the 512 MiB safety limit', {
     bytes
   });
+}
+function uploadOwnedDynamicStream(buffer, shadow, next, previousLength, elementBytes = 4) {
+  if (!Number.isSafeInteger(elementBytes) || elementBytes < 4 || elementBytes % 4) meshFailure('AIR_E_MESH_LAYOUT', 'dirty element stride must align to four bytes');
+  const result = {
+    calls: 0,
+    bytes: 0,
+    paddedBytes: 0
+  };
+  let start = -1;
+  const flush = end => {
+    if (start < 0) return;
+    const data = next.subarray(start, end);
+    buffer.update(data, data.byteLength % 4 ? undefined : data.byteLength, start);
+    result.calls++;
+    result.bytes += data.byteLength;
+    result.paddedBytes += Math.ceil(data.byteLength / 4) * 4;
+    start = -1;
+  };
+  for (let i = 0; i < next.byteLength; i += elementBytes) {
+    const end = Math.min(i + elementBytes, next.byteLength);
+    let changed = end > previousLength;
+    for (let j = i; !changed && j < end; ++j) changed = next[j] !== shadow[j];
+    if (changed) {
+      if (start < 0) start = i;
+    } else flush(i);
+  }
+  flush(next.byteLength);
+  shadow.set(next);
+  return result;
 }
 
 function createMorphRendering(mesh, gfxDevice) {
@@ -50646,7 +53086,7 @@ let Mesh = (_dec$2_ = ccclass$x('cc.Mesh'), _dec$2_(_class$2$ = (_class2$2o = (_
       }
     }
   }
-  updateSubMesh(primitiveIndex, dynamicGeometry) {
+  updateSubMesh(primitiveIndex, dynamicGeometry, options) {
     var _dynamicGeometry$posi;
     const plan = planDynamicUpdate(this._struct, this._data, primitiveIndex, dynamicGeometry);
     if (!this._initialized || !this._renderingSubMeshes) meshFailure('AIR_E_MESH_NOT_READY', 'initialize the dynamic mesh before updateSubMesh', {
@@ -50655,6 +53095,16 @@ let Mesh = (_dec$2_ = ccclass$x('cc.Mesh'), _dec$2_(_class$2$ = (_class2$2o = (_
     const dynamic = this._struct.dynamic,
       subMesh = this._renderingSubMeshes[primitiveIndex];
     const drawInfo = subMesh.drawInfo;
+    const receipt = {
+      calls: 0,
+      bytes: 0,
+      paddedBytes: 0
+    };
+    const add = written => {
+      receipt.calls += written.calls;
+      receipt.bytes += written.bytes;
+      receipt.paddedBytes += written.paddedBytes;
+    };
     for (const {
       stream,
       bundle,
@@ -50663,8 +53113,11 @@ let Mesh = (_dec$2_ = ccclass$x('cc.Mesh'), _dec$2_(_class$2$ = (_class2$2o = (_
     } of plan.streams) {
       if (values.byteLength) {
         const source = new Uint8Array(values.buffer, values.byteOffset, values.byteLength);
-        new Uint8Array(this._data.buffer, this._data.byteOffset + bundle.view.offset, values.byteLength).set(source);
-        subMesh.vertexBuffers[stream].update(source, source.byteLength);
+        const shadow = new Uint8Array(this._data.buffer, this._data.byteOffset + bundle.view.offset, values.byteLength);
+        if (options != null && options.ownedRanges) add(uploadOwnedDynamicStream(subMesh.vertexBuffers[stream], shadow, source, bundle.view.count * bundle.view.stride, bundle.view.stride));else {
+          shadow.set(source);
+          subMesh.vertexBuffers[stream].update(source, source.byteLength);
+        }
       }
       bundle.view.count = count;
     }
@@ -50673,8 +53126,11 @@ let Mesh = (_dec$2_ = ccclass$x('cc.Mesh'), _dec$2_(_class$2$ = (_class2$2o = (_
       const view = plan.primitive.indexView,
         source = new Uint8Array(plan.indices.buffer, plan.indices.byteOffset, plan.indices.byteLength);
       if (source.byteLength) {
-        new Uint8Array(this._data.buffer, this._data.byteOffset + view.offset, source.byteLength).set(source);
-        subMesh.indexBuffer.update(source, source.byteLength);
+        const shadow = new Uint8Array(this._data.buffer, this._data.byteOffset + view.offset, source.byteLength);
+        if (options != null && options.ownedRanges) add(uploadOwnedDynamicStream(subMesh.indexBuffer, shadow, source, view.count * view.stride, plan.primitive.primitiveMode === PrimitiveMode.TRIANGLE_LIST ? 12 : 4));else {
+          shadow.set(source);
+          subMesh.indexBuffer.update(source);
+        }
       }
       view.count = plan.indices.length;
       drawInfo.indexCount = plan.indices.length;
@@ -50721,6 +53177,7 @@ let Mesh = (_dec$2_ = ccclass$x('cc.Mesh'), _dec$2_(_class$2$ = (_class2$2o = (_
     this._hash = 0;
     subMesh.invalidateGeometricInfo();
     this.emit(Mesh.EVENT_GEOMETRY_CHANGED, this, primitiveIndex);
+    if (options != null && options.ownedRanges) return receipt;
   }
   destroy() {
     this._boneSpaceBounds = new WeakMap();
@@ -51817,6 +54274,7 @@ function createDynamicMesh(primitiveIndex, geometry, out, options) {
   options = dynamicOptions(options);
   validateDynamicCreation(geometry, options, primitiveIndex);
   if (!deviceManager.gfxDevice) meshFailure('AIR_E_MESH_NOT_READY', 'await createAirApp() before creating a dynamic mesh');
+  const reservedIndexStride = dynamicIndexStride(geometry, options);
   const attributes = [];
   let stream = 0;
   if (geometry.positions) {
@@ -51870,12 +54328,7 @@ function createDynamicMesh(primitiveIndex, geometry, out, options) {
       vertexBundles.push(vertexBundle);
       dataSize += vertexBufferSize;
     }
-    let stride = 0;
-    if (geometry.indices16) {
-      stride = 2;
-    } else if (geometry.indices32) {
-      stride = 4;
-    }
+    const stride = reservedIndexStride;
     if (stride > 0) {
       dataSize += getPadding(dataSize, stride);
       const indexBufferSize = options.maxSubMeshIndices * stride;
@@ -51891,6 +54344,9 @@ function createDynamicMesh(primitiveIndex, geometry, out, options) {
     primitives.push(primitive);
   }
   const dynamicInfo = {
+    ...(geometry.indices16 && reservedIndexStride === 4 ? {
+      indexInputStride: 2
+    } : {}),
     maxSubMeshes: options.maxSubMeshes,
     maxSubMeshVertices: options.maxSubMeshVertices,
     maxSubMeshIndices: options.maxSubMeshIndices
@@ -51984,7 +54440,7 @@ class MorphModel extends Model {
   }
 }
 
-var _dec$2Z, _dec2$2i, _dec3$1A, _dec4$19, _dec5$10, _dec6$M, _dec7$B, _class$2_, _class2$2n, _initializer$2j, _initializer2$1X, _initializer3$1q, _initializer4$1d, _initializer5$_, _initializer6$N, _initializer7$C, _initializer8$z, _initializer9$u, _initializer0$r, _ModelBakeSettings, _dec8$q, _dec9$m, _dec0$c, _dec1$8, _dec10$8, _dec11$7, _dec12$6, _dec13$5, _class3$i, _class4$i, _initializer1$p, _initializer10$m, _initializer11$j, _initializer12$f, _initializer13$b, _initializer14$b, _initializer15$8, _initializer16$8, _initializer17$7, _initializer18$5, _initializer19$5, _MeshRenderer;
+var _dec$2Z, _dec2$2i, _dec3$1A, _dec4$19, _dec5$10, _dec6$M, _dec7$B, _class$2_, _class2$2n, _initializer$2j, _initializer2$1X, _initializer3$1q, _initializer4$1e, _initializer5$_, _initializer6$N, _initializer7$C, _initializer8$z, _initializer9$u, _initializer0$r, _ModelBakeSettings, _dec8$q, _dec9$m, _dec0$c, _dec1$8, _dec10$8, _dec11$7, _dec12$6, _dec13$5, _class3$i, _class4$i, _initializer1$p, _initializer10$m, _initializer11$j, _initializer12$f, _initializer13$b, _initializer14$b, _initializer15$8, _initializer16$8, _initializer17$7, _initializer18$5, _initializer19$5, _MeshRenderer;
 const {
   ccclass: ccclass$s,
   executionOrder,
@@ -52023,7 +54479,7 @@ let ModelBakeSettings = (_dec$2Z = ccclass$s('cc.ModelBakeSettings'), _dec2$2i =
     this.texture = _initializer$2j && _initializer$2j();
     this.uvParam = _initializer2$1X && _initializer2$1X();
     this._bakeable = _initializer3$1q && _initializer3$1q();
-    this._castShadow = _initializer4$1d && _initializer4$1d();
+    this._castShadow = _initializer4$1e && _initializer4$1e();
     this._receiveShadow = _initializer5$_ && _initializer5$_();
     this._lightmapSize = _initializer6$N && _initializer6$N();
     this._useLightProbe = _initializer7$C && _initializer7$C();
@@ -52091,7 +54547,7 @@ let ModelBakeSettings = (_dec$2Z = ccclass$s('cc.ModelBakeSettings'), _dec2$2i =
   return new Vec4();
 }), _initializer3$1q = applyDecoratedInitializer(_class2$2n.prototype, "_bakeable", [serializable$9], function () {
   return false;
-}), _initializer4$1d = applyDecoratedInitializer(_class2$2n.prototype, "_castShadow", [serializable$9], function () {
+}), _initializer4$1e = applyDecoratedInitializer(_class2$2n.prototype, "_castShadow", [serializable$9], function () {
   return false;
 }), _initializer5$_ = applyDecoratedInitializer(_class2$2n.prototype, "_receiveShadow", [_dec2$2i], function () {
   return false;
@@ -52351,7 +54807,14 @@ let MeshRenderer = (_dec8$q = ccclass$s('cc.MeshRenderer'), _dec9$m = executionO
   }
   _onMeshGeometryChanged(mesh) {
     if (mesh === this._mesh && isValid(this, true) && isValid(this.node, true)) {
-      this.onGeometryChanged();
+      var _this$_model;
+      const current = mesh.renderingSubMeshes;
+      const modeled = (_this$_model = this._model) == null ? void 0 : _this$_model.subModels;
+      if (modeled && (modeled.length !== current.length || modeled.some((sub, i) => sub.subMesh !== current[i]))) {
+        this.mesh = mesh;
+      } else {
+        this.onGeometryChanged();
+      }
     }
   }
   onGeometryChanged() {
@@ -53042,7 +55505,7 @@ removeProperty(MeshRenderer.prototype, 'MeshRenderer.prototype', [{
 cclegacy.ModelComponent = MeshRenderer;
 setClassAlias(MeshRenderer, 'cc.ModelComponent');
 
-var _dec$2X, _class$2Y, _class2$2l, _initializer$2h, _initializer2$1V, _initializer3$1o, _dec2$2g, _dec3$1y, _dec4$18, _class3$h, _class4$h, _initializer4$1c, _initializer5$Z, _initializer6$M, _initializer7$B, _initializer8$y, _Light;
+var _dec$2X, _class$2Y, _class2$2l, _initializer$2h, _initializer2$1V, _initializer3$1o, _dec2$2g, _dec3$1y, _dec4$18, _class3$h, _class4$h, _initializer4$1d, _initializer5$Z, _initializer6$M, _initializer7$B, _initializer8$y, _Light;
 const _color_tmp = new Vec3();
 const PhotometricTerm = Enum({
   LUMINOUS_FLUX: 0,
@@ -53144,7 +55607,7 @@ let Light = (_dec2$2g = ccclass$x('cc.Light'), _dec3$1y = type$b(StaticLightSett
   }
   constructor() {
     super();
-    this._color = _initializer4$1c && _initializer4$1c();
+    this._color = _initializer4$1d && _initializer4$1d();
     this._useColorTemperature = _initializer5$Z && _initializer5$Z();
     this._colorTemperature = _initializer6$M && _initializer6$M();
     this._staticSettings = _initializer7$B && _initializer7$B();
@@ -53231,7 +55694,7 @@ let Light = (_dec2$2g = ccclass$x('cc.Light'), _dec3$1y = type$b(StaticLightSett
     }
   }
   _onUpdateReceiveDirLight() {}
-}, _Light.Type = LightType, _Light.PhotometricTerm = PhotometricTerm, _Light), _initializer4$1c = applyDecoratedInitializer(_class4$h.prototype, "_color", [serializable$c], function () {
+}, _Light.Type = LightType, _Light.PhotometricTerm = PhotometricTerm, _Light), _initializer4$1d = applyDecoratedInitializer(_class4$h.prototype, "_color", [serializable$c], function () {
   return Color.WHITE.clone();
 }), _initializer5$Z = applyDecoratedInitializer(_class4$h.prototype, "_useColorTemperature", [serializable$c], function () {
   return false;
@@ -53243,7 +55706,7 @@ let Light = (_dec2$2g = ccclass$x('cc.Light'), _dec3$1y = type$b(StaticLightSett
   return CAMERA_DEFAULT_MASK;
 }), _applyDecoratedDescriptor(_class4$h.prototype, "staticSettings", [_dec3$1y], Object.getOwnPropertyDescriptor(_class4$h.prototype, "staticSettings"), _class4$h.prototype), _applyDecoratedDescriptor(_class4$h.prototype, "visibility", [_dec4$18], Object.getOwnPropertyDescriptor(_class4$h.prototype, "visibility"), _class4$h.prototype), _class4$h)) || _class3$h);
 
-var _dec$2W, _dec2$2f, _dec3$1x, _dec4$17, _dec5$$, _dec6$L, _dec7$A, _dec8$p, _dec9$l, _dec0$b, _dec1$7, _dec10$7, _dec11$6, _dec12$5, _dec13$4, _dec14$4, _dec15$4, _dec16$4, _dec17$4, _dec18$4, _dec19$4, _dec20$4, _dec21$4, _dec22$4, _dec23$4, _dec24$4, _dec25$4, _dec26$4, _dec27$4, _dec28$3, _dec29$3, _dec30$2, _dec31$2, _dec32$2, _dec33$2, _dec34$2, _dec35$2, _dec36$2, _dec37$2, _class$2X, _class2$2k, _initializer$2g, _initializer2$1U, _initializer3$1n, _initializer4$1b, _initializer5$Y, _initializer6$L, _initializer7$A, _initializer8$x, _initializer9$t, _initializer0$q, _initializer1$o, _initializer10$l, _initializer11$i, _initializer12$e, _initializer13$a, _initializer14$a, _initializer15$7, _initializer16$7, _initializer17$6;
+var _dec$2W, _dec2$2f, _dec3$1x, _dec4$17, _dec5$$, _dec6$L, _dec7$A, _dec8$p, _dec9$l, _dec0$b, _dec1$7, _dec10$7, _dec11$6, _dec12$5, _dec13$4, _dec14$4, _dec15$4, _dec16$4, _dec17$4, _dec18$4, _dec19$4, _dec20$4, _dec21$4, _dec22$4, _dec23$4, _dec24$4, _dec25$4, _dec26$4, _dec27$4, _dec28$3, _dec29$3, _dec30$2, _dec31$2, _dec32$2, _dec33$2, _dec34$2, _dec35$2, _dec36$2, _dec37$2, _class$2X, _class2$2k, _initializer$2g, _initializer2$1U, _initializer3$1n, _initializer4$1c, _initializer5$Y, _initializer6$L, _initializer7$A, _initializer8$x, _initializer9$t, _initializer0$q, _initializer1$o, _initializer10$l, _initializer11$i, _initializer12$e, _initializer13$a, _initializer14$a, _initializer15$7, _initializer16$7, _initializer17$6;
 const {
   ccclass: ccclass$r,
   property: property$1,
@@ -53530,7 +55993,7 @@ let DirectionalLight = (_dec$2W = ccclass$r('cc.DirectionalLight'), _dec2$2f = f
     this._illuminanceHDR = _initializer$2g && _initializer$2g();
     this._illuminanceLDR = _initializer2$1U && _initializer2$1U();
     this._shadowEnabled = _initializer3$1n && _initializer3$1n();
-    this._shadowPcf = _initializer4$1b && _initializer4$1b();
+    this._shadowPcf = _initializer4$1c && _initializer4$1c();
     this._shadowBias = _initializer5$Y && _initializer5$Y();
     this._shadowNormalBias = _initializer6$L && _initializer6$L();
     this._shadowSaturation = _initializer7$A && _initializer7$A();
@@ -53607,7 +56070,7 @@ let DirectionalLight = (_dec$2W = ccclass$r('cc.DirectionalLight'), _dec2$2f = f
   return 65000 * Camera$1.standardExposureValue;
 }), _initializer3$1n = applyDecoratedInitializer(_class2$2k.prototype, "_shadowEnabled", [serializable$8], function () {
   return false;
-}), _initializer4$1b = applyDecoratedInitializer(_class2$2k.prototype, "_shadowPcf", [serializable$8], function () {
+}), _initializer4$1c = applyDecoratedInitializer(_class2$2k.prototype, "_shadowPcf", [serializable$8], function () {
   return PCFType.HARD;
 }), _initializer5$Y = applyDecoratedInitializer(_class2$2k.prototype, "_shadowBias", [serializable$8], function () {
   return 0.00001;
@@ -53641,7 +56104,7 @@ let DirectionalLight = (_dec$2W = ccclass$r('cc.DirectionalLight'), _dec2$2f = f
   return 5;
 }), _applyDecoratedDescriptor(_class2$2k.prototype, "illuminance", [_dec3$1x], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "illuminance"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "shadowEnabled", [_dec4$17, _dec5$$], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "shadowEnabled"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "shadowPcf", [_dec6$L, _dec7$A], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "shadowPcf"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "shadowBias", [_dec8$p, _dec9$l], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "shadowBias"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "shadowNormalBias", [_dec0$b, _dec1$7], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "shadowNormalBias"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "shadowSaturation", [_dec10$7, _dec11$6], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "shadowSaturation"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "shadowDistance", [_dec12$5, _dec13$4], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "shadowDistance"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "shadowInvisibleOcclusionRange", [_dec14$4, _dec15$4], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "shadowInvisibleOcclusionRange"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "csmLevel", [_dec16$4, _dec17$4], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "csmLevel"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "enableCSM", [_dec18$4, _dec19$4], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "enableCSM"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "csmLayerLambda", [_dec20$4, _dec21$4], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "csmLayerLambda"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "csmOptimizationMode", [_dec22$4, _dec23$4], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "csmOptimizationMode"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "shadowFixedArea", [_dec24$4, _dec25$4], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "shadowFixedArea"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "shadowNear", [_dec26$4, _dec27$4], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "shadowNear"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "shadowFar", [_dec28$3, _dec29$3], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "shadowFar"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "shadowOrthoSize", [_dec30$2, _dec31$2], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "shadowOrthoSize"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "csmAdvancedOptions", [_dec32$2, _dec33$2], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "csmAdvancedOptions"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "csmLayersTransition", [_dec34$2, _dec35$2], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "csmLayersTransition"), _class2$2k.prototype), _applyDecoratedDescriptor(_class2$2k.prototype, "csmTransitionRange", [_dec36$2, _dec37$2], Object.getOwnPropertyDescriptor(_class2$2k.prototype, "csmTransitionRange"), _class2$2k.prototype), _class2$2k)) || _class$2X);
 
-var _dec$2V, _dec2$2e, _dec3$1w, _dec4$16, _dec5$_, _dec6$K, _dec7$z, _class$2W, _class2$2j, _initializer$2f, _initializer2$1T, _initializer3$1m, _initializer4$1a, _initializer5$X;
+var _dec$2V, _dec2$2e, _dec3$1w, _dec4$16, _dec5$_, _dec6$K, _dec7$z, _class$2W, _class2$2j, _initializer$2f, _initializer2$1T, _initializer3$1m, _initializer4$1b, _initializer5$X;
 let SphereLight = (_dec$2V = ccclass$x('cc.SphereLight'), _dec2$2e = formerlySerializedAs$3('_luminance'), _dec3$1w = type$b(CCInteger), _dec4$16 = type$b(CCInteger), _dec5$_ = type$b(PhotometricTerm), _dec6$K = type$b(CCFloat), _dec7$z = type$b(CCFloat), _dec$2V(_class$2W = (_class2$2j = class SphereLight extends Light {
   get luminousFlux() {
     const isHDR = getPipelineSceneData().isHDR;
@@ -53710,7 +56173,7 @@ let SphereLight = (_dec$2V = ccclass$x('cc.SphereLight'), _dec2$2e = formerlySer
     this._size = _initializer$2f && _initializer$2f();
     this._luminanceHDR = _initializer2$1T && _initializer2$1T();
     this._luminanceLDR = _initializer3$1m && _initializer3$1m();
-    this._term = _initializer4$1a && _initializer4$1a();
+    this._term = _initializer4$1b && _initializer4$1b();
     this._range = _initializer5$X && _initializer5$X();
     this._lightType = SphereLight$1;
   }
@@ -53730,13 +56193,13 @@ let SphereLight = (_dec$2V = ccclass$x('cc.SphereLight'), _dec2$2e = formerlySer
   return 1700 / nt2lm(0.15);
 }), _initializer3$1m = applyDecoratedInitializer(_class2$2j.prototype, "_luminanceLDR", [serializable$c], function () {
   return 1700 / nt2lm(0.15) * Camera$1.standardExposureValue * Camera$1.standardLightMeterScale;
-}), _initializer4$1a = applyDecoratedInitializer(_class2$2j.prototype, "_term", [serializable$c], function () {
+}), _initializer4$1b = applyDecoratedInitializer(_class2$2j.prototype, "_term", [serializable$c], function () {
   return PhotometricTerm.LUMINOUS_FLUX;
 }), _initializer5$X = applyDecoratedInitializer(_class2$2j.prototype, "_range", [serializable$c], function () {
   return 1;
 }), _applyDecoratedDescriptor(_class2$2j.prototype, "luminousFlux", [_dec3$1w], Object.getOwnPropertyDescriptor(_class2$2j.prototype, "luminousFlux"), _class2$2j.prototype), _applyDecoratedDescriptor(_class2$2j.prototype, "luminance", [_dec4$16], Object.getOwnPropertyDescriptor(_class2$2j.prototype, "luminance"), _class2$2j.prototype), _applyDecoratedDescriptor(_class2$2j.prototype, "term", [_dec5$_], Object.getOwnPropertyDescriptor(_class2$2j.prototype, "term"), _class2$2j.prototype), _applyDecoratedDescriptor(_class2$2j.prototype, "size", [_dec6$K], Object.getOwnPropertyDescriptor(_class2$2j.prototype, "size"), _class2$2j.prototype), _applyDecoratedDescriptor(_class2$2j.prototype, "range", [_dec7$z], Object.getOwnPropertyDescriptor(_class2$2j.prototype, "range"), _class2$2j.prototype), _class2$2j)) || _class$2W);
 
-var _dec$2U, _dec2$2d, _dec3$1v, _dec4$15, _dec5$Z, _dec6$J, _dec7$y, _dec8$o, _dec9$k, _dec0$a, _dec1$6, _dec10$6, _class$2V, _class2$2i, _initializer$2e, _initializer2$1S, _initializer3$1l, _initializer4$19, _initializer5$W, _initializer6$K, _initializer7$z, _initializer8$w, _initializer9$s, _initializer0$p, _initializer1$n;
+var _dec$2U, _dec2$2d, _dec3$1v, _dec4$15, _dec5$Z, _dec6$J, _dec7$y, _dec8$o, _dec9$k, _dec0$a, _dec1$6, _dec10$6, _class$2V, _class2$2i, _initializer$2e, _initializer2$1S, _initializer3$1l, _initializer4$1a, _initializer5$W, _initializer6$K, _initializer7$z, _initializer8$w, _initializer9$s, _initializer0$p, _initializer1$n;
 const {
   ccclass: ccclass$q,
   type: type$6,
@@ -53886,7 +56349,7 @@ let SpotLight = (_dec$2U = ccclass$q('cc.SpotLight'), _dec2$2d = formerlySeriali
     this._size = _initializer$2e && _initializer$2e();
     this._luminanceHDR = _initializer2$1S && _initializer2$1S();
     this._luminanceLDR = _initializer3$1l && _initializer3$1l();
-    this._term = _initializer4$19 && _initializer4$19();
+    this._term = _initializer4$1a && _initializer4$1a();
     this._range = _initializer5$W && _initializer5$W();
     this._spotAngle = _initializer6$K && _initializer6$K();
     this._angleAttenuationStrength = _initializer7$z && _initializer7$z();
@@ -53919,7 +56382,7 @@ let SpotLight = (_dec$2U = ccclass$q('cc.SpotLight'), _dec2$2d = formerlySeriali
   return 1700 / nt2lm(0.15);
 }), _initializer3$1l = applyDecoratedInitializer(_class2$2i.prototype, "_luminanceLDR", [serializable$7], function () {
   return 1700 / nt2lm(0.15) * Camera$1.standardExposureValue * Camera$1.standardLightMeterScale;
-}), _initializer4$19 = applyDecoratedInitializer(_class2$2i.prototype, "_term", [serializable$7], function () {
+}), _initializer4$1a = applyDecoratedInitializer(_class2$2i.prototype, "_term", [serializable$7], function () {
   return PhotometricTerm.LUMINOUS_FLUX;
 }), _initializer5$W = applyDecoratedInitializer(_class2$2i.prototype, "_range", [serializable$7], function () {
   return 1;
@@ -53937,7 +56400,7 @@ let SpotLight = (_dec$2U = ccclass$q('cc.SpotLight'), _dec2$2d = formerlySeriali
   return 0.0;
 }), _applyDecoratedDescriptor(_class2$2i.prototype, "term", [_dec3$1v], Object.getOwnPropertyDescriptor(_class2$2i.prototype, "term"), _class2$2i.prototype), _applyDecoratedDescriptor(_class2$2i.prototype, "size", [_dec4$15], Object.getOwnPropertyDescriptor(_class2$2i.prototype, "size"), _class2$2i.prototype), _applyDecoratedDescriptor(_class2$2i.prototype, "shadowEnabled", [_dec5$Z, _dec6$J], Object.getOwnPropertyDescriptor(_class2$2i.prototype, "shadowEnabled"), _class2$2i.prototype), _applyDecoratedDescriptor(_class2$2i.prototype, "shadowPcf", [_dec7$y, _dec8$o], Object.getOwnPropertyDescriptor(_class2$2i.prototype, "shadowPcf"), _class2$2i.prototype), _applyDecoratedDescriptor(_class2$2i.prototype, "shadowBias", [_dec9$k, _dec0$a], Object.getOwnPropertyDescriptor(_class2$2i.prototype, "shadowBias"), _class2$2i.prototype), _applyDecoratedDescriptor(_class2$2i.prototype, "shadowNormalBias", [_dec1$6, _dec10$6], Object.getOwnPropertyDescriptor(_class2$2i.prototype, "shadowNormalBias"), _class2$2i.prototype), _class2$2i)) || _class$2V);
 
-var _dec$2T, _dec2$2c, _dec3$1u, _dec4$14, _dec5$Y, _dec6$I, _class$2U, _class2$2h, _initializer$2d, _initializer2$1R, _initializer3$1k, _initializer4$18;
+var _dec$2T, _dec2$2c, _dec3$1u, _dec4$14, _dec5$Y, _dec6$I, _class$2U, _class2$2h, _initializer$2d, _initializer2$1R, _initializer3$1k, _initializer4$19;
 let PointLight = (_dec$2T = ccclass$x('cc.PointLight'), _dec2$2c = formerlySerializedAs$3('_luminance'), _dec3$1u = type$b(CCInteger), _dec4$14 = type$b(CCInteger), _dec5$Y = type$b(PhotometricTerm), _dec6$I = type$b(CCFloat), _dec$2T(_class$2U = (_class2$2h = class PointLight extends Light {
   get luminousFlux() {
     const isHDR = getPipelineSceneData().isHDR;
@@ -53997,7 +56460,7 @@ let PointLight = (_dec$2T = ccclass$x('cc.PointLight'), _dec2$2c = formerlySeria
     this._luminanceHDR = _initializer$2d && _initializer$2d();
     this._luminanceLDR = _initializer2$1R && _initializer2$1R();
     this._term = _initializer3$1k && _initializer3$1k();
-    this._range = _initializer4$18 && _initializer4$18();
+    this._range = _initializer4$19 && _initializer4$19();
     this._lightType = PointLight$1;
   }
   _createLight() {
@@ -54015,7 +56478,7 @@ let PointLight = (_dec$2T = ccclass$x('cc.PointLight'), _dec2$2c = formerlySeria
   return 1700 / nt2lm(0.15) * Camera$1.standardExposureValue * Camera$1.standardLightMeterScale;
 }), _initializer3$1k = applyDecoratedInitializer(_class2$2h.prototype, "_term", [serializable$c], function () {
   return PhotometricTerm.LUMINOUS_FLUX;
-}), _initializer4$18 = applyDecoratedInitializer(_class2$2h.prototype, "_range", [serializable$c], function () {
+}), _initializer4$19 = applyDecoratedInitializer(_class2$2h.prototype, "_range", [serializable$c], function () {
   return 1;
 }), _applyDecoratedDescriptor(_class2$2h.prototype, "luminousFlux", [_dec3$1u], Object.getOwnPropertyDescriptor(_class2$2h.prototype, "luminousFlux"), _class2$2h.prototype), _applyDecoratedDescriptor(_class2$2h.prototype, "luminance", [_dec4$14], Object.getOwnPropertyDescriptor(_class2$2h.prototype, "luminance"), _class2$2h.prototype), _applyDecoratedDescriptor(_class2$2h.prototype, "term", [_dec5$Y], Object.getOwnPropertyDescriptor(_class2$2h.prototype, "term"), _class2$2h.prototype), _applyDecoratedDescriptor(_class2$2h.prototype, "range", [_dec6$I], Object.getOwnPropertyDescriptor(_class2$2h.prototype, "range"), _class2$2h.prototype), _class2$2h)) || _class$2U);
 
@@ -55331,7 +57794,7 @@ let SkinnedMeshRenderer = (_dec$2R = ccclass$x('cc.SkinnedMeshRenderer'), _dec2$
   return null;
 }), _applyDecoratedDescriptor(_class2$2f.prototype, "skeleton", [_dec5$X], Object.getOwnPropertyDescriptor(_class2$2f.prototype, "skeleton"), _class2$2f.prototype), _applyDecoratedDescriptor(_class2$2f.prototype, "skinningRoot", [_dec6$H], Object.getOwnPropertyDescriptor(_class2$2f.prototype, "skinningRoot"), _class2$2f.prototype), _class2$2f)) || _class$2S) || _class$2S);
 
-var _dec$2Q, _dec2$29, _dec3$1r, _dec4$12, _dec5$W, _class$2R, _class2$2e, _initializer$2a, _initializer2$1O, _initializer3$1j, _initializer4$17, _initializer5$V, _initializer6$J, _dec6$G, _dec7$x, _dec8$n, _dec9$j, _class3$g, _class4$g, _initializer7$y, _initializer8$v, _initializer9$r;
+var _dec$2Q, _dec2$29, _dec3$1r, _dec4$12, _dec5$W, _class$2R, _class2$2e, _initializer$2a, _initializer2$1O, _initializer3$1j, _initializer4$18, _initializer5$V, _initializer6$J, _dec6$G, _dec7$x, _dec8$n, _dec9$j, _class3$g, _class4$g, _initializer7$y, _initializer8$v, _initializer9$r;
 const repeat$1 = n => n - Math.floor(n);
 const batch_id = new Attribute(AttributeName.ATTR_BATCH_ID, Format.R32F);
 const batch_uv = new Attribute(AttributeName.ATTR_BATCH_UV, Format.RG32F);
@@ -55341,7 +57804,7 @@ let SkinnedMeshUnit = (_dec$2Q = ccclass$x('cc.SkinnedMeshUnit'), _dec2$29 = typ
     this.mesh = _initializer$2a && _initializer$2a();
     this.skeleton = _initializer2$1O && _initializer2$1O();
     this.material = _initializer3$1j && _initializer3$1j();
-    this._localTransform = _initializer4$17 && _initializer4$17();
+    this._localTransform = _initializer4$18 && _initializer4$18();
     this._offset = _initializer5$V && _initializer5$V();
     this._size = _initializer6$J && _initializer6$J();
   }
@@ -55377,7 +57840,7 @@ let SkinnedMeshUnit = (_dec$2Q = ccclass$x('cc.SkinnedMeshUnit'), _dec2$29 = typ
   return null;
 }), _initializer3$1j = applyDecoratedInitializer(_class2$2e.prototype, "material", [_dec4$12], function () {
   return null;
-}), _initializer4$17 = applyDecoratedInitializer(_class2$2e.prototype, "_localTransform", [serializable$c], function () {
+}), _initializer4$18 = applyDecoratedInitializer(_class2$2e.prototype, "_localTransform", [serializable$c], function () {
   return new Mat4();
 }), _initializer5$V = applyDecoratedInitializer(_class2$2e.prototype, "_offset", [serializable$c], function () {
   return new Vec2(0, 0);
@@ -55843,7 +58306,7 @@ setClassAlias(SkinnedMeshUnit, 'cc.SkinningModelUnit');
 cclegacy.BatchedSkinningModelComponent = SkinnedMeshBatchRenderer;
 setClassAlias(SkinnedMeshBatchRenderer, 'cc.BatchedSkinningModelComponent');
 
-var _dec$2P, _dec2$28, _dec3$1q, _dec4$11, _dec5$V, _class$2Q, _class2$2d, _initializer$29, _initializer2$1N, _dec6$F, _dec7$w, _dec8$m, _class3$f, _class4$f, _initializer3$1i, _initializer4$16, _initializer5$U;
+var _dec$2P, _dec2$28, _dec3$1q, _dec4$11, _dec5$V, _class$2Q, _class2$2d, _initializer$29, _initializer2$1N, _dec6$F, _dec7$w, _dec8$m, _class3$f, _class4$f, _initializer3$1i, _initializer4$17, _initializer5$U;
 const DEFAULT_SCREEN_OCCUPATION = [0.25, 0.125, 0.01];
 let LOD = (_dec$2P = ccclass$x('cc.LOD'), _dec2$28 = type$b([MeshRenderer]), _dec3$1q = type$b(CCFloat), _dec4$11 = type$b([MeshRenderer]), _dec5$V = type$b([CCInteger]), _dec$2P(_class$2Q = (_class2$2d = class LOD {
   constructor() {
@@ -55951,7 +58414,7 @@ let LODGroup = (_dec6$F = ccclass$x('cc.LODGroup'), _dec7$w = type$b(CCFloat), _
   constructor() {
     super();
     this._localBoundaryCenter = _initializer3$1i && _initializer3$1i();
-    this._objectSize = _initializer4$16 && _initializer4$16();
+    this._objectSize = _initializer4$17 && _initializer4$17();
     this._LODs = _initializer5$U && _initializer5$U();
     this._lodGroup = new LODGroup$1();
     this._eventRegistered = false;
@@ -56223,7 +58686,7 @@ let LODGroup = (_dec6$F = ccclass$x('cc.LODGroup'), _dec7$w = type$b(CCFloat), _
   }
 }, _initializer3$1i = applyDecoratedInitializer(_class4$f.prototype, "_localBoundaryCenter", [serializable$c], function () {
   return new Vec3(0, 0, 0);
-}), _initializer4$16 = applyDecoratedInitializer(_class4$f.prototype, "_objectSize", [serializable$c], function () {
+}), _initializer4$17 = applyDecoratedInitializer(_class4$f.prototype, "_objectSize", [serializable$c], function () {
   return 0;
 }), _initializer5$U = applyDecoratedInitializer(_class4$f.prototype, "_LODs", [serializable$c], function () {
   return [];
@@ -57158,7 +59621,7 @@ function plane(options) {
   return result;
 }
 
-function quad(options) {
+function quad$1(options) {
   var _options$width, _options$height;
   const normalizedOptions = applyDefaultGeometryOptions(options);
   const hw = ((_options$width = options == null ? void 0 : options.width) !== null && _options$width !== void 0 ? _options$width : 1) * 0.5;
@@ -57571,7 +60034,7 @@ var primitives = /*#__PURE__*/Object.freeze({
     invWinding: invWinding,
     normals: normals,
     plane: plane,
-    quad: quad,
+    quad: quad$1,
     scale: scale,
     sphere: sphere$1,
     toWavefrontOBJ: toWavefrontOBJ,
@@ -57655,7 +60118,7 @@ var util = /*#__PURE__*/Object.freeze({
     shrinkPositions: shrinkPositions
 });
 
-var _dec$2O, _dec2$27, _dec3$1p, _dec4$10, _dec5$U, _dec6$E, _dec7$v, _dec8$l, _dec9$i, _dec0$9, _class$2P, _class2$2c, _initializer$28, _initializer2$1M, _initializer3$1h, _initializer4$15, _initializer5$T, _initializer6$I, _initializer7$x, _initializer8$u, _initializer9$q, _initializer0$o, _ReflectionProbe;
+var _dec$2O, _dec2$27, _dec3$1p, _dec4$10, _dec5$U, _dec6$E, _dec7$v, _dec8$l, _dec9$i, _dec0$9, _class$2P, _class2$2c, _initializer$28, _initializer2$1M, _initializer3$1h, _initializer4$16, _initializer5$T, _initializer6$I, _initializer7$x, _initializer8$u, _initializer9$q, _initializer0$o, _ReflectionProbe;
 const tmpVec3 = v3();
 let ProbeResolution;
 (function (ProbeResolution) {
@@ -57670,7 +60133,7 @@ let ReflectionProbe = (_dec$2O = ccclass$x('cc.ReflectionProbe'), _dec2$27 = typ
     this._resolution = _initializer$28 && _initializer$28();
     this._clearFlag = _initializer2$1M && _initializer2$1M();
     this._backgroundColor = _initializer3$1h && _initializer3$1h();
-    this._visibility = _initializer4$15 && _initializer4$15();
+    this._visibility = _initializer4$16 && _initializer4$16();
     this._probeType = _initializer5$T && _initializer5$T();
     this._cubemap = _initializer6$I && _initializer6$I();
     this._size = _initializer7$x && _initializer7$x();
@@ -57911,7 +60374,7 @@ let ReflectionProbe = (_dec$2O = ccclass$x('cc.ReflectionProbe'), _dec2$27 = typ
   return ProbeClearFlag.SKYBOX;
 }), _initializer3$1h = applyDecoratedInitializer(_class2$2c.prototype, "_backgroundColor", [serializable$c], function () {
   return new Color(0, 0, 0, 255);
-}), _initializer4$15 = applyDecoratedInitializer(_class2$2c.prototype, "_visibility", [serializable$c], function () {
+}), _initializer4$16 = applyDecoratedInitializer(_class2$2c.prototype, "_visibility", [serializable$c], function () {
   return CAMERA_DEFAULT_MASK;
 }), _initializer5$T = applyDecoratedInitializer(_class2$2c.prototype, "_probeType", [serializable$c], function () {
   return ProbeType.CUBE;
@@ -57932,14 +60395,14 @@ legacyCC.utils = utils;
 const CLASS_NAME_PREFIX_ANIM = 'cc.animation.';
 const createEvalSymbol = Symbol('CreateEval');
 
-var _dec$2N, _class$2O, _class2$2b, _initializer$27, _initializer2$1L, _initializer3$1g, _initializer4$14;
+var _dec$2N, _class$2O, _class2$2b, _initializer$27, _initializer2$1L, _initializer3$1g, _initializer4$15;
 (_dec$2N = ccclass$x(`${CLASS_NAME_PREFIX_ANIM}EmbeddedPlayer`), _dec$2N(_class$2O = (_class2$2b = class EmbeddedPlayer extends EditorExtendable {
   constructor(...args) {
     super(...args);
     this.begin = _initializer$27 && _initializer$27();
     this.end = _initializer2$1L && _initializer2$1L();
     this.reconciledSpeed = _initializer3$1g && _initializer3$1g();
-    this.playable = _initializer4$14 && _initializer4$14();
+    this.playable = _initializer4$15 && _initializer4$15();
   }
 }, _initializer$27 = applyDecoratedInitializer(_class2$2b.prototype, "begin", [serializable$c], function () {
   return 0.0;
@@ -57947,7 +60410,7 @@ var _dec$2N, _class$2O, _class2$2b, _initializer$27, _initializer2$1L, _initiali
   return 0.0;
 }), _initializer3$1g = applyDecoratedInitializer(_class2$2b.prototype, "reconciledSpeed", [serializable$c], function () {
   return false;
-}), _initializer4$14 = applyDecoratedInitializer(_class2$2b.prototype, "playable", [serializable$c], function () {
+}), _initializer4$15 = applyDecoratedInitializer(_class2$2b.prototype, "playable", [serializable$c], function () {
   return null;
 }), _class2$2b)) || _class$2O);
 class EmbeddedPlayable {}
@@ -58675,7 +61138,7 @@ let ComponentPath = (_dec2$26 = ccclass$x('cc.animation.ComponentPath'), _dec2$2
   return '';
 }), _class4$e)) || _class3$e);
 
-var _dec$2J, _class$2K, _class2$27, _initializer$23, _dec2$25, _class3$d, _class4$d, _initializer2$1I, _initializer3$1f, _TrackBinding, _dec3$1o, _class5$6, _class6$4, _initializer4$13, _dec4$$, _class7$3, _class8$3, _initializer5$S, _dec5$T, _class9$3, _class0$3, _initializer6$H;
+var _dec$2J, _class$2K, _class2$27, _initializer$23, _dec2$25, _class3$d, _class4$d, _initializer2$1I, _initializer3$1f, _TrackBinding, _dec3$1o, _class5$6, _class6$4, _initializer4$14, _dec4$$, _class7$3, _class8$3, _initializer5$S, _dec5$T, _class9$3, _class0$3, _initializer6$H;
 const normalizedFollowTag = Symbol('NormalizedFollow');
 const parseTrsPathTag = Symbol('ConvertAsTrsPath');
 const trackBindingTag = Symbol('TrackBinding');
@@ -58907,7 +61370,7 @@ function isTrsPropertyName(name) {
 }
 let Track = (_dec3$1o = ccclass$x(`${CLASS_NAME_PREFIX_ANIM}Track`), _dec3$1o(_class5$6 = (_class6$4 = class Track {
   constructor() {
-    this._binding = _initializer4$13 && _initializer4$13();
+    this._binding = _initializer4$14 && _initializer4$14();
   }
   get path() {
     return this._binding.path;
@@ -58938,7 +61401,7 @@ let Track = (_dec3$1o = ccclass$x(`${CLASS_NAME_PREFIX_ANIM}Track`), _dec3$1o(_c
     }
     return range;
   }
-}, _initializer4$13 = applyDecoratedInitializer(_class6$4.prototype, "_binding", [serializable$c], function () {
+}, _initializer4$14 = applyDecoratedInitializer(_class6$4.prototype, "_binding", [serializable$c], function () {
   return new TrackBinding();
 }), _class6$4)) || _class5$6);
 let Channel = (_dec4$$ = ccclass$x(`${CLASS_NAME_PREFIX_ANIM}Channel`), _dec4$$(_class7$3 = (_class8$3 = class Channel {
@@ -59185,7 +61648,7 @@ let MorphWeightsAllValueProxy = (_dec3$1n = ccclass$x('cc.animation.MorphWeights
   }
 }) || _class5$5);
 
-var _dec2$23, _class3$b, _class4$b, _initializer4$12, _initializer5$R, _initializer6$G;
+var _dec2$23, _class3$b, _class4$b, _initializer4$13, _initializer5$R, _initializer6$G;
 function makeCubicSplineValueConstructor(name, ConstructorX, scaleFx, scaleAndAdd) {
   var _dec, _class, _class2, _initializer, _initializer2, _initializer3;
   let tempValue = new ConstructorX();
@@ -59243,7 +61706,7 @@ const CubicSplineVec4Value = makeCubicSplineValueConstructor('cc.CubicSplineVec4
 const CubicSplineQuatValue = makeCubicSplineValueConstructor('cc.CubicSplineQuatValue', Quat, Quat.multiplyScalar, Quat.scaleAndAdd);
 let CubicSplineNumberValue = (_dec2$23 = ccclass$x('cc.CubicSplineNumberValue'), _dec2$23(_class3$b = (_class4$b = class CubicSplineNumberValue {
   constructor(dataPoint, inTangent, outTangent) {
-    this.dataPoint = _initializer4$12 && _initializer4$12();
+    this.dataPoint = _initializer4$13 && _initializer4$13();
     this.inTangent = _initializer5$R && _initializer5$R();
     this.outTangent = _initializer6$G && _initializer6$G();
     this.dataPoint = dataPoint;
@@ -59266,7 +61729,7 @@ let CubicSplineNumberValue = (_dec2$23 = ccclass$x('cc.CubicSplineNumberValue'),
   getNoLerp() {
     return this.dataPoint;
   }
-}, _initializer4$12 = applyDecoratedInitializer(_class4$b.prototype, "dataPoint", [serializable$c], function () {
+}, _initializer4$13 = applyDecoratedInitializer(_class4$b.prototype, "dataPoint", [serializable$c], function () {
   return 0;
 }), _initializer5$R = applyDecoratedInitializer(_class4$b.prototype, "inTangent", [serializable$c], function () {
   return 0;
@@ -60388,7 +62851,7 @@ function ensureRightTangentWeightMode(tangentWeightMode) {
   }
 }
 
-var _dec$2y, _class$2z, _class2$1$, _initializer$1X, _dec2$21, _class3$9, _class4$9, _initializer2$1D, _initializer3$1d, _initializer4$11, _initializer5$Q, _dec3$1m, _class5$4, _class6$3, _initializer6$F, _initializer7$w, _dec4$_, _class7$2, _dec5$S, _class8$2, _dec6$D, _class9$2, _class0$2, _initializer8$t, _initializer9$p, _dec7$u, _class1$1, _class10$1, _initializer0$n, _initializer1$m, _initializer10$k, _initializer11$h;
+var _dec$2y, _class$2z, _class2$1$, _initializer$1X, _dec2$21, _class3$9, _class4$9, _initializer2$1D, _initializer3$1d, _initializer4$12, _initializer5$Q, _dec3$1m, _class5$4, _class6$3, _initializer6$F, _initializer7$w, _dec4$_, _class7$2, _dec5$S, _class8$2, _dec6$D, _class9$2, _class0$2, _initializer8$t, _initializer9$p, _dec7$u, _class1$1, _class10$1, _initializer0$n, _initializer1$m, _initializer10$k, _initializer11$h;
 const {
   ccclass: ccclass$o,
   serializable: serializable$5
@@ -60431,7 +62894,7 @@ let ExoticNodeAnimation = (_dec2$21 = ccclass$o(`${CLASS_NAME_PREFIX_ANIM}Exotic
   constructor(path) {
     this._path = _initializer2$1D && _initializer2$1D();
     this._position = _initializer3$1d && _initializer3$1d();
-    this._rotation = _initializer4$11 && _initializer4$11();
+    this._rotation = _initializer4$12 && _initializer4$12();
     this._scale = _initializer5$Q && _initializer5$Q();
     this._path = path;
   }
@@ -60470,7 +62933,7 @@ let ExoticNodeAnimation = (_dec2$21 = ccclass$o(`${CLASS_NAME_PREFIX_ANIM}Exotic
   return '';
 }), _initializer3$1d = applyDecoratedInitializer(_class4$9.prototype, "_position", [serializable$5], function () {
   return null;
-}), _initializer4$11 = applyDecoratedInitializer(_class4$9.prototype, "_rotation", [serializable$5], function () {
+}), _initializer4$12 = applyDecoratedInitializer(_class4$9.prototype, "_rotation", [serializable$5], function () {
   return null;
 }), _initializer5$Q = applyDecoratedInitializer(_class4$9.prototype, "_scale", [serializable$5], function () {
   return null;
@@ -60879,7 +63342,7 @@ function invokeComponentMethodsEngagedInAnimationEvent(node, methodName, args) {
   }
 }
 
-var _dec$2w, _class$2x, _class2$1Z, _initializer$1V, _initializer2$1B, _initializer3$1c, _initializer4$10, _initializer5$P, _initializer6$E, _initializer7$v, _initializer8$s, _initializer9$o, _initializer0$m, _initializer1$l, _initializer10$j, _AnimationClip, _dec2$20, _class3$8, _class4$8, _initializer11$g, _initializer12$d;
+var _dec$2w, _class$2x, _class2$1Z, _initializer$1V, _initializer2$1B, _initializer3$1c, _initializer4$11, _initializer5$P, _initializer6$E, _initializer7$v, _initializer8$s, _initializer9$o, _initializer0$m, _initializer1$l, _initializer10$j, _AnimationClip, _dec2$20, _class3$8, _class4$8, _initializer11$g, _initializer12$d;
 const searchForRootBonePathSymbol = Symbol('SearchForRootBonePath');
 const exoticAnimationTag = Symbol('ExoticAnimation');
 const embeddedPlayerCountTag = Symbol('[[EmbeddedPlayerCount]]');
@@ -60906,7 +63369,7 @@ let AnimationClip = (_dec$2w = ccclass$x('cc.AnimationClip'), _dec$2w(_class$2x 
     this.sample = _initializer$1V && _initializer$1V();
     this.speed = _initializer2$1B && _initializer2$1B();
     this.wrapMode = _initializer3$1c && _initializer3$1c();
-    this.enableTrsBlending = _initializer4$10 && _initializer4$10();
+    this.enableTrsBlending = _initializer4$11 && _initializer4$11();
     this._duration = _initializer5$P && _initializer5$P();
     this._hash = _initializer6$E && _initializer6$E();
     this.frameRate = 0;
@@ -61425,7 +63888,7 @@ let AnimationClip = (_dec$2w = ccclass$x('cc.AnimationClip'), _dec$2w(_class$2x 
   return 1;
 }), _initializer3$1c = applyDecoratedInitializer(_class2$1Z.prototype, "wrapMode", [serializable$c], function () {
   return WrapMode.Normal;
-}), _initializer4$10 = applyDecoratedInitializer(_class2$1Z.prototype, "enableTrsBlending", [serializable$c], function () {
+}), _initializer4$11 = applyDecoratedInitializer(_class2$1Z.prototype, "enableTrsBlending", [serializable$c], function () {
   return false;
 }), _initializer5$P = applyDecoratedInitializer(_class2$1Z.prototype, "_duration", [serializable$c], function () {
   return 0;
@@ -62904,7 +65367,7 @@ class SkeletalAnimationState extends AnimationState$1 {
   }
 }
 
-var _dec$2u, _dec2$1_, _class$2u, _class2$1X, _initializer$1T, _initializer2$1z, _dec3$1k, _dec4$Y, _dec5$Q, _dec6$C, _class3$7, _class4$7, _initializer3$1a, _initializer4$$, _SkeletalAnimation;
+var _dec$2u, _dec2$1_, _class$2u, _class2$1X, _initializer$1T, _initializer2$1z, _dec3$1k, _dec4$Y, _dec5$Q, _dec6$C, _class3$7, _class4$7, _initializer3$1a, _initializer4$10, _SkeletalAnimation;
 let Socket = (_dec$2u = ccclass$x('cc.SkeletalAnimation.Socket'), _dec2$1_ = type$b(Node$1), _dec$2u(_class$2u = (_class2$1X = class Socket {
   constructor(path = '', target = null) {
     this.path = _initializer$1T && _initializer$1T();
@@ -62936,7 +65399,7 @@ let SkeletalAnimation = (_dec3$1k = ccclass$x('cc.SkeletalAnimation'), _dec4$Y =
   constructor(...args) {
     super(...args);
     this._useBakedAnimation = _initializer3$1a && _initializer3$1a();
-    this._sockets = _initializer4$$ && _initializer4$$();
+    this._sockets = _initializer4$10 && _initializer4$10();
     this._users = new Set();
     this._currentBakedState = null;
   }
@@ -63153,7 +65616,7 @@ let SkeletalAnimation = (_dec3$1k = ccclass$x('cc.SkeletalAnimation'), _dec4$Y =
   }
 }, _SkeletalAnimation.Socket = Socket, _SkeletalAnimation), _applyDecoratedDescriptor(_class4$7.prototype, "sockets", [_dec5$Q], Object.getOwnPropertyDescriptor(_class4$7.prototype, "sockets"), _class4$7.prototype), _initializer3$1a = applyDecoratedInitializer(_class4$7.prototype, "_useBakedAnimation", [serializable$c], function () {
   return true;
-}), _initializer4$$ = applyDecoratedInitializer(_class4$7.prototype, "_sockets", [_dec6$C], function () {
+}), _initializer4$10 = applyDecoratedInitializer(_class4$7.prototype, "_sockets", [_dec6$C], function () {
   return [];
 }), _class4$7)) || _class3$7) || _class3$7);
 
@@ -66304,7 +68767,7 @@ let UITransform = (_dec$2q = ccclass$x('cc.UITransform'), _dec2$1Y = executionOr
         const uiTransform = child.getComponent(UITransform);
         if (uiTransform && uiTransform.contentSize.width && uiTransform.contentSize.height) {
           uiTransform._selfBoundingBox(_rect);
-          Mat4.multiply(_matrix$1, child.worldMatrix, _mat4_temp$5);
+          Mat4.multiply(_matrix$1, _mat4_temp$5, child.worldMatrix);
           _rect.transformMat4(_matrix$1);
           if (rect.width === 0) {
             rect.set(_rect);
@@ -66316,7 +68779,7 @@ let UITransform = (_dec$2q = ccclass$x('cc.UITransform'), _dec2$1Y = executionOr
     }
     if (this._contentSize.width && this._contentSize.height) {
       this._selfBoundingBox(_rect);
-      Mat4.multiply(_matrix$1, this.node.worldMatrix, _mat4_temp$5);
+      Mat4.multiply(_matrix$1, _mat4_temp$5, this.node.worldMatrix);
       _rect.transformMat4(_matrix$1);
       if (rect.width === 0) {
         rect.set(_rect);
@@ -68053,7 +70516,7 @@ SortingLayers.nameMap = new Map();
 SortingLayers.indexMap = new Map();
 SortingLayers.Enum = Enum(SortingLayer);
 
-var _dec$2m, _dec2$1U, _dec3$1g, _dec4$W, _class$2m, _class2$1S, _initializer$1O, _initializer2$1v, _initializer3$19, _initializer4$_, _initializer5$O, _UIRenderer;
+var _dec$2m, _dec2$1U, _dec3$1g, _dec4$W, _class$2m, _class2$1S, _initializer$1O, _initializer2$1v, _initializer3$19, _initializer4$$, _initializer5$O, _UIRenderer;
 ccenum(BlendFactor);
 ccenum(BlendOp);
 ccenum(ColorMask);
@@ -68072,7 +70535,7 @@ let UIRenderer = (_dec$2m = ccclass$x('cc.UIRenderer'), _dec2$1U = requireCompon
     this._materials = _initializer$1O && _initializer$1O();
     this._customMaterial = _initializer2$1v && _initializer2$1v();
     this._srcBlendFactor = _initializer3$19 && _initializer3$19();
-    this._dstBlendFactor = _initializer4$_ && _initializer4$_();
+    this._dstBlendFactor = _initializer4$$ && _initializer4$$();
     this._color = _initializer5$O && _initializer5$O();
     this._stencilStage = Stage.DISABLED;
     this._assembler = null;
@@ -68410,7 +70873,7 @@ let UIRenderer = (_dec$2m = ccclass$x('cc.UIRenderer'), _dec2$1U = requireCompon
   return null;
 }), _initializer3$19 = applyDecoratedInitializer(_class2$1S.prototype, "_srcBlendFactor", [serializable$c], function () {
   return BlendFactor.SRC_ALPHA;
-}), _initializer4$_ = applyDecoratedInitializer(_class2$1S.prototype, "_dstBlendFactor", [serializable$c], function () {
+}), _initializer4$$ = applyDecoratedInitializer(_class2$1S.prototype, "_dstBlendFactor", [serializable$c], function () {
   return BlendFactor.ONE_MINUS_SRC_ALPHA;
 }), _initializer5$O = applyDecoratedInitializer(_class2$1S.prototype, "_color", [serializable$c], function () {
   return Color.WHITE.clone();
@@ -69529,7 +71992,7 @@ let SpriteFrame = (_dec$2l = ccclass$x('cc.SpriteFrame'), _dec$2l(_class$2l = (_
 }, _SpriteFrame.EVENT_UV_UPDATED = SpriteFrameEvent.UV_UPDATED, _SpriteFrame.MeshType = MeshType, _SpriteFrame)) || _class$2l);
 cclegacy.SpriteFrame = SpriteFrame;
 
-var _dec$2k, _dec2$1T, _dec3$1f, _class$2k, _class2$1R, _initializer$1N, _initializer2$1u, _initializer3$18, _initializer4$Z, _initializer5$N, _initializer6$D;
+var _dec$2k, _dec2$1T, _dec3$1f, _class$2k, _class2$1R, _initializer$1N, _initializer2$1u, _initializer3$18, _initializer4$_, _initializer5$N, _initializer6$D;
 var SpriteMode;
 (function (SpriteMode) {
   SpriteMode[SpriteMode["SIMPLE"] = 0] = "SIMPLE";
@@ -69542,7 +72005,7 @@ let SpriteRenderer = (_dec$2k = ccclass$x('cc.SpriteRenderer'), _dec2$1T = execu
     this._spriteFrame = _initializer$1N && _initializer$1N();
     this._mode = _initializer2$1u && _initializer2$1u();
     this._color = _initializer3$18 && _initializer3$18();
-    this._flipX = _initializer4$Z && _initializer4$Z();
+    this._flipX = _initializer4$_ && _initializer4$_();
     this._flipY = _initializer5$N && _initializer5$N();
     this._size = _initializer6$D && _initializer6$D();
     this._model = null;
@@ -69708,7 +72171,7 @@ let SpriteRenderer = (_dec$2k = ccclass$x('cc.SpriteRenderer'), _dec2$1T = execu
   return SpriteMode.SIMPLE;
 }), _initializer3$18 = applyDecoratedInitializer(_class2$1R.prototype, "_color", [serializable$c], function () {
   return Color.WHITE.clone();
-}), _initializer4$Z = applyDecoratedInitializer(_class2$1R.prototype, "_flipX", [serializable$c], function () {
+}), _initializer4$_ = applyDecoratedInitializer(_class2$1R.prototype, "_flipX", [serializable$c], function () {
   return false;
 }), _initializer5$N = applyDecoratedInitializer(_class2$1R.prototype, "_flipY", [serializable$c], function () {
   return false;
@@ -70308,14 +72771,14 @@ class VideoPlayerImplManager {
 }
 legacyCC.internal.VideoPlayerImplManager = VideoPlayerImplManager;
 
-var _dec$2j, _dec2$1S, _dec3$1e, _dec4$V, _dec5$P, _dec6$B, _class$2j, _class2$1Q, _initializer$1M, _initializer2$1t, _initializer3$17, _initializer4$Y, _initializer5$M, _initializer6$C, _initializer7$u, _initializer8$r, _initializer9$n, _initializer0$l, _initializer1$k, _initializer10$i, _VideoPlayer;
+var _dec$2j, _dec2$1S, _dec3$1e, _dec4$V, _dec5$P, _dec6$B, _class$2j, _class2$1Q, _initializer$1M, _initializer2$1t, _initializer3$17, _initializer4$Z, _initializer5$M, _initializer6$C, _initializer7$u, _initializer8$r, _initializer9$n, _initializer0$l, _initializer1$k, _initializer10$i, _VideoPlayer;
 let VideoPlayer = (_dec$2j = ccclass$x('cc.VideoPlayer'), _dec2$1S = requireComponent(UITransform), _dec3$1e = type$b(VideoClip), _dec4$V = type$b(ResourceType), _dec5$P = type$b(VideoClip), _dec6$B = type$b([EventHandler]), _dec$2j(_class$2j = _dec2$1S(_class$2j = (_class2$1Q = (_VideoPlayer = class VideoPlayer extends Component {
   constructor() {
     super();
     this._resourceType = _initializer$1M && _initializer$1M();
     this._remoteURL = _initializer2$1t && _initializer2$1t();
     this._clip = _initializer3$17 && _initializer3$17();
-    this._playOnAwake = _initializer4$Y && _initializer4$Y();
+    this._playOnAwake = _initializer4$Z && _initializer4$Z();
     this._volume = _initializer5$M && _initializer5$M();
     this._mute = _initializer6$C && _initializer6$C();
     this._playbackRate = _initializer7$u && _initializer7$u();
@@ -70593,7 +73056,7 @@ let VideoPlayer = (_dec$2j = ccclass$x('cc.VideoPlayer'), _dec2$1S = requireComp
   return '';
 }), _initializer3$17 = applyDecoratedInitializer(_class2$1Q.prototype, "_clip", [_dec3$1e, serializable$c], function () {
   return null;
-}), _initializer4$Y = applyDecoratedInitializer(_class2$1Q.prototype, "_playOnAwake", [serializable$c], function () {
+}), _initializer4$Z = applyDecoratedInitializer(_class2$1Q.prototype, "_playOnAwake", [serializable$c], function () {
   return true;
 }), _initializer5$M = applyDecoratedInitializer(_class2$1Q.prototype, "_volume", [serializable$c], function () {
   return 1.0;
@@ -72002,7 +74465,7 @@ function fragmentText(stringToken, allWidth, maxWidth, measureText) {
   return wrappedWords;
 }
 
-var _dec$2e, _dec2$1Q, _class$2e, _class2$1M, _initializer$1I, _initializer2$1r, _initializer3$16, _initializer4$X;
+var _dec$2e, _dec2$1Q, _class$2e, _class2$1M, _initializer$1I, _initializer2$1r, _initializer3$16, _initializer4$Y;
 class FontLetterDefinition {
   constructor() {
     this.u = 0;
@@ -72075,7 +74538,7 @@ let BitmapFont = (_dec$2e = ccclass$x('cc.BitmapFont'), _dec2$1Q = type$b(Sprite
     this.fntDataStr = _initializer$1I && _initializer$1I();
     this.spriteFrame = _initializer2$1r && _initializer2$1r();
     this.fontSize = _initializer3$16 && _initializer3$16();
-    this.fntConfig = _initializer4$X && _initializer4$X();
+    this.fntConfig = _initializer4$Y && _initializer4$Y();
   }
   onLoaded() {
     const spriteFrame = this.spriteFrame;
@@ -72109,7 +74572,7 @@ let BitmapFont = (_dec$2e = ccclass$x('cc.BitmapFont'), _dec2$1Q = type$b(Sprite
   return null;
 }), _initializer3$16 = applyDecoratedInitializer(_class2$1M.prototype, "fontSize", [serializable$c], function () {
   return -1;
-}), _initializer4$X = applyDecoratedInitializer(_class2$1M.prototype, "fntConfig", [serializable$c], function () {
+}), _initializer4$Y = applyDecoratedInitializer(_class2$1M.prototype, "fntConfig", [serializable$c], function () {
   return null;
 }), _class2$1M)) || _class$2e);
 cclegacy.BitmapFont = BitmapFont;
@@ -72510,7 +74973,7 @@ class TextOutputRenderData {
   }
 }
 
-var _dec$2c, _dec2$1P, _dec3$1c, _dec4$U, _dec5$O, _dec6$A, _dec7$t, _class$2c, _class2$1L, _initializer$1H, _initializer2$1q, _initializer3$15, _initializer4$W, _initializer5$L, _initializer6$B, _initializer7$t, _initializer8$q, _initializer9$m, _initializer0$k, _initializer1$j, _initializer10$h, _initializer11$f, _initializer12$c, _initializer13$9, _initializer14$9, _initializer15$6, _initializer16$6, _initializer17$5, _initializer18$4, _initializer19$4, _initializer20$4, _initializer21$4, _initializer22$4, _Label;
+var _dec$2c, _dec2$1P, _dec3$1c, _dec4$U, _dec5$O, _dec6$A, _dec7$t, _class$2c, _class2$1L, _initializer$1H, _initializer2$1q, _initializer3$15, _initializer4$X, _initializer5$L, _initializer6$B, _initializer7$t, _initializer8$q, _initializer9$m, _initializer0$k, _initializer1$j, _initializer10$h, _initializer11$f, _initializer12$c, _initializer13$9, _initializer14$9, _initializer15$6, _initializer16$6, _initializer17$5, _initializer18$4, _initializer19$4, _initializer20$4, _initializer21$4, _initializer22$4, _Label;
 Color.WHITE.clone();
 let HorizontalTextAlignment;
 (function (HorizontalTextAlignment) {
@@ -72828,7 +75291,7 @@ let Label = (_dec$2c = ccclass$x('cc.Label'), _dec2$1P = executionOrder$2(110), 
     this._string = _initializer$1H && _initializer$1H();
     this._horizontalAlign = _initializer2$1q && _initializer2$1q();
     this._verticalAlign = _initializer3$15 && _initializer3$15();
-    this._actualFontSize = _initializer4$W && _initializer4$W();
+    this._actualFontSize = _initializer4$X && _initializer4$X();
     this._fontSize = _initializer5$L && _initializer5$L();
     this._fontFamily = _initializer6$B && _initializer6$B();
     this._lineHeight = _initializer7$t && _initializer7$t();
@@ -73037,7 +75500,7 @@ let Label = (_dec$2c = ccclass$x('cc.Label'), _dec2$1P = executionOrder$2(110), 
   return HorizontalTextAlignment.CENTER;
 }), _initializer3$15 = applyDecoratedInitializer(_class2$1L.prototype, "_verticalAlign", [serializable$c], function () {
   return VerticalTextAlignment.CENTER;
-}), _initializer4$W = applyDecoratedInitializer(_class2$1L.prototype, "_actualFontSize", [serializable$c], function () {
+}), _initializer4$X = applyDecoratedInitializer(_class2$1L.prototype, "_actualFontSize", [serializable$c], function () {
   return 0;
 }), _initializer5$L = applyDecoratedInitializer(_class2$1L.prototype, "_fontSize", [serializable$c], function () {
   return 40;
@@ -73082,7 +75545,7 @@ let Label = (_dec$2c = ccclass$x('cc.Label'), _dec2$1P = executionOrder$2(110), 
 }), _class2$1L)) || _class$2c) || _class$2c);
 cclegacy.Label = Label;
 
-var _dec$2b, _dec2$1O, _dec3$1b, _dec4$T, _dec5$N, _dec6$z, _dec7$s, _class$2b, _class2$1K, _initializer$1G, _initializer2$1p, _initializer3$14, _initializer4$V, _initializer5$K, _initializer6$A, _initializer7$s, _initializer8$p, _initializer9$l, _initializer0$j, _Sprite;
+var _dec$2b, _dec2$1O, _dec3$1b, _dec4$T, _dec5$N, _dec6$z, _dec7$s, _class$2b, _class2$1K, _initializer$1G, _initializer2$1p, _initializer3$14, _initializer4$W, _initializer5$K, _initializer6$A, _initializer7$s, _initializer8$p, _initializer9$l, _initializer0$j, _Sprite;
 let SpriteType$1;
 (function (SpriteType) {
   SpriteType[SpriteType["SIMPLE"] = 0] = "SIMPLE";
@@ -73115,7 +75578,7 @@ let Sprite = (_dec$2b = ccclass$x('cc.Sprite'), _dec2$1O = executionOrder$2(110)
     this._spriteFrame = _initializer$1G && _initializer$1G();
     this._type = _initializer2$1p && _initializer2$1p();
     this._fillType = _initializer3$14 && _initializer3$14();
-    this._sizeMode = _initializer4$V && _initializer4$V();
+    this._sizeMode = _initializer4$W && _initializer4$W();
     this._fillCenter = _initializer5$K && _initializer5$K();
     this._fillStart = _initializer6$A && _initializer6$A();
     this._fillRange = _initializer7$s && _initializer7$s();
@@ -73416,7 +75879,7 @@ let Sprite = (_dec$2b = ccclass$x('cc.Sprite'), _dec2$1O = executionOrder$2(110)
   return SpriteType$1.SIMPLE;
 }), _initializer3$14 = applyDecoratedInitializer(_class2$1K.prototype, "_fillType", [serializable$c], function () {
   return FillType$2.HORIZONTAL;
-}), _initializer4$V = applyDecoratedInitializer(_class2$1K.prototype, "_sizeMode", [serializable$c], function () {
+}), _initializer4$W = applyDecoratedInitializer(_class2$1K.prototype, "_sizeMode", [serializable$c], function () {
   return SizeMode$1.TRIMMED;
 }), _initializer5$K = applyDecoratedInitializer(_class2$1K.prototype, "_fillCenter", [serializable$c], function () {
   return new Vec2(0, 0);
@@ -74427,6 +76890,37 @@ class Impl {
     this._renderDataList.push(renderData);
     return renderData;
   }
+  containsLocalPoint(x, y, vertexStride) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+    for (const data of this._renderDataList) {
+      const {
+        vData,
+        iData,
+        indexStart,
+        vertexStart
+      } = data;
+      for (let i = 0; i + 2 < indexStart; i += 3) {
+        const a = iData[i];
+        const b = iData[i + 1];
+        const c = iData[i + 2];
+        if (a >= vertexStart || b >= vertexStart || c >= vertexStart) continue;
+        const ax = vData[a * vertexStride];
+        const ay = vData[a * vertexStride + 1];
+        const bx = vData[b * vertexStride];
+        const by = vData[b * vertexStride + 1];
+        const cx = vData[c * vertexStride];
+        const cy = vData[c * vertexStride + 1];
+        if (x < Math.min(ax, bx, cx) || x > Math.max(ax, bx, cx) || y < Math.min(ay, by, cy) || y > Math.max(ay, by, cy)) continue;
+        const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+        if (!Number.isFinite(area) || area === 0) continue;
+        const ab = (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+        const bc = (cx - bx) * (y - by) - (cy - by) * (x - bx);
+        const ca = (ax - cx) * (y - cy) - (ay - cy) * (x - cx);
+        if (ab >= 0 && bc >= 0 && ca >= 0 || ab <= 0 && bc <= 0 && ca <= 0) return true;
+      }
+    }
+    return false;
+  }
   getRenderDataList() {
     if (this._renderDataList.length === 0) {
       this.requestRenderData();
@@ -74467,7 +76961,7 @@ class Impl {
   }
 }
 
-var _dec$24, _dec2$1I, _dec3$18, _dec4$S, _class$24, _class2$1G, _initializer$1D, _initializer2$1n, _initializer3$13, _initializer4$U, _initializer5$J, _initializer6$z, _Graphics;
+var _dec$24, _dec2$1I, _dec3$18, _dec4$S, _class$24, _class2$1G, _initializer$1D, _initializer2$1n, _initializer3$13, _initializer4$V, _initializer5$J, _initializer6$z, _Graphics;
 const attributes = vfmtPosColor.concat([new Attribute('a_dist', Format.R32F)]);
 const componentPerVertex = getComponentPerVertex(attributes);
 const stride = getAttributeStride(attributes);
@@ -74554,7 +77048,7 @@ let Graphics = (_dec$24 = ccclass$x('cc.Graphics'), _dec2$1I = executionOrder$2(
     this._lineWidth = _initializer$1D && _initializer$1D();
     this._strokeColor = _initializer2$1n && _initializer2$1n();
     this._lineJoin = _initializer3$13 && _initializer3$13();
-    this._lineCap = _initializer4$U && _initializer4$U();
+    this._lineCap = _initializer4$V && _initializer4$V();
     this._fillColor = _initializer5$J && _initializer5$J();
     this._miterLimit = _initializer6$z && _initializer6$z();
     this._isDrawing = false;
@@ -74663,12 +77157,17 @@ let Graphics = (_dec$24 = ccclass$x('cc.Graphics'), _dec2$1I = executionOrder$2(
     this.rect(x, y, w, h);
     this.fill();
   }
+  containsLocalPoint(x, y) {
+    var _this$impl$containsLo, _this$impl;
+    return (_this$impl$containsLo = (_this$impl = this.impl) == null ? void 0 : _this$impl.containsLocalPoint(x, y, componentPerVertex)) !== null && _this$impl$containsLo !== void 0 ? _this$impl$containsLo : false;
+  }
   clear() {
     if (!this.impl) {
       return;
     }
     this.impl.clear();
     this._isDrawing = false;
+    this._isNeedUploadData = false;
     if (this.model) {
       for (let i = 0; i < this.model.subModels.length; i++) {
         const subModel = this.model.subModels[i];
@@ -74800,7 +77299,8 @@ let Graphics = (_dec$24 = ccclass$x('cc.Graphics'), _dec2$1I = executionOrder$2(
       return false;
     }
     {
-      return !!this.model && this._isDrawing;
+      const maskScope = this.stencilStage === Stage.ENTER_LEVEL || this.stencilStage === Stage.ENTER_LEVEL_INVERTED;
+      return !!this.model && (this._isDrawing || maskScope);
     }
   }
   updateRenderer() {
@@ -74815,7 +77315,7 @@ let Graphics = (_dec$24 = ccclass$x('cc.Graphics'), _dec2$1I = executionOrder$2(
   return Color.BLACK.clone();
 }), _initializer3$13 = applyDecoratedInitializer(_class2$1G.prototype, "_lineJoin", [serializable$c], function () {
   return LineJoin.MITER;
-}), _initializer4$U = applyDecoratedInitializer(_class2$1G.prototype, "_lineCap", [serializable$c], function () {
+}), _initializer4$V = applyDecoratedInitializer(_class2$1G.prototype, "_lineCap", [serializable$c], function () {
   return LineCap.BUTT;
 }), _initializer5$J = applyDecoratedInitializer(_class2$1G.prototype, "_fillColor", [serializable$c], function () {
   return Color.WHITE.clone();
@@ -74824,7 +77324,7 @@ let Graphics = (_dec$24 = ccclass$x('cc.Graphics'), _dec2$1I = executionOrder$2(
 }), _class2$1G)) || _class$24) || _class$24);
 cclegacy.Graphics = Graphics;
 
-var _dec$23, _dec2$1H, _dec3$17, _class$23, _class2$1F, _initializer$1C, _initializer2$1m, _initializer3$12, _initializer4$T, _initializer5$I, _Mask;
+var _dec$23, _dec2$1H, _dec3$17, _class$23, _class2$1F, _initializer$1C, _initializer2$1m, _initializer3$12, _initializer4$U, _initializer5$I, _Mask;
 const _worldMatrix = new Mat4();
 const _vec2_temp$1 = new Vec2();
 const _mat4_temp$2 = new Mat4();
@@ -74853,7 +77353,7 @@ let Mask = (_dec$23 = ccclass$x('cc.Mask'), _dec2$1H = executionOrder$2(110), _d
     this._type = _initializer$1C && _initializer$1C();
     this._inverted = _initializer2$1m && _initializer2$1m();
     this._segments = _initializer3$12 && _initializer3$12();
-    this._radius = _initializer4$T && _initializer4$T();
+    this._radius = _initializer4$U && _initializer4$U();
     this._alphaThreshold = _initializer5$I && _initializer5$I();
     this._sprite = null;
     this._graphics = null;
@@ -74949,6 +77449,7 @@ let Mask = (_dec$23 = ccclass$x('cc.Mask'), _dec2$1H = executionOrder$2(110), _d
     this._changeRenderType();
     this._updateGraphics();
     this._enableRender();
+    this.node.eventProcessor.reattach();
     this.node.on(NodeEventType.ANCHOR_CHANGED, this._nodeStateChange, this);
     this.node.on(NodeEventType.SIZE_CHANGED, this._nodeStateChange, this);
   }
@@ -74962,6 +77463,9 @@ let Mask = (_dec$23 = ccclass$x('cc.Mask'), _dec2$1H = executionOrder$2(110), _d
     this.node.off(NodeEventType.SIZE_CHANGED, this._nodeStateChange, this);
   }
   onDestroy() {
+    if (this.node.isValid && !(this.node._objFlags & CCObjectFlags.Destroying)) {
+      this.node.eventProcessor.reattach(this);
+    }
     this._removeMaskNode();
   }
   isHit(worldPt) {
@@ -74973,6 +77477,11 @@ let Mask = (_dec$23 = ccclass$x('cc.Mask'), _dec2$1H = executionOrder$2(110), _d
     this.node.getWorldMatrix(_worldMatrix);
     Mat4.invert(_mat4_temp$2, _worldMatrix);
     Vec2.transformMat4(testPt, worldPt, _mat4_temp$2);
+    if (this.type === MaskType.GRAPHICS_STENCIL) {
+      var _this$_graphics$conta, _this$_graphics;
+      const covered = (_this$_graphics$conta = (_this$_graphics = this._graphics) == null ? void 0 : _this$_graphics.containsLocalPoint(testPt.x, testPt.y)) !== null && _this$_graphics$conta !== void 0 ? _this$_graphics$conta : false;
+      return this._inverted ? !covered : covered;
+    }
     const ap = uiTrans.anchorPoint;
     testPt.x += ap.x * w;
     testPt.y += ap.y * h;
@@ -75250,7 +77759,7 @@ let Mask = (_dec$23 = ccclass$x('cc.Mask'), _dec2$1H = executionOrder$2(110), _d
   return false;
 }), _initializer3$12 = applyDecoratedInitializer(_class2$1F.prototype, "_segments", [serializable$c], function () {
   return 64;
-}), _initializer4$T = applyDecoratedInitializer(_class2$1F.prototype, "_radius", [serializable$c], function () {
+}), _initializer4$U = applyDecoratedInitializer(_class2$1F.prototype, "_radius", [serializable$c], function () {
   return 0;
 }), _initializer5$I = applyDecoratedInitializer(_class2$1F.prototype, "_alphaThreshold", [serializable$c], function () {
   return 0.1;
@@ -75258,7 +77767,7 @@ let Mask = (_dec$23 = ccclass$x('cc.Mask'), _dec2$1H = executionOrder$2(110), _d
 NodeEventProcessor._maskComp = Mask;
 cclegacy.Mask = Mask;
 
-var _dec$22, _dec2$1G, _dec3$16, _dec4$R, _dec5$M, _dec6$y, _dec7$r, _dec8$k, _dec9$h, _class$22, _class2$1E, _initializer$1B, _initializer2$1l, _initializer3$11, _initializer4$S, _initializer5$H, _initializer6$y, _initializer7$r, _initializer8$o, _initializer9$k, _initializer0$i, _initializer1$i, _initializer10$g, _initializer11$e, _initializer12$b, _RichText;
+var _dec$22, _dec2$1G, _dec3$16, _dec4$R, _dec5$M, _dec6$y, _dec7$r, _dec8$k, _dec9$h, _class$22, _class2$1E, _initializer$1B, _initializer2$1l, _initializer3$11, _initializer4$T, _initializer5$H, _initializer6$y, _initializer7$r, _initializer8$o, _initializer9$k, _initializer0$i, _initializer1$i, _initializer10$g, _initializer11$e, _initializer12$b, _RichText;
 const _htmlTextParser = new HtmlTextParser();
 const RichTextChildName = 'RICHTEXT_CHILD';
 const RichTextChildImageName = 'RICHTEXT_Image_CHILD';
@@ -75482,7 +77991,7 @@ let RichText = (_dec$22 = ccclass$x('cc.RichText'), _dec2$1G = requireComponent(
     this._lineHeight = _initializer$1B && _initializer$1B();
     this._string = _initializer2$1l && _initializer2$1l();
     this._horizontalAlign = _initializer3$11 && _initializer3$11();
-    this._verticalAlign = _initializer4$S && _initializer4$S();
+    this._verticalAlign = _initializer4$T && _initializer4$T();
     this._fontSize = _initializer5$H && _initializer5$H();
     this._fontColor = _initializer6$y && _initializer6$y();
     this._maxWidth = _initializer7$r && _initializer7$r();
@@ -76175,7 +78684,7 @@ let RichText = (_dec$22 = ccclass$x('cc.RichText'), _dec2$1G = requireComponent(
   return '<color=#00ff00>Rich</color><color=#0fffff>Text</color>';
 }), _initializer3$11 = applyDecoratedInitializer(_class2$1E.prototype, "_horizontalAlign", [serializable$c], function () {
   return HorizontalTextAlignment.LEFT;
-}), _initializer4$S = applyDecoratedInitializer(_class2$1E.prototype, "_verticalAlign", [serializable$c], function () {
+}), _initializer4$T = applyDecoratedInitializer(_class2$1E.prototype, "_verticalAlign", [serializable$c], function () {
   return VerticalTextAlignment.TOP;
 }), _initializer5$H = applyDecoratedInitializer(_class2$1E.prototype, "_fontSize", [serializable$c], function () {
   return 40;
@@ -82238,7 +84747,7 @@ let Physics2DManifoldType;
   Physics2DManifoldType[Physics2DManifoldType["FaceB"] = 2] = "FaceB";
 })(Physics2DManifoldType || (Physics2DManifoldType = {}));
 
-var _dec$20, _dec2$1E, _dec3$15, _dec4$Q, _dec5$L, _dec6$x, _dec7$q, _dec8$j, _dec9$g, _dec0$8, _class$20, _class2$1C, _initializer$1z, _initializer2$1j, _initializer3$10, _initializer4$R, _initializer5$G, _initializer6$x, _initializer7$q, _initializer8$n, _initializer9$j, _initializer0$h, _initializer1$h, _initializer10$f;
+var _dec$20, _dec2$1E, _dec3$15, _dec4$Q, _dec5$L, _dec6$x, _dec7$q, _dec8$j, _dec9$g, _dec0$8, _class$20, _class2$1C, _initializer$1z, _initializer2$1j, _initializer3$10, _initializer4$S, _initializer5$G, _initializer6$x, _initializer7$q, _initializer8$n, _initializer9$j, _initializer0$h, _initializer1$h, _initializer10$f;
 const {
   type: type$5,
   ccclass: ccclass$n
@@ -82250,7 +84759,7 @@ let RigidBody2D = (_dec$20 = ccclass$n('cc.RigidBody2D'), _dec2$1E = type$5(Phys
     this.bullet = _initializer2$1j && _initializer2$1j();
     this.awakeOnLoad = _initializer3$10 && _initializer3$10();
     this._body = null;
-    this._group = _initializer4$R && _initializer4$R();
+    this._group = _initializer4$S && _initializer4$S();
     this._type = _initializer5$G && _initializer5$G();
     this._allowSleep = _initializer6$x && _initializer6$x();
     this._gravityScale = _initializer7$q && _initializer7$q();
@@ -82478,7 +84987,7 @@ let RigidBody2D = (_dec$20 = ccclass$n('cc.RigidBody2D'), _dec2$1E = type$5(Phys
   return false;
 }), _applyDecoratedDescriptor(_class2$1C.prototype, "type", [_dec3$15], Object.getOwnPropertyDescriptor(_class2$1C.prototype, "type"), _class2$1C.prototype), _applyDecoratedDescriptor(_class2$1C.prototype, "allowSleep", [_dec4$Q], Object.getOwnPropertyDescriptor(_class2$1C.prototype, "allowSleep"), _class2$1C.prototype), _applyDecoratedDescriptor(_class2$1C.prototype, "gravityScale", [_dec5$L], Object.getOwnPropertyDescriptor(_class2$1C.prototype, "gravityScale"), _class2$1C.prototype), _applyDecoratedDescriptor(_class2$1C.prototype, "linearDamping", [_dec6$x], Object.getOwnPropertyDescriptor(_class2$1C.prototype, "linearDamping"), _class2$1C.prototype), _applyDecoratedDescriptor(_class2$1C.prototype, "angularDamping", [_dec7$q], Object.getOwnPropertyDescriptor(_class2$1C.prototype, "angularDamping"), _class2$1C.prototype), _applyDecoratedDescriptor(_class2$1C.prototype, "linearVelocity", [_dec8$j], Object.getOwnPropertyDescriptor(_class2$1C.prototype, "linearVelocity"), _class2$1C.prototype), _applyDecoratedDescriptor(_class2$1C.prototype, "angularVelocity", [_dec9$g], Object.getOwnPropertyDescriptor(_class2$1C.prototype, "angularVelocity"), _class2$1C.prototype), _applyDecoratedDescriptor(_class2$1C.prototype, "fixedRotation", [_dec0$8], Object.getOwnPropertyDescriptor(_class2$1C.prototype, "fixedRotation"), _class2$1C.prototype), _initializer3$10 = applyDecoratedInitializer(_class2$1C.prototype, "awakeOnLoad", [serializable$c], function () {
   return true;
-}), _initializer4$R = applyDecoratedInitializer(_class2$1C.prototype, "_group", [serializable$c], function () {
+}), _initializer4$S = applyDecoratedInitializer(_class2$1C.prototype, "_group", [serializable$c], function () {
   return PhysicsGroup.DEFAULT;
 }), _initializer5$G = applyDecoratedInitializer(_class2$1C.prototype, "_type", [serializable$c], function () {
   return ERigidBody2DType.Dynamic;
@@ -82498,7 +85007,7 @@ let RigidBody2D = (_dec$20 = ccclass$n('cc.RigidBody2D'), _dec2$1E = type$5(Phys
   return false;
 }), _class2$1C)) || _class$20);
 
-var _dec$1$, _dec2$1D, _dec3$14, _dec4$P, _dec5$K, _dec6$w, _dec7$p, _dec8$i, _class$1$, _class2$1B, _initializer$1y, _initializer2$1i, _initializer3$$, _initializer4$Q, _initializer5$F, _initializer6$w, _initializer7$p;
+var _dec$1$, _dec2$1D, _dec3$14, _dec4$P, _dec5$K, _dec6$w, _dec7$p, _dec8$i, _class$1$, _class2$1B, _initializer$1y, _initializer2$1i, _initializer3$$, _initializer4$R, _initializer5$F, _initializer6$w, _initializer7$p;
 const {
   ccclass: ccclass$m,
   type: type$4
@@ -82513,7 +85022,7 @@ let Collider2D = (_dec$1$ = ccclass$m('cc.Collider2D'), _dec2$1D = type$4(CCFloa
     this._body = null;
     this._group = _initializer2$1i && _initializer2$1i();
     this._density = _initializer3$$ && _initializer3$$();
-    this._sensor = _initializer4$Q && _initializer4$Q();
+    this._sensor = _initializer4$R && _initializer4$R();
     this._friction = _initializer5$F && _initializer5$F();
     this._restitution = _initializer6$w && _initializer6$w();
     this._offset = _initializer7$p && _initializer7$p();
@@ -82605,7 +85114,7 @@ let Collider2D = (_dec$1$ = ccclass$m('cc.Collider2D'), _dec2$1D = type$4(CCFloa
   return PhysicsGroup.DEFAULT;
 }), _initializer3$$ = applyDecoratedInitializer(_class2$1B.prototype, "_density", [serializable$c], function () {
   return 1.0;
-}), _initializer4$Q = applyDecoratedInitializer(_class2$1B.prototype, "_sensor", [serializable$c], function () {
+}), _initializer4$R = applyDecoratedInitializer(_class2$1B.prototype, "_sensor", [serializable$c], function () {
   return false;
 }), _initializer5$F = applyDecoratedInitializer(_class2$1B.prototype, "_friction", [serializable$c], function () {
   return 0.2;
@@ -82699,7 +85208,7 @@ let PolygonCollider2D = (_dec$1Y = ccclass$j('cc.PolygonCollider2D'), _dec2$1A =
   return [new Vec2(-1, -1), new Vec2(1, -1), new Vec2(1, 1), new Vec2(-1, 1)];
 }), _applyDecoratedDescriptor(_class2$1y.prototype, "points", [_dec3$13], Object.getOwnPropertyDescriptor(_class2$1y.prototype, "points"), _class2$1y.prototype), _class2$1y)) || _class$1Y);
 
-var _dec$1X, _dec2$1z, _class$1X, _class2$1x, _initializer$1u, _initializer2$1g, _initializer3$_, _initializer4$P;
+var _dec$1X, _dec2$1z, _class$1X, _class2$1x, _initializer$1u, _initializer2$1g, _initializer3$_, _initializer4$Q;
 const {
   ccclass: ccclass$i,
   type: type$3
@@ -82710,7 +85219,7 @@ let Joint2D = (_dec$1X = ccclass$i('cc.Joint2D'), _dec2$1z = type$3(RigidBody2D)
     this.anchor = _initializer$1u && _initializer$1u();
     this.connectedAnchor = _initializer2$1g && _initializer2$1g();
     this.collideConnected = _initializer3$_ && _initializer3$_();
-    this.connectedBody = _initializer4$P && _initializer4$P();
+    this.connectedBody = _initializer4$Q && _initializer4$Q();
     this._body = null;
     this._joint = null;
     this.TYPE = EJoint2DType.None;
@@ -82759,7 +85268,7 @@ let Joint2D = (_dec$1X = ccclass$i('cc.Joint2D'), _dec2$1z = type$3(RigidBody2D)
   return new Vec2();
 }), _initializer3$_ = applyDecoratedInitializer(_class2$1x.prototype, "collideConnected", [serializable$c], function () {
   return false;
-}), _initializer4$P = applyDecoratedInitializer(_class2$1x.prototype, "connectedBody", [_dec2$1z, serializable$c], function () {
+}), _initializer4$Q = applyDecoratedInitializer(_class2$1x.prototype, "connectedBody", [_dec2$1z, serializable$c], function () {
   return null;
 }), _class2$1x)) || _class$1X);
 
@@ -82801,7 +85310,7 @@ let DistanceJoint2D = (_dec$1W = ccclass$h('cc.DistanceJoint2D'), _dec2$1y = typ
   return true;
 }), _class2$1w)) || _class$1W);
 
-var _dec$1V, _dec2$1x, _dec3$11, _dec4$O, _dec5$J, _class$1V, _class2$1v, _initializer$1s, _initializer2$1e, _initializer3$Z, _initializer4$O;
+var _dec$1V, _dec2$1x, _dec3$11, _dec4$O, _dec5$J, _class$1V, _class2$1v, _initializer$1s, _initializer2$1e, _initializer3$Z, _initializer4$P;
 const {
   ccclass: ccclass$g} = _decorator;
 let SpringJoint2D = (_dec$1V = ccclass$g('cc.SpringJoint2D'), _dec2$1x = type$b(CCFloat), _dec3$11 = type$b(CCFloat), _dec4$O = type$b(CCFloat), _dec5$J = type$b(CCBoolean), _dec$1V(_class$1V = (_class2$1v = class SpringJoint2D extends Joint2D {
@@ -82811,7 +85320,7 @@ let SpringJoint2D = (_dec$1V = ccclass$g('cc.SpringJoint2D'), _dec2$1x = type$b(
     this._frequency = _initializer$1s && _initializer$1s();
     this._dampingRatio = _initializer2$1e && _initializer2$1e();
     this._distance = _initializer3$Z && _initializer3$Z();
-    this._autoCalcDistance = _initializer4$O && _initializer4$O();
+    this._autoCalcDistance = _initializer4$P && _initializer4$P();
   }
   get frequency() {
     return this._frequency;
@@ -82859,7 +85368,7 @@ let SpringJoint2D = (_dec$1V = ccclass$g('cc.SpringJoint2D'), _dec2$1x = type$b(
   return 0.7;
 }), _initializer3$Z = applyDecoratedInitializer(_class2$1v.prototype, "_distance", [serializable$c], function () {
   return 10;
-}), _initializer4$O = applyDecoratedInitializer(_class2$1v.prototype, "_autoCalcDistance", [serializable$c], function () {
+}), _initializer4$P = applyDecoratedInitializer(_class2$1v.prototype, "_autoCalcDistance", [serializable$c], function () {
   return true;
 }), _class2$1v)) || _class$1V);
 
@@ -82922,7 +85431,7 @@ let MouseJoint2D = (_dec$1U = ccclass$f('cc.MouseJoint2D'), _dec2$1w = type$b(CC
   return 5;
 }), _class2$1u)) || _class$1U);
 
-var _dec$1T, _dec2$1v, _dec3$$, _dec4$M, _dec5$I, _dec6$v, _dec7$o, _class$1T, _class2$1t, _initializer$1q, _initializer2$1c, _initializer3$X, _initializer4$N, _initializer5$E, _initializer6$v;
+var _dec$1T, _dec2$1v, _dec3$$, _dec4$M, _dec5$I, _dec6$v, _dec7$o, _class$1T, _class2$1t, _initializer$1q, _initializer2$1c, _initializer3$X, _initializer4$O, _initializer5$E, _initializer6$v;
 const tempVec3_1 = new Vec3();
 const tempVec3_2 = new Vec3();
 const {
@@ -82934,7 +85443,7 @@ let RelativeJoint2D = (_dec$1T = ccclass$e('cc.RelativeJoint2D'), _dec2$1v = typ
     this._maxForce = _initializer$1q && _initializer$1q();
     this._maxTorque = _initializer2$1c && _initializer2$1c();
     this._correctionFactor = _initializer3$X && _initializer3$X();
-    this._angularOffset = _initializer4$N && _initializer4$N();
+    this._angularOffset = _initializer4$O && _initializer4$O();
     this._linearOffset = _initializer5$E && _initializer5$E();
     this._autoCalcOffset = _initializer6$v && _initializer6$v();
   }
@@ -83011,7 +85520,7 @@ let RelativeJoint2D = (_dec$1T = ccclass$e('cc.RelativeJoint2D'), _dec2$1v = typ
   return 0.7;
 }), _initializer3$X = applyDecoratedInitializer(_class2$1t.prototype, "_correctionFactor", [serializable$c], function () {
   return 0.3;
-}), _initializer4$N = applyDecoratedInitializer(_class2$1t.prototype, "_angularOffset", [serializable$c], function () {
+}), _initializer4$O = applyDecoratedInitializer(_class2$1t.prototype, "_angularOffset", [serializable$c], function () {
   return 0;
 }), _initializer5$E = applyDecoratedInitializer(_class2$1t.prototype, "_linearOffset", [serializable$c], function () {
   return new Vec2();
@@ -83019,7 +85528,7 @@ let RelativeJoint2D = (_dec$1T = ccclass$e('cc.RelativeJoint2D'), _dec2$1v = typ
   return true;
 }), _class2$1t)) || _class$1T);
 
-var _dec$1S, _dec2$1u, _dec3$_, _dec4$L, _dec5$H, _dec6$u, _dec7$n, _dec8$h, _dec9$f, _class$1S, _class2$1s, _initializer$1p, _initializer2$1b, _initializer3$W, _initializer4$M, _initializer5$D, _initializer6$u, _initializer7$o, _initializer8$m;
+var _dec$1S, _dec2$1u, _dec3$_, _dec4$L, _dec5$H, _dec6$u, _dec7$n, _dec8$h, _dec9$f, _class$1S, _class2$1s, _initializer$1p, _initializer2$1b, _initializer3$W, _initializer4$N, _initializer5$D, _initializer6$u, _initializer7$o, _initializer8$m;
 const tempVec2 = new Vec2();
 const {
   ccclass: ccclass$d} = _decorator;
@@ -83030,7 +85539,7 @@ let SliderJoint2D = (_dec$1S = ccclass$d('cc.SliderJoint2D'), _dec2$1u = type$b(
     this._angle = _initializer$1p && _initializer$1p();
     this._autoCalcAngle = _initializer2$1b && _initializer2$1b();
     this._enableMotor = _initializer3$W && _initializer3$W();
-    this._maxMotorForce = _initializer4$M && _initializer4$M();
+    this._maxMotorForce = _initializer4$N && _initializer4$N();
     this._motorSpeed = _initializer5$D && _initializer5$D();
     this._enableLimit = _initializer6$u && _initializer6$u();
     this._lowerLimit = _initializer7$o && _initializer7$o();
@@ -83110,7 +85619,7 @@ let SliderJoint2D = (_dec$1S = ccclass$d('cc.SliderJoint2D'), _dec2$1u = type$b(
   return true;
 }), _initializer3$W = applyDecoratedInitializer(_class2$1s.prototype, "_enableMotor", [serializable$c], function () {
   return false;
-}), _initializer4$M = applyDecoratedInitializer(_class2$1s.prototype, "_maxMotorForce", [serializable$c], function () {
+}), _initializer4$N = applyDecoratedInitializer(_class2$1s.prototype, "_maxMotorForce", [serializable$c], function () {
   return 1000;
 }), _initializer5$D = applyDecoratedInitializer(_class2$1s.prototype, "_motorSpeed", [serializable$c], function () {
   return 1000;
@@ -83156,7 +85665,7 @@ let FixedJoint2D = (_dec$1R = ccclass$c('cc.FixedJoint2D'), _dec2$1t = type$b(CC
   return 0.5;
 }), _class2$1r)) || _class$1R);
 
-var _dec$1Q, _dec2$1s, _dec3$Y, _dec4$K, _dec5$G, _dec6$t, _dec7$m, _class$1Q, _class2$1q, _initializer$1n, _initializer2$19, _initializer3$V, _initializer4$L, _initializer5$C, _initializer6$t;
+var _dec$1Q, _dec2$1s, _dec3$Y, _dec4$K, _dec5$G, _dec6$t, _dec7$m, _class$1Q, _class2$1q, _initializer$1n, _initializer2$19, _initializer3$V, _initializer4$M, _initializer5$C, _initializer6$t;
 const {
   ccclass: ccclass$b} = _decorator;
 let WheelJoint2D = (_dec$1Q = ccclass$b('cc.WheelJoint2D'), _dec2$1s = type$b(CCFloat), _dec3$Y = type$b(CCBoolean), _dec4$K = type$b(CCFloat), _dec5$G = type$b(CCFloat), _dec6$t = type$b(CCFloat), _dec7$m = type$b(CCFloat), _dec$1Q(_class$1Q = (_class2$1q = class WheelJoint2D extends Joint2D {
@@ -83166,7 +85675,7 @@ let WheelJoint2D = (_dec$1Q = ccclass$b('cc.WheelJoint2D'), _dec2$1s = type$b(CC
     this._angle = _initializer$1n && _initializer$1n();
     this._enableMotor = _initializer2$19 && _initializer2$19();
     this._maxMotorTorque = _initializer3$V && _initializer3$V();
-    this._motorSpeed = _initializer4$L && _initializer4$L();
+    this._motorSpeed = _initializer4$M && _initializer4$M();
     this._frequency = _initializer5$C && _initializer5$C();
     this._dampingRatio = _initializer6$t && _initializer6$t();
   }
@@ -83227,7 +85736,7 @@ let WheelJoint2D = (_dec$1Q = ccclass$b('cc.WheelJoint2D'), _dec2$1s = type$b(CC
   return false;
 }), _initializer3$V = applyDecoratedInitializer(_class2$1q.prototype, "_maxMotorTorque", [serializable$c], function () {
   return 1000;
-}), _initializer4$L = applyDecoratedInitializer(_class2$1q.prototype, "_motorSpeed", [serializable$c], function () {
+}), _initializer4$M = applyDecoratedInitializer(_class2$1q.prototype, "_motorSpeed", [serializable$c], function () {
   return 0;
 }), _initializer5$C = applyDecoratedInitializer(_class2$1q.prototype, "_frequency", [serializable$c], function () {
   return 5;
@@ -83235,7 +85744,7 @@ let WheelJoint2D = (_dec$1Q = ccclass$b('cc.WheelJoint2D'), _dec2$1s = type$b(CC
   return 0.7;
 }), _class2$1q)) || _class$1Q);
 
-var _dec$1P, _dec2$1r, _dec3$X, _dec4$J, _dec5$F, _dec6$s, _dec7$l, _class$1P, _class2$1p, _initializer$1m, _initializer2$18, _initializer3$U, _initializer4$K, _initializer5$B, _initializer6$s;
+var _dec$1P, _dec2$1r, _dec3$X, _dec4$J, _dec5$F, _dec6$s, _dec7$l, _class$1P, _class2$1p, _initializer$1m, _initializer2$18, _initializer3$U, _initializer4$L, _initializer5$B, _initializer6$s;
 const {
   ccclass: ccclass$a} = _decorator;
 let HingeJoint2D = (_dec$1P = ccclass$a('cc.HingeJoint2D'), _dec2$1r = type$b(CCBoolean), _dec3$X = type$b(CCFloat), _dec4$J = type$b(CCFloat), _dec5$F = type$b(CCBoolean), _dec6$s = type$b(CCFloat), _dec7$l = type$b(CCFloat), _dec$1P(_class$1P = (_class2$1p = class HingeJoint2D extends Joint2D {
@@ -83245,7 +85754,7 @@ let HingeJoint2D = (_dec$1P = ccclass$a('cc.HingeJoint2D'), _dec2$1r = type$b(CC
     this._enableLimit = _initializer$1m && _initializer$1m();
     this._lowerAngle = _initializer2$18 && _initializer2$18();
     this._upperAngle = _initializer3$U && _initializer3$U();
-    this._enableMotor = _initializer4$K && _initializer4$K();
+    this._enableMotor = _initializer4$L && _initializer4$L();
     this._maxMotorTorque = _initializer5$B && _initializer5$B();
     this._motorSpeed = _initializer6$s && _initializer6$s();
   }
@@ -83306,7 +85815,7 @@ let HingeJoint2D = (_dec$1P = ccclass$a('cc.HingeJoint2D'), _dec2$1r = type$b(CC
   return 0;
 }), _initializer3$U = applyDecoratedInitializer(_class2$1p.prototype, "_upperAngle", [serializable$c], function () {
   return 0;
-}), _initializer4$K = applyDecoratedInitializer(_class2$1p.prototype, "_enableMotor", [serializable$c], function () {
+}), _initializer4$L = applyDecoratedInitializer(_class2$1p.prototype, "_enableMotor", [serializable$c], function () {
   return false;
 }), _initializer5$B = applyDecoratedInitializer(_class2$1p.prototype, "_maxMotorTorque", [serializable$c], function () {
   return 1000;
@@ -85157,7 +87666,7 @@ codec.unzipAsArray = function (input, bytes) {
   return ar;
 };
 
-var _dec$1N, _dec2$1q, _dec3$W, _dec4$I, _dec5$E, _dec6$r, _class$1N, _class2$1n, _initializer$1k, _initializer2$17, _initializer3$T, _initializer4$J, _initializer5$A, _initializer6$r, _initializer7$n, _initializer8$l, _initializer9$i, _initializer0$g, _initializer1$g, _initializer10$e, _initializer11$d, _initializer12$a, _initializer13$8, _initializer14$8, _initializer15$5, _initializer16$5, _initializer17$4, _initializer18$3, _initializer19$3, _initializer20$3, _initializer21$3, _initializer22$3, _initializer23$3, _initializer24$3, _initializer25$3, _initializer26$3, _initializer27$3, _initializer28$3, _initializer29$3, _initializer30$3, _initializer31$3, _initializer32$3, _initializer33$3, _initializer34$2, _initializer35$2, _initializer36$2, _initializer37$2, _initializer38$2, _initializer39$2, _initializer40$1, _initializer41$1, _ParticleSystem2D;
+var _dec$1N, _dec2$1q, _dec3$W, _dec4$I, _dec5$E, _dec6$r, _class$1N, _class2$1n, _initializer$1k, _initializer2$17, _initializer3$T, _initializer4$K, _initializer5$A, _initializer6$r, _initializer7$n, _initializer8$l, _initializer9$i, _initializer0$g, _initializer1$g, _initializer10$e, _initializer11$d, _initializer12$a, _initializer13$8, _initializer14$8, _initializer15$5, _initializer16$5, _initializer17$4, _initializer18$3, _initializer19$3, _initializer20$3, _initializer21$3, _initializer22$3, _initializer23$3, _initializer24$3, _initializer25$3, _initializer26$3, _initializer27$3, _initializer28$3, _initializer29$3, _initializer30$3, _initializer31$3, _initializer32$3, _initializer33$3, _initializer34$2, _initializer35$2, _initializer36$2, _initializer37$2, _initializer38$2, _initializer39$2, _initializer40$1, _initializer41$1, _ParticleSystem2D;
 let ImageFormat;
 (function (ImageFormat) {
   ImageFormat[ImageFormat["JPG"] = 0] = "JPG";
@@ -85312,7 +87821,7 @@ let ParticleSystem2D = (_dec$1N = ccclass$x('cc.ParticleSystem2D'), _dec2$1q = t
     this.duration = _initializer$1k && _initializer$1k();
     this.emissionRate = _initializer2$17 && _initializer2$17();
     this.life = _initializer3$T && _initializer3$T();
-    this.lifeVar = _initializer4$J && _initializer4$J();
+    this.lifeVar = _initializer4$K && _initializer4$K();
     this.angle = _initializer5$A && _initializer5$A();
     this.angleVar = _initializer6$r && _initializer6$r();
     this.startSize = _initializer7$n && _initializer7$n();
@@ -85726,7 +88235,7 @@ let ParticleSystem2D = (_dec$1N = ccclass$x('cc.ParticleSystem2D'), _dec2$1q = t
   return 10;
 }), _initializer3$T = applyDecoratedInitializer(_class2$1n.prototype, "life", [serializable$c], function () {
   return 1;
-}), _initializer4$J = applyDecoratedInitializer(_class2$1n.prototype, "lifeVar", [serializable$c], function () {
+}), _initializer4$K = applyDecoratedInitializer(_class2$1n.prototype, "lifeVar", [serializable$c], function () {
   return 0;
 }), _applyDecoratedDescriptor(_class2$1n.prototype, "color", [override$1], Object.getOwnPropertyDescriptor(_class2$1n.prototype, "color"), _class2$1n.prototype), _initializer5$A = applyDecoratedInitializer(_class2$1n.prototype, "angle", [serializable$c], function () {
   return 90;
@@ -85808,7 +88317,7 @@ let ParticleSystem2D = (_dec$1N = ccclass$x('cc.ParticleSystem2D'), _dec2$1q = t
   return PositionType.FREE;
 }), _class2$1n)) || _class$1N);
 
-var _dec$1M, _dec2$1p, _class$1M, _class2$1m, _initializer$1j, _initializer2$16, _initializer3$S, _initializer4$I, _initializer5$z, _initializer6$q, _MotionStreak;
+var _dec$1M, _dec2$1p, _class$1M, _class2$1m, _initializer$1j, _initializer2$16, _initializer3$S, _initializer4$J, _initializer5$z, _initializer6$q, _MotionStreak;
 let Point$1 = class Point {
   constructor(point, dir) {
     this.point = new Vec2();
@@ -85833,7 +88342,7 @@ let MotionStreak = (_dec$1M = ccclass$x('cc.MotionStreak'), _dec2$1p = type$b(Te
     this._preview = _initializer$1j && _initializer$1j();
     this._fadeTime = _initializer2$16 && _initializer2$16();
     this._minSeg = _initializer3$S && _initializer3$S();
-    this._stroke = _initializer4$I && _initializer4$I();
+    this._stroke = _initializer4$J && _initializer4$J();
     this._texture = _initializer5$z && _initializer5$z();
     this._fastMode = _initializer6$q && _initializer6$q();
     this._points = [];
@@ -85926,7 +88435,7 @@ let MotionStreak = (_dec$1M = ccclass$x('cc.MotionStreak'), _dec2$1p = type$b(Te
   return 1;
 }), _initializer3$S = applyDecoratedInitializer(_class2$1m.prototype, "_minSeg", [serializable$c], function () {
   return 1;
-}), _initializer4$I = applyDecoratedInitializer(_class2$1m.prototype, "_stroke", [serializable$c], function () {
+}), _initializer4$J = applyDecoratedInitializer(_class2$1m.prototype, "_stroke", [serializable$c], function () {
   return 64;
 }), _initializer5$z = applyDecoratedInitializer(_class2$1m.prototype, "_texture", [serializable$c], function () {
   return null;
@@ -88533,14 +91042,14 @@ let TiledObjectGroup = (_dec$1J = ccclass$x('cc.TiledObjectGroup'), _dec2$1m = r
   }
 }, _applyDecoratedDescriptor(_class2$1j.prototype, "premultiplyAlpha", [_dec3$U], Object.getOwnPropertyDescriptor(_class2$1j.prototype, "premultiplyAlpha"), _class2$1j.prototype), _class2$1j)) || _class$1J) || _class$1J);
 
-var _dec$1I, _dec2$1l, _dec3$T, _dec4$G, _dec5$C, _dec6$p, _dec7$j, _dec8$g, _class$1I, _class2$1i, _initializer$1h, _initializer2$14, _initializer3$R, _initializer4$H, _initializer5$y, _initializer6$p, _initializer7$m, _initializer8$k;
+var _dec$1I, _dec2$1l, _dec3$T, _dec4$G, _dec5$C, _dec6$p, _dec7$j, _dec8$g, _class$1I, _class2$1i, _initializer$1h, _initializer2$14, _initializer3$R, _initializer4$I, _initializer5$y, _initializer6$p, _initializer7$m, _initializer8$k;
 let TiledMapAsset = (_dec$1I = ccclass$x('cc.TiledMapAsset'), _dec2$1l = type$b([TextAsset]), _dec3$T = type$b([CCString]), _dec4$G = type$b([SpriteFrame]), _dec5$C = type$b([SpriteFrame]), _dec6$p = type$b([CCString]), _dec7$j = type$b([CCString]), _dec8$g = type$b([Size]), _dec$1I(_class$1I = (_class2$1i = class TiledMapAsset extends Asset {
   constructor() {
     super();
     this.tmxXmlStr = _initializer$1h && _initializer$1h();
     this.tsxFiles = _initializer2$14 && _initializer2$14();
     this.tsxFileNames = _initializer3$R && _initializer3$R();
-    this.spriteFrames = _initializer4$H && _initializer4$H();
+    this.spriteFrames = _initializer4$I && _initializer4$I();
     this.imageLayerSpriteFrame = _initializer5$y && _initializer5$y();
     this.imageLayerSpriteFrameNames = _initializer6$p && _initializer6$p();
     this.spriteFrameNames = _initializer7$m && _initializer7$m();
@@ -88552,7 +91061,7 @@ let TiledMapAsset = (_dec$1I = ccclass$x('cc.TiledMapAsset'), _dec2$1l = type$b(
   return [];
 }), _initializer3$R = applyDecoratedInitializer(_class2$1i.prototype, "tsxFileNames", [serializable$c, _dec3$T], function () {
   return [];
-}), _initializer4$H = applyDecoratedInitializer(_class2$1i.prototype, "spriteFrames", [serializable$c, _dec4$G], function () {
+}), _initializer4$I = applyDecoratedInitializer(_class2$1i.prototype, "spriteFrames", [serializable$c, _dec4$G], function () {
   return [];
 }), _initializer5$y = applyDecoratedInitializer(_class2$1i.prototype, "imageLayerSpriteFrame", [serializable$c, _dec5$C], function () {
   return [];
@@ -89343,7 +91852,7 @@ const tiledLayerAssembler = {
 };
 TiledLayer.Assembler = tiledLayerAssembler;
 
-var _dec$1G, _dec2$1j, _dec3$R, _dec4$F, _dec5$B, _dec6$o, _dec7$i, _dec8$f, _dec9$e, _dec0$7, _class$1G, _class2$1g, _initializer$1f, _initializer2$12, _initializer3$P, _initializer4$G, _initializer5$x, _initializer6$o, _initializer7$l, _initializer8$j, _initializer9$h, _initializer0$f, _initializer1$f, _initializer10$d, _initializer11$c, _initializer12$9, _Button;
+var _dec$1G, _dec2$1j, _dec3$R, _dec4$F, _dec5$B, _dec6$o, _dec7$i, _dec8$f, _dec9$e, _dec0$7, _class$1G, _class2$1g, _initializer$1f, _initializer2$12, _initializer3$P, _initializer4$H, _initializer5$x, _initializer6$o, _initializer7$l, _initializer8$j, _initializer9$h, _initializer0$f, _initializer1$f, _initializer10$d, _initializer11$c, _initializer12$9, _Button;
 const _tempColor$1 = new Color();
 var Transition;
 (function (Transition) {
@@ -89516,7 +92025,7 @@ let Button = (_dec$1G = ccclass$x('cc.Button'), _dec2$1j = executionOrder$2(110)
     this.clickEvents = _initializer$1f && _initializer$1f();
     this._interactable = _initializer2$12 && _initializer2$12();
     this._transition = _initializer3$P && _initializer3$P();
-    this._normalColor = _initializer4$G && _initializer4$G();
+    this._normalColor = _initializer4$H && _initializer4$H();
     this._hoverColor = _initializer5$x && _initializer5$x();
     this._pressedColor = _initializer6$o && _initializer6$o();
     this._disabledColor = _initializer7$l && _initializer7$l();
@@ -89932,7 +92441,7 @@ let Button = (_dec$1G = ccclass$x('cc.Button'), _dec2$1j = executionOrder$2(110)
   return true;
 }), _initializer3$P = applyDecoratedInitializer(_class2$1g.prototype, "_transition", [serializable$c], function () {
   return Transition.NONE;
-}), _initializer4$G = applyDecoratedInitializer(_class2$1g.prototype, "_normalColor", [serializable$c], function () {
+}), _initializer4$H = applyDecoratedInitializer(_class2$1g.prototype, "_normalColor", [serializable$c], function () {
   return Color.WHITE.clone();
 }), _initializer5$x = applyDecoratedInitializer(_class2$1g.prototype, "_hoverColor", [serializable$c], function () {
   return new Color(211, 211, 211, 255);
@@ -90549,7 +93058,7 @@ class EditBoxImpl extends EditBoxImplBase {
   }
 }
 
-var _dec$1F, _dec2$1i, _dec3$Q, _dec4$E, _dec5$A, _dec6$n, _dec7$h, _dec8$e, _dec9$d, _dec0$6, _dec1$5, _dec10$5, _dec11$5, _class$1F, _class2$1f, _initializer$1e, _initializer2$11, _initializer3$O, _initializer4$F, _initializer5$w, _initializer6$n, _initializer7$k, _initializer8$i, _initializer9$g, _initializer0$e, _initializer1$e, _initializer10$c, _initializer11$b, _EditBox;
+var _dec$1F, _dec2$1i, _dec3$Q, _dec4$E, _dec5$A, _dec6$n, _dec7$h, _dec8$e, _dec9$d, _dec0$6, _dec1$5, _dec10$5, _dec11$5, _class$1F, _class2$1f, _initializer$1e, _initializer2$11, _initializer3$O, _initializer4$G, _initializer5$w, _initializer6$n, _initializer7$k, _initializer8$i, _initializer9$g, _initializer0$e, _initializer1$e, _initializer10$c, _initializer11$b, _EditBox;
 const LEFT_PADDING = 2;
 function capitalize(str) {
   return str.replace(/(?:^|\s)\S/g, a => a.toUpperCase());
@@ -90674,7 +93183,7 @@ let EditBox = (_dec$1F = ccclass$x('cc.EditBox'), _dec2$1i = executionOrder$2(11
     this.editingDidBegan = _initializer$1e && _initializer$1e();
     this.textChanged = _initializer2$11 && _initializer2$11();
     this.editingDidEnded = _initializer3$O && _initializer3$O();
-    this.editingReturn = _initializer4$F && _initializer4$F();
+    this.editingReturn = _initializer4$G && _initializer4$G();
     this._impl = null;
     this._background = null;
     this._textLabel = _initializer5$w && _initializer5$w();
@@ -90984,7 +93493,7 @@ let EditBox = (_dec$1F = ccclass$x('cc.EditBox'), _dec2$1i = executionOrder$2(11
   return [];
 }), _initializer3$O = applyDecoratedInitializer(_class2$1f.prototype, "editingDidEnded", [_dec10$5, serializable$c], function () {
   return [];
-}), _initializer4$F = applyDecoratedInitializer(_class2$1f.prototype, "editingReturn", [_dec11$5, serializable$c], function () {
+}), _initializer4$G = applyDecoratedInitializer(_class2$1f.prototype, "editingReturn", [_dec11$5, serializable$c], function () {
   return [];
 }), _initializer5$w = applyDecoratedInitializer(_class2$1f.prototype, "_textLabel", [serializable$c], function () {
   return null;
@@ -91010,7 +93519,7 @@ if (typeof window === 'object' && typeof document === 'object' && true && true &
 }
 legacyCC.internal.EditBox = EditBox;
 
-var _dec$1E, _dec2$1h, _dec3$P, _dec4$D, _dec5$z, _dec6$m, _dec7$g, _dec8$d, _dec9$c, _class$1E, _class2$1e, _initializer$1d, _initializer2$10, _initializer3$N, _initializer4$E, _initializer5$v, _initializer6$m, _initializer7$j, _initializer8$h, _initializer9$f, _initializer0$d, _initializer1$d, _initializer10$b, _initializer11$a, _initializer12$8, _initializer13$7, _initializer14$7, _Layout;
+var _dec$1E, _dec2$1h, _dec3$P, _dec4$D, _dec5$z, _dec6$m, _dec7$g, _dec8$d, _dec9$c, _class$1E, _class2$1e, _initializer$1d, _initializer2$10, _initializer3$N, _initializer4$F, _initializer5$v, _initializer6$m, _initializer7$j, _initializer8$h, _initializer9$f, _initializer0$d, _initializer1$d, _initializer10$b, _initializer11$a, _initializer12$8, _initializer13$7, _initializer14$7, _Layout;
 let LayoutType$1;
 (function (LayoutType) {
   LayoutType[LayoutType["NONE"] = 0] = "NONE";
@@ -91058,7 +93567,7 @@ let Layout$1 = (_dec$1E = ccclass$x('cc.Layout'), _dec2$1h = executionOrder$2(11
     this._resizeMode = _initializer$1d && _initializer$1d();
     this._layoutType = _initializer2$10 && _initializer2$10();
     this._cellSize = _initializer3$N && _initializer3$N();
-    this._startAxis = _initializer4$E && _initializer4$E();
+    this._startAxis = _initializer4$F && _initializer4$F();
     this._paddingLeft = _initializer5$v && _initializer5$v();
     this._paddingRight = _initializer6$m && _initializer6$m();
     this._paddingTop = _initializer7$j && _initializer7$j();
@@ -91658,7 +94167,7 @@ let Layout$1 = (_dec$1E = ccclass$x('cc.Layout'), _dec2$1h = executionOrder$2(11
   return LayoutType$1.NONE;
 }), _initializer3$N = applyDecoratedInitializer(_class2$1e.prototype, "_cellSize", [serializable$c], function () {
   return new Size(40, 40);
-}), _initializer4$E = applyDecoratedInitializer(_class2$1e.prototype, "_startAxis", [serializable$c], function () {
+}), _initializer4$F = applyDecoratedInitializer(_class2$1e.prototype, "_startAxis", [serializable$c], function () {
   return LayoutAxisDirection.HORIZONTAL;
 }), _initializer5$v = applyDecoratedInitializer(_class2$1e.prototype, "_paddingLeft", [serializable$c], function () {
   return 0;
@@ -91687,7 +94196,7 @@ let Layout$1 = (_dec$1E = ccclass$x('cc.Layout'), _dec2$1h = executionOrder$2(11
 }), _class2$1e)) || _class$1E) || _class$1E) || _class$1E);
 legacyCC.Layout = Layout$1;
 
-var _dec$1D, _dec2$1g, _dec3$O, _dec4$C, _dec5$y, _class$1D, _class2$1d, _initializer$1c, _initializer2$$, _initializer3$M, _initializer4$D, _initializer5$u, _ProgressBar;
+var _dec$1D, _dec2$1g, _dec3$O, _dec4$C, _dec5$y, _class$1D, _class2$1d, _initializer$1c, _initializer2$$, _initializer3$M, _initializer4$E, _initializer5$u, _ProgressBar;
 var Mode$3;
 (function (Mode) {
   Mode[Mode["HORIZONTAL"] = 0] = "HORIZONTAL";
@@ -91701,7 +94210,7 @@ let ProgressBar = (_dec$1D = ccclass$x('cc.ProgressBar'), _dec2$1g = executionOr
     this._barSprite = _initializer$1c && _initializer$1c();
     this._mode = _initializer2$$ && _initializer2$$();
     this._totalLength = _initializer3$M && _initializer3$M();
-    this._progress = _initializer4$D && _initializer4$D();
+    this._progress = _initializer4$E && _initializer4$E();
     this._reverse = _initializer5$u && _initializer5$u();
   }
   get barSprite() {
@@ -91865,14 +94374,14 @@ let ProgressBar = (_dec$1D = ccclass$x('cc.ProgressBar'), _dec2$1g = executionOr
   return Mode$3.HORIZONTAL;
 }), _initializer3$M = applyDecoratedInitializer(_class2$1d.prototype, "_totalLength", [serializable$c], function () {
   return 1;
-}), _initializer4$D = applyDecoratedInitializer(_class2$1d.prototype, "_progress", [serializable$c], function () {
+}), _initializer4$E = applyDecoratedInitializer(_class2$1d.prototype, "_progress", [serializable$c], function () {
   return 0.1;
 }), _initializer5$u = applyDecoratedInitializer(_class2$1d.prototype, "_reverse", [serializable$c], function () {
   return false;
 }), _class2$1d)) || _class$1D) || _class$1D) || _class$1D);
 legacyCC.ProgressBar = ProgressBar;
 
-var _dec$1C, _dec2$1f, _dec3$N, _dec4$B, _dec5$x, _class$1C, _class2$1c, _initializer$1b, _initializer2$_, _initializer3$L, _initializer4$C, _initializer5$t, _ScrollBar;
+var _dec$1C, _dec2$1f, _dec3$N, _dec4$B, _dec5$x, _class$1C, _class2$1c, _initializer$1b, _initializer2$_, _initializer3$L, _initializer4$D, _initializer5$t, _ScrollBar;
 const GETTING_SHORTER_FACTOR = 20;
 const _tempPos_1 = new Vec3();
 const _tempPos_2 = new Vec3();
@@ -91892,7 +94401,7 @@ let ScrollBar = (_dec$1C = ccclass$x('cc.ScrollBar'), _dec2$1f = executionOrder$
     this._scrollView = _initializer$1b && _initializer$1b();
     this._handle = _initializer2$_ && _initializer2$_();
     this._direction = _initializer3$L && _initializer3$L();
-    this._enableAutoHide = _initializer4$C && _initializer4$C();
+    this._enableAutoHide = _initializer4$D && _initializer4$D();
     this._autoHideTime = _initializer5$t && _initializer5$t();
     this._touching = false;
     this._opacity = 255;
@@ -92161,7 +94670,7 @@ let ScrollBar = (_dec$1C = ccclass$x('cc.ScrollBar'), _dec2$1f = executionOrder$
   return null;
 }), _initializer3$L = applyDecoratedInitializer(_class2$1c.prototype, "_direction", [serializable$c], function () {
   return ScrollBarDirection.HORIZONTAL;
-}), _initializer4$C = applyDecoratedInitializer(_class2$1c.prototype, "_enableAutoHide", [serializable$c], function () {
+}), _initializer4$D = applyDecoratedInitializer(_class2$1c.prototype, "_enableAutoHide", [serializable$c], function () {
   return false;
 }), _initializer5$t = applyDecoratedInitializer(_class2$1c.prototype, "_autoHideTime", [serializable$c], function () {
   return 1.0;
@@ -92172,7 +94681,7 @@ var _dec$1B, _dec2$1e, _class$1B;
 let ViewGroup = (_dec$1B = ccclass$x('cc.ViewGroup'), _dec2$1e = executionOrder$2(110), _dec$1B(_class$1B = _dec2$1e(_class$1B = class ViewGroup extends Component {}) || _class$1B) || _class$1B);
 legacyCC.ViewGroup = ViewGroup;
 
-var _dec$1A, _dec2$1d, _dec3$M, _dec4$A, _dec5$w, _dec6$l, _dec7$f, _class$1A, _class2$1b, _initializer$1a, _initializer2$Z, _initializer3$K, _initializer4$B, _initializer5$s, _initializer6$l, _initializer7$i, _initializer8$g, _initializer9$e, _initializer0$c, _initializer1$c, _ScrollView;
+var _dec$1A, _dec2$1d, _dec3$M, _dec4$A, _dec5$w, _dec6$l, _dec7$f, _class$1A, _class2$1b, _initializer$1a, _initializer2$Z, _initializer3$K, _initializer4$C, _initializer5$s, _initializer6$l, _initializer7$i, _initializer8$g, _initializer9$e, _initializer0$c, _initializer1$c, _ScrollView;
 const NUMBER_OF_GATHERED_TOUCHES_FOR_MOVE_SPEED = 5;
 const OUT_OF_BOUNDARY_BREAKING_FACTOR = 0.05;
 const EPSILON = 1e-4;
@@ -92300,7 +94809,7 @@ let ScrollView = (_dec$1A = ccclass$x('cc.ScrollView'), _dec2$1d = executionOrde
     this.bounceDuration = _initializer$1a && _initializer$1a();
     this.brake = _initializer2$Z && _initializer2$Z();
     this.elastic = _initializer3$K && _initializer3$K();
-    this.inertia = _initializer4$B && _initializer4$B();
+    this.inertia = _initializer4$C && _initializer4$C();
     this.horizontal = _initializer5$s && _initializer5$s();
     this.vertical = _initializer6$l && _initializer6$l();
     this.cancelInnerEvents = _initializer7$i && _initializer7$i();
@@ -93276,7 +95785,7 @@ let ScrollView = (_dec$1A = ccclass$x('cc.ScrollView'), _dec2$1d = executionOrde
   return 0.5;
 }), _initializer3$K = applyDecoratedInitializer(_class2$1b.prototype, "elastic", [serializable$c], function () {
   return true;
-}), _initializer4$B = applyDecoratedInitializer(_class2$1b.prototype, "inertia", [serializable$c], function () {
+}), _initializer4$C = applyDecoratedInitializer(_class2$1b.prototype, "inertia", [serializable$c], function () {
   return true;
 }), _applyDecoratedDescriptor(_class2$1b.prototype, "content", [_dec4$A], Object.getOwnPropertyDescriptor(_class2$1b.prototype, "content"), _class2$1b.prototype), _initializer5$s = applyDecoratedInitializer(_class2$1b.prototype, "horizontal", [serializable$c], function () {
   return true;
@@ -93295,7 +95804,7 @@ let ScrollView = (_dec$1A = ccclass$x('cc.ScrollView'), _dec2$1d = executionOrde
 }), _class2$1b)) || _class$1A) || _class$1A) || _class$1A);
 legacyCC.ScrollView = ScrollView;
 
-var _dec$1z, _dec2$1c, _dec3$L, _dec4$z, _dec5$v, _dec6$k, _class$1z, _class2$1a, _initializer$19, _initializer2$Y, _initializer3$J, _initializer4$A, _Slider;
+var _dec$1z, _dec2$1c, _dec3$L, _dec4$z, _dec5$v, _dec6$k, _class$1z, _class2$1a, _initializer$19, _initializer2$Y, _initializer3$J, _initializer4$B, _Slider;
 const _tempPos$1 = new Vec3();
 var Direction$1;
 (function (Direction) {
@@ -93338,7 +95847,7 @@ let Slider = (_dec$1z = ccclass$x('cc.Slider'), _dec2$1c = executionOrder$2(110)
     this.slideEvents = _initializer$19 && _initializer$19();
     this._handle = _initializer2$Y && _initializer2$Y();
     this._direction = _initializer3$J && _initializer3$J();
-    this._progress = _initializer4$A && _initializer4$A();
+    this._progress = _initializer4$B && _initializer4$B();
     this._offset = new Vec3();
     this._dragging = false;
     this._touchHandle = false;
@@ -93490,7 +95999,7 @@ let Slider = (_dec$1z = ccclass$x('cc.Slider'), _dec2$1c = executionOrder$2(110)
   return null;
 }), _initializer3$J = applyDecoratedInitializer(_class2$1a.prototype, "_direction", [serializable$c], function () {
   return Direction$1.Horizontal;
-}), _initializer4$A = applyDecoratedInitializer(_class2$1a.prototype, "_progress", [serializable$c], function () {
+}), _initializer4$B = applyDecoratedInitializer(_class2$1a.prototype, "_progress", [serializable$c], function () {
   return 0.1;
 }), _class2$1a)) || _class$1z) || _class$1z) || _class$1z);
 legacyCC.Slider = Slider;
@@ -93674,7 +96183,7 @@ let ToggleContainer = (_dec$1x = ccclass$x('cc.ToggleContainer'), _dec2$1a = exe
 }), _class2$18)) || _class$1x) || _class$1x);
 legacyCC.ToggleContainer = ToggleContainer;
 
-var _dec$1w, _dec2$19, _dec3$I, _dec4$x, _dec5$t, _class$1w, _class2$17, _initializer$16, _initializer2$V, _initializer3$H, _initializer4$z, _initializer5$r, _initializer6$k, _initializer7$h, _initializer8$f, _initializer9$d, _initializer0$b, _initializer1$b, _initializer10$a, _initializer11$9, _initializer12$7, _initializer13$6, _initializer14$6, _initializer15$4, _initializer16$4, _Widget;
+var _dec$1w, _dec2$19, _dec3$I, _dec4$x, _dec5$t, _class$1w, _class2$17, _initializer$16, _initializer2$V, _initializer3$H, _initializer4$A, _initializer5$r, _initializer6$k, _initializer7$h, _initializer8$f, _initializer9$d, _initializer0$b, _initializer1$b, _initializer10$a, _initializer11$9, _initializer12$7, _initializer13$6, _initializer14$6, _initializer15$4, _initializer16$4, _Widget;
 const _tempScale = new Vec2();
 function getReadonlyNodeSize(parent) {
   const parentUITransform = parent._getUITransformComp();
@@ -93757,7 +96266,7 @@ let Widget = (_dec$1w = ccclass$x('cc.Widget'), _dec2$19 = executionOrder$2(110)
     this._alignFlags = _initializer$16 && _initializer$16();
     this._target = _initializer2$V && _initializer2$V();
     this._left = _initializer3$H && _initializer3$H();
-    this._right = _initializer4$z && _initializer4$z();
+    this._right = _initializer4$A && _initializer4$A();
     this._top = _initializer5$r && _initializer5$r();
     this._bottom = _initializer6$k && _initializer6$k();
     this._horizontalCenter = _initializer7$h && _initializer7$h();
@@ -94165,7 +96674,7 @@ let Widget = (_dec$1w = ccclass$x('cc.Widget'), _dec2$19 = executionOrder$2(110)
   return null;
 }), _initializer3$H = applyDecoratedInitializer(_class2$17.prototype, "_left", [serializable$c], function () {
   return 0;
-}), _initializer4$z = applyDecoratedInitializer(_class2$17.prototype, "_right", [serializable$c], function () {
+}), _initializer4$A = applyDecoratedInitializer(_class2$17.prototype, "_right", [serializable$c], function () {
   return 0;
 }), _initializer5$r = applyDecoratedInitializer(_class2$17.prototype, "_top", [serializable$c], function () {
   return 0;
@@ -94200,7 +96709,7 @@ cclegacy.internal.computeInverseTransForTarget = computeInverseTransForTarget;
 cclegacy.internal.getReadonlyNodeSize = getReadonlyNodeSize;
 cclegacy.Widget = Widget;
 
-var _dec$1v, _dec2$18, _dec3$H, _dec4$w, _dec5$s, _class$1v, _class2$16, _initializer$15, _initializer2$U, _initializer3$G, _initializer4$y, _PageViewIndicator;
+var _dec$1v, _dec2$18, _dec3$H, _dec4$w, _dec5$s, _class$1v, _class2$16, _initializer$15, _initializer2$U, _initializer3$G, _initializer4$z, _PageViewIndicator;
 const _color = new Color();
 var Direction;
 (function (Direction) {
@@ -94241,7 +96750,7 @@ let PageViewIndicator = (_dec$1v = ccclass$x('cc.PageViewIndicator'), _dec2$18 =
     this.spacing = _initializer$15 && _initializer$15();
     this._spriteFrame = _initializer2$U && _initializer2$U();
     this._direction = _initializer3$G && _initializer3$G();
-    this._cellSize = _initializer4$y && _initializer4$y();
+    this._cellSize = _initializer4$z && _initializer4$z();
     this._layout = null;
     this._pageView = null;
     this._indicators = [];
@@ -94339,12 +96848,12 @@ let PageViewIndicator = (_dec$1v = ccclass$x('cc.PageViewIndicator'), _dec2$18 =
   return null;
 }), _initializer3$G = applyDecoratedInitializer(_class2$16.prototype, "_direction", [serializable$c], function () {
   return Direction.HORIZONTAL;
-}), _initializer4$y = applyDecoratedInitializer(_class2$16.prototype, "_cellSize", [serializable$c], function () {
+}), _initializer4$z = applyDecoratedInitializer(_class2$16.prototype, "_cellSize", [serializable$c], function () {
   return new Size(20, 20);
 }), _class2$16)) || _class$1v) || _class$1v);
 legacyCC.PageViewIndicator = PageViewIndicator;
 
-var _dec$1u, _dec2$17, _dec3$G, _dec4$v, _dec5$r, _dec6$j, _dec7$e, _dec8$c, _dec9$b, _class$1u, _class2$15, _initializer$14, _initializer2$T, _initializer3$F, _initializer4$x, _initializer5$q, _initializer6$j, _initializer7$g, _initializer8$e, _initializer9$c, _initializer0$a, _initializer1$a, _initializer10$9, _PageView;
+var _dec$1u, _dec2$17, _dec3$G, _dec4$v, _dec5$r, _dec6$j, _dec7$e, _dec8$c, _dec9$b, _class$1u, _class2$15, _initializer$14, _initializer2$T, _initializer3$F, _initializer4$y, _initializer5$q, _initializer6$j, _initializer7$g, _initializer8$e, _initializer9$c, _initializer0$a, _initializer1$a, _initializer10$9, _PageView;
 const _tempVec2 = new Vec2();
 var SizeMode;
 (function (SizeMode) {
@@ -94433,7 +96942,7 @@ let PageView = (_dec$1u = ccclass$x('cc.PageView'), _dec2$17 = executionOrder$2(
     this.autoPageTurningThreshold = _initializer$14 && _initializer$14();
     this.horizontal = _initializer2$T && _initializer2$T();
     this.vertical = _initializer3$F && _initializer3$F();
-    this.cancelInnerEvents = _initializer4$x && _initializer4$x();
+    this.cancelInnerEvents = _initializer4$y && _initializer4$y();
     this.scrollEvents = _initializer5$q && _initializer5$q();
     this.pageTurningSpeed = _initializer6$j && _initializer6$j();
     this.pageEvents = _initializer7$g && _initializer7$g();
@@ -94789,7 +97298,7 @@ let PageView = (_dec$1u = ccclass$x('cc.PageView'), _dec2$17 = executionOrder$2(
   return true;
 }), _initializer3$F = applyDecoratedInitializer(_class2$15.prototype, "vertical", [override$1, serializable$c], function () {
   return true;
-}), _initializer4$x = applyDecoratedInitializer(_class2$15.prototype, "cancelInnerEvents", [override$1, serializable$c], function () {
+}), _initializer4$y = applyDecoratedInitializer(_class2$15.prototype, "cancelInnerEvents", [override$1, serializable$c], function () {
   return true;
 }), _initializer5$q = applyDecoratedInitializer(_class2$15.prototype, "scrollEvents", [_dec8$c, serializable$c, override$1], function () {
   return [];
@@ -95170,7 +97679,7 @@ let SafeArea = (_dec$1t = ccclass$x('cc.SafeArea'), _dec2$16 = executionOrder$2(
 }), _class2$14)) || _class$1t) || _class$1t) || _class$1t);
 legacyCC.SafeArea = SafeArea;
 
-var _dec$1s, _dec2$15, _dec3$E, _dec4$u, _dec5$q, _class$1s, _class2$13, _initializer$12, _initializer2$S, _initializer3$E, _initializer4$w, _initializer5$p;
+var _dec$1s, _dec2$15, _dec3$E, _dec4$u, _dec5$q, _class$1s, _class2$13, _initializer$12, _initializer2$S, _initializer3$E, _initializer4$x, _initializer5$p;
 let UICoordinateTracker = (_dec$1s = ccclass$x('cc.UICoordinateTracker'), _dec2$15 = executionOrder$2(110), _dec3$E = type$b(Node$1), _dec4$u = type$b(Camera), _dec5$q = type$b([EventHandler]), _dec$1s(_class$1s = _dec2$15(_class$1s = (_class2$13 = class UICoordinateTracker extends Component {
   get target() {
     return this._target;
@@ -95215,7 +97724,7 @@ let UICoordinateTracker = (_dec$1s = ccclass$x('cc.UICoordinateTracker'), _dec2$
     this.syncEvents = _initializer$12 && _initializer$12();
     this._target = _initializer2$S && _initializer2$S();
     this._camera = _initializer3$E && _initializer3$E();
-    this._useScale = _initializer4$w && _initializer4$w();
+    this._useScale = _initializer4$x && _initializer4$x();
     this._distance = _initializer5$p && _initializer5$p();
     this._transformPos = v3();
     this._viewPos = v3();
@@ -95253,7 +97762,7 @@ let UICoordinateTracker = (_dec$1s = ccclass$x('cc.UICoordinateTracker'), _dec2$
   return null;
 }), _initializer3$E = applyDecoratedInitializer(_class2$13.prototype, "_camera", [serializable$c], function () {
   return null;
-}), _initializer4$w = applyDecoratedInitializer(_class2$13.prototype, "_useScale", [serializable$c], function () {
+}), _initializer4$x = applyDecoratedInitializer(_class2$13.prototype, "_useScale", [serializable$c], function () {
   return true;
 }), _initializer5$p = applyDecoratedInitializer(_class2$13.prototype, "_distance", [serializable$c], function () {
   return 1;
@@ -96297,7 +98806,7 @@ _SkeletonCache = SkeletonCache;
 SkeletonCache.FrameTime = FrameTime$1;
 SkeletonCache.sharedCache = new _SkeletonCache();
 
-var _dec$1o, _dec2$13, _dec3$C, _class$1o, _class2$11, _initializer$10, _initializer2$Q, _initializer3$D, _initializer4$v, _initializer5$o;
+var _dec$1o, _dec2$13, _dec3$C, _class$1o, _class2$11, _initializer$10, _initializer2$Q, _initializer3$D, _initializer4$w, _initializer5$o;
 let SkeletonData = (_dec$1o = ccclass$x('sp.SkeletonData'), _dec2$13 = type$b([Texture2D]), _dec3$C = type$b([CCString]), _dec$1o(_class$1o = (_class2$11 = class SkeletonData extends Asset {
   get skeletonJsonStr() {
     if (this._skeletonJson) {
@@ -96338,7 +98847,7 @@ let SkeletonData = (_dec$1o = ccclass$x('sp.SkeletonData'), _dec2$13 = type$b([T
     this._skeletonJson = _initializer$10 && _initializer$10();
     this.textures = _initializer2$Q && _initializer2$Q();
     this.textureNames = _initializer3$D && _initializer3$D();
-    this.scale = _initializer4$v && _initializer4$v();
+    this.scale = _initializer4$w && _initializer4$w();
     this._atlasText = _initializer5$o && _initializer5$o();
     this._buffer = void 0;
     this._skeletonCache = null;
@@ -96446,7 +98955,7 @@ let SkeletonData = (_dec$1o = ccclass$x('sp.SkeletonData'), _dec2$13 = type$b([T
   return [];
 }), _initializer3$D = applyDecoratedInitializer(_class2$11.prototype, "textureNames", [serializable$c, _dec3$C], function () {
   return [];
-}), _initializer4$v = applyDecoratedInitializer(_class2$11.prototype, "scale", [serializable$c], function () {
+}), _initializer4$w = applyDecoratedInitializer(_class2$11.prototype, "scale", [serializable$c], function () {
   return 1;
 }), _initializer5$o = applyDecoratedInitializer(_class2$11.prototype, "_atlasText", [serializable$c], function () {
   return '';
@@ -96556,7 +99065,7 @@ let AttachUtil$1 = class AttachUtil {
   }
 };
 
-var _dec$1n, _dec2$12, _class$1n, _class2$10, _initializer$$, _initializer2$P, _dec3$B, _dec4$t, _dec5$p, _dec6$i, _dec7$d, _dec8$b, _dec9$a, _class3$6, _class4$6, _initializer3$C, _initializer4$u, _initializer5$n, _initializer6$i, _initializer7$f, _initializer8$d, _initializer9$b, _initializer0$9, _initializer1$9, _initializer10$8, _initializer11$8, _initializer12$6, _initializer13$5, _initializer14$5, _Skeleton;
+var _dec$1n, _dec2$12, _class$1n, _class2$10, _initializer$$, _initializer2$P, _dec3$B, _dec4$t, _dec5$p, _dec6$i, _dec7$d, _dec8$b, _dec9$a, _class3$6, _class4$6, _initializer3$C, _initializer4$v, _initializer5$n, _initializer6$i, _initializer7$f, _initializer8$d, _initializer9$b, _initializer0$9, _initializer1$9, _initializer10$8, _initializer11$8, _initializer12$6, _initializer13$5, _initializer14$5, _Skeleton;
 function isSkeletonDataValid(skeletonData) {
   return !!skeletonData && !skeletonData.isEmpty();
 }
@@ -96603,7 +99112,7 @@ let Skeleton = (_dec3$B = ccclass$x('sp.Skeleton'), _dec4$t = type$b(SkeletonDat
   constructor() {
     super();
     this._skeletonData = _initializer3$C && _initializer3$C();
-    this.defaultSkin = _initializer4$u && _initializer4$u();
+    this.defaultSkin = _initializer4$v && _initializer4$v();
     this.defaultAnimation = _initializer5$n && _initializer5$n();
     this._premultipliedAlpha = _initializer6$i && _initializer6$i();
     this._timeScale = _initializer7$f && _initializer7$f();
@@ -97749,7 +100258,7 @@ let Skeleton = (_dec3$B = ccclass$x('sp.Skeleton'), _dec4$t = type$b(SkeletonDat
   }
 }, _Skeleton.SpineSocket = SpineSocket, _Skeleton.AnimationCacheMode = SpineAnimationCacheMode, _Skeleton), _initializer3$C = applyDecoratedInitializer(_class4$6.prototype, "_skeletonData", [serializable$c], function () {
   return null;
-}), _initializer4$u = applyDecoratedInitializer(_class4$6.prototype, "defaultSkin", [serializable$c], function () {
+}), _initializer4$v = applyDecoratedInitializer(_class4$6.prototype, "defaultSkin", [serializable$c], function () {
   return '';
 }), _initializer5$n = applyDecoratedInitializer(_class4$6.prototype, "defaultAnimation", [serializable$c], function () {
   return '';
@@ -99282,7 +101791,7 @@ let DragonBonesAsset = (_dec$1i = ccclass$4('dragonBones.DragonBonesAsset'), _de
 }), _class2$_)) || _class$1i);
 cclegacy.internal.DragonBonesAsset = DragonBonesAsset;
 
-var _dec$1h, _dec2$10, _class$1h, _class2$Z, _initializer$Z, _initializer2$O, _initializer3$B, _initializer4$t;
+var _dec$1h, _dec2$10, _class$1h, _class2$Z, _initializer$Z, _initializer2$O, _initializer3$B, _initializer4$u;
 const {
   ccclass: ccclass$3,
   serializable: serializable$2,
@@ -99295,7 +101804,7 @@ let DragonBonesAtlasAsset = (_dec$1h = ccclass$3('dragonBones.DragonBonesAtlasAs
     this._texture = _initializer2$O && _initializer2$O();
     this._atlasJsonData = _initializer3$B && _initializer3$B();
     this._factory = null;
-    this._textureAtlasData = _initializer4$t && _initializer4$t();
+    this._textureAtlasData = _initializer4$u && _initializer4$u();
     this._clear();
   }
   get atlasJson() {
@@ -99350,7 +101859,7 @@ let DragonBonesAtlasAsset = (_dec$1h = ccclass$3('dragonBones.DragonBonesAtlasAs
   return null;
 }), _initializer3$B = applyDecoratedInitializer(_class2$Z.prototype, "_atlasJsonData", [serializable$2], function () {
   return {};
-}), _initializer4$t = applyDecoratedInitializer(_class2$Z.prototype, "_textureAtlasData", [serializable$2], function () {
+}), _initializer4$u = applyDecoratedInitializer(_class2$Z.prototype, "_textureAtlasData", [serializable$2], function () {
   return null;
 }), _class2$Z)) || _class$1h);
 cclegacy.internal.DragonBonesAtlasAsset = DragonBonesAtlasAsset;
@@ -99463,7 +101972,7 @@ ArmatureSystem.ID = 'ARMATURE';
 ArmatureSystem._instance = void 0;
 cclegacy.internal.ArmatureSystem = ArmatureSystem;
 
-var _dec$1f, _dec2$$, _class$1f, _class2$Y, _initializer$Y, _initializer2$N, _dec3$A, _dec4$s, _dec5$o, _dec6$h, _dec7$c, _dec8$a, _dec9$9, _class3$5, _class4$5, _initializer3$A, _initializer4$s, _initializer5$m, _initializer6$h, _initializer7$e, _initializer8$c, _initializer9$a, _initializer0$8, _initializer1$8, _initializer10$7, _initializer11$7, _initializer12$5, _initializer13$4, _initializer14$4, _ArmatureDisplay;
+var _dec$1f, _dec2$$, _class$1f, _class2$Y, _initializer$Y, _initializer2$N, _dec3$A, _dec4$s, _dec5$o, _dec6$h, _dec7$c, _dec8$a, _dec9$9, _class3$5, _class4$5, _initializer3$A, _initializer4$t, _initializer5$m, _initializer6$h, _initializer7$e, _initializer8$c, _initializer9$a, _initializer0$8, _initializer1$8, _initializer10$7, _initializer11$7, _initializer12$5, _initializer13$4, _initializer14$4, _ArmatureDisplay;
 var DefaultArmaturesEnum;
 (function (DefaultArmaturesEnum) {
   DefaultArmaturesEnum[DefaultArmaturesEnum["default"] = -1] = "default";
@@ -99660,7 +102169,7 @@ let ArmatureDisplay = (_dec3$A = ccclass$1('dragonBones.ArmatureDisplay'), _dec4
   constructor() {
     super();
     this.playTimes = _initializer3$A && _initializer3$A();
-    this.premultipliedAlpha = _initializer4$s && _initializer4$s();
+    this.premultipliedAlpha = _initializer4$t && _initializer4$t();
     this._armature = null;
     this.attachUtil = void 0;
     this._defaultArmatureIndexValue = _initializer5$m && _initializer5$m();
@@ -100264,7 +102773,7 @@ let ArmatureDisplay = (_dec3$A = ccclass$1('dragonBones.ArmatureDisplay'), _dec4
   }
 }, _ArmatureDisplay.AnimationCacheMode = AnimationCacheMode, _ArmatureDisplay), _applyDecoratedDescriptor(_class4$5.prototype, "dragonAsset", [_dec4$s], Object.getOwnPropertyDescriptor(_class4$5.prototype, "dragonAsset"), _class4$5.prototype), _applyDecoratedDescriptor(_class4$5.prototype, "dragonAtlasAsset", [_dec5$o], Object.getOwnPropertyDescriptor(_class4$5.prototype, "dragonAtlasAsset"), _class4$5.prototype), _applyDecoratedDescriptor(_class4$5.prototype, "_defaultArmatureIndex", [_dec6$h], Object.getOwnPropertyDescriptor(_class4$5.prototype, "_defaultArmatureIndex"), _class4$5.prototype), _applyDecoratedDescriptor(_class4$5.prototype, "_animationIndex", [_dec7$c], Object.getOwnPropertyDescriptor(_class4$5.prototype, "_animationIndex"), _class4$5.prototype), _applyDecoratedDescriptor(_class4$5.prototype, "timeScale", [serializable$1], Object.getOwnPropertyDescriptor(_class4$5.prototype, "timeScale"), _class4$5.prototype), _initializer3$A = applyDecoratedInitializer(_class4$5.prototype, "playTimes", [serializable$1], function () {
   return -1;
-}), _initializer4$s = applyDecoratedInitializer(_class4$5.prototype, "premultipliedAlpha", [serializable$1], function () {
+}), _initializer4$t = applyDecoratedInitializer(_class4$5.prototype, "premultipliedAlpha", [serializable$1], function () {
   return false;
 }), _applyDecoratedDescriptor(_class4$5.prototype, "sockets", [_dec8$a], Object.getOwnPropertyDescriptor(_class4$5.prototype, "sockets"), _class4$5.prototype), _initializer5$m = applyDecoratedInitializer(_class4$5.prototype, "_defaultArmatureIndexValue", [serializable$1], function () {
   return DefaultArmaturesEnum.default;
@@ -103560,7 +106069,7 @@ function copySnapshot(input, operation) {
     coefficients: Object.freeze(copied)
   });
 }
-function failure$1(change) {
+function failure$3(change) {
   return Object.freeze({
     error: change.primary,
     secondaryErrors: Object.freeze([...change.secondary]),
@@ -103823,7 +106332,7 @@ class PhysicsStateObserverRegistry {
       diagnostics() {
         receiver(this);
         return Object.freeze({
-          ...failure$1(change),
+          ...failure$3(change),
           phase: change.phase,
           disposed: change.terminal,
           sequence: change.context.sequence,
@@ -103873,7 +106382,7 @@ function _notify2(change) {
   for (let i = 0; i < change.entered; ++i) {
     const owner = change.roster[i];
     try {
-      owner.callbacks.fail.call(owner.receiver, change.context, failure$1(change));
+      owner.callbacks.fail.call(owner.receiver, change.context, failure$3(change));
     } catch (error) {
       record$1(change, error);
     }
@@ -104382,7 +106891,7 @@ function capturePhysicsMaterialCleanup(target) {
 function object$1(value) {
   return value !== null && typeof value === 'object';
 }
-function state(source) {
+function state$1(source) {
   const input = source();
   if (!object$1(input)) throw new TypeError('System control source must return private flags.');
   const enabled = input.enabled,
@@ -104440,7 +106949,7 @@ class PhysicsSystemControlRegistry {
     };
     _classPrivateFieldLooseBase(this, _admission)[_admission] = admission;
     try {
-      const actual = state(source);
+      const actual = state$1(source);
       if (admission.failed) throw admission.error;
       return actual;
     } catch (error) {
@@ -104472,7 +106981,7 @@ class PhysicsSystemControlRegistry {
           fail,
           dispose
         });
-        initialState = state(source);
+        initialState = state$1(source);
         return context => copied.open.call(observer, context);
       },
       preflight: (context, before, candidate) => copied.preflight.call(observer, context, before, candidate),
@@ -104572,7 +107081,7 @@ class PhysicsSystemControlRegistry {
     };
     _classPrivateFieldLooseBase(this, _admission)[_admission] = admission;
     try {
-      const actual = state(entry.source);
+      const actual = state$1(entry.source);
       const readDisposition = entry.disposition;
       const disposition = readDisposition();
       if (admission.failed) throw admission.error;
@@ -106411,7 +108920,7 @@ function registerPhysicsMaterialPrivateCache(asset, read) {
   readers.set(asset, read);
 }
 
-var _dec$1d, _dec2$Z, _dec3$y, _dec4$r, _dec5$n, _class$1d, _class2$W, _initializer$W, _initializer2$L, _initializer3$z, _initializer4$r, _PhysicsMaterial;
+var _dec$1d, _dec2$Z, _dec3$y, _dec4$r, _dec5$n, _class$1d, _class2$W, _initializer$W, _initializer2$L, _initializer3$z, _initializer4$s, _PhysicsMaterial;
 let PhysicsMaterial = (_dec$1d = ccclass$x('cc.PhysicsMaterial'), _dec2$Z = type$b(CCFloat), _dec3$y = type$b(CCFloat), _dec4$r = type$b(CCFloat), _dec5$n = type$b(CCFloat), _dec$1d(_class$1d = (_class2$W = (_PhysicsMaterial = class PhysicsMaterial extends Asset {
   get friction() {
     return this._friction;
@@ -106571,7 +109080,7 @@ let PhysicsMaterial = (_dec$1d = ccclass$x('cc.PhysicsMaterial'), _dec2$Z = type
     this._friction = _initializer$W && _initializer$W();
     this._rollingFriction = _initializer2$L && _initializer2$L();
     this._spinningFriction = _initializer3$z && _initializer3$z();
-    this._restitution = _initializer4$r && _initializer4$r();
+    this._restitution = _initializer4$s && _initializer4$s();
     registerPhysicsMaterialPrivateCache(this, () => [this._friction, this._restitution, this._rollingFriction, this._spinningFriction]);
     PhysicsMaterial.allMaterials.push(this);
     this.id = PhysicsMaterial._idCounter++;
@@ -106645,7 +109154,7 @@ let PhysicsMaterial = (_dec$1d = ccclass$x('cc.PhysicsMaterial'), _dec2$Z = type
   return 0.0;
 }), _initializer3$z = applyDecoratedInitializer(_class2$W.prototype, "_spinningFriction", [serializable$c], function () {
   return 0.0;
-}), _initializer4$r = applyDecoratedInitializer(_class2$W.prototype, "_restitution", [serializable$c], function () {
+}), _initializer4$s = applyDecoratedInitializer(_class2$W.prototype, "_restitution", [serializable$c], function () {
   return 0.0;
 }), _class2$W)) || _class$1d);
 
@@ -107699,7 +110208,7 @@ function trySubmitPhysicsBodyCommand(source, read) {
   return false;
 }
 
-var _dec$1c, _dec2$Y, _dec3$x, _dec4$q, _class$1c, _class2$V, _initializer$V, _initializer2$K, _initializer3$y, _initializer4$q, _initializer5$l, _initializer6$g, _initializer7$d, _initializer8$b, _initializer9$9, _RigidBody;
+var _dec$1c, _dec2$Y, _dec3$x, _dec4$q, _class$1c, _class2$V, _initializer$V, _initializer2$K, _initializer3$y, _initializer4$r, _initializer5$l, _initializer6$g, _initializer7$d, _initializer8$b, _initializer9$9, _RigidBody;
 let RigidBody = (_dec$1c = ccclass$x('cc.RigidBody'), _dec2$Y = executionOrder$2(-1), _dec3$x = type$b(PhysicsSystem.PhysicsGroup), _dec4$q = type$b(ERigidBodyType), _dec$1c(_class$1c = disallowMultiple$1(_class$1c = _dec2$Y(_class$1c = (_class2$V = (_RigidBody = class RigidBody extends Component {
   constructor(...args) {
     super(...args);
@@ -107707,7 +110216,7 @@ let RigidBody = (_dec$1c = ccclass$x('cc.RigidBody'), _dec2$Y = executionOrder$2
     this._group = _initializer$V && _initializer$V();
     this._type = _initializer2$K && _initializer2$K();
     this._mass = _initializer3$y && _initializer3$y();
-    this._allowSleep = _initializer4$q && _initializer4$q();
+    this._allowSleep = _initializer4$r && _initializer4$r();
     this._linearDamping = _initializer5$l && _initializer5$l();
     this._angularDamping = _initializer6$g && _initializer6$g();
     this._useGravity = _initializer7$d && _initializer7$d();
@@ -108000,7 +110509,7 @@ let RigidBody = (_dec$1c = ccclass$x('cc.RigidBody'), _dec2$Y = executionOrder$2
   return ERigidBodyType.DYNAMIC;
 }), _initializer3$y = applyDecoratedInitializer(_class2$V.prototype, "_mass", [serializable$c], function () {
   return 1;
-}), _initializer4$q = applyDecoratedInitializer(_class2$V.prototype, "_allowSleep", [serializable$c], function () {
+}), _initializer4$r = applyDecoratedInitializer(_class2$V.prototype, "_allowSleep", [serializable$c], function () {
   return true;
 }), _initializer5$l = applyDecoratedInitializer(_class2$V.prototype, "_linearDamping", [serializable$c], function () {
   return 0.1;
@@ -108808,7 +111317,7 @@ let MeshCollider = (_dec$15 = ccclass$x('cc.MeshCollider'), _dec2$S = type$b(Mes
   return false;
 }), _class2$O)) || _class$15);
 
-var _dec$14, _dec2$R, _class$14, _class2$N, _initializer$N, _initializer2$E, _initializer3$t, _initializer4$p;
+var _dec$14, _dec2$R, _class$14, _class2$N, _initializer$N, _initializer2$E, _initializer3$t, _initializer4$q;
 let ConstantForce = (_dec$14 = ccclass$x('cc.ConstantForce'), _dec2$R = requireComponent(RigidBody), _dec$14(_class$14 = _dec2$R(_class$14 = disallowMultiple$1(_class$14 = (_class2$N = class ConstantForce extends Component {
   constructor(...args) {
     super(...args);
@@ -108816,7 +111325,7 @@ let ConstantForce = (_dec$14 = ccclass$x('cc.ConstantForce'), _dec2$R = requireC
     this._force = _initializer$N && _initializer$N();
     this._localForce = _initializer2$E && _initializer2$E();
     this._torque = _initializer3$t && _initializer3$t();
-    this._localTorque = _initializer4$p && _initializer4$p();
+    this._localTorque = _initializer4$q && _initializer4$q();
     this._mask = 0;
   }
   get force() {
@@ -108877,11 +111386,11 @@ let ConstantForce = (_dec$14 = ccclass$x('cc.ConstantForce'), _dec2$R = requireC
   return new Vec3();
 }), _initializer3$t = applyDecoratedInitializer(_class2$N.prototype, "_torque", [serializable$c], function () {
   return new Vec3();
-}), _initializer4$p = applyDecoratedInitializer(_class2$N.prototype, "_localTorque", [serializable$c], function () {
+}), _initializer4$q = applyDecoratedInitializer(_class2$N.prototype, "_localTorque", [serializable$c], function () {
   return new Vec3();
 }), _class2$N)) || _class$14) || _class$14) || _class$14);
 
-var _dec$13, _class$13, _class2$M, _initializer$M, _initializer2$D, _initializer3$s, _initializer4$o, _initializer5$k, _initializer6$f, _dec2$Q, _class3$4, _dec3$v, _class4$4, _class5$3, _initializer7$c;
+var _dec$13, _class$13, _class2$M, _initializer$M, _initializer2$D, _initializer3$s, _initializer4$p, _initializer5$k, _initializer6$f, _dec2$Q, _class3$4, _dec3$v, _class4$4, _class5$3, _initializer7$c;
 const TERRAIN_BLOCK_TILE_COMPLEXITY = 32;
 const TERRAIN_HEIGHT_BASE = 32768;
 const TERRAIN_HEIGHT_FACTORY = 1.0 / 128.0;
@@ -109037,7 +111546,7 @@ class TerrainBuffer {
     this.slot = _initializer$M && _initializer$M();
     this.tileSize = _initializer2$D && _initializer2$D();
     this.detailMap = _initializer3$s && _initializer3$s();
-    this.normalMap = _initializer4$o && _initializer4$o();
+    this.normalMap = _initializer4$p && _initializer4$p();
     this.roughness = _initializer5$k && _initializer5$k();
     this.metallic = _initializer6$f && _initializer6$f();
   }
@@ -109047,7 +111556,7 @@ class TerrainBuffer {
   return 1;
 }), _initializer3$s = applyDecoratedInitializer(_class2$M.prototype, "detailMap", [serializable$c], function () {
   return null;
-}), _initializer4$o = applyDecoratedInitializer(_class2$M.prototype, "normalMap", [serializable$c], function () {
+}), _initializer4$p = applyDecoratedInitializer(_class2$M.prototype, "normalMap", [serializable$c], function () {
   return null;
 }), _initializer5$k = applyDecoratedInitializer(_class2$M.prototype, "roughness", [serializable$c], function () {
   return 1;
@@ -109546,7 +112055,7 @@ let Constraint = (_dec$$ = ccclass$x('cc.Constraint'), _dec2$M = requireComponen
 }), _class2$I)) || _class$$) || _class$$);
 (function (_Constraint3) {})(Constraint || (Constraint = {}));
 
-var _dec$_, _dec2$L, _dec3$t, _dec4$n, _dec5$k, _dec6$g, _dec7$b, _class$_, _class2$H, _initializer$H, _initializer2$z, _initializer3$r, _dec8$9, _dec9$8, _dec0$5, _dec1$4, _dec10$4, _dec11$4, _dec12$4, _class3$3, _class4$3, _initializer4$n, _initializer5$j, _initializer6$e, _dec13$3, _dec14$3, _dec15$3, _dec16$3, _dec17$3, _dec18$3, _dec19$3, _dec20$3, _dec21$3, _dec22$3, _dec23$3, _dec24$3, _dec25$3, _dec26$3, _dec27$3, _class5$2, _class6$2, _initializer7$b, _initializer8$a, _initializer9$8, _initializer0$7, _initializer1$7;
+var _dec$_, _dec2$L, _dec3$t, _dec4$n, _dec5$k, _dec6$g, _dec7$b, _class$_, _class2$H, _initializer$H, _initializer2$z, _initializer3$r, _dec8$9, _dec9$8, _dec0$5, _dec1$4, _dec10$4, _dec11$4, _dec12$4, _class3$3, _class4$3, _initializer4$o, _initializer5$j, _initializer6$e, _dec13$3, _dec14$3, _dec15$3, _dec16$3, _dec17$3, _dec18$3, _dec19$3, _dec20$3, _dec21$3, _dec22$3, _dec23$3, _dec24$3, _dec25$3, _dec26$3, _dec27$3, _class5$2, _class6$2, _initializer7$b, _initializer8$a, _initializer9$8, _initializer0$7, _initializer1$7;
 let HingeLimitData = (_dec$_ = ccclass$x('cc.HingeLimitData'), _dec2$L = formerlySerializedAs$3('enabled'), _dec3$t = formerlySerializedAs$3('upperLimit'), _dec4$n = formerlySerializedAs$3('lowerLimit'), _dec5$k = type$b(CCBoolean), _dec6$g = type$b(CCFloat), _dec7$b = type$b(CCFloat), _dec$_(_class$_ = (_class2$H = class HingeLimitData {
   constructor() {
     this._enabled = _initializer$H && _initializer$H();
@@ -109580,7 +112089,7 @@ let HingeLimitData = (_dec$_ = ccclass$x('cc.HingeLimitData'), _dec2$L = formerl
 }), _applyDecoratedDescriptor(_class2$H.prototype, "enabled", [_dec5$k], Object.getOwnPropertyDescriptor(_class2$H.prototype, "enabled"), _class2$H.prototype), _applyDecoratedDescriptor(_class2$H.prototype, "upperLimit", [_dec6$g], Object.getOwnPropertyDescriptor(_class2$H.prototype, "upperLimit"), _class2$H.prototype), _applyDecoratedDescriptor(_class2$H.prototype, "lowerLimit", [_dec7$b], Object.getOwnPropertyDescriptor(_class2$H.prototype, "lowerLimit"), _class2$H.prototype), _class2$H)) || _class$_);
 let HingeMotorData = (_dec8$9 = ccclass$x('cc.HingeMotorData'), _dec9$8 = formerlySerializedAs$3('enabled'), _dec0$5 = formerlySerializedAs$3('motorVelocity'), _dec1$4 = formerlySerializedAs$3('motorForceLimit'), _dec10$4 = type$b(CCBoolean), _dec11$4 = type$b(CCFloat), _dec12$4 = type$b(CCFloat), _dec8$9(_class3$3 = (_class4$3 = class HingeMotorData {
   constructor() {
-    this._enabled = _initializer4$n && _initializer4$n();
+    this._enabled = _initializer4$o && _initializer4$o();
     this._motorVelocity = _initializer5$j && _initializer5$j();
     this._motorForceLimit = _initializer6$e && _initializer6$e();
   }
@@ -109602,7 +112111,7 @@ let HingeMotorData = (_dec8$9 = ccclass$x('cc.HingeMotorData'), _dec9$8 = former
   set motorForceLimit(v) {
     this._motorForceLimit = v;
   }
-}, _initializer4$n = applyDecoratedInitializer(_class4$3.prototype, "_enabled", [serializable$c, _dec9$8], function () {
+}, _initializer4$o = applyDecoratedInitializer(_class4$3.prototype, "_enabled", [serializable$c, _dec9$8], function () {
   return false;
 }), _initializer5$j = applyDecoratedInitializer(_class4$3.prototype, "_motorVelocity", [serializable$c, _dec0$5], function () {
   return 0;
@@ -109781,7 +112290,7 @@ let FixedConstraint = (_dec$Z = ccclass$x('cc.FixedConstraint'), _dec2$K = type$
   return 1e8;
 }), _class2$G)) || _class$Z);
 
-var _dec$Y, _dec2$J, _dec3$r, _dec4$l, _dec5$i, _dec6$f, _dec7$a, _dec8$8, _dec9$7, _dec0$4, _class$Y, _class2$F, _initializer$F, _initializer2$x, _initializer3$q, _initializer4$m, _initializer5$i, _initializer6$d, _initializer7$a, _initializer8$9, _initializer9$7, _dec1$3, _dec10$3, _dec11$3, _dec12$3, _dec13$2, _dec14$2, _dec15$2, _dec16$2, _dec17$2, _dec18$2, _dec19$2, _dec20$2, _dec21$2, _dec22$2, _dec23$2, _class3$2, _class4$2, _initializer0$6, _initializer1$6, _initializer10$6, _initializer11$6, _initializer12$4, _initializer13$3, _initializer14$3, _initializer15$3, _initializer16$3, _initializer17$3, _initializer18$2, _initializer19$2, _initializer20$2, _initializer21$2, _dec24$2, _dec25$2, _dec26$2, _dec27$2, _dec28$2, _dec29$2, _dec30$1, _class5$1, _class6$1, _initializer22$2, _initializer23$2, _initializer24$2, _initializer25$2, _initializer26$2, _initializer27$2, _dec31$1, _dec32$1, _dec33$1, _dec34$1, _dec35$1, _dec36$1, _dec37$1, _class7$1, _class8$1, _initializer28$2, _initializer29$2, _initializer30$2, _initializer31$2, _initializer32$2, _initializer33$2, _dec38$1, _dec39$1, _dec40$1, _dec41$1, _dec42$1, _dec43$1, _dec44$1, _dec45$1, _dec46, _dec47, _dec48, _dec49, _dec50, _dec51, _dec52, _dec53, _class9$1, _class0$1, _initializer34$1, _initializer35$1, _initializer36$1, _initializer37$1, _initializer38$1, _initializer39$1, _initializer40, _initializer41, _initializer42, _initializer43, _initializer44;
+var _dec$Y, _dec2$J, _dec3$r, _dec4$l, _dec5$i, _dec6$f, _dec7$a, _dec8$8, _dec9$7, _dec0$4, _class$Y, _class2$F, _initializer$F, _initializer2$x, _initializer3$q, _initializer4$n, _initializer5$i, _initializer6$d, _initializer7$a, _initializer8$9, _initializer9$7, _dec1$3, _dec10$3, _dec11$3, _dec12$3, _dec13$2, _dec14$2, _dec15$2, _dec16$2, _dec17$2, _dec18$2, _dec19$2, _dec20$2, _dec21$2, _dec22$2, _dec23$2, _class3$2, _class4$2, _initializer0$6, _initializer1$6, _initializer10$6, _initializer11$6, _initializer12$4, _initializer13$3, _initializer14$3, _initializer15$3, _initializer16$3, _initializer17$3, _initializer18$2, _initializer19$2, _initializer20$2, _initializer21$2, _dec24$2, _dec25$2, _dec26$2, _dec27$2, _dec28$2, _dec29$2, _dec30$1, _class5$1, _class6$1, _initializer22$2, _initializer23$2, _initializer24$2, _initializer25$2, _initializer26$2, _initializer27$2, _dec31$1, _dec32$1, _dec33$1, _dec34$1, _dec35$1, _dec36$1, _dec37$1, _class7$1, _class8$1, _initializer28$2, _initializer29$2, _initializer30$2, _initializer31$2, _initializer32$2, _initializer33$2, _dec38$1, _dec39$1, _dec40$1, _dec41$1, _dec42$1, _dec43$1, _dec44$1, _dec45$1, _dec46, _dec47, _dec48, _dec49, _dec50, _dec51, _dec52, _dec53, _class9$1, _class0$1, _initializer34$1, _initializer35$1, _initializer36$1, _initializer37$1, _initializer38$1, _initializer39$1, _initializer40, _initializer41, _initializer42, _initializer43, _initializer44;
 let LinearLimitSettings = (_dec$Y = ccclass$x('cc.LinearLimitSettings'), _dec2$J = type$b(EConstraintMode), _dec3$r = type$b(EConstraintMode), _dec4$l = type$b(EConstraintMode), _dec5$i = type$b(Vec3), _dec6$f = type$b(Vec3), _dec7$a = type$b(CCFloat), _dec8$8 = type$b(CCBoolean), _dec9$7 = type$b(CCFloat), _dec0$4 = type$b(CCFloat), _dec$Y(_class$Y = (_class2$F = class LinearLimitSettings {
   get xMotion() {
     return this._xMotion;
@@ -109877,7 +112386,7 @@ let LinearLimitSettings = (_dec$Y = ccclass$x('cc.LinearLimitSettings'), _dec2$J
     this._xMotion = _initializer$F && _initializer$F();
     this._yMotion = _initializer2$x && _initializer2$x();
     this._zMotion = _initializer3$q && _initializer3$q();
-    this._upper = _initializer4$m && _initializer4$m();
+    this._upper = _initializer4$n && _initializer4$n();
     this._lower = _initializer5$i && _initializer5$i();
     this._enableSoftConstraint = _initializer6$d && _initializer6$d();
     this._bounciness = _initializer7$a && _initializer7$a();
@@ -109892,7 +112401,7 @@ let LinearLimitSettings = (_dec$Y = ccclass$x('cc.LinearLimitSettings'), _dec2$J
   return EConstraintMode.FREE;
 }), _initializer3$q = applyDecoratedInitializer(_class2$F.prototype, "_zMotion", [serializable$c], function () {
   return EConstraintMode.FREE;
-}), _initializer4$m = applyDecoratedInitializer(_class2$F.prototype, "_upper", [serializable$c], function () {
+}), _initializer4$n = applyDecoratedInitializer(_class2$F.prototype, "_upper", [serializable$c], function () {
   return new Vec3();
 }), _initializer5$i = applyDecoratedInitializer(_class2$F.prototype, "_lower", [serializable$c], function () {
   return new Vec3();
@@ -110462,7 +112971,7 @@ let PointToPointConstraint = (_dec$X = ccclass$x('cc.PointToPointConstraint'), _
   return new Vec3();
 }), _class2$E)) || _class$X);
 
-var _dec$W, _dec2$H, _dec3$p, _dec4$k, _dec5$h, _dec6$e, _dec7$9, _class$W, _class2$D, _initializer$D, _initializer2$v, _initializer3$p, _initializer4$l, _initializer5$h, _initializer6$c;
+var _dec$W, _dec2$H, _dec3$p, _dec4$k, _dec5$h, _dec6$e, _dec7$9, _class$W, _class2$D, _initializer$D, _initializer2$v, _initializer3$p, _initializer4$m, _initializer5$h, _initializer6$c;
 let CharacterController = (_dec$W = ccclass$x('cc.CharacterController'), _dec2$H = type$b(PhysicsSystem.PhysicsGroup), _dec3$p = type$b(CCFloat), _dec4$k = type$b(CCFloat), _dec5$h = type$b(CCFloat), _dec6$e = type$b(CCFloat), _dec7$9 = type$b(Vec3), _dec$W(_class$W = disallowMultiple$1(_class$W = (_class2$D = class CharacterController extends Eventify(Component) {
   get group() {
     return this._group;
@@ -110527,7 +113036,7 @@ let CharacterController = (_dec$W = ccclass$x('cc.CharacterController'), _dec2$H
     this._group = _initializer$D && _initializer$D();
     this._minMoveDistance = _initializer2$v && _initializer2$v();
     this._stepOffset = _initializer3$p && _initializer3$p();
-    this._slopeLimit = _initializer4$l && _initializer4$l();
+    this._slopeLimit = _initializer4$m && _initializer4$m();
     this._skinWidth = _initializer5$h && _initializer5$h();
     this._center = _initializer6$c && _initializer6$c();
     this._initialized = false;
@@ -110667,7 +113176,7 @@ let CharacterController = (_dec$W = ccclass$x('cc.CharacterController'), _dec2$H
   return 0.001;
 }), _initializer3$p = applyDecoratedInitializer(_class2$D.prototype, "_stepOffset", [serializable$c], function () {
   return 0.5;
-}), _initializer4$l = applyDecoratedInitializer(_class2$D.prototype, "_slopeLimit", [serializable$c], function () {
+}), _initializer4$m = applyDecoratedInitializer(_class2$D.prototype, "_slopeLimit", [serializable$c], function () {
   return 45.0;
 }), _initializer5$h = applyDecoratedInitializer(_class2$D.prototype, "_skinWidth", [serializable$c], function () {
   return 0.01;
@@ -131626,7 +134135,7 @@ function updatePerPassUBO(layout, sceneId, idxRD, user) {
 function hashCombineKey(val) {
   return `${val}-`;
 }
-function hashCombineStr$1(str) {
+function hashCombineStr(str) {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
     hash = (hash << 5) - hash + str.charCodeAt(i);
@@ -131706,7 +134215,7 @@ function SetLightUBO(light, bHDR, exposure, shadowInfo, buffer, offset, elemSize
     buffer[index++] = color.z;
   }
   if (bHDR) {
-    buffer[index] = luminanceHDR * exposure * kLightMeterScale;
+    buffer[index] = luminanceHDR * exposure * ((light == null ? void 0 : light.type) === LightType.RANGED_DIRECTIONAL ? 1 : kLightMeterScale);
   } else {
     buffer[index] = luminanceLDR;
   }
@@ -131825,8 +134334,8 @@ function genHashValue(pass) {
       combineHashParts.push(combineHash);
     }
   }
-  pass.hashValue = hashCombineStr$1(hashCodeParts.join(''));
-  rpCombineMap.set(pass, hashCombineStr$1(combineHashParts.join('')));
+  pass.hashValue = hashCombineStr(hashCodeParts.join(''));
+  rpCombineMap.set(pass, hashCombineStr(combineHashParts.join('')));
   processPassMG(pass);
 }
 
@@ -132588,7 +135097,7 @@ class RenderDrawQueue {
       const shader = subModel.shaders[passIdx];
       const pso = PipelineStateManager.getOrCreatePipelineState(device, pass, shader, renderPass, inputAssembler);
       cmdBuffer.bindPipelineState(pso);
-      cmdBuffer.bindDescriptorSet(SetIndex.MATERIAL, pass.descriptorSet);
+      cmdBuffer.bindDescriptorSet(SetIndex.MATERIAL, resolveAirTransmissionDrawDescriptor(pass));
       if (ds) {
         cmdBuffer.bindDescriptorSet(SetIndex.GLOBAL, ds, [offset]);
       }
@@ -133489,8 +135998,10 @@ function addRenderObject(phaseLayoutId, isDrawOpaqueOrMask, isDrawBlend, isDrawP
   const subModelCount = subModels.length;
   const skyboxModel = pSceneData.skybox.model;
   const depth = computeSortingDepth(camera, model);
+  const capture = isAirTransmissionCaptureCamera(camera) && !isDrawProbe;
   for (let subModelIdx = 0; subModelIdx < subModelCount; ++subModelIdx) {
     const subModel = subModels[subModelIdx];
+    if (capture && model !== skyboxModel && excludeAirTransmissionCaptureSubModel(subModel)) continue;
     const passes = subModel.passes;
     const passCount = passes.length;
     const probePhase = probeQueue.probeMap.includes(subModel);
@@ -133752,6 +136263,13 @@ class SceneCulling {
                 sceneCulling$1(scene, camera, frustum, castShadow, null, models);
               }
               break;
+            case LightType.POINT:
+            case LightType.SPHERE:
+            case LightType.RANGED_DIRECTIONAL:
+              if (!castShadow && sceneData.shadingLight === light && sceneData.cullingFlags & CullingFlags.LIGHT_BOUNDS) {
+                sceneCulling$1(scene, camera, camera.frustum, false, null, models);
+              }
+              break;
           }
         } else {
           sceneCulling$1(scene, camera, camera.frustum, castShadow, null, models);
@@ -133999,8 +136517,194 @@ class LightResource {
   }
   buildLightBuffer(cmdBuffer) {
     if (!this.lightBuffer) return;
-    cmdBuffer.updateBuffer(this.lightBuffer, this.cpuBuffer, this.lights.length * this.elementSize / Float32Array.BYTES_PER_ELEMENT);
+    cmdBuffer.updateBuffer(this.lightBuffer, this.cpuBuffer, this.lights.length * this.elementSize);
   }
+}
+
+function preparedRasterError(detail, code = 'AIR_E_GRAPH_PREPARE_UNSUPPORTED') {
+  return Object.assign(new Error(`${code}: ${detail}`), {
+    code
+  });
+}
+function validateSingleRasterRecipe(rg, resources, explicitManagedTerminal = false) {
+  const unsupported = reason => {
+    throw preparedRasterError(reason);
+  };
+  if (rg.nv() !== 3) unsupported('expected exactly one RasterPass, one Queue and one Scene');
+  let rasterID = -1,
+    queueID = -1,
+    sceneID = -1;
+  for (let id = 0; id < rg.nv(); id++) {
+    if (!explicitManagedTerminal && !rg.getValid(id)) unsupported('inactive/unknown graph vertex');
+    if (rg.h(RenderGraphValue.RasterPass, id)) rasterID = id;else if (rg.h(RenderGraphValue.Queue, id)) queueID = id;else if (rg.h(RenderGraphValue.Scene, id)) sceneID = id;else unsupported('non-raster/ordinary scene vertex');
+  }
+  if (rasterID < 0 || queueID < 0 || sceneID < 0 || rg.getParent(rasterID) !== rg.N || rg.getParent(queueID) !== rasterID || rg.getParent(sceneID) !== queueID || rg.numChildren(rasterID) !== 1 || rg.numChildren(queueID) !== 1 || rg.numChildren(sceneID) !== 0) {
+    unsupported('unexpected raster/queue/scene topology');
+  }
+  const pass = rg.j(rasterID);
+  const queue = rg.j(queueID);
+  const scene = rg.j(sceneID);
+  if (pass.computeViews.size || pass.textures.size || pass.subpassGraph.nv() || pass.showStatistics || !pass.rasterViews.size || pass.count !== 1) {
+    unsupported('dynamic resource reads, subpasses or unsupported raster recipe');
+  }
+  let colors = 0,
+    depths = 0;
+  for (const [name, view] of pass.rasterViews) {
+    if (view.attachmentType === AttachmentType.RENDER_TARGET) colors++;else if (view.attachmentType === AttachmentType.DEPTH_STENCIL) depths++;else unsupported('unknown attachment');
+    if (view.loadOp !== LoadOp.CLEAR || view.storeOp !== StoreOp.STORE || view.accessType !== AccessType.WRITE) {
+      unsupported('cold graph requires explicit full attachment clear and stored output');
+    }
+    const id = resources.find(name);
+    if (id === resources.N || !resources.h(ResourceGraphValue.Managed, id) || resources.getTraits(id).residency !== ResourceResidency.MANAGED) {
+      unsupported('non-managed/offscreen attachment');
+    }
+    const desc = resources.getDesc(id);
+    const isColor = view.attachmentType === AttachmentType.RENDER_TARGET;
+    const requiredUsage = isColor ? ResourceFlags.COLOR_ATTACHMENT : ResourceFlags.DEPTH_STENCIL_ATTACHMENT;
+    const permittedUsage = requiredUsage | ResourceFlags.SAMPLED | ResourceFlags.TRANSFER_SRC | ResourceFlags.TRANSFER_DST;
+    if (desc.dimension !== ResourceDimension.TEXTURE2D || desc.sampleCount !== SampleCount.X1 || desc.depthOrArraySize !== 1 || desc.mipLevels !== 1 || !Number.isInteger(desc.width) || desc.width <= 0 || !Number.isInteger(desc.height) || desc.height <= 0 || !(desc.flags & requiredUsage) || desc.flags & ~permittedUsage || desc.format === Format.UNKNOWN || !FormatInfos[desc.format] || Boolean(FormatInfos[desc.format].hasDepth) === isColor) {
+      unsupported('unknown or incompatible managed native attachment descriptor');
+    }
+    if (pass.viewport.left !== 0 || pass.viewport.top !== 0 || pass.viewport.width !== 0 && pass.viewport.width !== desc.width || pass.viewport.height !== 0 && pass.viewport.height !== desc.height) {
+      unsupported('partial clear would add an unprepared native utility draw');
+    }
+  }
+  if (!colors || depths > 1) unsupported('unknown color/depth attachment set');
+  if (rg.globalRenderData.custom || [rasterID, queueID, sceneID].some(id => rg.getData(id).custom)) {
+    unsupported('custom render callback');
+  }
+  const knownFlags = SceneFlags.OPAQUE | SceneFlags.MASK | SceneFlags.BLEND;
+  if (!scene.scene || !scene.camera || scene.camera.scene !== scene.scene || !(scene.flags & knownFlags) || scene.flags & ~knownFlags || scene.cullingFlags & -2 || scene.light.light || scene.light.probe || scene.shadingLight) {
+    unsupported('unknown, lit, probe, shadow or nonordinary scene queue');
+  }
+  return {
+    rasterID,
+    queueID,
+    sceneID,
+    pass,
+    queue,
+    scene
+  };
+}
+function collectPreparedRasterPackets(queue, flags, framebuffer, global) {
+  if (!global || !queue.opaqueInstancingQueue.empty() || !queue.transparentInstancingQueue.empty() || queue.lightByteOffset !== 0xFFFFFFFF) {
+    throw preparedRasterError('instanced, additional-light or incomplete queue');
+  }
+  const packets = [];
+  const append = instances => {
+    for (const instance of instances) {
+      const subModel = instance.subModel;
+      const pass = subModel == null ? void 0 : subModel.passes[instance.passIndex];
+      const shader = subModel == null ? void 0 : subModel.shaders[instance.passIndex];
+      const ia = subModel == null ? void 0 : subModel.inputAssembler;
+      const local = subModel == null ? void 0 : subModel.descriptorSet;
+      if (!pass || !shader || !ia || !local || pass.defines.USE_AIR_TRANSMISSION) {
+        throw preparedRasterError('dynamic or incomplete actual draw packet');
+      }
+      packets.push({
+        pass,
+        shader,
+        ia,
+        local,
+        framebuffer,
+        global
+      });
+    }
+  };
+  if (flags & (SceneFlags.OPAQUE | SceneFlags.MASK)) append(queue.opaqueQueue.instances);
+  if (flags & SceneFlags.BLEND) append(queue.transparentQueue.instances);
+  if (!packets.length) throw preparedRasterError('no concrete draw packets');
+  return packets;
+}
+function samePreparedStamp(a, b) {
+  return a.length === b.length && a.every((value, index) => Object.is(value, b[index]));
+}
+function appendRenderData(stamp, data) {
+  stamp.push(data, data.custom, data.constants.size, data.buffers.size, data.textures.size, data.samplers.size);
+  for (const [key, value] of data.constants) stamp.push(key, value.length, ...value);
+  for (const [key, value] of data.buffers) stamp.push(key, value, value.size, value.stride);
+  for (const [key, value] of data.textures) stamp.push(key, value, value.format, value.width, value.height);
+  for (const [key, value] of data.samplers) stamp.push(key, value);
+}
+function capturePreparedGraphStamp(rg, resources) {
+  const r = validateSingleRasterRecipe(rg, resources);
+  const stamp = [rg, r.pass, r.queue, r.scene, r.pass.hashValue, r.pass.width, r.pass.height, r.pass.count, r.pass.quality, r.pass.version, r.pass.versionName, r.queue.hint, r.queue.phaseID, r.queue.passLayoutID, r.scene.flags, r.scene.cullingFlags, r.scene.scene, r.scene.camera];
+  for (const viewport of [r.pass.viewport, r.queue.viewport]) {
+    stamp.push(viewport == null ? void 0 : viewport.left, viewport == null ? void 0 : viewport.top, viewport == null ? void 0 : viewport.width, viewport == null ? void 0 : viewport.height, viewport == null ? void 0 : viewport.minDepth, viewport == null ? void 0 : viewport.maxDepth);
+  }
+  for (const id of [r.rasterID, r.queueID, r.sceneID]) {
+    stamp.push(id, rg.getName(id), rg.getLayout(id), rg.getParent(id), rg.getValid(id));
+    appendRenderData(stamp, rg.getData(id));
+  }
+  appendRenderData(stamp, rg.globalRenderData);
+  for (const [name, view] of r.pass.rasterViews) {
+    const id = resources.find(name);
+    const desc = resources.getDesc(id);
+    stamp.push(name, id, view.slotName, view.slotName1, view.attachmentType, view.loadOp, view.storeOp, view.accessType, view.clearFlags, view.clearColor.x, view.clearColor.y, view.clearColor.z, view.clearColor.w, desc.format, desc.sampleCount, desc.width, desc.height, desc.depthOrArraySize, desc.mipLevels, desc.dimension, desc.flags, desc.textureFlags, desc.viewType, resources.object(id));
+  }
+  const camera = r.scene.camera;
+  stamp.push(camera.visibility, ...Mat4.toArray([], camera.matViewProj));
+  if (camera.node) stamp.push(...Mat4.toArray([], camera.node.worldMatrix));
+  const models = r.scene.scene.models;
+  stamp.push(models.length);
+  for (const model of models) {
+    var _model$node;
+    stamp.push(model, model.enabled, model.node, (_model$node = model.node) == null ? void 0 : _model$node.activeInHierarchy, model.subModels.length);
+    if (model.node) stamp.push(...Mat4.toArray([], model.node.worldMatrix));
+    for (const sub of model.subModels) {
+      stamp.push(sub, sub.inputAssembler, sub.descriptorSet, sub.passes.length, sub.shaders.length);
+      for (const pass of sub.passes) stamp.push(pass, pass.hash, pass.descriptorSet);
+      for (const shader of sub.shaders) stamp.push(shader, shader.typedID);
+    }
+  }
+  return stamp;
+}
+function appendSet(stamp, source) {
+  const layout = source.layout;
+  stamp.push(source, layout, layout.bindings.length);
+  for (const binding of layout.bindings) {
+    var _gpuTexture, _gpuBuffer, _gpuBuffer2;
+    const index = binding.binding;
+    const texture = source.getTexture(index),
+      buffer = source.getBuffer(index),
+      sampler = source.getSampler(index);
+    stamp.push(index, binding.descriptorType, binding.count, binding.sampleType, texture, texture == null ? void 0 : texture.format, texture == null ? void 0 : texture.width, texture == null ? void 0 : texture.height, texture == null ? void 0 : (_gpuTexture = texture.gpuTexture) == null ? void 0 : _gpuTexture.gpuTexture, buffer, buffer == null ? void 0 : buffer.size, buffer == null ? void 0 : buffer.stride, buffer == null ? void 0 : (_gpuBuffer = buffer.gpuBuffer) == null ? void 0 : _gpuBuffer.gpuBuffer, buffer == null ? void 0 : (_gpuBuffer2 = buffer.gpuBuffer) == null ? void 0 : _gpuBuffer2.gpuOffset, sampler);
+  }
+}
+function capturePreparedPacketStamp(packets) {
+  const stamp = [packets.length];
+  for (const p of packets) {
+    var _gpuIA$gpuIndexBuffer;
+    const {
+      pass,
+      shader,
+      ia,
+      framebuffer,
+      global,
+      local
+    } = p;
+    stamp.push(pass, pass.hash, pass.pipelineLayout, pass.rootBufferDirty, JSON.stringify(Object.entries(pass.defines).sort()), JSON.stringify(pass.rasterizerState), JSON.stringify(pass.depthStencilState), JSON.stringify(pass.blendState), pass.primitive, pass.dynamicStates, shader, shader.typedID, ia, ia.attributesHash, framebuffer, framebuffer.renderPass, framebuffer.renderPass.hash);
+    for (const block of pass.blocksInt) {
+      if (block) stamp.push(block.length, ...block);else stamp.push(null);
+    }
+    const gpuIA = ia.gpuInputAssembler;
+    stamp.push(gpuIA, gpuIA == null ? void 0 : gpuIA.attributes.length, gpuIA == null ? void 0 : gpuIA.gpuAttribs.length);
+    for (const attribute of (gpuIA == null ? void 0 : gpuIA.gpuAttribs) || []) stamp.push(attribute.gpuBuffer, attribute.offset, attribute.stride);
+    for (const buffer of (gpuIA == null ? void 0 : gpuIA.gpuVertexBuffers) || []) stamp.push(buffer.gpuBuffer, buffer.stride, buffer.gpuOffset);
+    stamp.push(gpuIA == null ? void 0 : (_gpuIA$gpuIndexBuffer = gpuIA.gpuIndexBuffer) == null ? void 0 : _gpuIA$gpuIndexBuffer.gpuBuffer, gpuIA == null ? void 0 : gpuIA.gpuIndexType);
+    const target = framebuffer.gpuFramebuffer;
+    stamp.push(target, target.isOffscreen, target.gpuColorTextures.length);
+    for (const color of target.gpuColorTextures) {
+      var _color$resolveTex;
+      stamp.push(color.gpuTexture, (_color$resolveTex = color.resolveTex) == null ? void 0 : _color$resolveTex.gpuTexture, color.format, color.samples);
+    }
+    const depth = target.gpuDepthStencilTexture;
+    stamp.push(depth == null ? void 0 : depth.gpuTexture, depth == null ? void 0 : depth.format, depth == null ? void 0 : depth.samples);
+    appendSet(stamp, global);
+    appendSet(stamp, pass.descriptorSet);
+    appendSet(stamp, local);
+  }
+  return stamp;
 }
 
 let ResourceVisitor$1 = class ResourceVisitor {
@@ -134836,6 +137540,11 @@ class DeviceRenderPass {
     this.endPass();
   }
   postRecord() {}
+  releaseAbandonedPreparedPass() {
+    var _this$_framebuffer;
+    (_this$_framebuffer = this._framebuffer) == null ? void 0 : _this$_framebuffer.destroy();
+    this._renderPass.destroy();
+  }
   _processRenderLayout(pass) {
     for (const cv of pass.computeViews) {
       this._applyRenderLayout(cv);
@@ -135166,6 +137875,20 @@ class DeviceRenderScene {
       context$1.commandBuffer.setScissor(area);
     }
   }
+  collectPreparedPackets() {
+    const scene = this.sceneData,
+      camera = this.camera;
+    if (this.blit || !scene || !camera || hasAirTransmissionMainViewBinder(camera) || isAirTransmissionCaptureCamera(camera)) {
+      throw preparedRasterError('runtime blit/transmission/camera path is not admitted');
+    }
+    this._updateRenderData();
+    const culling = context$1.culling;
+    const query = culling.renderQueueQueryIndex.get(this.sceneID);
+    if (!query || !context$1.passDescriptorSet) throw preparedRasterError('missing actual native draw queue or bindings');
+    const queue = culling.renderQueues[query.renderQueueTarget];
+    if (!queue) throw preparedRasterError('missing actual culling queue');
+    return collectPreparedRasterPackets(queue, scene.flags, this._currentQueue.devicePass.framebuffer, context$1.passDescriptorSet);
+  }
   record() {
     const devicePass = this._currentQueue.devicePass;
     const sceneCulling = context$1.culling;
@@ -135193,7 +137916,12 @@ class DeviceRenderScene {
     const graphSceneData = this.sceneData;
     const isProbe = bool(graphSceneData.flags & SceneFlags.REFLECTION_PROBE);
     if (isProbe) rq.probeQueue.applyMacro();
-    rq.recordCommands(context$1.commandBuffer, this._renderPass, graphSceneData.flags);
+    const restore = isProbe || isShadowMap(graphSceneData) ? undefined : beginAirTransmissionMainView(this.camera);
+    try {
+      rq.recordCommands(context$1.commandBuffer, this._renderPass, graphSceneData.flags);
+    } finally {
+      restore == null ? void 0 : restore();
+    }
     if (isProbe) rq.probeQueue.removeMacro();
     if (graphSceneData.flags & SceneFlags.GEOMETRY) {
       var _geometryRenderer;
@@ -135412,14 +138140,18 @@ class Executor {
   constructor(pipeline, device, resourceGraph, layoutGraph, width, height) {
     this._context = void 0;
     this._visitor = void 0;
+    this._preparingRasterGraph = false;
     context$1 = this._context = new ExecutorContext(pipeline, device, resourceGraph, new RenderGraph(), layoutGraph, width, height);
   }
   resize(width, height) {
     context$1.resize(width, height);
   }
-  _removeDeviceResource() {
+  _removeDeviceResource(retainedTerminals) {
     const pipeline = context$1.pipeline;
     const resourceUses = pipeline.resourceUses;
+    if (retainedTerminals) {
+      for (const name of retainedTerminals) resourceUses.push(name);
+    }
     const deletes = [];
     const deviceTexs = context$1.deviceTextures;
     for (const [name, dTex] of deviceTexs) {
@@ -135457,6 +138189,7 @@ class Executor {
     resourceUses.length = 0;
   }
   execute(rg) {
+    if (this._preparingRasterGraph) throw preparedRasterError('another graph owns the executor', 'AIR_E_GRAPH_PREPARE_BUSY');
     context$1.renderGraph = rg;
     context$1.reset();
     const cmdBuff = context$1.commandBuffer;
@@ -135473,7 +138206,196 @@ class Executor {
     cmdBuff.end();
     context$1.device.queue.submit([cmdBuff]);
   }
+  async executePreparedRasterGraph(rg, signal, timeoutMs = 15000) {
+    if (this._preparingRasterGraph || context$1 !== this._context) {
+      throw preparedRasterError('executor is busy or no longer owns the native context', 'AIR_E_GRAPH_PREPARE_BUSY');
+    }
+    if (context$1.device.gfxAPI !== API.WEBGPU || !cclegacy.game.isPaused()) {
+      throw preparedRasterError('requires paused WebGPU render-only use');
+    }
+    if (signal != null && signal.aborted) throw preparedRasterError('cancelled', 'AIR_E_GRAPH_PREPARE_ABORTED');
+    if (!Number.isInteger(timeoutMs) || timeoutMs <= 0 || timeoutMs > 120000) throw preparedRasterError('invalid deadline');
+    const recipe = validateSingleRasterRecipe(rg, context$1.resourceGraph);
+    const merge = rpMergeInfos.get(recipe.pass);
+    if (!(merge != null && merge.needBeginRP) || !merge.needEndRP) throw preparedRasterError('graph must be compiled and unmerged');
+    if (hasAirTransmissionMainViewBinder(recipe.scene.camera) || isAirTransmissionCaptureCamera(recipe.scene.camera)) {
+      throw preparedRasterError('runtime transmission camera rebind');
+    }
+    const mine = this._context,
+      driver = new AbortController();
+    let expired = false,
+      allocation,
+      submitted = false,
+      recording = false;
+    const allocationHash = recipe.pass.hashValue;
+    let originalFailure;
+    const stampFrame = cclegacy.director.getTotalFrames();
+    const retainedPass = mine.devicePasses.get(allocationHash);
+    const oldTextures = new Map(mine.deviceTextures);
+    const oldBuffers = new Map(mine.deviceBuffers);
+    const expectedColors = [];
+    let expectedDepth = null;
+    for (const [name, view] of recipe.pass.rasterViews) {
+      const cached = oldTextures.get(name);
+      const desc = mine.resourceGraph.getDesc(mine.resourceGraph.vertex(name));
+      const texture = cached == null ? void 0 : cached.texture;
+      if (cached && (!texture || !texture.getTextureHandle() || texture.width !== desc.width || texture.height !== desc.height || texture.format !== desc.format || texture.samples !== desc.sampleCount)) {
+        throw preparedRasterError('existing managed target differs; use a fresh terminal name');
+      }
+      if (retainedPass && !texture) {
+        throw preparedRasterError('retained framebuffer targets are no longer owned');
+      }
+      if (texture && view.attachmentType === AttachmentType.RENDER_TARGET) expectedColors.push(texture);
+      if (texture && view.attachmentType === AttachmentType.DEPTH_STENCIL) expectedDepth = texture;
+    }
+    if (retainedPass && (retainedPass.framebuffer.colorTextures.length !== expectedColors.length || retainedPass.framebuffer.colorTextures.some((texture, i) => texture !== expectedColors[i]) || retainedPass.framebuffer.depthStencilTexture !== expectedDepth || !retainedPass.framebuffer.width || !retainedPass.framebuffer.height)) {
+      throw preparedRasterError('retained framebuffer differs from managed target ownership');
+    }
+    this._preparingRasterGraph = true;
+    const abort = () => driver.abort();
+    signal == null ? void 0 : signal.addEventListener('abort', abort, {
+      once: true
+    });
+    const timer = setTimeout(() => {
+      expired = true;
+      driver.abort();
+    }, timeoutMs);
+    const checkCurrent = () => {
+      if (driver.signal.aborted) {
+        throw preparedRasterError(expired ? 'deadline elapsed' : 'cancelled', expired ? 'AIR_E_GRAPH_PREPARE_TIMEOUT' : 'AIR_E_GRAPH_PREPARE_ABORTED');
+      }
+      if (context$1 !== mine || cclegacy.director.getTotalFrames() !== stampFrame || !cclegacy.game.isPaused()) {
+        throw preparedRasterError('native context or paused frame changed', 'AIR_E_GRAPH_PREPARE_STALE');
+      }
+    };
+    try {
+      var _rpMergeInfos$get, _rpMergeInfos$get2;
+      checkCurrent();
+      const initialGraphStamp = capturePreparedGraphStamp(rg, mine.resourceGraph);
+      mine.renderGraph = rg;
+      mine.reset();
+      mine.culling.buildRenderQueues(rg, mine.layoutGraph, mine.pipelineSceneData);
+      const visitor = new PreRenderVisitor();
+      visitor.applyID(recipe.rasterID);
+      visitor.rasterPass(recipe.pass);
+      if (!(visitor.currPass instanceof DeviceRenderPass)) throw preparedRasterError('no real raster allocation');
+      allocation = visitor.currPass;
+      visitor.applyID(recipe.queueID);
+      visitor.queue(recipe.queue);
+      visitor.applyID(recipe.sceneID);
+      visitor.scene(recipe.scene);
+      const queue = visitor.currQueue;
+      if (!(queue instanceof DeviceRenderQueue) || queue.renderScenes.length !== 1) {
+        throw preparedRasterError('runtime graph expanded beyond the admitted queue');
+      }
+      const scene = queue.renderScenes[0];
+      const packets = scene.collectPreparedPackets();
+      for (const packet of packets) packet.pass.update();
+      const graphStamp = capturePreparedGraphStamp(rg, mine.resourceGraph);
+      if (!samePreparedStamp(initialGraphStamp, graphStamp)) {
+        throw preparedRasterError('graph changed during actual resource binding', 'AIR_E_GRAPH_PREPARE_STALE');
+      }
+      const packetStamp = capturePreparedPacketStamp(packets);
+      const preparations = packets.map(p => PipelineStateManager.prepareRenderPipelineStateAsync(mine.device, p.pass, p.shader, p.framebuffer, p.ia, p.global, p.local, driver.signal).then(state => ({
+        state,
+        native: state.gpuPipelineState.nativePipeline
+      })));
+      let nativeStates;
+      try {
+        nativeStates = await Promise.all(preparations);
+      } catch (failure) {
+        driver.abort();
+        await Promise.all(preparations.map(task => task.then(() => {}, () => {})));
+        if (expired || signal != null && signal.aborted) checkCurrent();
+        throw failure;
+      }
+      checkCurrent();
+      if (!samePreparedStamp(graphStamp, capturePreparedGraphStamp(rg, mine.resourceGraph))) {
+        throw preparedRasterError('graph/camera/model changed while preparing', 'AIR_E_GRAPH_PREPARE_STALE');
+      }
+      const currentPackets = scene.collectPreparedPackets();
+      if (!samePreparedStamp(packetStamp, capturePreparedPacketStamp(currentPackets))) {
+        throw preparedRasterError('actual draw packets changed while preparing', 'AIR_E_GRAPH_PREPARE_STALE');
+      }
+      const handles = nativeStates.map(pso => pso.native);
+      if (handles.some(native => !native)) throw preparedRasterError('missing native PSO', 'AIR_E_GRAPH_PREPARE_STALE');
+      const rechecks = currentPackets.map(p => PipelineStateManager.prepareRenderPipelineStateAsync(mine.device, p.pass, p.shader, p.framebuffer, p.ia, p.global, p.local, driver.signal));
+      let ready;
+      try {
+        ready = await Promise.all(rechecks);
+      } catch (failure) {
+        driver.abort();
+        await Promise.all(rechecks.map(task => task.then(() => {}, () => {})));
+        if (expired || signal != null && signal.aborted) checkCurrent();
+        throw failure;
+      }
+      checkCurrent();
+      if (ready.some((state, i) => state !== nativeStates[i].state || state.gpuPipelineState.nativePipeline !== handles[i]) || !samePreparedStamp(graphStamp, capturePreparedGraphStamp(rg, mine.resourceGraph)) || !samePreparedStamp(packetStamp, capturePreparedPacketStamp(scene.collectPreparedPackets())) || !((_rpMergeInfos$get = rpMergeInfos.get(recipe.pass)) != null && _rpMergeInfos$get.needBeginRP) || !((_rpMergeInfos$get2 = rpMergeInfos.get(recipe.pass)) != null && _rpMergeInfos$get2.needEndRP)) {
+        throw preparedRasterError('native PSO or packet identity changed', 'AIR_E_GRAPH_PREPARE_STALE');
+      }
+      recording = true;
+      mine.commandBuffer.begin();
+      allocation.record();
+      allocation.postRecord();
+      mine.commandBuffer.end();
+      mine.device.queue.submit([mine.commandBuffer]);
+      submitted = true;
+      this._removeDeviceResource(recipe.pass.rasterViews.keys());
+      return {
+        packetCount: packets.length,
+        pipelineCount: new Set(handles).size,
+        rendered: true
+      };
+    } catch (error) {
+      originalFailure = error;
+      throw error;
+    } finally {
+      clearTimeout(timer);
+      signal == null ? void 0 : signal.removeEventListener('abort', abort);
+      driver.abort();
+      this._preparingRasterGraph = false;
+      if (!submitted && context$1 === mine) {
+        if (recording) {
+          try {
+            mine.commandBuffer.begin();
+          } catch {}
+        }
+        const cleanupErrors = [];
+        const cleanup = operation => {
+          try {
+            operation();
+          } catch (error) {
+            cleanupErrors.push(error);
+          }
+        };
+        if (allocation && allocation !== retainedPass && mine.devicePasses.get(allocationHash) === allocation) {
+          mine.devicePasses.delete(allocationHash);
+          cleanup(() => allocation.releaseAbandonedPreparedPass());
+        }
+        for (const [name, texture] of mine.deviceTextures) {
+          if (oldTextures.get(name) !== texture) {
+            cleanup(() => texture.release());
+            mine.deviceTextures.delete(name);
+          }
+        }
+        for (const [name, buffer] of mine.deviceBuffers) {
+          if (oldBuffers.get(name) !== buffer) {
+            cleanup(() => buffer.release());
+            mine.deviceBuffers.delete(name);
+          }
+        }
+        cleanup(() => mine.reset());
+        mine.passDescriptorSet = null;
+        if (cleanupErrors.length && originalFailure instanceof Error) {
+          Object.assign(originalFailure, {
+            cleanupErrors
+          });
+        }
+      }
+    }
+  }
   release() {
+    if (this._preparingRasterGraph) throw preparedRasterError('cannot release a preparing executor', 'AIR_E_GRAPH_PREPARE_BUSY');
     context$1.devicePasses.clear();
     for (const [k, v] of context$1.deviceTextures) {
       v.release();
@@ -136057,6 +138979,68 @@ class ResourceManagerVisitor extends DefaultVisitor {
     this._resVisitor.resID = u;
     this._resourceGraph.visitVertex(this._resVisitor, u);
   }
+}
+
+const frames = new WeakMap();
+function beginAirOpaqueDepthFrame(pipeline, stamp) {
+  frames.set(pipeline, {
+    stamp,
+    captures: new Map(),
+    windows: new Map(),
+    shared: new Set(),
+    depths: new Map(),
+    sharedDepths: new Set(),
+    submitted: false
+  });
+}
+function registerAirOpaqueDepth(pipeline, camera, name, rasterUVOffset) {
+  const frame = frames.get(pipeline);
+  if (!frame || frame.submitted) return;
+  const window = camera.window;
+  if (window.swapchain) return;
+  const previous = frame.windows.get(window);
+  if (previous) {
+    frame.captures.delete(previous);
+    frame.shared.add(window);
+  }
+  frame.windows.set(window, camera);
+  if (name) {
+    const priorDepth = frame.depths.get(name);
+    if (priorDepth) {
+      frame.captures.delete(priorDepth);
+      frame.sharedDepths.add(name);
+    }
+    frame.depths.set(name, camera);
+  }
+  if (!name || frame.shared.has(window) || frame.sharedDepths.has(name)) return;
+  frame.captures.set(camera, {
+    name,
+    scene: camera.scene,
+    window,
+    width: window.width,
+    height: window.height,
+    inverseViewProjection: Mat4.toArray(new Float32Array(16), camera.matViewProjInv),
+    rasterUVOffset
+  });
+}
+function finishAirOpaqueDepthFrame(pipeline, lookup) {
+  const frame = frames.get(pipeline);
+  if (!frame) return;
+  for (const [camera, capture] of frame.captures) {
+    const texture = lookup(capture.name);
+    if (texture) capture.texture = texture;else frame.captures.delete(camera);
+  }
+  frame.submitted = true;
+}
+function borrowAirOpaqueDepth(pipeline, camera, stamp) {
+  const frame = frames.get(pipeline);
+  const capture = frame == null ? void 0 : frame.captures.get(camera);
+  if (!(frame != null && frame.submitted) || !(capture != null && capture.texture) || !camera.enabled || !camera.scene || stamp !== frame.stamp && stamp !== frame.stamp + 1 || camera.window !== capture.window || camera.scene !== capture.scene || camera.window.width !== capture.width || camera.window.height !== capture.height) return null;
+  return {
+    texture: capture.texture,
+    inverseViewProjection: capture.inverseViewProjection.slice(),
+    rasterUVOffset: [...capture.rasterUVOffset]
+  };
 }
 
 const _uboVec = new Vec4();
@@ -136651,6 +139635,7 @@ class WebPipeline extends WebSetter {
     this.globalDSManager = void 0;
     this.descriptorSetLayout = void 0;
     this.descriptorSet = void 0;
+    this._executingPreparedRaster = false;
     this._width = 0;
     this._height = 0;
     this._usesDeferredPipeline = false;
@@ -136749,6 +139734,14 @@ class WebPipeline extends WebSetter {
     if (format !== Format.UNKNOWN) {
       desc.format = format;
     }
+  }
+  getAirTemporalDepthTexture(name, format, width, height) {
+    var _this$_executor, _this$_executor$_cont;
+    if (!name.startsWith('AIR_TAAU_Depth_')) return null;
+    const id = this.resourceGraph.find(name);
+    if (id === 0xFFFFFFFF || this.resourceGraph.getTraits(id).residency !== ResourceResidency.PERSISTENT) return null;
+    const texture = (_this$_executor = this._executor) == null ? void 0 : (_this$_executor$_cont = _this$_executor._context.deviceTextures.get(name)) == null ? void 0 : _this$_executor$_cont.texture;
+    return texture && texture.format === format && texture.width === width && texture.height === height ? texture : null;
   }
   updateRenderTarget(name, width, height, format = Format.UNKNOWN) {
     const resId = this.resourceGraph.vertex(name);
@@ -137056,6 +140049,7 @@ class WebPipeline extends WebSetter {
     }
   }
   beginSetup() {
+    if (this._executingPreparedRaster) throw new Error('AIR_E_GRAPH_PREPARE_BUSY');
     if (!this._renderGraph) {
       this._renderGraph = new RenderGraph();
       this._data = this._renderGraph.globalRenderData;
@@ -137200,6 +140194,7 @@ class WebPipeline extends WebSetter {
     });
   }
   execute() {
+    if (this._executingPreparedRaster) throw new Error('AIR_E_GRAPH_PREPARE_BUSY');
     if (!this._renderGraph) {
       throw new Error('Cannot run without creating rendergraph');
     }
@@ -137208,6 +140203,31 @@ class WebPipeline extends WebSetter {
     }
     this._executor.resize(this.width, this.height);
     this._executor.execute(this._renderGraph);
+  }
+  async executePreparedRasterGraph(signal, timeoutMs) {
+    if (this._executingPreparedRaster) throw new Error('AIR_E_GRAPH_PREPARE_BUSY');
+    if (!this._renderGraph) throw new Error('AIR_E_GRAPH_PREPARE_UNSUPPORTED: build graph before preparing');
+    this._executingPreparedRaster = true;
+    try {
+      if (this._device.gfxAPI !== API.WEBGPU || !cclegacy.game.isPaused()) {
+        throw preparedRasterError('requires paused WebGPU render-only use');
+      }
+      const recipe = validateSingleRasterRecipe(this._renderGraph, this._resourceGraph, true);
+      for (const id of [recipe.rasterID, recipe.queueID, recipe.sceneID]) this._renderGraph.setValid(id, true);
+      resetPassMGState();
+      genHashValue(recipe.pass);
+      if (!this._executor) {
+        this._executor = new Executor(this, this._device, this._resourceGraph, this.layoutGraph, this.width, this.height);
+      }
+      this._executor.resize(this.width, this.height);
+      return await this._executor.executePreparedRasterGraph(this._renderGraph, signal, timeoutMs);
+    } finally {
+      try {
+        this.endFrame();
+      } finally {
+        this._executingPreparedRaster = false;
+      }
+    }
   }
   _applySize(cameras) {
     let newWidth = this._width;
@@ -137237,8 +140257,14 @@ class WebPipeline extends WebSetter {
     }
     this._applySize(cameras);
     decideProfilerCamera(cameras);
+    const stamp = cclegacy.director.getTotalFrames();
+    if (this._device.gfxAPI === API.WEBGPU) beginAirOpaqueDepthFrame(this, stamp);
     this.beginFrame();
     this.execute();
+    if (this._device.gfxAPI === API.WEBGPU) finishAirOpaqueDepthFrame(this, name => {
+      var _this$_executor2, _this$_executor2$_con;
+      return (_this$_executor2 = this._executor) == null ? void 0 : (_this$_executor2$_con = _this$_executor2._context.deviceTextures.get(name)) == null ? void 0 : _this$_executor2$_con.texture;
+    });
     this.endFrame();
   }
   addBuiltinReflectionProbePass(camera) {
@@ -137353,7 +140379,7 @@ class BinaryInputArchive {
 }
 
 const EFFECT$1 = 'pipeline/post-process/dof';
-const PROGRAM$2 = EFFECT$1 + '|dof-vs|dof-coc-fs';
+const PROGRAM$3 = EFFECT$1 + '|dof-vs|dof-coc-fs';
 const STOCK_HASH$1 = 696571594;
 const ANCHOR = 'float depth = GetLinearDepth(v_uv);';
 const ALIGNED = `float depth;
@@ -137367,14 +140393,14 @@ const ALIGNED = `float depth;
     depth = GetLinearDepth(v_uv);
   }`;
 function airWebGL2DOFFragment(effect, program, hash, fragment) {
-  if (effect !== EFFECT$1 || program !== PROGRAM$2 || hash !== STOCK_HASH$1) return fragment;
+  if (effect !== EFFECT$1 || program !== PROGRAM$3 || hash !== STOCK_HASH$1) return fragment;
   const first = fragment.indexOf(ANCHOR);
   if (first < 0 || first !== fragment.lastIndexOf(ANCHOR)) return fragment;
   return fragment.replace(ANCHOR, ALIGNED);
 }
 
 const EFFECT = 'pipeline/post-process/taa';
-const PROGRAM$1 = EFFECT + '|vs|fs';
+const PROGRAM$2 = EFFECT + '|vs|fs';
 const MAIN = 'void main () {';
 const MASK = 'mask = texture(motionMaskTex, v_uv);';
 const COMPOSITE_ENTRY = `void main () {
@@ -137473,7 +140499,7 @@ void minmax(sampler2D mainTex, in vec2 uv, out vec4 colorMin, out vec4 colorMax)
 }
 `;
 function airWebGL2TAAFragment(effect, program, hash, fragment) {
-  if (effect !== EFFECT || program !== PROGRAM$1 || hash !== STOCK_HASH) return fragment;
+  if (effect !== EFFECT || program !== PROGRAM$2 || hash !== STOCK_HASH) return fragment;
   const velocity = fragment.indexOf(VELOCITY_START);
   const rgb = fragment.indexOf(VELOCITY_END, velocity + VELOCITY_START.length);
   const start = fragment.indexOf(START);
@@ -138570,6 +141596,7 @@ class PassContext {
     this.rasterHeight = 0;
     this.layoutName = '';
     this.shadingScale = 1;
+    this.temporalUpscaled = false;
     this.viewport = new Rect$1();
     this.passViewport = new Rect$1();
     this.passPathName = '';
@@ -138675,8 +141702,10 @@ class PassContext {
     if (!camera) {
       return;
     }
+    this.temporalUpscaled = false;
     let shadingScale = 1;
-    if (this.postProcess && (!EDITOR)) {
+    const scenePostProcess = camera.pipeline ? camera.pipeline !== 'default' : camera.usePostProcess;
+    if (scenePostProcess && this.postProcess && (!EDITOR)) {
       shadingScale *= this.postProcess.shadingScale;
     }
     this.shadingScale = shadingScale;
@@ -138685,8 +141714,8 @@ class PassContext {
     area.height = Math.floor(area.height);
   }
   updatePassViewPort(shadingScale = 1, offsetScale = 0) {
-    this.passViewport.width = this.viewport.width * shadingScale;
-    this.passViewport.height = this.viewport.height * shadingScale;
+    this.passViewport.width = Math.max(1, Math.floor(this.viewport.width * shadingScale));
+    this.passViewport.height = Math.max(1, Math.floor(this.viewport.height * shadingScale));
     this.passViewport.x = this.viewport.x * offsetScale;
     this.passViewport.y = this.viewport.y * offsetScale;
     return this;
@@ -138855,17 +141884,31 @@ class ForwardPass extends BasePass {
     this.outputNames = ['ForwardColor', 'ForwardDS'];
     this.enableInAllEditorCamera = true;
     this.depthBufferShadingScale = 1;
+    this._depthScope = void 0;
   }
   calcDepthSlot(camera) {
-    const depthSlotName = !!passContext.depthSlotName;
-    let canUsePrevDepth = !(camera.clearFlag & ClearFlagBit.DEPTH_STENCIL);
-    canUsePrevDepth = canUsePrevDepth && passContext.shadingScale === this.depthBufferShadingScale;
-    if (canUsePrevDepth) {
-      if (!depthSlotName) passContext.depthSlotName = super.slotName(camera, 1);
-      return;
-    }
-    this.depthBufferShadingScale = passContext.shadingScale;
+    const {
+      x,
+      y,
+      width,
+      height
+    } = passContext.viewport;
+    const previous = this._depthScope;
+    const scale = passContext.shadingScale;
+    const canUsePrevDepth = !!passContext.depthSlotName && !!previous && !(camera.clearFlag & ClearFlagBit.DEPTH_STENCIL) && previous.window === camera.window && previous.scene === camera.scene && previous.scale === scale && previous.x === x && previous.y === y && previous.width === width && previous.height === height;
+    if (canUsePrevDepth) return true;
+    this.depthBufferShadingScale = scale;
+    this._depthScope = {
+      window: camera.window,
+      scene: camera.scene,
+      scale,
+      x,
+      y,
+      width,
+      height
+    };
     passContext.depthSlotName = super.slotName(camera, 1);
+    return false;
   }
   slotName(camera, index = 0) {
     if (index === 1) {
@@ -138878,7 +141921,8 @@ class ForwardPass extends BasePass {
     passContext.clearFlag = ClearFlagBit.COLOR | camera.clearFlag & ClearFlagBit.DEPTH_STENCIL | camera.clearFlag & SkyBoxFlagValue.VALUE;
     Vec4.set(passContext.clearColor, 0, 0, 0, 0);
     Vec4.set(passContext.clearDepthColor, camera.clearDepth, camera.clearStencil, 0, 0);
-    this.calcDepthSlot(camera);
+    const reusedDepth = this.calcDepthSlot(camera);
+    if (!reusedDepth) passContext.clearFlag |= ClearFlagBit.DEPTH_STENCIL;
     const slot0 = this.slotName(camera, 0);
     const slot1 = this.slotName(camera, 1);
     const cameraID = getCameraUniqueID(camera);
@@ -139017,15 +142061,19 @@ let PostProcessSetting = (_dec$T = ccclass$x('cc.PostProcessSetting'), _dec2$E =
   }
 }) || _class$T) || _class$T);
 
-var _dec$S, _class$S, _class2$A, _initializer$A, _initializer2$s, _initializer3$n;
+var _dec$S, _class$S, _class2$A, _initializer$A, _initializer2$s, _initializer3$n, _initializer4$l;
 let TAA = (_dec$S = ccclass$x('cc.TAA'), _dec$S(_class$S = disallowMultiple$1(_class$S = (_class2$A = class TAA extends PostProcessSetting {
   constructor(...args) {
     super(...args);
     this._historyRevision = 0;
     this.isolateTransparentHistory = _initializer$A && _initializer$A();
+    this.temporalUpscale = _initializer2$s && _initializer2$s();
+    this.reconstructionFilter = 'lanczos2';
+    this.motionVectorTexture = null;
+    this.autoRigidMotion = false;
     this._trackedRigidMeshes = new Set();
-    this._sampleScale = _initializer2$s && _initializer2$s();
-    this._feedback = _initializer3$n && _initializer3$n();
+    this._sampleScale = _initializer3$n && _initializer3$n();
+    this._feedback = _initializer4$l && _initializer4$l();
   }
   get historyRevision() {
     return this._historyRevision;
@@ -139065,9 +142113,11 @@ let TAA = (_dec$S = ccclass$x('cc.TAA'), _dec$S(_class$S = disallowMultiple$1(_c
   }
 }, _initializer$A = applyDecoratedInitializer(_class2$A.prototype, "isolateTransparentHistory", [property$3], function () {
   return false;
-}), _initializer2$s = applyDecoratedInitializer(_class2$A.prototype, "_sampleScale", [serializable$c], function () {
+}), _initializer2$s = applyDecoratedInitializer(_class2$A.prototype, "temporalUpscale", [property$3], function () {
+  return false;
+}), _initializer3$n = applyDecoratedInitializer(_class2$A.prototype, "_sampleScale", [serializable$c], function () {
   return 1;
-}), _applyDecoratedDescriptor(_class2$A.prototype, "sampleScale", [property$3], Object.getOwnPropertyDescriptor(_class2$A.prototype, "sampleScale"), _class2$A.prototype), _initializer3$n = applyDecoratedInitializer(_class2$A.prototype, "_feedback", [serializable$c], function () {
+}), _applyDecoratedDescriptor(_class2$A.prototype, "sampleScale", [property$3], Object.getOwnPropertyDescriptor(_class2$A.prototype, "sampleScale"), _class2$A.prototype), _initializer4$l = applyDecoratedInitializer(_class2$A.prototype, "_feedback", [serializable$c], function () {
   return 0.95;
 }), _applyDecoratedDescriptor(_class2$A.prototype, "feedback", [property$3], Object.getOwnPropertyDescriptor(_class2$A.prototype, "feedback"), _class2$A.prototype), _class2$A)) || _class$S) || _class$S);
 
@@ -139122,6 +142172,999 @@ class SettingPass extends BasePass {
   }
 }
 
+const WGSL = `struct Uniforms {
+ current: mat4x4f, previous: mat4x4f, previousProjectionInverse: mat4x4f,
+ offsets: vec4f, extentAndValidity: vec4f,
+};
+@group(0) @binding(0) var<uniform> u: Uniforms;
+struct Varying { @builtin(position) pos: vec4f, @location(0) prior: vec4f };
+@vertex fn vs(@location(0) p: vec3f) -> Varying {
+ var out: Varying; out.pos = u.current * vec4f(p, 1); out.prior = u.previous * vec4f(p, 1); return out;
+}
+@fragment fn fs(v: Varying) -> @location(0) vec4f {
+ if (u.extentAndValidity.z < 0.5 || !(v.prior.w > 0.0)) { return vec4f(0,0,0,-1); }
+ let ndc = v.prior.xyz / v.prior.w;
+ if (!(ndc.z >= 0 && ndc.z <= 1)) { return vec4f(0,0,0,-1); }
+ let previousUV = ndc.xy * vec2f(0.5,-0.5) + vec2f(0.5) + u.offsets.zw * 0.5;
+ let currentUV = v.pos.xy / u.extentAndValidity.xy + u.offsets.xy * 0.5;
+ let view = u.previousProjectionInverse * vec4f(0,0,ndc.z,1);
+ let depth = abs(view.z / view.w);
+ if (!(depth > 0.0 && depth <= 65504.0)) { return vec4f(0,0,0,-1); }
+ return vec4f(previousUV-currentUV, depth, 1);
+}`;
+const MORPH_WGSL = WGSL + `
+struct MorphUniforms {
+ currentWeights: array<vec4f, 15>, previousWeights: array<vec4f, 15>,
+ params: vec4u,
+};
+@group(0) @binding(1) var deltas: texture_2d<f32>;
+@group(0) @binding(2) var<uniform> morph: MorphUniforms;
+@vertex fn vsMorph(@location(0) p: vec3f, @builtin(vertex_index) vertex: u32) -> Varying {
+ var current = vec3f(0); var previous = vec3f(0);
+ let width = textureDimensions(deltas, 0).x;
+ for (var targetIndex = 0u; targetIndex < morph.params.x; targetIndex += 1u) {
+  let i = targetIndex * morph.params.y + vertex;
+  let d = textureLoad(deltas, vec2i(i32(i % width), i32(i / width)), 0).xyz;
+  current += d * morph.currentWeights[targetIndex / 4u][targetIndex % 4u];
+  previous += d * morph.previousWeights[targetIndex / 4u][targetIndex % 4u];
+ }
+ var out: Varying;
+ out.pos = u.current * vec4f(p + current, 1);
+ out.prior = u.previous * vec4f(p + previous, 1);
+ return out;
+}`;
+const SKIN_WGSL = rows => WGSL + `
+struct Palette { rows: array<vec4f, ${rows}> };
+@group(0) @binding(1) var<uniform> currentPalette: Palette;
+@group(0) @binding(2) var<uniform> previousPalette: Palette;
+fn jointMatrix(joint: u32, prior: bool) -> mat4x4f {
+ let offset = joint * 3u;
+ var v1 = currentPalette.rows[offset];
+ var v2 = currentPalette.rows[offset + 1u];
+ var v3 = currentPalette.rows[offset + 2u];
+ if (prior) {
+  v1 = previousPalette.rows[offset];
+  v2 = previousPalette.rows[offset + 1u];
+  v3 = previousPalette.rows[offset + 2u];
+ }
+ return mat4x4f(vec4f(v1.xyz,0),vec4f(v2.xyz,0),vec4f(v3.xyz,0),vec4f(v1.w,v2.w,v3.w,1));
+}
+fn skinMatrix(joints: vec4u, weights: vec4f, prior: bool) -> mat4x4f {
+ return jointMatrix(joints.x,prior)*weights.x + jointMatrix(joints.y,prior)*weights.y
+      + jointMatrix(joints.z,prior)*weights.z + jointMatrix(joints.w,prior)*weights.w;
+}
+@vertex fn vsSkin(@location(0) p: vec3f, @location(1) joints: vec4u, @location(2) weights: vec4f) -> Varying {
+ var out: Varying;
+ out.pos = u.current * (skinMatrix(joints, weights, false) * vec4f(p,1));
+ out.prior = u.previous * (skinMatrix(joints, weights, true) * vec4f(p,1));
+ return out;
+}`;
+const COMBINED_WGSL = rows => SKIN_WGSL(rows) + `
+struct MorphUniforms {
+ currentWeights: array<vec4f, 15>, previousWeights: array<vec4f, 15>,
+ params: vec4u,
+};
+@group(0) @binding(3) var deltas: texture_2d<f32>;
+@group(0) @binding(4) var<uniform> morph: MorphUniforms;
+@vertex fn vsCombined(@location(0) p: vec3f, @location(1) joints: vec4u, @location(2) weights: vec4f,
+ @builtin(vertex_index) vertex: u32) -> Varying {
+ var current = vec3f(0); var previous = vec3f(0);
+ let width = textureDimensions(deltas,0).x;
+ for (var targetIndex = 0u; targetIndex < morph.params.x; targetIndex += 1u) {
+  let i = targetIndex * morph.params.y + vertex;
+  let d = textureLoad(deltas,vec2i(i32(i % width),i32(i / width)),0).xyz;
+  current += d * morph.currentWeights[targetIndex / 4u][targetIndex % 4u];
+  previous += d * morph.previousWeights[targetIndex / 4u][targetIndex % 4u];
+ }
+ var out: Varying;
+ out.pos = u.current * (skinMatrix(joints,weights,false) * vec4f(p + current,1));
+ out.prior = u.previous * (skinMatrix(joints,weights,true) * vec4f(p + previous,1));
+ return out;
+}`;
+const SKIN_SNAPSHOT_WGSL = rows => `
+struct Palette { rows: array<vec4f, ${rows}> };
+@group(0) @binding(0) var<uniform> sourcePalette: Palette;
+@group(0) @binding(1) var<storage, read_write> snapshotPalette: Palette;
+@compute @workgroup_size(64) fn snapshot(@builtin(global_invocation_id) id: vec3u) {
+ if (id.x < ${rows}u) { snapshotPalette.rows[id.x] = sourcePalette.rows[id.x]; }
+}`;
+const REALTIME_TEXTURE_JOINTS = 256;
+const REALTIME_TEXTURE_ROWS = REALTIME_TEXTURE_JOINTS * 3;
+const SKIN_TEXTURE_WGSL = WGSL + `
+struct Palette { rows: array<vec4f, ${REALTIME_TEXTURE_ROWS}> };
+@group(0) @binding(1) var currentPalette: texture_2d<f32>;
+@group(0) @binding(2) var<uniform> previousPalette: Palette;
+fn jointMatrix(joint: u32, prior: bool) -> mat4x4f {
+ var v1 = textureLoad(currentPalette,vec2i(i32(joint),0),0);
+ var v2 = textureLoad(currentPalette,vec2i(i32(joint),1),0);
+ var v3 = textureLoad(currentPalette,vec2i(i32(joint),2),0);
+ // A new or invalid history does not read uninitialised previous data;
+ // fragment validity still marks these pixels invalid.
+ if (prior && u.extentAndValidity.z >= 0.5) {
+  let offset = joint * 3u;
+  v1 = previousPalette.rows[offset];
+  v2 = previousPalette.rows[offset + 1u];
+  v3 = previousPalette.rows[offset + 2u];
+ }
+ return mat4x4f(vec4f(v1.xyz,0),vec4f(v2.xyz,0),vec4f(v3.xyz,0),vec4f(v1.w,v2.w,v3.w,1));
+}
+fn skinMatrix(joints: vec4u, weights: vec4f, prior: bool) -> mat4x4f {
+ return jointMatrix(joints.x,prior)*weights.x + jointMatrix(joints.y,prior)*weights.y
+      + jointMatrix(joints.z,prior)*weights.z + jointMatrix(joints.w,prior)*weights.w;
+}
+@vertex fn vsSkin(@location(0) p: vec3f, @location(1) joints: vec4u, @location(2) weights: vec4f) -> Varying {
+ var out: Varying;
+ out.pos = u.current * (skinMatrix(joints,weights,false)*vec4f(p,1));
+ out.prior = u.previous * (skinMatrix(joints,weights,true)*vec4f(p,1));
+ return out;
+}`;
+const SKIN_TEXTURE_SNAPSHOT_WGSL = `
+struct Palette { rows: array<vec4f, ${REALTIME_TEXTURE_ROWS}> };
+@group(0) @binding(0) var sourcePalette: texture_2d<f32>;
+@group(0) @binding(1) var<storage,read_write> snapshotPalette: Palette;
+@compute @workgroup_size(64) fn snapshot(@builtin(global_invocation_id) id: vec3u) {
+ if (id.x < ${REALTIME_TEXTURE_ROWS}u) {
+  snapshotPalette.rows[id.x] = textureLoad(sourcePalette,vec2i(i32(id.x/3u),i32(id.x%3u)),0);
+ }
+}`;
+function matchesSkinMotionPose(previous, current) {
+  if (!previous || !current) return previous === current;
+  return previous.palette === current.palette && previous.texture === current.texture && previous.paletteOffset === current.paletteOffset && previous.paletteSize === current.paletteSize && previous.jointOffset === current.jointOffset && previous.weightOffset === current.weightOffset && previous.vertexBuffer === current.vertexBuffer && previous.indexBuffer === current.indexBuffer && previous.drawSignature === current.drawSignature;
+}
+function matchesMorphMotionPose(previous, current) {
+  if (!previous || !current) return previous === current;
+  return previous.texture === current.texture && previous.vertices === current.vertices && previous.weights.length === current.weights.length && previous.vertexBuffer === current.vertexBuffer && previous.indexBuffer === current.indexBuffer && previous.drawSignature === current.drawSignature;
+}
+function matchesDeformationMotionPose(previousMorph, currentMorph, previousSkin, currentSkin) {
+  return matchesMorphMotionPose(previousMorph, currentMorph) && matchesSkinMotionPose(previousSkin, currentSkin);
+}
+const MAX_DRAWS = 128;
+class TAAAutoRigidMotion {
+  constructor() {
+    this.previous = new Map();
+    this.texture = void 0;
+    this.depth = void 0;
+    this.module = void 0;
+    this.layout = void 0;
+    this.morphModule = void 0;
+    this.morphLayout = void 0;
+    this.morphBuffers = [];
+    this.skinModule = void 0;
+    this.skinLayout = void 0;
+    this.textureSkinModule = void 0;
+    this.textureSkinLayout = void 0;
+    this.textureSkinSnapshotLayout = void 0;
+    this.textureSkinSnapshotPipeline = void 0;
+    this.combinedModule = void 0;
+    this.combinedLayout = void 0;
+    this.skinSnapshotPipeline = void 0;
+    this.skinSnapshotLayout = void 0;
+    this.skinSnapshots = new Set();
+    this.skinRows = 0;
+    this.pipelines = new Map();
+    this.buffers = [];
+    this.bindGroups = [];
+    this.device = void 0;
+    this.nativeDevice = void 0;
+    this.width = 0;
+    this.height = 0;
+    this.reason = '';
+  }
+  reset() {
+    this.previous.clear();
+    for (const snapshot of this.skinSnapshots) snapshot.destroy();
+    this.skinSnapshots.clear();
+  }
+  destroy() {
+    var _this$texture, _this$depth;
+    this.reset();
+    (_this$texture = this.texture) == null ? void 0 : _this$texture.destroy();
+    this.texture = undefined;
+    (_this$depth = this.depth) == null ? void 0 : _this$depth.destroy();
+    this.depth = undefined;
+    for (const buffer of this.buffers) buffer.destroy();
+    for (const buffer of this.morphBuffers) buffer == null ? void 0 : buffer.destroy();
+    this.buffers.length = this.bindGroups.length = this.morphBuffers.length = 0;
+    this.module = undefined;
+    this.layout = undefined;
+    this.morphModule = undefined;
+    this.morphLayout = undefined;
+    this.skinModule = undefined;
+    this.skinLayout = undefined;
+    this.combinedModule = undefined;
+    this.combinedLayout = undefined;
+    this.textureSkinModule = undefined;
+    this.textureSkinLayout = undefined;
+    this.textureSkinSnapshotLayout = undefined;
+    this.textureSkinSnapshotPipeline = undefined;
+    this.skinSnapshotPipeline = undefined;
+    this.skinSnapshotLayout = undefined;
+    this.skinRows = 0;
+    this.device = undefined;
+    this.nativeDevice = undefined;
+    this.pipelines.clear();
+  }
+  collect(camera) {
+    if (camera.clearDepth !== 1 || !(camera.clearFlag & ClearFlagBit.DEPTH)) return undefined;
+    const draws = [];
+    for (const model of ((_camera$scene = camera.scene) == null ? void 0 : _camera$scene.models) || []) {
+      var _camera$scene;
+      if (!model.enabled || !model.node || (camera.visibility & model.node.layer) !== model.node.layer && !(camera.visibility & model.visFlags)) continue;
+      const renderer = model.node.getComponent(MeshRenderer);
+      const mesh = renderer == null ? void 0 : renderer.mesh;
+      const morphModel = Object.getPrototypeOf(model) === MorphModel.prototype;
+      const isSkin = Object.getPrototypeOf(model) === SkinningModel.prototype;
+      const isMorph = !!(mesh != null && mesh.struct.morph);
+      if (!morphModel && !isSkin && Object.getPrototypeOf(model) !== Model.prototype || !mesh || mesh.struct.dynamic || morphModel && !isMorph || isMorph && !morphModel && !isSkin) return undefined;
+      for (const sub of model.subModels) {
+        var _native$gpuVertexBuff, _native$gpuIndexBuffe;
+        const pass = sub.passes[0];
+        const ia = sub.inputAssembler;
+        if (!pass || pass.blendState.targets.some(target => target.blend)) return undefined;
+        if (pass.defines.USE_ALPHA_TEST || pass.batchingScheme !== 0 || pass.primitive !== PrimitiveMode.TRIANGLE_LIST || !pass.depthStencilState.depthTest || !pass.depthStencilState.depthWrite || pass.depthStencilState.stencilTestFront || pass.depthStencilState.stencilTestBack || pass.rasterizerState.isDiscard || pass.rasterizerState.depthBiasEnabled || !pass.rasterizerState.isDepthClip || pass.rasterizerState.polygonMode !== PolygonMode.FILL || ![ComparisonFunc.LESS, ComparisonFunc.LESS_EQUAL].includes(pass.depthStencilState.depthFunc) || !/^(builtin-unlit|builtin-standard|air-gltf-standard)\|/.test(pass.program)) return undefined;
+        const native = ia.gpuInputAssembler;
+        if (!native || native.gpuIndirectBuffer || ia.instanceCount > 1) return undefined;
+        const i = native.attributes.findIndex(a => a.name === AttributeName.ATTR_POSITION);
+        const pos = native.attributes[i],
+          slot = native.gpuAttribs[i];
+        if (!pos || !slot || pos.format !== Format.RGB32F || pos.isInstanced || !((_native$gpuVertexBuff = native.gpuVertexBuffers[pos.stream]) != null && _native$gpuVertexBuff.gpuBuffer) || slot.offset % 4 || slot.stride % 4 || slot.offset + 12 > slot.stride || !(native.gpuVertexBuffers[pos.stream].gpuBuffer.usage & GPUBufferUsage.VERTEX) || native.gpuIndexBuffer && !(((_native$gpuIndexBuffe = native.gpuIndexBuffer.gpuBuffer) == null ? void 0 : _native$gpuIndexBuffe.usage) & GPUBufferUsage.INDEX)) return undefined;
+        let morph;
+        if (isMorph) {
+          var _mesh$struct$vertexBu, _tex$gpuTexture, _sub$shaders$, _ib$gpuBuffer;
+          const subIndex = sub.subMesh.subMeshIdx;
+          if (subIndex === undefined || sub.subMesh.mesh !== mesh) return undefined;
+          const target = mesh.struct.morph.subMeshMorphs[subIndex];
+          const patches = model.getMacroPatches(subIndex);
+          if (!target || !(patches != null && patches.some(p => p.name === 'CC_MORPH_TARGET_USE_TEXTURE' && p.value)) || patches.some(p => p.name === 'CC_MORPH_PRECOMPUTED' && p.value) || !target.attributes.includes(AttributeName.ATTR_POSITION) || !target.targets.length || target.targets.length > UBOMorphEnum.MAX_MORPH_TARGET_COUNT || !patches.some(p => p.name === 'CC_MORPH_TARGET_HAS_POSITION' && p.value) || !patches.some(p => p.name === 'CC_MORPH_TARGET_COUNT' && p.value === target.targets.length) || ia.vertexOffset !== 0 || ia.firstVertex !== 0) return undefined;
+          const primitive = mesh.struct.primitives[subIndex];
+          const vertexCount = primitive && ((_mesh$struct$vertexBu = mesh.struct.vertexBundles[primitive.vertexBundelIndices[0]]) == null ? void 0 : _mesh$struct$vertexBu.view.count);
+          const tex = sub.descriptorSet.getTexture(UNIFORM_POSITION_MORPH_TEXTURE_BINDING);
+          const nativeTexture = tex == null ? void 0 : (_tex$gpuTexture = tex.gpuTexture) == null ? void 0 : _tex$gpuTexture.gpuTexture;
+          if (!vertexCount || !nativeTexture || (tex == null ? void 0 : tex.format) !== Format.RGBA32F || nativeTexture.format !== 'rgba32float' || nativeTexture.dimension !== '2d' || !(nativeTexture.usage & GPUTextureUsage.TEXTURE_BINDING) || nativeTexture.width * nativeTexture.height < vertexCount * target.targets.length) return undefined;
+          if ((_sub$shaders$ = sub.shaders[0]) != null && _sub$shaders$.attributes.some(a => a.name === 'a_vertexId')) return undefined;
+          const weights = new Float32Array(target.targets.length);
+          for (let j = 0; j < weights.length; ++j) weights[j] = renderer.getWeight(subIndex, j);
+          if (!weights.every(Number.isFinite)) return undefined;
+          const vb = native.gpuVertexBuffers[pos.stream],
+            ib = native.gpuIndexBuffer;
+          morph = {
+            texture: nativeTexture,
+            weights,
+            vertices: vertexCount,
+            vertexBuffer: vb.gpuBuffer,
+            indexBuffer: (_ib$gpuBuffer = ib == null ? void 0 : ib.gpuBuffer) !== null && _ib$gpuBuffer !== void 0 ? _ib$gpuBuffer : undefined,
+            drawSignature: `${vb.gpuOffset}/${vb.size}/${ib == null ? void 0 : ib.gpuOffset}/${ib == null ? void 0 : ib.size}/${native.gpuIndexType}/${slot.stride}/${slot.offset}/${ia.firstIndex}/${ia.indexCount}/${ia.vertexCount}`
+          };
+        }
+        let skin;
+        if (isSkin) {
+          var _ib$gpuBuffer2;
+          const subIndex = sub.subMesh.subMeshIdx;
+          if (subIndex === undefined || sub.subMesh.mesh !== mesh) return undefined;
+          const patches = model.getMacroPatches(subIndex);
+          const textureMode = !!(patches != null && patches.some(p => p.name === 'CC_USE_REAL_TIME_JOINT_TEXTURE' && p.value));
+          if (!(patches != null && patches.some(p => p.name === 'CC_USE_SKINNING' && p.value)) || patches.some(p => p.name === 'CC_USE_BAKED_ANIMATION' && p.value) || !!patches.some(p => p.name === 'CC_USE_MORPH' && p.value) !== isMorph || textureMode && isMorph) return undefined;
+          const ji = native.attributes.findIndex(a => a.name === AttributeName.ATTR_JOINTS);
+          const wi = native.attributes.findIndex(a => a.name === AttributeName.ATTR_WEIGHTS);
+          const j = native.attributes[ji],
+            w = native.attributes[wi];
+          const js = native.gpuAttribs[ji],
+            ws = native.gpuAttribs[wi];
+          if (!j || !w || !js || !ws || j.format !== Format.RGBA32UI || w.format !== Format.RGBA32F || j.isInstanced || w.isInstanced || j.stream !== pos.stream || w.stream !== pos.stream || js.stride !== slot.stride || ws.stride !== slot.stride || js.offset % 4 || ws.offset % 4 || js.offset + 16 > slot.stride || ws.offset + 16 > slot.stride || ia.vertexOffset !== 0 || ia.firstVertex !== 0) return undefined;
+          const vb = native.gpuVertexBuffers[pos.stream],
+            ib = native.gpuIndexBuffer;
+          const geometry = {
+            jointOffset: js.offset,
+            weightOffset: ws.offset,
+            vertexBuffer: vb.gpuBuffer,
+            indexBuffer: (_ib$gpuBuffer2 = ib == null ? void 0 : ib.gpuBuffer) !== null && _ib$gpuBuffer2 !== void 0 ? _ib$gpuBuffer2 : undefined,
+            drawSignature: `${vb.gpuOffset}/${vb.size}/${ib == null ? void 0 : ib.gpuOffset}/${ib == null ? void 0 : ib.size}/${native.gpuIndexType}/${slot.stride}/${slot.offset}/${ia.firstIndex}/${ia.indexCount}/${ia.vertexCount}`
+          };
+          if (textureMode) {
+            var _source$gpuTexture;
+            const source = sub.descriptorSet.getTexture(UNIFORM_REALTIME_JOINT_TEXTURE_BINDING);
+            const texture = source == null ? void 0 : (_source$gpuTexture = source.gpuTexture) == null ? void 0 : _source$gpuTexture.gpuTexture;
+            if (!texture || (source == null ? void 0 : source.format) !== Format.RGBA32F || texture.format !== 'rgba32float' || texture.dimension !== '2d' || texture.width !== REALTIME_TEXTURE_JOINTS || texture.height !== 3 || !(texture.usage & GPUTextureUsage.TEXTURE_BINDING)) return undefined;
+            skin = {
+              ...geometry,
+              texture,
+              paletteOffset: 0,
+              paletteSize: REALTIME_TEXTURE_ROWS * 16
+            };
+          } else {
+            const source = sub.descriptorSet.getBuffer(UBOSkinning.BINDING);
+            const nativePalette = source == null ? void 0 : source.gpuBuffer;
+            const palette = nativePalette == null ? void 0 : nativePalette.gpuBuffer;
+            if (!palette || !(palette.usage & GPUBufferUsage.UNIFORM) || !UBOSkinning.SIZE || nativePalette.size !== UBOSkinning.SIZE || nativePalette.gpuOffset + nativePalette.size > palette.size) return undefined;
+            skin = {
+              ...geometry,
+              palette,
+              paletteOffset: nativePalette.gpuOffset,
+              paletteSize: nativePalette.size
+            };
+          }
+        }
+        if (draws.length >= MAX_DRAWS) return undefined;
+        draws.push({
+          model,
+          ia,
+          pass,
+          stream: pos.stream,
+          stride: slot.stride,
+          offset: slot.offset,
+          morph,
+          skin
+        });
+      }
+    }
+    return draws;
+  }
+  pipeline(native, draw) {
+    var _draw$skin, _draw$skin2, _draw$skin3;
+    const rs = draw.pass.rasterizerState;
+    const depthCompare = draw.pass.depthStencilState.depthFunc === ComparisonFunc.LESS ? 'less' : 'less-equal';
+    const cullMode = rs.cullMode === CullMode.NONE ? 'none' : rs.cullMode === CullMode.FRONT ? 'front' : 'back';
+    const frontFace = rs.isFrontFaceCCW ? 'ccw' : 'cw';
+    const key = `${(_draw$skin = draw.skin) != null && _draw$skin.texture ? 'texture-skin' : draw.skin && draw.morph ? 'combined' : draw.skin ? 'skin' : draw.morph ? 'morph' : 'rigid'}/${draw.stride}/${draw.offset}/${(_draw$skin2 = draw.skin) == null ? void 0 : _draw$skin2.jointOffset}/${(_draw$skin3 = draw.skin) == null ? void 0 : _draw$skin3.weightOffset}/${frontFace}/${cullMode}/${depthCompare}`;
+    let pipeline = this.pipelines.get(key);
+    if (!pipeline) {
+      var _draw$skin4, _draw$skin5;
+      if (this.pipelines.size >= 64) this.pipelines.clear();
+      const combined = !!(draw.skin && draw.morph);
+      const shader = (_draw$skin4 = draw.skin) != null && _draw$skin4.texture ? this.textureSkinModule : combined ? this.combinedModule : draw.skin ? this.skinModule : draw.morph ? this.morphModule : this.module;
+      const attributes = [{
+        shaderLocation: 0,
+        format: 'float32x3',
+        offset: draw.offset
+      }];
+      if (draw.skin) attributes.push({
+        shaderLocation: 1,
+        format: 'uint32x4',
+        offset: draw.skin.jointOffset
+      }, {
+        shaderLocation: 2,
+        format: 'float32x4',
+        offset: draw.skin.weightOffset
+      });
+      pipeline = native.createRenderPipeline({
+        layout: native.createPipelineLayout({
+          bindGroupLayouts: [(_draw$skin5 = draw.skin) != null && _draw$skin5.texture ? this.textureSkinLayout : combined ? this.combinedLayout : draw.skin ? this.skinLayout : draw.morph ? this.morphLayout : this.layout]
+        }),
+        vertex: {
+          module: shader,
+          entryPoint: combined ? 'vsCombined' : draw.skin ? 'vsSkin' : draw.morph ? 'vsMorph' : 'vs',
+          buffers: [{
+            arrayStride: draw.stride,
+            attributes
+          }]
+        },
+        fragment: {
+          module: shader,
+          entryPoint: 'fs',
+          targets: [{
+            format: 'rgba16float'
+          }]
+        },
+        primitive: {
+          topology: 'triangle-list',
+          frontFace,
+          cullMode
+        },
+        depthStencil: {
+          format: 'depth24plus',
+          depthWriteEnabled: true,
+          depthCompare
+        }
+      });
+      this.pipelines.set(key, pipeline);
+    }
+    return pipeline;
+  }
+  prepare(device, camera, width, height, valid, previousViewProj, previousProjectionInverse, currentOffset, previousOffset) {
+    const native = device.isLost ? null : device.nativeDevice;
+    const features = FormatFeatureBit.RENDER_TARGET | FormatFeatureBit.SAMPLED_TEXTURE;
+    const draws = native && (device.getFormatFeatures(Format.RGBA16F) & features) === features && this.collect(camera);
+    if (!draws || !native || width <= 0 || height <= 0) {
+      this.reason = 'unsupported-visible-geometry-or-device';
+      this.reset();
+      return undefined;
+    }
+    try {
+      assertWebGPUResourceUsesIdle(native);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (message !== 'WEBGPU_BUFFER_COPY_PENDING_USE' && message !== 'WEBGPU_DEVICE_LOST') throw error;
+      this.reason = message;
+      this.reset();
+      return undefined;
+    }
+    const rows = UBOSkinning.COUNT / 4;
+    if (draws.some(d => d.skin && (!d.skin.texture && (!rows || !Number.isInteger(rows)) || d.skin.paletteOffset % native.limits.minUniformBufferOffsetAlignment || d.skin.paletteSize > native.limits.maxUniformBufferBindingSize || d.skin.paletteSize > native.limits.maxStorageBufferBindingSize))) {
+      this.reason = 'unsupported-visible-geometry-or-device';
+      this.reset();
+      return undefined;
+    }
+    if (this.device !== device || this.nativeDevice !== native || this.skinRows && this.skinRows !== rows) {
+      this.destroy();
+      this.device = device;
+      this.nativeDevice = native;
+    }
+    if (!this.module) {
+      this.module = native.createShaderModule({
+        code: WGSL,
+        label: 'AIR rigid per-pixel motion'
+      });
+      this.layout = native.createBindGroupLayout({
+        entries: [{
+          binding: 0,
+          visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT,
+          buffer: {
+            type: 'uniform'
+          }
+        }]
+      });
+    }
+    if (draws.some(d => d.morph) && !this.morphModule) {
+      this.morphModule = native.createShaderModule({
+        code: MORPH_WGSL,
+        label: 'AIR morph per-pixel motion'
+      });
+      this.morphLayout = native.createBindGroupLayout({
+        entries: [{
+          binding: 0,
+          visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT,
+          buffer: {
+            type: 'uniform'
+          }
+        }, {
+          binding: 1,
+          visibility: GPUShaderStage.VERTEX,
+          texture: {
+            sampleType: 'unfilterable-float'
+          }
+        }, {
+          binding: 2,
+          visibility: GPUShaderStage.VERTEX,
+          buffer: {
+            type: 'uniform'
+          }
+        }]
+      });
+    }
+    if (draws.some(d => d.skin && !d.skin.texture) && !this.skinModule) {
+      this.skinRows = rows;
+      this.skinModule = native.createShaderModule({
+        code: SKIN_WGSL(rows),
+        label: 'AIR skin per-pixel motion'
+      });
+      this.skinLayout = native.createBindGroupLayout({
+        entries: [{
+          binding: 0,
+          visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT,
+          buffer: {
+            type: 'uniform'
+          }
+        }, {
+          binding: 1,
+          visibility: GPUShaderStage.VERTEX,
+          buffer: {
+            type: 'uniform'
+          }
+        }, {
+          binding: 2,
+          visibility: GPUShaderStage.VERTEX,
+          buffer: {
+            type: 'uniform'
+          }
+        }]
+      });
+      this.skinSnapshotLayout = native.createBindGroupLayout({
+        entries: [{
+          binding: 0,
+          visibility: GPUShaderStage.COMPUTE,
+          buffer: {
+            type: 'uniform'
+          }
+        }, {
+          binding: 1,
+          visibility: GPUShaderStage.COMPUTE,
+          buffer: {
+            type: 'storage'
+          }
+        }]
+      });
+      const snapshotModule = native.createShaderModule({
+        code: SKIN_SNAPSHOT_WGSL(rows),
+        label: 'AIR real-time skin palette snapshot'
+      });
+      this.skinSnapshotPipeline = native.createComputePipeline({
+        layout: native.createPipelineLayout({
+          bindGroupLayouts: [this.skinSnapshotLayout]
+        }),
+        compute: {
+          module: snapshotModule,
+          entryPoint: 'snapshot'
+        }
+      });
+    }
+    if (draws.some(d => {
+      var _d$skin;
+      return (_d$skin = d.skin) == null ? void 0 : _d$skin.texture;
+    }) && !this.textureSkinModule) {
+      this.textureSkinModule = native.createShaderModule({
+        code: SKIN_TEXTURE_WGSL,
+        label: 'AIR float joint texture per-pixel motion'
+      });
+      this.textureSkinLayout = native.createBindGroupLayout({
+        entries: [{
+          binding: 0,
+          visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT,
+          buffer: {
+            type: 'uniform'
+          }
+        }, {
+          binding: 1,
+          visibility: GPUShaderStage.VERTEX,
+          texture: {
+            sampleType: 'unfilterable-float'
+          }
+        }, {
+          binding: 2,
+          visibility: GPUShaderStage.VERTEX,
+          buffer: {
+            type: 'uniform'
+          }
+        }]
+      });
+      this.textureSkinSnapshotLayout = native.createBindGroupLayout({
+        entries: [{
+          binding: 0,
+          visibility: GPUShaderStage.COMPUTE,
+          texture: {
+            sampleType: 'unfilterable-float'
+          }
+        }, {
+          binding: 1,
+          visibility: GPUShaderStage.COMPUTE,
+          buffer: {
+            type: 'storage'
+          }
+        }]
+      });
+      const module = native.createShaderModule({
+        code: SKIN_TEXTURE_SNAPSHOT_WGSL,
+        label: 'AIR float joint texture palette snapshot'
+      });
+      this.textureSkinSnapshotPipeline = native.createComputePipeline({
+        layout: native.createPipelineLayout({
+          bindGroupLayouts: [this.textureSkinSnapshotLayout]
+        }),
+        compute: {
+          module,
+          entryPoint: 'snapshot'
+        }
+      });
+    }
+    if (draws.some(d => d.skin && d.morph) && !this.combinedModule) {
+      this.combinedModule = native.createShaderModule({
+        code: COMBINED_WGSL(rows),
+        label: 'AIR combined morph and skin per-pixel motion'
+      });
+      this.combinedLayout = native.createBindGroupLayout({
+        entries: [{
+          binding: 0,
+          visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT,
+          buffer: {
+            type: 'uniform'
+          }
+        }, {
+          binding: 1,
+          visibility: GPUShaderStage.VERTEX,
+          buffer: {
+            type: 'uniform'
+          }
+        }, {
+          binding: 2,
+          visibility: GPUShaderStage.VERTEX,
+          buffer: {
+            type: 'uniform'
+          }
+        }, {
+          binding: 3,
+          visibility: GPUShaderStage.VERTEX,
+          texture: {
+            sampleType: 'unfilterable-float'
+          }
+        }, {
+          binding: 4,
+          visibility: GPUShaderStage.VERTEX,
+          buffer: {
+            type: 'uniform'
+          }
+        }]
+      });
+    }
+    if (!this.texture || this.width !== width || this.height !== height) {
+      var _this$texture2, _this$depth2;
+      (_this$texture2 = this.texture) == null ? void 0 : _this$texture2.destroy();
+      (_this$depth2 = this.depth) == null ? void 0 : _this$depth2.destroy();
+      this.texture = device.createTexture(new TextureInfo(TextureType.TEX2D, TextureUsageBit.COLOR_ATTACHMENT | TextureUsageBit.SAMPLED | TextureUsageBit.TRANSFER_SRC, Format.RGBA16F, width, height));
+      this.depth = native.createTexture({
+        size: [width, height],
+        format: 'depth24plus',
+        usage: GPUTextureUsage.RENDER_ATTACHMENT
+      });
+      this.width = width;
+      this.height = height;
+      this.reset();
+      valid = false;
+    }
+    const encoder = native.createCommandEncoder({
+      label: 'AIR rigid vectors before temporal resolve'
+    });
+    const raster = encoder.beginRenderPass({
+      colorAttachments: [{
+        view: this.texture.gpuTexture.gpuTexture.createView(),
+        clearValue: {
+          r: 0,
+          g: 0,
+          b: 0,
+          a: 0
+        },
+        loadOp: 'clear',
+        storeOp: 'store'
+      }],
+      depthStencilAttachment: {
+        view: this.depth.createView(),
+        depthClearValue: 1,
+        depthLoadOp: 'clear',
+        depthStoreOp: 'discard'
+      }
+    });
+    const next = new Map();
+    const liveSnapshots = new Set();
+    const snapshotJobs = [];
+    const currentMVP = new Mat4(),
+      previousMVP = new Mat4();
+    const uniform = new Float32Array(56);
+    for (let i = 0; i < draws.length; i++) {
+      const draw = draws[i],
+        {
+          model,
+          ia
+        } = draw;
+      const inputs = model.subModels.map(sub => sub.inputAssembler);
+      const world = model.transform.worldMatrix;
+      const prior = this.previous.get(model);
+      const priorMorph = prior == null ? void 0 : prior.morphs.get(ia);
+      const priorSkin = prior == null ? void 0 : prior.skins.get(ia);
+      const matched = valid && !!prior && inputs.length === prior.inputs.length && inputs.every((input, j) => input === prior.inputs[j]) && matchesDeformationMotionPose(priorMorph, draw.morph, priorSkin, draw.skin);
+      if (!next.has(model)) next.set(model, {
+        world: world.clone(),
+        inputs,
+        morphs: new Map(),
+        skins: new Map()
+      });
+      if (draw.morph) next.get(model).morphs.set(ia, draw.morph);
+      Mat4.multiply(currentMVP, camera.matViewProj, world);
+      Mat4.multiply(previousMVP, previousViewProj, matched ? prior.world : world);
+      Mat4.toArray(uniform, currentMVP, 0);
+      Mat4.toArray(uniform, previousMVP, 16);
+      Mat4.toArray(uniform, previousProjectionInverse, 32);
+      uniform.set([currentOffset.x, currentOffset.y, previousOffset.x, previousOffset.y, width, height, matched ? 1 : 0, 0], 48);
+      if (!this.buffers[i]) {
+        this.buffers[i] = native.createBuffer({
+          size: uniform.byteLength,
+          usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+        });
+        this.bindGroups[i] = native.createBindGroup({
+          layout: this.layout,
+          entries: [{
+            binding: 0,
+            resource: {
+              buffer: this.buffers[i]
+            }
+          }]
+        });
+      }
+      native.queue.writeBuffer(this.buffers[i], 0, uniform);
+      raster.setPipeline(this.pipeline(native, draw));
+      const deformationEntries = [{
+        binding: 0,
+        resource: {
+          buffer: this.buffers[i]
+        }
+      }];
+      if (draw.morph) {
+        var _this$morphBuffers, _i, _this$morphBuffers$_i;
+        const m = draw.morph;
+        const data = new Float32Array(124);
+        data.set(m.weights, 0);
+        data.set(matched ? priorMorph.weights : m.weights, 60);
+        new Uint32Array(data.buffer).set([m.weights.length, m.vertices, 0, 0], 120);
+        (_this$morphBuffers$_i = (_this$morphBuffers = this.morphBuffers)[_i = i]) !== null && _this$morphBuffers$_i !== void 0 ? _this$morphBuffers$_i : _this$morphBuffers[_i] = native.createBuffer({
+          size: data.byteLength,
+          usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+        });
+        native.queue.writeBuffer(this.morphBuffers[i], 0, data);
+        deformationEntries.push({
+          binding: draw.skin ? 3 : 1,
+          resource: m.texture.createView()
+        }, {
+          binding: draw.skin ? 4 : 2,
+          resource: {
+            buffer: this.morphBuffers[i]
+          }
+        });
+      }
+      if (draw.skin) {
+        const k = draw.skin;
+        const snapshot = matched ? priorSkin.snapshot : native.createBuffer({
+          size: k.paletteSize,
+          usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.STORAGE
+        });
+        this.skinSnapshots.add(snapshot);
+        liveSnapshots.add(snapshot);
+        const pose = {
+          ...k,
+          snapshot
+        };
+        next.get(model).skins.set(ia, pose);
+        snapshotJobs.push(pose);
+        const paletteBinding = k.texture ? k.texture.createView() : {
+          buffer: k.palette,
+          offset: k.paletteOffset,
+          size: k.paletteSize
+        };
+        deformationEntries.push({
+          binding: 1,
+          resource: paletteBinding
+        }, {
+          binding: 2,
+          resource: k.texture || matched ? {
+            buffer: snapshot,
+            size: k.paletteSize
+          } : paletteBinding
+        });
+      }
+      if (draw.morph || draw.skin) {
+        var _draw$skin6;
+        raster.setBindGroup(0, native.createBindGroup({
+          layout: (_draw$skin6 = draw.skin) != null && _draw$skin6.texture ? this.textureSkinLayout : draw.morph && draw.skin ? this.combinedLayout : draw.morph ? this.morphLayout : this.skinLayout,
+          entries: deformationEntries
+        }));
+      } else raster.setBindGroup(0, this.bindGroups[i]);
+      const gpuIA = ia.gpuInputAssembler,
+        vb = gpuIA.gpuVertexBuffers[draw.stream];
+      raster.setVertexBuffer(0, vb.gpuBuffer, vb.gpuOffset);
+      if (gpuIA.gpuIndexBuffer && ia.indexCount) {
+        const ib = gpuIA.gpuIndexBuffer;
+        raster.setIndexBuffer(ib.gpuBuffer, gpuIA.gpuIndexType, ib.gpuOffset, ib.size);
+        raster.drawIndexed(ia.indexCount, 1, ia.firstIndex, ia.vertexOffset, 0);
+      } else raster.draw(ia.vertexCount, 1, ia.firstVertex, 0);
+    }
+    raster.end();
+    if (snapshotJobs.length) {
+      const copy = encoder.beginComputePass({
+        label: 'AIR capture actual current skin palette after motion raster'
+      });
+      for (const pose of snapshotJobs) {
+        copy.setPipeline(pose.texture ? this.textureSkinSnapshotPipeline : this.skinSnapshotPipeline);
+        copy.setBindGroup(0, native.createBindGroup({
+          layout: pose.texture ? this.textureSkinSnapshotLayout : this.skinSnapshotLayout,
+          entries: [{
+            binding: 0,
+            resource: pose.texture ? pose.texture.createView() : {
+              buffer: pose.palette,
+              offset: pose.paletteOffset,
+              size: pose.paletteSize
+            }
+          }, {
+            binding: 1,
+            resource: {
+              buffer: pose.snapshot,
+              size: pose.paletteSize
+            }
+          }]
+        }));
+        copy.dispatchWorkgroups(Math.ceil((pose.texture ? REALTIME_TEXTURE_ROWS : rows) / 64));
+      }
+      copy.end();
+    }
+    native.queue.submit([encoder.finish()]);
+    this.previous = next;
+    for (const snapshot of this.skinSnapshots) if (!liveSnapshots.has(snapshot)) {
+      snapshot.destroy();
+      this.skinSnapshots.delete(snapshot);
+    }
+    const hasMorph = draws.some(d => d.morph),
+      hasSkin = snapshotJobs.length > 0;
+    this.reason = draws.some(d => {
+      var _d$skin2;
+      return (_d$skin2 = d.skin) == null ? void 0 : _d$skin2.texture;
+    }) ? 'native texture skin raster' : draws.some(d => d.skin && d.morph) ? 'native combined morph and skin raster' : hasSkin ? hasMorph ? 'native skin and morph raster' : 'native skin raster' : hasMorph ? 'native morph raster' : 'native rigid raster';
+    return this.texture;
+  }
+}
+
+const NAME$2 = 'air/temporal-upscale-webgl2';
+const STOCK$1 = 'pipeline/post-process/taa';
+const PROGRAM$1 = STOCK$1 + '|vs|fs';
+const HASH = 905303758;
+const BLOCK_END = '  mat4 taaPrevViewProj;';
+const FRAG_START = 'vec3 screen2WS(';
+const RESOLVE = `
+uniform highp sampler2D airPrevDepthTex;
+uniform highp sampler2D airObjectMotionTex;
+layout(location = 0) out vec4 fragColor;
+
+ivec2 airPixel(vec2 uv, ivec2 extent) {
+    return clamp(ivec2(floor(uv * vec2(extent))), ivec2(0), extent - ivec2(1));
+}
+bool airInside(vec2 uv) {
+    return all(greaterThanEqual(uv, vec2(0.0))) && all(lessThan(uv, vec2(1.0)));
+}
+float airEyeDepth(float raw, mat4 inverseProjection) {
+    vec4 view = inverseProjection * vec4(0.0, 0.0, raw * 2.0 - 1.0, 1.0);
+    return abs(view.z / view.w);
+}
+bool airSameDepth(float a, float b) {
+    return abs(a - b) <= max(0.01, b * 0.015);
+}
+float airSinc(float x) {
+    if (abs(x) < 0.00001) return 1.0;
+    return sin(3.14159265359 * x) / (3.14159265359 * x);
+}
+float airWeight(float d) {
+    return airTemporalOptions.y > 0.5
+        ? (abs(d) < 2.0 ? airSinc(d) * airSinc(d * 0.5) : 0.0)
+        : max(0.0, 1.0 - abs(d));
+}
+bool airInBox(vec4 box, vec2 uv) {
+    return all(greaterThanEqual(uv, box.xy)) && all(lessThanEqual(uv, box.zw));
+}
+bool airRigidReject(vec2 raster, vec2 history) {
+    if (taaParams1.w >= 0.0) return false;
+    int counts = int(-taaParams1.w) - 1;
+    for (int i = 0; i < 8; ++i) {
+        if (i < counts % 16 && airInBox(texelFetch(motionMaskTex, ivec2(i,0),0), raster)) return true;
+        if (i < counts / 16 && airInBox(texelFetch(motionMaskTex, ivec2(i+8,0),0), history)) return true;
+    }
+    return false;
+}
+void main () {
+    ivec2 extent = textureSize(depthTex, 0);
+    if (airTemporalOptions.x > 0.5) {
+        fragColor = vec4(texelFetch(depthTex, airPixel(v_uv, extent), 0).r, 0.0, 0.0, 1.0);
+        return;
+    }
+    // Resolve stable native output coordinates against the jittered scene raster.
+    vec2 raster = v_uv - taaParams1.xy * 0.5;
+    ivec2 center = airPixel(raster, extent);
+    vec2 centerUV = (vec2(center) + 0.5) / vec2(extent);
+    float raw = texelFetch(depthTex, center, 0).r;
+    float eye = airEyeDepth(raw, cc_matProjInv);
+    ivec2 colorExtent = textureSize(inputTexture, 0);
+    vec2 pixel = raster * vec2(colorExtent) - 0.5;
+    ivec2 base = ivec2(floor(pixel));
+    vec4 centerColor = texelFetch(inputTexture, airPixel(centerUV, colorExtent), 0);
+    vec4 lo = centerColor, hi = centerColor, sum = vec4(0.0);
+    float weightSum = 0.0;
+    // At a native-upscale silhouette the source pixel footprint can straddle
+    // two depths. Reconstruct positive bilinear coverage in that footprint
+    // rather than extending the center layer over the entire output pixel.
+    // Same-layer Lanczos and native-resolution sampling stay unchanged.
+    bool upscale = any(greaterThan(taaTextureSize.xy, taaTextureSize.zw));
+    bool mixedCoverage = false;
+    vec4 coverage = vec4(0.0), coverageLo = centerColor, coverageHi = centerColor;
+    for (int y = -1; y <= 2; ++y) {
+        for (int x = -1; x <= 2; ++x) {
+            ivec2 p = clamp(base + ivec2(x,y), ivec2(0), colorExtent - 1);
+            vec2 sampleUV = (vec2(p) + 0.5) / vec2(colorExtent);
+            float d = airEyeDepth(texelFetch(depthTex, airPixel(sampleUV, extent), 0).r, cc_matProjInv);
+            bool sameLayer = airSameDepth(d, eye);
+            if (upscale && x >= 0 && x <= 1 && y >= 0 && y <= 1) {
+                vec2 delta = abs(vec2(base + ivec2(x,y)) - pixel);
+                float coverageWeight = max(0.0, 1.0 - delta.x) * max(0.0, 1.0 - delta.y);
+                if (coverageWeight > 0.0) {
+                    vec4 tap = texelFetch(inputTexture, p, 0);
+                    coverage += tap * coverageWeight;
+                    mixedCoverage = mixedCoverage || !sameLayer;
+                    coverageLo = min(coverageLo, tap);
+                    coverageHi = max(coverageHi, tap);
+                }
+            }
+            if (!sameLayer) continue;
+            vec4 c = texelFetch(inputTexture, p, 0);
+            float w = airWeight(float(base.x + x) - pixel.x) * airWeight(float(base.y + y) - pixel.y);
+            sum += c * w;
+            weightSum += w;
+            lo = min(lo,c); hi = max(hi,c);
+        }
+    }
+    vec4 current = abs(weightSum) > 0.00001 ? clamp(sum / weightSum, lo, hi) : centerColor;
+    if (mixedCoverage) {
+        current.rgb = coverage.rgb;
+        lo.rgb = min(lo.rgb, coverageLo.rgb);
+        hi.rgb = max(hi.rgb, coverageHi.rgb);
+    }
+    fragColor = current;
+    if (!(taaParams1.z > 0.0) || !airInside(raster)) return;
+
+    // Camera motion by projecting this exact source-depth sample into the previous
+    // camera; prior raster includes jitter, history color is already stable.
+    vec4 world = cc_matViewProjInv * vec4(centerUV * 2.0 - 1.0, raw * 2.0 - 1.0, 1.0);
+    if (world.w == 0.0 || any(isnan(world)) || any(isinf(world))) return;
+    vec4 prior = taaPrevViewProj * vec4(world.xyz / world.w, 1.0);
+    if (!(prior.w > 0.0) || any(isnan(prior)) || any(isinf(prior))) return;
+    vec3 ndc = prior.xyz / prior.w;
+    if (abs(ndc.z) > 1.0) return;
+    vec2 priorRaster = ndc.xy * 0.5 + 0.5;
+    vec2 history = priorRaster + inputViewPort.xy * 0.5 + (raster - centerUV);
+    float expected = airEyeDepth(ndc.z * 0.5 + 0.5, airPrevProjInv);
+    bool objectMotion = false;
+    if (airTemporalOptions.z > 0.5) {
+        vec4 motion = texelFetch(airObjectMotionTex, center, 0);
+        // Only automatic raster producers use negative validity to reject new geometry.
+        if (airTemporalOptions.z > 1.5 && motion.a < -0.5) return;
+        if (motion.a > 0.5 && motion.b > 0.0 && !any(isnan(motion)) && !any(isinf(motion))) {
+            history = v_uv + motion.rg;
+            priorRaster = history - inputViewPort.xy * 0.5;
+            expected = motion.b;
+            objectMotion = true;
+        }
+    }
+    if (!airInside(priorRaster) || !airInside(history)) return;
+    if (!objectMotion && airRigidReject(raster, history)) return;
+    float priorDepth = texelFetch(airPrevDepthTex, airPixel(priorRaster, textureSize(airPrevDepthTex, 0)), 0).r;
+    if (!airSameDepth(airEyeDepth(priorDepth, airPrevProjInv), expected)) return;
+    vec4 past = texture(taaPrevTexture, history);
+    fragColor = vec4(mix(current.rgb, clamp(past.rgb, lo.rgb, hi.rgb), clamp(taaParams1.z,0.0,1.0)), current.a);
+}
+`;
+function airTemporalUpscaleEffect(stock) {
+  const original = stock.shaders.find(shader => shader.name === PROGRAM$1);
+  if (stock.name !== STOCK$1 || !original || original.hash !== HASH) return null;
+  const registered = EffectAsset.get(NAME$2);
+  if (registered) return registered;
+  const shader = JSON.parse(JSON.stringify(original));
+  const fragment = shader.glsl3.frag;
+  const start = fragment.indexOf(FRAG_START);
+  if (start < 0 || !fragment.includes(BLOCK_END) || fragment.indexOf(BLOCK_END) !== fragment.lastIndexOf(BLOCK_END)) return null;
+  for (const local of [shader, shader.descriptors[1]]) {
+    const block = local.blocks.find(entry => entry.name === 'TaaUBO');
+    const sampler = local.samplerTextures.find(entry => entry.name === 'motionMaskTex');
+    if (!block || !sampler) return null;
+    block.members.push(new Uniform('airPrevProjInv', Type.MAT4, 1), new Uniform('airTemporalOptions', Type.FLOAT4, 1));
+    local.samplerTextures.push({
+      ...sampler,
+      name: 'airPrevDepthTex',
+      binding: 2
+    }, {
+      ...sampler,
+      name: 'airObjectMotionTex',
+      binding: 3
+    });
+  }
+  shader.name = NAME$2 + '|vs|fs';
+  shader.hash = HASH ^ 0x41525441;
+  shader.glsl3.frag = fragment.slice(0, start).replace(BLOCK_END, BLOCK_END + '\n  mat4 airPrevProjInv;\n  vec4 airTemporalOptions;') + RESOLVE;
+  const fragment4 = shader.glsl4.frag;
+  const start4 = fragment4.indexOf(FRAG_START);
+  if (start4 < 0 || !fragment4.includes(BLOCK_END) || fragment4.indexOf(BLOCK_END) !== fragment4.lastIndexOf(BLOCK_END)) return null;
+  const resolve4 = RESOLVE.replace('uniform highp sampler2D airPrevDepthTex;', 'layout(set = 1, binding = 5) uniform highp sampler2D airPrevDepthTex;').replace('uniform highp sampler2D airObjectMotionTex;', 'layout(set = 1, binding = 6) uniform highp sampler2D airObjectMotionTex;').replace(/raw \* 2\.0 - 1\.0/g, 'raw').replace('centerUV * 2.0 - 1.0', '(centerUV * 2.0 - 1.0) * vec2(1.0, -1.0)').replace('abs(ndc.z) > 1.0', 'ndc.z < 0.0 || ndc.z > 1.0').replace('ndc.xy * 0.5 + 0.5', 'ndc.xy * vec2(0.5, -0.5) + 0.5').replace('ndc.z * 0.5 + 0.5', 'ndc.z').replace('texture(taaPrevTexture, history)', 'textureLod(taaPrevTexture, history, 0.0)').replace('any(isnan(world)) || any(isinf(world))', '!all(lessThanEqual(abs(world), vec4(3.402823e38)))').replace('any(isnan(prior)) || any(isinf(prior))', '!all(lessThanEqual(abs(prior), vec4(3.402823e38)))').replace('!any(isnan(motion)) && !any(isinf(motion))', 'all(lessThanEqual(abs(motion), vec4(3.402823e38)))').replace('airRigidReject(raster, history)', 'airRigidReject(vec2(raster.x, 1.0-raster.y), vec2(history.x, 1.0-history.y))');
+  shader.glsl4.frag = fragment4.slice(0, start4).replace(BLOCK_END, BLOCK_END + '\n  mat4 airPrevProjInv;\n  vec4 airTemporalOptions;') + resolve4;
+  delete shader.wgsl;
+  const effect = new EffectAsset(NAME$2);
+  effect.shaders = [shader];
+  effect.techniques = JSON.parse(JSON.stringify(stock.techniques));
+  for (const technique of effect.techniques) {
+    for (const pass of technique.passes) pass.program = shader.name;
+  }
+  effect.onLoaded();
+  return effect;
+}
+
 const halton8 = [new Vec2(0.5, 1.0 / 3), new Vec2(0.25, 2.0 / 3), new Vec2(0.75, 1.0 / 9), new Vec2(0.125, 4.0 / 9), new Vec2(0.625, 7.0 / 9), new Vec2(0.375, 2.0 / 9), new Vec2(0.875, 5.0 / 9), new Vec2(0.0625, 8.0 / 9)];
 halton8.forEach(v => {
   v.x -= 0.5;
@@ -139152,16 +143195,28 @@ class CameraHistory {
     this.material = void 0;
     this.maskMaterial = void 0;
     this.rigidMotion = void 0;
+    this.autoRigidMotion = void 0;
     this.snapshotMaterial = void 0;
     this.compositeMaterial = void 0;
     this.isolateTransparent = false;
+    this.temporalUpscale = false;
+    this.temporalMaterial = void 0;
+    this.temporalDepthMaterial = void 0;
+    this.temporalDepthFormat = Format.R32F;
+    this.nativeWidth = 0;
+    this.nativeHeight = 0;
+    this.previousProjInv = new Mat4();
+    this.previousOffset = new Vec2();
+    this.temporalReason = '';
+    this.autoRigidMotionReason = '';
     this.slot = slot;
   }
   reset() {
-    var _this$rigidMotion;
+    var _this$rigidMotion, _this$autoRigidMotion;
     this.valid = false;
     this.frame = -1;
     (_this$rigidMotion = this.rigidMotion) == null ? void 0 : _this$rigidMotion.reset();
+    (_this$autoRigidMotion = this.autoRigidMotion) == null ? void 0 : _this$autoRigidMotion.reset();
   }
 }
 class TAAPass extends SettingPass {
@@ -139173,6 +143228,7 @@ class TAAPass extends SettingPass {
     this.histories = new Map();
     this.idle = [];
     this.nextSlot = 0;
+    this.temporalBase = void 0;
     this.stockVariant = void 0;
   }
   get setting() {
@@ -139184,7 +143240,7 @@ class TAAPass extends SettingPass {
     }
   }
   disableCamera(camera) {
-    var _state$maskMaterial, _state$rigidMotion;
+    var _state$maskMaterial, _state$temporalMateri, _state$temporalMateri2, _state$temporalMateri3, _state$rigidMotion, _state$autoRigidMotio;
     const state = this.histories.get(camera);
     if (!state) return;
     this.histories.delete(camera);
@@ -139193,8 +143249,13 @@ class TAAPass extends SettingPass {
     state.scene = undefined;
     state.setting = undefined;
     (_state$maskMaterial = state.maskMaterial) == null ? void 0 : _state$maskMaterial.setProperty('motionMaskTex', builtinResMgr.get('black-texture'));
+    (_state$temporalMateri = state.temporalMaterial) == null ? void 0 : _state$temporalMateri.setProperty('airPrevDepthTex', builtinResMgr.get('black-texture'));
+    (_state$temporalMateri2 = state.temporalMaterial) == null ? void 0 : _state$temporalMateri2.setProperty('airObjectMotionTex', builtinResMgr.get('black-texture'));
+    (_state$temporalMateri3 = state.temporalMaterial) == null ? void 0 : _state$temporalMateri3.setProperty('motionMaskTex', builtinResMgr.get('black-texture'));
     (_state$rigidMotion = state.rigidMotion) == null ? void 0 : _state$rigidMotion.destroy();
     state.rigidMotion = undefined;
+    (_state$autoRigidMotio = state.autoRigidMotion) == null ? void 0 : _state$autoRigidMotio.destroy();
+    state.autoRigidMotion = undefined;
     this.idle.push(state);
   }
   checkEnable(camera) {
@@ -139232,6 +143293,10 @@ class TAAPass extends SettingPass {
     const state = this.histories.get(camera);
     return state != null && state.isolateTransparent ? state.offset : undefined;
   }
+  getAirTemporalRasterUVOffset(camera) {
+    const state = this.histories.get(camera);
+    return state != null && state.temporalUpscale ? [-state.offset.x * 0.5, -state.offset.y * 0.5] : null;
+  }
   supportsStockVariant() {
     const effect = this.material.effectAsset;
     const shader = effect == null ? void 0 : effect.shaders.find(entry => entry.name === `${this.effectName}|vs|fs`);
@@ -139249,8 +143314,74 @@ class TAAPass extends SettingPass {
     };
     return supported;
   }
+  temporalDepthName(state, index) {
+    return `AIR_TAAU_Depth_${this._id}_${state.slot}_${state.temporalDepthFormat}_${index}`;
+  }
+  borrowTemporalDepth(ppl, state) {
+    var _web$getAirTemporalDe;
+    const web = ppl;
+    return (_web$getAirTemporalDe = web.getAirTemporalDepthTexture == null ? void 0 : web.getAirTemporalDepthTexture(this.temporalDepthName(state, state.output), state.temporalDepthFormat, state.width, state.height)) !== null && _web$getAirTemporalDe !== void 0 ? _web$getAirTemporalDe : null;
+  }
+  getTemporalUpscaleStatus(camera) {
+    var _state$temporalUpscal, _state$temporalReason, _state$setting;
+    const state = this.histories.get(camera);
+    return {
+      active: (_state$temporalUpscal = state == null ? void 0 : state.temporalUpscale) !== null && _state$temporalUpscal !== void 0 ? _state$temporalUpscal : false,
+      reason: (_state$temporalReason = state == null ? void 0 : state.temporalReason) !== null && _state$temporalReason !== void 0 ? _state$temporalReason : 'camera not active',
+      ...(state != null && (_state$setting = state.setting) != null && _state$setting.autoRigidMotion ? {
+        motionReason: state.autoRigidMotionReason
+      } : {})
+    };
+  }
+  prepareTemporal(camera, ppl, state, setting) {
+    let reason = 'not requested';
+    let enabled = false;
+    let format = Format.UNKNOWN;
+    if (setting.temporalUpscale) {
+      var _camera$node$getCompo;
+      const viewport = camera.viewport;
+      const features = FormatFeatureBit.RENDER_TARGET | FormatFeatureBit.SAMPLED_TEXTURE;
+      for (const candidate of [Format.R32F, Format.RGBA32F]) {
+        if ((ppl.device.getFormatFeatures(candidate) & features) === features) {
+          format = candidate;
+          break;
+        }
+      }
+      if (ppl.device.gfxAPI !== API.WEBGL2 && ppl.device.gfxAPI !== API.WEBGPU || EDITOR) reason = 'WebGL2/WebGPU runtime required';else if (viewport.x !== 0 || viewport.y !== 0 || viewport.width !== 1 || viewport.height !== 1) reason = 'full viewport required';else if (setting.isolateTransparentHistory || (_camera$node$getCompo = camera.node.getComponent(TAAMask)) != null && _camera$node$getCompo.mask) reason = 'transparent isolation/authored mask not supported with temporal upscale';else if (passContext.shadingScale < 0.5 || passContext.shadingScale > 1) reason = 'scene shading scale outside [0.5,1]';else if (format === Format.UNKNOWN) reason = 'sampleable float depth render target unavailable';else if (typeof ppl.getAirTemporalDepthTexture !== 'function') reason = 'persistent depth history unavailable';else if (!this.supportsStockVariant()) reason = 'unsupported stock effect';else {
+        try {
+          var _this$temporalBase;
+          if (!this.temporalBase) {
+            const materialEffect = this.material.effectAsset;
+            const effect = materialEffect && airTemporalUpscaleEffect(materialEffect);
+            if (effect) {
+              const base = new Material();
+              base.initialize({
+                effectAsset: effect
+              });
+              this.temporalBase = base;
+            }
+          }
+          if ((_this$temporalBase = this.temporalBase) != null && _this$temporalBase.passes.length) {
+            enabled = true;
+            reason = 'active';
+          } else reason = 'effect could not be derived';
+        } catch (error) {
+          reason = 'effect registration failed: ' + String(error);
+        }
+      }
+    }
+    const nw = camera.window.width;
+    const nh = camera.window.height;
+    if (state.temporalUpscale !== enabled || state.temporalDepthFormat !== format || state.nativeWidth !== nw || state.nativeHeight !== nh) state.reset();
+    if (setting.temporalUpscale && !enabled && state.temporalReason !== reason) console.warn('AIR_TAAU_FALLBACK:', reason);
+    state.temporalUpscale = enabled;
+    state.temporalReason = reason;
+    state.temporalDepthFormat = format;
+    state.nativeWidth = nw;
+    state.nativeHeight = nh;
+  }
   prepareCamera(camera, ppl, allowsIsolation = false) {
-    var _camera$node$getCompo;
+    var _camera$node$getCompo2;
     let state = this.histories.get(camera);
     if (!state) {
       var _this$idle$pop;
@@ -139262,8 +143393,9 @@ class TAAPass extends SettingPass {
       height
     } = passContext.viewport;
     const setting = this.setting;
+    this.prepareTemporal(camera, ppl, state, setting);
     let isolateTransparent = false;
-    if (allowsIsolation && setting.isolateTransparentHistory && ppl.device.gfxAPI === API.WEBGL2 && !EDITOR && !((_camera$node$getCompo = camera.node.getComponent(TAAMask)) != null && _camera$node$getCompo.mask)) {
+    if (allowsIsolation && setting.isolateTransparentHistory && ppl.device.gfxAPI === API.WEBGL2 && !EDITOR && !((_camera$node$getCompo2 = camera.node.getComponent(TAAMask)) != null && _camera$node$getCompo2.mask)) {
       isolateTransparent = this.supportsStockVariant();
     }
     if (state.isolateTransparent !== isolateTransparent) state.reset();
@@ -139282,7 +143414,7 @@ class TAAPass extends SettingPass {
     camera._isProjDirty = true;
     camera.update(true);
     const proj = camera.matProj;
-    if (ppl.device.gfxAPI === API.WEBGL2) {
+    if (ppl.device.gfxAPI === API.WEBGL2 || state.temporalUpscale) {
       const parity = (state.frame ^ state.frame >> 1 ^ state.frame >> 2) & 1;
       const sampleX = this.supportsStockVariant() ? parity === 0 ? -0.25 : 0.25 : sample.x;
       const dx = sampleX * setting.sampleScale * 2 / Math.max(1, width);
@@ -139295,7 +143427,7 @@ class TAAPass extends SettingPass {
       proj.m09 += dy * proj.m11;
       proj.m12 += dx * proj.m15;
       proj.m13 += dy * proj.m15;
-      state.offset.set(-dx, -dy);
+      state.offset.set(-dx, -dy * ppl.device.capabilities.screenSpaceSignY);
     } else {
       state.offset.set(sample.x * setting.sampleScale / Math.max(1, width), sample.y * setting.sampleScale / Math.max(1, height));
       proj.m12 += state.offset.x;
@@ -139306,8 +143438,95 @@ class TAAPass extends SettingPass {
     Mat4.invert(camera.matViewProjInv, camera.matViewProj);
     camera.frustum.update(camera.matViewProj, camera.matViewProjInv);
   }
+  renderTemporal(camera, ppl, state) {
+    var _state$temporalMateri4, _setting$motionVector, _automatic;
+    const setting = this.setting;
+    const cameraID = getCameraUniqueID(camera);
+    const black = builtinResMgr.get('black-texture');
+    const priorDepth = state.valid ? this.borrowTemporalDepth(ppl, state) : null;
+    if (!priorDepth) state.valid = false;
+    const previous = state.output;
+    const next = state.valid ? 1 - previous : 0;
+    const input = this.lastPass.slotName(camera, 0);
+    if (!state.temporalDepthMaterial) {
+      state.temporalDepthMaterial = new MaterialInstance({
+        parent: this.temporalBase
+      });
+      if (ppl.device.gfxAPI === API.WEBGPU) {
+        state.temporalDepthMaterial.overridePipelineStates({
+          blendState: {
+            targets: [{
+              blend: false
+            }]
+          }
+        }, 0);
+      }
+    }
+    (_state$temporalMateri4 = state.temporalMaterial) !== null && _state$temporalMateri4 !== void 0 ? _state$temporalMateri4 : state.temporalMaterial = new MaterialInstance({
+      parent: this.temporalBase
+    });
+    const depth = state.temporalDepthMaterial;
+    depth.setProperty('airTemporalOptions', new Vec4(1, 0, 0, 0));
+    depth.setProperty('motionMaskTex', black);
+    depth.setProperty('airPrevDepthTex', black);
+    depth.setProperty('airObjectMotionTex', black);
+    passContext.clearFlag = ClearFlagBit.COLOR;
+    Vec4.set(passContext.clearColor, 0, 0, 0, 1);
+    passContext.material = depth;
+    passContext.updatePassViewPort().addRenderPass('DeferredTAA0', `CameraTAAUDepth${cameraID}`).setPassInput(input, 'inputTexture').setPassInput(passContext.depthSlotName, 'depthTex').setPassInput(input, 'taaPrevTexture').addRasterView(this.temporalDepthName(state, next), state.temporalDepthFormat, true, ResourceResidency.PERSISTENT).blitScreen(0).version();
+    let rigidMode = 0;
+    if (setting.trackedRigidMotion.size || state.rigidMotion) {
+      var _state$rigidMotion2;
+      (_state$rigidMotion2 = state.rigidMotion) !== null && _state$rigidMotion2 !== void 0 ? _state$rigidMotion2 : state.rigidMotion = new TAARigidMotion();
+      rigidMode = state.rigidMotion.prepare(setting.trackedRigidMotion, camera, state.width, state.height, state.valid);
+    }
+    const authored = (_setting$motionVector = setting.motionVectorTexture) == null ? void 0 : _setting$motionVector.getGFXTexture();
+    const motionValid = !!authored && authored.width === state.width && authored.height === state.height && (authored.format === Format.RGBA16F || authored.format === Format.RGBA32F);
+    let automatic;
+    if (!motionValid && setting.autoRigidMotion) {
+      if (ppl.device.gfxAPI === API.WEBGPU) {
+        var _state$autoRigidMotio2;
+        (_state$autoRigidMotio2 = state.autoRigidMotion) !== null && _state$autoRigidMotio2 !== void 0 ? _state$autoRigidMotio2 : state.autoRigidMotion = new TAAAutoRigidMotion();
+        automatic = state.autoRigidMotion.prepare(ppl.device, camera, state.width, state.height, state.valid, state.previous, state.previousProjInv, state.offset, state.previousOffset);
+        state.autoRigidMotionReason = state.autoRigidMotion.reason;
+      } else state.autoRigidMotionReason = 'native WebGPU rigid raster required';
+      if (!automatic) state.valid = false;
+    } else {
+      state.autoRigidMotionReason = motionValid ? 'authored motion takes priority' : '';
+      if (state.autoRigidMotion) {
+        state.temporalMaterial.setProperty('airObjectMotionTex', black);
+        state.autoRigidMotion.destroy();
+        state.autoRigidMotion = undefined;
+      }
+    }
+    const material = state.temporalMaterial;
+    material.setProperty('airTemporalOptions', new Vec4(0, setting.reconstructionFilter === 'lanczos2' ? 1 : 0, motionValid ? 1 : automatic ? 2 : 0, 0));
+    material.setProperty('airPrevDepthTex', priorDepth !== null && priorDepth !== void 0 ? priorDepth : black);
+    material.setProperty('airObjectMotionTex', motionValid ? authored : (_automatic = automatic) !== null && _automatic !== void 0 ? _automatic : black);
+    material.setProperty('motionMaskTex', rigidMode ? state.rigidMotion.texture : black);
+    material.setProperty('inputViewPort', new Vec4(state.previousOffset.x, state.previousOffset.y, 0, 0));
+    material.setProperty('taaParams1', new Vec4(state.offset.x, state.offset.y, state.valid ? setting.feedback : 0, rigidMode));
+    material.setProperty('taaTextureSize', new Vec4(1 / state.width, 1 / state.height, 1 / state.nativeWidth, 1 / state.nativeHeight));
+    material.setProperty('taaPrevViewProj', state.valid ? state.previous.clone() : camera.matViewProj.clone());
+    material.setProperty('airPrevProjInv', state.valid ? state.previousProjInv.clone() : camera.matProjInv.clone());
+    passContext.material = material;
+    passContext.viewport.width = state.nativeWidth;
+    passContext.viewport.height = state.nativeHeight;
+    passContext.shadingScale = 1;
+    passContext.temporalUpscaled = true;
+    passContext.updatePassViewPort().addRenderPass(`DeferredTAA${next}`, `CameraTAAUResolve${cameraID}`).setPassInput(input, 'inputTexture').setPassInput(passContext.depthSlotName, 'depthTex').setPassInput(state.valid ? this.historyName(state, previous) : input, 'taaPrevTexture').addRasterView(this.historyName(state, next), Format.RGBA16F, true, ResourceResidency.PERSISTENT).blitScreen(0).version();
+    state.output = next;
+    state.previous.set(camera.matViewProj);
+    state.previousProjInv.set(camera.matProjInv);
+    state.previousOffset.set(state.offset);
+    state.valid = true;
+  }
   render(camera, ppl) {
     const state = this.histories.get(camera);
+    if (state.temporalUpscale) {
+      this.renderTemporal(camera, ppl, state);
+      return;
+    }
     const cameraID = getCameraUniqueID(camera);
     const setting = this.setting;
     passContext.clearFlag = ClearFlagBit.COLOR;
@@ -139324,12 +143543,12 @@ class TAAPass extends SettingPass {
     const viewport = camera.viewport;
     let rigidMode = 0;
     if ((tracked != null && tracked.size || state.rigidMotion) && !mask && !EDITOR && ppl.device.gfxAPI === API.WEBGL2 && viewport.x === 0 && viewport.y === 0 && viewport.width === 1 && viewport.height === 1 && this.supportsStockVariant()) {
-      var _state$rigidMotion2;
-      (_state$rigidMotion2 = state.rigidMotion) !== null && _state$rigidMotion2 !== void 0 ? _state$rigidMotion2 : state.rigidMotion = new TAARigidMotion();
+      var _state$rigidMotion3;
+      (_state$rigidMotion3 = state.rigidMotion) !== null && _state$rigidMotion3 !== void 0 ? _state$rigidMotion3 : state.rigidMotion = new TAARigidMotion();
       rigidMode = state.rigidMotion.prepare(tracked, camera, width, height, state.valid);
     } else {
-      var _state$rigidMotion3;
-      (_state$rigidMotion3 = state.rigidMotion) == null ? void 0 : _state$rigidMotion3.reset();
+      var _state$rigidMotion4;
+      (_state$rigidMotion4 = state.rigidMotion) == null ? void 0 : _state$rigidMotion4.reset();
     }
     let material;
     if (mask || rigidMode) {
@@ -139402,7 +143621,7 @@ class FSRPass extends SettingPass {
     return getSetting(FSR);
   }
   checkEnable(camera) {
-    let enable = super.checkEnable(camera);
+    let enable = super.checkEnable(camera) && !passContext.temporalUpscaled;
     return enable;
   }
   render(camera, ppl) {
@@ -139710,6 +143929,50 @@ let DOF = (_dec$L = ccclass$x('cc.DOF'), _dec2$x = type$b(CCFloat), _dec3$i = ty
   return 1.0;
 }), _applyDecoratedDescriptor(_class2$t.prototype, "focusDistance", [_dec2$x], Object.getOwnPropertyDescriptor(_class2$t.prototype, "focusDistance"), _class2$t.prototype), _applyDecoratedDescriptor(_class2$t.prototype, "focusRange", [_dec3$i], Object.getOwnPropertyDescriptor(_class2$t.prototype, "focusRange"), _class2$t.prototype), _applyDecoratedDescriptor(_class2$t.prototype, "bokehRadius", [_dec4$e], Object.getOwnPropertyDescriptor(_class2$t.prototype, "bokehRadius"), _class2$t.prototype), _class2$t)) || _class$L) || _class$L);
 
+const STOCK = 'pipeline/post-process/hbao';
+const NAME$1 = 'air-hbao-native-grid';
+const PROGRAMS = [['hbao-fs', 3465281292], ['blurx-fs', 2628481242], ['blury-fs', 3381939462], ['combine-fs', 3703032938]];
+const ANCHORS = [['#define g_AOResolution cc_screenSize.xy', '#define g_AOResolution vec2(textureSize(DepthTex, 0))'], ['#define g_InvAOResolution cc_screenSize.zw', '#define g_InvAOResolution (1.0 / vec2(textureSize(DepthTex, 0)))'], ['#define g_InvFullResolution cc_screenSize.zw', '#define g_InvFullResolution (1.0 / vec2(textureSize(DepthTex, 0)))']];
+function deriveHbaoNativeGridShaders(stock) {
+  if (stock.name !== STOCK || stock.shaders.length !== PROGRAMS.length) return null;
+  const shaders = JSON.parse(JSON.stringify(stock.shaders));
+  for (const [suffix, hash] of PROGRAMS) {
+    const original = shaders.find(shader => shader.name === `${STOCK}|hbao-vs|${suffix}` && shader.hash === hash);
+    if (!original) return null;
+    if (suffix !== 'combine-fs') {
+      var _original$glsl;
+      const depthSampler = /layout\(set\s*=\s*\d+,\s*binding\s*=\s*\d+\)\s*uniform\s+sampler2D\s+DepthTex;/g;
+      if ((((_original$glsl = original.glsl4) == null ? void 0 : _original$glsl.frag.match(depthSampler)) || []).length !== 1) return null;
+      for (const [old, replacement] of ANCHORS) {
+        if (original.glsl4.frag.split(old).length !== 2) return null;
+        original.glsl4.frag = original.glsl4.frag.replace(old, replacement);
+      }
+      delete original.wgsl;
+    }
+    original.name = `${NAME$1}|hbao-vs|${suffix}`;
+    original.hash = (original.hash ^ 0x4842414f) >>> 0;
+  }
+  return shaders;
+}
+function airHbaoNativeGridEffect(stock) {
+  const shaders = deriveHbaoNativeGridShaders(stock);
+  if (!shaders) return null;
+  const registered = EffectAsset.get(NAME$1);
+  if (registered) return registered;
+  const effect = new EffectAsset(NAME$1);
+  effect.shaders = shaders;
+  effect.techniques = JSON.parse(JSON.stringify(stock.techniques));
+  for (const technique of effect.techniques) {
+    for (const pass of technique.passes) {
+      const program = shaders.find(shader => shader.name === pass.program.replace(`${STOCK}|`, `${NAME$1}|`));
+      if (!program) return null;
+      pass.program = program.name;
+    }
+  }
+  effect.onLoaded();
+  return effect;
+}
+
 const vec2 = new Vec2();
 class HBAOParams {
   get uvDepthToEyePosParams() {
@@ -139822,13 +144085,29 @@ class HBAOPass extends SettingPass {
     this.HBAO_COMBINED_PASS_INDEX = 3;
     this._hbaoParams = null;
     this._initialize = false;
-    this.averageObjectSize = new Map();
+    this._scaleFrames = new WeakMap();
     this.name = 'HBAOPass';
     this.effectName = 'pipeline/post-process/hbao';
     this.outputNames = ['hbaoRTName', 'hbaoBluredRTName'];
   }
   get setting() {
     return getSetting(HBAO);
+  }
+  get material() {
+    var _deviceManager$gfxDev;
+    if (!this._material && !EDITOR && ((_deviceManager$gfxDev = deviceManager.gfxDevice) == null ? void 0 : _deviceManager$gfxDev.gfxAPI) === API.WEBGPU) {
+      const stock = EffectAsset.get(this.effectName);
+      const effect = stock && airHbaoNativeGridEffect(stock);
+      if (effect) {
+        const mat = new Material();
+        mat._uuid = `${this.name}-${effect.name}-material`;
+        mat.initialize({
+          effectAsset: effect
+        });
+        this._material = mat;
+      }
+    }
+    return super.material;
   }
   checkEnable(camera) {
     let enable = super.checkEnable(camera);
@@ -139845,15 +144124,49 @@ class HBAOPass extends SettingPass {
     }
   }
   getSceneScale(camera) {
-    let sceneScale = camera.nearClip;
-    if (!this.averageObjectSize.has(camera.node.scene)) {
-      this._calculateObjectSize(camera.node.scene, camera.visibility);
+    const scene = camera.node.scene;
+    if (!(scene != null && scene.renderScene)) return camera.nearClip;
+    const frame = cclegacy.director.getTotalFrames();
+    let snapshot = this._scaleFrames.get(scene);
+    if (!snapshot || snapshot.frame !== frame) {
+      const layers = new Map();
+      for (const model of scene.renderScene.models) {
+        if (!model.node || !model.worldBounds) continue;
+        const key = model.node.layer;
+        let group = layers.get(key);
+        if (!group) {
+          group = {
+            x: 0,
+            y: 0,
+            z: 0,
+            count: 0
+          };
+          layers.set(key, group);
+        }
+        const half = model.worldBounds.halfExtents;
+        group.x += half.x;
+        group.y += half.y;
+        group.z += half.z;
+        group.count++;
+      }
+      snapshot = {
+        frame,
+        layers
+      };
+      this._scaleFrames.set(scene, snapshot);
     }
-    if (this.averageObjectSize.has(camera.node.scene)) {
-      const objectSize = this.averageObjectSize.get(camera.node.scene);
-      sceneScale = objectSize * 0.1;
+    let x = 0,
+      y = 0,
+      z = 0,
+      count = 0;
+    for (const [layer, group] of snapshot.layers) {
+      if (!(layer & camera.visibility)) continue;
+      x += group.x;
+      y += group.y;
+      z += group.z;
+      count += group.count;
     }
-    return sceneScale;
+    return count ? 0.1 * Math.min(x, y, z) / count : camera.nearClip;
   }
   render(camera, ppl) {
     passContext.updatePassViewPort();
@@ -139952,27 +144265,6 @@ class HBAOPass extends SettingPass {
     const layoutName = 'combine-pass';
     const passName = `CameraHBAOCombinedPass${cameraID}`;
     passContext.addRenderPass(layoutName, passName).setPassInput(inputRT, 'AOTexNearest').addRasterView(outputRT, Format.RGBA8).blitScreen(passIdx).version();
-  }
-  _calculateObjectSize(scene, visibility) {
-    if (!scene || !scene.renderScene) {
-      return;
-    }
-    const sumSize = new Vec3(0);
-    let modelCount = 0;
-    const models = scene.renderScene.models;
-    for (let i = 0; i < models.length; i++) {
-      const model = models[i];
-      if (!model.node || !model.worldBounds) continue;
-      if (model.node.layer & visibility) {
-        sumSize.add(model.worldBounds.halfExtents);
-        modelCount++;
-      }
-    }
-    if (modelCount > 0) {
-      sumSize.divide(v3(modelCount));
-      const scale = Math.min(sumSize.x, sumSize.y, sumSize.z);
-      this.averageObjectSize.set(scene, scale);
-    }
   }
   slotName(camera, index = 0) {
     return this.lastPass.slotName(camera, index);
@@ -140641,13 +144933,13 @@ class PostProcessBuilder {
     }
   }
   getCameraPipelineName(camera) {
-    let pipelineName = camera.pipeline;
-    if (!pipelineName && camera.usePostProcess) {
-      pipelineName = 'forward';
-    } else {
-      pipelineName = 'default';
+    if (camera.pipeline) {
+      if (!this.pipelines.has(camera.pipeline)) {
+        throw new Error(`POST_PROCESS_PIPELINE_UNKNOWN: ${camera.pipeline}`);
+      }
+      return camera.pipeline;
     }
-    return pipelineName;
+    return camera.usePostProcess ? 'forward' : 'default';
   }
   getCameraPasses(camera) {
     const pipelineName = this.getCameraPipelineName(camera);
@@ -140684,6 +144976,7 @@ class PostProcessBuilder {
     const rasterOffset = canMoveDOF ? taaPass.getIsolatedRasterOffset(camera) : undefined;
     const cameraPasses = rasterOffset ? passes.filter(pass => pass !== dof) : passes;
     if (rasterOffset) cameraPasses.splice(cameraPasses.indexOf(taaPass) + 1, 0, dof);
+    let opaqueDepth = '';
     let lastPass;
     for (let i = 0; i < cameraPasses.length; i++) {
       const pass = cameraPasses[i];
@@ -140701,8 +144994,11 @@ class PostProcessBuilder {
       }
       pass.lastPass = lastPass;
       if (dof && pass === dof && rasterOffset) dof.render(camera, ppl, rasterOffset);else pass.render(camera, ppl);
+      if (Object.getPrototypeOf(pass) === ForwardPass.prototype) opaqueDepth = passContext.depthSlotName;
       lastPass = pass;
     }
+    const depthOffset = !taaEnabled || taaPass.setting.sampleScale === 0 ? [0, 0] : taaPass.getAirTemporalRasterUVOffset(camera);
+    registerAirOpaqueDepth(ppl, camera, depthOffset ? opaqueDepth : '', depthOffset !== null && depthOffset !== void 0 ? depthOffset : [0, 0]);
   }
 }
 
@@ -143251,8 +147547,8 @@ function createSessionScope() {
 
 const AIR_VERSION = '1.0.0';
 const AIR_REVISION = 100;
-const AIR_BUILD_DATE = "202701012127";
-const AIR_BUILD_NUMBER = 325;
+const AIR_BUILD_DATE = "202701022239";
+const AIR_BUILD_NUMBER = 339;
 class AirAppImpl {
   get session() {
     return this._scope;
@@ -143606,6 +147902,20 @@ function initBuiltinMaterial() {
   });
 }
 
+function regularizeGraphicsDistanceAA(source) {
+  const frag = source.frag.replace('float aa = fwidth(v_dist);', 'float aa = max(fwidth(v_dist), 1e-6);');
+  return frag === source.frag ? source : {
+    ...source,
+    frag
+  };
+}
+function graphicsDistanceShaderHash(source) {
+  let value = 2166136261;
+  const text = source.vert + '\n' + source.frag;
+  for (let i = 0; i < text.length; i++) value = Math.imul(value ^ text.charCodeAt(i), 16777619);
+  return value >>> 0;
+}
+
 function toGlsl3$1(src) {
   return src.replace(/#extension[^\n]*\n/g, '').replace(/^[^\n]*cc_debug_view_composite_pack_\d+;[^\n]*$/gm, '').replace(/layout\s*\(([^)]*)\)\s*/g, (m, inner, offset, source) => inner.includes('std140') || /^uniform\s+\w+\s*\{/.test(source.slice(offset + m.length)) ? 'layout(std140) ' : '').replace(/\bu32vec([234])\b/g, 'vec$1');
 }
@@ -143614,7 +147924,9 @@ function registerEffect(data, stages) {
   effect.shaders.forEach((shaderInfo, index) => {
     const source = stages[index];
     if (source) {
-      shaderInfo.glsl4 = source;
+      const nativeSource = data.name === 'builtin-graphics' ? regularizeGraphicsDistanceAA(source) : source;
+      shaderInfo.glsl4 = nativeSource;
+      if (nativeSource !== source) shaderInfo.hash = graphicsDistanceShaderHash(nativeSource);
       shaderInfo.glsl3 = {
         vert: toGlsl3$1(source.vert).replace(/\bgl_VertexIndex\b/g, 'gl_VertexID'),
         frag: toGlsl3$1(source.frag)
@@ -145433,1931 +149745,6 @@ function createAirDiagnostics(mode = 'errors') {
   };
 }
 
-class WebGPUDeviceManager {
-  static get instance() {
-    return WebGPUDeviceManager._instance;
-  }
-  static setInstance(instance) {
-    WebGPUDeviceManager._instance = instance;
-  }
-}
-WebGPUDeviceManager._instance = null;
-function hashCombine(hash, currHash) {
-  return currHash ^= (hash >>> 0) + 0x9e3779b9 + (currHash << 6) + (currHash >> 2);
-}
-function hashCombineNum(val, currHash) {
-  const hash = 5381;
-  return hashCombine(hash * 33 ^ val, currHash);
-}
-function hashCombineStr(str, currHash) {
-  let hash = 5381;
-  const strLength = str.length;
-  for (let i = 0; i < strLength; i++) {
-    hash = hash * 33 ^ str.charCodeAt(i);
-  }
-  return hashCombine(hash, currHash);
-}
-const webGPU = {
-  glslang: undefined,
-  twgsl: undefined
-};
-class DefaultResources {
-  constructor() {
-    this.buffersDescLayout = new Map();
-    this.texturesDescLayout = new Map();
-    this.samplersDescLayout = new Map();
-    this.buffer = void 0;
-    this.storageBuffers = [];
-    this.texture = void 0;
-    this.cubeTexture = void 0;
-    this.sampler = void 0;
-    this.setLayout = void 0;
-    this.descSet = void 0;
-  }
-  getStorageBuffer(idx) {
-    if (this.storageBuffers[idx]) {
-      return this.storageBuffers[idx];
-    }
-    const bufferInfo = new BufferInfo(BufferUsageBit.STORAGE, MemoryUsageBit.DEVICE, 16, 16, BufferFlagBit.NONE);
-    const defaultBuff = WebGPUDeviceManager.instance.createBuffer(bufferInfo);
-    this.storageBuffers[idx] = defaultBuff;
-    return defaultBuff;
-  }
-}
-let DescUpdateFrequency;
-(function (DescUpdateFrequency) {
-  DescUpdateFrequency[DescUpdateFrequency["LOW"] = 0] = "LOW";
-  DescUpdateFrequency[DescUpdateFrequency["NORMAL"] = 1] = "NORMAL";
-})(DescUpdateFrequency || (DescUpdateFrequency = {}));
-
-const lifetimes = new WeakMap();
-function assertWebGPUDeviceActive(device) {
-  if (device.isLost || !device.nativeDevice) {
-    throw Object.assign(new Error('WebGPU device is lost or closed.'), {
-      code: 'WEBGPU_DEVICE_LOST'
-    });
-  }
-  return device.nativeDevice;
-}
-function lifetime(device) {
-  let state = lifetimes.get(device);
-  if (!state) {
-    state = {
-      active: new Set(),
-      pending: new Map(),
-      retired: new WeakSet(),
-      closed: false
-    };
-    lifetimes.set(device, state);
-  }
-  return state;
-}
-function beginWebGPUResourceUse(device) {
-  const state = lifetime(device);
-  if (state.closed) throw new Error('WEBGPU_DEVICE_LOST');
-  const token = Symbol();
-  state.active.add(token);
-  return () => {
-    if (!state.active.delete(token)) return;
-    for (const [resource, blockers] of state.pending) {
-      blockers.delete(token);
-      if (!blockers.size) {
-        state.pending.delete(resource);
-        resource.destroy();
-      }
-    }
-  };
-}
-function assertWebGPUResourceUsesIdle(device) {
-  const state = lifetime(device);
-  if (state.closed) throw new Error('WEBGPU_DEVICE_LOST');
-  if (state.active.size) throw new Error('WEBGPU_BUFFER_COPY_PENDING_USE');
-}
-function retireWebGPUResource(device, resource) {
-  const state = lifetime(device);
-  if (state.retired.has(resource)) return;
-  state.retired.add(resource);
-  if (!state.active.size || state.closed) resource.destroy();else state.pending.set(resource, new Set(state.active));
-}
-function closeWebGPUResourceUses(device) {
-  const state = lifetime(device);
-  state.closed = true;
-  state.active.clear();
-  for (const resource of state.pending.keys()) resource.destroy();
-  state.pending.clear();
-}
-
-const WebGPUAdressMode = ['repeat', 'mirror-repeat', 'clamp-to-edge', 'clamp-to-edge'];
-const WebGPUCompareFunc = ['never', 'less', 'equal', 'less-equal', 'greater', 'not-equal', 'greater-equal', 'always'];
-function GFXStageToWebGPUStage(stage) {
-  let flag = 0x0;
-  if (stage & ShaderStageFlagBit.VERTEX) {
-    flag |= GPUShaderStage.VERTEX;
-  }
-  if (stage & ShaderStageFlagBit.FRAGMENT) {
-    flag |= GPUShaderStage.FRAGMENT;
-  }
-  if (stage & ShaderStageFlagBit.COMPUTE) {
-    flag |= GPUShaderStage.COMPUTE;
-  }
-  if (stage === ShaderStageFlagBit.ALL) {
-    flag |= GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT | GPUShaderStage.COMPUTE;
-  }
-  if (flag === 0x0) {
-    throw new Error('shader stage not supported by webGPU!');
-  }
-  return flag;
-}
-function GFXFormatToWGPUVertexFormat(format) {
-  switch (format) {
-    case Format.R32F:
-      return 'float32';
-    case Format.R32UI:
-      return 'uint32';
-    case Format.R32I:
-      return 'sint32';
-    case Format.RG8:
-      return 'unorm8x2';
-    case Format.RG8SN:
-      return 'snorm8x2';
-    case Format.RG8UI:
-      return 'uint8x2';
-    case Format.RG8I:
-      return 'sint8x2';
-    case Format.RG16F:
-      return 'float16x2';
-    case Format.RG16UI:
-      return 'uint16x2';
-    case Format.RG16I:
-      return 'sint16x2';
-    case Format.RG32F:
-      return 'float32x2';
-    case Format.RG32UI:
-      return 'uint32x2';
-    case Format.RG32I:
-      return 'sint32x2';
-    case Format.RGB32F:
-      return 'float32x3';
-    case Format.RGB32UI:
-      return 'uint32x3';
-    case Format.RGB32I:
-      return 'sint32x3';
-    case Format.BGRA8:
-      return 'unorm8x4';
-    case Format.RGBA8:
-      return 'unorm8x4';
-    case Format.SRGB8_A8:
-      return 'uint8x4';
-    case Format.RGBA8SN:
-      return 'snorm8x4';
-    case Format.RGBA8UI:
-      return 'uint8x4';
-    case Format.RGBA8I:
-      return 'sint8x4';
-    case Format.RGBA16F:
-      return 'float16x4';
-    case Format.RGBA16UI:
-      return 'uint16x4';
-    case Format.RGBA16I:
-      return 'sint16x4';
-    case Format.RGBA32F:
-      return 'float32x4';
-    case Format.RGBA32UI:
-      return 'uint32x4';
-    case Format.RGBA32I:
-      return 'sint32x4';
-    default:
-      {
-        warn('Unsupported Format, return sint8x4 in default.');
-        return 'sint8x4';
-      }
-  }
-}
-function GFXFormatToWGPUTextureFormat(format) {
-  switch (format) {
-    case Format.R8:
-      return 'r8unorm';
-    case Format.R8SN:
-      return 'r8snorm';
-    case Format.R8UI:
-      return 'r8uint';
-    case Format.R8I:
-      return 'r8sint';
-    case Format.RG8:
-      return 'rg8unorm';
-    case Format.RG8SN:
-      return 'rg8snorm';
-    case Format.RG8UI:
-      return 'rg8uint';
-    case Format.RG8I:
-      return 'rg8sint';
-    case Format.BGRA8:
-      return 'bgra8unorm';
-    case Format.RGBA8:
-      return 'rgba8unorm';
-    case Format.SRGB8_A8:
-      return 'rgba8unorm-srgb';
-    case Format.RGBA8SN:
-      return 'rgba8snorm';
-    case Format.RGBA8UI:
-      return 'rgba8uint';
-    case Format.RGBA8I:
-      return 'rgba8sint';
-    case Format.R16I:
-      return 'r16sint';
-    case Format.R16UI:
-      return 'r16uint';
-    case Format.R16F:
-      return 'r16float';
-    case Format.RG16I:
-      return 'rg16sint';
-    case Format.RG16UI:
-      return 'rg16uint';
-    case Format.RG16F:
-      return 'rg16float';
-    case Format.RGBA16I:
-      return 'rgba16sint';
-    case Format.RGBA16UI:
-      return 'rgba16uint';
-    case Format.RGBA16F:
-      return 'rgba16float';
-    case Format.R32I:
-      return 'r32sint';
-    case Format.R32UI:
-      return 'r32uint';
-    case Format.R32F:
-      return 'r32float';
-    case Format.RG32I:
-      return 'rg32sint';
-    case Format.RG32UI:
-      return 'rg32uint';
-    case Format.RG32F:
-      return 'rg32float';
-    case Format.RGBA32I:
-      return 'rgba32sint';
-    case Format.RGBA32UI:
-      return 'rgba32uint';
-    case Format.RGBA32F:
-      return 'rgba32float';
-    case Format.RGB10A2:
-      return 'rgb10a2unorm';
-    case Format.R11G11B10F:
-      return 'rg11b10ufloat';
-    case Format.DEPTH:
-      return 'depth24plus';
-    case Format.DEPTH_STENCIL:
-      return 'depth24plus-stencil8';
-    case Format.BC1_ALPHA:
-      return 'bc1-rgba-unorm';
-    case Format.BC1_SRGB_ALPHA:
-      return 'bc1-rgba-unorm-srgb';
-    case Format.BC2:
-      return 'bc2-rgba-unorm';
-    case Format.BC2_SRGB:
-      return 'bc2-rgba-unorm-srgb';
-    case Format.BC3:
-      return 'bc3-rgba-unorm';
-    case Format.BC3_SRGB:
-      return 'bc3-rgba-unorm-srgb';
-    case Format.BC4_SNORM:
-      return 'bc4-r-snorm';
-    case Format.BC6H_SF16:
-      return 'bc6h-rgb-float';
-    case Format.BC6H_UF16:
-      return 'bc6h-rgb-ufloat';
-    case Format.BC7:
-      return 'bc7-rgba-unorm';
-    case Format.BC7_SRGB:
-      return 'bc7-rgba-unorm-srgb';
-    default:
-      {
-        throw new Error(`WEBGPU_FORMAT_UNSUPPORTED: ${Format[format]}`);
-      }
-  }
-}
-function GFXFormatToWGPUFormat(format) {
-  return GFXFormatToWGPUTextureFormat(format);
-}
-function wGPUTextureFormatToGFXFormat(format) {
-  switch (format) {
-    case 'r8unorm':
-      return Format.R8;
-    case 'r8snorm':
-      return Format.R8SN;
-    case 'r8uint':
-      return Format.R8UI;
-    case 'r8sint':
-      return Format.R8I;
-    case 'rg8unorm':
-      return Format.RG8;
-    case 'rg8snorm':
-      return Format.RG8SN;
-    case 'rg8uint':
-      return Format.RG8UI;
-    case 'rg8sint':
-      return Format.RG8I;
-    case 'bgra8unorm':
-      return Format.BGRA8;
-    case 'rgba8unorm':
-      return Format.RGBA8;
-    case 'rgba8unorm-srgb':
-      return Format.SRGB8_A8;
-    case 'rgba8snorm':
-      return Format.RGBA8SN;
-    case 'rgba8uint':
-      return Format.RGBA8UI;
-    case 'rgba8sint':
-      return Format.RGBA8I;
-    case 'r16sint':
-      return Format.R16I;
-    case 'r16uint':
-      return Format.R16UI;
-    case 'r16float':
-      return Format.R16F;
-    case 'rg16sint':
-      return Format.RG16I;
-    case 'rg16uint':
-      return Format.RG16UI;
-    case 'rg16float':
-      return Format.RG16F;
-    case 'rgba16sint':
-      return Format.RGBA16I;
-    case 'rgba16uint':
-      return Format.RGBA16UI;
-    case 'rgba16float':
-      return Format.RGBA16F;
-    case 'r32sint':
-      return Format.R32I;
-    case 'r32uint':
-      return Format.R32UI;
-    case 'r32float':
-      return Format.R32F;
-    case 'rg32sint':
-      return Format.RG32I;
-    case 'rg32uint':
-      return Format.RG32UI;
-    case 'rg32float':
-      return Format.RG32F;
-    case 'rgba32sint':
-      return Format.RGBA32I;
-    case 'rgba32uint':
-      return Format.RGBA32UI;
-    case 'rgba32float':
-      return Format.RGBA32F;
-    case 'rgb10a2unorm':
-      return Format.RGB10A2;
-    case 'rg11b10ufloat':
-      return Format.R11G11B10F;
-    case 'depth24plus':
-      return Format.DEPTH;
-    case 'depth24plus-stencil8':
-      return Format.DEPTH_STENCIL;
-    case 'bc1-rgba-unorm':
-      return Format.BC1_ALPHA;
-    case 'bc1-rgba-unorm-srgb':
-      return Format.BC1_SRGB_ALPHA;
-    case 'bc2-rgba-unorm':
-      return Format.BC2;
-    case 'bc2-rgba-unorm-srgb':
-      return Format.BC2_SRGB;
-    case 'bc3-rgba-unorm':
-      return Format.BC3;
-    case 'bc3-rgba-unorm-srgb':
-      return Format.BC3_SRGB;
-    case 'bc4-r-snorm':
-      return Format.BC4_SNORM;
-    case 'bc6h-rgb-float':
-      return Format.BC6H_SF16;
-    case 'bc6h-rgb-ufloat':
-      return Format.BC6H_UF16;
-    case 'bc7-rgba-unorm':
-      return Format.BC7;
-    case 'bc7-rgba-unorm-srgb':
-      return Format.BC7_SRGB;
-    default:
-      return Format.RGBA8;
-  }
-}
-function WGPUFormatToGFXFormat(format) {
-  return wGPUTextureFormatToGFXFormat(format);
-}
-function GFXTextureToWebGPUTexture(textureType) {
-  switch (textureType) {
-    case TextureType.TEX1D:
-      return '1d';
-    case TextureType.TEX2D:
-      return '2d';
-    case TextureType.TEX2D_ARRAY:
-      return '2d-array';
-    case TextureType.TEX3D:
-      return '3d';
-    case TextureType.CUBE:
-      return 'cube';
-    default:
-      {
-        error$1('Unsupported textureType, convert to WebGPUTexture failed.');
-        return '2d';
-      }
-  }
-}
-function GFXTextureUsageToNative(usage) {
-  let nativeUsage = 0;
-  if (usage & TextureUsageBit.TRANSFER_SRC) {
-    nativeUsage |= GPUTextureUsage.COPY_SRC;
-  }
-  if (usage & TextureUsageBit.TRANSFER_DST) {
-    nativeUsage |= GPUTextureUsage.COPY_DST;
-  }
-  if (usage & TextureUsageBit.SAMPLED) {
-    nativeUsage |= GPUTextureUsage.TEXTURE_BINDING;
-  }
-  if (usage & TextureUsageBit.STORAGE) {
-    nativeUsage |= GPUTextureUsage.STORAGE_BINDING;
-  }
-  if (usage & TextureUsageBit.COLOR_ATTACHMENT || usage & TextureUsageBit.DEPTH_STENCIL_ATTACHMENT) {
-    nativeUsage |= GPUTextureUsage.RENDER_ATTACHMENT;
-  }
-  if (!nativeUsage) {
-    nativeUsage = GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT;
-  }
-  return nativeUsage;
-}
-const WebGPUStencilOp = ['zero', 'keep', 'replace', 'increment-clamp', 'decrement-clamp', 'invert', 'increment-wrap', 'decrement-wrap'];
-const WebGPUCompereFunc = ['never', 'less', 'equal', 'less-equal', 'greater', 'not-equal', 'greater-equal', 'always'];
-const WebGPUBlendOps = ['add', 'subtract', 'reverse-subtract', 'min', 'max'];
-function WebGPUBlendMask(mask) {
-  return (mask & ColorMask.R ? GPUColorWrite.RED : 0) | (mask & ColorMask.G ? GPUColorWrite.GREEN : 0) | (mask & ColorMask.B ? GPUColorWrite.BLUE : 0) | (mask & ColorMask.A ? GPUColorWrite.ALPHA : 0);
-}
-const WebGPUBlendFactors = ['zero', 'one', 'src-alpha', 'dst-alpha', 'one-minus-src-alpha', 'one-minus-dst-alpha', 'src', 'dst', 'one-minus-src', 'one-minus-dst', 'src-alpha-saturated', 'constant', 'one-minus-constant', 'constant', 'one-minus-constant'];
-let WebGPUCmd;
-(function (WebGPUCmd) {
-  WebGPUCmd[WebGPUCmd["BEGIN_RENDER_PASS"] = 0] = "BEGIN_RENDER_PASS";
-  WebGPUCmd[WebGPUCmd["END_RENDER_PASS"] = 1] = "END_RENDER_PASS";
-  WebGPUCmd[WebGPUCmd["BIND_STATES"] = 2] = "BIND_STATES";
-  WebGPUCmd[WebGPUCmd["DRAW"] = 3] = "DRAW";
-  WebGPUCmd[WebGPUCmd["UPDATE_BUFFER"] = 4] = "UPDATE_BUFFER";
-  WebGPUCmd[WebGPUCmd["COPY_BUFFER_TO_TEXTURE"] = 5] = "COPY_BUFFER_TO_TEXTURE";
-  WebGPUCmd[WebGPUCmd["COUNT"] = 6] = "COUNT";
-})(WebGPUCmd || (WebGPUCmd = {}));
-class WebGPUCmdObject {
-  constructor(type) {
-    this.cmdType = void 0;
-    this.refCount = 0;
-    this.cmdType = type;
-  }
-}
-class WebGPUCmdBeginRenderPass extends WebGPUCmdObject {
-  constructor() {
-    super(WebGPUCmd.BEGIN_RENDER_PASS);
-    this.gpuRenderPass = null;
-    this.gpuFramebuffer = null;
-    this.renderArea = new Rect$1();
-    this.clearColors = [];
-    this.clearDepth = 1.0;
-    this.clearStencil = 0;
-  }
-  clear() {
-    this.gpuFramebuffer = null;
-    this.clearColors.length = 0;
-  }
-}
-class WebGPUCmdBindStates extends WebGPUCmdObject {
-  constructor() {
-    super(WebGPUCmd.BIND_STATES);
-    this.gpuPipelineState = null;
-    this.gpuInputAssembler = null;
-    this.gpuDescriptorSets = [];
-    this.dynamicOffsets = [];
-    this.viewport = null;
-    this.scissor = null;
-    this.lineWidth = null;
-    this.depthBias = null;
-    this.blendConstants = [];
-    this.depthBounds = null;
-    this.stencilWriteMask = null;
-    this.stencilCompareMask = null;
-  }
-  clear() {
-    this.gpuPipelineState = null;
-    this.gpuInputAssembler = null;
-    this.gpuDescriptorSets.length = 0;
-    this.dynamicOffsets.length = 0;
-    this.viewport = null;
-    this.scissor = null;
-    this.lineWidth = null;
-    this.depthBias = null;
-    this.blendConstants.length = 0;
-    this.depthBounds = null;
-    this.stencilWriteMask = null;
-    this.stencilCompareMask = null;
-  }
-}
-class WebGPUCmdDraw extends WebGPUCmdObject {
-  constructor() {
-    super(WebGPUCmd.DRAW);
-    this.drawInfo = new DrawInfo();
-  }
-  clear() {}
-}
-class WebGPUCmdUpdateBuffer extends WebGPUCmdObject {
-  constructor() {
-    super(WebGPUCmd.UPDATE_BUFFER);
-    this.gpuBuffer = null;
-    this.buffer = null;
-    this.offset = 0;
-    this.size = 0;
-  }
-  clear() {
-    this.gpuBuffer = null;
-    this.buffer = null;
-  }
-}
-class WebGPUCmdCopyBufferToTexture extends WebGPUCmdObject {
-  constructor() {
-    super(WebGPUCmd.COPY_BUFFER_TO_TEXTURE);
-    this.gpuTexture = null;
-    this.buffers = [];
-    this.regions = [];
-  }
-  clear() {
-    this.gpuTexture = null;
-    this.buffers.length = 0;
-    this.regions.length = 0;
-  }
-}
-class WebGPUCmdPackage {
-  constructor() {
-    this.cmds = new CachedArray(1);
-    this.beginRenderPassCmds = new CachedArray(1);
-    this.bindStatesCmds = new CachedArray(1);
-    this.drawCmds = new CachedArray(1);
-    this.updateBufferCmds = new CachedArray(1);
-    this.copyBufferToTextureCmds = new CachedArray(1);
-  }
-  clearCmds(allocator) {
-    if (this.beginRenderPassCmds.length) {
-      allocator.beginRenderPassCmdPool.freeCmds(this.beginRenderPassCmds);
-      this.beginRenderPassCmds.clear();
-    }
-    if (this.bindStatesCmds.length) {
-      allocator.bindStatesCmdPool.freeCmds(this.bindStatesCmds);
-      this.bindStatesCmds.clear();
-    }
-    if (this.drawCmds.length) {
-      allocator.drawCmdPool.freeCmds(this.drawCmds);
-      this.drawCmds.clear();
-    }
-    if (this.updateBufferCmds.length) {
-      allocator.updateBufferCmdPool.freeCmds(this.updateBufferCmds);
-      this.updateBufferCmds.clear();
-    }
-    if (this.copyBufferToTextureCmds.length) {
-      allocator.copyBufferToTextureCmdPool.freeCmds(this.copyBufferToTextureCmds);
-      this.copyBufferToTextureCmds.clear();
-    }
-    this.cmds.clear();
-  }
-}
-function WebGPUCmdFuncCreateBuffer(device, gpuBuffer) {
-  const nativeDevice = device.nativeDevice;
-  const limit = nativeDevice.limits.maxBufferSize;
-  if (!Number.isSafeInteger(gpuBuffer.size) || gpuBuffer.size < 0 || gpuBuffer.size > limit) {
-    throw Object.assign(new RangeError(`WebGPU buffer size ${gpuBuffer.size} exceeds the valid range 0–${limit} bytes.`), {
-      code: 'WEBGPU_BUFFER_SIZE_LIMIT',
-      size: gpuBuffer.size,
-      limit
-    });
-  }
-  const bufferDesc = {};
-  bufferDesc.size = gpuBuffer.size;
-  let bufferUsage = 0x0;
-  if ((gpuBuffer.usage & BufferUsageBit.INDEX || gpuBuffer.usage & BufferUsageBit.VERTEX) && !(gpuBuffer.usage & BufferUsageBit.TRANSFER_DST)) {
-    gpuBuffer.usage |= BufferUsageBit.TRANSFER_DST;
-  }
-  if (gpuBuffer.usage & BufferUsageBit.VERTEX) bufferUsage |= GPUBufferUsage.VERTEX;
-  if (gpuBuffer.usage & BufferUsageBit.INDEX) bufferUsage |= GPUBufferUsage.INDEX;
-  if (gpuBuffer.usage & BufferUsageBit.UNIFORM) bufferUsage |= GPUBufferUsage.UNIFORM;
-  if (gpuBuffer.usage & BufferUsageBit.INDIRECT) bufferUsage |= GPUBufferUsage.INDIRECT;
-  if (gpuBuffer.usage & BufferUsageBit.TRANSFER_SRC) bufferUsage |= GPUBufferUsage.COPY_SRC;
-  if (gpuBuffer.usage & BufferUsageBit.TRANSFER_DST) bufferUsage |= GPUBufferUsage.COPY_DST;
-  if (gpuBuffer.usage & BufferUsageBit.STORAGE) bufferUsage |= GPUBufferUsage.STORAGE;
-  if (bufferUsage === 0x0) {
-    warn('Unsupported GFXBufferType yet, create UNIFORM buffer in default.');
-    bufferUsage |= GPUBufferUsage.UNIFORM;
-  }
-  if (!(bufferUsage & GPUBufferUsage.COPY_DST)) {
-    bufferUsage |= GPUBufferUsage.COPY_DST;
-  }
-  bufferDesc.usage = bufferUsage;
-  gpuBuffer.gpuTarget = bufferUsage;
-  gpuBuffer.gpuBuffer = nativeDevice.createBuffer(bufferDesc);
-}
-function WebGPUCmdFuncDestroyBuffer(device, gpuBuffer, native = device.nativeDevice) {
-  const buffer = gpuBuffer.gpuBuffer;
-  gpuBuffer.gpuBuffer = null;
-  if (!buffer) return;
-  if (native) retireWebGPUResource(native, buffer);else buffer.destroy();
-}
-function WebGPUCmdFuncResizeBuffer(device, gpuBuffer, size) {
-  const replacement = {
-    ...gpuBuffer,
-    size
-  };
-  WebGPUCmdFuncCreateBuffer(device, replacement);
-  WebGPUCmdFuncDestroyBuffer(device, gpuBuffer);
-  Object.assign(gpuBuffer, replacement);
-}
-function WebGPUCmdFuncUpdateBuffer(device, gpuBuffer, buffer, offset, size) {
-  if (gpuBuffer.usage & BufferUsageBit.INDIRECT && buffer.drawInfos) {
-    gpuBuffer.indirects.length = offset;
-    Array.prototype.push.apply(gpuBuffer.indirects, buffer.drawInfos);
-  } else {
-    if (gpuBuffer.usage & BufferUsageBit.INDIRECT) gpuBuffer.indirects.length = 0;
-    const bytes = ArrayBuffer.isView(buffer) ? new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength) : new Uint8Array(buffer);
-    if (!Number.isInteger(offset) || offset < 0 || offset % 4 || !Number.isInteger(size) || size < 0 || size % 4 || offset + size > gpuBuffer.gpuBuffer.size) throw new Error('WEBGPU_BUFFER_UPDATE_RANGE');
-    const data = new Uint8Array(size);
-    data.set(bytes.subarray(0, size));
-    device.nativeDevice.queue.writeBuffer(gpuBuffer.gpuBuffer, offset, data);
-  }
-}
-function WebGPUCmdFuncCreateTexture(device, gpuTexture) {
-  assertWebGPUDeviceActive(device);
-  gpuTexture.gpuTarget = GFXTextureToWebGPUTexture(gpuTexture.type);
-  gpuTexture.gpuInternalFmt = GFXFormatToWGPUTextureFormat(gpuTexture.format);
-  gpuTexture.gpuFormat = GFXFormatToWGPUFormat(gpuTexture.format);
-  gpuTexture.gpuUsage = GFXTextureUsageToNative(gpuTexture.usage);
-  if (gpuTexture.flags & TextureFlagBit.GEN_MIPMAP) gpuTexture.gpuUsage |= GPUTextureUsage.RENDER_ATTACHMENT;
-  gpuTexture.gpuWrapS = gpuTexture.isPowerOf2 ? 'repeat' : 'clamp-to-edge';
-  gpuTexture.gpuWrapT = gpuTexture.isPowerOf2 ? 'repeat' : 'clamp-to-edge';
-  gpuTexture.gpuMinFilter = 'linear';
-  gpuTexture.gpuMagFilter = 'linear';
-  if (gpuTexture.samples !== 1 && gpuTexture.samples !== 4) throw new Error('WEBGPU_SAMPLE_COUNT_UNSUPPORTED');
-  const features = device.getFormatFeatures(gpuTexture.format);
-  if (gpuTexture.gpuTarget === '2d' && gpuTexture.samples === 1 && gpuTexture.gpuUsage & GPUTextureUsage.COPY_DST && !FormatInfos[gpuTexture.format].hasDepth && features & FormatFeatureBit.RENDER_TARGET) {
-    gpuTexture.gpuUsage |= GPUTextureUsage.RENDER_ATTACHMENT;
-  }
-  if (gpuTexture.gpuUsage & GPUTextureUsage.RENDER_ATTACHMENT && !(features & FormatFeatureBit.RENDER_TARGET)) {
-    throw new Error(`WEBGPU_TEXTURE_USAGE_UNSUPPORTED: ${Format[gpuTexture.format]} render attachment`);
-  }
-  if (gpuTexture.gpuUsage & GPUTextureUsage.STORAGE_BINDING && !(features & FormatFeatureBit.STORAGE_TEXTURE)) {
-    throw new Error('WEBGPU_STORAGE_FORMAT_UNSUPPORTED');
-  }
-  const texDescriptor = {
-    dimension: gpuTexture.type === TextureType.TEX3D ? '3d' : gpuTexture.type === TextureType.TEX1D ? '1d' : '2d',
-    size: [gpuTexture.width, gpuTexture.height, gpuTexture.type === TextureType.TEX3D ? gpuTexture.depth : gpuTexture.arrayLayer],
-    mipLevelCount: gpuTexture.mipLevel,
-    sampleCount: gpuTexture.samples,
-    format: gpuTexture.gpuFormat,
-    usage: gpuTexture.gpuUsage
-  };
-  if (gpuTexture.samples > 1) {
-    if (gpuTexture.type !== TextureType.TEX2D || gpuTexture.mipLevel !== 1 || gpuTexture.arrayLayer !== 1) {
-      throw new Error('WEBGPU_MULTISAMPLE_TEXTURE_UNSUPPORTED');
-    }
-    const formatInfo = FormatInfos[gpuTexture.format];
-    if (!formatInfo.hasDepth && (formatInfo.type === FormatType.INT || formatInfo.type === FormatType.UINT || formatInfo.type === FormatType.FLOAT && formatInfo.size / formatInfo.count === 4)) {
-      throw Object.assign(new Error('This GFX MSAA path requires a resolve-capable color format.'), {
-        code: 'WEBGPU_MULTISAMPLE_FORMAT_UNSUPPORTED',
-        format: gpuTexture.format,
-        samples: gpuTexture.samples
-      });
-    }
-    if (!FormatInfos[gpuTexture.format].hasDepth) {
-      const resolved = device.nativeDevice.createTexture({
-        ...texDescriptor,
-        sampleCount: 1,
-        usage: texDescriptor.usage | GPUTextureUsage.COPY_SRC
-      });
-      gpuTexture.resolveTex = {
-        ...gpuTexture,
-        samples: 1,
-        resolveTex: null,
-        gpuTexture: resolved,
-        getTextureView: () => resolved.createView()
-      };
-    }
-    texDescriptor.usage = GPUTextureUsage.RENDER_ATTACHMENT;
-  }
-  gpuTexture.gpuTexture = device.nativeDevice.createTexture(texDescriptor);
-}
-function WebGPUCmdFuncDestroyTexture(gpuTexture) {
-  var _gpuTexture$resolveTe;
-  const resolved = (_gpuTexture$resolveTe = gpuTexture.resolveTex) == null ? void 0 : _gpuTexture$resolveTe.gpuTexture;
-  const texture = gpuTexture.gpuTexture;
-  gpuTexture.resolveTex = null;
-  gpuTexture.gpuTexture = undefined;
-  const nativeDevice = WebGPUDeviceManager.instance.nativeDevice;
-  if (resolved) {
-    if (nativeDevice) retireWebGPUResource(nativeDevice, resolved);else resolved.destroy();
-  }
-  if (texture) {
-    if (nativeDevice) retireWebGPUResource(nativeDevice, texture);else texture.destroy();
-  }
-}
-function WebGPUCmdFuncResizeTexture(device, gpuTexture) {
-  if (gpuTexture.gpuTexture) {
-    WebGPUCmdFuncDestroyTexture(gpuTexture);
-  }
-  WebGPUCmdFuncCreateTexture(device, gpuTexture);
-}
-function WebGPUCmdFuncGetSamplerDescriptor(gpuSampler) {
-  gpuSampler.gpuMinFilter = gpuSampler.minFilter === Filter.LINEAR || gpuSampler.minFilter === Filter.ANISOTROPIC ? 'linear' : 'nearest';
-  gpuSampler.gpuMagFilter = gpuSampler.magFilter === Filter.LINEAR || gpuSampler.magFilter === Filter.ANISOTROPIC ? 'linear' : 'nearest';
-  gpuSampler.gpuMipFilter = gpuSampler.mipFilter === Filter.LINEAR || gpuSampler.mipFilter === Filter.ANISOTROPIC ? 'linear' : 'nearest';
-  gpuSampler.gpuWrapS = WebGPUAdressMode[gpuSampler.addressU];
-  gpuSampler.gpuWrapT = WebGPUAdressMode[gpuSampler.addressV];
-  gpuSampler.gpuWrapR = WebGPUAdressMode[gpuSampler.addressW];
-  const samplerDesc = {};
-  samplerDesc.addressModeU = gpuSampler.gpuWrapS;
-  samplerDesc.addressModeV = gpuSampler.gpuWrapT;
-  samplerDesc.addressModeW = gpuSampler.gpuWrapR;
-  samplerDesc.minFilter = gpuSampler.gpuMinFilter;
-  samplerDesc.magFilter = gpuSampler.gpuMagFilter;
-  samplerDesc.mipmapFilter = gpuSampler.gpuMipFilter;
-  samplerDesc.lodMinClamp = 0;
-  samplerDesc.lodMaxClamp = gpuSampler.mipLevel;
-  if (WebGPUCompareFunc[gpuSampler.compare] !== 'always') {
-    samplerDesc.compare = WebGPUCompareFunc[gpuSampler.compare];
-  }
-  samplerDesc.maxAnisotropy = gpuSampler.maxAnisotropy || 1;
-  return samplerDesc;
-}
-function WebGPUCmdFuncCreateSampler(device, gpuSampler, descriptor = WebGPUCmdFuncGetSamplerDescriptor(gpuSampler)) {
-  gpuSampler.gpuSampler = device.nativeDevice.createSampler(descriptor);
-}
-function WebGPUCmdFuncDestroySampler(device, gpuSampler) {
-  if (gpuSampler.gpuSampler) {
-    gpuSampler.gpuSampler = null;
-  }
-}
-async function WebGPUCmdFuncCopyTextureToBuffer(device, texture, buffers, regions, sourceIsAlive) {
-  const info = FormatInfos[texture.format];
-  if (info.hasDepth || info.hasStencil || info.isCompressed || texture.samples !== 1) {
-    throw new Error('WEBGPU_READBACK_UNSUPPORTED: requires a single-sample uncompressed color texture.');
-  }
-  if (buffers.length !== regions.length) throw new Error('WEBGPU_READBACK_BUFFERS');
-  if (!regions.length) return;
-  const copies = regions.map(region => new BufferTextureCopy().copy(region));
-  const layouts = copies.map((region, index) => {
-    const {
-      width,
-      height,
-      depth
-    } = region.texExtent;
-    const layers = texture.type === TextureType.TEX3D ? depth : region.texSubres.layerCount;
-    const stride = region.buffStride || width;
-    const imageHeight = region.buffTexHeight || height;
-    const required = region.buffOffset + ((layers - 1) * imageHeight * stride + (height - 1) * stride + width) * info.size;
-    if (![width, height, layers, stride, imageHeight, region.buffOffset, region.texSubres.mipLevel, region.texOffset.x, region.texOffset.y, region.texOffset.z, region.texSubres.baseArrayLayer].every(Number.isInteger) || width <= 0 || height <= 0 || layers <= 0 || stride < width || imageHeight < height || region.buffOffset < 0 || region.texSubres.mipLevel < 0 || region.texSubres.mipLevel >= texture.mipLevel || region.texOffset.x < 0 || region.texOffset.y < 0 || region.texOffset.z < 0 || region.texSubres.baseArrayLayer < 0 || region.texOffset.x + width > Math.max(1, texture.width >> region.texSubres.mipLevel) || region.texOffset.y + height > Math.max(1, texture.height >> region.texSubres.mipLevel) || (texture.type === TextureType.TEX3D ? region.texOffset.z + layers > Math.max(1, texture.depth >> region.texSubres.mipLevel) : region.texSubres.baseArrayLayer + layers > texture.arrayLayer) || buffers[index].byteLength < required) throw new Error('WEBGPU_READBACK_RANGE');
-    const bytesPerRow = Math.ceil(width * info.size / 256) * 256;
-    return {
-      width,
-      height,
-      layers,
-      stride,
-      imageHeight,
-      bytesPerRow,
-      required
-    };
-  });
-  const destinations = buffers.map(buffer => new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength));
-  const native = assertWebGPUDeviceActive(device);
-  const sourceTexture = texture.gpuTexture;
-  if (!sourceTexture) throw Object.assign(new Error('Readback texture has been destroyed.'), {
-    code: 'WEBGPU_READBACK_TEXTURE_DESTROYED'
-  });
-  const staging = [];
-  try {
-    const encoder = native.createCommandEncoder();
-    for (let index = 0; index < copies.length; index++) {
-      const region = copies[index];
-      const layout = layouts[index];
-      const buffer = native.createBuffer({
-        size: layout.bytesPerRow * layout.height * layout.layers,
-        usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST
-      });
-      staging.push(buffer);
-      encoder.copyTextureToBuffer({
-        texture: sourceTexture,
-        mipLevel: region.texSubres.mipLevel,
-        origin: {
-          x: region.texOffset.x,
-          y: region.texOffset.y,
-          z: texture.type === TextureType.TEX3D ? region.texOffset.z : region.texSubres.baseArrayLayer
-        }
-      }, {
-        buffer,
-        bytesPerRow: layout.bytesPerRow,
-        rowsPerImage: layout.height
-      }, {
-        width: layout.width,
-        height: layout.height,
-        depthOrArrayLayers: layout.layers
-      });
-    }
-    native.queue.submit([encoder.finish()]);
-    await Promise.all(staging.map(buffer => buffer.mapAsync(GPUMapMode.READ)));
-    if (assertWebGPUDeviceActive(device) !== native) throw Object.assign(new Error('Readback device changed.'), {
-      code: 'WEBGPU_DEVICE_LOST'
-    });
-    if (!texture.gpuTexture || (sourceIsAlive == null ? void 0 : sourceIsAlive()) === false) {
-      throw Object.assign(new Error('Readback source texture or view was destroyed.'), {
-        code: 'WEBGPU_READBACK_TEXTURE_DESTROYED'
-      });
-    }
-    const sources = staging.map(buffer => new Uint8Array(buffer.getMappedRange()));
-    if (destinations.some((buffer, index) => buffer.byteLength < layouts[index].required)) throw new Error('WEBGPU_READBACK_BUFFERS');
-    for (let index = 0; index < copies.length; index++) {
-      const region = copies[index];
-      const layout = layouts[index];
-      const source = sources[index];
-      const destination = destinations[index];
-      for (let layer = 0; layer < layout.layers; layer++) for (let row = 0; row < layout.height; row++) {
-        const from = (layer * layout.height + row) * layout.bytesPerRow;
-        const to = region.buffOffset + (layer * layout.imageHeight + row) * layout.stride * info.size;
-        destination.set(source.subarray(from, from + layout.width * info.size), to);
-      }
-    }
-  } catch (cause) {
-    if (device.isLost || device.nativeDevice !== native) {
-      throw Object.assign(new Error('WebGPU device was lost or closed during readback.'), {
-        code: 'WEBGPU_DEVICE_LOST',
-        cause
-      });
-    }
-    if (cause && typeof cause === 'object' && cause.name === 'AbortError') {
-      throw Object.assign(new Error('WebGPU readback mapping was aborted.'), {
-        code: 'WEBGPU_READBACK_ABORTED',
-        cause
-      });
-    }
-    throw cause;
-  } finally {
-    for (const buffer of staging) {
-      buffer.unmap();
-      buffer.destroy();
-    }
-  }
-}
-const SEPARATE_SAMPLER_BINDING_OFFSET = 64;
-const colorBlitPipelines = new WeakMap();
-function WebGPUCmdFuncBlitTexture(device, src, dst, regions, filter) {
-  var _source$resolveTex;
-  const source = src.gpuTexture;
-  const target = dst.gpuTexture;
-  const native = device.nativeDevice;
-  const sourceTexture = ((_source$resolveTex = source.resolveTex) == null ? void 0 : _source$resolveTex.gpuTexture) || source.gpuTexture;
-  if (dst.samples !== 1 || src.samples > 1 && !source.resolveTex) throw new Error('WEBGPU_BLIT_MULTISAMPLE_UNSUPPORTED');
-  const sourceInfo = FormatInfos[src.format],
-    targetInfo = FormatInfos[dst.format];
-  if (sourceInfo.hasDepth || sourceInfo.hasStencil || targetInfo.hasDepth || targetInfo.hasStencil) {
-    throw new Error('WEBGPU_BLIT_DEPTH_UNSUPPORTED');
-  }
-  const linear = filter === Filter.LINEAR || filter === Filter.ANISOTROPIC;
-  const copies = regions.map(region => {
-    const sourceMip = src.viewInfo.baseLevel + region.srcSubres.mipLevel;
-    const targetMip = dst.viewInfo.baseLevel + region.dstSubres.mipLevel;
-    const sourceLayer = src.viewInfo.baseLayer + region.srcSubres.baseArrayLayer;
-    const targetLayer = dst.viewInfo.baseLayer + region.dstSubres.baseArrayLayer;
-    const layers = region.srcSubres.layerCount;
-    const sw = Math.max(1, source.width >> sourceMip),
-      sh = Math.max(1, source.height >> sourceMip);
-    const tw = Math.max(1, target.width >> targetMip),
-      th = Math.max(1, target.height >> targetMip);
-    if (src.type === TextureType.TEX3D || dst.type === TextureType.TEX3D || region.srcExtent.depth !== 1 || region.dstExtent.depth !== 1) {
-      throw new Error('WEBGPU_BLIT_DIMENSION_UNSUPPORTED');
-    }
-    const values = [region.srcSubres.mipLevel, region.dstSubres.mipLevel, region.srcSubres.baseArrayLayer, region.dstSubres.baseArrayLayer, layers, region.dstSubres.layerCount, region.srcOffset.x, region.srcOffset.y, region.dstOffset.x, region.dstOffset.y, region.srcExtent.width, region.srcExtent.height, region.dstExtent.width, region.dstExtent.height];
-    if (!values.every(value => Number.isInteger(value) && value >= 0) || !layers || layers !== region.dstSubres.layerCount || region.srcSubres.mipLevel >= src.viewInfo.levelCount || region.dstSubres.mipLevel >= dst.viewInfo.levelCount || region.srcSubres.baseArrayLayer + layers > src.viewInfo.layerCount || region.dstSubres.baseArrayLayer + layers > dst.viewInfo.layerCount || !region.srcExtent.width || !region.srcExtent.height || !region.dstExtent.width || !region.dstExtent.height || region.srcOffset.x + region.srcExtent.width > sw || region.srcOffset.y + region.srcExtent.height > sh || region.dstOffset.x + region.dstExtent.width > tw || region.dstOffset.y + region.dstExtent.height > th) {
-      throw new Error('WEBGPU_BLIT_RANGE');
-    }
-    if (sourceTexture === target.gpuTexture && sourceMip === targetMip && sourceLayer < targetLayer + layers && targetLayer < sourceLayer + layers) throw new Error('WEBGPU_BLIT_ALIAS');
-    const copy = src.format === dst.format && region.srcExtent.width === region.dstExtent.width && region.srcExtent.height === region.dstExtent.height && sourceTexture.usage & GPUTextureUsage.COPY_SRC && target.gpuUsage & GPUTextureUsage.COPY_DST;
-    if (!copy && (!(sourceTexture.usage & GPUTextureUsage.TEXTURE_BINDING) || !(target.gpuUsage & GPUTextureUsage.RENDER_ATTACHMENT) || sourceInfo.isCompressed || targetInfo.isCompressed || /(?:uint|sint)$/.test(source.gpuFormat) || /(?:uint|sint)$/.test(target.gpuFormat))) {
-      throw new Error('WEBGPU_BLIT_USAGE_UNSUPPORTED');
-    }
-    if (!copy && linear && !(device.getFormatFeatures(src.format) & FormatFeatureBit.LINEAR_FILTER)) {
-      throw new Error('WEBGPU_BLIT_FILTER_UNSUPPORTED');
-    }
-    return {
-      region,
-      sourceMip,
-      targetMip,
-      sourceLayer,
-      targetLayer,
-      layers,
-      sw,
-      sh,
-      copy
-    };
-  });
-  const encoder = native.createCommandEncoder();
-  const uniforms = [];
-  try {
-    for (const entry of copies) {
-      const {
-        region,
-        sourceMip,
-        targetMip,
-        sourceLayer,
-        targetLayer,
-        layers,
-        sw,
-        sh
-      } = entry;
-      if (entry.copy) {
-        encoder.copyTextureToTexture({
-          texture: sourceTexture,
-          mipLevel: sourceMip,
-          origin: [region.srcOffset.x, region.srcOffset.y, sourceLayer]
-        }, {
-          texture: target.gpuTexture,
-          mipLevel: targetMip,
-          origin: [region.dstOffset.x, region.dstOffset.y, targetLayer]
-        }, [region.dstExtent.width, region.dstExtent.height, layers]);
-        continue;
-      }
-      let cache = colorBlitPipelines.get(native);
-      if (!cache) {
-        cache = new Map();
-        colorBlitPipelines.set(native, cache);
-      }
-      const filterable = !!(device.getFormatFeatures(src.format) & FormatFeatureBit.LINEAR_FILTER);
-      const key = `${target.gpuFormat}/${filterable}`;
-      let pipeline = cache.get(key);
-      if (!pipeline) {
-        const layout = native.createBindGroupLayout({
-          entries: [{
-            binding: 0,
-            visibility: GPUShaderStage.FRAGMENT,
-            sampler: {
-              type: filterable ? 'filtering' : 'non-filtering'
-            }
-          }, {
-            binding: 1,
-            visibility: GPUShaderStage.FRAGMENT,
-            texture: {
-              sampleType: filterable ? 'float' : 'unfilterable-float'
-            }
-          }, {
-            binding: 2,
-            visibility: GPUShaderStage.FRAGMENT,
-            buffer: {
-              type: 'uniform'
-            }
-          }]
-        });
-        const module = native.createShaderModule({
-          code: `
-                    struct Output { @builtin(position) position: vec4<f32>, @location(0) uv: vec2<f32> }
-                    @vertex fn vs(@builtin(vertex_index) i: u32) -> Output {
-                        let p = vec2<f32>(f32((i << 1u) & 2u), f32(i & 2u));
-                        return Output(vec4<f32>(p * 2.0 - 1.0, 0.0, 1.0), vec2<f32>(p.x, 1.0 - p.y));
-                    }
-                    @group(0) @binding(0) var s: sampler;
-                    @group(0) @binding(1) var t: texture_2d<f32>;
-                    @group(0) @binding(2) var<uniform> region: vec4<f32>;
-                    @fragment fn fs(input: Output) -> @location(0) vec4<f32> {
-                        return textureSampleLevel(t, s, region.xy + input.uv * region.zw, 0.0);
-                    }`
-        });
-        pipeline = native.createRenderPipeline({
-          layout: native.createPipelineLayout({
-            bindGroupLayouts: [layout]
-          }),
-          vertex: {
-            module,
-            entryPoint: 'vs'
-          },
-          fragment: {
-            module,
-            entryPoint: 'fs',
-            targets: [{
-              format: target.gpuFormat
-            }]
-          },
-          primitive: {
-            topology: 'triangle-list'
-          }
-        });
-        cache.set(key, pipeline);
-      }
-      const uniform = native.createBuffer({
-        size: 16,
-        usage: GPUBufferUsage.UNIFORM,
-        mappedAtCreation: true
-      });
-      new Float32Array(uniform.getMappedRange()).set([region.srcOffset.x / sw, region.srcOffset.y / sh, region.srcExtent.width / sw, region.srcExtent.height / sh]);
-      uniform.unmap();
-      uniforms.push(uniform);
-      const sampler = native.createSampler({
-        minFilter: linear ? 'linear' : 'nearest',
-        magFilter: linear ? 'linear' : 'nearest'
-      });
-      for (let layer = 0; layer < layers; layer++) {
-        const sourceView = sourceTexture.createView({
-          dimension: '2d',
-          baseMipLevel: sourceMip,
-          mipLevelCount: 1,
-          baseArrayLayer: sourceLayer + layer,
-          arrayLayerCount: 1
-        });
-        const targetView = target.gpuTexture.createView({
-          dimension: '2d',
-          baseMipLevel: targetMip,
-          mipLevelCount: 1,
-          baseArrayLayer: targetLayer + layer,
-          arrayLayerCount: 1
-        });
-        const group = native.createBindGroup({
-          layout: pipeline.getBindGroupLayout(0),
-          entries: [{
-            binding: 0,
-            resource: sampler
-          }, {
-            binding: 1,
-            resource: sourceView
-          }, {
-            binding: 2,
-            resource: {
-              buffer: uniform
-            }
-          }]
-        });
-        const pass = encoder.beginRenderPass({
-          colorAttachments: [{
-            view: targetView,
-            loadOp: 'load',
-            storeOp: 'store'
-          }]
-        });
-        pass.setPipeline(pipeline);
-        pass.setBindGroup(0, group);
-        pass.setViewport(region.dstOffset.x, region.dstOffset.y, region.dstExtent.width, region.dstExtent.height, 0, 1);
-        pass.setScissorRect(region.dstOffset.x, region.dstOffset.y, region.dstExtent.width, region.dstExtent.height);
-        pass.draw(3);
-        pass.end();
-      }
-    }
-    native.queue.submit([encoder.finish()]);
-  } finally {
-    for (const uniform of uniforms) uniform.destroy();
-  }
-}
-function seperateCombinedSamplerTexture(shaderSource) {
-  const samplerReg = /layout\s*\(\s*set\s*=\s*(\d+)\s*,\s*binding\s*=\s*(\d+)\s*\)\s*uniform\s+(?:(?:highp|mediump|lowp)\s+)?([iu]?)sampler(\w+)\s+(\w+)\s*;/g;
-  const referredMap = new Map();
-  let code = shaderSource.replace(samplerReg, (_declaration, set, binding, prefix, dimension, name) => {
-    referredMap.set(name, `${prefix}sampler${dimension}`);
-    return `layout(set = ${set}, binding = ${binding}) uniform ${prefix}texture${dimension} ${name};\n` + `layout(set = ${set}, binding = ${binding} + ${SEPARATE_SAMPLER_BINDING_OFFSET}) uniform sampler ${name}_sampler;\n`;
-  });
-  const builtinSample = ['texture', 'textureSize', 'texelFetch', 'textureLod'];
-  const replaceBultin = (samplerName, samplerType, target) => {
-    builtinSample.forEach(sampleFunc => {
-      const builtinSampleReg = new RegExp(`${sampleFunc}\\s*\\(\\s*${samplerName}\\s*,`);
-      let builtinFuncIter = builtinSampleReg.exec(target);
-      while (builtinFuncIter) {
-        target = target.replace(builtinFuncIter[0], `${sampleFunc}(${samplerType}(${samplerName}, ${samplerName}_sampler),`);
-        builtinFuncIter = builtinSampleReg.exec(target);
-      }
-    });
-    return target;
-  };
-  const funcReg = /\s([\S]+)\s*\(([\w\s,]+)\)[\s|\\|n]*{/g;
-  let funcIter = funcReg.exec(code);
-  const funcSet = new Set();
-  const paramTypeMap = new Map();
-  while (funcIter) {
-    paramTypeMap.clear();
-    const params = funcIter[2];
-    let paramsRes = params.slice();
-    if (params.includes('sampler')) {
-      const paramIndexSet = new Set();
-      const paramArr = params.split(',');
-      const paramSize = paramArr.length;
-      for (let i = 0; i < paramSize; ++i) {
-        const paramDecl = paramArr[i].trim().split(/\s+/);
-        const typeDecl = paramDecl[paramDecl.length - 2];
-        if (typeDecl.includes('sampler') && typeDecl !== 'sampler') {
-          const samplerType = typeDecl;
-          const paramName = paramDecl[paramDecl.length - 1];
-          paramsRes = paramsRes.replace(paramArr[i], ` ${samplerType.replace('sampler', 'texture')} ${paramName}, sampler ${paramName}_sampler`);
-          paramIndexSet.add(i);
-          paramTypeMap.set(paramName, samplerType);
-        }
-      }
-      code = code.replace(params, paramsRes);
-      const funcName = funcIter[1];
-      if (!funcSet.has(funcName)) {
-        const funcSamplerReg = new RegExp(`${funcName}\\s*?\\((\\s*[^;\\{]+)`, 'g');
-        let matched;
-        while ((matched = funcSamplerReg.exec(code)) !== null) {
-          if (!matched[1].match(/\b\w+\b\s*\b\w+\b/g)) {
-            const stripStr = matched[1][matched[1].length - 1] === ')' ? matched[1].slice(0, -1) : matched[1];
-            const params = stripStr.split(',');
-            let queued = 0;
-            let paramIndex = 0;
-            const paramSize = params.length;
-            for (let i = 0; i < paramSize; ++i) {
-              if (params[i].includes('(')) {
-                ++queued;
-              }
-              if (params[i].includes(')')) {
-                --queued;
-              }
-              if (!queued || i === paramSize - 1) {
-                if (paramIndexSet.has(paramIndex)) {
-                  params[i] += `, ${params[i]}_sampler`;
-                }
-                ++paramIndex;
-              }
-            }
-            const newParams = params.join(',');
-            const newInvokeStr = matched[0].replace(stripStr, newParams);
-            code = code.replace(matched[0], newInvokeStr);
-          }
-        }
-      }
-      let count = 1;
-      let startIndex = code.indexOf(funcIter[1], funcIter.index);
-      startIndex = code.indexOf('{', startIndex) + 1;
-      let endIndex = 0;
-      while (count) {
-        if (code.charAt(startIndex) === '{') {
-          ++count;
-        } else if (code.charAt(startIndex) === '}') {
-          --count;
-        }
-        if (count === 0) {
-          endIndex = startIndex;
-          break;
-        }
-        const nextLeft = code.indexOf('{', startIndex + 1);
-        const nextRight = code.indexOf('}', startIndex + 1);
-        startIndex = nextLeft === -1 ? nextRight : Math.min(nextLeft, nextRight);
-      }
-      const funcBody = code.slice(funcIter.index, endIndex);
-      let newFunc = funcBody;
-      paramTypeMap.forEach((type, name) => {
-        newFunc = replaceBultin(name, type, newFunc);
-      });
-      code = code.replace(funcBody, newFunc);
-      funcSet.add(funcIter[1]);
-    }
-    funcIter = funcReg.exec(code);
-  }
-  referredMap.forEach((type, name) => {
-    code = replaceBultin(name, type, code);
-  });
-  let functionDefs = '';
-  const precisionKeyWord = 'highp';
-  const isNanIndex = code.indexOf('isnan');
-  if (isNanIndex !== -1) {
-    functionDefs += `\n
-         bool isNan(${precisionKeyWord} float val) {
-             return (val < 0.0 || 0.0 < val || val == 0.0) ? false : true;
-         }
-         \n`;
-    code = code.replace(/isnan\(/gi, 'isNan(');
-  }
-  const isInfIndex = code.indexOf('isinf');
-  if (isInfIndex !== -1) {
-    functionDefs += `\n
-         bool isInf(${precisionKeyWord} float x) {
-             return x == x * 2.0 && x != 0.0;
-         }
-         \n`;
-    code = code.replace(/isinf\(/gi, 'isInf(');
-  }
-  let firstPrecisionIdx = code.indexOf('precision');
-  firstPrecisionIdx = code.indexOf(';', firstPrecisionIdx);
-  firstPrecisionIdx += 1;
-  code = `${code.slice(0, firstPrecisionIdx)}\n${functionDefs}\n${code.slice(firstPrecisionIdx)}`;
-  return code;
-}
-function reflect(wgsl, native) {
-  const bindingList = [];
-  for (const source of wgsl) {
-    let comments = 0;
-    let lineComment = false;
-    const clean = native ? source.replace(/\/\*|\*\/|\/\/|\r?\n|[^/*\r\n]+|[/*\r]/g, token => {
-      if (token.endsWith('\n')) {
-        lineComment = false;
-        return token;
-      }
-      if (lineComment) return ' ';
-      if (token === '/*') {
-        ++comments;
-        return ' ';
-      }
-      if (token === '*/' && comments) {
-        --comments;
-        return ' ';
-      }
-      if (token === '//' && !comments) lineComment = true;
-      return comments || lineComment ? ' ' : token;
-    }) : source;
-    const reg = /@group\s*\(\s*(\d)\s*\)\s*@binding\s*\(\s*(\d+)\s*\)|@binding\s*\(\s*(\d+)\s*\)\s*@group\s*\(\s*(\d)\s*\)/g;
-    let iter = reg.exec(clean);
-    while (iter) {
-      var _iter$, _iter$2;
-      const set = Number((_iter$ = iter[1]) !== null && _iter$ !== void 0 ? _iter$ : iter[4]);
-      const binding = Number((_iter$2 = iter[2]) !== null && _iter$2 !== void 0 ? _iter$2 : iter[3]);
-      while (bindingList.length <= set) {
-        bindingList.push([]);
-      }
-      bindingList[set][bindingList[set].length] = binding;
-      iter = reg.exec(clean);
-    }
-  }
-  return bindingList;
-}
-const clearPasses = new WeakMap();
-function clearRect(device, view, format, samples, renderArea, color) {
-  const nativeDevice = device.nativeDevice;
-  let passes = clearPasses.get(nativeDevice);
-  if (!passes) {
-    passes = new Map();
-    clearPasses.set(nativeDevice, passes);
-  }
-  const key = `${format}:${samples}`;
-  const scalar = format.endsWith('uint') ? 'u32' : format.endsWith('sint') ? 'i32' : 'f32';
-  let clearPassData = passes.get(key);
-  if (!clearPassData) {
-    const clearQuadVert = `
-        struct VertexOutput {
-            @builtin(position) Position: vec4<f32>,
-        }
-
-        @vertex
-        fn main(@builtin(vertex_index) VertexIndex: u32) -> VertexOutput {
-            var pos = array<vec2<f32>, 6>(
-            vec2<f32>(1.0, 1.0),
-            vec2<f32>(1.0, -1.0),
-            vec2<f32>(-1.0, -1.0),
-            vec2<f32>(1.0, 1.0),
-            vec2<f32>(-1.0, -1.0),
-            vec2<f32>(-1.0, 1.0)
-            );
-
-            var output: VertexOutput;
-            output.Position = vec4<f32>(pos[VertexIndex], 0.0, 1.0);
-            return output;
-        }
-        `;
-    const clearQuadFrag = `
-        struct ClearColor {
-            color: vec4<${scalar}>,
-        }
-
-        @group(0) @binding(0) var<uniform> uClearColor: ClearColor;
-
-        @fragment
-        fn main() -> @location(0) vec4<${scalar}> {
-            return uClearColor.color;
-        }
-        `;
-    const vertShaderModule = nativeDevice.createShaderModule({
-      code: clearQuadVert
-    });
-    const fragShaderModule = nativeDevice.createShaderModule({
-      code: clearQuadFrag
-    });
-    const bufferEntry = {
-      binding: 0,
-      visibility: GPUShaderStage.FRAGMENT,
-      buffer: {
-        type: 'uniform',
-        hasDynamicOffset: false,
-        minBindingSize: 16
-      }
-    };
-    const bgLayoutDesc = {
-      label: 'clearPassBGLayout',
-      entries: [bufferEntry]
-    };
-    const bindGroupLayout = nativeDevice.createBindGroupLayout(bgLayoutDesc);
-    const pipelineLayoutDesc = {
-      label: 'clearPassPipelineLayout',
-      bindGroupLayouts: [bindGroupLayout]
-    };
-    const pipelineLayout = nativeDevice.createPipelineLayout(pipelineLayoutDesc);
-    const vertexState = {
-      module: vertShaderModule,
-      entryPoint: 'main'
-    };
-    const primitiveState = {
-      topology: 'triangle-list',
-      frontFace: 'ccw',
-      cullMode: 'none'
-    };
-    const colorState = {
-      format,
-      writeMask: 0xF
-    };
-    const fragState = {
-      module: fragShaderModule,
-      entryPoint: 'main',
-      targets: [colorState]
-    };
-    const multisample = {
-      count: samples,
-      alphaToCoverageEnabled: false,
-      mask: 0xFFFFFFFF
-    };
-    const pipelineDesc = {
-      label: 'clearPassPipeline',
-      layout: pipelineLayout,
-      vertex: vertexState,
-      primitive: primitiveState,
-      fragment: fragState,
-      multisample
-    };
-    const pipeline = nativeDevice.createRenderPipeline(pipelineDesc);
-    clearPassData = {
-      bindGroupLayout,
-      pipeline
-    };
-    passes.set(key, clearPassData);
-  }
-  const commandEncoder = nativeDevice.createCommandEncoder();
-  const bufferDesc = {
-    usage: GPUBufferUsage.UNIFORM,
-    size: 16,
-    mappedAtCreation: true
-  };
-  const uniformBuffer = nativeDevice.createBuffer(bufferDesc);
-  try {
-    const colorArr = [color.x, color.y, color.z, color.w];
-    const mappedBuffer = uniformBuffer.getMappedRange(0, 16);
-    const clearValues = scalar === 'u32' ? new Uint32Array(mappedBuffer) : scalar === 'i32' ? new Int32Array(mappedBuffer) : new Float32Array(mappedBuffer);
-    clearValues.set(colorArr);
-    uniformBuffer.unmap();
-    const entry = {
-      binding: 0,
-      resource: {
-        buffer: uniformBuffer,
-        offset: 0,
-        size: 16
-      }
-    };
-    const bindgroupDesc = {
-      layout: clearPassData.bindGroupLayout,
-      entries: [entry]
-    };
-    const bindGroup = nativeDevice.createBindGroup(bindgroupDesc);
-    const colorAttachment = {
-      view,
-      loadOp: 'load',
-      storeOp: 'store',
-      clearValue: [0.88, 0.88, 0.88, 1.0]
-    };
-    const rpDesc = {
-      colorAttachments: [colorAttachment]
-    };
-    const renderPassEncoder = commandEncoder.beginRenderPass(rpDesc);
-    renderPassEncoder.setPipeline(clearPassData.pipeline);
-    renderPassEncoder.setBindGroup(0, bindGroup);
-    renderPassEncoder.setViewport(renderArea.x, renderArea.y, renderArea.width, renderArea.height, 0.0, 1.0);
-    renderPassEncoder.setScissorRect(renderArea.x, renderArea.y, renderArea.width, renderArea.height);
-    renderPassEncoder.draw(6, 1, 0, 0);
-    renderPassEncoder.end();
-    const commandBuffer = commandEncoder.finish();
-    nativeDevice.queue.submit([commandBuffer]);
-  } finally {
-    uniformBuffer.destroy();
-  }
-}
-function findEmployAttr(stage) {
-  if (stage.type !== ShaderStageFlagBit.VERTEX) {
-    return;
-  }
-  const locationRegex = /@location\(\d+\)[ ]+\w+/g;
-  const matches = stage.source.match(locationRegex);
-  if (!matches) {
-    return;
-  }
-  matches.forEach(match => {
-    const locRegex = /@location\((\d+)\)/g;
-    const matchLoc = match.match(locRegex);
-    const location = matchLoc[0].slice(matchLoc[0].indexOf('(') + 1, matchLoc[0].indexOf(')')).trim();
-    const locNameRegex = /@location\(\d+\)/;
-    const locName = match.replace(locNameRegex, '').trim();
-    const rmvLocRegex = new RegExp(`,*[ ]*@location\\(\\d+\\)[ ]+${locName}+\\b\\s*:\\s*\\w+\\<\\w+\\>\\s*`);
-    const equalAttr = new RegExp(`\\b(\\w+)\\s*=[ ]*${locName}\\b\\s*;`, 'g');
-    const targetVar = stage.source.match(equalAttr);
-    const targetVarName = targetVar[0];
-    const searchTarVarName = targetVarName.slice(0, targetVarName.indexOf('=')).trim();
-    const matchCountRegex = new RegExp(`\\.*\\b${searchTarVarName}\\b\\.*`, 'g');
-    const matchesCount = stage.source.match(matchCountRegex);
-    const usageCount = matchesCount ? matchesCount.length : 0;
-    if (usageCount <= 2) {
-      stage.source = stage.source.replace(rmvLocRegex, '');
-      stage.source = stage.source.replace(equalAttr, '');
-      const varNameReg = new RegExp(`var\\<\\w+\\>\\s+${searchTarVarName}+\\s*:\\s*\\w+\\<\\w+\\>\\s*;`);
-      stage.source = stage.source.replace(varNameReg, '');
-    } else {
-      stage.attrs.set(parseInt(location), locName);
-    }
-  });
-}
-function WebGPUCmdFuncCreateGPUShader(device, gpuShader) {
-  const nativeDevice = device.nativeDevice;
-  const glslang = device.glslang;
-  const twgsl = device.twgsl;
-  const wgslCodes = [];
-  const stageSize = gpuShader.gpuStages.length;
-  for (let i = 0; i < stageSize; ++i) {
-    var _RegExp$exec;
-    wgslCodes.length = 0;
-    const gpuStage = gpuShader.gpuStages[i];
-    const stageStr = gpuStage.type === ShaderStageFlagBit.VERTEX ? 'vertex' : gpuStage.type === ShaderStageFlagBit.FRAGMENT ? 'fragment' : 'compute';
-    const nativeEntry = gpuStage.wgslEntryPoint;
-    let wgsl = gpuStage.source;
-    let sourceCode = wgsl;
-    if (nativeEntry === undefined) {
-      let source = gpuStage.source;
-      const shadowSample = /\btexture\s*\(\s*(?:shadowMap|cc_shadowMap|cc_spotShadowMap)\s*,/g;
-      let match;
-      while (match = shadowSample.exec(source)) {
-        const open = source.indexOf('(', match.index);
-        let end = open + 1,
-          depth = 1;
-        for (; end < source.length && depth; end++) {
-          if (source[end] === '(') depth++;
-          if (source[end] === ')') depth--;
-        }
-        source = source.slice(0, match.index) + 'textureLod' + source.slice(open, end - 1) + ', 0.0)' + source.slice(end);
-        shadowSample.lastIndex = end + 8;
-      }
-      const glslSource = seperateCombinedSamplerTexture(source);
-      sourceCode = `#version 450\n#define CC_USE_WGPU 1\n${glslSource}`;
-      try {
-        const spv = glslang.compileGLSL(sourceCode, stageStr, false, '1.3');
-        wgsl = twgsl.convertSpirV2WGSL(spv);
-        if (!wgsl) throw new Error('Translator returned empty WGSL.');
-      } catch (cause) {
-        throw Object.assign(new Error(`WebGPU shader '${gpuShader.name}' ${stageStr} translation failed.`), {
-          code: 'WEBGPU_SHADER_TRANSLATION_FAILED',
-          cause
-        });
-      }
-      gpuStage.source = wgsl;
-      findEmployAttr(gpuStage);
-      wgsl = gpuStage.source;
-    }
-    const entry = nativeEntry !== null && nativeEntry !== void 0 ? nativeEntry : (_RegExp$exec = new RegExp(`@${stageStr}\\b[\\s\\S]*?\\bfn\\s+(\\w+)\\s*\\(`).exec(wgsl)) == null ? void 0 : _RegExp$exec[1];
-    if (!entry) throw new Error(`WEBGPU_SHADER_ENTRY_POINT: ${gpuShader.name} ${stageStr}`);
-    const shader = nativeDevice.createShaderModule({
-      code: wgsl,
-      label: `${gpuShader.name} ${stageStr}`
-    });
-    shader.getCompilationInfo().then(compileInfo => {
-      compileInfo.messages.forEach(info => {
-        if (nativeEntry !== undefined && info.type === 'error') {
-          error$1(`[WEBGPU_SHADER_COMPILATION_FAILED] ${gpuShader.name} ${stageStr} ${info.lineNum}:${info.linePos} ${info.message}`);
-        } else {
-          log(sourceCode, wgsl, info.lineNum, info.linePos, info.type, info.message);
-        }
-      });
-    }).catch(cause => {
-      error$1(`WebGPU shader '${gpuShader.name}' ${stageStr} diagnostics failed:`, cause);
-    });
-    const shaderStage = {
-      module: shader,
-      entryPoint: entry
-    };
-    gpuStage.gpuShader = shaderStage;
-    wgslCodes.push(wgsl);
-    const bindingList = reflect(wgslCodes, nativeEntry !== undefined);
-    gpuStage.bindings = bindingList;
-    const bindingListSize = bindingList.length;
-    for (let s = 0; s < bindingListSize; s++) {
-      const currBindingSize = bindingList[s].length;
-      if (currBindingSize) {
-        if (!gpuShader.bindings.has(s)) {
-          gpuShader.bindings.set(s, []);
-        }
-        const bindings = gpuShader.bindings.get(s);
-        for (let b = 0; b < currBindingSize; b++) {
-          if (!bindings.includes(bindingList[s][b])) {
-            bindings.push(bindingList[s][b]);
-          }
-        }
-      }
-    }
-  }
-}
-function WebGPUCmdFuncDestroyShader(device, gpuShader) {
-  if (gpuShader.gpuProgram) {
-    gpuShader.gpuProgram = null;
-  }
-}
-function WebGPUCmdFuncCreateInputAssember(device, gpuInputAssembler) {
-  const attrSize = gpuInputAssembler.attributes.length;
-  gpuInputAssembler.gpuAttribs = new Array(attrSize);
-  const offsets = [0, 0, 0, 0, 0, 0, 0, 0];
-  for (let i = 0; i < attrSize; ++i) {
-    const attrib = gpuInputAssembler.attributes[i];
-    const stream = attrib.stream !== undefined ? attrib.stream : 0;
-    const gpuBuffer = gpuInputAssembler.gpuVertexBuffers[stream];
-    const gpuType = 0;
-    const size = FormatInfos[attrib.format].size;
-    gpuInputAssembler.gpuAttribs[i] = {
-      name: attrib.name,
-      gpuBuffer: gpuBuffer.gpuBuffer,
-      gpuType,
-      size,
-      count: FormatInfos[attrib.format].count,
-      stride: gpuBuffer.stride,
-      componentCount: 4,
-      isNormalized: attrib.isNormalized !== undefined ? attrib.isNormalized : false,
-      isInstanced: attrib.isInstanced !== undefined ? attrib.isInstanced : false,
-      offset: offsets[stream]
-    };
-    offsets[stream] += size;
-  }
-}
-function WebGPUCmdFuncDestroyInputAssembler(device, gpuInputAssembler) {}
-function WebGPUCmdFuncCopyTexImagesToTexture(device, texImages, gpuTexture, regions) {
-  const nativeDevice = device.nativeDevice;
-  const regionSize = regions.length;
-  for (let i = 0; i < regionSize; i++) {
-    const region = regions[i];
-    const texImg = texImages[i];
-    nativeDevice.queue.copyExternalImageToTexture({
-      source: texImg
-    }, {
-      texture: gpuTexture.gpuTexture,
-      mipLevel: region.texSubres.mipLevel,
-      origin: {
-        x: region.texOffset.x,
-        y: region.texOffset.y,
-        z: region.texSubres.baseArrayLayer
-      }
-    }, [regions[i].texExtent.width, regions[i].texExtent.height, regions[i].texExtent.depth]);
-  }
-  if (gpuTexture.flags & TextureFlagBit.GEN_MIPMAP) {
-    genMipMap(device, gpuTexture, 1, gpuTexture.mipLevel - 1, 0);
-  }
-}
-const GFXSampleTypeToGPUTextureSampleType = ['float', 'unfilterable-float', 'sint', 'uint'];
-const GFXViewDimensionToGPUViewDimension = ['2d', '2d', '1d', '1d', '2d', '2d-array', '2d', '2d-array', '3d', 'cube', 'cube-array', '2d'];
-const GFXMemoryAccessToGPUStorageTextureAccess = ['read-only', 'read-only', 'write-only', 'read-write'];
-function createBindGroupLayoutEntry(currBind) {
-  const binding = currBind.binding;
-  const gpuVisibility = GFXStageToWebGPUStage(currBind.stageFlags);
-  const entrys = [];
-  const entry = {
-    binding,
-    visibility: gpuVisibility
-  };
-  entrys.push(entry);
-  let entrySampler = null;
-  let samplerType = GFXSampleTypeToGPUTextureSampleType[currBind.sampleType];
-  const isTexUnFilter = samplerType === 'unfilterable-float';
-  const viewDimension = GFXViewDimensionToGPUViewDimension[currBind.viewDimension];
-  const type = currBind.descriptorType;
-  const multisampled = currBind.viewDimension > 5 && currBind.viewDimension < 8;
-  switch (type) {
-    case DescriptorType.UNIFORM_BUFFER:
-    case DescriptorType.DYNAMIC_UNIFORM_BUFFER:
-      entry.buffer = {
-        type: 'uniform',
-        hasDynamicOffset: type === DescriptorType.DYNAMIC_UNIFORM_BUFFER,
-        minBindingSize: undefined
-      };
-      break;
-    case DescriptorType.STORAGE_BUFFER:
-    case DescriptorType.DYNAMIC_STORAGE_BUFFER:
-      {
-        const readOnly = (currBind.access & MemoryAccessBit.READ_ONLY) !== 0 && (currBind.access & MemoryAccessBit.WRITE_ONLY) === 0;
-        entry.buffer = {
-          type: readOnly ? 'read-only-storage' : 'storage',
-          hasDynamicOffset: type === DescriptorType.DYNAMIC_STORAGE_BUFFER,
-          minBindingSize: undefined
-        };
-      }
-      break;
-    case DescriptorType.SAMPLER_TEXTURE:
-      entry.texture = {
-        sampleType: samplerType,
-        viewDimension,
-        multisampled
-      };
-      entrySampler = {
-        binding: binding + SEPARATE_SAMPLER_BINDING_OFFSET,
-        visibility: gpuVisibility
-      };
-      entrySampler.sampler = {
-        type: isTexUnFilter ? 'non-filtering' : 'filtering'
-      };
-      entrys.push(entrySampler);
-      break;
-    case DescriptorType.SAMPLER:
-      entry.sampler = {
-        type: isTexUnFilter ? 'non-filtering' : 'filtering'
-      };
-      break;
-    case DescriptorType.TEXTURE:
-      entry.texture = {
-        sampleType: samplerType,
-        viewDimension,
-        multisampled
-      };
-      break;
-    case DescriptorType.STORAGE_IMAGE:
-      entry.storageTexture = {
-        access: GFXMemoryAccessToGPUStorageTextureAccess[currBind.access],
-        format: GFXFormatToWGPUFormat(currBind.format),
-        viewDimension
-      };
-      break;
-    case DescriptorType.INPUT_ATTACHMENT:
-      entry.texture = {
-        sampleType: samplerType,
-        viewDimension,
-        multisampled
-      };
-      break;
-    default:
-      throw new Error(`Unsupported descriptor type: ${type}`);
-  }
-  return entrys;
-}
-function TextureSampleTypeTrait(format) {
-  switch (format) {
-    case Format.R8:
-    case Format.R8SN:
-    case Format.RG8:
-    case Format.RGBA8:
-    case Format.BGRA8:
-    case Format.RG8SN:
-    case Format.SRGB8_A8:
-    case Format.RGB10A2:
-    case Format.R11G11B10F:
-    case Format.RGBA16F:
-    case Format.R16F:
-    case Format.RG16F:
-      return 'float';
-    case Format.R8UI:
-    case Format.R16UI:
-    case Format.RG8UI:
-    case Format.R32UI:
-    case Format.RG16UI:
-    case Format.RGBA8UI:
-    case Format.RG32UI:
-    case Format.RGBA32UI:
-    case Format.RGBA16UI:
-    case Format.DEPTH_STENCIL:
-      return 'uint';
-    case Format.R8I:
-    case Format.R16I:
-    case Format.RG8I:
-    case Format.RG16I:
-    case Format.RGBA8I:
-    case Format.RG32I:
-    case Format.RGBA16I:
-    case Format.RGBA32I:
-    case Format.R32I:
-      return 'sint';
-    case Format.R32F:
-    case Format.RG32F:
-    case Format.RGBA32F:
-      return 'unfilterable-float';
-    case Format.DEPTH:
-      return 'depth';
-    default:
-      warn('Unsupported texture sample type yet. Please refer to the documentation for supported formats.');
-      return 'float';
-  }
-}
-function FormatToWGPUFormatType(format) {
-  if (format === Format.DEPTH_STENCIL) {
-    return 'unfilterable-float';
-  }
-  return TextureSampleTypeTrait(format);
-}
-let mipmapData;
-function genMipMap(device, texture, fromLevel, levelCount, baseLayer) {
-  const format = texture.gpuFormat;
-  texture.gpuTarget;
-  const nativeDevice = device.nativeDevice;
-  if (!mipmapData || mipmapData.format !== format) {
-    mipmapData = {
-      format
-    };
-    const texQuadVert = `
-        struct VertexOutput {
-            @builtin(position) Position : vec4<f32>,
-            @location(0) fragUV : vec2<f32>,
-          }
-
-          @vertex
-          fn vert_main(@builtin(vertex_index) VertexIndex : u32) -> VertexOutput {
-            var pos = array<vec2<f32>, 6>(
-              vec2<f32>( 1.0,  1.0),
-              vec2<f32>( 1.0, -1.0),
-              vec2<f32>(-1.0, -1.0),
-              vec2<f32>( 1.0,  1.0),
-              vec2<f32>(-1.0, -1.0),
-              vec2<f32>(-1.0,  1.0)
-            );
-
-            var uv = array<vec2<f32>, 6>(
-              vec2<f32>(1.0, 0.0),
-              vec2<f32>(1.0, 1.0),
-              vec2<f32>(0.0, 1.0),
-              vec2<f32>(1.0, 0.0),
-              vec2<f32>(0.0, 1.0),
-              vec2<f32>(0.0, 0.0)
-            );
-
-            var output : VertexOutput;
-            output.Position = vec4<f32>(pos[VertexIndex], 0.0, 1.0);
-            output.fragUV = uv[VertexIndex];
-            return output;
-          }
-        `;
-    const texQuadFrag = `
-        @group(0) @binding(0) var mySampler : sampler;
-        @group(0) @binding(1) var myTexture : texture_2d<f32>;
-
-        @fragment
-        fn frag_main(@location(0) fragUV : vec2<f32>) -> @location(0) vec4<f32> {
-        return textureSample(myTexture, mySampler, fragUV);
-        }
-        `;
-    const samplerDesc = {};
-    samplerDesc.label = 'filterSampler';
-    samplerDesc.addressModeU = 'mirror-repeat';
-    samplerDesc.addressModeV = 'mirror-repeat';
-    samplerDesc.addressModeW = 'mirror-repeat';
-    samplerDesc.magFilter = 'linear';
-    samplerDesc.minFilter = 'linear';
-    samplerDesc.mipmapFilter = 'linear';
-    samplerDesc.lodMinClamp = 0.0;
-    samplerDesc.lodMaxClamp = 32.0;
-    samplerDesc.maxAnisotropy = 1;
-    mipmapData.sampler = nativeDevice.createSampler(samplerDesc);
-    const shaderDescVert = nativeDevice.createShaderModule({
-      code: texQuadVert
-    });
-    mipmapData.vertShader = shaderDescVert;
-    const shaderDescFrag = nativeDevice.createShaderModule({
-      code: texQuadFrag
-    });
-    mipmapData.fragShader = shaderDescFrag;
-    const samplerEntry = {
-      binding: 0,
-      visibility: GPUShaderStage.FRAGMENT,
-      sampler: {
-        type: 'filtering'
-      }
-    };
-    const textureEntry = {
-      binding: 1,
-      visibility: GPUShaderStage.FRAGMENT,
-      texture: {
-        sampleType: TextureSampleTypeTrait(texture.format),
-        viewDimension: '2d',
-        multisampled: false
-      }
-    };
-    const bgLayoutDesc = {
-      label: 'fullscreenTexturedQuadBGLayout',
-      entries: [samplerEntry, textureEntry]
-    };
-    const bindGroupLayout = nativeDevice.createBindGroupLayout(bgLayoutDesc);
-    mipmapData.bindGroupLayout = bindGroupLayout;
-    const pipelineLayoutDesc = {
-      label: 'fullscreenTexturedQuadPipelineLayout',
-      bindGroupLayouts: [bindGroupLayout]
-    };
-    const pipelineLayout = nativeDevice.createPipelineLayout(pipelineLayoutDesc);
-    mipmapData.pipelineLayout = pipelineLayout;
-    const vertexState = {
-      module: mipmapData.vertShader,
-      entryPoint: 'vert_main',
-      buffers: []
-    };
-    const primitiveState = {
-      topology: 'triangle-list',
-      frontFace: 'ccw',
-      cullMode: 'none'
-    };
-    const colorState = {
-      format,
-      writeMask: 0xF
-    };
-    const fragState = {
-      module: mipmapData.fragShader,
-      entryPoint: 'frag_main',
-      targets: [colorState]
-    };
-    const multisample = {
-      count: 1,
-      alphaToCoverageEnabled: false,
-      mask: 0xFFFFFFFF
-    };
-    const pipelineDesc = {
-      label: 'fullscreenTexturedQuadPipeline',
-      layout: pipelineLayout,
-      vertex: vertexState,
-      primitive: primitiveState,
-      fragment: fragState,
-      multisample
-    };
-    const pipeline = nativeDevice.createRenderPipeline(pipelineDesc);
-    mipmapData.pipeline = pipeline;
-  }
-  const desc = {
-    format,
-    dimension: '2d',
-    baseMipLevel: fromLevel,
-    mipLevelCount: 1,
-    baseArrayLayer: baseLayer,
-    arrayLayerCount: 1,
-    aspect: 'all'
-  };
-  const commandEncoder = nativeDevice.createCommandEncoder();
-  for (let i = fromLevel; i < fromLevel + levelCount; ++i) {
-    desc.baseMipLevel = i - 1;
-    const srcView = texture.gpuTexture.createView(desc);
-    desc.baseMipLevel = i;
-    desc.baseArrayLayer = baseLayer;
-    desc.arrayLayerCount = 1;
-    const dstView = texture.gpuTexture.createView(desc);
-    const entries = [{
-      binding: 0,
-      resource: mipmapData.sampler
-    }, {
-      binding: 1,
-      resource: srcView
-    }];
-    const bindgroupDesc = {
-      layout: mipmapData.bindGroupLayout,
-      entries
-    };
-    const bindGroup = nativeDevice.createBindGroup(bindgroupDesc);
-    const colorAttachment = {
-      view: dstView,
-      loadOp: 'clear',
-      storeOp: 'store',
-      clearValue: [0.88, 0.88, 0.88, 1.0]
-    };
-    const rpDesc = {
-      colorAttachments: [colorAttachment]
-    };
-    const renderPassEncoder = commandEncoder.beginRenderPass(rpDesc);
-    renderPassEncoder.setPipeline(mipmapData.pipeline);
-    renderPassEncoder.setBindGroup(0, bindGroup);
-    renderPassEncoder.draw(6, 1, 0, 0);
-    renderPassEncoder.end();
-  }
-  const commandBuffer = commandEncoder.finish();
-  nativeDevice.queue.submit([commandBuffer]);
-}
-function WebGPUCmdFuncCopyBuffersToTexture(device, buffers, gpuTexture, regions) {
-  const nativeDevice = device.nativeDevice;
-  let bufferIndex = 0;
-  for (const region of regions) {
-    const is3D = gpuTexture.type === TextureType.TEX3D;
-    const layers = is3D ? 1 : region.texSubres.layerCount;
-    const depth = is3D ? region.texExtent.depth : 1;
-    const stride = region.buffStride || region.texExtent.width;
-    const imageHeight = region.buffTexHeight || region.texExtent.height;
-    const alignment = formatAlignment(gpuTexture.format);
-    const bytesPerRow = FormatSize(gpuTexture.format, stride, 1, 1);
-    const rowsPerImage = Math.ceil(imageHeight / alignment.height);
-    for (let layer = 0; layer < layers; layer++) {
-      const source = buffers[bufferIndex++];
-      if (!source) throw new Error('WEBGPU_UPLOAD_BUFFERS');
-      const data = new Uint8Array(source.buffer, source.byteOffset, source.byteLength);
-      nativeDevice.queue.writeTexture({
-        texture: gpuTexture.gpuTexture,
-        mipLevel: region.texSubres.mipLevel,
-        origin: {
-          x: region.texOffset.x,
-          y: region.texOffset.y,
-          z: is3D ? region.texOffset.z : region.texSubres.baseArrayLayer + layer
-        }
-      }, data, {
-        offset: region.buffOffset,
-        bytesPerRow,
-        rowsPerImage
-      }, {
-        width: region.texExtent.width,
-        height: region.texExtent.height,
-        depthOrArrayLayers: depth
-      });
-      if (gpuTexture.flags & TextureFlagBit.GEN_MIPMAP) {
-        genMipMap(device, gpuTexture, 1, gpuTexture.mipLevel - 1, region.texSubres.baseArrayLayer + layer);
-      }
-    }
-  }
-}
-
 class WebGPUDescriptorSet extends DescriptorSet {
   constructor(...args) {
     super(...args);
@@ -147604,16 +149991,37 @@ class WebGPUBuffer extends Buffer {
       this._size = this._stride = Math.ceil(info.range / 4.0) * 4;
       this._count = 1;
       this._flags = buffer.flags;
-      this._gpuBuffer = {
+      const relativeOffset = info.offset;
+      const viewSize = this._size;
+      let viewRecord;
+      const resolveParent = () => {
+        if (viewRecord && this._gpuBuffer !== viewRecord) throw new Error('WEBGPU_BUFFER_VIEW_INVALID');
+        const parent = buffer.gpuBuffer;
+        if (!(parent != null && parent.gpuBuffer)) throw new Error('WEBGPU_BUFFER_VIEW_PARENT_INVALID');
+        if (!Number.isSafeInteger(relativeOffset) || relativeOffset < 0 || !Number.isSafeInteger(viewSize) || viewSize <= 0 || relativeOffset + viewSize > parent.size) {
+          throw new Error('WEBGPU_BUFFER_VIEW_RANGE');
+        }
+        return parent;
+      };
+      resolveParent();
+      this._gpuBuffer = viewRecord = {
         usage: this._usage,
         memUsage: this._memUsage,
         size: this._size,
         stride: this._stride,
         buffer: null,
-        indirects: buffer.gpuBuffer.indirects,
-        gpuTarget: buffer.gpuBuffer.gpuTarget,
-        gpuBuffer: buffer.gpuBuffer.gpuBuffer,
-        gpuOffset: info.offset,
+        get indirects() {
+          return resolveParent().indirects;
+        },
+        get gpuTarget() {
+          return resolveParent().gpuTarget;
+        },
+        get gpuBuffer() {
+          return resolveParent().gpuBuffer;
+        },
+        get gpuOffset() {
+          return resolveParent().gpuOffset + relativeOffset;
+        },
         flags: this._flags,
         drawIndirectByIndex: false
       };
@@ -148837,16 +151245,59 @@ function reflectWGSLFragmentOutputs(source, entryPoint) {
 }
 
 const WebPUPrimitives = ['point-list', 'line-list', 'line-strip', 'line-strip', 'line-list', 'line-strip', 'line-list', 'triangle-list', 'triangle-strip', 'triangle-strip', 'triangle-list', 'triangle-strip', 'triangle-strip', 'triangle-strip'];
+const preparationLoss = new WeakMap();
+function deviceLoss(device) {
+  let record = preparationLoss.get(device);
+  if (!record) {
+    record = {
+      lost: false,
+      waiters: new Set()
+    };
+    preparationLoss.set(device, record);
+    const loss = record;
+    const notify = () => {
+      loss.lost = true;
+      for (const waiter of loss.waiters) waiter();
+      loss.waiters.clear();
+    };
+    void device.lost.then(notify, notify);
+  }
+  return record;
+}
+function preparationError(code) {
+  return Object.assign(new Error(code), {
+    code
+  });
+}
+function abortedPreparation() {
+  return Object.assign(preparationError('AIR_E_PIPELINE_PREPARE_ABORTED'), {
+    name: 'AbortError'
+  });
+}
+function sameIdentity(a, b) {
+  return !!a && a.state === b.state && a.device === b.device && a.layout === b.layout && a.vertex === b.vertex && a.fragment === b.fragment && a.shape === b.shape;
+}
 class WebGPUPipelineState extends PipelineState {
   constructor(...args) {
     super(...args);
     this._gpuPipelineState = null;
     this._projectedSets = [];
     this._shaderSetLayouts = [];
+    this._preparation = void 0;
+    this._nativeIdentity = void 0;
+    this._nativeAsyncReady = false;
+    this._preparationEnabled = false;
+    this._ownerDevice = void 0;
     this._locations = new Map();
   }
   get gpuPipelineState() {
     return this._gpuPipelineState;
+  }
+  _invalidatePreparation() {
+    var _this$_preparation;
+    (_this$_preparation = this._preparation) == null ? void 0 : _this$_preparation.stop(preparationError('AIR_E_PIPELINE_PREPARE_STALE'));
+    this._nativeIdentity = undefined;
+    this._nativeAsyncReady = false;
   }
   prepareDescriptorSet(set, source) {
     const device = WebGPUDeviceManager.instance;
@@ -148877,6 +151328,7 @@ class WebGPUPipelineState extends PipelineState {
       delete this._projectedSets[set];
       if (previous !== this._shaderSetLayouts[set]) previous.destroy();
       this._gpuPipelineState.pipelineState.layout = owner.fetchPipelineLayout();
+      this._invalidatePreparation();
       this._gpuPipelineState.nativePipeline = undefined;
     }
     let target = this._projectedSets[set];
@@ -148893,10 +151345,13 @@ class WebGPUPipelineState extends PipelineState {
     return target;
   }
   initialize(info) {
+    this._invalidatePreparation();
+    this._preparationEnabled = false;
     this._primitive = info.primitive;
     this._shader = info.shader;
     const shader = info.shader;
     const device = WebGPUDeviceManager.instance;
+    this._ownerDevice = device.nativeDevice;
     const setLayouts = [];
     for (let set = 0; set < 3; set++) {
       const bindings = [];
@@ -149113,21 +151568,17 @@ class WebGPUPipelineState extends PipelineState {
   }
   updatePipelineLayout() {
     if (this._gpuPipelineState && this._gpuPipelineState.pipelineState) {
-      this._gpuPipelineState.pipelineState.layout = this._pipelineLayout.gpuPipelineLayout.nativePipelineLayout;
+      const state = this._gpuPipelineState.pipelineState;
+      const layout = this._pipelineLayout.gpuPipelineLayout.nativePipelineLayout;
+      if (state.layout !== layout) {
+        this._invalidatePreparation();
+        if (this._preparationEnabled) this._gpuPipelineState.nativePipeline = undefined;
+        state.layout = layout;
+      }
     }
   }
-  prepare(ia, forceUpdate = false) {
-    if (this._gpuPipelineState.nativePipeline && !forceUpdate) {
-      return;
-    }
-    const webgpuDevice = WebGPUDeviceManager.instance;
-    const nativeDevice = webgpuDevice.nativeDevice;
+  _renderDescriptor(ia) {
     const pipelineState = this._gpuPipelineState.pipelineState;
-    if ('compute' in pipelineState) {
-      const nativePipeline = nativeDevice == null ? void 0 : nativeDevice.createComputePipeline(pipelineState);
-      this._gpuPipelineState.nativePipeline = nativePipeline;
-      return;
-    }
     const gpuShader = this.shader;
     const shaderAttrs = gpuShader.attributes;
     const vertexAttrs = [];
@@ -149179,15 +151630,189 @@ class WebGPUPipelineState extends PipelineState {
         vertexAttrs.push(currBufferLayout);
       }
     }
-    pipelineState.vertex.buffers = vertexAttrs;
-    pipelineState.multisample = {
-      count: ia.samples
+    return {
+      ...pipelineState,
+      vertex: {
+        ...pipelineState.vertex,
+        buffers: vertexAttrs
+      },
+      primitive: pipelineState.primitive && {
+        ...pipelineState.primitive
+      },
+      fragment: pipelineState.fragment && {
+        ...pipelineState.fragment,
+        targets: Array.from(pipelineState.fragment.targets, target => target && {
+          ...target,
+          blend: target.blend && {
+            color: {
+              ...target.blend.color
+            },
+            alpha: {
+              ...target.blend.alpha
+            }
+          }
+        })
+      },
+      depthStencil: pipelineState.depthStencil && {
+        ...pipelineState.depthStencil,
+        stencilFront: pipelineState.depthStencil.stencilFront && {
+          ...pipelineState.depthStencil.stencilFront
+        },
+        stencilBack: pipelineState.depthStencil.stencilBack && {
+          ...pipelineState.depthStencil.stencilBack
+        }
+      },
+      multisample: {
+        count: ia.samples
+      }
     };
-    const nativePipeline = nativeDevice == null ? void 0 : nativeDevice.createRenderPipeline(pipelineState);
-    this._gpuPipelineState.nativePipeline = nativePipeline;
+  }
+  _identity(device, descriptor) {
+    var _descriptor$fragment;
+    return {
+      state: this._gpuPipelineState,
+      device,
+      layout: descriptor.layout,
+      vertex: descriptor.vertex.module,
+      fragment: (_descriptor$fragment = descriptor.fragment) == null ? void 0 : _descriptor$fragment.module,
+      shape: JSON.stringify({
+        ...descriptor,
+        layout: undefined,
+        vertex: {
+          ...descriptor.vertex,
+          module: undefined
+        },
+        fragment: descriptor.fragment && {
+          ...descriptor.fragment,
+          module: undefined
+        }
+      })
+    };
+  }
+  prepare(ia, forceUpdate = false) {
+    const state = this._gpuPipelineState;
+    if (state.nativePipeline && !forceUpdate && !this._preparationEnabled) return;
+    const manager = WebGPUDeviceManager.instance;
+    const nativeDevice = manager.nativeDevice;
+    if (this._preparationEnabled && (!nativeDevice || nativeDevice !== this._ownerDevice || manager.isLost || deviceLoss(nativeDevice).lost)) {
+      this._invalidatePreparation();
+      state.nativePipeline = undefined;
+      throw preparationError('AIR_E_PIPELINE_PREPARE_DEVICE');
+    }
+    const pipelineState = state.pipelineState;
+    if ('compute' in pipelineState) {
+      if (state.nativePipeline && !forceUpdate) return;
+      state.nativePipeline = nativeDevice == null ? void 0 : nativeDevice.createComputePipeline(pipelineState);
+      return;
+    }
+    const descriptor = this._renderDescriptor(ia);
+    const key = this._preparationEnabled && nativeDevice ? this._identity(nativeDevice, descriptor) : undefined;
+    if (state.nativePipeline && !forceUpdate && key && sameIdentity(this._nativeIdentity, key)) return;
+    this._invalidatePreparation();
+    state.pipelineState = descriptor;
+    state.nativePipeline = nativeDevice == null ? void 0 : nativeDevice.createRenderPipeline(descriptor);
+    this._nativeIdentity = key;
+  }
+  async prepareAsync(ia, descriptorSets, signal) {
+    if (signal != null && signal.aborted) throw abortedPreparation();
+    const manager = WebGPUDeviceManager.instance;
+    const device = manager.nativeDevice;
+    const state = this._gpuPipelineState;
+    if (!(state != null && state.pipelineState) || 'compute' in state.pipelineState || !ia || ia.samples !== 1 && ia.samples !== 4 || descriptorSets.length !== 3) {
+      throw preparationError('AIR_E_PIPELINE_PREPARE_DESCRIPTOR');
+    }
+    if (!device || device !== this._ownerDevice || manager.isLost || deviceLoss(device).lost) {
+      this._invalidatePreparation();
+      state.nativePipeline = undefined;
+      throw preparationError('AIR_E_PIPELINE_PREPARE_DEVICE');
+    }
+    const loss = deviceLoss(device);
+    for (let set = 0; set < 3; set++) this.prepareDescriptorSet(set, descriptorSets[set]);
+    const descriptor = this._renderDescriptor(ia);
+    const identity = this._identity(device, descriptor);
+    this._preparationEnabled = true;
+    if (this._nativeAsyncReady && state.nativePipeline && sameIdentity(this._nativeIdentity, identity)) {
+      await Promise.resolve();
+      if (signal != null && signal.aborted) throw abortedPreparation();
+      if (loss.lost || manager.isLost) throw preparationError('AIR_E_PIPELINE_PREPARE_DEVICE');
+      if (this._gpuPipelineState !== state || WebGPUDeviceManager.instance.nativeDevice !== device || !this._nativeAsyncReady || !sameIdentity(this._nativeIdentity, identity) || !sameIdentity(identity, this._identity(device, this._renderDescriptor(ia)))) {
+        throw preparationError('AIR_E_PIPELINE_PREPARE_STALE');
+      }
+      return state.nativePipeline;
+    }
+    let job = this._preparation;
+    if (!job || !sameIdentity(job.identity, identity)) {
+      var _job;
+      (_job = job) == null ? void 0 : _job.stop(preparationError('AIR_E_PIPELINE_PREPARE_STALE'));
+      const subscribers = new Set();
+      const current = {
+        identity,
+        subscribers,
+        stop: error => finish(undefined, error)
+      };
+      const onLost = () => {
+        if (this._gpuPipelineState === state) {
+          state.nativePipeline = undefined;
+          this._nativeIdentity = undefined;
+          this._nativeAsyncReady = false;
+        }
+        finish(undefined, preparationError('AIR_E_PIPELINE_PREPARE_DEVICE'));
+      };
+      const finish = (value, error) => {
+        if (this._preparation !== current) return;
+        this._preparation = undefined;
+        loss.waiters.delete(onLost);
+        for (const subscriber of subscribers) subscriber(value, error);
+        subscribers.clear();
+      };
+      this._preparation = job = current;
+      loss.waiters.add(onLost);
+      void Promise.resolve().then(async () => {
+        if (this._preparation !== current) return;
+        try {
+          var _state$pipelineState;
+          const pipeline = await device.createRenderPipelineAsync(descriptor);
+          if (this._preparation !== current) return;
+          if (loss.lost || manager.isLost || WebGPUDeviceManager.instance.nativeDevice !== device) {
+            finish(undefined, preparationError('AIR_E_PIPELINE_PREPARE_DEVICE'));
+            return;
+          }
+          if (this._gpuPipelineState !== state || ((_state$pipelineState = state.pipelineState) == null ? void 0 : _state$pipelineState.layout) !== identity.layout || !sameIdentity(identity, this._identity(device, this._renderDescriptor(ia)))) {
+            finish(undefined, preparationError('AIR_E_PIPELINE_PREPARE_STALE'));
+            return;
+          }
+          state.pipelineState = descriptor;
+          state.nativePipeline = pipeline;
+          this._nativeIdentity = identity;
+          this._nativeAsyncReady = true;
+          finish(pipeline);
+        } catch (error) {
+          finish(undefined, error);
+        }
+      });
+    }
+    const current = job;
+    return new Promise((resolve, reject) => {
+      const settle = (value, error) => {
+        current.subscribers.delete(settle);
+        signal == null ? void 0 : signal.removeEventListener('abort', onAbort);
+        if (value) resolve(value);else reject(error);
+      };
+      const onAbort = () => {
+        const error = abortedPreparation();
+        settle(undefined, error);
+        if (current.subscribers.size === 0) current.stop(error);
+      };
+      current.subscribers.add(settle);
+      signal == null ? void 0 : signal.addEventListener('abort', onAbort, {
+        once: true
+      });
+      if (signal != null && signal.aborted) onAbort();
+    });
   }
   destroy() {
     var _this$_pipelineLayout2;
+    this._invalidatePreparation();
     for (const set of this._projectedSets) set == null ? void 0 : set.destroy();
     this._projectedSets.length = 0;
     for (const layout of new Set([...(((_this$_pipelineLayout = this._pipelineLayout) == null ? void 0 : _this$_pipelineLayout.setLayouts) || []), ...this._shaderSetLayouts])) {
@@ -149267,6 +151892,7 @@ class WebGPURenderPass extends RenderPass {
     this._colorInfos = info.colorAttachments;
     this._depthStencilInfo = info.depthStencilAttachment;
     this._subpasses = info.subpasses;
+    this._hash = this.computeHash();
     const colorDescriptions = [];
     const originalColorDesc = [];
     for (const attachment of info.colorAttachments) {
@@ -149374,6 +152000,71 @@ class WebGPUSampler extends Sampler {
   }
 }
 
+function webGPUShaderAttributes(info) {
+  const vertex = info.stages.find(stage => stage.stage === ShaderStageFlagBit.VERTEX);
+  const builtinID = vertex && vertex.wgslEntryPoint === undefined && /\bgl_VertexIndex\b/.test(vertex.source) && !/\ba_vertexId\b/.test(vertex.source);
+  return builtinID ? info.attributes.filter(attribute => attribute.name !== 'a_vertexId') : info.attributes;
+}
+function filterTranslatedWebGPUAttributes(attributes, source) {
+  const entry = /@vertex\s+fn\s+\w+\s*\(/.exec(source);
+  if (!entry) return attributes;
+  let end = entry.index + entry[0].length;
+  const start = end;
+  let depth = 1;
+  for (; end < source.length && depth; ++end) {
+    if (source[end] === '(') ++depth;else if (source[end] === ')') --depth;
+  }
+  if (depth) return attributes;
+  const parameters = source.slice(start, end - 1);
+  const params = [];
+  let parens = 0;
+  let generics = 0;
+  let paramStart = 0;
+  for (let i = 0; i < parameters.length; ++i) {
+    const char = parameters[i];
+    if (char === '(') ++parens;else if (char === ')') --parens;else if (char === '<') ++generics;else if (char === '>') --generics;else if (char === ',' && parens === 0 && generics === 0) {
+      const param = parameters.slice(paramStart, i).trim();
+      if (!param) return attributes;
+      params.push(param);
+      paramStart = i + 1;
+    }
+    if (parens < 0 || generics < 0) return attributes;
+  }
+  if (parens !== 0 || generics !== 0) return attributes;
+  const last = parameters.slice(paramStart).trim();
+  if (last) params.push(last);
+  const locations = new Set();
+  for (const param of params) {
+    let remaining = param;
+    const decorators = new Set();
+    let location;
+    let builtin = false;
+    while (remaining.startsWith('@')) {
+      const annotation = /^@(\w+)\s*\(\s*([^()]*)\s*\)\s*/.exec(remaining);
+      if (!annotation) return attributes;
+      const name = annotation[1];
+      const argument = annotation[2].trim();
+      if (decorators.has(name)) return attributes;
+      decorators.add(name);
+      if (name === 'location' && /^\d+$/.test(argument)) {
+        location = Number(argument);
+        if (!Number.isSafeInteger(location)) return attributes;
+      } else if (name === 'builtin' && /^\w+$/.test(argument)) {
+        builtin = true;
+      } else if (name === 'interpolate' && /^(?:perspective|linear|flat)(?:\s*,\s*(?:center|centroid|sample|first|either))?$/.test(argument)) ; else {
+        return attributes;
+      }
+      remaining = remaining.slice(annotation[0].length);
+    }
+    if (!/^\w+\s*:\s*\S/.test(remaining) || builtin === (location !== undefined)) return attributes;
+    if (location !== undefined) {
+      if (locations.has(location)) return attributes;
+      locations.add(location);
+    }
+  }
+  if ([...locations].some(location => !attributes.some(attribute => attribute.location === location))) return attributes;
+  return attributes.filter(attribute => locations.has(attribute.location));
+}
 class WebGPUShader extends Shader {
   constructor(...args) {
     super(...args);
@@ -149385,7 +152076,7 @@ class WebGPUShader extends Shader {
   initialize(info) {
     this._name = info.name;
     this._stages = info.stages;
-    this._attributes = info.attributes;
+    this._attributes = webGPUShaderAttributes(info);
     this._blocks = info.blocks;
     this._samplers = info.samplers;
     const stageSize = info.stages.length;
@@ -149421,6 +152112,10 @@ class WebGPUShader extends Shader {
     }
     const device = WebGPUDeviceManager.instance;
     WebGPUCmdFuncCreateGPUShader(device, this._gpuShader);
+    const translatedVertex = this._gpuShader.gpuStages.find(stage => stage.type === ShaderStageFlagBit.VERTEX && stage.wgslEntryPoint === undefined);
+    if (translatedVertex) {
+      this._attributes = filterTranslatedWebGPUAttributes(this._attributes, translatedVertex.source);
+    }
   }
   destroy() {
     if (!this._gpuShader) {
@@ -150108,7 +152803,7 @@ class WebGPUDevice extends Device {
     let currHash = hashCombineNum(entry.visibility, 0);
     const defaultRes = this.defaultResource;
     if (entry.buffer) {
-      currHash = hashCombineStr(entry.buffer.type, currHash);
+      currHash = hashCombineStr$1(entry.buffer.type, currHash);
       if (entry.buffer.hasDynamicOffset) currHash = hashCombineNum(entry.buffer.hasDynamicOffset ? 1 : 0, currHash);
       if (entry.buffer.minBindingSize !== undefined) currHash = hashCombineNum(entry.buffer.minBindingSize, currHash);
       if (defaultRes.buffersDescLayout.has(currHash)) {
@@ -150124,8 +152819,8 @@ class WebGPUDevice extends Device {
       return defaultRes.buffersDescLayout.get(currHash);
     } else if (entry.texture) {
       resourceInfo = resourceInfo;
-      currHash = hashCombineStr(entry.texture.sampleType, currHash);
-      currHash = hashCombineStr(entry.texture.viewDimension, currHash);
+      currHash = hashCombineStr$1(entry.texture.sampleType, currHash);
+      currHash = hashCombineStr$1(entry.texture.viewDimension, currHash);
       currHash = hashCombineNum(entry.texture.multisampled ? 1 : 0, currHash);
       currHash = hashCombineNum(resourceInfo.mipLevel, currHash);
       currHash = hashCombineNum(resourceInfo.arrayLayer, currHash);
@@ -150137,7 +152832,7 @@ class WebGPUDevice extends Device {
       return defaultRes.texturesDescLayout.get(currHash);
     } else if (entry.sampler) {
       resourceInfo = resourceInfo;
-      currHash = hashCombineStr(entry.sampler.type, currHash);
+      currHash = hashCombineStr$1(entry.sampler.type, currHash);
       if (defaultRes.samplersDescLayout.has(currHash)) {
         return defaultRes.samplersDescLayout.get(currHash);
       }
@@ -150271,6 +152966,7 @@ class WebGPUDevice extends Device {
     this._caps.maxColorRenderTargets = (_maxColorAttachments = limits.maxColorAttachments) !== null && _maxColorAttachments !== void 0 ? _maxColorAttachments : 8;
     this._caps.maxUniformBufferBindings = limits.maxUniformBuffersPerShaderStage;
     this._caps.maxTextureSize = limits.maxTextureDimension2D;
+    this._caps.maxCubeMapTextureSize = limits.maxTextureDimension2D;
     this._caps.maxArrayTextureLayers = limits.maxTextureArrayLayers;
     this._caps.max3DTextureSize = limits.maxTextureDimension3D;
     this._caps.uboOffsetAlignment = limits.minUniformBufferOffsetAlignment;
@@ -152176,6 +154872,10 @@ class AssetBank {
           if (signal) {
             signal.removeEventListener('abort', onAbort);
           }
+          if (this._entries.get(key) !== cached) {
+            reject(new AirAssetError('AIR_E_REVOKED', `[AssetBank] cached subscription revoked: ${key}`));
+            return;
+          }
           try {
             onProgress == null ? void 0 : onProgress(1, 1);
           } catch (cause) {
@@ -152261,6 +154961,9 @@ class AssetBank {
         signal,
         onAbort: () => {
           record.waiters.delete(waiter);
+          if (!record.settled && record.waiters.size === 0) {
+            this._deleteInFlight(record);
+          }
           this._detachAbort(waiter);
           reject(new AirAssetError('AIR_E_ABORTED', `[AssetBank] subscription aborted: ${record.key}`));
         }
@@ -152275,6 +154978,9 @@ class AssetBank {
         onProgress == null ? void 0 : onProgress(0, 1);
       } catch (cause) {
         record.waiters.delete(waiter);
+        if (!record.settled && record.waiters.size === 0) {
+          this._deleteInFlight(record);
+        }
         this._detachAbort(waiter);
         reject(new AirAssetError('AIR_E_PROGRESS_ERROR', `[AssetBank] onProgress threw: ${record.key}`, cause));
         return;
@@ -152341,6 +155047,10 @@ class AssetBank {
     this._entries.set(record.key, entry);
     for (const waiter of [...record.waiters]) {
       var _waiter$signal;
+      if (!record.waiters.has(waiter)) {
+        this._settleOneFailed(record, entry, waiter, record.revoked ? 'AIR_E_REVOKED' : 'AIR_E_ABORTED');
+        continue;
+      }
       try {
         waiter.onProgress == null ? void 0 : waiter.onProgress(1, 1);
       } catch (cause) {
@@ -152362,9 +155072,10 @@ class AssetBank {
     this._deleteInFlight(record);
   }
   _settleOneFailed(record, entry, waiter, code, cause) {
-    record.waiters.delete(waiter);
-    this._detachAbort(waiter);
-    waiter.reject(new AirAssetError(code, `[AssetBank] subscription ${code === 'AIR_E_PROGRESS_ERROR' ? 'onProgress threw' : code.toLowerCase()}: ${record.key}`, cause));
+    if (record.waiters.delete(waiter)) {
+      this._detachAbort(waiter);
+      waiter.reject(new AirAssetError(code, `[AssetBank] subscription ${code === 'AIR_E_PROGRESS_ERROR' ? 'onProgress threw' : code.toLowerCase()}: ${record.key}`, cause));
+    }
     const current = this._entries.get(record.key);
     if (current === entry) {
       entry.refs -= 1;
@@ -152627,7 +155338,7 @@ const EMPTY$1 = Object.freeze({
   uvs: Object.freeze([]),
   indices: Object.freeze([])
 });
-function fail$p(field, message) {
+function fail$t(field, message) {
   const error = new Error(`AIR_E_UI_MESH_GEOMETRY: ${field}: ${message}`);
   Object.assign(error, {
     code: 'AIR_E_UI_MESH_GEOMETRY',
@@ -152636,19 +155347,19 @@ function fail$p(field, message) {
   throw error;
 }
 function copyGeometry(value) {
-  if (!value || !Array.isArray(value.positions) || !Array.isArray(value.uvs) || !Array.isArray(value.indices)) fail$p('geometry', 'three arrays required');
+  if (!value || !Array.isArray(value.positions) || !Array.isArray(value.uvs) || !Array.isArray(value.indices)) fail$t('geometry', 'three arrays required');
   const {
       positions,
       uvs,
       indices
     } = value,
     count = positions.length / 2;
-  if (!Number.isInteger(count) || count < 3 || count > 1024) fail$p('positions', '3..1024 XY vertices required');
-  if (uvs.length !== positions.length) fail$p('uvs', 'one UV pair per vertex required');
-  if (!positions.every(Number.isFinite)) fail$p('positions', 'finite coordinates required');
-  if (!uvs.every(n => Number.isFinite(n) && n >= 0 && n <= 1)) fail$p('uvs', 'finite frame coordinates in [0,1] required');
-  if (indices.length < 3 || indices.length > 4095 || indices.length % 3) fail$p('indices', '1..1365 triangles required');
-  if (!indices.every(n => Number.isInteger(n) && n >= 0 && n < count)) fail$p('indices', 'vertex index outside geometry');
+  if (!Number.isInteger(count) || count < 3 || count > 1024) fail$t('positions', '3..1024 XY vertices required');
+  if (uvs.length !== positions.length) fail$t('uvs', 'one UV pair per vertex required');
+  if (!positions.every(Number.isFinite)) fail$t('positions', 'finite coordinates required');
+  if (!uvs.every(n => Number.isFinite(n) && n >= 0 && n <= 1)) fail$t('uvs', 'finite frame coordinates in [0,1] required');
+  if (indices.length < 3 || indices.length > 4095 || indices.length % 3) fail$t('indices', '1..1365 triangles required');
+  if (!indices.every(n => Number.isInteger(n) && n >= 0 && n < count)) fail$t('indices', 'vertex index outside geometry');
   return Object.freeze({
     positions: Object.freeze(positions.slice()),
     uvs: Object.freeze(uvs.slice()),
@@ -152829,7 +155540,7 @@ let AirUIMesh = (_dec$H = ccclass$x('AirUIMesh'), _dec2$v = requireComponent(UIT
 
 var _dec$G, _dec2$u, _class$G;
 const FIT_MODES = ['off', 'min', 'preferred'];
-function fail$o(message) {
+function fail$s(message) {
   throw Object.assign(new Error(`AIR_E_FIT: ${message}`), {
     code: 'AIR_E_FIT'
   });
@@ -152927,7 +155638,7 @@ let AirContentSizeFitter = (_dec$G = ccclass$x('AirContentSizeFitter'), _dec2$u 
     return this._measure;
   }
   set measure(value) {
-    if (value !== null && typeof value !== 'function') fail$o('measure must be a function or null');
+    if (value !== null && typeof value !== 'function') fail$s('measure must be a function or null');
     this._measure = value;
     this._dirty = true;
   }
@@ -152982,15 +155693,17 @@ let AirContentSizeFitter = (_dec$G = ccclass$x('AirContentSizeFitter'), _dec2$u 
     return value;
   }
   _assertFitMode(field, value) {
-    if (FIT_MODES.indexOf(value) < 0) fail$o(`${field} must be one of ${FIT_MODES.join(', ')}`);
+    if (FIT_MODES.indexOf(value) < 0) fail$s(`${field} must be one of ${FIT_MODES.join(', ')}`);
   }
   _bindChildren() {
+    this.node.on(NodeEventType.ANCHOR_CHANGED, this.markDirty, this);
     this.node.on(NodeEventType.CHILD_ADDED, this._onChildAdded, this);
     this.node.on(NodeEventType.CHILD_REMOVED, this._onChildRemoved, this);
     const children = this.node.children;
     for (let i = 0; i < children.length; ++i) this._addChildListeners(children[i]);
   }
   _unbindChildren() {
+    this.node.off(NodeEventType.ANCHOR_CHANGED, this.markDirty, this);
     this.node.off(NodeEventType.CHILD_ADDED, this._onChildAdded, this);
     this.node.off(NodeEventType.CHILD_REMOVED, this._onChildRemoved, this);
     const children = this.node.children;
@@ -153019,7 +155732,7 @@ let AirContentSizeFitter = (_dec$G = ccclass$x('AirContentSizeFitter'), _dec2$u 
 }) || _class$G) || _class$G);
 
 var _dec$F, _class$F;
-function fail$n(message) {
+function fail$r(message) {
   throw Object.assign(new Error(`AIR_E_PIXEL: ${message}`), {
     code: 'AIR_E_PIXEL'
   });
@@ -153049,7 +155762,7 @@ function resolveAirPixelRatio(vp, options = {}) {
   return Math.max(1, rounded);
 }
 function airPixelOrtho(vp, pixelRatio) {
-  if (!(pixelRatio > 0)) return fail$n(`pixelRatio must be positive, got ${pixelRatio}`);
+  if (!(pixelRatio > 0)) return fail$r(`pixelRatio must be positive, got ${pixelRatio}`);
   const px = viewportPixels$1(vp);
   return {
     orthoHeight: px.height / (2 * pixelRatio),
@@ -153065,7 +155778,7 @@ class AirPixelGrid {
     const px = viewportPixels$1(vp);
     const halfWidth = effectiveOrthoWidth(vp);
     if (!(px.width > 0) || !(px.height > 0) || !(vp.orthoHeight > 0) || !(halfWidth > 0)) {
-      fail$n('degenerate camera viewport: need positive viewport pixels and orthographic size');
+      fail$r('degenerate camera viewport: need positive viewport pixels and orthographic size');
     }
     this.scaleX = px.width / (2 * halfWidth);
     this.scaleY = px.height / (2 * vp.orthoHeight);
@@ -153131,7 +155844,8 @@ let AirPixelPerfect = (_dec$F = ccclass$x('AirPixelPerfect'), _dec$F(_class$F = 
     this.pixelRatioOverride = 0;
     this.referenceHeight = 0;
     this.rounding = 'nearest';
-    this.camera = null;
+    this._explicitCamera = null;
+    this._discoveredCamera = null;
     this.autoSnap = true;
     this._grid = null;
     this._rectBuffer = {
@@ -153142,6 +155856,14 @@ let AirPixelPerfect = (_dec$F = ccclass$x('AirPixelPerfect'), _dec$F(_class$F = 
     };
     this._cameraAnchor = null;
     this._canvasAnchor = null;
+  }
+  get camera() {
+    var _this$_explicitCamera;
+    return (_this$_explicitCamera = this._explicitCamera) !== null && _this$_explicitCamera !== void 0 ? _this$_explicitCamera : this._discoveredCamera;
+  }
+  set camera(value) {
+    this._explicitCamera = value;
+    this._discoveredCamera = null;
   }
   get pixelRatio() {
     return this._grid ? this._grid.scaleY : 0;
@@ -153221,14 +155943,15 @@ let AirPixelPerfect = (_dec$F = ccclass$x('AirPixelPerfect'), _dec$F(_class$F = 
     };
   }
   _resolveCamera() {
-    if (this.camera) return this.camera;
+    if (this._explicitCamera) return this._explicitCamera;
+    this._discoveredCamera = null;
     let node = this.node;
     while (node) {
       const canvas = node.getComponent(Canvas);
       const found = canvas ? canvas.cameraComponent : node.getComponent(Camera);
       if (found) {
-        this.camera = found;
-        return this.camera;
+        this._discoveredCamera = found;
+        return found;
       }
       node = node.parent;
     }
@@ -154303,34 +157026,34 @@ function solveBone2dAngular(c, p, input, length, referenceScale, tick, reset, ex
 const sequenceModes = ['hold', 'once', 'loop', 'pingpong', 'onceReverse', 'loopReverse', 'pingpongReverse'];
 const globalPhysics = '*';
 const minimumPhysicsMass = 1e-4;
-function fail$m(detail, unsupported = false) {
+function fail$q(detail, unsupported = false) {
   const code = unsupported ? 'AIR_E_BONE2D_UNSUPPORTED' : 'AIR_E_BONE2D_FORMAT';
   throw Object.assign(new Error(`${code}: ${detail}`), {
     code
   });
 }
 function obj(x, label) {
-  if (!x || typeof x !== 'object' || Array.isArray(x)) fail$m(label);
+  if (!x || typeof x !== 'object' || Array.isArray(x)) fail$q(label);
   return x;
 }
-function entries(x, label) {
+function entries$1(x, label) {
   return Object.entries(obj(x !== null && x !== void 0 ? x : {}, label));
 }
 function list(x, max, label) {
-  if (!Array.isArray(x) || x.length > max) fail$m(label);
+  if (!Array.isArray(x) || x.length > max) fail$q(label);
   return x;
 }
 function str(x, label) {
-  if (typeof x !== 'string' || !x || x.length > 512) fail$m(label);
+  if (typeof x !== 'string' || !x || x.length > 512) fail$q(label);
   return x;
 }
 function num(x, label, min = -1e6, max = 1000000) {
-  if (typeof x !== 'number' || !Number.isFinite(x) || x < min || x > max) fail$m(label);
+  if (typeof x !== 'number' || !Number.isFinite(x) || x < min || x > max) fail$q(label);
   return x;
 }
 function integer$2(x, label, min, max) {
   const v = num(x, label, min, max);
-  if (!Number.isInteger(v)) fail$m(label);
+  if (!Number.isInteger(v)) fail$q(label);
   return v;
 }
 function pictureSequence(raw, path, images) {
@@ -154343,7 +157066,7 @@ function pictureSequence(raw, path, images) {
   const frames = Array.from({
     length: count
   }, (_, i) => path + String(start + i).padStart(digits, '0'));
-  for (const name of frames) if (!images.has(name)) fail$m(`unknown sequence image: ${name}`);
+  for (const name of frames) if (!images.has(name)) fail$q(`unknown sequence image: ${name}`);
   return {
     frames,
     setup
@@ -154368,13 +157091,13 @@ function pose(o, label) {
 }
 function color(x, label) {
   const a = list(x, 4, label);
-  if (a.length !== 4) fail$m(label);
+  if (a.length !== 4) fail$q(label);
   return a.map(v => num(v, label, 0, 1));
 }
 function index(items, label) {
   const out = new Map();
   for (const i of items) {
-    if (out.has(i.id)) fail$m(label);
+    if (out.has(i.id)) fail$q(label);
     out.set(i.id, i);
   }
   return out;
@@ -154384,7 +157107,7 @@ function keys(x, maxTime, label, fn, ties = false) {
   return list(x !== null && x !== void 0 ? x : [], 4096, label).map(raw => {
     const o = obj(raw, label);
     const time = num(o.time, label, 0, maxTime);
-    if (time < previous || !ties && time === previous) fail$m(`${label}: non-increasing time`);
+    if (time < previous || !ties && time === previous) fail$q(`${label}: non-increasing time`);
     previous = time;
     return {
       time,
@@ -154395,12 +157118,12 @@ function keys(x, maxTime, label, fn, ties = false) {
 function values(x, count, end, label, shared = false) {
   return keys(x, end, label, o => {
     const v = list(o.value, count, label);
-    if (v.length !== count) fail$m(label);
+    if (v.length !== count) fail$q(label);
     let curve = 'linear';
     if (o.curve === 'stepped') curve = 'stepped';else if (o.curve !== undefined) {
       const groups = shared ? 1 : count;
       const control = list(o.curve, 4 * groups, label);
-      if (control.length !== 4 * groups) fail$m(label);
+      if (control.length !== 4 * groups) fail$q(label);
       curve = Array.from({
         length: groups
       }, (_, channel) => {
@@ -154432,42 +157155,42 @@ function values(x, count, end, label, shared = false) {
 const channels = new Map([['shear', 2], ['shearx', 1], ['sheary', 1], ['rotate', 1], ['translate', 2], ['translatex', 1], ['translatey', 1], ['scale', 2], ['scalex', 1], ['scaley', 1]]);
 function parseBone2dProject(text, options = {}) {
   var _p$others, _p$activeAt, _options$skeletonInde, _sk$referenceScale, _sk$constraints, _sk$drawOrderFolders, _sk$events, _ref, _sk$aside, _rawMix$default;
-  if (typeof text !== 'string' || text.length > 16 * 1024 * 1024) fail$m('project exceeds 16 Mi characters');
+  if (typeof text !== 'string' || text.length > 16 * 1024 * 1024) fail$q('project exceeds 16 Mi characters');
   let data;
   try {
     data = JSON.parse(text);
   } catch {
-    fail$m('invalid native .bone2d JSON');
+    fail$q('invalid native .bone2d JSON');
   }
   const file = obj(data, 'project file');
-  if (file.bone2d !== 1) fail$m('unsupported project signature', true);
+  if (file.bone2d !== 1) fail$q('unsupported project signature', true);
   const game = file.project === undefined && file.skeleton !== undefined;
   let project = file.project;
-  const pictures = new Map(entries(file.images, game ? 'Web Game pictures' : 'embedded images'));
+  const pictures = new Map(entries$1(file.images, game ? 'Web Game pictures' : 'embedded images'));
   let smooth = false;
   if (game) {
     const name = str(file.name, 'Web Game character name');
-    if (typeof file.smooth !== 'boolean') fail$m('invalid Web Game filter flag');
+    if (typeof file.smooth !== 'boolean') fail$q('invalid Web Game filter flag');
     smooth = file.smooth;
     if (options.webGameImages) {
       for (const [key, uri] of options.webGameImages) {
         str(key, 'Web Game picture name');
-        if (typeof uri !== 'string') fail$m('invalid Web Game image override');
+        if (typeof uri !== 'string') fail$q('invalid Web Game image override');
         pictures.set(key, uri);
-        if (pictures.size > 256) fail$m('too many Web Game pictures');
+        if (pictures.size > 256) fail$q('too many Web Game pictures');
       }
     }
-    if (pictures.size > 256) fail$m('too many Web Game pictures');
+    if (pictures.size > 256) fail$q('too many Web Game pictures');
     let area = 0,
       bytes = 0;
     const images = Array.from(pictures, ([name, uri]) => {
       str(name, 'Web Game picture name');
-      if (typeof uri !== 'string' || !uri.startsWith('data:')) fail$m(`Web Game picture needs embedded data or host override: ${name}`, true);
+      if (typeof uri !== 'string' || !uri.startsWith('data:')) fail$q(`Web Game picture needs embedded data or host override: ${name}`, true);
       bytes += uri.length;
-      if (bytes > bone2dImageBudget) fail$m('Web Game image data budget exceeded');
-      const [width, height] = bone2dImageHeader(uri, name, fail$m);
+      if (bytes > bone2dImageBudget) fail$q('Web Game image data budget exceeded');
+      const [width, height] = bone2dImageHeader(uri, name, fail$q);
       area += width * height;
-      if (area > bone2dImageBudget) fail$m('Web Game image pixel budget exceeded');
+      if (area > bone2dImageBudget) fail$q('Web Game image pixel budget exceeded');
       return {
         name,
         width,
@@ -154483,11 +157206,11 @@ function parseBone2dProject(text, options = {}) {
     };
   }
   const p = obj(project, 'project');
-  if (p.format !== 'bone2d' || p.version !== 1) fail$m('unsupported project version', true);
+  if (p.format !== 'bone2d' || p.version !== 1) fail$q('unsupported project version', true);
   const docs = list((_p$others = p.others) !== null && _p$others !== void 0 ? _p$others : [], 63, 'additional skeletons').map(v => obj(v, 'skeleton'));
   const active = num((_p$activeAt = p.activeAt) !== null && _p$activeAt !== void 0 ? _p$activeAt : 0, 'active skeleton index', 0, docs.length);
   const selected = num((_options$skeletonInde = options.skeletonIndex) !== null && _options$skeletonInde !== void 0 ? _options$skeletonInde : active, 'skeleton index', 0, docs.length);
-  if (!Number.isInteger(active) || !Number.isInteger(selected)) fail$m('skeleton index must be an integer');
+  if (!Number.isInteger(active) || !Number.isInteger(selected)) fail$q('skeleton index must be an integer');
   docs.splice(active, 0, obj(p.skeleton, 'skeleton'));
   const skeletonNames = docs.map(d => str(d.name, 'skeleton name'));
   const sk = docs[selected];
@@ -154497,8 +157220,8 @@ function parseBone2dProject(text, options = {}) {
     const b = obj(raw, 'bone');
     const id = str(b.id, 'bone id');
     const mode = b.inherit;
-    if (mode !== 'normal' && mode !== 'onlyTranslation' && mode !== 'noRotationOrReflection' && mode !== 'noScale' && mode !== 'noScaleOrReflection') fail$m(`invalid inheritance: ${id}`);
-    if (b.skinRequired != null && typeof b.skinRequired !== 'boolean') fail$m(`invalid skin-required flag: ${id}`);
+    if (mode !== 'normal' && mode !== 'onlyTranslation' && mode !== 'noRotationOrReflection' && mode !== 'noScale' && mode !== 'noScaleOrReflection') fail$q(`invalid inheritance: ${id}`);
+    if (b.skinRequired != null && typeof b.skinRequired !== 'boolean') fail$q(`invalid skin-required flag: ${id}`);
     return {
       id,
       parent: optionalStr(b.parent, 'parent'),
@@ -154509,14 +157232,14 @@ function parseBone2dProject(text, options = {}) {
       shear: [num(b.shearX, 'bone shearX'), num(b.shearY, 'bone shearY')]
     };
   });
-  if (!bones.length) fail$m('no bones');
+  if (!bones.length) fail$q('no bones');
   const byBone = index(bones, 'duplicate bone id');
   for (const bone of bones) {
     const seen = new Set([bone.id]);
     for (let id = bone.parent; id !== null;) {
       const parent = byBone.get(id);
-      if (!parent || seen.has(id)) fail$m(`invalid parent chain: ${bone.id}`);
-      if (seen.size >= 32) fail$m(`bone depth exceeds 32: ${bone.id}`, true);
+      if (!parent || seen.has(id)) fail$q(`invalid parent chain: ${bone.id}`);
+      if (seen.size >= 32) fail$q(`bone depth exceeds 32: ${bone.id}`, true);
       seen.add(id);
       bone.skinRequired || (bone.skinRequired = parent.skinRequired);
       id = parent.parent;
@@ -154529,19 +157252,19 @@ function parseBone2dProject(text, options = {}) {
     if (o.type === 'physics') {
       const id = str(o.id, 'physics constraint id'),
         bone = str(o.bone, 'physics bone');
-      if (id === globalPhysics || !byBone.has(bone)) fail$m('invalid physics constraint id or bone');
+      if (id === globalPhysics || !byBone.has(bone)) fail$q('invalid physics constraint id or bone');
       const {
         skinRequired,
         scaleY
       } = o;
       if (typeof skinRequired !== 'boolean' || scaleY !== 'none' && scaleY !== 'uniform' && scaleY !== 'volume') {
-        fail$m('invalid physics flags');
+        fail$q('invalid physics flags');
       }
       const flags = obj(o.global, 'physics global flags');
       const setup = {},
         global = {};
       for (const p of physicsParams) {
-        if (typeof flags[p] !== 'boolean') fail$m(`invalid physics global flag: ${p}`);
+        if (typeof flags[p] !== 'boolean') fail$q(`invalid physics global flag: ${p}`);
         global[p] = flags[p];
         setup[p] = physicsValue(p, o[p]);
       }
@@ -154566,17 +157289,17 @@ function parseBone2dProject(text, options = {}) {
       const id = str(o.id, 'path constraint id'),
         target = str(o.target, 'path target slot');
       const targets = list(o.bones, bones.length, 'path bones').map(b => str(b, 'path bone'));
-      if (!targets.length || targets.some(b => !byBone.has(b)) || new Set(targets).size !== targets.length) fail$m('invalid path bones');
+      if (!targets.length || targets.some(b => !byBone.has(b)) || new Set(targets).size !== targets.length) fail$q('invalid path bones');
       const {
         positionMode,
         spacingMode,
         rotateMode,
         skinRequired
       } = o;
-      if (positionMode !== 'fixed' && positionMode !== 'percent') fail$m('invalid path position mode');
-      if (spacingMode !== 'fixed' && spacingMode !== 'length' && spacingMode !== 'percent' && spacingMode !== 'proportional') fail$m('invalid path spacing mode');
-      if (rotateMode !== 'tangent' && rotateMode !== 'chain' && rotateMode !== 'chainScale') fail$m('invalid path rotation mode');
-      if (typeof skinRequired !== 'boolean') fail$m('invalid path skin flag');
+      if (positionMode !== 'fixed' && positionMode !== 'percent') fail$q('invalid path position mode');
+      if (spacingMode !== 'fixed' && spacingMode !== 'length' && spacingMode !== 'percent' && spacingMode !== 'proportional') fail$q('invalid path spacing mode');
+      if (rotateMode !== 'tangent' && rotateMode !== 'chain' && rotateMode !== 'chainScale') fail$q('invalid path rotation mode');
+      if (typeof skinRequired !== 'boolean') fail$q('invalid path skin flag');
       const mix = obj(o.mix, 'path mix');
       return {
         kind: 'path',
@@ -154597,16 +157320,16 @@ function parseBone2dProject(text, options = {}) {
       const id = str(o.id, 'slider id'),
         animation = optionalStr(o.animation, 'slider animation'),
         bone = optionalStr(o.bone, 'slider driver');
-      if (bone !== null && !byBone.has(bone)) fail$m('invalid slider driver');
+      if (bone !== null && !byBone.has(bone)) fail$q('invalid slider driver');
       const {
         local,
         additive,
         loop,
         skinRequired
       } = o;
-      if (typeof local !== 'boolean' || typeof additive !== 'boolean' || typeof loop !== 'boolean' || typeof skinRequired !== 'boolean') fail$m('invalid slider flags');
+      if (typeof local !== 'boolean' || typeof additive !== 'boolean' || typeof loop !== 'boolean' || typeof skinRequired !== 'boolean') fail$q('invalid slider flags');
       const property = o.property;
-      if (!transformProperties.includes(property)) fail$m('invalid slider property');
+      if (!transformProperties.includes(property)) fail$q('invalid slider property');
       return {
         kind: 'slider',
         id,
@@ -154628,7 +157351,7 @@ function parseBone2dProject(text, options = {}) {
       const id = str(o.id, 'transform id'),
         source = str(o.source, 'transform source');
       const targets = list(o.bones, bones.length, 'transform bones').map(v => str(v, 'transform bone'));
-      if (!byBone.has(source) || !targets.length || targets.some(b => !byBone.has(b)) || new Set(targets).size !== targets.length) fail$m('invalid transform bone reference');
+      if (!byBone.has(source) || !targets.length || targets.some(b => !byBone.has(b)) || new Set(targets).size !== targets.length) fail$q('invalid transform bone reference');
       const {
         localSource,
         localTarget,
@@ -154636,9 +157359,9 @@ function parseBone2dProject(text, options = {}) {
         clamp,
         skinRequired
       } = o;
-      if (typeof localSource !== 'boolean' || typeof localTarget !== 'boolean' || typeof additive !== 'boolean' || typeof clamp !== 'boolean' || typeof skinRequired !== 'boolean') fail$m('invalid transform flags');
+      if (typeof localSource !== 'boolean' || typeof localTarget !== 'boolean' || typeof additive !== 'boolean' || typeof clamp !== 'boolean' || typeof skinRequired !== 'boolean') fail$q('invalid transform flags');
       const prop = v => {
-        if (!transformProperties.includes(v)) fail$m('invalid transform property');
+        if (!transformProperties.includes(v)) fail$q('invalid transform property');
         return v;
       };
       const offsets = obj(o.offsets, 'transform offsets'),
@@ -154660,7 +157383,7 @@ function parseBone2dProject(text, options = {}) {
         };
       });
       mappingWrites += targets.length * mappings.reduce((sum, map) => sum + map.to.length, 0);
-      if (mappingWrites > 8192) fail$m('transform mapping budget exceeded', true);
+      if (mappingWrites > 8192) fail$q('transform mapping budget exceeded', true);
       return {
         kind: 'transform',
         id,
@@ -154676,17 +157399,17 @@ function parseBone2dProject(text, options = {}) {
         mix: transformProperties.map(p => num(mix[p], 'transform mix', 0, 1))
       };
     }
-    if (o.type !== 'ik') fail$m('unsupported constraint type', true);
+    if (o.type !== 'ik') fail$q('unsupported constraint type', true);
     const [idOfBone, idOfChild] = list(o.bones, 2, 'IK bones');
     const child = idOfChild === undefined ? null : str(idOfChild, 'IK child bone');
     const id = str(o.id, 'IK constraint id'),
       bone = str(idOfBone, 'IK bone'),
       target = str(o.target, 'IK target');
     const scaleY = o.scaleY;
-    if (!byBone.has(bone) || !byBone.has(target)) fail$m('unknown IK bone or target');
-    if (child !== null && ((_byBone$get = byBone.get(child)) == null ? void 0 : _byBone$get.parent) !== bone) fail$m('IK chain needs a direct child');
-    if (scaleY !== 'none' && scaleY !== 'uniform' && scaleY !== 'volume') fail$m('invalid IK scaleY mode');
-    if (typeof o.bendPositive !== 'boolean' || typeof o.compress !== 'boolean' || typeof o.stretch !== 'boolean' || typeof o.skinRequired !== 'boolean') fail$m('invalid IK flags');
+    if (!byBone.has(bone) || !byBone.has(target)) fail$q('unknown IK bone or target');
+    if (child !== null && ((_byBone$get = byBone.get(child)) == null ? void 0 : _byBone$get.parent) !== bone) fail$q('IK chain needs a direct child');
+    if (scaleY !== 'none' && scaleY !== 'uniform' && scaleY !== 'volume') fail$q('invalid IK scaleY mode');
+    if (typeof o.bendPositive !== 'boolean' || typeof o.compress !== 'boolean' || typeof o.stretch !== 'boolean' || typeof o.skinRequired !== 'boolean') fail$q('invalid IK flags');
     return {
       kind: 'ik',
       id,
@@ -154708,9 +157431,9 @@ function parseBone2dProject(text, options = {}) {
     const name = str(x.name, 'image name');
     const width = num(x.width, name, 1, 4096),
       height = num(x.height, name, 1, 4096);
-    if (images.has(name) || !Number.isInteger(width) || !Number.isInteger(height)) fail$m(`invalid/duplicate image: ${name}`);
+    if (images.has(name) || !Number.isInteger(width) || !Number.isInteger(height)) fail$q(`invalid/duplicate image: ${name}`);
     const dataUrl = pictures.get(name);
-    if (dataUrl != null && typeof dataUrl !== 'string') fail$m(`invalid embedded image: ${name}`);
+    if (dataUrl != null && typeof dataUrl !== 'string') fail$q(`invalid embedded image: ${name}`);
     images.set(name, {
       width,
       height,
@@ -154721,11 +157444,11 @@ function parseBone2dProject(text, options = {}) {
     const o = obj(raw, 'slot');
     const id = str(o.id, 'slot id'),
       bone = str(o.bone, 'slot bone');
-    if (!byBone.has(bone)) fail$m(`unknown slot bone: ${id}`);
+    if (!byBone.has(bone)) fail$q(`unknown slot bone: ${id}`);
     const blend = o.blend;
-    if (blend !== 'normal' && blend !== 'additive' && blend !== 'multiply' && blend !== 'screen') fail$m(`invalid slot blend: ${id}`);
+    if (blend !== 'normal' && blend !== 'additive' && blend !== 'multiply' && blend !== 'screen') fail$q(`invalid slot blend: ${id}`);
     const darkValues = o.dark == null ? null : list(o.dark, 3, 'slot dark tint');
-    if (darkValues && darkValues.length !== 3) fail$m('slot dark tint');
+    if (darkValues && darkValues.length !== 3) fail$q('slot dark tint');
     const dark = darkValues == null ? void 0 : darkValues.map(v => num(v, 'slot dark tint', 0, 1));
     return {
       id,
@@ -154737,13 +157460,13 @@ function parseBone2dProject(text, options = {}) {
     };
   });
   const bySlot = index(slots, 'duplicate slot id');
-  for (const c of constraints.values()) if (c.kind === 'path' && !bySlot.has(c.target)) fail$m('unknown path target slot');
+  for (const c of constraints.values()) if (c.kind === 'path' && !bySlot.has(c.target)) fail$q('unknown path target slot');
   const slotIds = slots.map(s => s.id);
   const folders = index(list((_sk$drawOrderFolders = sk.drawOrderFolders) !== null && _sk$drawOrderFolders !== void 0 ? _sk$drawOrderFolders : [], 128, 'draw order folders').map(raw => {
     const folder = obj(raw, 'draw order folder');
     const id = str(folder.id, 'folder id');
     const members = list(folder.slots, slotIds.length, 'folder slots').map(v => str(v, 'folder slot'));
-    if (new Set(members).size !== members.length || members.some(sid => !bySlot.has(sid))) fail$m('invalid folder membership');
+    if (new Set(members).size !== members.length || members.some(sid => !bySlot.has(sid))) fail$q('invalid folder membership');
     return {
       id,
       members
@@ -154755,27 +157478,27 @@ function parseBone2dProject(text, options = {}) {
     const id = str(o.id, 'skin id'),
       name = str(o.name, 'skin name');
     const skinBones = list((_o$bones = o.bones) !== null && _o$bones !== void 0 ? _o$bones : [], bones.length, 'skin bones').map(b => str(b, 'skin bone'));
-    if (new Set(skinBones).size !== skinBones.length || skinBones.some(b => !byBone.has(b))) fail$m(`invalid skin bones: ${id}`);
+    if (new Set(skinBones).size !== skinBones.length || skinBones.some(b => !byBone.has(b))) fail$q(`invalid skin bones: ${id}`);
     const skinConstraints = list((_o$constraints = o.constraints) !== null && _o$constraints !== void 0 ? _o$constraints : [], constraints.size, 'skin constraints').map(c => str(c, 'skin constraint'));
     if (new Set(skinConstraints).size !== skinConstraints.length || skinConstraints.some(c => !constraints.has(c))) {
-      fail$m(`invalid skin constraints: ${id}`);
+      fail$q(`invalid skin constraints: ${id}`);
     }
     const bySlotRegion = new Map();
-    for (const [slotId, rawRegions] of entries(o.attachments, 'skin attachments')) {
-      if (!bySlot.has(slotId)) fail$m(`unknown skin slot: ${slotId}`);
+    for (const [slotId, rawRegions] of entries$1(o.attachments, 'skin attachments')) {
+      if (!bySlot.has(slotId)) fail$q(`unknown skin slot: ${slotId}`);
       const regions = new Map();
-      for (const [attachment, rawRegion] of entries(rawRegions, 'regions')) {
+      for (const [attachment, rawRegion] of entries$1(rawRegions, 'regions')) {
         const r = obj(rawRegion, 'attachment');
         if (r.type === 'point' || r.type === 'boundingbox' || r.type === 'path' || r.type === 'clipping') {
           const shape = parseShape(r, byBone);
-          if (shape.kind === 'clipping' && shape.end !== null && !bySlot.has(shape.end)) fail$m(`unknown clipping end slot: ${shape.end}`);
+          if (shape.kind === 'clipping' && shape.end !== null && !bySlot.has(shape.end)) fail$q(`unknown clipping end slot: ${shape.end}`);
           regions.set(attachment, shape);
           continue;
         }
-        if (r.type !== 'region' && r.type !== 'mesh') fail$m(`unsupported attachment: ${slotId}/${attachment}`, true);
+        if (r.type !== 'region' && r.type !== 'mesh') fail$q(`unsupported attachment: ${slotId}/${attachment}`, true);
         const path = str(r.path, 'attachment image name');
         const sequence = pictureSequence(r.sequence, path, images);
-        if (!sequence && !images.has(path)) fail$m(`unknown image: ${path}`);
+        if (!sequence && !images.has(path)) fail$q(`unknown image: ${path}`);
         if (r.type === 'mesh') {
           regions.set(attachment, {
             ...parseMesh(r, path, byBone),
@@ -154803,7 +157526,7 @@ function parseBone2dProject(text, options = {}) {
       regions: bySlotRegion
     };
   }), 'duplicate skin id');
-  if (!skins.size) fail$m('expected a default skin');
+  if (!skins.size) fail$q('expected a default skin');
   const firstSkin = skins.values().next().value;
   for (const skin of skins.values()) {
     for (const [slotId, regions] of skin.regions) for (const [key, mesh] of regions) {
@@ -154812,7 +157535,7 @@ function parseBone2dProject(text, options = {}) {
       const link = mesh.link;
       const sourceSkin = link.skin === null ? firstSkin : skins.get(link.skin);
       const source = sourceSkin == null ? void 0 : (_sourceSkin$regions$g = sourceSkin.regions.get((_link$slot = link.slot) !== null && _link$slot !== void 0 ? _link$slot : slotId)) == null ? void 0 : _sourceSkin$regions$g.get(link.source);
-      if ((source == null ? void 0 : source.kind) !== 'mesh' || source.link || source === mesh) fail$m(`invalid linked mesh: ${skin.id}/${slotId}/${key}`);
+      if ((source == null ? void 0 : source.kind) !== 'mesh' || source.link || source === mesh) fail$q(`invalid linked mesh: ${skin.id}/${slotId}/${key}`);
       regions.set(key, {
         ...source,
         path: mesh.path,
@@ -154828,7 +157551,7 @@ function parseBone2dProject(text, options = {}) {
     return (_skin$regions$get = skin.regions.get(slot)) == null ? void 0 : _skin$regions$get.has(key);
   });
   for (const slot of slots) {
-    if (slot.attachment !== null && !hasRegion(slot.id, slot.attachment)) fail$m(`unknown setup attachment: ${slot.id}/${slot.attachment}`);
+    if (slot.attachment !== null && !hasRegion(slot.id, slot.attachment)) fail$q(`unknown setup attachment: ${slot.id}/${slot.attachment}`);
   }
   const defs = index(list((_sk$events = sk.events) !== null && _sk$events !== void 0 ? _sk$events : [], 256, 'events').map(raw => {
     var _o$int, _o$float, _o$string;
@@ -154852,11 +157575,11 @@ function parseBone2dProject(text, options = {}) {
       loop = true,
       pingPong = false
     } = rawPlay;
-    if (typeof loop !== 'boolean' || typeof pingPong !== 'boolean') fail$m('invalid saved playback flags');
+    if (typeof loop !== 'boolean' || typeof pingPong !== 'boolean') fail$q('invalid saved playback flags');
     let range = null;
     if (rawPlay.range != null) {
       const pair = list(rawPlay.range, 2, 'animation playback range');
-      if (pair.length !== 2) fail$m('invalid saved playback range');
+      if (pair.length !== 2) fail$q('invalid saved playback range');
       const [lo, hi] = pair.map(v => Math.max(0, Math.min(duration, num(v, 'playback range endpoint'))));
       if (hi - lo >= 0.001) range = [lo, hi];
     }
@@ -154866,12 +157589,12 @@ function parseBone2dProject(text, options = {}) {
       range
     };
     const physics = new Map();
-    for (const [id, raw] of entries(o.physics, 'physics timelines')) {
+    for (const [id, raw] of entries$1(o.physics, 'physics timelines')) {
       var _constraints$get;
-      if (id !== globalPhysics && ((_constraints$get = constraints.get(id)) == null ? void 0 : _constraints$get.kind) !== 'physics') fail$m(`unknown physics timeline: ${id}`);
+      if (id !== globalPhysics && ((_constraints$get = constraints.get(id)) == null ? void 0 : _constraints$get.kind) !== 'physics') fail$q(`unknown physics timeline: ${id}`);
       const t = obj(raw, 'physics tracks');
       for (const name of Object.keys(t)) {
-        if (name !== 'reset' && !physicsParams.includes(name)) fail$m(`unknown physics track: ${name}`);
+        if (name !== 'reset' && !physicsParams.includes(name)) fail$q(`unknown physics track: ${name}`);
       }
       const tracks = {
         reset: values(t.reset, 1, duration, 'physics reset').map(({
@@ -154889,9 +157612,9 @@ function parseBone2dProject(text, options = {}) {
       physics.set(id, tracks);
     }
     const path = new Map();
-    for (const [id, raw] of entries(o.path, 'path constraint timelines')) {
+    for (const [id, raw] of entries$1(o.path, 'path constraint timelines')) {
       var _constraints$get2;
-      if (((_constraints$get2 = constraints.get(id)) == null ? void 0 : _constraints$get2.kind) !== 'path') fail$m(`unknown path timeline: ${id}`);
+      if (((_constraints$get2 = constraints.get(id)) == null ? void 0 : _constraints$get2.kind) !== 'path') fail$q(`unknown path timeline: ${id}`);
       const t = obj(raw, 'path tracks');
       const mix = values(t.mix, 3, duration, 'path mix key');
       for (const key of mix) key.value.forEach(v => num(v, 'path mix key', 0, 1));
@@ -154902,9 +157625,9 @@ function parseBone2dProject(text, options = {}) {
       });
     }
     const slider = new Map();
-    for (const [id, raw] of entries(o.slider, 'slider timelines')) {
+    for (const [id, raw] of entries$1(o.slider, 'slider timelines')) {
       var _constraints$get3;
-      if (((_constraints$get3 = constraints.get(id)) == null ? void 0 : _constraints$get3.kind) !== 'slider') fail$m(`unknown slider timeline: ${id}`);
+      if (((_constraints$get3 = constraints.get(id)) == null ? void 0 : _constraints$get3.kind) !== 'slider') fail$q(`unknown slider timeline: ${id}`);
       const tracks = obj(raw, 'slider tracks');
       const time = values(tracks.time, 1, duration, 'slider time key'),
         mix = values(tracks.mix, 1, duration, 'slider mix key');
@@ -154915,21 +157638,21 @@ function parseBone2dProject(text, options = {}) {
       });
     }
     const transform = new Map();
-    for (const [id, raw] of entries(o.transform, 'transform timelines')) {
+    for (const [id, raw] of entries$1(o.transform, 'transform timelines')) {
       var _constraints$get4;
-      if (((_constraints$get4 = constraints.get(id)) == null ? void 0 : _constraints$get4.kind) !== 'transform') fail$m(`unknown transform timeline: ${id}`);
+      if (((_constraints$get4 = constraints.get(id)) == null ? void 0 : _constraints$get4.kind) !== 'transform') fail$q(`unknown transform timeline: ${id}`);
       const track = values(raw, 6, duration, 'transform key');
       for (const key of track) key.value.forEach(mix => num(mix, 'transform key mix', 0, 1));
       transform.set(id, track);
     }
     const ik = new Map();
-    for (const [id, raw] of entries(o.ik, 'IK timelines')) {
+    for (const [id, raw] of entries$1(o.ik, 'IK timelines')) {
       var _constraints$get5;
-      if (((_constraints$get5 = constraints.get(id)) == null ? void 0 : _constraints$get5.kind) !== 'ik') fail$m(`unknown IK timeline: ${id}`);
+      if (((_constraints$get5 = constraints.get(id)) == null ? void 0 : _constraints$get5.kind) !== 'ik') fail$q(`unknown IK timeline: ${id}`);
       const numbers = values(raw, 2, duration, 'IK key');
       const flags = keys(raw, duration, 'IK key', k => {
         if (typeof k.bendPositive !== 'boolean' || typeof k.compress !== 'boolean' || typeof k.stretch !== 'boolean') {
-          fail$m('invalid IK key flags');
+          fail$q('invalid IK key flags');
         }
         return {
           compress: k.compress,
@@ -154947,26 +157670,26 @@ function parseBone2dProject(text, options = {}) {
       }));
     }
     const boneTracks = new Map();
-    for (const [boneId, rawTrack] of entries(o.bones, 'bone timelines')) {
-      if (!byBone.has(boneId)) fail$m(`unknown animated bone: ${boneId}`);
+    for (const [boneId, rawTrack] of entries$1(o.bones, 'bone timelines')) {
+      if (!byBone.has(boneId)) fail$q(`unknown animated bone: ${boneId}`);
       const track = new Map();
-      for (const [k, v] of entries(rawTrack, 'bone timeline')) {
+      for (const [k, v] of entries$1(rawTrack, 'bone timeline')) {
         const n = channels.get(k);
-        if (!n) fail$m(`bone timeline: ${k}`, true);
+        if (!n) fail$q(`bone timeline: ${k}`, true);
         track.set(k, values(v, n, duration, k));
       }
       boneTracks.set(boneId, track);
     }
     const slotTracks = new Map();
-    for (const [slotId, rawTrack] of entries(o.slots, 'slot timelines')) {
+    for (const [slotId, rawTrack] of entries$1(o.slots, 'slot timelines')) {
       const slot = bySlot.get(slotId);
-      if (!slot) fail$m(`unknown animated slot: ${slotId}`);
+      if (!slot) fail$q(`unknown animated slot: ${slotId}`);
       const t = obj(rawTrack, 'slot timeline');
-      for (const k of Object.keys(t)) if (k !== 'attachment' && k !== 'rgba' && k !== 'rgba2') fail$m(`slot timeline: ${k}`, true);
+      for (const k of Object.keys(t)) if (k !== 'attachment' && k !== 'rgba' && k !== 'rgba2') fail$q(`slot timeline: ${k}`, true);
       slotTracks.set(slotId, {
         attachment: keys(t.attachment, duration, 'attachment keys', k => {
           const a = optionalStr(k.name, 'attachment key');
-          if (a !== null && !hasRegion(slotId, a)) fail$m(`unknown attachment key: ${slotId}/${a}`);
+          if (a !== null && !hasRegion(slotId, a)) fail$q(`unknown attachment key: ${slotId}/${a}`);
           return a;
         }),
         rgba: values(t.rgba, 4, duration, 'slot tint'),
@@ -154975,19 +157698,19 @@ function parseBone2dProject(text, options = {}) {
     }
     const order = keys(o.drawOrder, duration, 'draw order', k => arrangement(k.order, slotIds));
     const folderOrder = new Map();
-    for (const [id, raw] of entries(o.drawOrderFolder, 'folder order tracks')) {
+    for (const [id, raw] of entries$1(o.drawOrderFolder, 'folder order tracks')) {
       const folder = folders.get(id);
-      if (!folder) fail$m(`unknown draw order folder: ${id}`);
+      if (!folder) fail$q(`unknown draw order folder: ${id}`);
       folderOrder.set(id, keys(raw, duration, 'folder order', k => arrangement(k.order, folder.members)));
     }
     const markers = keys(o.events, duration, 'event keys', (k, time) => {
       var _k$string, _k$int, _k$float;
       const def = defs.get(str(k.event, 'event id'));
-      if (!def) fail$m('unknown event id');
+      if (!def) fail$q('unknown event id');
       const string = (_k$string = k.string) !== null && _k$string !== void 0 ? _k$string : def.string;
-      if (typeof string !== 'string' || string.length > 4096) fail$m('event string');
+      if (typeof string !== 'string' || string.length > 4096) fail$q('event string');
       const int = num((_k$int = k.int) !== null && _k$int !== void 0 ? _k$int : def.int, 'event int');
-      if (!Number.isInteger(int)) fail$m('event int must be an integer');
+      if (!Number.isInteger(int)) fail$q('event int must be an integer');
       return Object.freeze({
         id: def.id,
         name: def.name,
@@ -154998,33 +157721,33 @@ function parseBone2dProject(text, options = {}) {
       });
     }, true);
     const deform = new Map();
-    for (const [skinId, rawSlots] of entries(o.deform, 'deform skins')) {
+    for (const [skinId, rawSlots] of entries$1(o.deform, 'deform skins')) {
       const skin = skins.get(skinId);
-      if (!skin) fail$m(`unknown deform skin: ${skinId}`);
-      for (const [slotId, rawMeshes] of entries(rawSlots, 'deform slots')) {
-        if (!bySlot.has(slotId)) fail$m(`unknown deform slot: ${slotId}`);
-        for (const [key, rawKeys] of entries(rawMeshes, 'deform attachments')) {
+      if (!skin) fail$q(`unknown deform skin: ${skinId}`);
+      for (const [slotId, rawMeshes] of entries$1(rawSlots, 'deform slots')) {
+        if (!bySlot.has(slotId)) fail$q(`unknown deform slot: ${slotId}`);
+        for (const [key, rawKeys] of entries$1(rawMeshes, 'deform attachments')) {
           var _skin$regions$get2;
           const target = (_skin$regions$get2 = skin.regions.get(slotId)) == null ? void 0 : _skin$regions$get2.get(key);
-          if (!target || target.kind === 'region' || target.kind === 'point') fail$m(`unknown deform attachment: ${skinId}/${slotId}/${key}`);
+          if (!target || target.kind === 'region' || target.kind === 'point') fail$q(`unknown deform attachment: ${skinId}/${slotId}/${key}`);
           const track = values(rawKeys, target.deformSize, duration, 'deform curve', true);
           if (target.kind !== 'mesh' || !target.deformParent) deform.set(target, track);
         }
       }
     }
     const sequences = new Map();
-    for (const [skinId, rawSlots] of entries(o.sequence, 'sequence skins')) {
+    for (const [skinId, rawSlots] of entries$1(o.sequence, 'sequence skins')) {
       const skin = skins.get(skinId);
-      if (!skin) fail$m(`unknown sequence skin: ${skinId}`);
-      for (const [slotId, rawAttachments] of entries(rawSlots, 'sequence slots')) {
-        if (!bySlot.has(slotId)) fail$m(`unknown sequence slot: ${slotId}`);
-        for (const [name, rawKeys] of entries(rawAttachments, 'sequence attachments')) {
+      if (!skin) fail$q(`unknown sequence skin: ${skinId}`);
+      for (const [slotId, rawAttachments] of entries$1(rawSlots, 'sequence slots')) {
+        if (!bySlot.has(slotId)) fail$q(`unknown sequence slot: ${slotId}`);
+        for (const [name, rawKeys] of entries$1(rawAttachments, 'sequence attachments')) {
           var _skin$regions$get3;
           const visual = (_skin$regions$get3 = skin.regions.get(slotId)) == null ? void 0 : _skin$regions$get3.get(name);
-          if (!visual || visual.kind !== 'region' && visual.kind !== 'mesh' || !visual.sequence) fail$m(`unknown sequenced attachment: ${skinId}/${slotId}/${name}`);
+          if (!visual || visual.kind !== 'region' && visual.kind !== 'mesh' || !visual.sequence) fail$q(`unknown sequenced attachment: ${skinId}/${slotId}/${name}`);
           sequences.set(visual, keys(rawKeys, duration, 'sequence key', key => {
             const mode = key.mode;
-            if (!sequenceModes.includes(mode)) fail$m('invalid sequence mode');
+            if (!sequenceModes.includes(mode)) fail$q('invalid sequence mode');
             return {
               mode,
               index: integer$2(key.index, 'sequence key index', 0, Number.MAX_SAFE_INTEGER),
@@ -155054,7 +157777,7 @@ function parseBone2dProject(text, options = {}) {
     };
   }), 'duplicate animation id');
   for (const c of constraints.values()) {
-    if (c.kind === 'slider' && c.animation !== null && !clips.has(c.animation)) fail$m('unknown slider animation');
+    if (c.kind === 'slider' && c.animation !== null && !clips.has(c.animation)) fail$q('unknown slider animation');
   }
   const rawMix = obj((_ref = selected === active ? p.mixes : obj((_sk$aside = sk.aside) !== null && _sk$aside !== void 0 ? _sk$aside : {}, 'inactive skeleton editor data').mixes) !== null && _ref !== void 0 ? _ref : {}, 'mix table');
   const mixDefault = num((_rawMix$default = rawMix.default) !== null && _rawMix$default !== void 0 ? _rawMix$default : 0, 'default mix duration', 0, 10);
@@ -155064,10 +157787,10 @@ function parseBone2dProject(text, options = {}) {
     const pair = obj(raw, 'mix pair');
     const from = str(pair.from, 'mix source'),
       to = str(pair.to, 'mix destination');
-    if (!clips.has(from) || !clips.has(to)) fail$m('unknown mix animation');
+    if (!clips.has(from) || !clips.has(to)) fail$q('unknown mix animation');
     let m = mixPairs.get(from);
     if (!m) mixPairs.set(from, m = new Map());
-    if (m.has(to)) fail$m('duplicate mix pair');
+    if (m.has(to)) fail$q('duplicate mix pair');
     m.set(to, num(pair.time, 'mix duration', 0, 10));
   }
   const affineSprites = constraints.size > 0 || bones.some(bone => bone.skinRequired || bone.inherit !== 'normal' || bone.shear[0] !== 0 || bone.shear[1] !== 0) || Array.from(clips.values()).some(clip => Array.from(clip.bones.values()).some(track => ['shear', 'shearx', 'sheary'].some(channel => track.has(channel))));
@@ -155093,14 +157816,14 @@ function arrangement(raw, setup) {
   const desired = list(raw, setup.length, 'slot order').map(entry => str(entry, 'slot id'));
   const seen = new Set(desired),
     members = new Set(setup);
-  if (seen.size !== desired.length || desired.some(id => !members.has(id))) fail$m('invalid draw order');
+  if (seen.size !== desired.length || desired.some(id => !members.has(id))) fail$q('invalid draw order');
   return desired.concat(setup.filter(id => !seen.has(id)));
 }
 function parseMesh(r, path, byBone) {
   let link;
   if (r.link != null) {
     const o = obj(r.link, 'linked mesh');
-    if (typeof o.deform !== 'boolean') fail$m('linked mesh deform mode');
+    if (typeof o.deform !== 'boolean') fail$q('linked mesh deform mode');
     link = {
       source: str(o.source, 'linked source'),
       slot: optionalStr(o.slot, 'linked slot'),
@@ -155113,13 +157836,13 @@ function parseMesh(r, path, byBone) {
     return i % 2 ? 1 - uv : uv;
   });
   const vertexCount = uvs.length / 2;
-  if (!Number.isInteger(vertexCount) || vertexCount < 3) fail$m('mesh needs at least three XY/UV pairs');
+  if (!Number.isInteger(vertexCount) || vertexCount < 3) fail$q('mesh needs at least three XY/UV pairs');
   const indices = list(r.triangles, 4095, 'mesh triangles').map(v => {
     const index = num(v, 'triangle index', 0, vertexCount - 1);
-    if (!Number.isInteger(index)) fail$m('non-integer triangle index');
+    if (!Number.isInteger(index)) fail$q('non-integer triangle index');
     return index;
   });
-  if (indices.length < 3 || indices.length % 3) fail$m('invalid triangle index count');
+  if (indices.length < 3 || indices.length % 3) fail$q('invalid triangle index count');
   return {
     kind: 'mesh',
     path,
@@ -155131,7 +157854,7 @@ function parseMesh(r, path, byBone) {
   };
 }
 function parseShape(r, byBone) {
-  if (r.sequence != null) fail$m('picture sequence requires a visual attachment');
+  if (r.sequence != null) fail$q('picture sequence requires a visual attachment');
   if (r.type === 'point') {
     return {
       kind: 'point',
@@ -155141,14 +157864,14 @@ function parseShape(r, byBone) {
     };
   }
   const count = r.weights == null ? list(r.vertices, 2048, 'shape vertices').length / 2 : list(r.weights, 1024, 'shape weights').length;
-  if (!Number.isInteger(count) || count < 3) fail$m('shape needs at least three XY pairs');
+  if (!Number.isInteger(count) || count < 3) fail$q('shape needs at least three XY pairs');
   const positions = parsePositions(r, count, byBone);
   if (r.type === 'boundingbox') return {
     kind: 'boundingbox',
     ...positions
   };
   if (r.type === 'clipping') {
-    if (typeof r.convex !== 'boolean' || typeof r.inverse !== 'boolean') fail$m('invalid clipping mode');
+    if (typeof r.convex !== 'boolean' || typeof r.inverse !== 'boolean') fail$q('invalid clipping mode');
     return {
       kind: 'clipping',
       ...positions,
@@ -155157,7 +157880,7 @@ function parseShape(r, byBone) {
       inverse: r.inverse
     };
   }
-  if (typeof r.closed !== 'boolean' || typeof r.constantSpeed !== 'boolean' || count % 3 || !r.closed && count < 6) fail$m('path needs complete in-handle, anchor and out-handle triplets');
+  if (typeof r.closed !== 'boolean' || typeof r.constantSpeed !== 'boolean' || count % 3 || !r.closed && count < 6) fail$q('path needs complete in-handle, anchor and out-handle triplets');
   return {
     kind: 'path',
     ...positions,
@@ -155171,20 +157894,20 @@ function parsePositions(r, vertexCount, byBone) {
   let deformSize = vertexCount * 2;
   if (r.weights != null) {
     const values = list(r.weights, vertexCount, 'weighted vertices');
-    if (values.length !== vertexCount || xy.length) fail$m('provide one weight list per vertex and no plain vertices');
+    if (values.length !== vertexCount || xy.length) fail$q('provide one weight list per vertex and no plain vertices');
     weights = values.map(raw => {
       const influences = list(raw, 16, 'vertex influences').map(tuple => {
         const a = list(tuple, 4, 'influence');
-        if (a.length !== 4) fail$m('influence requires [bone, x, y, weight]');
+        if (a.length !== 4) fail$q('influence requires [bone, x, y, weight]');
         const bone = str(a[0], 'influence bone');
-        if (!byBone.has(bone)) fail$m(`unknown influence bone: ${bone}`);
+        if (!byBone.has(bone)) fail$q(`unknown influence bone: ${bone}`);
         return [bone, num(a[1], 'bind x'), num(a[2], 'bind y'), num(a[3], 'influence weight', 0, 1)];
       });
-      if (!influences.length || Math.abs(influences.reduce((sum, a) => sum + a[3], 0) - 1) > 1e-4) fail$m('invalid influence weights');
+      if (!influences.length || Math.abs(influences.reduce((sum, a) => sum + a[3], 0) - 1) > 1e-4) fail$q('invalid influence weights');
       return influences;
     });
     deformSize = 2 * weights.reduce((n, influence) => n + influence.length, 0);
-  } else if (xy.length !== vertexCount * 2) fail$m('incorrect number of plain XY pairs');
+  } else if (xy.length !== vertexCount * 2) fail$q('incorrect number of plain XY pairs');
   return {
     xy,
     weights,
@@ -155423,8 +158146,8 @@ function sampleBone2dProject(project, clipId, seconds, overlays = []) {
 function sampleBone2dFrame(project, clipId, seconds, overlays, physicsStep, mix, unsolved = false, controls) {
   var _clip$duration;
   const clip = clipId === null ? undefined : project.clips.get(clipId);
-  if (clipId !== null && !clip) fail$m(`unknown animation: ${clipId}`);
-  if (!Number.isFinite(seconds)) fail$m('invalid sample time');
+  if (clipId !== null && !clip) fail$q(`unknown animation: ${clipId}`);
+  if (!Number.isFinite(seconds)) fail$q('invalid sample time');
   const time = Math.max(0, Math.min(seconds, (_clip$duration = clip == null ? void 0 : clip.duration) !== null && _clip$duration !== void 0 ? _clip$duration : 0));
   const activeBones = new Set(project.bones.filter(bone => !bone.skinRequired).map(bone => bone.id));
   const skinConstraints = new Set();
@@ -155434,7 +158157,7 @@ function sampleBone2dFrame(project, clipId, seconds, overlays, physicsStep, mix,
     const fallback = project.skins.values().next().value;
     for (const id of overlays) {
       const skin = project.skins.get(id);
-      if (!skin) fail$m(`unknown skin: ${id}`);
+      if (!skin) fail$q(`unknown skin: ${id}`);
       if (skin === fallback || selectedSkins.includes(skin)) continue;
       selectedSkins.push(skin);
       for (const constraint of skin.constraints) skinConstraints.add(constraint);
@@ -155654,7 +158377,7 @@ function solvePose(project, sample, skins, physicsStep, resets, controls) {
     }
     const held = controls == null ? void 0 : controls.heldPositions.get(id);
     if (held) m = [m[0], m[1], m[2], m[3], held[0], held[1]];
-    if (!m.every(Number.isFinite)) fail$m(`non-finite solved bone: ${id}`);
+    if (!m.every(Number.isFinite)) fail$q(`non-finite solved bone: ${id}`);
     out.set(id, m);
     return m;
   };
@@ -155745,7 +158468,7 @@ function solvePose(project, sample, skins, physicsStep, resets, controls) {
         var _children$get2;
         invalidate(child);
       }
-      if (!world.every(Number.isFinite)) fail$m(`non-finite world transform: ${id}`);
+      if (!world.every(Number.isFinite)) fail$q(`non-finite world transform: ${id}`);
       out.set(id, world);
       explicitWorld.add(id);
     };
@@ -157240,73 +159963,73 @@ const sizes = {
   circle: 3
 };
 const hex = /^#[0-9a-f]{6}$/i;
-function fail$l(message) {
+function fail$p(message) {
   throw new Error(`AIR_E_GRAPHICS_COMMAND: ${message}`);
 }
-function finite$1(values) {
-  if (!values.every(Number.isFinite)) fail$l('finite coordinates required');
+function finite$2(values) {
+  if (!values.every(Number.isFinite)) fail$p('finite coordinates required');
 }
 function solid(paint) {
   var _paint$opacity, _paint$opacity2, _paint$opacity3;
-  if (!paint || !hex.test(paint.color) || !Number.isFinite((_paint$opacity = paint.opacity) !== null && _paint$opacity !== void 0 ? _paint$opacity : 1) || ((_paint$opacity2 = paint.opacity) !== null && _paint$opacity2 !== void 0 ? _paint$opacity2 : 1) < 0 || ((_paint$opacity3 = paint.opacity) !== null && _paint$opacity3 !== void 0 ? _paint$opacity3 : 1) > 1) fail$l('use #rrggbb and opacity in [0,1]');
+  if (!paint || !hex.test(paint.color) || !Number.isFinite((_paint$opacity = paint.opacity) !== null && _paint$opacity !== void 0 ? _paint$opacity : 1) || ((_paint$opacity2 = paint.opacity) !== null && _paint$opacity2 !== void 0 ? _paint$opacity2 : 1) < 0 || ((_paint$opacity3 = paint.opacity) !== null && _paint$opacity3 !== void 0 ? _paint$opacity3 : 1) > 1) fail$p('use #rrggbb and opacity in [0,1]');
 }
 function validateAirGraphicsCommands(commands, bounds) {
-  if (!Array.isArray(commands)) fail$l('command array required');
+  if (!Array.isArray(commands)) fail$p('command array required');
   if (bounds) {
-    finite$1([bounds.x, bounds.y, bounds.width, bounds.height]);
-    if (bounds.width <= 0 || bounds.height <= 0) fail$l('positive bounds required');
+    finite$2([bounds.x, bounds.y, bounds.width, bounds.height]);
+    if (bounds.width <= 0 || bounds.height <= 0) fail$p('positive bounds required');
   }
   let path = false;
   for (const command of commands) {
-    if (!command || typeof command !== 'object') fail$l('command object required');
+    if (!command || typeof command !== 'object') fail$p('command object required');
     if (command.op in sizes) {
       const args = command.args;
-      if (!Array.isArray(args) || args.length !== sizes[command.op]) fail$l('invalid arguments');
-      finite$1(command.op === 'arc' ? args.slice(0, 5) : args);
-      if (command.op === 'arc' && typeof args[5] !== 'boolean') fail$l('arc direction must be boolean');
-      if (['arc', 'circle', 'roundRect'].includes(command.op) && args[command.op === 'roundRect' ? 4 : 2] < 0) fail$l('negative radius');
-      if (command.op === 'ellipse' && (args[2] < 0 || args[3] < 0)) fail$l('negative ellipse radius');
-      if (command.op === 'roundRect' && (args[2] <= 0 || args[3] <= 0)) fail$l('roundRect requires positive dimensions');
-      if (['lineTo', 'bezierCurveTo', 'quadraticCurveTo'].includes(command.op) && !path) fail$l('path must begin with moveTo or a shape');
+      if (!Array.isArray(args) || args.length !== sizes[command.op]) fail$p('invalid arguments');
+      finite$2(command.op === 'arc' ? args.slice(0, 5) : args);
+      if (command.op === 'arc' && typeof args[5] !== 'boolean') fail$p('arc direction must be boolean');
+      if (['arc', 'circle', 'roundRect'].includes(command.op) && args[command.op === 'roundRect' ? 4 : 2] < 0) fail$p('negative radius');
+      if (command.op === 'ellipse' && (args[2] < 0 || args[3] < 0)) fail$p('negative ellipse radius');
+      if (command.op === 'roundRect' && (args[2] <= 0 || args[3] <= 0)) fail$p('roundRect requires positive dimensions');
+      if (['lineTo', 'bezierCurveTo', 'quadraticCurveTo'].includes(command.op) && !path) fail$p('path must begin with moveTo or a shape');
       path = true;
     } else if (command.op === 'close') {
-      if (!path) fail$l('no path to close');
+      if (!path) fail$p('no path to close');
     } else if (command.op === 'fill' || command.op === 'stroke') {
       var _command$rule;
-      if (!path) fail$l('no path to paint');
+      if (!path) fail$p('no path to paint');
       const paint = command.paint;
       if (!paint || !('kind' in paint)) solid(paint);else if (paint.kind === 'pattern') {
         var _paint$textureSpace;
-        finite$1([paint.width, paint.height]);
-        if (!paint.image || paint.width <= 0 || paint.height <= 0 || !['local', 'global'].includes((_paint$textureSpace = paint.textureSpace) !== null && _paint$textureSpace !== void 0 ? _paint$textureSpace : 'local')) fail$l('invalid pattern');
+        finite$2([paint.width, paint.height]);
+        if (!paint.image || paint.width <= 0 || paint.height <= 0 || !['local', 'global'].includes((_paint$textureSpace = paint.textureSpace) !== null && _paint$textureSpace !== void 0 ? _paint$textureSpace : 'local')) fail$p('invalid pattern');
         if (paint.transform) {
-          if (paint.transform.length !== 6) fail$l('affine transform needs six values');
-          finite$1(paint.transform);
-          if (paint.transform[0] * paint.transform[3] === paint.transform[1] * paint.transform[2]) fail$l('singular pattern transform');
+          if (paint.transform.length !== 6) fail$p('affine transform needs six values');
+          finite$2(paint.transform);
+          if (paint.transform[0] * paint.transform[3] === paint.transform[1] * paint.transform[2]) fail$p('singular pattern transform');
         }
       } else if (paint.kind === 'linear' || paint.kind === 'radial') {
         if (paint.kind === 'linear') {
-          finite$1([...paint.from, ...paint.to]);
-          if (paint.from[0] === paint.to[0] && paint.from[1] === paint.to[1]) fail$l('zero gradient extent');
+          finite$2([...paint.from, ...paint.to]);
+          if (paint.from[0] === paint.to[0] && paint.from[1] === paint.to[1]) fail$p('zero gradient extent');
         } else {
-          finite$1([...paint.center, paint.radius]);
-          if (paint.radius <= 0) fail$l('positive gradient radius required');
+          finite$2([...paint.center, paint.radius]);
+          if (paint.radius <= 0) fail$p('positive gradient radius required');
         }
-        if (!Array.isArray(paint.stops) || paint.stops.length < 2) fail$l('at least two gradient stops required');
+        if (!Array.isArray(paint.stops) || paint.stops.length < 2) fail$p('at least two gradient stops required');
         let previous = -1;
         for (const stop of paint.stops) {
           solid(stop);
-          if (!Number.isFinite(stop.offset) || stop.offset < previous || stop.offset < 0 || stop.offset > 1) fail$l('ordered stops in [0,1] required');
+          if (!Number.isFinite(stop.offset) || stop.offset < previous || stop.offset < 0 || stop.offset > 1) fail$p('ordered stops in [0,1] required');
           previous = stop.offset;
         }
-      } else fail$l('unknown paint');
+      } else fail$p('unknown paint');
       if (command.op === 'stroke') {
         var _command$cap, _command$join;
         solid(command.paint);
-        finite$1([command.width]);
-        if (command.width <= 0 || !['butt', 'round', 'square'].includes((_command$cap = command.cap) !== null && _command$cap !== void 0 ? _command$cap : 'butt') || !['miter', 'round', 'bevel'].includes((_command$join = command.join) !== null && _command$join !== void 0 ? _command$join : 'miter')) fail$l('invalid stroke');
-      } else if (!['nonzero', 'evenodd'].includes((_command$rule = command.rule) !== null && _command$rule !== void 0 ? _command$rule : 'nonzero')) fail$l('invalid fill rule');
-    } else fail$l('unknown operation');
+        finite$2([command.width]);
+        if (command.width <= 0 || !['butt', 'round', 'square'].includes((_command$cap = command.cap) !== null && _command$cap !== void 0 ? _command$cap : 'butt') || !['miter', 'round', 'bevel'].includes((_command$join = command.join) !== null && _command$join !== void 0 ? _command$join : 'miter')) fail$p('invalid stroke');
+      } else if (!['nonzero', 'evenodd'].includes((_command$rule = command.rule) !== null && _command$rule !== void 0 ? _command$rule : 'nonzero')) fail$p('invalid fill rule');
+    } else fail$p('unknown operation');
   }
 }
 function nativeColor(paint) {
@@ -157315,7 +160038,7 @@ function nativeColor(paint) {
 }
 function drawAirGraphics(graphics, commands, clear = true) {
   validateAirGraphicsCommands(commands);
-  if (commands.some(command => command.op === 'fill' && ('kind' in command.paint || command.rule === 'evenodd'))) fail$l('native replay supports solid nonzero fills; use rasterizeAirGraphics for gradients/patterns/holes');
+  if (commands.some(command => command.op === 'fill' && ('kind' in command.paint || command.rule === 'evenodd'))) fail$p('native replay supports solid nonzero fills; use rasterizeAirGraphics for gradients/patterns/holes');
   if (clear) graphics.clear();
   for (const command of commands) {
     if (command.op === 'fill') {
@@ -157372,8 +160095,8 @@ function airGraphicsCommandsToSvg(commands, bounds) {
     const id = `air-paint-${defs.length}`;
     if (paint.kind === 'pattern') {
       var _paint$transform;
-      if (paint.textureSpace === 'global') fail$l('SVG export needs local pattern coordinates; transform global patterns explicitly');
-      if (!paint.sourceURL || !/^(?:data:image\/(?:png|jpeg|webp);base64,|https?:\/\/)/i.test(paint.sourceURL)) fail$l('pattern SVG needs a data:image or http(s) sourceURL');
+      if (paint.textureSpace === 'global') fail$p('SVG export needs local pattern coordinates; transform global patterns explicitly');
+      if (!paint.sourceURL || !/^(?:data:image\/(?:png|jpeg|webp);base64,|https?:\/\/)/i.test(paint.sourceURL)) fail$p('pattern SVG needs a data:image or http(s) sourceURL');
       defs.push(`<pattern id="${id}" patternUnits="userSpaceOnUse" width="${paint.width}" height="${paint.height}" patternTransform="matrix(${((_paint$transform = paint.transform) !== null && _paint$transform !== void 0 ? _paint$transform : [1, 0, 0, 1, 0, 0]).join(' ')})"><image href="${xml(paint.sourceURL)}" width="${paint.width}" height="${paint.height}" preserveAspectRatio="none" transform="translate(0 ${paint.height}) scale(1 -1)"/></pattern>`);
     } else {
       const stops = paint.stops.map(s => {
@@ -157437,7 +160160,7 @@ function airGraphicsCommandsToSvg(commands, bounds) {
         {
           const [rx, ry, w, h, radius] = a,
             r = Math.min(radius, Math.abs(w) / 2, Math.abs(h) / 2);
-          if (w < 0 || h < 0) fail$l('roundRect requires positive dimensions');
+          if (w < 0 || h < 0) fail$p('roundRect requires positive dimensions');
           move(rx, ry + r);
           line(rx, ry + h - r);
           path += `A${r} ${r} 0 0 0 ${rx + r} ${ry + h} `;
@@ -159649,12 +162372,12 @@ function textureTransform(language, sampler, uv, prefix) {
   return `${language === 'glsl1' ? 'texture2D' : 'texture'}(${sampler}, ${expr})`;
 }
 
-const TEXTURE_SLOTS = ['baseColor', 'metallicRoughness', 'normal', 'occlusion', 'emissive', 'specular', 'specularColor', 'clearcoat', 'clearcoatRoughness', 'clearcoatNormal', 'anisotropy', 'iridescence', 'iridescenceIor', 'iridescenceThickness', 'bump', 'transmission', 'volumeThickness', 'sheenColor', 'sheenRoughness'];
+const TEXTURE_SLOTS = ['baseColor', 'metallicRoughness', 'normal', 'occlusion', 'emissive', 'specular', 'specularColor', 'clearcoat', 'clearcoatRoughness', 'clearcoatNormal', 'anisotropy', 'iridescence', 'iridescenceIor', 'iridescenceThickness', 'bump', 'transmission', 'volumeThickness', 'sheenColor', 'sheenRoughness', 'parallaxHeight', 'retroreflection'];
 function physicalScalars(features) {
   return features.physical;
 }
 function slotTextureInfo(source, slot) {
-  var _source$extensions, _source$extensions$KH, _source$extensions2, _source$extensions2$K, _source$pbrMetallicRo, _source$pbrMetallicRo2, _source$extensions3, _source$extensions3$K, _source$extensions4, _source$extensions4$K, _source$extensions5, _source$extensions5$K, _source$extensions6, _source$extensions6$K, _source$extensions7, _source$extensions7$K, _source$extensions8, _source$extensions8$K, _source$extensions9, _source$extensions9$K, _source$extensions0, _source$extensions0$K, _source$extensions1, _source$extensions1$K, _source$extensions10, _source$extensions10$, _source$extensions11, _source$extensions11$, _source$extensions12, _source$extensions12$;
+  var _source$extensions, _source$extensions$KH, _source$extensions2, _source$extensions2$K, _source$pbrMetallicRo, _source$pbrMetallicRo2, _source$extensions3, _source$extensions3$K, _source$extensions4, _source$extensions4$K, _source$extensions5, _source$extensions5$K, _source$extensions6, _source$extensions6$K, _source$extensions7, _source$extensions7$K, _source$extensions8, _source$extensions8$K, _source$extensions9, _source$extensions9$K, _source$extensions0, _source$extensions0$K, _source$extensions1, _source$extensions1$K, _source$extensions10, _source$extensions10$, _source$extensions11, _source$extensions11$, _source$extensions12, _source$extensions12$, _source$extensions13, _source$extensions13$, _source$extensions14, _source$extensions14$;
   switch (slot) {
     case 'sheenColor':
       return (_source$extensions = source.extensions) == null ? void 0 : (_source$extensions$KH = _source$extensions.KHR_materials_sheen) == null ? void 0 : _source$extensions$KH.sheenColorTexture;
@@ -159688,12 +162411,16 @@ function slotTextureInfo(source, slot) {
       return (_source$extensions0 = source.extensions) == null ? void 0 : (_source$extensions0$K = _source$extensions0.KHR_materials_iridescence) == null ? void 0 : _source$extensions0$K.iridescenceIorTexture;
     case 'iridescenceThickness':
       return (_source$extensions1 = source.extensions) == null ? void 0 : (_source$extensions1$K = _source$extensions1.KHR_materials_iridescence) == null ? void 0 : _source$extensions1$K.iridescenceThicknessTexture;
+    case 'retroreflection':
+      return (_source$extensions10 = source.extensions) == null ? void 0 : (_source$extensions10$ = _source$extensions10.KHR_materials_retroreflection) == null ? void 0 : _source$extensions10$.retroreflectionTexture;
+    case 'parallaxHeight':
+      return (_source$extensions11 = source.extensions) == null ? void 0 : (_source$extensions11$ = _source$extensions11.AIR_materials_parallax_occlusion) == null ? void 0 : _source$extensions11$.heightTexture;
     case 'bump':
-      return (_source$extensions10 = source.extensions) == null ? void 0 : (_source$extensions10$ = _source$extensions10.EXT_materials_bump) == null ? void 0 : _source$extensions10$.bumpTexture;
+      return (_source$extensions12 = source.extensions) == null ? void 0 : (_source$extensions12$ = _source$extensions12.EXT_materials_bump) == null ? void 0 : _source$extensions12$.bumpTexture;
     case 'transmission':
-      return (_source$extensions11 = source.extensions) == null ? void 0 : (_source$extensions11$ = _source$extensions11.KHR_materials_transmission) == null ? void 0 : _source$extensions11$.transmissionTexture;
+      return (_source$extensions13 = source.extensions) == null ? void 0 : (_source$extensions13$ = _source$extensions13.KHR_materials_transmission) == null ? void 0 : _source$extensions13$.transmissionTexture;
     case 'volumeThickness':
-      return (_source$extensions12 = source.extensions) == null ? void 0 : (_source$extensions12$ = _source$extensions12.KHR_materials_volume) == null ? void 0 : _source$extensions12$.thicknessTexture;
+      return (_source$extensions14 = source.extensions) == null ? void 0 : (_source$extensions14$ = _source$extensions14.KHR_materials_volume) == null ? void 0 : _source$extensions14$.thicknessTexture;
   }
 }
 function createMaterialFeatures(index, source) {
@@ -160134,8 +162861,16 @@ function tangents(channels, indices, coordinates) {
   return out;
 }
 
-const UV_SLOTS = [['albedoMap', 'ALBEDO_UV', 'airAlbedo'], ['metallicRoughnessMap', 'PBR_UV', 'airMetallicRoughness'], ['normalMap', 'NORMAL_UV', 'airNormal'], ['occlusionMap', 'OCCLUSION_UV', 'airOcclusion'], ['emissiveMap', 'EMISSIVE_UV', 'airEmissive'], ['specularMap', 'SPECULAR_UV', 'airSpecular'], ['specularColorMap', 'SPECULARCOLOR_UV', 'airSpecularColor'], ['clearcoatMap', 'CLEARCOAT_UV', 'airClearcoat'], ['clearcoatRoughnessMap', 'CLEARCOATROUGHNESS_UV', 'airClearcoatRoughness'], ['clearcoatNormalMap', 'CLEARCOATNORMAL_UV', 'airClearcoatNormal'], ['anisotropyMap', 'ANISOTROPY_UV', 'airAnisotropy'], ['iridescenceMap', 'IRIDESCENCE_UV', 'airIridescence'], ['iridescenceIorMap', 'IRIDESCENCEIOR_UV', 'airIridescenceIor'], ['iridescenceThicknessMap', 'IRIDESCENCETHICKNESS_UV', 'airIridescenceThickness'], ['bumpMap', 'BUMP_UV', 'airBump'], ['transmissionMap', 'TRANSMISSION_UV', 'airTransmission'], ['volumeThicknessMap', 'VOLUMETHICKNESS_UV', 'airVolumeThickness'], ['sheenColorMap', 'SHEENCOLOR_UV', 'airSheenColor'], ['sheenRoughnessMap', 'SHEENROUGHNESS_UV', 'airSheenRoughness']];
+const airDirectGGXShader = ['#if USE_AIR_DIRECT_MULTISCATTER || USE_AIR_RETROREFLECTION || USE_AIR_IBL_MULTISCATTER', 'vec2 airGGXDirectionalAB(float x, float y) {', 'x=clamp(x,0.1,1.0); y=clamp(y,0.002,1.0);', 'float xx=x*x; float yy=y*y;', 'vec4 a=vec4(0.1003,0.9345,1.0,1.0);', 'a+=x*vec4(-0.6303,-2.323,-1.765,0.2281);', 'a+=y*vec4(9.748,2.229,8.263,15.94);', 'a+=x*y*vec4(-2.038,-3.748,11.53,-55.83);', 'a+=xx*vec4(29.34,1.424,28.96,13.08);', 'a+=yy*vec4(-8.245,-0.7684,-7.507,41.26);', 'a+=xx*y*vec4(-26.44,1.436,-36.11,54.9);', 'a+=x*yy*vec4(19.99,0.2913,15.86,300.2);', 'a+=xx*yy*vec4(-5.448,0.6286,33.37,-285.1);', 'vec2 p=clamp(a.xy/max(a.zw,vec2(1e-5)),0.0,1.0);', 'return p;', '}', 'float airDirectEss(float x,float y){vec2 p=airGGXDirectionalAB(x,y);return clamp(p.x+p.y,0.05,1.0);}', 'float airDirectIsoDV(float alpha, vec3 n, vec3 h, vec3 v, vec3 l) {', 'float nv=max(dot(n,v),0.0), nl=max(dot(n,l),0.0), nh=max(dot(n,h),0.0);', 'if(nv<=0.0||nl<=0.0)return 0.0;', 'float aa=alpha*alpha; float d=1.0+nh*nh*(aa-1.0);', 'float D=aa/max(PI*d*d,1e-10);', 'float vis=0.5/max(nl*sqrt(nv*nv+aa*(1.0-nv*nv))+nv*sqrt(nl*nl+aa*(1.0-nl*nl)),1e-6);', 'return D*vis;', '}', 'vec3 airDirectCompensation(vec3 f,float ess){return vec3(1.0)+clamp(f,0.0,1.0)*(1.0/max(ess,0.05)-1.0);}', '#if USE_AIR_IBL_MULTISCATTER', 'void airIBLMultipleScatter(vec2 ab,vec3 f0,vec3 f90,out vec3 single,out vec3 multiple){', 'ab/=max(ab.x+ab.y,1.0);', 'float ess=ab.x+ab.y;float ems=1.0-ess;', 'single=f0*ab.x+f90*ab.y;', 'vec3 favg=f0+(f90-f0)*(1.0/21.0);', 'multiple=single*favg*ems/max(vec3(1.0)-favg*ems,vec3(1e-5));', '}', '#endif', '#endif'].join('\n');
+
+const AIR_SHEEN_ENERGY_GRID = [0.89873842, 0.95141361, 0.91160161, 0.85406546, 0.79812822, 0.74859238, 0.70606296, 0.66992502, 0.63928148, 0.61325472, 0.59107476, 0.57209383, 0.55577655, 0.54168354, 0.52945483, 0.51879523, 0.50946209, 0.50125527, 0.49400906, 0.46710985, 0.61761449, 0.65848917, 0.65719059, 0.64039114, 0.61874124, 0.59661035, 0.57576285, 0.55683221, 0.53995067, 0.52503203, 0.51190277, 0.50036375, 0.49021869, 0.48128657, 0.47340603, 0.46643596, 0.46025430, 0.45475614, 0.23767979, 0.40050003, 0.47785827, 0.50911264, 0.51776005, 0.51553620, 0.50828366, 0.49896057, 0.48907704, 0.47939456, 0.47027870, 0.46188324, 0.45424888, 0.44735743, 0.44116172, 0.43560228, 0.43061646, 0.42614331, 0.42212594, 0.11673295, 0.25696768, 0.34577261, 0.39454140, 0.41945240, 0.43081104, 0.43456175, 0.43409689, 0.43136636, 0.42749944, 0.42315120, 0.41869849, 0.41435303, 0.41022795, 0.40637746, 0.40282094, 0.39955750, 0.39657499, 0.39385545, 0.05476399, 0.16210289, 0.24828751, 0.30466636, 0.33933772, 0.35997484, 0.37180937, 0.37816776, 0.38113436, 0.38201637, 0.38163743, 0.38051843, 0.37898922, 0.37725798, 0.37545501, 0.37366043, 0.37192209, 0.37026702, 0.36870894, 0.02431005, 0.10001246, 0.17626804, 0.23373608, 0.27345964, 0.30009909, 0.31772928, 0.32928772, 0.33677811, 0.34154475, 0.34448688, 0.34620726, 0.34711146, 0.34747336, 0.34747856, 0.34725315, 0.34688284, 0.34642591, 0.34592182, 0.01011167, 0.06004294, 0.12330113, 0.17769222, 0.21904945, 0.24915719, 0.27074752, 0.28617462, 0.29721332, 0.30514036, 0.31085836, 0.31500199, 0.31801771, 0.32022061, 0.32183411, 0.32301759, 0.32388544, 0.32452033, 0.32498241, 0.00389818, 0.03488627, 0.08468756, 0.13351736, 0.17405742, 0.20566395, 0.22972235, 0.24790602, 0.26166431, 0.27213027, 0.28015371, 0.28636078, 0.29120983, 0.29503626, 0.29808624, 0.30054144, 0.30253685, 0.30417353, 0.30552779, 0.00137499, 0.01949513, 0.05689129, 0.09888479, 0.13690240, 0.16848347, 0.19378949, 0.21378966, 0.22955263, 0.24201465, 0.25192972, 0.25988267, 0.26631940, 0.27157762, 0.27591303, 0.27951986, 0.28254646, 0.28510691, 0.28728964, 0.00043677, 0.01039941, 0.03720946, 0.07195335, 0.10632631, 0.13671791, 0.16227256, 0.18328872, 0.20043273, 0.21441019, 0.22584733, 0.23526133, 0.24306505, 0.24958296, 0.25506858, 0.25971994, 0.26369220, 0.26710759, 0.27006296, 0.00012245, 0.00524549, 0.02355970, 0.05123911, 0.08130403, 0.10963874, 0.13462791, 0.15597579, 0.17395243, 0.18901534, 0.20164053, 0.21225667, 0.22122633, 0.22884716, 0.23536003, 0.24095884, 0.24579960, 0.25000813, 0.25368630, 0.00002950, 0.00247092, 0.01433462, 0.03553053, 0.06098459, 0.08664218, 0.11040888, 0.13150309, 0.14982743, 0.16558793, 0.17909623, 0.19067656, 0.20062683, 0.20920594, 0.21663279, 0.22308989, 0.22872858, 0.23367404, 0.23802998, 0.00000589, 0.00106866, 0.00829750, 0.02382991, 0.04465125, 0.06721902, 0.08924172, 0.10958249, 0.12782408, 0.14393002, 0.15804083, 0.17036463, 0.18112287, 0.19052539, 0.19876064, 0.20599315, 0.21236439, 0.21799500, 0.22298747, 0.00000092, 0.00041409, 0.00450426, 0.01531139, 0.03169336, 0.05093360, 0.07080878, 0.08997147, 0.10774750, 0.12387754, 0.13833081, 0.15119173, 0.16259571, 0.17269461, 0.18163886, 0.18956886, 0.19661143, 0.20287893, 0.20846972, 0.00000010, 0.00013843, 0.00224340, 0.00928978, 0.02158597, 0.03740861, 0.05483643, 0.07246317, 0.08943301, 0.10529272, 0.11984615, 0.13304986, 0.14494593, 0.15562055, 0.16517932, 0.17373286, 0.18138883, 0.18824773, 0.19440111, 0.00000001, 0.00003747, 0.00098830, 0.00519679, 0.01387471, 0.02631396, 0.04108624, 0.05687909, 0.07273987, 0.08805872, 0.10248535, 0.11584779, 0.12808937, 0.13922419, 0.14930690, 0.15841313, 0.16662710, 0.17403412, 0.18071623, 0.00000000, 0.00000726, 0.00035891, 0.00256248, 0.00816420, 0.01735834, 0.02934830, 0.04306352, 0.05754664, 0.07207549, 0.08616191, 0.09950773, 0.11195412, 0.12343772, 0.13395682, 0.14354725, 0.15226581, 0.16017933, 0.16735781, 0.00000000, 0.00000073, 0.00009015, 0.00100037, 0.00410911, 0.01028282, 0.01943618, 0.03087943, 0.04374760, 0.05725672, 0.07080148, 0.08396285, 0.09647817, 0.10820235, 0.11907260, 0.12908050, 0.13825164, 0.14663128, 0.15427488, 0.00000000, 0.00000000, 0.00000595, 0.00019531, 0.00140707, 0.00485574, 0.01118297, 0.02020517, 0.03125000, 0.04352741, 0.05633982, 0.06915537, 0.08160766, 0.09346671, 0.10460448, 0.11496430, 0.12453694, 0.13334314, 0.14142136];
+const airSheenIBLShader = ['#if USE_AIR_SHEEN && USE_AIR_IBL_MULTISCATTER', 'const float airSheenEnergyGrid[361]=float[361](' + AIR_SHEEN_ENERGY_GRID.map(v => v.toFixed(8)).join(',') + ');', 'float airSheenDirectionalEnergy(float nv,float rough){', 'vec2 uv=(clamp(vec2(rough,nv),vec2(0.1),vec2(1.0))-vec2(0.1))*20.0;', 'ivec2 ij=ivec2(min(floor(uv),vec2(17.0))); vec2 f=uv-vec2(ij);', 'int k=ij.y*19+ij.x;', 'return mix(mix(airSheenEnergyGrid[k],airSheenEnergyGrid[k+1],f.x),mix(airSheenEnergyGrid[k+19],airSheenEnergyGrid[k+20],f.x),f.y);', '}', '#endif'].join('\n');
+
+const UV_SLOTS = [['albedoMap', 'ALBEDO_UV', 'airAlbedo'], ['metallicRoughnessMap', 'PBR_UV', 'airMetallicRoughness'], ['normalMap', 'NORMAL_UV', 'airNormal'], ['occlusionMap', 'OCCLUSION_UV', 'airOcclusion'], ['emissiveMap', 'EMISSIVE_UV', 'airEmissive'], ['specularMap', 'SPECULAR_UV', 'airSpecular'], ['specularColorMap', 'SPECULARCOLOR_UV', 'airSpecularColor'], ['clearcoatMap', 'CLEARCOAT_UV', 'airClearcoat'], ['clearcoatRoughnessMap', 'CLEARCOATROUGHNESS_UV', 'airClearcoatRoughness'], ['clearcoatNormalMap', 'CLEARCOATNORMAL_UV', 'airClearcoatNormal'], ['anisotropyMap', 'ANISOTROPY_UV', 'airAnisotropy'], ['iridescenceMap', 'IRIDESCENCE_UV', 'airIridescence'], ['iridescenceIorMap', 'IRIDESCENCEIOR_UV', 'airIridescenceIor'], ['iridescenceThicknessMap', 'IRIDESCENCETHICKNESS_UV', 'airIridescenceThickness'], ['bumpMap', 'BUMP_UV', 'airBump'], ['transmissionMap', 'TRANSMISSION_UV', 'airTransmission'], ['volumeThicknessMap', 'VOLUMETHICKNESS_UV', 'airVolumeThickness'], ['sheenColorMap', 'SHEENCOLOR_UV', 'airSheenColor'], ['sheenRoughnessMap', 'SHEENROUGHNESS_UV', 'airSheenRoughness'], ['parallaxHeightMap', 'PARALLAX_UV', 'airParallax'], ['retroreflectionMap', 'RETROREFLECTION_UV', 'airRetroreflection']];
 const UV_UNIFORMS = UV_SLOTS.map(([,, prefix]) => `${prefix}UV0`).concat(UV_SLOTS.map(([,, prefix]) => `${prefix}UV1`));
+function appendGLTFUVConstants(source) {
+  return source.replace(/(uniform\s+Constants\s*\{)([^}]*)(\})/g, (_match, start, body, end) => `${start}${body}${UV_UNIFORMS.map(name => `vec4 ${name};`).join('\n')}\n${end}`);
+}
 function gltfEffect() {
   const name = 'air-gltf-standard';
   const existing = EffectAsset.get(name);
@@ -160200,6 +162935,12 @@ function gltfEffect() {
       name: 'AIR_GLTF_OPAQUE',
       type: 'boolean'
     }, {
+      name: 'AIR_GLTF_NORMAL_RG',
+      type: 'boolean'
+    }, {
+      name: 'AIR_GLTF_NORMAL_SNORM',
+      type: 'boolean'
+    }, {
       name: 'OCCLUSION_UV',
       type: 'string',
       options: ['v_uv', 'v_uv1']
@@ -160212,7 +162953,7 @@ function gltfEffect() {
         if (language === 'glsl1') {
           shader[language][stage] = `${UV_UNIFORMS.map(name => `uniform highp vec4 ${name};`).join('\n')}\n${shader[language][stage]}`;
         } else {
-          shader[language][stage] = shader[language][stage].replace(/(uniform Constants\s*\{)([^}]*)(\})/g, (_match, start, body, end) => `${start}${body}${UV_UNIFORMS.map(name => `vec4 ${name};`).join('\n')}\n${end}`);
+          shader[language][stage] = appendGLTFUVConstants(shader[language][stage]);
         }
       }
       shader[language].vert = shader[language].vert.replace('v_tangent.w = In.tangent.w;', 'v_tangent.w = In.tangent.w * sign(dot(cross(matWorld[0].xyz, matWorld[1].xyz), matWorld[2].xyz));');
@@ -160225,6 +162966,7 @@ function gltfEffect() {
         }
       }
       shader[language].frag = shader[language].frag.replace('baseColor.rgb *= SRGBToLinear(v_color.rgb);', 'baseColor.rgb *= v_color.rgb;').replace(/pbr.x \*= (texture2D|texture)\(occlusionMap, PBR_UV\).r;/g, 'pbr.x = mix(1.0, $1(occlusionMap, OCCLUSION_UV).r, pbrParams.x);').replace('s.occlusion = pbr.x;', '#if !USE_OCCLUSION_MAP\npbr.x = 1.0;\n#endif\ns.occlusion = pbr.x;').replace('s.albedo = baseColor;', '#if AIR_GLTF_OPAQUE\nbaseColor.a = 1.0;\n#endif\ns.albedo = baseColor;').replace('vec4 color = CCStandardShadingBase(s, v_shadowPos);', '#if AIR_GLTF_UNLIT\nvec4 color = s.albedo;\n#else\nvec4 color = CCStandardShadingBase(s, v_shadowPos);\n#endif').replace(/return gamma \* gamma;/g, 'return mix(gamma / 12.92, pow((gamma + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), gamma));');
+      shader[language].frag = shader[language].frag.replace(/vec3 nmmp = (texture2D|texture)\(normalMap, NORMAL_UV\)\.xyz - vec3\(0\.5\);/g, 'vec3 nmmp = $1(normalMap, NORMAL_UV).xyz - vec3(0.5);\n' + '#if AIR_GLTF_NORMAL_RG\n' + '#if AIR_GLTF_NORMAL_SNORM\nvec2 encodedXY = nmmp.xy + vec2(0.5);\n#else\nvec2 encodedXY = 2.0 * nmmp.xy;\n#endif\n' + 'nmmp = 0.5 * vec3(encodedXY, sqrt(max(0.0, 1.0 - dot(encodedXY, encodedXY))));\n#endif');
       for (const [sampler, uv, prefix] of UV_SLOTS) {
         const expression = `vec2(dot(${prefix}UV0.xyz, vec3(${uv}, 1.0)), dot(${prefix}UV1.xyz, vec3(${uv}, 1.0)))`;
         shader[language].frag = shader[language].frag.replace(new RegExp(`((?:texture|texture2D)\\(\\s*${sampler}\\s*,\\s*)${uv}(?=\\s*\\))`, 'g'), `$1${expression}`);
@@ -160233,6 +162975,15 @@ function gltfEffect() {
   }
   effect.onLoaded();
   return effect;
+}
+
+const airVoxelProbeDiffuseShader = ['#if USE_AIR_VOXEL_PROBES', 'vec3 airVoxelProbeMix(vec3 base,vec3 world,vec3 n){', 'float strength=clamp(airVoxelProbeOrigin.w,0.0,1.0);if(strength<=0.0)return base;', 'vec3 dim=airVoxelProbeDims.xyz;vec3 q=(world-airVoxelProbeOrigin.xyz)*airVoxelProbeInvStep.xyz;', 'if(any(lessThan(q,vec3(-0.5)))||any(greaterThan(q,dim-0.5)))return base;', 'q=clamp(q,vec3(0.0),dim-1.0);ivec3 a=ivec3(floor(q)),b=min(a+ivec3(1),ivec3(dim)-1);vec3 f=fract(q);', 'n=normalize(n);float x=n.x,y=n.y,z=n.z;', 'float sh[9];sh[0]=0.2820947918;sh[1]=0.4886025119*y*(2.0/3.0);sh[2]=0.4886025119*z*(2.0/3.0);sh[3]=0.4886025119*x*(2.0/3.0);', 'sh[4]=1.0925484306*x*y*0.25;sh[5]=1.0925484306*y*z*0.25;sh[6]=0.9461746958*(z*z-1.0/3.0)*0.25;sh[7]=1.0925484306*x*z*0.25;sh[8]=0.5462742153*(x*x-y*y)*0.25;', 'vec3 result=vec3(0.0);', 'for(int i=0;i<8;i++){ivec3 pick=ivec3(i%2,(i/2)%2,i/4);vec3 w=mix(1.0-f,f,vec3(pick));float weight=w.x*w.y*w.z;if(weight<=0.0)continue;', 'ivec3 p=ivec3(mix(vec3(a),vec3(b),vec3(pick)));int row=p.x+int(dim.x)*(p.y+int(dim.y)*p.z);vec3 rad=vec3(0.0);', 'for(int k=0;k<9;k++){rad+=texelFetch(airVoxelProbeTex,ivec2(k,row),0).rgb*sh[k];}result+=rad*weight;}', 'return mix(base,max(result,vec3(0.0)),strength);}', '#endif'].join('\n');
+
+const airRetroShader = ['#if USE_AIR_RETROREFLECTION', 'vec3 airRetroFresnel(vec3 f0,vec3 f90,vec3 v,vec3 h){return f0+(f90-f0)*pow(1.0-clamp(dot(v,h),0.0,1.0),5.0);}', 'void airRetroEvaluate(float rough,vec3 n,vec3 v,vec3 l,vec3 f0,vec3 f90,out vec3 spec,out float remaining){', 'float alpha=max(rough*rough,0.002); vec3 vr=normalize(2.0*n*dot(n,v)-v);', 'vec3 hv=l+v; vec3 hr=l+vr;', 'hv=length(hv)>1e-6?normalize(hv):n; hr=length(hr)>1e-6?normalize(hr):n;', 'vec3 f=airRetroFresnel(f0,f90,v,hv); vec3 fr=airRetroFresnel(f0,f90,vr,hr);', 'float a=airDirectIsoDV(alpha,n,hv,v,l), ar=airDirectIsoDV(alpha,n,hr,vr,l);', 'float proxyAlpha=alpha;', '#if USE_AIR_ANISOTROPY', 'if(airAnisoStrength>0.0){a=airAnisoVisibility(rough,n,hv,v,l); ar=airAnisoVisibility(rough,n,hr,vr,l); proxyAlpha=sqrt(alpha*mix(alpha,1.0,airAnisoStrength*airAnisoStrength));}', '#endif', '#if USE_AIR_DIRECT_MULTISCATTER', 'float ess=airDirectEss(clamp(dot(n,v),0.0,1.0),proxyAlpha);', 'f*=airDirectCompensation(f,ess); fr*=airDirectCompensation(fr,ess);', '#endif', 'float w=clamp(airRetroWeight,0.0,1.0); spec=mix(f*a,fr*ar,w);', 'vec3 reflected=clamp(mix(f,fr,w),0.0,1.0); remaining=1.0-max(reflected.r,max(reflected.g,reflected.b));', '}', '#endif'].join('\n');
+
+function airParallaxShader(language) {
+  const sample = language === 'glsl1' ? 'texture2D(parallaxHeightMap,q).r' : 'textureLod(parallaxHeightMap,q,lod).r';
+  return ['#if USE_AIR_PARALLAX', 'vec3 airPomTrace=vec3(0.0); vec2 airPomDelta=vec2(0.0);', 'vec2 airPomUV(vec2 uv,float bit) {', 'float selected=mod(floor(airParallaxMask.x/bit),2.0);', 'return selected>0.5?clamp(uv+airPomDelta,0.0,1.0):uv;', '}', '#define AIR_POM_SLOT_UV(uv,bit) airPomUV(uv,bit)', 'vec2 airPomHeightUV(vec2 uv){return vec2(dot(airParallaxUV0.xyz,vec3(uv,1.0)),dot(airParallaxUV1.xyz,vec3(uv,1.0)));}', 'float airPomRecess(vec2 uv,float lod){vec2 q=clamp(airPomHeightUV(clamp(uv,0.0,1.0)),0.0,1.0); return 1.0-clamp(' + sample + ',0.0,1.0);}', 'vec3 airMarchParallax(vec2 rawUV) {', 'vec2 uv=clamp(rawUV,0.0,1.0);', 'vec3 px=dFdx(v_position),py=dFdy(v_position); vec2 ux=dFdx(rawUV),uy=dFdy(rawUV);', 'vec2 hu=airPomHeightUV(rawUV); vec2 hx=dFdx(hu),hy=dFdy(hu); float lod=0.0;', ...(language === 'glsl1' ? [] : ['vec2 ts=vec2(textureSize(parallaxHeightMap,0)); lod=max(0.0,log2(max(max(length(hx*ts),length(hy*ts)),1e-6)));']), 'float det=ux.x*uy.y-ux.y*uy.x;', 'if(abs(det)<1e-12 || airParallaxParams.x<=0.0) return vec3(rawUV,0.0);', 'vec3 n=normalize(v_normal); vec3 pU=(px*uy.y-py*ux.y)/det; vec3 pV=(py*ux.x-px*uy.x)/det;', 'vec3 t=pU-n*dot(n,pU); if(dot(t,t)<1e-12) return vec3(rawUV,0.0);', 't=normalize(t); vec3 b=normalize(cross(n,t))*((dot(cross(n,t),pV)<0.0)?-1.0:1.0);', 'vec3 v=abs(cc_matProj[3][3])>0.5?normalize(cc_matViewInv[2].xyz):normalize(cc_cameraPos.xyz-v_position);', 'float vz=dot(n,v); if(vz<=0.0) return vec3(rawUV,0.0);', 'vec2 shift=vec2(dot(t,v),dot(b,v))*airParallaxParams.x/max(vz,0.05);', 'int count=int(mix(airParallaxParams.z,airParallaxParams.y,clamp(vz,0.0,1.0)));', 'if(airPomRecess(uv,lod)<=0.0) return vec3(uv,0.0);', 'float lo=0.0,hi=1.0; float stepSize=1.0/float(count);', 'for(int i=1;i<=64;i++){if(i>count) break; float d=min(1.0,float(i)*stepSize);', 'if(d>=airPomRecess(uv-shift*d,lod)){hi=d;break;} lo=d;}', 'for(int i=0;i<7;i++){float m=(lo+hi)*0.5; if(m>=airPomRecess(uv-shift*m,lod))hi=m;else lo=m;}', 'return vec3(clamp(uv-shift*hi,0.0,1.0),hi);', '}', '#else', '#define AIR_POM_SLOT_UV(uv,bit) uv', '#endif'].join('\n');
 }
 
 const SHEEN_CONSTANT = 'airSheen';
@@ -160246,6 +162997,12 @@ const TRANSMISSION_CONSTANT = 'airTransmission';
 const ATTENUATION_CONSTANT = 'airAttenuation';
 const SCENE_INFO_CONSTANT = 'airSceneColorInfo';
 const OPTICS_CONSTANT = 'airTransmissionOptics';
+const POM_CONSTANT = 'airParallaxParams',
+  POM_MASK = 'airParallaxMask';
+const RETRO_CONSTANT = 'airRetroreflectionParams';
+const VOXEL_ORIGIN = 'airVoxelProbeOrigin',
+  VOXEL_STEP = 'airVoxelProbeInvStep',
+  VOXEL_DIMS = 'airVoxelProbeDims';
 const PHYSICAL_SAMPLERS = [{
   name: 'specularMap',
   binding: 15,
@@ -160306,6 +163063,18 @@ const PHYSICAL_SAMPLERS = [{
   name: 'sheenRoughnessMap',
   binding: 29,
   macro: 'USE_AIR_SHEEN_ROUGHNESS_MAP'
+}, {
+  name: 'parallaxHeightMap',
+  binding: 30,
+  macro: 'USE_AIR_PARALLAX'
+}, {
+  name: 'retroreflectionMap',
+  binding: 31,
+  macro: 'USE_AIR_RETROREFLECTION_MAP'
+}, {
+  name: 'airVoxelProbeTex',
+  binding: 32,
+  macro: 'USE_AIR_VOXEL_PROBES'
 }];
 function physicalParams(ior, specularFactor0, emissiveStrength) {
   check(ior >= 1 && Number.isFinite(ior), 'KHR_materials_ior.ior must be finite and >= 1');
@@ -160329,6 +163098,7 @@ function gltfPhysicalEffect() {
   effect.shaders = JSON.parse(JSON.stringify(base.shaders));
   effect.techniques = JSON.parse(JSON.stringify(base.techniques));
   for (const shader of effect.shaders) {
+    var _shader$descriptors;
     const oldName = shader.name;
     shader.name = `${name}|${oldName.split('|').slice(1).join('|')}`;
     shader.hash = (shader.hash ^ 0x4cc68d23) >>> 0;
@@ -160393,6 +163163,38 @@ function gltfPhysicalEffect() {
     }, {
       name: 'USE_AIR_ANISOTROPY',
       type: 'boolean'
+    }, {
+      name: 'AIR_PHYSICAL_TANGENT_SPACE',
+      type: 'boolean'
+    }, {
+      name: 'USE_AIR_DIRECT_MULTISCATTER',
+      type: 'boolean'
+    }, {
+      name: 'USE_AIR_IBL_MULTISCATTER',
+      type: 'boolean'
+    }, {
+      name: 'USE_AIR_IOR',
+      type: 'boolean'
+    }, {
+      name: 'USE_AIR_VOXEL_PROBES',
+      type: 'boolean'
+    }, {
+      name: 'USE_AIR_PARALLAX',
+      type: 'boolean'
+    }, {
+      name: 'USE_AIR_RETROREFLECTION',
+      type: 'boolean'
+    }, {
+      name: 'USE_AIR_RETROREFLECTION_MAP',
+      type: 'boolean'
+    }, {
+      name: 'RETROREFLECTION_UV',
+      type: 'string',
+      options: ['v_uv', 'v_uv1']
+    }, {
+      name: 'PARALLAX_UV',
+      type: 'string',
+      options: ['v_uv', 'v_uv1']
     }, {
       name: 'USE_AIR_ANISOTROPY_MAP',
       type: 'boolean'
@@ -160485,23 +163287,34 @@ function gltfPhysicalEffect() {
       if (!block.members.some(m => m.name === BUMP_CONSTANT)) {
         block.members.push(new Uniform(BUMP_CONSTANT, Type.FLOAT4, 1));
       }
-      for (const member of [TRANSMISSION_CONSTANT, ATTENUATION_CONSTANT, SCENE_INFO_CONSTANT, OPTICS_CONSTANT]) {
+      for (const member of [TRANSMISSION_CONSTANT, ATTENUATION_CONSTANT, SCENE_INFO_CONSTANT, OPTICS_CONSTANT, POM_CONSTANT, POM_MASK, RETRO_CONSTANT, VOXEL_ORIGIN, VOXEL_STEP, VOXEL_DIMS]) {
         if (!block.members.some(m => m.name === member)) {
           block.members.push(new Uniform(member, Type.FLOAT4, 1));
         }
       }
     }
-    const samplers = shader.samplerTextures || [];
+    const materialDescriptors = (_shader$descriptors = shader.descriptors) == null ? void 0 : _shader$descriptors.find(descriptor => descriptor.rate === UpdateFrequency.PER_BATCH);
     for (const sampler of PHYSICAL_SAMPLERS) {
-      if (!samplers.some(s => s.name === sampler.name)) {
-        shader.samplerTextures.push({
-          name: sampler.name,
-          type: Type.SAMPLER2D,
-          count: 1,
-          defines: [sampler.macro],
-          stageFlags: 16,
-          binding: sampler.binding
+      const entry = {
+        name: sampler.name,
+        type: Type.SAMPLER2D,
+        count: 1,
+        defines: [sampler.macro],
+        stageFlags: 16,
+        binding: sampler.binding,
+        sampleType: SampleType.FLOAT
+      };
+      if (!shader.samplerTextures.some(s => s.name === sampler.name)) shader.samplerTextures.push(entry);
+      if (materialDescriptors && !materialDescriptors.samplerTextures.some(s => s.name === sampler.name)) {
+        materialDescriptors.samplerTextures.push({
+          ...entry
         });
+      }
+    }
+    for (const attr of (_shader$attributes = shader.attributes) !== null && _shader$attributes !== void 0 ? _shader$attributes : []) {
+      var _shader$attributes;
+      if (attr.name === 'a_tangent') {
+        attr.defines = attr.defines.map(d => d === 'USE_NORMAL_MAP' ? 'AIR_PHYSICAL_TANGENT_SPACE' : d);
       }
     }
     for (const language of ['glsl1', 'glsl3', 'glsl4']) {
@@ -160510,20 +163323,21 @@ function gltfPhysicalEffect() {
       if (!stage) {
         continue;
       }
-      let frag = stage.frag;
+      stage.vert = stage.vert.replace(/\bUSE_NORMAL_MAP\b/g, 'AIR_PHYSICAL_TANGENT_SPACE');
+      let frag = stage.frag.replace(/(#if\s+)USE_NORMAL_MAP(?=\s*\n[^\n]*\bv_tangent\s*;)/g, '$1AIR_PHYSICAL_TANGENT_SPACE');
       const nl = String.fromCharCode(10);
       const samplerDecls = PHYSICAL_SAMPLERS.map(s => `#if ${s.macro}\n${language === 'glsl4' ? `layout(set = 1, binding = ${s.binding}) ` : ''}uniform lowp sampler2D ${s.name};\n#endif`).join(nl);
-      const texVar = `#if USE_AIR_SHEEN\nvec3 airSheenColorTex = vec3(0.0);\nfloat airSheenRoughTex = 0.0;\n#endif\n` + `#if USE_AIR_SPECULAR_MAP\nfloat airSpecScale = 1.0;\n#endif\n` + `#if USE_AIR_SPECULAR_COLOR_MAP\nvec3 airSpecColor = vec3(1.0);\n#endif\n` + `#if USE_AIR_CLEARCOAT\nfloat airCCFactorTex = 1.0;\nfloat airCCRoughTex = 0.0;\nvec3 airCCNormal = vec3(0.0, 0.0, 1.0);\n#endif\n` + `#if USE_AIR_ANISOTROPY\nvec3 airAnisoT = vec3(1.0, 0.0, 0.0);\nvec3 airAnisoB = vec3(0.0, 1.0, 0.0);\nfloat airAnisoStrength = 0.0;\n#endif\n` + `#if USE_AIR_IRIDESCENCE\nfloat airIriFactorTex = 1.0;\nfloat airIriIorTex = 1.3;\nfloat airIriThickTex = 400.0;\n#endif\n` + `#if USE_AIR_TRANSMISSION\nfloat airTrFactorTex = 0.0;\nfloat airThickTex = 0.0;\n#endif\n`;
+      const texVar = `#if USE_AIR_RETROREFLECTION\nfloat airRetroWeight=0.0;\n#endif\n` + `#if USE_AIR_SHEEN\nvec3 airSheenColorTex = vec3(0.0);\nfloat airSheenRoughTex = 0.0;\n#endif\n` + `#if USE_AIR_SPECULAR_MAP\nfloat airSpecScale = 1.0;\n#endif\n` + `#if USE_AIR_SPECULAR_COLOR_MAP\nvec3 airSpecColor = vec3(1.0);\n#endif\n` + `#if USE_AIR_CLEARCOAT\nfloat airCCFactorTex = 1.0;\nfloat airCCRoughTex = 0.0;\nvec3 airCCNormal = vec3(0.0, 0.0, 1.0);\n#endif\n` + `#if USE_AIR_ANISOTROPY\nvec3 airAnisoT = vec3(1.0, 0.0, 0.0);\nvec3 airAnisoB = vec3(0.0, 1.0, 0.0);\nfloat airAnisoStrength = 0.0;\n#endif\n` + `#if USE_AIR_IRIDESCENCE\nfloat airIriFactorTex = 1.0;\nfloat airIriIorTex = 1.3;\nfloat airIriThickTex = 400.0;\n#endif\n` + `#if USE_AIR_TRANSMISSION\nfloat airTrFactorTex = 0.0;\nfloat airThickTex = 0.0;\n#endif\n`;
       const prependAfterPrecision = source => {
         const insert = samplerDecls + nl + texVar;
         const m = /^(\s*precision\s+\w+\s+\w+;)/.exec(source);
         return m ? source.slice(0, m[1].length) + nl + insert + source.slice(m[1].length) : insert + nl + source;
       };
       if (language === 'glsl1') {
-        frag = prependAfterPrecision(`uniform highp vec4 ${PHYSICAL_CONSTANT};` + nl + `uniform highp vec4 ${SHEEN_CONSTANT};` + nl + `uniform highp vec4 ${PHYSICAL_COLOR_CONSTANT};` + nl + `uniform highp vec4 ${CLEARCOAT_CONSTANT};` + nl + `uniform highp vec4 ${ANISO_CONSTANT};` + nl + `uniform highp vec4 ${IRIDESCENCE_CONSTANT};` + nl + `uniform highp vec4 ${BUMP_CONSTANT};` + nl + `uniform highp vec4 ${TRANSMISSION_CONSTANT};` + nl + `uniform highp vec4 ${ATTENUATION_CONSTANT};` + nl + `uniform highp vec4 ${SCENE_INFO_CONSTANT};` + nl + `uniform highp vec4 ${OPTICS_CONSTANT};` + nl + frag);
+        frag = prependAfterPrecision(`uniform highp vec4 ${PHYSICAL_CONSTANT};` + nl + `uniform highp vec4 ${SHEEN_CONSTANT};` + nl + `uniform highp vec4 ${PHYSICAL_COLOR_CONSTANT};` + nl + `uniform highp vec4 ${CLEARCOAT_CONSTANT};` + nl + `uniform highp vec4 ${ANISO_CONSTANT};` + nl + `uniform highp vec4 ${IRIDESCENCE_CONSTANT};` + nl + `uniform highp vec4 ${BUMP_CONSTANT};` + nl + `uniform highp vec4 ${TRANSMISSION_CONSTANT};` + nl + `uniform highp vec4 ${ATTENUATION_CONSTANT};` + nl + `uniform highp vec4 ${SCENE_INFO_CONSTANT};` + nl + `uniform highp vec4 ${OPTICS_CONSTANT};` + nl + `uniform highp vec4 ${POM_CONSTANT};` + nl + `uniform highp vec4 ${POM_MASK};` + nl + `uniform highp vec4 ${RETRO_CONSTANT};` + nl + `uniform highp vec4 ${VOXEL_ORIGIN};` + nl + `uniform highp vec4 ${VOXEL_STEP};` + nl + `uniform highp vec4 ${VOXEL_DIMS};` + nl + frag);
       } else {
         const blockAppendRe = /(uniform\s+\w*\s*Constants\s*\{[^}]*)(\})/;
-        const grow = source => source.replace(blockAppendRe, (_m, head, tail) => head + nl + `vec4 ${PHYSICAL_CONSTANT};` + nl + `vec4 ${SHEEN_CONSTANT};` + nl + `vec4 ${PHYSICAL_COLOR_CONSTANT};` + nl + `vec4 ${CLEARCOAT_CONSTANT};` + nl + `vec4 ${ANISO_CONSTANT};` + nl + `vec4 ${IRIDESCENCE_CONSTANT};` + nl + `vec4 ${BUMP_CONSTANT};` + nl + `vec4 ${TRANSMISSION_CONSTANT};` + nl + `vec4 ${ATTENUATION_CONSTANT};` + nl + `vec4 ${SCENE_INFO_CONSTANT};` + nl + `vec4 ${OPTICS_CONSTANT};` + nl + tail);
+        const grow = source => source.replace(blockAppendRe, (_m, head, tail) => head + nl + `vec4 ${PHYSICAL_CONSTANT};` + nl + `vec4 ${SHEEN_CONSTANT};` + nl + `vec4 ${PHYSICAL_COLOR_CONSTANT};` + nl + `vec4 ${CLEARCOAT_CONSTANT};` + nl + `vec4 ${ANISO_CONSTANT};` + nl + `vec4 ${IRIDESCENCE_CONSTANT};` + nl + `vec4 ${BUMP_CONSTANT};` + nl + `vec4 ${TRANSMISSION_CONSTANT};` + nl + `vec4 ${ATTENUATION_CONSTANT};` + nl + `vec4 ${SCENE_INFO_CONSTANT};` + nl + `vec4 ${OPTICS_CONSTANT};` + nl + `vec4 ${POM_CONSTANT};` + nl + `vec4 ${POM_MASK};` + nl + `vec4 ${RETRO_CONSTANT};` + nl + `vec4 ${VOXEL_ORIGIN};` + nl + `vec4 ${VOXEL_STEP};` + nl + `vec4 ${VOXEL_DIMS};` + nl + tail);
         stage.vert = grow(stage.vert);
         frag = prependAfterPrecision(grow(frag));
       }
@@ -160541,43 +163355,86 @@ function gltfPhysicalEffect() {
       const airSpec = [`float airSpecularWeight = clamp(${PHYSICAL_CONSTANT}.z, 0.0, 1.0);`, '#if USE_AIR_SPECULAR_MAP', 'airSpecularWeight *= airSpecScale;', '#endif', `vec3 airDielectric = vec3(0.08 * s.specularIntensity);`, '#if USE_AIR_SPECULAR_COLOR', `airDielectric *= ${PHYSICAL_COLOR_CONSTANT}.rgb;`, '#endif', '#if USE_AIR_SPECULAR_COLOR_MAP', 'airDielectric *= airSpecColor;', '#endif', '#if USE_AIR_IRIDESCENCE', `{`, `float iriF = clamp(airIriFactorTex, 0.0, 1.0);`, `if (iriF > 0.0) { airDielectric = mix(airDielectric, airIridescenceF0(max(dot(s.normal, normalize(cc_cameraPos.xyz - s.position)), 0.0)), iriF); }`, `}`, `#endif`, `airDielectric = clamp(airDielectric, vec3(0.0), vec3(1.0));`, `airDielectric *= airSpecularWeight;`, `vec3 diffuse = s.albedo.rgb * (1.0 - s.metallic);`, `vec3 specular = mix(airDielectric, s.albedo.rgb, s.metallic);`].join('\n');
       frag = frag.replace(specularMix, airSpec);
       frag = frag.replace('specular = BRDFApprox(specular, s.roughness, NV);', 'specular = BRDFApprox(specular, s.roughness, NV);\n' + '#if USE_AIR_SPECULAR\n' + 'vec3 airFresnel = airDielectric + (vec3(airSpecularWeight) - airDielectric) * pow(1.0 - NV, 5.0);\n' + 'float airFresnelMax = max(airFresnel.r, max(airFresnel.g, airFresnel.b));\n' + 'diffuse *= 1.0 - airFresnelMax;\n' + '#endif');
+      const cubeEnd = /env = SRGBToLinear\(envmap\.rgb\);\s*#endif\s*#endif\s*#endif\s*#endif/;
+      frag = frag.replace(cubeEnd, matched => {
+        const marker = matched.lastIndexOf('#endif');
+        const before = matched.slice(0, marker);
+        return before + ['#if USE_AIR_ANISOTROPY && !CC_USE_REFLECTION_PROBE', 'if(airAnisoStrength>0.0){', 'vec3 airAnisoBentV=V-airAnisoB*dot(V,airAnisoB);', 'float airAnisoBentLength2=dot(airAnisoBentV,airAnisoBentV);', 'if(airAnisoBentLength2>1e-8){', 'float airAnisoRough=clamp(s.roughness,0.0,1.0);', 'float airAnisoBend=1.0-clamp(airAnisoStrength,0.0,1.0)*(1.0-airAnisoRough);', 'airAnisoBend*=airAnisoBend; airAnisoBend*=airAnisoBend;', 'vec3 airAnisoBentN=normalize(mix(normalize(airAnisoBentV),N,airAnisoBend));', 'vec3 airAnisoReflection=normalize(mix(reflect(-V,airAnisoBentN),airAnisoBentN,airAnisoRough*airAnisoRough));', 'airAnisoReflection=RotationVecFromAxisY(airAnisoReflection,cc_surfaceTransform.z,cc_surfaceTransform.w);', 'vec4 airAnisoEnv=fragTextureLod(cc_environment,airAnisoReflection,airAnisoRough*(cc_ambientGround.w-1.0));', '#if CC_USE_IBL == 2', 'env=unpackRGBE(airAnisoEnv);', '#else', 'env=SRGBToLinear(airAnisoEnv.rgb);', '#endif', '}', '}', '#endif', '#if USE_AIR_RETROREFLECTION && !CC_USE_REFLECTION_PROBE', 'if(airRetroWeight>0.0){vec3 rr=RotationVecFromAxisY(V.xyz,cc_surfaceTransform.z,cc_surfaceTransform.w);', 'vec4 retroEnv=fragTextureLod(cc_environment,rr,s.roughness*(cc_ambientGround.w-1.0));', '#if CC_USE_IBL == 2', 'env=mix(env,unpackRGBE(retroEnv),airRetroWeight);', '#else', 'env=mix(env,SRGBToLinear(retroEnv.rgb),airRetroWeight);', '#endif', '}', '#endif', '#endif'].join(nl);
+      });
       const sheenDirect = ['#if USE_AIR_SHEEN', '{', 'float shNL = max(dot(N, L), 0.0);', 'float shNV = max(dot(N, V), 0.0);', 'float shNH = clamp(dot(N, H), 0.0, 1.0);', 'float shInv = 1.0 / max(airSheenRoughTex * airSheenRoughTex, 0.0001);', 'float shD = (2.0 + shInv) * pow(max(1.0 - shNH * shNH, 0.0), shInv * 0.5) / (2.0 * PI);', 'float shVis = 1.0 / max(4.0 * (shNL + shNV - shNL * shNV), 0.0001);', 'dirlightContrib *= 1.0 - max(airSheenColorTex.r, max(airSheenColorTex.g, airSheenColorTex.b));', '#if CC_RECEIVE_SHADOW', 'finalColor += airSheenColorTex * shD * shVis * shNL * cc_mainLitColor.rgb * cc_mainLitColor.w * shadow;', '#else', 'finalColor += airSheenColorTex * shD * shVis * shNL * cc_mainLitColor.rgb * cc_mainLitColor.w;', '#endif', '}', '#endif'].join(nl);
-      const ccDirect = ['{', 'float ccF = clamp(airCCFactorTex, 0.0, 1.0);', 'float ccRough = clamp(airCCRoughTex, 0.002, 1.0);', 'float ccNL = max(dot(airCCNormal, L), 0.0);', 'float ccNH = max(dot(airCCNormal, H), 0.0);', 'float ccNV = max(dot(airCCNormal, V), 0.0);', 'vec3 ccSpec = vec3(0.04) * CalcSpecular(ccRough, ccNH, H, airCCNormal);', '#if CC_RECEIVE_SHADOW', 'finalColor += cc_mainLitColor.rgb * cc_mainLitColor.w * shadow * ccNL * ccF * ccSpec;', '#else', 'finalColor += cc_mainLitColor.rgb * cc_mainLitColor.w * ccNL * ccF * ccSpec;', '#endif', '}'].join(nl);
+      const ccDirect = ['{', 'float ccF = clamp(airCCFactorTex, 0.0, 1.0);', 'float ccRough = clamp(airCCRoughTex, 0.002, 1.0);', 'float ccNL = max(dot(airCCNormal, L), 0.0);', 'float ccNH = max(dot(airCCNormal, H), 0.0);', 'float ccNV = max(dot(airCCNormal, V), 0.0);', 'vec3 ccSpec = vec3(0.04) * CalcSpecular(ccRough, ccNH, H, airCCNormal);', '#if USE_AIR_DIRECT_MULTISCATTER', 'float airCoatAlpha=max(ccRough*ccRough,0.002);', 'float airCoatF=0.04+0.96*pow(1.0-clamp(dot(V,H),0.0,1.0),5.0);', 'float airCoatE=airDirectEss(ccNV,airCoatAlpha);', 'float airCoatC=airDirectCompensation(vec3(airCoatF),airCoatE).r;', 'ccSpec=vec3(airCoatF*airCoatC*airDirectIsoDV(airCoatAlpha,airCCNormal,H,V,L));', 'dirlightContrib*=1.0-ccF*clamp(airCoatF*airCoatC,0.0,1.0);', '#endif', '#if CC_RECEIVE_SHADOW', 'finalColor += cc_mainLitColor.rgb * cc_mainLitColor.w * shadow * ccNL * ccF * ccSpec;', '#else', 'finalColor += cc_mainLitColor.rgb * cc_mainLitColor.w * ccNL * ccF * ccSpec;', '#endif', '}'].join(nl);
       const ccAnchor = frag.includes('finalColor *= dirlightContrib;') ? 'finalColor *= dirlightContrib;' : 'finalColor += lightingColor * dirlightContrib;';
       if (!frag.includes(ccAnchor)) {
         throw new Error(`physical effect: '${ccAnchor}' missing in ${shader.name} [${language}]`);
       }
       frag = frag.replace(ccAnchor, `${sheenDirect}\n#if USE_AIR_CLEARCOAT\n${ccDirect}\n#endif\n${ccAnchor}`);
-      const ccIBL = ['#if USE_AIR_CLEARCOAT && CC_USE_IBL', '{', 'float ccF = clamp(airCCFactorTex, 0.0, 1.0);', 'float ccRough = clamp(airCCRoughTex, 0.002, 1.0);', 'float ccNV = max(dot(airCCNormal, V), 0.0);', 'vec3 ccR = normalize(reflect(-V, airCCNormal));', 'vec4 ccEnv4 = fragTextureLod(cc_environment, ccR, ccRough * cc_ambientGround.w);', '#if CC_USE_IBL == 2', 'vec3 ccEnv = unpackRGBE(ccEnv4);', '#else', 'vec3 ccEnv = SRGBToLinear(ccEnv4.rgb);', '#endif', 'float ccFres = 0.04 + 0.96 * pow(1.0 - ccNV, 5.0);', 'finalColor += ccEnv * cc_ambientSky.w * ccF * ccFres;', '}', '#endif'].join(nl);
-      const anisoFn = ['#if USE_AIR_ANISOTROPY', 'float airAnisoVisibility (float roughness, vec3 N, vec3 H, vec3 V, vec3 L) {', 'float anS = clamp(airAnisoStrength, 0.0, 1.0);', 'float alpha = max(roughness * roughness, 0.002);', 'float at = max(alpha * (1.0 + anS), 0.002);', 'float ab = max(alpha / (1.0 + anS), 0.002);', 'vec3 aT = normalize(airAnisoT); vec3 aB = normalize(airAnisoB);', 'float tNH = dot(aT, H); float bNH = dot(aB, H); float nNH = max(dot(N, H), 0.0);', 'float tNV = dot(aT, V); float bNV = dot(aB, V); float nNV = max(dot(N, V), 1e-4);', 'float tNL = dot(aT, L); float bNL = dot(aB, L); float nNL = max(dot(N, L), 0.0);', 'float d2 = (bNH * bNH) / (at * at) + (tNH * tNH) / (ab * ab) + nNH * nNH;', 'float D = 1.0 / (PI * at * ab * d2 * d2);', 'float v2 = nNV * nNV * ((tNV * tNV) / (at * at) + (bNV * bNV) / (ab * ab) + 1.0);', 'float vl = nNL * nNL * ((tNL * tNL) / (at * at) + (bNL * bNL) / (ab * ab) + 1.0);', 'float G = 0.5 / (nNV * sqrt(vl) + nNL * sqrt(v2) + 1e-6);', 'return D * G * PI * 0.25;', '}', '#endif'].join(nl);
+      const coatIndirectGuard = 'USE_AIR_CLEARCOAT && USE_AIR_IBL_MULTISCATTER && CC_USE_IBL && !CC_USE_REFLECTION_PROBE && !CC_USE_LIGHT_PROBE && !CC_USE_LIGHTMAP && !USE_AIR_VOXEL_PROBES';
+      const sheenIndirectGuard = 'USE_AIR_SHEEN && USE_AIR_IBL_MULTISCATTER && CC_USE_IBL && !CC_USE_REFLECTION_PROBE && !CC_USE_LIGHT_PROBE && !CC_USE_LIGHTMAP && !USE_AIR_VOXEL_PROBES';
+      const coatIndirectAnchor = 'vec3 ambDiff = mix(cc_ambientSky.rgb, cc_ambientGround.rgb, fAmb);';
+      if (!frag.includes(coatIndirectAnchor)) {
+        throw new Error(`physical effect: clearcoat indirect anchor missing in ${shader.name} [${language}]`);
+      }
+      frag = frag.replace(coatIndirectAnchor, ['#if (' + coatIndirectGuard + ')' + (language !== 'glsl1' ? ' || (' + sheenIndirectGuard + ')' : ''), 'vec3 airBeforeCoatIndirect=finalColor;', '#endif', coatIndirectAnchor].join(nl));
+      const sheenIBL = language === 'glsl1' ? '' : ['#if ' + sheenIndirectGuard, '{', 'vec3 airSheenTint=clamp(airSheenColorTex,vec3(0.0),vec3(1.0));', 'float airSheenStrength=max(airSheenTint.r,max(airSheenTint.g,airSheenTint.b));', 'if(airSheenStrength>0.0){', 'float airSheenE=airSheenDirectionalEnergy(abs(dot(N,V)),airSheenRoughTex);', 'finalColor=airBeforeCoatIndirect+(finalColor-airBeforeCoatIndirect)*(1.0-airSheenStrength*airSheenE);', 'finalColor+=airIBLIrradiance*lightIntensity*s.occlusion*airSheenTint*airSheenE;', '}', '}', '#endif'].join(nl);
+      const ccIBL = ['#if USE_AIR_CLEARCOAT && CC_USE_IBL', '{', 'float ccF = clamp(airCCFactorTex, 0.0, 1.0);', 'float ccRough = clamp(airCCRoughTex, 0.002, 1.0);', 'float ccNV = max(dot(airCCNormal, V), 0.0);', 'vec3 ccR = normalize(reflect(-V, airCCNormal));', 'vec4 ccEnv4 = fragTextureLod(cc_environment, ccR, ccRough * cc_ambientGround.w);', '#if CC_USE_IBL == 2', 'vec3 ccEnv = unpackRGBE(ccEnv4);', '#else', 'vec3 ccEnv = SRGBToLinear(ccEnv4.rgb);', '#endif', '#if ' + coatIndirectGuard, 'if(ccF>0.0){', 'vec2 airCoatAB=airGGXDirectionalAB(ccNV,max(ccRough*ccRough,0.002));', 'vec3 airCoatSingle,airCoatMultiple;', 'airIBLMultipleScatter(airCoatAB,vec3(0.04),vec3(1.0),airCoatSingle,airCoatMultiple);', 'vec3 airCoatReflectance=clamp(airCoatSingle+airCoatMultiple,0.0,1.0);', 'vec3 airCoatNormalDir=RotationVecFromAxisY(airCCNormal,cc_surfaceTransform.z,cc_surfaceTransform.w);', '#if CC_USE_DIFFUSEMAP', 'vec4 airCoatDiffuse4=fragTextureLod(cc_diffuseMap,airCoatNormalDir,0.0);', '#if CC_USE_DIFFUSEMAP == IBL_RGBE', 'vec3 airCoatIrradiance=unpackRGBE(airCoatDiffuse4);', '#else', 'vec3 airCoatIrradiance=SRGBToLinear(airCoatDiffuse4.rgb);', '#endif', '#else', 'vec4 airCoatDiffuse4=fragTextureLod(cc_environment,airCoatNormalDir,max(cc_ambientGround.w-1.0,0.0));', '#if CC_USE_IBL == 2', 'vec3 airCoatIrradiance=unpackRGBE(airCoatDiffuse4);', '#else', 'vec3 airCoatIrradiance=SRGBToLinear(airCoatDiffuse4.rgb);', '#endif', '#endif', 'finalColor=airBeforeCoatIndirect+(finalColor-airBeforeCoatIndirect)*(vec3(1.0)-ccF*airCoatReflectance);', 'finalColor+=(ccEnv*airCoatSingle+airCoatIrradiance*airCoatMultiple)*cc_ambientSky.w*ccF*s.occlusion;', '}', '#else', 'float ccFres = 0.04 + 0.96 * pow(1.0 - ccNV, 5.0);', 'finalColor += ccEnv * cc_ambientSky.w * ccF * ccFres;', '#endif', '}', '#endif'].join(nl);
+      const anisoFn = [airDirectGGXShader, language === 'glsl1' ? '' : airSheenIBLShader, '#if USE_AIR_ANISOTROPY', 'float airAnisoVisibility (float roughness, vec3 N, vec3 H, vec3 V, vec3 L) {', 'float anS = clamp(airAnisoStrength, 0.0, 1.0);', 'float alpha = max(roughness * roughness, 0.002);', 'float at = mix(alpha, 1.0, anS * anS);', 'float ab = alpha;', 'vec3 aT = airAnisoT; vec3 aB = airAnisoB;', 'float nNH = max(dot(N, H), 0.0);', 'float nNV = max(dot(N, V), 0.0); float nNL = max(dot(N, L), 0.0);', 'if (nNV <= 0.0 || nNL <= 0.0) { return 0.0; }', 'float hT = dot(aT, H) / at; float hB = dot(aB, H) / ab;', 'float d2 = hT*hT + hB*hB + nNH*nNH;', 'float D = 1.0 / max(PI * at * ab * d2 * d2, 1e-10);', 'float vv = nNL * length(vec3(at * dot(aT,V), ab * dot(aB,V), nNV));', 'float vl = nNV * length(vec3(at * dot(aT,L), ab * dot(aB,L), nNL));', 'return D * (0.5 / max(vv + vl, 1e-6));', '}', '#endif'].join(nl);
       const specLine = 'vec3 specularContrib = specular * CalcSpecular(s.roughness, NH, H, N);';
       if (!frag.includes(specLine)) {
-        throw new Error(`physical effect: specularContrib missing in ${shader.name} [${language}]`);
+        throw new Error('physical effect: specularContrib missing in ' + shader.name + ' [' + language + ']');
       }
-      frag = frag.replace(specLine, '#if USE_AIR_ANISOTROPY\n' + `vec3 specularContrib = specular * mix(CalcSpecular(s.roughness, NH, H, N), airAnisoVisibility(s.roughness, N, H, V, L), clamp(airAnisoStrength, 0.0, 1.0));\n` + '#else\n' + specLine + '\n#endif');
+      frag = frag.replace('specular = BRDFApprox(specular, s.roughness, NV);', '#if USE_AIR_ANISOTROPY || USE_AIR_DIRECT_MULTISCATTER || USE_AIR_RETROREFLECTION\nvec3 airAnisoF0 = specular;\n#endif\n' + 'specular = BRDFApprox(specular, s.roughness, NV);');
+      frag = frag.replace(specLine, [specLine, '#if USE_AIR_ANISOTROPY', 'if (airAnisoStrength > 0.0) {', 'vec3 airF90 = mix(vec3(airSpecularWeight), vec3(1.0), s.metallic);', 'float airVH = clamp(dot(V, H), 0.0, 1.0);', 'vec3 airF = airAnisoF0 + (airF90 - airAnisoF0) * pow(1.0 - airVH, 5.0);', 'specularContrib = airF * airAnisoVisibility(s.roughness, N, H, V, L);', '}', '#endif', '#if USE_AIR_DIRECT_MULTISCATTER', 'float airDirectAlpha=max(s.roughness*s.roughness,0.002);', 'float airDirectMeanAlpha=airDirectAlpha;', 'float airDirectDV=airDirectIsoDV(airDirectAlpha,N,H,V,L);', '#if USE_AIR_ANISOTROPY', 'if(airAnisoStrength>0.0){ float t=mix(airDirectAlpha,1.0,airAnisoStrength*airAnisoStrength); airDirectMeanAlpha=sqrt(t*airDirectAlpha); airDirectDV=airAnisoVisibility(s.roughness,N,H,V,L); }', '#endif', 'vec3 airDirectF90=mix(vec3(airSpecularWeight),vec3(1.0),s.metallic);', 'vec3 airDirectF=airAnisoF0+(airDirectF90-airAnisoF0)*pow(1.0-clamp(dot(V,H),0.0,1.0),5.0);', 'float airDirectE=airDirectEss(NV,airDirectMeanAlpha);', 'vec3 airDirectC=airDirectCompensation(airDirectF,airDirectE);', 'specularContrib=airDirectF*airDirectC*airDirectDV;', 'vec3 airReflected=clamp(airDirectF*airDirectC,0.0,1.0);', 'diffuseContrib=s.albedo.rgb*(1.0-s.metallic)/PI*(1.0-max(airReflected.r,max(airReflected.g,airReflected.b)));', '#endif', '#if USE_AIR_RETROREFLECTION', 'if(airRetroWeight>0.0){float rem; vec3 f90=mix(vec3(airSpecularWeight),vec3(1.0),s.metallic); airRetroEvaluate(s.roughness,N,V,L,airAnisoF0,f90,specularContrib,rem); diffuseContrib=s.albedo.rgb*(1.0-s.metallic)/PI*rem;}', '#endif'].join(nl));
+      const addStart = frag.indexOf('vec4 CCStandardShadingAdditive');
+      if (addStart >= 0) {
+        let add = frag.slice(addStart);
+        const legacy = /vec3 diffuse = s\.albedo\.rgb \* \(1\.0 - s\.metallic\);\s*vec3 specular = mix\(vec3\(0\.04\), s\.albedo\.rgb, s\.metallic\);/g;
+        if (add.search(legacy) >= 0) {
+          add = add.replace(legacy, original => '#if USE_AIR_RETROREFLECTION || USE_AIR_IOR\n' + airSpec + '\n#else\n' + original + '\n#endif');
+          add = add.replace(/specular = BRDFApprox\(specular, s\.roughness, NV\);/g, '#if USE_AIR_RETROREFLECTION\nvec3 airAddF0=specular;\n#endif\nspecular = BRDFApprox(specular, s.roughness, NV);');
+          add = add.replace(/vec3 lspec = specular \* CalcSpecular\(s\.roughness, SNH, SH, N\);/g, 'vec3 lspec = specular * CalcSpecular(s.roughness, SNH, SH, N);\nvec3 airAddDiff=diffuseContrib;\n' + '#if USE_AIR_RETROREFLECTION\nif(airRetroWeight>0.0){float rem;vec3 f90=mix(vec3(airSpecularWeight),vec3(1.0),s.metallic);airRetroEvaluate(s.roughness,N,V,SL,airAddF0,f90,lspec,rem);airAddDiff=s.albedo.rgb*(1.0-s.metallic)/PI*rem;}\n#endif');
+          add = add.replace(/\(diffuseContrib \+ lspec\)/g, '(airAddDiff + lspec)');
+          frag = frag.slice(0, addStart) + add;
+        }
+      }
       const shadingDecl = 'vec4 CCStandardShadingBase (StandardSurface s, vec4 shadowPos) {';
       if (!frag.includes(shadingDecl)) {
         throw new Error(`physical effect: shading fn missing in ${shader.name} [${language}]`);
       }
-      const projectedOptics = ['#if USE_AIR_TRANSMISSION', 'vec3 airTransmissionRay(vec3 v, vec3 n, float ior, float thickness) {', `    return refract(-v, n, 1.0 / ior) * thickness * ${OPTICS_CONSTANT}.yzw;`, '}', 'vec2 airProjectTransmission(vec3 origin, vec3 ray, vec2 fallbackUv) {', '    vec4 clip = cc_matViewProj * vec4(origin + ray, 1.0);', '    return clip.w > 1e-4 ? clip.xy / clip.w * 0.5 + 0.5 : fallbackUv;', '}', 'vec3 airSampleTransmission(vec2 uv, float roughness, float ior) {', ...(language === 'glsl1' ? [] : [`    if (${OPTICS_CONSTANT}.x >= 2.0) {`, `        float maxLod = floor(log2(max(${SCENE_INFO_CONSTANT}.x, ${SCENE_INFO_CONSTANT}.y)));`, '        float lod = maxLod * clamp(roughness, 0.0, 1.0) * clamp(2.0 * (ior - 1.0), 0.0, 1.0);', '        return textureLod(cc_sceneColorTex, uv, lod).rgb;', '    }']), language === 'glsl1' ? '    return texture2D(cc_sceneColorTex, uv).rgb;' : '    return texture(cc_sceneColorTex, uv).rgb;', '}', '#endif'].join(nl);
-      frag = frag.replace(shadingDecl, `${anisoFn}\n${iriFn}\n${projectedOptics}\n${shadingDecl}`);
+      const projectedOptics = ['#if USE_AIR_TRANSMISSION', 'vec3 airTransmissionRay(vec3 v, vec3 n, float ior, float thickness) {', `    return refract(-v, n, 1.0 / ior) * thickness * ${OPTICS_CONSTANT}.yzw;`, '}', 'vec2 airProjectTransmission(vec3 origin, vec3 ray, vec2 fallbackUv) {', '    vec4 clip = cc_matViewProj * vec4(origin + ray, 1.0);', '    return clip.w > 1e-4 ? clip.xy / clip.w * 0.5 + 0.5 : fallbackUv;', '}', 'vec3 airSampleTransmission(vec2 uv, float roughness, float ior) {', ...(language === 'glsl1' ? [] : [`    if (${OPTICS_CONSTANT}.x >= 2.0) {`, `        float maxLod = floor(log2(max(${SCENE_INFO_CONSTANT}.x, ${SCENE_INFO_CONSTANT}.y)));`, '        float lod = maxLod * clamp(roughness, 0.0, 1.0) * clamp(2.0 * (ior - 1.0), 0.0, 1.0);', '        return textureLod(cc_sceneColorTex, uv, lod).rgb;', '    }']), language === 'glsl4' ? '    return textureLod(cc_sceneColorTex, uv, 0.0).rgb;' : language === 'glsl1' ? '    return texture2D(cc_sceneColorTex, uv).rgb;' : '    return texture(cc_sceneColorTex, uv).rgb;', '}', '#endif'].join(nl);
+      frag = frag.replace(shadingDecl, `${airVoxelProbeDiffuseShader}\n${anisoFn}\n${airRetroShader}\n${iriFn}\n${projectedOptics}\n${shadingDecl}`);
+      const iblContribution = 'finalColor += env * lightIntensity * specular * s.occlusion;';
+      if (!frag.includes(iblContribution)) {
+        throw new Error(`physical effect: IBL anchor missing in ${shader.name} [${language}]`);
+      }
+      frag = frag.replace(iblContribution, ['#if USE_AIR_IBL_MULTISCATTER && CC_USE_IBL && !CC_USE_REFLECTION_PROBE', 'float airIBLAlpha=max(s.roughness*s.roughness,0.002);', '#if USE_AIR_ANISOTROPY', 'if(airAnisoStrength>0.0){float at=mix(airIBLAlpha,1.0,airAnisoStrength*airAnisoStrength);airIBLAlpha=sqrt(at*airIBLAlpha);}', '#endif', 'vec2 airIBLAB=airGGXDirectionalAB(abs(dot(N,V)),airIBLAlpha);', 'vec3 airIBLDielectricSingle,airIBLDielectricMultiple,airIBLMetalSingle,airIBLMetalMultiple;', 'airIBLMultipleScatter(airIBLAB,airDielectric,vec3(airSpecularWeight),airIBLDielectricSingle,airIBLDielectricMultiple);', 'airIBLMultipleScatter(airIBLAB,clamp(s.albedo.rgb,0.0,1.0),vec3(1.0),airIBLMetalSingle,airIBLMetalMultiple);', 'vec3 airIBLSingle=mix(airIBLDielectricSingle,airIBLMetalSingle,s.metallic);', 'vec3 airIBLMultiple=mix(airIBLDielectricMultiple,airIBLMetalMultiple,s.metallic);', '#if CC_USE_DIFFUSEMAP && !CC_USE_LIGHT_PROBE', 'vec3 airIBLIrradiance=ambDiff;', '#else', 'vec3 airIBLDir=RotationVecFromAxisY(N.xyz,cc_surfaceTransform.z,cc_surfaceTransform.w);', 'vec4 airIBLMip=fragTextureLod(cc_environment,airIBLDir,max(cc_ambientGround.w-1.0,0.0));', '#if CC_USE_IBL == 2', 'vec3 airIBLIrradiance=unpackRGBE(airIBLMip);', '#else', 'vec3 airIBLIrradiance=SRGBToLinear(airIBLMip.rgb);', '#endif', '#endif', 'finalColor += (env*airIBLSingle+airIBLIrradiance*airIBLMultiple)*lightIntensity*s.occlusion;', 'diffuse=s.albedo.rgb*(1.0-s.metallic)*(vec3(1.0)-clamp(airIBLDielectricSingle+airIBLDielectricMultiple,0.0,1.0));', '#else', iblContribution, '#endif'].join(nl));
+      for (const [original, irradiance] of [['finalColor += SHEvaluate(N) * diffuse * s.occlusion;', 'SHEvaluate(N)'], ['finalColor += ambDiff.rgb * cc_ambientSky.w * diffuse * s.occlusion;', 'ambDiff.rgb * cc_ambientSky.w']]) {
+        frag = frag.replace(original, ['#if USE_AIR_VOXEL_PROBES', 'finalColor += airVoxelProbeMix(' + irradiance + ',position,N) * diffuse * s.occlusion;', '#else', original, '#endif'].join(nl));
+      }
       const emissiveAnchor = 'finalColor += s.emissive;';
       if (!frag.includes(emissiveAnchor)) {
         throw new Error(`physical effect: '${emissiveAnchor}' missing in ${shader.name} [${language}]`);
       }
-      frag = frag.replace(emissiveAnchor, `${ccIBL}\n#if USE_AIR_CLEARCOAT\nfinalColor += s.emissive * (1.0 - clamp(airCCFactorTex, 0.0, 1.0) * (0.04 + 0.96 * pow(1.0 - max(dot(airCCNormal, V), 0.0), 5.0)));\n#else\n${emissiveAnchor}\n#endif`);
+      frag = frag.replace(emissiveAnchor, `${sheenIBL}\n${ccIBL}\n#if USE_AIR_CLEARCOAT\nfinalColor += s.emissive * (1.0 - clamp(airCCFactorTex, 0.0, 1.0) * (0.04 + 0.96 * pow(1.0 - max(dot(airCCNormal, V), 0.0), 5.0)));\n#else\n${emissiveAnchor}\n#endif`);
       const transmission = ['#if USE_AIR_TRANSMISSION', '{', 'float trF = clamp(airTrFactorTex, 0.0, 1.0);', 'if (trF > 0.0) {', `float trIor = max(${TRANSMISSION_CONSTANT}.y, 1.0);`, 'vec3 trN = normalize(N);', 'vec3 trV = normalize(V);', 'float trThick = max(airThickTex, 1e-4);', 'vec3 trView = (cc_matView * vec4(s.position, 1.0)).xyz;', 'vec3 trBaseView = (mat3(cc_matView) * refract(-trV, trN, 1.0 / trIor));', 'vec2 trOffset = trBaseView.xy / max(abs(trView.z), 1.0) * trThick * 0.5;', 'vec4 trClip0 = cc_matViewProj * vec4(s.position, 1.0);', 'vec2 trScreen = trClip0.xy / max(abs(trClip0.w), 1e-4) * 0.5 + 0.5;', 'float trFlip = cc_cameraPos.w > 0.0 ? -1.0 : 1.0;', 'vec2 trUv = clamp(trScreen + trOffset * trFlip, ' + SCENE_INFO_CONSTANT + '.zw, vec2(1.0) - ' + SCENE_INFO_CONSTANT + '.zw);', `bool trProjected = ${OPTICS_CONSTANT}.x == 1.0 || ${OPTICS_CONSTANT}.x == 3.0;`, 'float trPath = trThick;', 'if (trProjected) {', '  vec3 trRay = airTransmissionRay(trV, trN, trIor, airThickTex);', `  trUv = clamp(airProjectTransmission(position, trRay, trUv), ${SCENE_INFO_CONSTANT}.zw * 0.5, vec2(1.0) - ${SCENE_INFO_CONSTANT}.zw * 0.5);`, '  trPath = length(trRay);', '}', 'vec3 trAtten = vec3(1.0);', 'if (trPath > 0.0) trAtten = pow(clamp(' + ATTENUATION_CONSTANT + '.rgb, vec3(0.0), vec3(1.0)), vec3(trPath / max(' + ATTENUATION_CONSTANT + '.w, 1e-4)));', 'vec3 trColor = airSampleTransmission(trUv, s.roughness, trIor) * trAtten;', '#if USE_AIR_DISPERSION', `float trDisp = max(${TRANSMISSION_CONSTANT}.w, 0.0);`, 'if (trDisp > 0.0) {', 'float trHalf = (trIor - 1.0) * 0.025 * trDisp;', 'float trIorR = max(trIor - trHalf, 1.0001);', 'float trIorB = trIor + trHalf;', 'vec2 trRV = (mat3(cc_matView) * refract(-trV, trN, 1.0 / trIorR)).xy / max(abs(trView.z), 1.0) * trThick * 0.5;', 'vec2 trBV = (mat3(cc_matView) * refract(-trV, trN, 1.0 / trIorB)).xy / max(abs(trView.z), 1.0) * trThick * 0.5;', 'vec2 uvR = clamp(trScreen + trRV * trFlip, ' + SCENE_INFO_CONSTANT + '.zw, vec2(1.0) - ' + SCENE_INFO_CONSTANT + '.zw);', 'vec2 uvB = clamp(trScreen + trBV * trFlip, ' + SCENE_INFO_CONSTANT + '.zw, vec2(1.0) - ' + SCENE_INFO_CONSTANT + '.zw);', 'if (trProjected) {', `  uvR = clamp(airProjectTransmission(position, airTransmissionRay(trV, trN, trIorR, airThickTex), uvR), ${SCENE_INFO_CONSTANT}.zw * 0.5, vec2(1.0) - ${SCENE_INFO_CONSTANT}.zw * 0.5);`, `  uvB = clamp(airProjectTransmission(position, airTransmissionRay(trV, trN, trIorB, airThickTex), uvB), ${SCENE_INFO_CONSTANT}.zw * 0.5, vec2(1.0) - ${SCENE_INFO_CONSTANT}.zw * 0.5);`, '}', 'trColor.r = airSampleTransmission(uvR, s.roughness, trIorR).r * trAtten.r;', 'trColor.b = airSampleTransmission(uvB, s.roughness, trIorB).b * trAtten.b;', '}', '#endif', 'finalColor = mix(finalColor, trColor, trF * (1.0 - s.metallic));', '}', '}', '#endif', 'return vec4(finalColor, s.albedo.a);'].join(nl);
       const returnAnchor = 'return vec4(finalColor, s.albedo.a);';
       if (!frag.includes(returnAnchor)) {
         throw new Error(`physical effect: return missing in ${shader.name} [${language}]`);
       }
       frag = frag.replace(returnAnchor, transmission);
-      const modulate = ['#if USE_AIR_SHEEN', `airSheenColorTex = ${SHEEN_CONSTANT}.rgb;`, `airSheenRoughTex = ${SHEEN_CONSTANT}.a;`, '#if USE_AIR_SHEEN_COLOR_MAP', `airSheenColorTex *= SRGBToLinear(${tex('sheenColorMap', 'SHEENCOLOR_UV', 'airSheenColor')}.rgb);`, '#endif', '#if USE_AIR_SHEEN_ROUGHNESS_MAP', `airSheenRoughTex *= ${tex('sheenRoughnessMap', 'SHEENROUGHNESS_UV', 'airSheenRoughness')}.a;`, '#endif', '#endif', '#if USE_AIR_TRANSMISSION', `airTrFactorTex = ${TRANSMISSION_CONSTANT}.x;`, `airThickTex = ${TRANSMISSION_CONSTANT}.z;`, '#if USE_AIR_TRANSMISSION_MAP', `airTrFactorTex *= ${tex('transmissionMap', 'TRANSMISSION_UV', 'airTransmission')}.r;`, '#endif', '#if USE_AIR_VOLUME_THICKNESS_MAP', `airThickTex *= ${tex('volumeThicknessMap', 'VOLUMETHICKNESS_UV', 'airVolumeThickness')}.g;`, '#endif', '#endif', '#if USE_AIR_SPECULAR_MAP', `airSpecScale = ${tex('specularMap', 'SPECULAR_UV', 'airSpecular')}.a;`, '#endif', '#if USE_AIR_SPECULAR_COLOR_MAP', `airSpecColor = SRGBToLinear(${tex('specularColorMap', 'SPECULARCOLOR_UV', 'airSpecularColor')}.rgb);`, '#endif', '#if USE_AIR_CLEARCOAT', `airCCFactorTex = ${CLEARCOAT_CONSTANT}.x;`, `airCCRoughTex = ${CLEARCOAT_CONSTANT}.y;`, '#endif', '#if USE_AIR_CLEARCOAT && USE_AIR_CLEARCOAT_MAP', `airCCFactorTex *= ${tex('clearcoatMap', 'CLEARCOAT_UV', 'airClearcoat')}.r;`, '#endif', '#if USE_AIR_CLEARCOAT && USE_AIR_CLEARCOAT_ROUGHNESS_MAP', `airCCRoughTex *= ${tex('clearcoatRoughnessMap', 'CLEARCOATROUGHNESS_UV', 'airClearcoatRoughness')}.g;`, '#endif', '#if USE_AIR_CLEARCOAT && USE_AIR_CLEARCOAT_NORMAL_MAP', '{', `vec3 ccT = ${tex('clearcoatNormalMap', 'CLEARCOATNORMAL_UV', 'airClearcoatNormal')}.xyz * 2.0 - 1.0;`, `ccT.xy *= ${CLEARCOAT_CONSTANT}.z;`, '#if USE_NORMAL_MAP', 'vec3 ccN0 = normalize(v_normal);', 'vec3 ccB0 = normalize(cross(v_tangent.xyz, ccN0)) * v_tangent.w;', 'airCCNormal = normalize(ccT.x * normalize(v_tangent.xyz) + ccT.y * ccB0 + ccT.z * ccN0);', '#else', 'vec3 ccN0 = normalize(v_normal);', 'vec3 ccUp = abs(ccN0.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);', 'vec3 ccTg = normalize(cross(ccUp, ccN0));', 'airCCNormal = normalize(ccT.x * ccTg + ccT.y * cross(ccN0, ccTg) + ccT.z * ccN0);', '#endif', '}', '#endif', '#if USE_AIR_ANISOTROPY', '{', `airAnisoStrength = ${ANISO_CONSTANT}.x;`, 'vec3 aN0 = normalize(v_normal);', '#if USE_NORMAL_MAP', 'vec3 aT = normalize(v_tangent.xyz);', 'vec3 aB = normalize(cross(aT, aN0)) * v_tangent.w;', '#else', 'vec3 aUp = abs(aN0.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);', 'vec3 aT = normalize(cross(aUp, aN0));', 'vec3 aB = cross(aN0, aT);', '#endif', `#if USE_AIR_ANISOTROPY_MAP`, `vec3 aTex = ${tex('anisotropyMap', 'ANISOTROPY_UV', 'airAnisotropy')}.xyz;`, 'vec2 aDir = vec2(aTex.x, aTex.y) * 2.0 - 1.0;', 'vec3 aNewT = aDir.x * aT + aDir.y * aB;', 'if (dot(aNewT, aNewT) > 1e-8) { aT = normalize(aNewT); aB = cross(aN0, aT); }', 'airAnisoStrength *= aTex.z;', '#endif', `float aRotC = ${ANISO_CONSTANT}.y; float aRotS = ${ANISO_CONSTANT}.z;`, 'airAnisoT = aT * aRotC + aB * aRotS;', 'airAnisoB = aB * aRotC - aT * aRotS;', '}', '#endif', '#if USE_AIR_IRIDESCENCE', `airIriFactorTex = ${IRIDESCENCE_CONSTANT}.x;`, `airIriIorTex = ${IRIDESCENCE_CONSTANT}.y;`, `airIriThickTex = ${IRIDESCENCE_CONSTANT}.w;`, '#endif', '#if USE_AIR_IRIDESCENCE && USE_AIR_IRIDESCENCE_MAP', `airIriFactorTex *= ${tex('iridescenceMap', 'IRIDESCENCE_UV', 'airIridescence')}.r;`, '#endif', '#if USE_AIR_IRIDESCENCE && USE_AIR_IRIDESCENCE_IOR_MAP', `airIriIorTex = mix(${IRIDESCENCE_CONSTANT}.y, 2.33334, ${tex('iridescenceIorMap', 'IRIDESCENCEIOR_UV', 'airIridescenceIor')}.g);`, '#endif', '#if USE_AIR_IRIDESCENCE && USE_AIR_IRIDESCENCE_THICKNESS_MAP', `airIriThickTex = mix(${IRIDESCENCE_CONSTANT}.z, ${IRIDESCENCE_CONSTANT}.w, ${tex('iridescenceThicknessMap', 'IRIDESCENCETHICKNESS_UV', 'airIridescenceThickness')}.g);`, '#endif', '#if USE_AIR_BUMP', '{', `float bh = ${tex('bumpMap', 'BUMP_UV', 'airBump')}.r * ${BUMP_CONSTANT}.x;`, `vec2 buv = ${textureUVExpression('BUMP_UV', 'airBump')};`, 'vec2 dbh = vec2(dFdx(bh), dFdy(bh));', 'vec2 duvdx = vec2(dFdx(buv.x), dFdy(buv.x));', 'vec2 duvdy = vec2(dFdx(buv.y), dFdy(buv.y));', 'vec3 dPdx = dFdx(s.position);', 'vec3 dPdy = dFdy(s.position);', 'float bdet = duvdx.x * duvdy.y - duvdx.y * duvdy.x;', 'if (abs(bdet) > 1e-8) {', 'float ga = ( dbh.x * duvdy.y - dbh.y * duvdy.x) / bdet;', 'float gb = (-dbh.x * duvdx.y + dbh.y * duvdx.x) / bdet;', 's.normal = normalize(s.normal - (ga * dPdx + gb * dPdy));', '}', '}', '#endif'].join(nl);
+      const modulate = ['#if USE_AIR_SHEEN', `airSheenColorTex = ${SHEEN_CONSTANT}.rgb;`, `airSheenRoughTex = ${SHEEN_CONSTANT}.a;`, '#if USE_AIR_SHEEN_COLOR_MAP', `airSheenColorTex *= SRGBToLinear(${tex('sheenColorMap', 'SHEENCOLOR_UV', 'airSheenColor')}.rgb);`, '#endif', '#if USE_AIR_SHEEN_ROUGHNESS_MAP', `airSheenRoughTex *= ${tex('sheenRoughnessMap', 'SHEENROUGHNESS_UV', 'airSheenRoughness')}.a;`, '#endif', '#endif', '#if USE_AIR_TRANSMISSION', `airTrFactorTex = ${TRANSMISSION_CONSTANT}.x;`, `airThickTex = ${TRANSMISSION_CONSTANT}.z;`, '#if USE_AIR_TRANSMISSION_MAP', `airTrFactorTex *= ${tex('transmissionMap', 'TRANSMISSION_UV', 'airTransmission')}.r;`, '#endif', '#if USE_AIR_VOLUME_THICKNESS_MAP', `airThickTex *= ${tex('volumeThicknessMap', 'VOLUMETHICKNESS_UV', 'airVolumeThickness')}.g;`, '#endif', '#endif', '#if USE_AIR_SPECULAR_MAP', `airSpecScale = ${tex('specularMap', 'SPECULAR_UV', 'airSpecular')}.a;`, '#endif', '#if USE_AIR_SPECULAR_COLOR_MAP', `airSpecColor = SRGBToLinear(${tex('specularColorMap', 'SPECULARCOLOR_UV', 'airSpecularColor')}.rgb);`, '#endif', '#if USE_AIR_CLEARCOAT', `airCCFactorTex = ${CLEARCOAT_CONSTANT}.x;`, `airCCRoughTex = ${CLEARCOAT_CONSTANT}.y;`, '#endif', '#if USE_AIR_CLEARCOAT && USE_AIR_CLEARCOAT_MAP', `airCCFactorTex *= ${tex('clearcoatMap', 'CLEARCOAT_UV', 'airClearcoat')}.r;`, '#endif', '#if USE_AIR_CLEARCOAT && USE_AIR_CLEARCOAT_ROUGHNESS_MAP', `airCCRoughTex *= ${tex('clearcoatRoughnessMap', 'CLEARCOATROUGHNESS_UV', 'airClearcoatRoughness')}.g;`, '#endif', '#if USE_AIR_CLEARCOAT && USE_AIR_CLEARCOAT_NORMAL_MAP', '{', `vec3 ccT = ${tex('clearcoatNormalMap', 'CLEARCOATNORMAL_UV', 'airClearcoatNormal')}.xyz * 2.0 - 1.0;`, `ccT.xy *= ${CLEARCOAT_CONSTANT}.z;`, '#if USE_NORMAL_MAP', 'vec3 ccN0 = normalize(v_normal);', 'vec3 ccB0 = normalize(cross(v_tangent.xyz, ccN0)) * v_tangent.w;', 'airCCNormal = normalize(ccT.x * normalize(v_tangent.xyz) + ccT.y * ccB0 + ccT.z * ccN0);', '#else', 'vec3 ccN0 = normalize(v_normal);', 'vec3 ccUp = abs(ccN0.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);', 'vec3 ccTg = normalize(cross(ccUp, ccN0));', 'airCCNormal = normalize(ccT.x * ccTg + ccT.y * cross(ccN0, ccTg) + ccT.z * ccN0);', '#endif', '}', '#endif', '#if USE_AIR_RETROREFLECTION', `airRetroWeight = ${RETRO_CONSTANT}.x;`, '#if USE_AIR_RETROREFLECTION_MAP', `airRetroWeight *= ${tex('retroreflectionMap', 'RETROREFLECTION_UV', 'airRetroreflection')}.r;`, '#endif', '#endif', '#if USE_AIR_ANISOTROPY', '{', `airAnisoStrength = ${ANISO_CONSTANT}.x;`, 'vec3 aN0 = normalize(s.normal);', 'vec3 aT = v_tangent.xyz - aN0 * dot(v_tangent.xyz, aN0);', 'if (dot(aT,aT) < 1e-8) { vec3 aUp = abs(aN0.z) < 0.9 ? vec3(0.0,0.0,1.0) : vec3(0.0,1.0,0.0); aT = cross(aUp,aN0); }', 'aT = normalize(aT);', 'float aHand = v_tangent.w < 0.0 ? -1.0 : 1.0;', 'vec3 aB = normalize(cross(aN0,aT)) * aHand;', `#if USE_AIR_ANISOTROPY_MAP`, `vec3 aTex = ${tex('anisotropyMap', 'ANISOTROPY_UV', 'airAnisotropy')}.xyz;`, 'vec2 aDir = vec2(aTex.x, aTex.y) * 2.0 - 1.0;', 'vec3 aNewT = aDir.x * aT + aDir.y * aB;', 'if (dot(aNewT, aNewT) > 1e-8) { aT = normalize(aNewT); aB = cross(aN0, aT) * aHand; }', 'airAnisoStrength *= aTex.z;', '#endif', `float aRotC = ${ANISO_CONSTANT}.y; float aRotS = ${ANISO_CONSTANT}.z;`, 'airAnisoT = aT * aRotC + aB * aRotS;', 'airAnisoB = aB * aRotC - aT * aRotS;', '}', '#endif', '#if USE_AIR_IRIDESCENCE', `airIriFactorTex = ${IRIDESCENCE_CONSTANT}.x;`, `airIriIorTex = ${IRIDESCENCE_CONSTANT}.y;`, `airIriThickTex = ${IRIDESCENCE_CONSTANT}.w;`, '#endif', '#if USE_AIR_IRIDESCENCE && USE_AIR_IRIDESCENCE_MAP', `airIriFactorTex *= ${tex('iridescenceMap', 'IRIDESCENCE_UV', 'airIridescence')}.r;`, '#endif', '#if USE_AIR_IRIDESCENCE && USE_AIR_IRIDESCENCE_IOR_MAP', `airIriIorTex = mix(${IRIDESCENCE_CONSTANT}.y, 2.33334, ${tex('iridescenceIorMap', 'IRIDESCENCEIOR_UV', 'airIridescenceIor')}.g);`, '#endif', '#if USE_AIR_IRIDESCENCE && USE_AIR_IRIDESCENCE_THICKNESS_MAP', `airIriThickTex = mix(${IRIDESCENCE_CONSTANT}.z, ${IRIDESCENCE_CONSTANT}.w, ${tex('iridescenceThicknessMap', 'IRIDESCENCETHICKNESS_UV', 'airIridescenceThickness')}.g);`, '#endif', '#if USE_AIR_BUMP', '{', `float bh = ${tex('bumpMap', 'BUMP_UV', 'airBump')}.r * ${BUMP_CONSTANT}.x;`, `vec2 buv = ${textureUVExpression('BUMP_UV', 'airBump')};`, 'vec2 dbh = vec2(dFdx(bh), dFdy(bh));', 'vec2 duvdx = vec2(dFdx(buv.x), dFdy(buv.x));', 'vec2 duvdy = vec2(dFdx(buv.y), dFdy(buv.y));', 'vec3 dPdx = dFdx(s.position);', 'vec3 dPdy = dFdy(s.position);', 'float bdet = duvdx.x * duvdy.y - duvdx.y * duvdy.x;', 'if (abs(bdet) > 1e-8) {', 'float ga = ( dbh.x * duvdy.y - dbh.y * duvdy.x) / bdet;', 'float gb = (-dbh.x * duvdx.y + dbh.y * duvdx.x) / bdet;', 's.normal = normalize(s.normal - (ga * dPdx + gb * dPdy));', '}', '}', '#endif'].join(nl);
       const mainAnchor = 'StandardSurface s; surf(s);';
       if (!frag.includes(mainAnchor)) {
         throw new Error(`physical effect: '${mainAnchor}' missing in ${shader.name} [${language}]`);
       }
       frag = frag.split(mainAnchor).join(`${mainAnchor}\n${modulate}`);
+      const surface = /void\s+surf\s*\(\s*out\s+StandardSurface\s+s\s*\)\s*\{/;
+      if (!surface.test(frag)) throw new Error('physical POM surface anchor missing in ' + shader.name);
+      frag = frag.replace(surface, head => airParallaxShader(language) + nl + head + nl + '#if USE_AIR_PARALLAX\nvec2 pomBase=PARALLAX_UV; airPomTrace=airMarchParallax(pomBase); airPomDelta=airPomTrace.xy-pomBase;\n#endif');
+      for (const [i, [, uv]] of UV_SLOTS.entries()) {
+        if (uv === 'PARALLAX_UV') continue;
+        const token = 'vec3(' + uv + ', 1.0)';
+        frag = frag.split(token).join('vec3(AIR_POM_SLOT_UV(' + uv + ', ' + 2 ** i + '.0), 1.0)');
+      }
       stage.frag = frag;
     }
     for (const technique of effect.techniques) {
@@ -160672,6 +163529,42 @@ function gltfPhysicalEffect() {
       pass.properties.bumpMap = {
         value: 'white',
         type: Type.SAMPLER2D
+      };
+      pass.properties[POM_CONSTANT] = {
+        type: Type.FLOAT4,
+        value: [0, 8, 32, 0]
+      };
+      pass.properties[POM_MASK] = {
+        type: Type.FLOAT4,
+        value: [0, 0, 0, 0]
+      };
+      pass.properties.parallaxHeightMap = {
+        value: 'white',
+        type: Type.SAMPLER2D
+      };
+      pass.properties[RETRO_CONSTANT] = {
+        type: Type.FLOAT4,
+        value: [0, 0, 0, 0]
+      };
+      pass.properties.retroreflectionMap = {
+        type: Type.SAMPLER2D,
+        value: 'white'
+      };
+      pass.properties[VOXEL_ORIGIN] = {
+        type: Type.FLOAT4,
+        value: [0, 0, 0, 0]
+      };
+      pass.properties[VOXEL_STEP] = {
+        type: Type.FLOAT4,
+        value: [1, 1, 1, 0]
+      };
+      pass.properties[VOXEL_DIMS] = {
+        type: Type.FLOAT4,
+        value: [1, 1, 1, 0]
+      };
+      pass.properties.airVoxelProbeTex = {
+        type: Type.SAMPLER2D,
+        value: 'black'
       };
     }
   }
@@ -160808,6 +163701,42 @@ function imageExtensionFactory(name) {
   });
 }
 
+function gltfNormalEncoding(format) {
+  return {
+    rg: format === Format.RG8 || format === Format.RG8SN || format === Format.BC5 || format === Format.BC5_SNORM,
+    snorm: format === Format.RG8SN || format === Format.BC5_SNORM
+  };
+}
+function gltfStorageFormat(format) {
+  if (format >= Format.ASTC_SRGBA_4X4 && format <= Format.ASTC_SRGBA_12X12) {
+    return format - Format.ASTC_SRGBA_4X4 + Format.ASTC_RGBA_4X4;
+  }
+  switch (format) {
+    case Format.SRGB8:
+      return Format.RGB8;
+    case Format.SRGB8_A8:
+      return Format.RGBA8;
+    case Format.BC1_SRGB:
+      return Format.BC1;
+    case Format.BC1_SRGB_ALPHA:
+      return Format.BC1_ALPHA;
+    case Format.BC2_SRGB:
+      return Format.BC2;
+    case Format.BC3_SRGB:
+      return Format.BC3;
+    case Format.BC7_SRGB:
+      return Format.BC7;
+    case Format.ETC2_SRGB8:
+      return Format.ETC2_RGB8;
+    case Format.ETC2_SRGB8_A1:
+      return Format.ETC2_RGB8_A1;
+    case Format.ETC2_SRGB8_A8:
+      return Format.ETC2_RGBA8;
+    default:
+      return format;
+  }
+}
+
 function textureRoles(context) {
   const roles = new Map();
   const mark = (info, role) => {
@@ -160916,7 +163845,7 @@ async function loadGLTFTextures(context, textures, images) {
           _compressed: (_decoded$compressed = decoded.compressed) !== null && _decoded$compressed !== void 0 ? _decoded$compressed : false,
           width: decoded.width,
           height: decoded.height,
-          format: decoded.format,
+          format: gltfStorageFormat(decoded.format),
           mipmapLevelDataSize: (_decoded$mipmapLevelD = decoded.mipmapLevelDataSize) !== null && _decoded$mipmapLevelD !== void 0 ? _decoded$mipmapLevelD : []
         });
         imageAsset._uuid = `air-gltf-ktx2-${index}`;
@@ -161030,8 +163959,8 @@ async function loadGLTFTextures(context, textures, images) {
     }
   }
 }
-function createGLTFMaterial(features, textures, vertexColor) {
-  var _source$extensions, _source$extensions2, _source$extensions3, _source$extensions4, _source$extensions5, _source$extensions6, _source$extensions7, _source$extensions8, _physical$ior, _physical$specular$fa, _physical$specular, _physical$emissiveStr, _physical$specular2;
+function createGLTFMaterial(features, textures, vertexColor, directGGXMultiscatter = false, iblGGXMultiscatter = false) {
+  var _source$extensions, _source$extensions2, _source$extensions3, _source$extensions4, _source$extensions5, _source$extensions6, _source$extensions7, _source$extensions8, _source$extensions9, _source$extensions0, _physical$ior, _physical$specular$fa, _physical$specular, _physical$emissiveStr, _physical$specular2;
   const source = features.source;
   const pbr = source.pbrMetallicRoughness || {};
   const unlit = features.unlit;
@@ -161055,15 +163984,21 @@ function createGLTFMaterial(features, textures, vertexColor) {
     CC_FORCE_FORWARD_SHADING: true
   };
   const slots = [...TEXTURE_SLOTS];
-  const specExt = (_source$extensions = source.extensions) == null ? void 0 : _source$extensions.KHR_materials_specular;
-  const ccExt = (_source$extensions2 = source.extensions) == null ? void 0 : _source$extensions2.KHR_materials_clearcoat;
-  const anisoExt = (_source$extensions3 = source.extensions) == null ? void 0 : _source$extensions3.KHR_materials_anisotropy;
-  const iriExt = (_source$extensions4 = source.extensions) == null ? void 0 : _source$extensions4.KHR_materials_iridescence;
-  const bumpExt = (_source$extensions5 = source.extensions) == null ? void 0 : _source$extensions5.EXT_materials_bump;
-  const transmissionExt = (_source$extensions6 = source.extensions) == null ? void 0 : _source$extensions6.KHR_materials_transmission;
-  const volumeExt = (_source$extensions7 = source.extensions) == null ? void 0 : _source$extensions7.KHR_materials_volume;
-  const sheenExt = (_source$extensions8 = source.extensions) == null ? void 0 : _source$extensions8.KHR_materials_sheen;
-  const maps = [[pbr.baseColorTexture, 'mainTexture', 'USE_ALBEDO_MAP', 'ALBEDO_UV'], [pbr.metallicRoughnessTexture, 'metallicRoughnessMap', 'USE_METALLIC_ROUGHNESS_MAP', 'PBR_UV'], [source.normalTexture, 'normalMap', 'USE_NORMAL_MAP', 'NORMAL_UV'], [source.occlusionTexture, 'occlusionMap', 'USE_OCCLUSION_MAP', 'OCCLUSION_UV'], [source.emissiveTexture, 'emissiveMap', 'USE_EMISSIVE_MAP', 'EMISSIVE_UV'], [specExt == null ? void 0 : specExt.specularTexture, 'specularMap', 'USE_AIR_SPECULAR_MAP', 'SPECULAR_UV'], [specExt == null ? void 0 : specExt.specularColorTexture, 'specularColorMap', 'USE_AIR_SPECULAR_COLOR_MAP', 'SPECULARCOLOR_UV'], [ccExt == null ? void 0 : ccExt.clearcoatTexture, 'clearcoatMap', 'USE_AIR_CLEARCOAT_MAP', 'CLEARCOAT_UV'], [ccExt == null ? void 0 : ccExt.clearcoatRoughnessTexture, 'clearcoatRoughnessMap', 'USE_AIR_CLEARCOAT_ROUGHNESS_MAP', 'CLEARCOATROUGHNESS_UV'], [ccExt == null ? void 0 : ccExt.clearcoatNormalTexture, 'clearcoatNormalMap', 'USE_AIR_CLEARCOAT_NORMAL_MAP', 'CLEARCOATNORMAL_UV'], [anisoExt == null ? void 0 : anisoExt.anisotropyTexture, 'anisotropyMap', 'USE_AIR_ANISOTROPY_MAP', 'ANISOTROPY_UV'], [iriExt == null ? void 0 : iriExt.iridescenceTexture, 'iridescenceMap', 'USE_AIR_IRIDESCENCE_MAP', 'IRIDESCENCE_UV'], [iriExt == null ? void 0 : iriExt.iridescenceIorTexture, 'iridescenceIorMap', 'USE_AIR_IRIDESCENCE_IOR_MAP', 'IRIDESCENCEIOR_UV'], [iriExt == null ? void 0 : iriExt.iridescenceThicknessTexture, 'iridescenceThicknessMap', 'USE_AIR_IRIDESCENCE_THICKNESS_MAP', 'IRIDESCENCETHICKNESS_UV'], [bumpExt == null ? void 0 : bumpExt.bumpTexture, 'bumpMap', 'USE_AIR_BUMP', 'BUMP_UV'], [transmissionExt == null ? void 0 : transmissionExt.transmissionTexture, 'transmissionMap', 'USE_AIR_TRANSMISSION_MAP', 'TRANSMISSION_UV'], [volumeExt == null ? void 0 : volumeExt.thicknessTexture, 'volumeThicknessMap', 'USE_AIR_VOLUME_THICKNESS_MAP', 'VOLUMETHICKNESS_UV'], [sheenExt == null ? void 0 : sheenExt.sheenColorTexture, 'sheenColorMap', 'USE_AIR_SHEEN_COLOR_MAP', 'SHEENCOLOR_UV'], [sheenExt == null ? void 0 : sheenExt.sheenRoughnessTexture, 'sheenRoughnessMap', 'USE_AIR_SHEEN_ROUGHNESS_MAP', 'SHEENROUGHNESS_UV']];
+  const retro = physicalScalars(features).retroreflection;
+  const retroActive = !unlit && !!retro && retro.factor > 0;
+  const retroExt = (_source$extensions = source.extensions) == null ? void 0 : _source$extensions.KHR_materials_retroreflection;
+  const pom = physicalScalars(features).parallax;
+  const pomActive = !unlit && alpha === 'OPAQUE' && !!pom && pom.scale > 0;
+  const pomExt = (_source$extensions2 = source.extensions) == null ? void 0 : _source$extensions2.AIR_materials_parallax_occlusion;
+  const specExt = (_source$extensions3 = source.extensions) == null ? void 0 : _source$extensions3.KHR_materials_specular;
+  const ccExt = (_source$extensions4 = source.extensions) == null ? void 0 : _source$extensions4.KHR_materials_clearcoat;
+  const anisoExt = (_source$extensions5 = source.extensions) == null ? void 0 : _source$extensions5.KHR_materials_anisotropy;
+  const iriExt = (_source$extensions6 = source.extensions) == null ? void 0 : _source$extensions6.KHR_materials_iridescence;
+  const bumpExt = (_source$extensions7 = source.extensions) == null ? void 0 : _source$extensions7.EXT_materials_bump;
+  const transmissionExt = (_source$extensions8 = source.extensions) == null ? void 0 : _source$extensions8.KHR_materials_transmission;
+  const volumeExt = (_source$extensions9 = source.extensions) == null ? void 0 : _source$extensions9.KHR_materials_volume;
+  const sheenExt = (_source$extensions0 = source.extensions) == null ? void 0 : _source$extensions0.KHR_materials_sheen;
+  const maps = [[pbr.baseColorTexture, 'mainTexture', 'USE_ALBEDO_MAP', 'ALBEDO_UV'], [pbr.metallicRoughnessTexture, 'metallicRoughnessMap', 'USE_METALLIC_ROUGHNESS_MAP', 'PBR_UV'], [source.normalTexture, 'normalMap', 'USE_NORMAL_MAP', 'NORMAL_UV'], [source.occlusionTexture, 'occlusionMap', 'USE_OCCLUSION_MAP', 'OCCLUSION_UV'], [source.emissiveTexture, 'emissiveMap', 'USE_EMISSIVE_MAP', 'EMISSIVE_UV'], [specExt == null ? void 0 : specExt.specularTexture, 'specularMap', 'USE_AIR_SPECULAR_MAP', 'SPECULAR_UV'], [specExt == null ? void 0 : specExt.specularColorTexture, 'specularColorMap', 'USE_AIR_SPECULAR_COLOR_MAP', 'SPECULARCOLOR_UV'], [ccExt == null ? void 0 : ccExt.clearcoatTexture, 'clearcoatMap', 'USE_AIR_CLEARCOAT_MAP', 'CLEARCOAT_UV'], [ccExt == null ? void 0 : ccExt.clearcoatRoughnessTexture, 'clearcoatRoughnessMap', 'USE_AIR_CLEARCOAT_ROUGHNESS_MAP', 'CLEARCOATROUGHNESS_UV'], [ccExt == null ? void 0 : ccExt.clearcoatNormalTexture, 'clearcoatNormalMap', 'USE_AIR_CLEARCOAT_NORMAL_MAP', 'CLEARCOATNORMAL_UV'], [anisoExt == null ? void 0 : anisoExt.anisotropyTexture, 'anisotropyMap', 'USE_AIR_ANISOTROPY_MAP', 'ANISOTROPY_UV'], [iriExt == null ? void 0 : iriExt.iridescenceTexture, 'iridescenceMap', 'USE_AIR_IRIDESCENCE_MAP', 'IRIDESCENCE_UV'], [iriExt == null ? void 0 : iriExt.iridescenceIorTexture, 'iridescenceIorMap', 'USE_AIR_IRIDESCENCE_IOR_MAP', 'IRIDESCENCEIOR_UV'], [iriExt == null ? void 0 : iriExt.iridescenceThicknessTexture, 'iridescenceThicknessMap', 'USE_AIR_IRIDESCENCE_THICKNESS_MAP', 'IRIDESCENCETHICKNESS_UV'], [bumpExt == null ? void 0 : bumpExt.bumpTexture, 'bumpMap', 'USE_AIR_BUMP', 'BUMP_UV'], [transmissionExt == null ? void 0 : transmissionExt.transmissionTexture, 'transmissionMap', 'USE_AIR_TRANSMISSION_MAP', 'TRANSMISSION_UV'], [volumeExt == null ? void 0 : volumeExt.thicknessTexture, 'volumeThicknessMap', 'USE_AIR_VOLUME_THICKNESS_MAP', 'VOLUMETHICKNESS_UV'], [sheenExt == null ? void 0 : sheenExt.sheenColorTexture, 'sheenColorMap', 'USE_AIR_SHEEN_COLOR_MAP', 'SHEENCOLOR_UV'], [sheenExt == null ? void 0 : sheenExt.sheenRoughnessTexture, 'sheenRoughnessMap', 'USE_AIR_SHEEN_ROUGHNESS_MAP', 'SHEENROUGHNESS_UV'], [pomActive ? pomExt == null ? void 0 : pomExt.heightTexture : undefined, 'parallaxHeightMap', 'USE_AIR_PARALLAX', 'PARALLAX_UV'], [retroActive ? retroExt == null ? void 0 : retroExt.retroreflectionTexture : undefined, 'retroreflectionMap', 'USE_AIR_RETROREFLECTION_MAP', 'RETROREFLECTION_UV']];
   for (const [index, [info,, macro, uv]] of maps.entries()) {
     defines[macro] = !!info;
     if (info) {
@@ -161074,6 +164009,15 @@ function createGLTFMaterial(features, textures, vertexColor) {
       if (texCoord === 1) {
         defines.HAS_SECOND_UV = true;
       }
+    }
+  }
+  if (source.normalTexture) {
+    var _tex$getGFXTexture$fo, _tex$getGFXTexture;
+    const tex = item(textures, source.normalTexture.index, 'normal texture');
+    const encoding = gltfNormalEncoding((_tex$getGFXTexture$fo = (_tex$getGFXTexture = tex.getGFXTexture()) == null ? void 0 : _tex$getGFXTexture.format) !== null && _tex$getGFXTexture$fo !== void 0 ? _tex$getGFXTexture$fo : tex.getPixelFormat());
+    if (encoding.rg) {
+      defines.AIR_GLTF_NORMAL_RG = true;
+      defines.AIR_GLTF_NORMAL_SNORM = encoding.snorm;
     }
   }
   const physical = features.physical;
@@ -161099,9 +164043,15 @@ function createGLTFMaterial(features, textures, vertexColor) {
   const transmissionArmed = !unlit && transmissionPipelineAvailable().available;
   const transmissionScalar = transmissionArmed && !!transmission && transmission.factor > 0;
   const physicalMaps = !!(specExt != null && specExt.specularTexture) || !!(specExt != null && specExt.specularColorTexture) || !!(ccExt != null && ccExt.clearcoatTexture) || !!(ccExt != null && ccExt.clearcoatRoughnessTexture) || !!(ccExt != null && ccExt.clearcoatNormalTexture) || !!(anisoExt != null && anisoExt.anisotropyTexture) || !!(bumpExt != null && bumpExt.bumpTexture) || transmissionArmed && (!!(transmissionExt != null && transmissionExt.transmissionTexture) || !!(volumeExt != null && volumeExt.thicknessTexture));
-  const usePhysical = sheenActive || physicalScalar || clearcoatScalar || anisotropyScalar || iridescenceScalar || transmissionScalar || !unlit && physicalMaps;
+  const quality = !unlit && directGGXMultiscatter;
+  const iblQuality = !unlit && iblGGXMultiscatter;
+  const usePhysical = retroActive || pomActive || quality || iblQuality || sheenActive || physicalScalar || clearcoatScalar || anisotropyScalar || iridescenceScalar || transmissionScalar || !unlit && physicalMaps;
   const definesForPhysical = {
-    USE_AIR_SHEEN: sheenActive
+    USE_AIR_SHEEN: sheenActive,
+    USE_AIR_DIRECT_MULTISCATTER: quality,
+    USE_AIR_IBL_MULTISCATTER: iblQuality,
+    USE_AIR_RETROREFLECTION: retroActive,
+    USE_AIR_IOR: !unlit && Math.abs(ior - 1.5) > 1e-6
   };
   if (physicalScalar) {
     definesForPhysical.USE_AIR_SPECULAR_COLOR = colorActive;
@@ -161113,6 +164063,7 @@ function createGLTFMaterial(features, textures, vertexColor) {
   if (!unlit && anisotropy) {
     definesForPhysical.USE_AIR_ANISOTROPY = anisotropy.strength > 0 || defines.USE_AIR_ANISOTROPY_MAP === true;
   }
+  definesForPhysical.AIR_PHYSICAL_TANGENT_SPACE = !!source.normalTexture || definesForPhysical.USE_AIR_ANISOTROPY === true;
   if (!unlit && iridescence) {
     definesForPhysical.USE_AIR_IRIDESCENCE = iridescence.factor > 0 || defines.USE_AIR_IRIDESCENCE_MAP === true;
   }
@@ -161185,6 +164136,17 @@ function createGLTFMaterial(features, textures, vertexColor) {
       }
       if (iridescence) {
         material.setProperty(IRIDESCENCE_CONSTANT, new Vec4(iridescence.factor, iridescence.ior, iridescence.thicknessMin, iridescence.thicknessMax));
+      }
+      if (retroActive && retro) material.setProperty('airRetroreflectionParams', new Vec4(retro.factor, 0, 0, 0));
+      if (pomActive && pom) {
+        const set = features.uv.parallaxHeight.texCoord;
+        let mask = 0;
+        for (const [i, slot] of slots.entries()) {
+          var _features$uv$slot;
+          if (slot !== 'parallaxHeight' && ((_features$uv$slot = features.uv[slot]) == null ? void 0 : _features$uv$slot.texCoord) === set) mask += 2 ** i;
+        }
+        material.setProperty('airParallaxParams', new Vec4(pom.scale, pom.minLayers, pom.maxLayers, 0));
+        material.setProperty('airParallaxMask', new Vec4(mask, 0, 0, 0));
       }
       if (bump) {
         material.setProperty(BUMP_CONSTANT, new Vec4(bump.factor, 0, 0, 1));
@@ -161692,6 +164654,94 @@ function iridescenceFactory(context) {
   };
 }
 
+const KHR_RETROREFLECTION = 'KHR_materials_retroreflection';
+function retroreflectionFactory(context) {
+  return {
+    name: KHR_RETROREFLECTION,
+    support: () => ({
+      name: KHR_RETROREFLECTION,
+      status: 'supported',
+      reason: 'Primary and additive direct MRM; ordinary environment cube; reflection probe/planar combinations not fully verified'
+    }),
+    validate(ctx) {
+      for (const [i, m] of (ctx.json.materials || []).entries()) {
+        var _m$extensions, _m$extensions2, _m$extensions3, _e$retroreflectionFac;
+        const raw = (_m$extensions = m.extensions) == null ? void 0 : _m$extensions[KHR_RETROREFLECTION];
+        if (raw === undefined) continue;
+        const fail = reason => {
+          throw new GLTFError('GLTF_EXTENSION_INVALID', 'material ' + i + ': ' + reason, KHR_RETROREFLECTION);
+        };
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) fail('retroreflection extension must be an object');
+        if (((_m$extensions2 = m.extensions) == null ? void 0 : _m$extensions2.KHR_materials_unlit) !== undefined || ((_m$extensions3 = m.extensions) == null ? void 0 : _m$extensions3.KHR_materials_pbrSpecularGlossiness) !== undefined) fail('retroreflection excludes unlit and pbrSpecularGlossiness');
+        const e = raw,
+          w = (_e$retroreflectionFac = e.retroreflectionFactor) !== null && _e$retroreflectionFac !== void 0 ? _e$retroreflectionFac : 0;
+        if (typeof w !== 'number' || !Number.isFinite(w) || w < 0 || w > 1) fail('retroreflectionFactor must be finite in [0,1]');
+        if (e.retroreflectionTexture !== undefined) {
+          var _ctx$json$textures$le, _ctx$json$textures;
+          const t = e.retroreflectionTexture;
+          if (!t || !Number.isSafeInteger(t.index) || t.index < 0 || t.index >= ((_ctx$json$textures$le = (_ctx$json$textures = ctx.json.textures) == null ? void 0 : _ctx$json$textures.length) !== null && _ctx$json$textures$le !== void 0 ? _ctx$json$textures$le : 0)) fail('retroreflectionTexture must reference a valid texture');
+        }
+      }
+    },
+    extendMaterial(_i, f) {
+      var _f$source$extensions, _e$retroreflectionFac2;
+      const e = (_f$source$extensions = f.source.extensions) == null ? void 0 : _f$source$extensions[KHR_RETROREFLECTION];
+      if (e) physicalScalars(f).retroreflection = {
+        factor: (_e$retroreflectionFac2 = e.retroreflectionFactor) !== null && _e$retroreflectionFac2 !== void 0 ? _e$retroreflectionFac2 : 0
+      };
+    }
+  };
+}
+
+const AIR_PARALLAX = 'AIR_materials_parallax_occlusion';
+function parallaxOcclusionFactory(context) {
+  return {
+    name: AIR_PARALLAX,
+    support: () => {
+      var _deviceManager$gfxDev;
+      return ((_deviceManager$gfxDev = deviceManager.gfxDevice) == null ? void 0 : _deviceManager$gfxDev.gfxAPI) === API.WEBGL ? {
+        name: AIR_PARALLAX,
+        status: 'device-dependent',
+        reason: 'POM requires WebGL2/WebGPU explicit LOD'
+      } : {
+        name: AIR_PARALLAX,
+        status: 'supported'
+      };
+    },
+    validate(ctx) {
+      for (const [i, material] of (ctx.json.materials || []).entries()) {
+        var _material$extensions, _ext$heightTexture, _ctx$json$textures$le, _ctx$json$textures, _ext$heightScale, _ext$minLayers, _ext$maxLayers, _ext$boundary, _material$alphaMode, _material$extensions2;
+        const raw = (_material$extensions = material.extensions) == null ? void 0 : _material$extensions[AIR_PARALLAX];
+        if (raw === undefined) continue;
+        const fail = reason => {
+          throw new GLTFError('GLTF_EXTENSION_INVALID', 'material ' + i + ': ' + reason, AIR_PARALLAX);
+        };
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) fail('POM must be an object');
+        const ext = raw,
+          index = (_ext$heightTexture = ext.heightTexture) == null ? void 0 : _ext$heightTexture.index;
+        if (!Number.isSafeInteger(index) || index < 0 || index >= ((_ctx$json$textures$le = (_ctx$json$textures = ctx.json.textures) == null ? void 0 : _ctx$json$textures.length) !== null && _ctx$json$textures$le !== void 0 ? _ctx$json$textures$le : 0)) fail('heightTexture must reference a valid texture');
+        const scale = (_ext$heightScale = ext.heightScale) !== null && _ext$heightScale !== void 0 ? _ext$heightScale : 0,
+          min = (_ext$minLayers = ext.minLayers) !== null && _ext$minLayers !== void 0 ? _ext$minLayers : 8,
+          max = (_ext$maxLayers = ext.maxLayers) !== null && _ext$maxLayers !== void 0 ? _ext$maxLayers : 32;
+        if (typeof scale !== 'number' || !Number.isFinite(scale) || scale < 0 || scale > 0.25) fail('heightScale must be finite UV units in [0,0.25]');
+        if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min < 4 || min > max || max > 64) fail('layers must satisfy 4 <= minLayers <= maxLayers <= 64');
+        if (((_ext$boundary = ext.boundary) !== null && _ext$boundary !== void 0 ? _ext$boundary : 'clamp') !== 'clamp') fail('POM supports clamp boundary only');
+        if (scale > 0 && (((_material$alphaMode = material.alphaMode) !== null && _material$alphaMode !== void 0 ? _material$alphaMode : 'OPAQUE') !== 'OPAQUE' || ((_material$extensions2 = material.extensions) == null ? void 0 : _material$extensions2.KHR_materials_unlit) !== undefined)) fail('active POM is an opaque lit UV-only effect; alpha cutout/blend/unlit not supported');
+      }
+    },
+    extendMaterial(_i, f) {
+      var _f$source$extensions, _deviceManager$gfxDev2, _ext$heightScale2, _ext$minLayers2, _ext$maxLayers2;
+      const ext = (_f$source$extensions = f.source.extensions) == null ? void 0 : _f$source$extensions[AIR_PARALLAX];
+      if (!ext || ((_deviceManager$gfxDev2 = deviceManager.gfxDevice) == null ? void 0 : _deviceManager$gfxDev2.gfxAPI) === API.WEBGL) return;
+      physicalScalars(f).parallax = {
+        scale: (_ext$heightScale2 = ext.heightScale) !== null && _ext$heightScale2 !== void 0 ? _ext$heightScale2 : 0,
+        minLayers: (_ext$minLayers2 = ext.minLayers) !== null && _ext$minLayers2 !== void 0 ? _ext$minLayers2 : 8,
+        maxLayers: (_ext$maxLayers2 = ext.maxLayers) !== null && _ext$maxLayers2 !== void 0 ? _ext$maxLayers2 : 32
+      };
+    }
+  };
+}
+
 function bumpFactory(context) {
   const name = 'EXT_materials_bump';
   return {
@@ -161990,7 +165040,7 @@ function meshoptCompressionFactory(extension) {
 
 const KHR_DRACO_MESH_COMPRESSION = 'KHR_draco_mesh_compression';
 const EXTENSION = KHR_DRACO_MESH_COMPRESSION;
-function fail$k(message) {
+function fail$o(message) {
   throw new GLTFError('GLTF_DECODE_FAILED', `${EXTENSION}: ${message}`, EXTENSION);
 }
 async function decodePrimitive(context, meshIndex, primitiveIndex, definition, decoder) {
@@ -162013,7 +165063,7 @@ async function decodePrimitive(context, meshIndex, primitiveIndex, definition, d
   });
   const position = result.attributes.POSITION;
   if (!position) {
-    fail$k('decoded primitive has no POSITION');
+    fail$o('decoded primitive has no POSITION');
   }
   const count = position.length / 3;
   for (const [semantic, values] of Object.entries(result.attributes)) {
@@ -162027,16 +165077,16 @@ async function decodePrimitive(context, meshIndex, primitiveIndex, definition, d
       VEC4: 4
     }[declared.type]) !== null && _declared$type !== void 0 ? _declared$type : 4 : semantic === 'POSITION' || semantic === 'NORMAL' ? 3 : /^TEXCOORD_\d+$/.test(semantic) ? 2 : 4;
     if (values.length !== count * width) {
-      fail$k(`decoded ${semantic} has ${values.length} components, expected ${count * width}`);
+      fail$o(`decoded ${semantic} has ${values.length} components, expected ${count * width}`);
     }
     if (declared) {
       if (declared.count !== count) {
-        fail$k(`decoded ${semantic} count ${count} does not match accessor count ${declared.count}`);
+        fail$o(`decoded ${semantic} count ${count} does not match accessor count ${declared.count}`);
       }
     }
   }
   if (result.indices && !result.indices.every(index => index < count)) {
-    fail$k('index exceeds decoded vertex count');
+    fail$o('index exceeds decoded vertex count');
   }
   return result;
 }
@@ -162095,10 +165145,11 @@ function deviceKTX2Formats() {
   return targets;
 }
 
-const RASTER_MIMES = ['image/png', 'image/jpeg', 'image/webp', 'image/avif'];
 function isKTX2(bytes) {
   return bytes.length >= 12 && bytes[0] === 0xAB && bytes[1] === 0x4B && bytes[2] === 0x54 && bytes[3] === 0x58 && bytes[4] === 0x20 && bytes[5] === 0x32 && bytes[6] === 0x30 && bytes[7] === 0xBB && bytes[8] === 0x0D && bytes[9] === 0x0A && bytes[10] === 0x1A && bytes[11] === 0x0A;
 }
+
+const RASTER_MIMES = ['image/png', 'image/jpeg', 'image/webp', 'image/avif'];
 function basisuFactory(context) {
   const name = 'KHR_texture_basisu';
   return {
@@ -162391,6 +165442,8 @@ function configureGLTFLoaderDefaults(options) {
     ...options
   };
   delete defaults.experimentalTextureDeduplication;
+  delete defaults.directGGXMultiscatter;
+  delete defaults.iblGGXMultiscatter;
   globalDefaults = {
     ...globalDefaults,
     ...defaults,
@@ -162407,7 +165460,7 @@ function resolveOptions(options) {
 const KNOWN_UNIMPLEMENTED = [];
 class GLTFLoader {
   constructor(options) {
-    this.registry = new GLTFExtensionRegistry().register(unlitFactory).register(textureTransformFactory).register(meshQuantizationFactory).register(meshoptCompressionFactory(EXT_MESHOPT_COMPRESSION)).register(meshoptCompressionFactory(KHR_MESHOPT_COMPRESSION)).register(dracoCompressionFactory).register(emissiveStrengthFactory).register(iorFactory).register(specularFactory).register(clearcoatFactory).register(sheenFactory).register(anisotropyFactory).register(iridescenceFactory).register(bumpFactory).register(transmissionFactory).register(volumeFactory).register(dispersionFactory).register(basisuFactory).register(imageExtensionFactory('EXT_texture_webp')).register(imageExtensionFactory('EXT_texture_avif')).register(punctualLightsFactory).register(meshGPUInstancingFactory);
+    this.registry = new GLTFExtensionRegistry().register(unlitFactory).register(textureTransformFactory).register(meshQuantizationFactory).register(meshoptCompressionFactory(EXT_MESHOPT_COMPRESSION)).register(meshoptCompressionFactory(KHR_MESHOPT_COMPRESSION)).register(dracoCompressionFactory).register(emissiveStrengthFactory).register(iorFactory).register(specularFactory).register(clearcoatFactory).register(sheenFactory).register(anisotropyFactory).register(iridescenceFactory).register(bumpFactory).register(parallaxOcclusionFactory).register(retroreflectionFactory).register(transmissionFactory).register(volumeFactory).register(dispersionFactory).register(basisuFactory).register(imageExtensionFactory('EXT_texture_webp')).register(imageExtensionFactory('EXT_texture_avif')).register(punctualLightsFactory).register(meshGPUInstancingFactory);
     this.options = void 0;
     this.customRegistry = false;
     this.options = {
@@ -162566,7 +165619,7 @@ class GLTFLoader {
             let material = materials.get(key);
             if (!material) {
               const materialFeatures = primitive.material === undefined ? createMaterialFeatures(-1, {}) : item(features, primitive.material, 'material features');
-              material = createGLTFMaterial(materialFeatures, asset.textures, primitive.attributes.COLOR_0 !== undefined);
+              material = createGLTFMaterial(materialFeatures, asset.textures, primitive.attributes.COLOR_0 !== undefined, resolved.directGGXMultiscatter === true, resolved.iblGGXMultiscatter === true);
               materials.set(key, material);
               asset.owned.materials.push(material);
             }
@@ -162633,6 +165686,8 @@ function registerGLTFLoader() {
         ...((_gltf = options == null ? void 0 : options.gltf) !== null && _gltf !== void 0 ? _gltf : globalDefaults)
       };
       delete loaderOptions.experimentalTextureDeduplication;
+      delete loaderOptions.directGGXMultiscatter;
+      delete loaderOptions.iblGGXMultiscatter;
       const target = absoluteURL(url);
       const responseURL = nativeResponseURLs.get(data) || target;
       new GLTFLoader(loaderOptions)[parseResolved](data, documentBase(responseURL), resolveOptions(loaderOptions), undefined, (_requestOrigin = requestOrigin(target)) !== null && _requestOrigin !== void 0 ? _requestOrigin : null).then(asset => done(null, asset), error => {
@@ -169210,22 +172265,44 @@ function semanticComponents(semantic) {
   return 4;
 }
 function createDracoDecoder(provider) {
-  let modulePromise;
-  let moduleRef;
-  let decoder;
+  let active;
+  const disposed = () => new GLTFError('GLTF_DECODE_FAILED', 'Draco: decoder generation disposed', 'KHR_draco_mesh_compression');
   const init = () => {
-    var _modulePromise;
-    modulePromise = (_modulePromise = modulePromise) !== null && _modulePromise !== void 0 ? _modulePromise : Promise.resolve(typeof provider === 'function' ? provider() : provider).then(module => {
-      moduleRef = module;
-      return module;
+    if (active) {
+      return active;
+    }
+    let cancel;
+    const cancelled = new Promise((_, reject) => {
+      cancel = () => reject(disposed());
     });
-    return modulePromise;
+    const provided = Promise.resolve().then(() => typeof provider === 'function' ? provider() : provider);
+    const generation = {
+      cancel,
+      ready: Promise.race([provided, cancelled]).then(module => {
+        if (active !== generation) {
+          throw disposed();
+        }
+        generation.module = module;
+        return module;
+      }).catch(error => {
+        if (active === generation) {
+          active = undefined;
+        }
+        throw error;
+      })
+    };
+    active = generation;
+    return generation;
   };
   return {
     async decodePrimitive(data, attributes) {
-      var _decoder;
-      const module = await init();
-      decoder = (_decoder = decoder) !== null && _decoder !== void 0 ? _decoder : new module.Decoder();
+      var _generation$decoder;
+      const generation = init();
+      const module = await generation.ready;
+      if (active !== generation) {
+        throw disposed();
+      }
+      const decoder = generation.decoder = (_generation$decoder = generation.decoder) !== null && _generation$decoder !== void 0 ? _generation$decoder : new module.Decoder();
       const mesh = new module.Mesh();
       const buffer = module.DecoderBuffer ? new module.DecoderBuffer() : undefined;
       try {
@@ -169261,11 +172338,15 @@ function createDracoDecoder(provider) {
       }
     },
     dispose() {
-      if (moduleRef && decoder) {
-        moduleRef.destroy == null ? void 0 : moduleRef.destroy(decoder);
+      const generation = active;
+      active = undefined;
+      if (generation) {
+        generation.cancel();
+        if (generation.decoder) {
+          var _generation$module;
+          (_generation$module = generation.module) == null ? void 0 : _generation$module.destroy == null ? void 0 : _generation$module.destroy(generation.decoder);
+        }
       }
-      decoder = undefined;
-      modulePromise = undefined;
     }
   };
 }
@@ -169504,7 +172585,7 @@ function createKTX2Transcoder(factory) {
         }
         const hasAlpha = file.getHasAlpha();
         const srgb = transferFunction(file, data) === ((_module$KTX2_KHR_DF_T = module.KTX2_KHR_DF_TRANSFER_SRGB) !== null && _module$KTX2_KHR_DF_T !== void 0 ? _module$KTX2_KHR_DF_T : 2);
-        const names = supportedFormats && supportedFormats.length ? [...supportedFormats] : [...(file.isUASTC() ? UASTC_RANKED : ETC1S_RANKED)];
+        const names = supportedFormats !== undefined ? [...supportedFormats] : [...(file.isUASTC() ? UASTC_RANKED : ETC1S_RANKED)];
         if (!names.includes('RGBA8')) {
           names.push('RGBA8');
         }
@@ -169576,7 +172657,7 @@ function transcodeAll(file, width, height, levels, candidate) {
 
 registerGLTFLoader();
 
-function fail$j(code, message) {
+function fail$n(code, message) {
   const error = new Error(`${code}: ${message}`);
   Object.assign(error, {
     code
@@ -169587,60 +172668,60 @@ function integer(fields, name, minimum = 0, maximum = Number.MAX_SAFE_INTEGER) {
   const raw = fields[name],
     value = Number(raw);
   if (raw === undefined || raw.trim() === '' || !Number.isSafeInteger(value) || value < minimum || value > maximum) {
-    fail$j('AIR_E_FNT_DATA', `${name} must be an integer in [${minimum}, ${maximum}]`);
+    fail$n('AIR_E_FNT_DATA', `${name} must be an integer in [${minimum}, ${maximum}]`);
   }
   return value;
 }
 function parseFnt(text) {
-  if (typeof text !== 'string' || /^\s*</.test(text) || text.startsWith('BMF')) fail$j('AIR_E_FNT_FORMAT', 'expected BMFont text, not XML/binary');
+  if (typeof text !== 'string' || /^\s*</.test(text) || text.startsWith('BMF')) fail$n('AIR_E_FNT_FORMAT', 'expected BMFont text, not XML/binary');
   const records = new Map();
   for (const line of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
     if (!line.trim()) continue;
     const match = /^\s*(\w+)\s+(.*)$/.exec(line);
     if (!match || !['info', 'common', 'page', 'chars', 'char', 'kernings', 'kerning'].includes(match[1])) {
-      fail$j('AIR_E_FNT_FORMAT', `unsupported record: ${line.slice(0, 80)}`);
+      fail$n('AIR_E_FNT_FORMAT', `unsupported record: ${line.slice(0, 80)}`);
     }
     const fields = Object.create(null);
     const pattern = /([A-Za-z]\w*)=("(?:[^"\\]|\\.)*"|[^\s]+)/g;
     let end = 0,
       field;
     while (field = pattern.exec(match[2])) {
-      if (match[2].slice(end, field.index).trim() || fields[field[1]] !== undefined) fail$j('AIR_E_FNT_FORMAT', 'malformed or duplicate field');
+      if (match[2].slice(end, field.index).trim() || fields[field[1]] !== undefined) fail$n('AIR_E_FNT_FORMAT', 'malformed or duplicate field');
       fields[field[1]] = field[2].startsWith('"') ? field[2].slice(1, -1).replace(/\\(["\\])/g, '$1') : field[2];
       end = pattern.lastIndex;
     }
-    if (match[2].slice(end).trim()) fail$j('AIR_E_FNT_FORMAT', 'malformed field tail');
+    if (match[2].slice(end).trim()) fail$n('AIR_E_FNT_FORMAT', 'malformed field tail');
     const list = records.get(match[1]) || [];
     list.push(fields);
     records.set(match[1], list);
   }
   const single = name => {
     const list = records.get(name);
-    if ((list == null ? void 0 : list.length) !== 1) fail$j('AIR_E_FNT_DATA', `exactly one ${name} record required`);
+    if ((list == null ? void 0 : list.length) !== 1) fail$n('AIR_E_FNT_DATA', `exactly one ${name} record required`);
     return list[0];
   };
   const info = single('info'),
     common = single('common'),
     page = single('page');
   const size = integer(info, 'size', -65535, 65535);
-  if (!size) fail$j('AIR_E_FNT_DATA', 'font size cannot be zero');
-  if (integer(common, 'pages') !== 1 || integer(page, 'id') !== 0) fail$j('AIR_E_FNT_PAGES', 'only page 0 of a single-page font is supported');
-  if (common.packed !== undefined && integer(common, 'packed', 0, 1) !== 0) fail$j('AIR_E_FNT_PACKED', 'packed channel fonts are unsupported');
-  if (!page.file) fail$j('AIR_E_FNT_DATA', 'page file required');
+  if (!size) fail$n('AIR_E_FNT_DATA', 'font size cannot be zero');
+  if (integer(common, 'pages') !== 1 || integer(page, 'id') !== 0) fail$n('AIR_E_FNT_PAGES', 'only page 0 of a single-page font is supported');
+  if (common.packed !== undefined && integer(common, 'packed', 0, 1) !== 0) fail$n('AIR_E_FNT_PACKED', 'packed channel fonts are unsupported');
+  if (!page.file) fail$n('AIR_E_FNT_DATA', 'page file required');
   const scaleW = integer(common, 'scaleW', 1),
     scaleH = integer(common, 'scaleH', 1);
   const fontDefDictionary = Object.create(null);
   const chars = records.get('char') || [];
-  if (!chars.length || integer(single('chars'), 'count') !== chars.length) fail$j('AIR_E_FNT_DATA', 'character count mismatch or empty font');
+  if (!chars.length || integer(single('chars'), 'count') !== chars.length) fail$n('AIR_E_FNT_DATA', 'character count mismatch or empty font');
   for (const char of chars) {
     const id = integer(char, 'id', 0, 65535);
-    if (fontDefDictionary[id]) fail$j('AIR_E_FNT_DATA', `duplicate character ${id}`);
-    if (integer(char, 'page') !== 0) fail$j('AIR_E_FNT_PAGES', 'glyph references an unsupported page');
+    if (fontDefDictionary[id]) fail$n('AIR_E_FNT_DATA', `duplicate character ${id}`);
+    if (integer(char, 'page') !== 0) fail$n('AIR_E_FNT_PAGES', 'glyph references an unsupported page');
     const x = integer(char, 'x'),
       y = integer(char, 'y'),
       width = integer(char, 'width'),
       height = integer(char, 'height');
-    if (x + width > scaleW || y + height > scaleH) fail$j('AIR_E_FNT_DATA', `glyph ${id} exceeds its page`);
+    if (x + width > scaleW || y + height > scaleH) fail$n('AIR_E_FNT_DATA', `glyph ${id} exceeds its page`);
     fontDefDictionary[id] = Object.freeze({
       rect: Object.freeze({
         x,
@@ -169655,13 +172736,13 @@ function parseFnt(text) {
   }
   const kerningDict = Object.create(null),
     kernings = records.get('kerning') || [];
-  if (records.has('kernings') && integer(single('kernings'), 'count') !== kernings.length) fail$j('AIR_E_FNT_DATA', 'kerning count mismatch');
+  if (records.has('kernings') && integer(single('kernings'), 'count') !== kernings.length) fail$n('AIR_E_FNT_DATA', 'kerning count mismatch');
   for (const kerning of kernings) {
     const first = integer(kerning, 'first', 0, 65535),
       second = integer(kerning, 'second', 0, 65535);
-    if (!fontDefDictionary[first] || !fontDefDictionary[second]) fail$j('AIR_E_FNT_DATA', 'kerning refers to an unknown character');
+    if (!fontDefDictionary[first] || !fontDefDictionary[second]) fail$n('AIR_E_FNT_DATA', 'kerning refers to an unknown character');
     const key = first << 16 | second;
-    if (kerningDict[key] !== undefined) fail$j('AIR_E_FNT_DATA', 'duplicate kerning pair');
+    if (kerningDict[key] !== undefined) fail$n('AIR_E_FNT_DATA', 'duplicate kerning pair');
     kerningDict[key] = integer(kerning, 'amount', -65535, 65535);
   }
   return Object.freeze({
@@ -169681,7 +172762,7 @@ function parseFnt(text) {
 }
 function createBitmapFont(data, page) {
   if (!(page instanceof SpriteFrame) || page.rotated || page.rect.x !== 0 || page.rect.y !== 0 || page.rect.width !== data.scaleW || page.rect.height !== data.scaleH || page.originalSize.width !== data.scaleW || page.originalSize.height !== data.scaleH || page.offset.x !== 0 || page.offset.y !== 0 || page.texture.width !== data.scaleW || page.texture.height !== data.scaleH) {
-    fail$j('AIR_E_FNT_PAGE_TEXTURE', 'a full, unrotated page matching scaleW/scaleH is required');
+    fail$n('AIR_E_FNT_PAGE_TEXTURE', 'a full, unrotated page matching scaleW/scaleH is required');
   }
   const texture = page.texture;
   texture.addRef();
@@ -169709,7 +172790,7 @@ function createBitmapFont(data, page) {
     },
     dispose() {
       if (disposed) return;
-      if (font.refCount > 1) fail$j('AIR_E_FNT_IN_USE', 'release extra font owners and detach labels before dispose');
+      if (font.refCount > 1) fail$n('AIR_E_FNT_IN_USE', 'release extra font owners and detach labels before dispose');
       disposed = true;
       font.fontDefDictionary.texture = null;
       font.spriteFrame = null;
@@ -169745,22 +172826,22 @@ async function loadBitmapFont(url, options) {
       signal
     });
     textOwned = true;
-    if (!(text instanceof TextAsset)) fail$j('AIR_E_FNT_FORMAT', 'font URL did not produce TextAsset');
+    if (!(text instanceof TextAsset)) fail$n('AIR_E_FNT_FORMAT', 'font URL did not produce TextAsset');
     const data = parseFnt(text.text);
     try {
       const base = options.baseURL || new URL(url, typeof document !== 'undefined' ? document.baseURI : undefined).href;
       pageURL = new URL(data.atlasName, base).href;
     } catch {
-      fail$j('AIR_E_FNT_BASE_URL', 'relative pages require an absolute font URL, document base or explicit baseURL');
+      fail$n('AIR_E_FNT_BASE_URL', 'relative pages require an absolute font URL, document base or explicit baseURL');
     }
-    if (!/\.png(?:$|[?#])/i.test(pageURL)) fail$j('AIR_E_FNT_PAGE_TEXTURE', 'this loader supports PNG pages; supply other formats via createBitmapFont');
+    if (!/\.png(?:$|[?#])/i.test(pageURL)) fail$n('AIR_E_FNT_PAGE_TEXTURE', 'this loader supports PNG pages; supply other formats via createBitmapFont');
     const image = await bank.load(pageURL, {
       ext: 'png',
       signal
     });
     pageOwned = true;
-    if (signal != null && signal.aborted) fail$j('AIR_E_ABORTED', 'font subscription was cancelled');
-    if (!(image instanceof ImageAsset)) fail$j('AIR_E_FNT_PAGE_TEXTURE', 'page URL did not produce ImageAsset');
+    if (signal != null && signal.aborted) fail$n('AIR_E_ABORTED', 'font subscription was cancelled');
+    if (!(image instanceof ImageAsset)) fail$n('AIR_E_FNT_PAGE_TEXTURE', 'page URL did not produce ImageAsset');
     texture = new Texture2D();
     texture.image = image;
     frame = new SpriteFrame();
@@ -170029,7 +173110,7 @@ function instantiateTiledObjects(map, factories) {
   }
 }
 
-function fail$i(code, message) {
+function fail$m(code, message) {
   const error = new Error(`${code}: ${message}`);
   Object.assign(error, {
     code
@@ -170039,13 +173120,13 @@ function fail$i(code, message) {
 function nonNegativeInt(raw, what) {
   const value = Number(raw);
   if (raw.trim() === '' || !Number.isSafeInteger(value) || value < 0) {
-    fail$i('AIR_E_ATLAS_DATA', `${what} must be a non-negative safe integer, got "${raw}"`);
+    fail$m('AIR_E_ATLAS_DATA', `${what} must be a non-negative safe integer, got "${raw}"`);
   }
   return value;
 }
 function parsePair(raw, what) {
   const parts = raw.split(',').map(part => part.trim());
-  if (parts.length !== 2) fail$i('AIR_E_ATLAS_DATA', `${what} must be "a, b"`);
+  if (parts.length !== 2) fail$m('AIR_E_ATLAS_DATA', `${what} must be "a, b"`);
   return {
     a: nonNegativeInt(parts[0], `${what}[0]`),
     b: nonNegativeInt(parts[1], `${what}[1]`)
@@ -170053,7 +173134,7 @@ function parsePair(raw, what) {
 }
 function parseQuad(raw, what) {
   const parts = raw.split(',').map(part => part.trim());
-  if (parts.length !== 4) fail$i('AIR_E_ATLAS_DATA', `${what} must be "a, b, c, d"`);
+  if (parts.length !== 4) fail$m('AIR_E_ATLAS_DATA', `${what} must be "a, b, c, d"`);
   return [nonNegativeInt(parts[0], `${what}[0]`), nonNegativeInt(parts[1], `${what}[1]`), nonNegativeInt(parts[2], `${what}[2]`), nonNegativeInt(parts[3], `${what}[3]`)];
 }
 const PAGE_KEYS = new Set(['size', 'format', 'filter', 'filt', 'repeat', 'pma']);
@@ -170061,7 +173142,7 @@ const REGION_KEYS = new Set(['rotate', 'xy', 'size', 'orig', 'offset', 'index', 
 const FIELD_PATTERN = /^\s*([A-Za-z]\w*)\s*:\s?(.*?)\s*$/;
 function parseAtlasText(text) {
   if (typeof text !== 'string' || text.trim() === '') {
-    fail$i('AIR_E_ATLAS_FORMAT', 'atlas text is empty');
+    fail$m('AIR_E_ATLAS_FORMAT', 'atlas text is empty');
   }
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).map(line => line.replace(/\t/g, '    ')).filter(line => line.trim() !== '');
   const pageDrafts = [];
@@ -170076,14 +173157,14 @@ function parseAtlasText(text) {
     regionDraft = null;
     const page = pageDrafts[draft.pageIndex];
     if (!page || page.width === undefined || page.height === undefined) {
-      fail$i('AIR_E_ATLAS_PAGE', `region "${draft.name}" appears before any complete page block`);
+      fail$m('AIR_E_ATLAS_PAGE', `region "${draft.name}" appears before any complete page block`);
     }
-    if (!draft.xy) fail$i('AIR_E_ATLAS_DATA', `region "${draft.name}" has no position (xy/bounds)`);
+    if (!draft.xy) fail$m('AIR_E_ATLAS_DATA', `region "${draft.name}" has no position (xy/bounds)`);
     const logical = (_draft$logical = draft.logical) !== null && _draft$logical !== void 0 ? _draft$logical : draft.bounds ? {
       width: draft.bounds.width,
       height: draft.bounds.height
     } : undefined;
-    if (!logical) fail$i('AIR_E_ATLAS_DATA', `region "${draft.name}" has no size (size/bounds)`);
+    if (!logical) fail$m('AIR_E_ATLAS_DATA', `region "${draft.name}" has no size (size/bounds)`);
     const packed = draft.rotate === 90 ? {
       width: logical.height,
       height: logical.width
@@ -170092,7 +173173,7 @@ function parseAtlasText(text) {
       height: logical.height
     };
     if (draft.xy.x + packed.width > page.width || draft.xy.y + packed.height > page.height) {
-      fail$i('AIR_E_ATLAS_BOUNDS', `region "${draft.name}" packed ${packed.width}x${packed.height} at (${draft.xy.x}, ${draft.xy.y}) exceeds page ${page.width}x${page.height}`);
+      fail$m('AIR_E_ATLAS_BOUNDS', `region "${draft.name}" packed ${packed.width}x${packed.height} at (${draft.xy.x}, ${draft.xy.y}) exceeds page ${page.width}x${page.height}`);
     }
     let original = draft.original;
     let offset = (_draft$offset = draft.offset) !== null && _draft$offset !== void 0 ? _draft$offset : {
@@ -170114,10 +173195,10 @@ function parseAtlasText(text) {
       height: logical.height
     };
     if (original.width < logical.width || original.height < logical.height) {
-      fail$i('AIR_E_ATLAS_DATA', `region "${draft.name}" original ${original.width}x${original.height} is smaller than logical ${logical.width}x${logical.height}`);
+      fail$m('AIR_E_ATLAS_DATA', `region "${draft.name}" original ${original.width}x${original.height} is smaller than logical ${logical.width}x${logical.height}`);
     }
     const dedupe = `${draft.name}\u0000${draft.index}`;
-    if (seen.has(dedupe)) fail$i('AIR_E_ATLAS_DUPLICATE', `duplicate region "${draft.name}" index ${draft.index}`);
+    if (seen.has(dedupe)) fail$m('AIR_E_ATLAS_DUPLICATE', `duplicate region "${draft.name}" index ${draft.index}`);
     seen.add(dedupe);
     regionDrafts.push({
       name: draft.name,
@@ -170141,27 +173222,27 @@ function parseAtlasText(text) {
       const value = fieldMatch[2];
       if (regionDraft) {
         const region = regionDraft;
-        if (!REGION_KEYS.has(key)) fail$i('AIR_E_ATLAS_FORMAT', `unknown region field "${key}" (supported: ${[...REGION_KEYS].join(', ')})`);
-        if (region.keys.has(key)) fail$i('AIR_E_ATLAS_FORMAT', `duplicate region field "${key}" for "${region.name}"`);
+        if (!REGION_KEYS.has(key)) fail$m('AIR_E_ATLAS_FORMAT', `unknown region field "${key}" (supported: ${[...REGION_KEYS].join(', ')})`);
+        if (region.keys.has(key)) fail$m('AIR_E_ATLAS_FORMAT', `duplicate region field "${key}" for "${region.name}"`);
         region.keys.add(key);
         if (key === 'rotate') {
-          if (value === 'false') region.rotate = 0;else if (value === 'true' || value === '90') region.rotate = 90;else fail$i('AIR_E_ATLAS_ROTATION', `rotate must be false|true|90, got "${value}"`);
+          if (value === 'false') region.rotate = 0;else if (value === 'true' || value === '90') region.rotate = 90;else fail$m('AIR_E_ATLAS_ROTATION', `rotate must be false|true|90, got "${value}"`);
         } else if (key === 'xy') {
-          if (region.bounds) fail$i('AIR_E_ATLAS_FORMAT', `region "${region.name}" mixes bounds with xy/size`);
+          if (region.bounds) fail$m('AIR_E_ATLAS_FORMAT', `region "${region.name}" mixes bounds with xy/size`);
           const pair = parsePair(value, 'xy');
           region.xy = {
             x: pair.a,
             y: pair.b
           };
         } else if (key === 'size') {
-          if (region.bounds) fail$i('AIR_E_ATLAS_FORMAT', `region "${region.name}" mixes bounds with xy/size`);
+          if (region.bounds) fail$m('AIR_E_ATLAS_FORMAT', `region "${region.name}" mixes bounds with xy/size`);
           const pair = parsePair(value, 'size');
           region.logical = {
             width: pair.a,
             height: pair.b
           };
         } else if (key === 'bounds') {
-          if (region.logical || region.xy) fail$i('AIR_E_ATLAS_FORMAT', `region "${region.name}" mixes bounds with xy/size`);
+          if (region.logical || region.xy) fail$m('AIR_E_ATLAS_FORMAT', `region "${region.name}" mixes bounds with xy/size`);
           const quad = parseQuad(value, 'bounds');
           region.xy = {
             x: quad[0],
@@ -170172,21 +173253,21 @@ function parseAtlasText(text) {
             height: quad[3]
           };
         } else if (key === 'orig') {
-          if (region.offsets) fail$i('AIR_E_ATLAS_FORMAT', `region "${region.name}" mixes offsets with orig/offset`);
+          if (region.offsets) fail$m('AIR_E_ATLAS_FORMAT', `region "${region.name}" mixes offsets with orig/offset`);
           const pair = parsePair(value, 'orig');
           region.original = {
             width: pair.a,
             height: pair.b
           };
         } else if (key === 'offset') {
-          if (region.offsets) fail$i('AIR_E_ATLAS_FORMAT', `region "${region.name}" mixes offsets with orig/offset`);
+          if (region.offsets) fail$m('AIR_E_ATLAS_FORMAT', `region "${region.name}" mixes offsets with orig/offset`);
           const pair = parsePair(value, 'offset');
           region.offset = {
             left: pair.a,
             bottom: pair.b
           };
         } else if (key === 'offsets') {
-          if (region.original || region.offset) fail$i('AIR_E_ATLAS_FORMAT', `region "${region.name}" mixes offsets with orig/offset`);
+          if (region.original || region.offset) fail$m('AIR_E_ATLAS_FORMAT', `region "${region.name}" mixes offsets with orig/offset`);
           const quad = parseQuad(value, 'offsets');
           region.offsets = {
             left: quad[0],
@@ -170196,15 +173277,15 @@ function parseAtlasText(text) {
           };
         } else {
           const index = Number(value);
-          if (!Number.isSafeInteger(index) || index < -1) fail$i('AIR_E_ATLAS_DATA', `index must be an integer ≥ -1, got "${value}"`);
+          if (!Number.isSafeInteger(index) || index < -1) fail$m('AIR_E_ATLAS_DATA', `index must be an integer ≥ -1, got "${value}"`);
           region.index = index;
         }
         continue;
       }
       if (pageDraft) {
         const page = pageDraft;
-        if (!PAGE_KEYS.has(key)) fail$i('AIR_E_ATLAS_FORMAT', `unknown page field "${key}" (supported: ${[...PAGE_KEYS].join(', ')})`);
-        if (page.keys.has(key)) fail$i('AIR_E_ATLAS_FORMAT', `duplicate page field "${key}"`);
+        if (!PAGE_KEYS.has(key)) fail$m('AIR_E_ATLAS_FORMAT', `unknown page field "${key}" (supported: ${[...PAGE_KEYS].join(', ')})`);
+        if (page.keys.has(key)) fail$m('AIR_E_ATLAS_FORMAT', `duplicate page field "${key}"`);
         page.keys.add(key);
         if (key === 'size') {
           const pair = parsePair(value, 'page size');
@@ -170213,20 +173294,20 @@ function parseAtlasText(text) {
         } else if (key === 'format') {
           page.format = value;
         } else if (key === 'filter' || key === 'filt') {
-          if (page.keys.has('filter') && page.keys.has('filt')) fail$i('AIR_E_ATLAS_FORMAT', 'page cannot declare both filter and filt');
+          if (page.keys.has('filter') && page.keys.has('filt')) fail$m('AIR_E_ATLAS_FORMAT', 'page cannot declare both filter and filt');
           page.filter = value;
         } else if (key === 'repeat') {
           page.repeat = value;
         } else {
-          if (value !== 'true' && value !== 'false') fail$i('AIR_E_ATLAS_DATA', `pma must be true|false, got "${value}"`);
+          if (value !== 'true' && value !== 'false') fail$m('AIR_E_ATLAS_DATA', `pma must be true|false, got "${value}"`);
           page.pma = value === 'true';
         }
         continue;
       }
-      fail$i('AIR_E_ATLAS_FORMAT', `field "${key}" appears before any name line`);
+      fail$m('AIR_E_ATLAS_FORMAT', `field "${key}" appears before any name line`);
     }
     const name = rawLine.trim();
-    if (name.includes(':')) fail$i('AIR_E_ATLAS_FORMAT', `name lines with ":" are unsupported: "${name.slice(0, 80)}"`);
+    if (name.includes(':')) fail$m('AIR_E_ATLAS_FORMAT', `name lines with ":" are unsupported: "${name.slice(0, 80)}"`);
     const startsPage = (() => {
       for (let j = i + 1; j < lines.length; j += 1) {
         return /^\s*size\s*:/.test(lines[j]);
@@ -170241,7 +173322,7 @@ function parseAtlasText(text) {
       };
       pageDrafts.push(pageDraft);
     } else {
-      if (!pageDraft) fail$i('AIR_E_ATLAS_PAGE', `region "${name}" appears before any page block`);
+      if (!pageDraft) fail$m('AIR_E_ATLAS_PAGE', `region "${name}" appears before any page block`);
       regionDraft = {
         name,
         keys: new Set(),
@@ -170252,10 +173333,10 @@ function parseAtlasText(text) {
     }
   }
   finalizeRegion();
-  if (pageDrafts.length === 0) fail$i('AIR_E_ATLAS_FORMAT', 'no page block found');
+  if (pageDrafts.length === 0) fail$m('AIR_E_ATLAS_FORMAT', 'no page block found');
   const pages = pageDrafts.map((page, pageIndex) => {
     if (page.width === undefined || page.height === undefined) {
-      fail$i('AIR_E_ATLAS_FORMAT', `page "${page.file}" is missing size`);
+      fail$m('AIR_E_ATLAS_FORMAT', `page "${page.file}" is missing size`);
     }
     return Object.freeze({
       file: page.file,
@@ -170329,7 +173410,7 @@ function parseAtlasText(text) {
   });
 }
 
-function fail$h(code, message) {
+function fail$l(code, message) {
   const error = new Error(`${code}: ${message}`);
   Object.assign(error, {
     code
@@ -170340,10 +173421,10 @@ function createAtlasSpriteFrame(document, pageTextures, region) {
   const page = document.pages[region.pageIndex];
   const texture = pageTextures[region.pageIndex];
   if (!page || !(texture instanceof Texture2D)) {
-    fail$h('AIR_E_ATLAS_PAGE_TEXTURE', `page ${region.pageIndex} texture missing for region "${region.name}"`);
+    fail$l('AIR_E_ATLAS_PAGE_TEXTURE', `page ${region.pageIndex} texture missing for region "${region.name}"`);
   }
   if (texture.width !== page.width || texture.height !== page.height) {
-    fail$h('AIR_E_ATLAS_PAGE_TEXTURE', `page ${region.pageIndex} texture ${texture.width}x${texture.height} does not match atlas page ${page.width}x${page.height}`);
+    fail$l('AIR_E_ATLAS_PAGE_TEXTURE', `page ${region.pageIndex} texture ${texture.width}x${texture.height} does not match atlas page ${page.width}x${page.height}`);
   }
   const frame = new SpriteFrame();
   frame.texture = texture;
@@ -170355,7 +173436,7 @@ function createAtlasSpriteFrame(document, pageTextures, region) {
 }
 function createAtlasHandle(document, pageTextures) {
   if (pageTextures.length !== document.pages.length) {
-    fail$h('AIR_E_ATLAS_PAGE_TEXTURE', `expected ${document.pages.length} page textures, got ${pageTextures.length}`);
+    fail$l('AIR_E_ATLAS_PAGE_TEXTURE', `expected ${document.pages.length} page textures, got ${pageTextures.length}`);
   }
   const frames = [];
   const byKey = new Map();
@@ -170394,7 +173475,7 @@ function createAtlasHandle(document, pageTextures) {
       if (disposed) return;
       for (const frame of frames) {
         if (frame.refCount > 1) {
-          fail$h('AIR_E_ATLAS_IN_USE', `frame "${frame.name}" still has extra owners; detach sprites / release extra owners before dispose`);
+          fail$l('AIR_E_ATLAS_IN_USE', `frame "${frame.name}" still has extra owners; detach sprites / release extra owners before dispose`);
         }
       }
       disposed = true;
@@ -170404,7 +173485,7 @@ function createAtlasHandle(document, pageTextures) {
   });
 }
 
-function fail$g(code, message) {
+function fail$k(code, message) {
   const error = new Error(`${code}: ${message}`);
   Object.assign(error, {
     code
@@ -170417,16 +173498,16 @@ function pageFileExtension(url, file, explicit) {
   if (dot > 0 && dot < name.length - 1) {
     const ext = name.slice(dot + 1).toLowerCase();
     if (ext !== 'png') {
-      fail$g('AIR_E_ATLAS_PAGE_FORMAT', `this loader supports PNG pages only, got ".${ext}"; supply other formats via createAtlasHandle`);
+      fail$k('AIR_E_ATLAS_PAGE_FORMAT', `this loader supports PNG pages only, got ".${ext}"; supply other formats via createAtlasHandle`);
     }
     return ext;
   }
   if (!explicit) {
-    fail$g('AIR_E_ATLAS_PAGE_FORMAT', `suffix-less page "${file}" requires options.pageExt`);
+    fail$k('AIR_E_ATLAS_PAGE_FORMAT', `suffix-less page "${file}" requires options.pageExt`);
   }
   const ext = explicit.toLowerCase();
   if (ext !== 'png') {
-    fail$g('AIR_E_ATLAS_PAGE_FORMAT', `this loader supports PNG pages only, got "${explicit}"; supply other formats via createAtlasHandle`);
+    fail$k('AIR_E_ATLAS_PAGE_FORMAT', `this loader supports PNG pages only, got "${explicit}"; supply other formats via createAtlasHandle`);
   }
   return ext;
 }
@@ -170455,15 +173536,15 @@ async function loadAtlas(url, options) {
       signal
     });
     textOwned = true;
-    if (!(text instanceof TextAsset)) fail$g('AIR_E_ATLAS_FORMAT', 'atlas URL did not produce TextAsset');
+    if (!(text instanceof TextAsset)) fail$k('AIR_E_ATLAS_FORMAT', 'atlas URL did not produce TextAsset');
     const document = parseAtlasText(text.text);
-    if (signal != null && signal.aborted) fail$g('AIR_E_ABORTED', 'atlas subscription was cancelled');
+    if (signal != null && signal.aborted) fail$k('AIR_E_ABORTED', 'atlas subscription was cancelled');
     let base;
     try {
       var _getAtlasResponseURL;
       base = options.baseURL ? new URL(options.baseURL, documentBaseURI()).href : new URL((_getAtlasResponseURL = getAtlasResponseURL(text)) !== null && _getAtlasResponseURL !== void 0 ? _getAtlasResponseURL : url, documentBaseURI()).href;
     } catch {
-      fail$g('AIR_E_ATLAS_BASE_URL', 'relative pages require an absolute atlas URL, document base or explicit baseURL');
+      fail$k('AIR_E_ATLAS_BASE_URL', 'relative pages require an absolute atlas URL, document base or explicit baseURL');
     }
     const textures = new Array(document.pages.length).fill(undefined);
     const allSettled = Promise.allSettled.bind(Promise);
@@ -170479,8 +173560,8 @@ async function loadAtlas(url, options) {
         url: pageURL,
         ext
       });
-      if (signal != null && signal.aborted) fail$g('AIR_E_ABORTED', 'atlas subscription was cancelled');
-      if (!(image instanceof ImageAsset)) fail$g('AIR_E_ATLAS_PAGE_TEXTURE', `page URL did not produce ImageAsset: ${pageURL}`);
+      if (signal != null && signal.aborted) fail$k('AIR_E_ABORTED', 'atlas subscription was cancelled');
+      if (!(image instanceof ImageAsset)) fail$k('AIR_E_ATLAS_PAGE_TEXTURE', `page URL did not produce ImageAsset: ${pageURL}`);
       const texture = new Texture2D();
       texture.image = image;
       intermediates.push(texture);
@@ -170493,7 +173574,7 @@ async function loadAtlas(url, options) {
       throw firstRejection.reason;
     }
     if (textures.some(texture => texture === undefined)) {
-      fail$g('AIR_E_ATLAS_PAGE_TEXTURE', 'not all page textures were created');
+      fail$k('AIR_E_ATLAS_PAGE_TEXTURE', 'not all page textures were created');
     }
     const inner = createAtlasHandle(document, textures);
     return Object.freeze({
@@ -170777,6 +173858,10 @@ function applyWebGL2AttachmentOutputs(gl, framebuffer, shader, blend, limit, ops
 
 let WebGL2EXT;
 (function (WebGL2EXT) {
+  WebGL2EXT[WebGL2EXT["COMPRESSED_RED_RGTC1_EXT"] = 36283] = "COMPRESSED_RED_RGTC1_EXT";
+  WebGL2EXT[WebGL2EXT["COMPRESSED_SIGNED_RED_RGTC1_EXT"] = 36284] = "COMPRESSED_SIGNED_RED_RGTC1_EXT";
+  WebGL2EXT[WebGL2EXT["COMPRESSED_RED_GREEN_RGTC2_EXT"] = 36285] = "COMPRESSED_RED_GREEN_RGTC2_EXT";
+  WebGL2EXT[WebGL2EXT["COMPRESSED_SIGNED_RED_GREEN_RGTC2_EXT"] = 36286] = "COMPRESSED_SIGNED_RED_GREEN_RGTC2_EXT";
   WebGL2EXT[WebGL2EXT["COMPRESSED_RGB_S3TC_DXT1_EXT"] = 33776] = "COMPRESSED_RGB_S3TC_DXT1_EXT";
   WebGL2EXT[WebGL2EXT["COMPRESSED_RGBA_S3TC_DXT1_EXT"] = 33777] = "COMPRESSED_RGBA_S3TC_DXT1_EXT";
   WebGL2EXT[WebGL2EXT["COMPRESSED_RGBA_S3TC_DXT3_EXT"] = 33778] = "COMPRESSED_RGBA_S3TC_DXT3_EXT";
@@ -171755,6 +174840,14 @@ function GFXFormatToWebGLInternalFormat(format, gl) {
       return WebGLConstants.DEPTH_COMPONENT32F;
     case Format.DEPTH_STENCIL:
       return WebGLConstants.DEPTH24_STENCIL8;
+    case Format.BC4:
+      return WebGL2EXT.COMPRESSED_RED_RGTC1_EXT;
+    case Format.BC4_SNORM:
+      return WebGL2EXT.COMPRESSED_SIGNED_RED_RGTC1_EXT;
+    case Format.BC5:
+      return WebGL2EXT.COMPRESSED_RED_GREEN_RGTC2_EXT;
+    case Format.BC5_SNORM:
+      return WebGL2EXT.COMPRESSED_SIGNED_RED_GREEN_RGTC2_EXT;
     case Format.BC1:
       return WebGL2EXT.COMPRESSED_RGB_S3TC_DXT1_EXT;
     case Format.BC1_ALPHA:
@@ -171948,6 +175041,14 @@ function GFXFormatToWebGLFormat(format, gl) {
       return WebGLConstants.DEPTH_COMPONENT;
     case Format.DEPTH_STENCIL:
       return WebGLConstants.DEPTH_STENCIL;
+    case Format.BC4:
+      return WebGL2EXT.COMPRESSED_RED_RGTC1_EXT;
+    case Format.BC4_SNORM:
+      return WebGL2EXT.COMPRESSED_SIGNED_RED_RGTC1_EXT;
+    case Format.BC5:
+      return WebGL2EXT.COMPRESSED_RED_GREEN_RGTC2_EXT;
+    case Format.BC5_SNORM:
+      return WebGL2EXT.COMPRESSED_SIGNED_RED_GREEN_RGTC2_EXT;
     case Format.BC1:
       return WebGL2EXT.COMPRESSED_RGB_S3TC_DXT1_EXT;
     case Format.BC1_ALPHA:
@@ -174137,6 +177238,7 @@ function pixelBufferPick(buffer, format, offset, stride, extent) {
   return new ArrayBufferCtor(stagingBuffer.buffer, 0, length);
 }
 function WebGL2CmdFuncCopyBuffersToTexture(device, buffers, gpuTexture, regions) {
+  validateLayeredTextureUploads(buffers, gpuTexture, regions);
   const {
     gl
   } = device;
@@ -174224,7 +177326,7 @@ function WebGL2CmdFuncCopyBuffersToTexture(device, buffers, gpuTexture, regions)
             offset.z = f;
             let pixels;
             const buffer = buffers[n++];
-            if (stride.width === extent.width && stride.height === extent.height) {
+            if (stride.width === extent.width && stride.height === extent.height && (buffer.byteOffset + region.buffOffset) % ArrayBufferCtor.BYTES_PER_ELEMENT === 0) {
               const length = FormatSize(gpuTexture.format, destWidth, destHeight, 1) / ArrayBufferCtor.BYTES_PER_ELEMENT;
               assertID(Number.isInteger(length), 9101);
               pixels = new ArrayBufferCtor(buffer.buffer, buffer.byteOffset + region.buffOffset, length);
@@ -174266,7 +177368,7 @@ function WebGL2CmdFuncCopyBuffersToTexture(device, buffers, gpuTexture, regions)
           const destHeight = regionTexExtentHeight + offset.y === gpuTexture.height >> mipLevel ? regionTexExtentHeight : extent.height;
           let pixels;
           const buffer = buffers[n++];
-          if (stride.width === extent.width && stride.height === extent.height) {
+          if (stride.width === extent.width && stride.height === extent.height && (buffer.byteOffset + region.buffOffset) % ArrayBufferCtor.BYTES_PER_ELEMENT === 0) {
             const length = FormatSize(gpuTexture.format, destWidth, destHeight, extent.depth) / ArrayBufferCtor.BYTES_PER_ELEMENT;
             assertID(Number.isInteger(length), 9101);
             pixels = new ArrayBufferCtor(buffer.buffer, buffer.byteOffset + region.buffOffset, length);
@@ -174595,13 +177697,13 @@ function WebGL2CmdFuncBlitTexture(device, src, dst, regions, filter) {
   }
 }
 
-const formats = {
+const formats$2 = {
   rgba8: Format.RGBA8,
   rgba16f: Format.RGBA16F,
   rgba32f: Format.RGBA32F,
   'srgb8-alpha8': Format.SRGB8_A8
 };
-function failure(code, message) {
+function failure$2(code, message) {
   const error = new Error(`[${code}] ${message}`);
   Object.assign(error, {
     code
@@ -174609,7 +177711,7 @@ function failure(code, message) {
   throw error;
 }
 function positive(value, name) {
-  if (!Number.isFinite(value) || value <= 0) failure('AIR_E_RENDER_TARGET_SIZE', `${name} must be finite and positive`);
+  if (!Number.isFinite(value) || value <= 0) failure$2('AIR_E_RENDER_TARGET_SIZE', `${name} must be finite and positive`);
   return value;
 }
 class AirRenderTarget {
@@ -174636,26 +177738,26 @@ class AirRenderTarget {
     this.glSamples = 0;
     this.colorPyramid = null;
     const device = (_director$root = director.root) == null ? void 0 : _director$root.device;
-    if (!device || device.gfxAPI !== API.WEBGL2) failure('AIR_E_RENDER_TARGET_DEVICE', 'await createAirApp(); this target requires WebGL2');
+    if (!device || device.gfxAPI !== API.WEBGL2) failure$2('AIR_E_RENDER_TARGET_DEVICE', 'await createAirApp(); this target requires WebGL2');
     this.device = device;
-    if (!options || typeof options !== 'object') failure('AIR_E_RENDER_TARGET_OPTIONS', 'provide target options');
-    for (const key of Object.keys(options)) if (!['name', 'width', 'height', 'scale', 'colorFormat', 'depthFormat', 'samples', 'filter', 'sampleFallback', 'colorMipmaps'].includes(key)) failure('AIR_E_RENDER_TARGET_OPTION', `unknown option ${key}; use the explicit colorFormat/depthFormat contract`);
+    if (!options || typeof options !== 'object') failure$2('AIR_E_RENDER_TARGET_OPTIONS', 'provide target options');
+    for (const key of Object.keys(options)) if (!['name', 'width', 'height', 'scale', 'colorFormat', 'depthFormat', 'samples', 'filter', 'sampleFallback', 'colorMipmaps'].includes(key)) failure$2('AIR_E_RENDER_TARGET_OPTION', `unknown option ${key}; use the explicit colorFormat/depthFormat contract`);
     for (const key of ['colorFormat', 'depthFormat', 'samples', 'filter', 'scale', 'sampleFallback']) {
-      if (Object.prototype.hasOwnProperty.call(options, key) && options[key] === undefined) failure('AIR_E_RENDER_TARGET_OPTION', `${key} was explicitly undefined; check the enum/name or omit it to use the default`);
+      if (Object.prototype.hasOwnProperty.call(options, key) && options[key] === undefined) failure$2('AIR_E_RENDER_TARGET_OPTION', `${key} was explicitly undefined; check the enum/name or omit it to use the default`);
     }
     const colorFormat = (_options$colorFormat = options.colorFormat) !== null && _options$colorFormat !== void 0 ? _options$colorFormat : 'rgba8';
     const depthFormat = (_options$depthFormat = options.depthFormat) !== null && _options$depthFormat !== void 0 ? _options$depthFormat : 'depth24-stencil8';
     const filter = (_options$filter = options.filter) !== null && _options$filter !== void 0 ? _options$filter : 'nearest';
-    if ('colorMipmaps' in options && typeof options.colorMipmaps !== 'boolean') failure('AIR_E_RENDER_TARGET_OPTION', 'colorMipmaps must be a boolean');
-    if (options.colorMipmaps && (filter !== 'linear' || !['rgba8', 'rgba16f'].includes(colorFormat))) failure('AIR_E_RENDER_TARGET_MIPS', 'colorMipmaps requires linear sampling and rgba8 or rgba16f');
+    if ('colorMipmaps' in options && typeof options.colorMipmaps !== 'boolean') failure$2('AIR_E_RENDER_TARGET_OPTION', 'colorMipmaps must be a boolean');
+    if (options.colorMipmaps && (filter !== 'linear' || !['rgba8', 'rgba16f'].includes(colorFormat))) failure$2('AIR_E_RENDER_TARGET_MIPS', 'colorMipmaps requires linear sampling and rgba8 or rgba16f');
     const fallback = (_options$sampleFallba = options.sampleFallback) !== null && _options$sampleFallba !== void 0 ? _options$sampleFallba : 'error';
     const scale = positive((_options$scale = options.scale) !== null && _options$scale !== void 0 ? _options$scale : 1, 'scale');
     const samples = (_options$samples = options.samples) !== null && _options$samples !== void 0 ? _options$samples : 1;
-    if (!Object.prototype.hasOwnProperty.call(formats, colorFormat)) failure('AIR_E_RENDER_TARGET_FORMAT', `unknown colorFormat ${String(colorFormat)}`);
-    if (!['none', 'depth24-stencil8'].includes(depthFormat) || !['nearest', 'linear'].includes(filter) || !['error', 'lower'].includes(fallback) || ![1, 2, 4, 8].includes(samples)) failure('AIR_E_RENDER_TARGET_OPTION', 'unsupported depthFormat/filter/sampleFallback/samples');
-    const features = device.getFormatFeatures(formats[colorFormat]);
-    if (!(features & FormatFeatureBit.RENDER_TARGET) || !(features & FormatFeatureBit.SAMPLED_TEXTURE)) failure('AIR_E_RENDER_TARGET_FORMAT', `${colorFormat} is not a renderable sampled format on this device`);
-    if (filter === 'linear' && !(features & FormatFeatureBit.LINEAR_FILTER)) failure('AIR_E_RENDER_TARGET_FILTER', `${colorFormat} does not support linear filtering`);
+    if (!Object.prototype.hasOwnProperty.call(formats$2, colorFormat)) failure$2('AIR_E_RENDER_TARGET_FORMAT', `unknown colorFormat ${String(colorFormat)}`);
+    if (!['none', 'depth24-stencil8'].includes(depthFormat) || !['nearest', 'linear'].includes(filter) || !['error', 'lower'].includes(fallback) || ![1, 2, 4, 8].includes(samples)) failure$2('AIR_E_RENDER_TARGET_OPTION', 'unsupported depthFormat/filter/sampleFallback/samples');
+    const features = device.getFormatFeatures(formats$2[colorFormat]);
+    if (!(features & FormatFeatureBit.RENDER_TARGET) || !(features & FormatFeatureBit.SAMPLED_TEXTURE)) failure$2('AIR_E_RENDER_TARGET_FORMAT', `${colorFormat} is not a renderable sampled format on this device`);
+    if (filter === 'linear' && !(features & FormatFeatureBit.LINEAR_FILTER)) failure$2('AIR_E_RENDER_TARGET_FILTER', `${colorFormat} does not support linear filtering`);
     const gl = this.device.gl;
     const internal = {
       rgba8: gl.RGBA8,
@@ -174667,7 +177769,7 @@ class AirRenderTarget {
     const depthSamples = depthFormat === 'none' ? colorSamples : [1, ...Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER, gl.DEPTH24_STENCIL8, gl.SAMPLES))];
     this.supportedSamples = [...new Set(colorSamples.filter(sample => depthSamples.includes(sample)))].sort((a, b) => a - b);
     const actualSamples = this.supportedSamples.includes(samples) ? samples : fallback === 'lower' ? Math.max(...this.supportedSamples.filter(sample => sample <= samples)) : 0;
-    if (!actualSamples) failure('AIR_E_RENDER_TARGET_SAMPLES', `${colorFormat}/${depthFormat} cannot use ${samples} samples; supported=${this.supportedSamples.join(',')}`);
+    if (!actualSamples) failure$2('AIR_E_RENDER_TARGET_SAMPLES', `${colorFormat}/${depthFormat} cannot use ${samples} samples; supported=${this.supportedSamples.join(',')}`);
     this.requested = Object.freeze({
       ...options
     });
@@ -174680,7 +177782,7 @@ class AirRenderTarget {
     });
     this.rendering = new RenderTexture(options.name);
     this.output = this.rendering;
-    this.texture = new AttachmentView(() => this.colorGFX(), formats[colorFormat], filter, options.colorMipmaps);
+    this.texture = new AttachmentView(() => this.colorGFX(), formats$2[colorFormat], filter, options.colorMipmaps);
     this.depthTexture = depthFormat === 'none' ? null : new AttachmentView(() => this.depthGFX(), Format.DEPTH_STENCIL, 'nearest');
     try {
       this.resize(options.width, options.height);
@@ -174690,7 +177792,7 @@ class AirRenderTarget {
     }
   }
   alive() {
-    if (this.disposed) failure('AIR_E_RENDER_TARGET_DISPOSED', 'target has been disposed');
+    if (this.disposed) failure$2('AIR_E_RENDER_TARGET_DISPOSED', 'target has been disposed');
   }
   colorGFX() {
     var _this$colorPyramid$te, _this$colorPyramid;
@@ -174701,7 +177803,7 @@ class AirRenderTarget {
     var _this$output$window;
     this.alive();
     const texture = (_this$output$window = this.output.window) == null ? void 0 : _this$output$window.framebuffer.depthStencilTexture;
-    if (!texture) failure('AIR_E_RENDER_TARGET_DEPTH', 'target has no readable depth attachment');
+    if (!texture) failure$2('AIR_E_RENDER_TARGET_DEPTH', 'target has no readable depth attachment');
     return texture;
   }
   get info() {
@@ -174722,7 +177824,7 @@ class AirRenderTarget {
     });
   }
   pass(samples) {
-    const color = new ColorAttachment(formats[this.effective.colorFormat], samples);
+    const color = new ColorAttachment(formats$2[this.effective.colorFormat], samples);
     const depth = new DepthStencilAttachment(this.effective.depthFormat === 'none' ? Format.UNKNOWN : Format.DEPTH_STENCIL, samples);
     return new RenderPassInfo([color], depth);
   }
@@ -174733,7 +177835,7 @@ class AirRenderTarget {
     try {
       const framebuffer = target.window.framebuffer;
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, framebuffer.getGpuFramebuffer().glFramebuffer);
-      if (gl.checkFramebufferStatus(gl.DRAW_FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) failure('AIR_E_RENDER_TARGET_INCOMPLETE', `${this.effective.colorFormat} framebuffer is incomplete`);
+      if (gl.checkFramebufferStatus(gl.DRAW_FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) failure$2('AIR_E_RENDER_TARGET_INCOMPLETE', `${this.effective.colorFormat} framebuffer is incomplete`);
       return gl.getParameter(gl.SAMPLES);
     } finally {
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, beforeDraw);
@@ -174746,7 +177848,7 @@ class AirRenderTarget {
     positive(scale, 'scale');
     const width = Math.max(1, Math.floor(positive(baseWidth, 'width') * scale));
     const height = Math.max(1, Math.floor(positive(baseHeight, 'height') * scale));
-    if (width > this.device.capabilities.maxTextureSize || height > this.device.capabilities.maxTextureSize) failure('AIR_E_RENDER_TARGET_SIZE', 'scaled dimensions exceed MAX_TEXTURE_SIZE');
+    if (width > this.device.capabilities.maxTextureSize || height > this.device.capabilities.maxTextureSize) failure$2('AIR_E_RENDER_TARGET_SIZE', 'scaled dimensions exceed MAX_TEXTURE_SIZE');
     if (width === this.width && height === this.height) {
       if (scale !== this.effective.scale) this.updateScale(baseWidth, baseHeight, scale);
       return;
@@ -174770,7 +177872,7 @@ class AirRenderTarget {
       glSamples = this.checkFramebuffer(rendering);
       this.checkFramebuffer(output);
       if (this.requested.colorMipmaps) pyramid = this.makeColorPyramid(width, height);
-      if (Math.max(1, glSamples) !== this.effective.samples) failure('AIR_E_RENDER_TARGET_SAMPLES', `driver allocated ${glSamples} samples instead of ${this.effective.samples}`);
+      if (Math.max(1, glSamples) !== this.effective.samples) failure$2('AIR_E_RENDER_TARGET_SAMPLES', `driver allocated ${glSamples} samples instead of ${this.effective.samples}`);
     } catch (error) {
       if (output !== rendering) output.destroy();
       rendering.destroy();
@@ -174816,7 +177918,7 @@ class AirRenderTarget {
   }
   attachCamera(camera, beforeRender) {
     this.alive();
-    if (this.cameras.has(camera)) failure('AIR_E_RENDER_TARGET_CAMERA', 'camera is already attached to this target');
+    if (this.cameras.has(camera)) failure$2('AIR_E_RENDER_TARGET_CAMERA', 'camera is already attached to this target');
     const previous = camera.targetTexture;
     const events = director.root.pipelineEvent;
     const begin = native => {
@@ -174862,7 +177964,7 @@ class AirRenderTarget {
       WebGL2CmdFuncBlitFramebuffer(this.device, this.renderTexture.window.framebuffer.getGpuFramebuffer(), this.output.window.framebuffer.getGpuFramebuffer(), new Rect$1(0, 0, this.width, this.height), new Rect$1(0, 0, this.width, this.height), Filter.POINT);
       if (checkError) {
         const error = gl.getError();
-        if (error !== gl.NO_ERROR) failure('AIR_E_RENDER_TARGET_RESOLVE', `resolve failed with GL error ${error}`);
+        if (error !== gl.NO_ERROR) failure$2('AIR_E_RENDER_TARGET_RESOLVE', `resolve failed with GL error ${error}`);
       }
     } finally {
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, oldDraw);
@@ -174875,13 +177977,13 @@ class AirRenderTarget {
   makeColorPyramid(width, height) {
     const gl = this.device.gl;
     const draw = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING);
-    const tex = this.device.createTexture(new TextureInfo(TextureType.TEX2D, TextureUsageBit.SAMPLED | TextureUsageBit.COLOR_ATTACHMENT, formats[this.effective.colorFormat], width, height, TextureFlagBit.NONE, 1, 1 + Math.floor(Math.log2(Math.max(width, height)))));
+    const tex = this.device.createTexture(new TextureInfo(TextureType.TEX2D, TextureUsageBit.SAMPLED | TextureUsageBit.COLOR_ATTACHMENT, formats$2[this.effective.colorFormat], width, height, TextureFlagBit.NONE, 1, 1 + Math.floor(Math.log2(Math.max(width, height)))));
     const framebuffer = gl.createFramebuffer();
     try {
-      if (!framebuffer) failure('AIR_E_RENDER_TARGET_MIPS', 'could not create mip level zero framebuffer');
+      if (!framebuffer) failure$2('AIR_E_RENDER_TARGET_MIPS', 'could not create mip level zero framebuffer');
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, framebuffer);
       gl.framebufferTexture2D(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex.gpuTexture.glTexture, 0);
-      if (gl.checkFramebufferStatus(gl.DRAW_FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) failure('AIR_E_RENDER_TARGET_MIPS', 'mip level zero framebuffer is incomplete');
+      if (gl.checkFramebufferStatus(gl.DRAW_FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) failure$2('AIR_E_RENDER_TARGET_MIPS', 'mip level zero framebuffer is incomplete');
       return {
         texture: tex,
         framebuffer
@@ -174921,7 +178023,7 @@ class AirRenderTarget {
       if (pyramid.texture.levelCount > 1) gl.generateMipmap(gl.TEXTURE_2D);
       if (checkError) {
         const error = gl.getError();
-        if (error !== gl.NO_ERROR) failure('AIR_E_RENDER_TARGET_MIPS', `mip generation failed with GL error ${error}`);
+        if (error !== gl.NO_ERROR) failure$2('AIR_E_RENDER_TARGET_MIPS', `mip generation failed with GL error ${error}`);
       }
     } finally {
       gl.bindTexture(gl.TEXTURE_2D, bound);
@@ -174947,7 +178049,7 @@ class AirRenderTarget {
     return this.bind(material, property, this.texture, passIdx);
   }
   bindDepth(material, property, passIdx) {
-    if (!this.depthTexture) failure('AIR_E_RENDER_TARGET_DEPTH', 'request depth24-stencil8 before binding depth');
+    if (!this.depthTexture) failure$2('AIR_E_RENDER_TARGET_DEPTH', 'request depth24-stencil8 before binding depth');
     return this.bind(material, property, this.depthTexture, passIdx);
   }
   readColor(region = {}) {
@@ -174958,7 +178060,7 @@ class AirRenderTarget {
       y = (_region$y = region.y) !== null && _region$y !== void 0 ? _region$y : 0,
       width = (_region$width = region.width) !== null && _region$width !== void 0 ? _region$width : this.width,
       height = (_region$height = region.height) !== null && _region$height !== void 0 ? _region$height : this.height;
-    if (![x, y, width, height].every(Number.isInteger) || x < 0 || y < 0 || width < 1 || height < 1 || x + width > this.width || y + height > this.height) failure('AIR_E_RENDER_TARGET_READ', 'read rectangle must be integral and inside the target');
+    if (![x, y, width, height].every(Number.isInteger) || x < 0 || y < 0 || width < 1 || height < 1 || x + width > this.width || y + height > this.height) failure$2('AIR_E_RENDER_TARGET_READ', 'read rectangle must be integral and inside the target');
     const floats = ['rgba16f', 'rgba32f'].includes(this.effective.colorFormat);
     const data = floats ? new Float32Array(width * height * 4) : new Uint8Array(width * height * 4);
     const gl = this.device.gl;
@@ -174973,7 +178075,7 @@ class AirRenderTarget {
       for (const [pname, value] of packState) gl.pixelStorei(pname, value);
       gl.readPixels(x, y, width, height, gl.RGBA, floats ? gl.FLOAT : gl.UNSIGNED_BYTE, data);
       const error = gl.getError();
-      if (error !== gl.NO_ERROR) failure('AIR_E_RENDER_TARGET_READ', `color readback failed with GL error ${error}`);
+      if (error !== gl.NO_ERROR) failure$2('AIR_E_RENDER_TARGET_READ', `color readback failed with GL error ${error}`);
     } finally {
       packState.forEach(([pname], index) => gl.pixelStorei(pname, previousPackState[index]));
       gl.bindBuffer(gl.PIXEL_PACK_BUFFER, previousPackBuffer);
@@ -174999,9 +178101,109 @@ function createAirRenderTarget(options) {
   return new AirRenderTarget(options);
 }
 
+function unsupported(detail) {
+  throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] ' + detail);
+}
+function field(pass, name) {
+  const handle = pass.getHandle(name);
+  if (!handle || getTypeFromHandle(handle) !== Type.FLOAT4) unsupported('unknown material field ' + name);
+  const binding = getBindingFromHandle(handle),
+    offset = getOffsetFromHandle(handle);
+  const block = pass.blocksInt[binding];
+  if (!block || offset + 4 > block.length) unsupported('invalid material block for ' + name);
+  return {
+    binding,
+    offset
+  };
+}
+class AirTransmissionViewDescriptor {
+  constructor(pass, device) {
+    this.descriptor = void 0;
+    this.buffer = void 0;
+    this.storage = void 0;
+    this.floats = void 0;
+    this.source = void 0;
+    this.infoField = void 0;
+    this.opticsField = void 0;
+    this.colorBinding = void 0;
+    this.frame = -1;
+    this.pass = pass;
+    this.source = pass.descriptorSet;
+    this.infoField = field(pass, 'airSceneColorInfo');
+    this.opticsField = field(pass, 'airTransmissionOptics');
+    this.colorBinding = pass.getBinding('cc_sceneColorTex');
+    if (this.infoField.binding !== this.opticsField.binding || this.colorBinding < 0 || !this.source.layout.bindings.some(b => b.binding === this.colorBinding && !!(b.descriptorType & DESCRIPTOR_SAMPLER_TYPE))) {
+      unsupported('unsupported scene-color material layout');
+    }
+    const sourceBuffer = this.source.getBuffer(this.infoField.binding);
+    const block = pass.blocksInt[this.infoField.binding];
+    if (!sourceBuffer || sourceBuffer.size < block.byteLength || sourceBuffer.size % 4 !== 0) {
+      unsupported('invalid material uniform buffer range');
+    }
+    this.storage = new Int32Array(sourceBuffer.size / 4);
+    this.floats = new Float32Array(this.storage.buffer);
+    this.buffer = device.createBuffer(new BufferInfo(BufferUsageBit.UNIFORM | BufferUsageBit.TRANSFER_DST, MemoryUsageBit.HOST | MemoryUsageBit.DEVICE, sourceBuffer.size, sourceBuffer.size));
+    try {
+      this.descriptor = device.createDescriptorSet(new DescriptorSetInfo(this.source.layout));
+    } catch (error) {
+      this.buffer.destroy();
+      throw error;
+    }
+  }
+  matches() {
+    var _this$source$getBuffe;
+    return this.pass.descriptorSet === this.source && this.descriptor.layout === this.source.layout && ((_this$source$getBuffe = this.source.getBuffer(this.infoField.binding)) == null ? void 0 : _this$source$getBuffe.size) === this.storage.byteLength;
+  }
+  update(frame, texture, sampler, width, height) {
+    if (!this.matches()) unsupported('stale scene-color material layout');
+    if (this.frame === frame) return this.descriptor;
+    const sourceBlock = this.pass.blocksInt[this.infoField.binding];
+    if (this.pass.blocks[this.opticsField.binding][this.opticsField.offset] !== 0) unsupported('projected/mip optics are unsupported');
+    this.storage.fill(0);
+    this.storage.set(sourceBlock);
+    this.floats.set([width, height, 1 / width, 1 / height], this.infoField.offset);
+    this.buffer.update(this.storage);
+    for (const binding of this.source.layout.bindings) {
+      for (let i = 0; i < binding.count; i++) {
+        const k = binding.binding;
+        if (binding.descriptorType & DESCRIPTOR_BUFFER_TYPE) {
+          this.descriptor.bindBuffer(k, k === this.infoField.binding && i === 0 ? this.buffer : this.source.getBuffer(k, i), i);
+        }
+        if (binding.descriptorType & DESCRIPTOR_SAMPLER_TYPE) {
+          this.descriptor.bindTexture(k, k === this.colorBinding && i === 0 ? texture : this.source.getTexture(k, i), i);
+          this.descriptor.bindSampler(k, k === this.colorBinding && i === 0 ? sampler : this.source.getSampler(k, i), i);
+        }
+      }
+    }
+    this.descriptor.update();
+    this.frame = frame;
+    return this.descriptor;
+  }
+  destroy() {
+    this.descriptor.destroy();
+    this.buffer.destroy();
+  }
+}
+
 var _dec$l, _class$l;
 const TRANSMISSION_LAYER = 1 << 26;
 const active = new Set();
+const experimentalWebGPUViews = new WeakSet();
+const experimentalWebGPUMultiViews = new WeakSet();
+function captureDeviceCapable(capture) {
+  var _director$root;
+  if (webgl2Capable()) return true;
+  const device = deviceManager.gfxDevice;
+  const required = FormatFeatureBit.RENDER_TARGET | FormatFeatureBit.SAMPLED_TEXTURE;
+  return experimentalWebGPUViews.has(capture) && (device == null ? void 0 : device.gfxAPI) === API.WEBGPU && !device.isLost && !!device.nativeDevice && !!((_director$root = director.root) != null && _director$root.usesCustomPipeline) && (device.getFormatFeatures(Format.RGBA8) & required) === required;
+}
+function refreshTransmissionCapability() {
+  const armed = [...active].some(capture => {
+    var _capture$sceneColor;
+    return captureDeviceCapable(capture) && capture.enabledInHierarchy && !!capture.mainCamera && !!((_capture$sceneColor = capture.sceneColor) != null && _capture$sceneColor.isValid);
+  });
+  setTransmissionPipelineAvailable(armed, armed ? 'scene-color capture active' : 'no active transmission capture');
+}
 const owned = new WeakMap();
 function isTransmissionMaterial(material) {
   if (!material) {
@@ -175016,10 +178218,11 @@ function isTransmissionMaterial(material) {
   return false;
 }
 function transmissionMaterialSlots(renderer) {
+  var _renderer$model, _renderer$mesh;
   const result = [];
-  const materials = renderer.sharedMaterials;
-  for (let slot = 0; slot < materials.length; ++slot) {
-    if (isTransmissionMaterial(materials[slot])) {
+  const count = ((_renderer$model = renderer.model) == null ? void 0 : _renderer$model.subModels.length) || ((_renderer$mesh = renderer.mesh) == null ? void 0 : _renderer$mesh.renderingSubMeshes.length) || renderer.sharedMaterials.length;
+  for (let slot = 0; slot < count; ++slot) {
+    if (isTransmissionMaterial(renderer.getRenderMaterial(slot))) {
       result.push(slot);
     }
   }
@@ -175042,33 +178245,54 @@ let AirTransmissionCapture = (_dec$l = ccclass$x('air.AirTransmissionCapture'), 
     this._h = 0;
     this._bound = [];
     this._prevVisibility = null;
+    this._viewDescriptors = new Map();
   }
   configureOptics(options) {
     var _options$projected, _options$roughnessMip;
     if (this._main || this._off) throw new Error('[AIR_E_TRANSMISSION_OPTICS] configure before assigning mainCamera');
-    if (!options || Object.keys(options).some(key => !['projected', 'roughnessMipmaps'].includes(key)) || Object.values(options).some(value => typeof value !== 'boolean')) throw new Error('[AIR_E_TRANSMISSION_OPTICS] expected projected/roughnessMipmaps booleans');
+    if (!options || Object.keys(options).some(key => !['projected', 'roughnessMipmaps', 'experimentalWebGPUSingleView', 'experimentalWebGPUMultiView'].includes(key)) || Object.values(options).some(value => typeof value !== 'boolean')) throw new Error('[AIR_E_TRANSMISSION_OPTICS] expected supported optical option booleans');
+    if (options.experimentalWebGPUSingleView && options.experimentalWebGPUMultiView) {
+      throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] choose one experimental WebGPU view mode');
+    }
+    if ((options.experimentalWebGPUSingleView || options.experimentalWebGPUMultiView) && (options.projected || options.roughnessMipmaps)) {
+      throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] experimental WebGPU does not support projected/mip optics');
+    }
+    if (options.experimentalWebGPUMultiView) experimentalWebGPUMultiViews.add(this);else experimentalWebGPUMultiViews.delete(this);
+    if (options.experimentalWebGPUSingleView || options.experimentalWebGPUMultiView) experimentalWebGPUViews.add(this);else experimentalWebGPUViews.delete(this);
     this._optics = Number((_options$projected = options.projected) !== null && _options$projected !== void 0 ? _options$projected : false) + 2 * Number((_options$roughnessMip = options.roughnessMipmaps) !== null && _options$roughnessMip !== void 0 ? _options$roughnessMip : false);
   }
   get mainCamera() {
     return this._main;
   }
   set mainCamera(value) {
-    if (this._optics && this._off && value !== this._main) {
-      throw new Error('[AIR_E_TRANSMISSION_OPTICS] dispose the opt-in capture before changing its camera');
+    if (value === this._main) return;
+    if (value) {
+      this._assertCameraScene(value);
+      if (this.enabledInHierarchy) {
+        if (experimentalWebGPUMultiViews.has(this)) {
+          this._assertUniqueMain(value);
+          this._assertOpticsCamera(value);
+        } else {
+          this._assertOpticsCamera(value);
+          this._assertUniqueMain(value);
+        }
+      }
     }
     const previous = this._main;
+    this._releaseBindings(true);
+    this._restoreMainVisibility(previous);
+    this._teardown();
     this._main = value;
-    if (value && this.enabledInHierarchy && !this._off) {
-      try {
-        this._ensure();
-      } catch (error) {
-        this._main = previous;
-        throw error;
-      }
-      if (this._off && webgl2Capable()) {
-        setTransmissionPipelineAvailable(true, 'scene-color capture active');
-      }
+    try {
+      if (value && this.enabledInHierarchy) this._ensure();
+    } catch (error) {
+      this._teardown();
+      this._main = previous;
+      if (previous && this.enabledInHierarchy) this._ensure();
+      refreshTransmissionCapability();
+      throw error;
     }
+    refreshTransmissionCapability();
   }
   get sceneColor() {
     var _this$_target$renderT, _this$_target;
@@ -175078,54 +178302,184 @@ let AirTransmissionCapture = (_dec$l = ccclass$x('air.AirTransmissionCapture'), 
     var _this$_target$texture, _this$_target2;
     return (_this$_target$texture = (_this$_target2 = this._target) == null ? void 0 : _this$_target2.texture) !== null && _this$_target$texture !== void 0 ? _this$_target$texture : this._rt;
   }
-  onEnable() {
+  _assertUniqueMain(camera) {
     for (const capture of active) {
-      if (capture !== this && capture.node.scene === this.node.scene) {
-        throw new Error('AirTransmissionCapture: only one capture per scene is supported ' + '(material instances carry a single scene-color binding; multi-camera is not yet implemented).');
+      var _deviceManager$gfxDev;
+      if (capture !== this && capture.enabledInHierarchy && capture.mainCamera && capture.node.scene === this.node.scene && ((_deviceManager$gfxDev = deviceManager.gfxDevice) == null ? void 0 : _deviceManager$gfxDev.gfxAPI) === API.WEBGPU && (experimentalWebGPUViews.has(capture) || experimentalWebGPUViews.has(this)) && !(experimentalWebGPUMultiViews.has(capture) && experimentalWebGPUMultiViews.has(this))) {
+        throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] deferred same-scene multiple captures are unsupported');
       }
+      if (capture !== this && capture.enabledInHierarchy && capture.mainCamera === camera) {
+        throw new Error('AirTransmissionCapture: only one capture per main camera is supported');
+      }
+    }
+  }
+  _activeSceneViews() {
+    return [...active].filter(capture => {
+      var _capture$sceneColor2;
+      return capture.enabledInHierarchy && capture.node.scene === this.node.scene && !!capture.mainCamera && !!((_capture$sceneColor2 = capture.sceneColor) != null && _capture$sceneColor2.isValid);
+    });
+  }
+  _retireViewDescriptors() {
+    for (const descriptor of this._viewDescriptors.values()) descriptor.destroy();
+    this._viewDescriptors.clear();
+  }
+  _beginDeferredMultiView() {
+    const target = this.sampledSceneColor;
+    const texture = target == null ? void 0 : target.getGFXTexture();
+    const device = deviceManager.gfxDevice;
+    if (!target || !texture || !device || this._w <= 0 || this._h <= 0) {
+      throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] missing current native capture');
+    }
+    const live = new Set();
+    for (const owner of this._activeSceneViews()) {
+      for (const renderer of owner._bound) {
+        if (!renderer.isValid || !renderer.enabledInHierarchy) continue;
+        const record = owned.get(renderer);
+        if ((record == null ? void 0 : record.capture) !== owner) continue;
+        for (const state of record.slots.values()) {
+          if (!state.material.isValid) continue;
+          for (const pass of state.material.passes) if (pass.defines.USE_AIR_TRANSMISSION) {
+            if (pass.defines.USE_INSTANCING) throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] instanced transmission is unsupported');
+            live.add(pass);
+          }
+        }
+      }
+    }
+    for (const [pass, descriptor] of this._viewDescriptors) {
+      if (!live.has(pass) || !descriptor.matches()) {
+        descriptor.destroy();
+        this._viewDescriptors.delete(pass);
+      }
+    }
+    return beginAirTransmissionDescriptorScope(pass => {
+      if (!live.has(pass)) throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] unowned transmission draw');
+      let snapshot = this._viewDescriptors.get(pass);
+      if (!snapshot) {
+        snapshot = new AirTransmissionViewDescriptor(pass, device);
+        this._viewDescriptors.set(pass, snapshot);
+      }
+      return snapshot.update(director.getTotalFrames(), texture, device.getSampler(target.getSamplerInfo()), this._w, this._h);
+    });
+  }
+  _beginMainView() {
+    if (!webgl2Capable()) {
+      return experimentalWebGPUMultiViews.has(this) ? this._beginDeferredMultiView() : undefined;
+    }
+    const views = this._activeSceneViews();
+    if (views.length < 2 || !this.sampledSceneColor) return undefined;
+    const info = new Vec4(this._w, this._h, 1 / Math.max(this._w, 1), 1 / Math.max(this._h, 1));
+    const restores = [];
+    const restore = () => {
+      for (let i = restores.length - 1; i >= 0; --i) restores[i]();
+    };
+    try {
+      for (const owner of views) {
+        if (owner === this) continue;
+        for (const renderer of owner._bound) {
+          if (!renderer.isValid || !renderer.enabledInHierarchy) continue;
+          const record = owned.get(renderer);
+          if ((record == null ? void 0 : record.capture) !== owner) continue;
+          for (const state of record.slots.values()) {
+            var _state$optics;
+            const material = state.material;
+            if (!material.isValid || !isTransmissionMaterial(material)) continue;
+            const previousTexture = material.getProperty('cc_sceneColorTex');
+            const previousInfo = material.getProperty('airSceneColorInfo');
+            const previousOptics = material.getProperty('airTransmissionOptics');
+            const flush = () => {
+              for (const pass of material.passes) pass.update();
+            };
+            restores.push(() => {
+              setAirTransmissionRuntimeProperty(material, 'cc_sceneColorTex', previousTexture);
+              setAirTransmissionRuntimeProperty(material, 'airSceneColorInfo', previousInfo);
+              setAirTransmissionRuntimeProperty(material, 'airTransmissionOptics', previousOptics !== null && previousOptics !== void 0 ? previousOptics : new Vec4(0, 1, 1, 1));
+              flush();
+            });
+            setAirTransmissionRuntimeProperty(material, 'cc_sceneColorTex', this.sampledSceneColor);
+            setAirTransmissionRuntimeProperty(material, 'airSceneColorInfo', info);
+            const scale = renderer.node.worldScale;
+            setAirTransmissionRuntimeProperty(material, 'airTransmissionOptics', this._optics ? new Vec4(this._optics, Math.abs(scale.x), Math.abs(scale.y), Math.abs(scale.z)) : (_state$optics = state.optics) !== null && _state$optics !== void 0 ? _state$optics : new Vec4(0, 1, 1, 1));
+            flush();
+          }
+        }
+      }
+    } catch (error) {
+      restore();
+      throw error;
+    }
+    return restores.length ? restore : undefined;
+  }
+  _registerMainView() {
+    if (this._main && this._off && this.enabledInHierarchy) {
+      setAirTransmissionMainViewBinder(this._main.camera, () => this._beginMainView());
+    }
+  }
+  _assertCameraScene(camera) {
+    var _this$node, _camera$node;
+    const scene = (_this$node = this.node) == null ? void 0 : _this$node.scene;
+    if (scene && (_camera$node = camera.node) != null && _camera$node.scene && camera.node.scene !== scene) {
+      throw new Error('[AIR_E_TRANSMISSION_CAMERA_SCENE] main camera and capture must share a scene');
+    }
+  }
+  _restoreMainVisibility(camera) {
+    if (camera && this._prevVisibility !== null) {
+      camera.visibility = camera.visibility & ~TRANSMISSION_LAYER | this._prevVisibility & TRANSMISSION_LAYER;
+    }
+    this._prevVisibility = null;
+  }
+  onEnable() {
+    if (this._main) {
+      this._assertCameraScene(this._main);
+      this._assertUniqueMain(this._main);
     }
     this._ensure();
     active.add(this);
+    this._registerMainView();
     if (this._off) {
       this._off.enabled = true;
+      setAirTransmissionCaptureCamera(this._off.camera, true);
     }
-    if (this._off && webgl2Capable()) {
-      setTransmissionPipelineAvailable(true, 'scene-color capture active');
-    }
+    refreshTransmissionCapability();
   }
   onDisable() {
+    var _this$_main;
     active.delete(this);
+    setAirTransmissionMainViewBinder((_this$_main = this._main) == null ? void 0 : _this$_main.camera);
     if (this._off) {
+      setAirTransmissionCaptureCamera(this._off.camera, false);
       this._off.enabled = false;
     }
     this._releaseBindings(true);
-    if (this._main && this._prevVisibility !== null) {
-      this._main.visibility = this._prevVisibility;
-      this._prevVisibility = null;
-    }
-    if (active.size === 0) {
-      setTransmissionPipelineAvailable(false, 'no active transmission capture');
-    }
+    this._restoreMainVisibility(this._main);
+    refreshTransmissionCapability();
   }
   onDestroy() {
+    var _this$_main2;
     active.delete(this);
+    setAirTransmissionMainViewBinder((_this$_main2 = this._main) == null ? void 0 : _this$_main2.camera);
     this._releaseBindings(true);
-    if (this._main && this._prevVisibility !== null) {
-      this._main.visibility = this._prevVisibility;
-      this._prevVisibility = null;
-    }
+    this._restoreMainVisibility(this._main);
     this._teardown();
-    if (active.size === 0) {
-      setTransmissionPipelineAvailable(false, 'no active transmission capture');
-    }
+    refreshTransmissionCapability();
   }
   lateUpdate() {
     const main = this.mainCamera;
-    if (!main || !this._off || !this._rt) {
+    if (!main) return;
+    if (!main.isValid || main.node.scene !== this.node.scene) {
+      this.mainCamera = null;
       return;
     }
-    this._assertOpticsCamera(main);
-    if (this._optics) this._rescan(main);
+    if (!this._off) this._ensure();
+    if (!this._off || !this._rt) return;
+    try {
+      this._assertOpticsCamera(main);
+    } catch (error) {
+      if (experimentalWebGPUViews.has(this)) this.enabled = false;
+      throw error;
+    }
+    this._registerMainView();
+    setAirTransmissionCaptureCamera(this._off.camera, true);
+    this._rescan(main);
     const mw = main.camera.window;
     const w = mw ? mw.width : 0;
     const h = mw ? mw.height : 0;
@@ -175146,13 +178500,17 @@ let AirTransmissionCapture = (_dec$l = ccclass$x('air.AirTransmissionCapture'), 
       if (!record || record.capture !== this) {
         continue;
       }
+      if (renderer.node.scene !== this.node.scene || !renderer.enabledInHierarchy) {
+        this._releaseRenderer(renderer, true);
+        continue;
+      }
       const slots = transmissionMaterialSlots(renderer);
       if (!slots.length) {
         this._releaseRenderer(renderer, true);
         continue;
       }
       for (const [slot, state] of record.slots) {
-        if (!isTransmissionMaterial(renderer.getSharedMaterial(slot))) {
+        if (!slots.includes(slot)) {
           this._restoreSlot(state);
           record.slots.delete(slot);
         }
@@ -175174,71 +178532,75 @@ let AirTransmissionCapture = (_dec$l = ccclass$x('air.AirTransmissionCapture'), 
             optics: material.getProperty('airTransmissionOptics')
           });
         }
-        material.setProperty('cc_sceneColorTex', this.sampledSceneColor);
+        setAirTransmissionRuntimeProperty(material, 'cc_sceneColorTex', this.sampledSceneColor);
         if (this._optics) {
           const scale = renderer.node.worldScale;
-          material.setProperty('airTransmissionOptics', new Vec4(this._optics, Math.abs(scale.x), Math.abs(scale.y), Math.abs(scale.z)));
+          setAirTransmissionRuntimeProperty(material, 'airTransmissionOptics', new Vec4(this._optics, Math.abs(scale.x), Math.abs(scale.y), Math.abs(scale.z)));
         }
-        material.setProperty('airSceneColorInfo', info);
+        setAirTransmissionRuntimeProperty(material, 'airSceneColorInfo', info);
       }
     }
     this._bound = this._bound.filter(renderer => {
       var _owned$get;
       return renderer.isValid && ((_owned$get = owned.get(renderer)) == null ? void 0 : _owned$get.capture) === this;
     });
-    this._rescan(main);
     const offNode = this._offNode;
     const mainNode = main.node;
     if (offNode && mainNode) {
       offNode.setWorldPosition(mainNode.worldPosition);
       offNode.setWorldRotation(mainNode.worldRotation);
     }
-    this._off.fov = main.fov;
-    if (this._optics) {
-      this._off.fovAxis = main.fovAxis;
-      this._off.clearColor = main.clearColor;
-      this._off.clearFlags = main.clearFlags;
-    }
-    this._off.near = main.near;
-    this._off.far = main.far;
-    this._off.visibility = main.visibility & ~TRANSMISSION_LAYER;
+    this._syncCameraSettings(main, this._off);
   }
   _rescan(main) {
     const scene = this.node && this.node.scene;
     if (!scene) {
       return;
     }
+    const multiview = experimentalWebGPUMultiViews.has(this) || this._activeSceneViews().length > 1;
+    if (multiview) this._restoreMainVisibility(main);
     for (const renderer of scene.getComponentsInChildren(MeshRenderer)) {
+      var _renderer$model2, _renderer$mesh2;
       const node = renderer.node;
       if (!node) {
         continue;
       }
-      if (transmissionMaterialSlots(renderer).length === 0) {
-        continue;
-      }
-      const owner = owned.get(renderer);
+      if (!renderer.isValid || !renderer.enabledInHierarchy || node.scene !== scene) continue;
+      const slots = transmissionMaterialSlots(renderer);
+      if (slots.length === 0) continue;
+      let owner = owned.get(renderer);
       if (owner && owner.capture !== this) {
-        continue;
+        if (owner.capture.node.scene === scene && owner.capture.enabledInHierarchy) continue;
+        owner.capture._releaseRenderer(renderer, true);
+        owner = undefined;
       }
       if (!owner) {
-        owned.set(renderer, {
+        owner = {
           capture: this,
           originalLayer: node.layer,
+          addedLayer: false,
           slots: new Map()
-        });
+        };
+        owned.set(renderer, owner);
       }
-      if (this._prevVisibility === null) {
-        this._prevVisibility = main.visibility;
+      const count = ((_renderer$model2 = renderer.model) == null ? void 0 : _renderer$model2.subModels.length) || ((_renderer$mesh2 = renderer.mesh) == null ? void 0 : _renderer$mesh2.renderingSubMeshes.length) || renderer.sharedMaterials.length;
+      if (!multiview && slots.length === count) {
+        if (!(node.layer & TRANSMISSION_LAYER)) {
+          node.layer |= TRANSMISSION_LAYER;
+          owner.addedLayer = true;
+        }
+        if (this._prevVisibility === null) this._prevVisibility = main.visibility;
+        main.visibility |= TRANSMISSION_LAYER;
+      } else if (owner.addedLayer) {
+        node.layer &= ~TRANSMISSION_LAYER;
+        owner.addedLayer = false;
       }
-      node.layer |= TRANSMISSION_LAYER;
-      main.visibility |= TRANSMISSION_LAYER;
-      if (this._bound.indexOf(renderer) < 0) {
-        this._bound.push(renderer);
-      }
+      if (this._bound.indexOf(renderer) < 0) this._bound.push(renderer);
     }
   }
   _restoreSlot(state) {
     var _state$sceneColor, _state$sceneInfo;
+    clearAirTransmissionRuntimeProperties(state.material);
     if (!state.material.isValid) {
       return;
     }
@@ -175246,8 +178608,8 @@ let AirTransmissionCapture = (_dec$l = ccclass$x('air.AirTransmissionCapture'), 
     state.material.setProperty('cc_sceneColorTex', texture);
     state.material.setProperty('airSceneColorInfo', (_state$sceneInfo = state.sceneInfo) !== null && _state$sceneInfo !== void 0 ? _state$sceneInfo : new Vec4(1, 1, 1, 1));
     if (this._optics) {
-      var _state$optics;
-      state.material.setProperty('airTransmissionOptics', (_state$optics = state.optics) !== null && _state$optics !== void 0 ? _state$optics : new Vec4(0, 1, 1, 1));
+      var _state$optics2;
+      state.material.setProperty('airTransmissionOptics', (_state$optics2 = state.optics) !== null && _state$optics2 !== void 0 ? _state$optics2 : new Vec4(0, 1, 1, 1));
     }
   }
   _releaseRenderer(renderer, restore) {
@@ -175259,20 +178621,70 @@ let AirTransmissionCapture = (_dec$l = ccclass$x('air.AirTransmissionCapture'), 
     if (!renderer.isValid) {
       return;
     }
-    if (restore && renderer.node) {
-      renderer.node.layer = record.originalLayer;
+    if (restore && renderer.node && record.addedLayer) {
+      renderer.node.layer &= ~TRANSMISSION_LAYER;
     }
     for (const state of record.slots.values()) {
       this._restoreSlot(state);
     }
   }
   _releaseBindings(restore) {
+    this._retireViewDescriptors();
     for (const renderer of this._bound) {
       this._releaseRenderer(renderer, restore);
     }
     this._bound.length = 0;
   }
+  _syncCameraSettings(main, off) {
+    if (off.priority !== main.priority - 1) off.priority = main.priority - 1;
+    if (off.projection !== main.projection) off.projection = main.projection;
+    if (off.fovAxis !== main.fovAxis) off.fovAxis = main.fovAxis;
+    if (off.fov !== main.fov) off.fov = main.fov;
+    if (off.orthoHeight !== main.orthoHeight) off.orthoHeight = main.orthoHeight;
+    const rect = main.rect;
+    const previous = off.rect;
+    if (previous.x !== rect.x || previous.y !== rect.y || previous.width !== rect.width || previous.height !== rect.height) {
+      off.rect = rect.clone();
+    }
+    if (off.aperture !== main.aperture) off.aperture = main.aperture;
+    if (off.shutter !== main.shutter) off.shutter = main.shutter;
+    if (off.iso !== main.iso) off.iso = main.iso;
+    if (this._optics) {
+      off.clearColor = main.clearColor;
+      off.clearFlags = main.clearFlags;
+    }
+    if (off.near !== main.near) off.near = main.near;
+    if (off.far !== main.far) off.far = main.far;
+    const visibility = main.visibility & ~TRANSMISSION_LAYER;
+    if (off.visibility !== visibility) off.visibility = visibility;
+  }
   _assertOpticsCamera(main) {
+    if (experimentalWebGPUViews.has(this)) {
+      var _deviceManager$gfxDev2, _camera$scene;
+      const {
+        x,
+        y,
+        width,
+        height
+      } = main.rect;
+      if (!captureDeviceCapable(this) || ((_deviceManager$gfxDev2 = deviceManager.gfxDevice) == null ? void 0 : _deviceManager$gfxDev2.gfxAPI) !== API.WEBGPU || main.projection !== Camera.ProjectionType.PERSPECTIVE || x !== 0 || y !== 0 || width !== 1 || height !== 1) {
+        throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] experimental capture needs a full-viewport Custom WebGPU perspective camera');
+      }
+      const camera = main.camera;
+      const supportedPeer = view => {
+        if (!experimentalWebGPUMultiViews.has(this)) return false;
+        return [...active].some(capture => {
+          var _capture$mainCamera, _capture$_off;
+          return capture !== this && experimentalWebGPUMultiViews.has(capture) && capture.enabledInHierarchy && capture.node.scene === this.node.scene && (((_capture$mainCamera = capture.mainCamera) == null ? void 0 : _capture$mainCamera.camera) === view || ((_capture$_off = capture._off) == null ? void 0 : _capture$_off.camera) === view);
+        });
+      };
+      if (camera != null && (_camera$scene = camera.scene) != null && _camera$scene.cameras.some(view => {
+        var _this$_off;
+        return view.enabled && view !== camera && view !== ((_this$_off = this._off) == null ? void 0 : _this$_off.camera) && (view.visibility & camera.visibility) !== 0 && !supportedPeer(view);
+      })) {
+        throw new Error('[AIR_E_TRANSMISSION_WEBGPU_VIEW] overlapping deferred camera is unsupported');
+      }
+    }
     if (!this._optics) return;
     const {
       x,
@@ -175289,9 +178701,10 @@ let AirTransmissionCapture = (_dec$l = ccclass$x('air.AirTransmissionCapture'), 
     }
     const scene = this.node && this.node.scene;
     const main = this._main;
-    if (!scene || !main) {
+    if (!scene || !main || !main.camera) {
       return;
     }
+    this._assertCameraScene(main);
     this._assertOpticsCamera(main);
     const mw = main.camera.window;
     const width = Math.max(mw ? mw.width : 1, 1),
@@ -175318,17 +178731,21 @@ let AirTransmissionCapture = (_dec$l = ccclass$x('air.AirTransmissionCapture'), 
     const off = node.addComponent(Camera);
     if (this._target) this._target.attachCamera(off);else off.targetTexture = rt;
     off.clearFlags = Camera.ClearFlag.SOLID_COLOR;
-    off.priority = main.priority - 1;
-    off.visibility = main.visibility & ~TRANSMISSION_LAYER;
-    off.projection = Camera.ProjectionType.PERSPECTIVE;
+    this._syncCameraSettings(main, off);
     this._off = off;
-    if (webgl2Capable()) {
+    this._registerMainView();
+    setAirTransmissionCaptureCamera(off.camera, this.enabledInHierarchy);
+    if (captureDeviceCapable(this)) {
       setTransmissionPipelineAvailable(true, 'scene-color capture active');
     }
   }
   _teardown() {
+    var _this$_main3;
+    setAirTransmissionMainViewBinder((_this$_main3 = this._main) == null ? void 0 : _this$_main3.camera);
     const off = this._off;
     if (off) {
+      setAirTransmissionCaptureCamera(off.camera, false);
+      off.enabled = false;
       off.targetTexture = null;
     }
     this._off = null;
@@ -175341,6 +178758,8 @@ let AirTransmissionCapture = (_dec$l = ccclass$x('air.AirTransmissionCapture'), 
     }
     this._target = null;
     this._rt = null;
+    this._w = 0;
+    this._h = 0;
   }
 }) || _class$l);
 const defaultTransmissionVisibility = Layers.Enum.ALL;
@@ -175837,7 +179256,7 @@ function createAirRenderTargetPool(maxIdle) {
   return new AirRenderTargetPool(maxIdle);
 }
 
-function fail$f(message) {
+function fail$j(message) {
   throw new Error('[AIR_E_RENDER_GRAPH] ' + message);
 }
 class AirRenderGraph {
@@ -175860,8 +179279,8 @@ class AirRenderGraph {
     return this.pool.stats;
   }
   assertIdle() {
-    if (this.disposed) fail$f('graph is disposed');
-    if (this.running) fail$f('graph is already executing');
+    if (this.disposed) fail$j('graph is disposed');
+    if (this.running) fail$j('graph is already executing');
   }
   releaseAll() {
     for (const lease of this.live.values()) lease.release();
@@ -175869,15 +179288,15 @@ class AirRenderGraph {
   }
   addPass(pass) {
     this.assertIdle();
-    if (typeof (pass == null ? void 0 : pass.name) !== 'string' || !pass.name.trim() || typeof pass.execute !== 'function') fail$f('provide a non-empty name and an execute callback');
-    if (this.passes.has(pass.name)) fail$f('duplicate pass ' + pass.name);
-    if (pass.reads !== undefined && !Array.isArray(pass.reads)) fail$f('invalid reads for ' + pass.name);
+    if (typeof (pass == null ? void 0 : pass.name) !== 'string' || !pass.name.trim() || typeof pass.execute !== 'function') fail$j('provide a non-empty name and an execute callback');
+    if (this.passes.has(pass.name)) fail$j('duplicate pass ' + pass.name);
+    if (pass.reads !== undefined && !Array.isArray(pass.reads)) fail$j('invalid reads for ' + pass.name);
     const reads = [...new Set(pass.reads)];
-    if (reads.some(name => typeof name !== 'string' || !name.trim())) fail$f('invalid input for ' + pass.name);
+    if (reads.some(name => typeof name !== 'string' || !name.trim())) fail$j('invalid input for ' + pass.name);
     const target = {
       ...pass.target
     };
-    if ('width' in target || 'height' in target) fail$f('set dimensions through execute()');
+    if ('width' in target || 'height' in target) fail$j('set dimensions through execute()');
     this.passes.set(pass.name, {
       name: pass.name,
       target,
@@ -175890,15 +179309,15 @@ class AirRenderGraph {
   }
   compile(outputs) {
     this.assertIdle();
-    if (!Array.isArray(outputs) || !outputs.length) fail$f('at least one output is required');
+    if (!Array.isArray(outputs) || !outputs.length) fail$j('at least one output is required');
     const roots = new Set(outputs);
     const visiting = new Set();
     const sorted = new Set();
     const visit = name => {
       if (sorted.has(name)) return;
       const pass = this.passes.get(name);
-      if (!pass) fail$f('missing pass ' + name);
-      if (visiting.has(name)) fail$f('dependency cycle at ' + name);
+      if (!pass) fail$j('missing pass ' + name);
+      if (visiting.has(name)) fail$j('dependency cycle at ' + name);
       visiting.add(name);
       pass.reads.forEach(visit);
       visiting.delete(name);
@@ -175928,8 +179347,8 @@ class AirRenderGraph {
   }
   execute(width, height) {
     this.assertIdle();
-    if (!this.steps) fail$f('compile the graph before executing');
-    if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width <= 0 || height <= 0) fail$f('width and height must be positive integer backing-pixel dimensions');
+    if (!this.steps) fail$j('compile the graph before executing');
+    if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width <= 0 || height <= 0) fail$j('width and height must be positive integer backing-pixel dimensions');
     this.running = true;
     try {
       this.releaseAll();
@@ -175949,13 +179368,13 @@ class AirRenderGraph {
           const result = pass.execute({
             output: lease.target,
             read: name => {
-              if (!active || !pass.reads.includes(name)) fail$f(pass.name + ' cannot read ' + name);
+              if (!active || !pass.reads.includes(name)) fail$j(pass.name + ' cannot read ' + name);
               return this.live.get(name).target;
             }
           });
           if (result && typeof result.then === 'function') {
             Promise.resolve(result).catch(() => {});
-            fail$f(pass.name + ' must submit synchronously');
+            fail$j(pass.name + ' must submit synchronously');
           }
         } finally {
           active = false;
@@ -175976,7 +179395,7 @@ class AirRenderGraph {
   output(name) {
     this.assertIdle();
     const lease = this.live.get(name);
-    if (!lease) fail$f('no completed output named ' + name);
+    if (!lease) fail$j('no completed output named ' + name);
     return lease.target;
   }
   dispose() {
@@ -177301,7 +180720,7 @@ function hashSource(text) {
   for (let i = 0; i < text.length; ++i) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
   return hash >>> 0;
 }
-function fail$e(code, message) {
+function fail$i(code, message) {
   const error = new Error(`[${code}] ${message}`);
   Object.assign(error, {
     code
@@ -177310,28 +180729,28 @@ function fail$e(code, message) {
 }
 function createAirScreenEffect(options) {
   var _options$samplers, _options$defaults, _options$defines2;
-  if (!options || typeof options !== 'object') fail$e('AIR_E_SCREEN_EFFECT_OPTIONS', 'provide effect options');
+  if (!options || typeof options !== 'object') fail$i('AIR_E_SCREEN_EFFECT_OPTIONS', 'provide effect options');
   const {
     name,
     body,
     constants
   } = options;
-  if (typeof name !== 'string' || !name) fail$e('AIR_E_SCREEN_EFFECT_NAME', 'name must be a non-empty string');
-  if (EffectAsset.get(name)) fail$e('AIR_E_SCREEN_EFFECT_NAME', `${name} is already registered; destroy the previous effect or pass a unique name`);
-  if (typeof body !== 'string' || !body.includes('void main')) fail$e('AIR_E_SCREEN_EFFECT_BODY', 'body must be GLSL containing void main');
-  if (!Array.isArray(constants) || constants.length === 0) fail$e('AIR_E_SCREEN_EFFECT_CONSTANTS', 'declare at least one vec4 constant');
+  if (typeof name !== 'string' || !name) fail$i('AIR_E_SCREEN_EFFECT_NAME', 'name must be a non-empty string');
+  if (EffectAsset.get(name)) fail$i('AIR_E_SCREEN_EFFECT_NAME', `${name} is already registered; destroy the previous effect or pass a unique name`);
+  if (typeof body !== 'string' || !body.includes('void main')) fail$i('AIR_E_SCREEN_EFFECT_BODY', 'body must be GLSL containing void main');
+  if (!Array.isArray(constants) || constants.length === 0) fail$i('AIR_E_SCREEN_EFFECT_CONSTANTS', 'declare at least one vec4 constant');
   const samplers = (_options$samplers = options.samplers) !== null && _options$samplers !== void 0 ? _options$samplers : [];
   const identifiers = [...constants, ...samplers];
-  for (const id of identifiers) if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(id)) fail$e('AIR_E_SCREEN_EFFECT_MEMBER', `${String(id)} must be a GLSL identifier`);
-  if (new Set(identifiers).size !== identifiers.length) fail$e('AIR_E_SCREEN_EFFECT_MEMBER', 'constant and sampler names must be unique');
+  for (const id of identifiers) if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(id)) fail$i('AIR_E_SCREEN_EFFECT_MEMBER', `${String(id)} must be a GLSL identifier`);
+  if (new Set(identifiers).size !== identifiers.length) fail$i('AIR_E_SCREEN_EFFECT_MEMBER', 'constant and sampler names must be unique');
   for (const define of (_options$defines = options.defines) !== null && _options$defines !== void 0 ? _options$defines : []) {
     var _options$defines;
-    if (!/^[A-Z][A-Z0-9_]*$/.test(define)) fail$e('AIR_E_SCREEN_EFFECT_DEFINE', `${String(define)} must be an upper-case macro name`);
+    if (!/^[A-Z][A-Z0-9_]*$/.test(define)) fail$i('AIR_E_SCREEN_EFFECT_DEFINE', `${String(define)} must be an upper-case macro name`);
   }
   const defaults = (_options$defaults = options.defaults) !== null && _options$defaults !== void 0 ? _options$defaults : {};
   for (const [key, value] of Object.entries(defaults)) {
-    if (!constants.includes(key)) fail$e('AIR_E_SCREEN_EFFECT_DEFAULT', `${key} is not a declared constant`);
-    if (!Array.isArray(value) || value.length !== 4 || !value.every(component => Number.isFinite(component))) fail$e('AIR_E_SCREEN_EFFECT_DEFAULT', `${key} must be four finite numbers`);
+    if (!constants.includes(key)) fail$i('AIR_E_SCREEN_EFFECT_DEFAULT', `${key} is not a declared constant`);
+    if (!Array.isArray(value) || value.length !== 4 || !value.every(component => Number.isFinite(component))) fail$i('AIR_E_SCREEN_EFFECT_DEFAULT', `${key} must be four finite numbers`);
   }
   const frag4 = `precision highp float;
 in highp vec2 v_uv;
@@ -177455,10 +180874,10 @@ ${body}
 const AIR_SCREEN_PASS_LAYER = 1 << 19;
 function toConstant(key, value) {
   if (value instanceof Vec4 || value instanceof Color) return value;
-  if (!Array.isArray(value) || value.length !== 4 || !value.every(component => Number.isFinite(component))) fail$d('AIR_E_SCREEN_PASS_CONSTANT', `${key} must be a Vec4, a Color or four finite numbers`);
+  if (!Array.isArray(value) || value.length !== 4 || !value.every(component => Number.isFinite(component))) fail$h('AIR_E_SCREEN_PASS_CONSTANT', `${key} must be a Vec4, a Color or four finite numbers`);
   return new Vec4(value[0], value[1], value[2], value[3]);
 }
-function fail$d(code, message) {
+function fail$h(code, message) {
   const error = new Error(`[${code}] ${message}`);
   Object.assign(error, {
     code
@@ -177475,23 +180894,23 @@ function viewportPixels(camera) {
 }
 function createAirScreenPass(options) {
   var _options$layer, _options$constants, _options$name;
-  if (!options || typeof options !== 'object') fail$d('AIR_E_SCREEN_PASS_OPTIONS', 'provide pass options');
+  if (!options || typeof options !== 'object') fail$h('AIR_E_SCREEN_PASS_OPTIONS', 'provide pass options');
   const source = options.camera;
-  if (!source || !(source instanceof Camera)) fail$d('AIR_E_SCREEN_PASS_CAMERA', 'camera must be a Camera component');
-  if (!source.isValid) fail$d('AIR_E_SCREEN_PASS_CAMERA', 'source camera is invalid');
+  if (!source || !(source instanceof Camera)) fail$h('AIR_E_SCREEN_PASS_CAMERA', 'camera must be a Camera component');
+  if (!source.isValid) fail$h('AIR_E_SCREEN_PASS_CAMERA', 'source camera is invalid');
   const scene = source.node.scene;
-  if (!scene) fail$d('AIR_E_SCREEN_PASS_CAMERA', 'source camera must already be in a scene');
+  if (!scene) fail$h('AIR_E_SCREEN_PASS_CAMERA', 'source camera must already be in a scene');
   const effect = options.effect;
-  if (!(effect instanceof EffectAsset) || !effect.isValid || !effect.shaders.length) fail$d('AIR_E_SCREEN_PASS_EFFECT', 'effect must be a live EffectAsset from createAirScreenEffect');
+  if (!(effect instanceof EffectAsset) || !effect.isValid || !effect.shaders.length) fail$h('AIR_E_SCREEN_PASS_EFFECT', 'effect must be a live EffectAsset from createAirScreenEffect');
   const layer = (_options$layer = options.layer) !== null && _options$layer !== void 0 ? _options$layer : AIR_SCREEN_PASS_LAYER;
-  if (!Number.isInteger(layer) || layer <= 0 || (layer & layer - 1) !== 0) fail$d('AIR_E_SCREEN_PASS_LAYER', 'layer must be exactly one bit; bits 0-19 are the user range');
-  if ((source.visibility & layer) !== 0) fail$d('AIR_E_SCREEN_PASS_LAYER', `the source camera already sees layer ${layer}; the quad would be fed back into itself`);
+  if (!Number.isInteger(layer) || layer <= 0 || (layer & layer - 1) !== 0) fail$h('AIR_E_SCREEN_PASS_LAYER', 'layer must be exactly one bit; bits 0-19 are the user range');
+  if ((source.visibility & layer) !== 0) fail$h('AIR_E_SCREEN_PASS_LAYER', `the source camera already sees layer ${layer}; the quad would be fed back into itself`);
   const shader = effect.shaders[0];
-  if (!shader.samplerTextures.some(declared => declared.name === options.sampler)) fail$d('AIR_E_SCREEN_PASS_SAMPLER', `${String(options.sampler)} is not a sampler of ${effect.name}`);
+  if (!shader.samplerTextures.some(declared => declared.name === options.sampler)) fail$h('AIR_E_SCREEN_PASS_SAMPLER', `${String(options.sampler)} is not a sampler of ${effect.name}`);
   const constants = (_options$constants = options.constants) !== null && _options$constants !== void 0 ? _options$constants : {};
   const declared = new Set();
   for (const block of shader.blocks) for (const member of block.members) declared.add(member.name);
-  for (const key of Object.keys(constants)) if (!declared.has(key)) fail$d('AIR_E_SCREEN_PASS_CONSTANT', `${key} is not a constant of ${effect.name}`);
+  for (const key of Object.keys(constants)) if (!declared.has(key)) fail$h('AIR_E_SCREEN_PASS_CONSTANT', `${key} is not a constant of ${effect.name}`);
   const name = (_options$name = options.name) !== null && _options$name !== void 0 ? _options$name : 'air-screen-pass';
   const release = asset => {
     asset.decRef(false);
@@ -177604,8 +181023,8 @@ function createAirScreenPass(options) {
   let enabled = true;
   let disposed = false;
   const setEnabled = value => {
-    if (disposed) fail$d('AIR_E_SCREEN_PASS_DISPOSED', 'pass has been disposed');
-    if (typeof value !== 'boolean') fail$d('AIR_E_SCREEN_PASS_OPTION', 'enabled must be a boolean');
+    if (disposed) fail$h('AIR_E_SCREEN_PASS_DISPOSED', 'pass has been disposed');
+    if (typeof value !== 'boolean') fail$h('AIR_E_SCREEN_PASS_OPTION', 'enabled must be a boolean');
     enabled = value;
     passOutput.enabled = value;
     passRenderer.enabled = value;
@@ -177631,8 +181050,8 @@ function createAirScreenPass(options) {
       });
     },
     setConstant(key, value) {
-      if (disposed) fail$d('AIR_E_SCREEN_PASS_DISPOSED', 'pass has been disposed');
-      if (!declared.has(key)) fail$d('AIR_E_SCREEN_PASS_CONSTANT', `${key} is not a constant of ${effect.name}`);
+      if (disposed) fail$h('AIR_E_SCREEN_PASS_DISPOSED', 'pass has been disposed');
+      if (!declared.has(key)) fail$h('AIR_E_SCREEN_PASS_CONSTANT', `${key} is not a constant of ${effect.name}`);
       passMaterial.setProperty(key, toConstant(key, value));
       apply();
     },
@@ -179474,7 +182893,8 @@ class RenderAdditiveLightQueue {
       descriptorSetMap.delete(key);
     }
   }
-  _bindForwardAddLight(validPunctualLights, passLayout = 'default') {
+  _bindForwardAddLight(validPunctualLights, camera, passLayout = 'default') {
+    const capture = isAirTransmissionCaptureCamera(camera);
     const renderObjects = this._pipeline.pipelineSceneData.renderObjects;
     for (let i = 0; i < renderObjects.length; i++) {
       const ro = renderObjects[i];
@@ -179498,6 +182918,7 @@ class RenderAdditiveLightQueue {
           continue;
         }
         const subModel = subModels[j];
+        if (capture && excludeAirTransmissionCaptureSubModel(subModel)) continue;
         const pass = subModel.passes[lightPassIdx];
         const isTransparent = subModel.passes[0].blendState.targets[0].blend;
         if (isTransparent) {
@@ -179517,7 +182938,7 @@ class RenderAdditiveLightQueue {
     if (!validPunctualLights.length) {
       return;
     }
-    this._bindForwardAddLight(validPunctualLights, passLayout);
+    this._bindForwardAddLight(validPunctualLights, camera, passLayout);
     for (let l = 0; l < validPunctualLights.length; l++) {
       const light = validPunctualLights[l];
       this._instancedLightPassPool.lights.push(light);
@@ -179896,6 +183317,7 @@ class PlanarShadowQueue {
     if (!shadows.enabled || shadows.type !== ShadowType.Planar || shadows.normal.length() < 0.000001) {
       return;
     }
+    const capture = isAirTransmissionCaptureCamera(camera);
     const scene = camera.scene;
     const frustum = camera.frustum;
     const shadowVisible = camera.visibility !== 0;
@@ -179923,6 +183345,7 @@ class PlanarShadowQueue {
       const subModels = model.subModels;
       for (let j = 0; j < subModels.length; j++) {
         const subModel = subModels[j];
+        if (capture && excludeAirTransmissionCaptureSubModel(subModel)) continue;
         const shadowPassIdx = getPlanarShadowPassIndex(subModel);
         if (shadowPassIdx < 0) {
           this._subModelArray.push(subModel);
@@ -180057,11 +183480,20 @@ let ForwardStage = (_dec$g = ccclass$x('ForwardStage'), _dec2$9 = type$b([Render
   }
   destroy() {}
   render(camera) {
+    const restore = beginAirTransmissionMainView(camera);
+    try {
+      this._renderView(camera);
+    } finally {
+      restore == null ? void 0 : restore();
+    }
+  }
+  _renderView(camera) {
     var _camera$geometryRende;
     const pipeline = this._pipeline;
     const device = pipeline.device;
     this._instancedQueue.clear();
     this._renderQueues.forEach(renderQueueClearFunc);
+    const capture = isAirTransmissionCaptureCamera(camera);
     const renderObjects = pipeline.pipelineSceneData.renderObjects;
     let m = 0;
     let p = 0;
@@ -180071,6 +183503,7 @@ let ForwardStage = (_dec$g = ccclass$x('ForwardStage'), _dec2$9 = type$b([Render
       const subModels = ro.model.subModels;
       for (m = 0; m < subModels.length; ++m) {
         const subModel = subModels[m];
+        if (capture && excludeAirTransmissionCaptureSubModel(subModel)) continue;
         const passes = subModel.passes;
         for (p = 0; p < passes.length; ++p) {
           const pass = passes[p];
@@ -180208,7 +183641,7 @@ class RenderShadowMapBatchedQueue {
             for (let i = 0; i < dirShadowObjects.length; i++) {
               const ro = dirShadowObjects[i];
               const model = ro.model;
-              this.add(model, level);
+              this.add(model, level, camera);
             }
           }
           break;
@@ -180225,7 +183658,7 @@ class RenderShadowMapBatchedQueue {
                   continue;
                 }
               }
-              this.add(model, level);
+              this.add(model, level, camera);
             }
           }
           break;
@@ -180239,10 +183672,12 @@ class RenderShadowMapBatchedQueue {
     this._passArray.length = 0;
     this._instancedQueue.clear();
   }
-  add(model, level) {
+  add(model, level, camera) {
+    const capture = !!camera && isAirTransmissionCaptureCamera(camera);
     const subModels = model.subModels;
     for (let j = 0; j < subModels.length; j++) {
       const subModel = subModels[j];
+      if (capture && excludeAirTransmissionCaptureSubModel(subModel)) continue;
       const shadowPassIdx = getShadowPassIndex(subModel);
       if (shadowPassIdx < 0) {
         continue;
@@ -181097,17 +184532,17 @@ const defaults = {
 const owners$1 = new WeakSet();
 const constants = ['glass0', 'glass1', 'glass2', 'glass3', 'glass4', 'glass5', 'glassRect', 'glassDrop'];
 let nextLayer = 0;
-function fail$c(message) {
+function fail$g(message) {
   throw Object.assign(new Error(`[AIR_E_GLASS_LAYER] ${message}`), {
     code: 'AIR_E_GLASS_LAYER'
   });
 }
 function range(key, value, min, max) {
-  if (!Number.isFinite(value) || value < min || value > max) fail$c(`${key} must be finite in [${min}, ${max}]`);
+  if (!Number.isFinite(value) || value < min || value > max) fail$g(`${key} must be finite in [${min}, ${max}]`);
 }
-function normalize(options, current) {
-  if (!options || typeof options !== 'object' || Array.isArray(options)) fail$c('provide surface options');
-  for (const key of Object.keys(options)) if (key !== 'x' && key !== 'y' && key !== 'width' && key !== 'height' && !Object.prototype.hasOwnProperty.call(defaults, key)) fail$c(`unknown surface option: ${key}`);
+function normalize$1(options, current) {
+  if (!options || typeof options !== 'object' || Array.isArray(options)) fail$g('provide surface options');
+  for (const key of Object.keys(options)) if (key !== 'x' && key !== 'y' && key !== 'width' && key !== 'height' && !Object.prototype.hasOwnProperty.call(defaults, key)) fail$g(`unknown surface option: ${key}`);
   const next = {
     ...defaults,
     ...current,
@@ -181128,13 +184563,13 @@ function normalize(options, current) {
   range('fresnel', next.fresnel, 0, 1);
   range('tintStrength', next.tintStrength, 0, 1);
   range('opacity', next.opacity, 0, 1);
-  if (!Number.isSafeInteger(next.order)) fail$c('order must be a safe integer');
-  if (typeof next.visible !== 'boolean') fail$c('visible must be a boolean');
-  if (!Array.isArray(next.tint) || next.tint.length !== 3) fail$c('tint must be a linear RGB triplet');
+  if (!Number.isSafeInteger(next.order)) fail$g('order must be a safe integer');
+  if (typeof next.visible !== 'boolean') fail$g('visible must be a boolean');
+  if (!Array.isArray(next.tint) || next.tint.length !== 3) fail$g('tint must be a linear RGB triplet');
   next.tint = [next.tint[0], next.tint[1], next.tint[2]];
   for (const channel of next.tint) range('tint channel', channel, 0, 1);
   if (next.droplet !== null) {
-    if (!next.droplet || typeof next.droplet !== 'object' || Array.isArray(next.droplet)) fail$c('droplet must be a circle or null');
+    if (!next.droplet || typeof next.droplet !== 'object' || Array.isArray(next.droplet)) fail$g('droplet must be a circle or null');
     const {
       x,
       y,
@@ -181162,19 +184597,19 @@ function fullViewport(camera) {
   return rect.x === 0 && rect.y === 0 && rect.width === 1 && rect.height === 1;
 }
 function createAirGlassLayer(options) {
-  if (!options || typeof options !== 'object') fail$c('provide layer options');
+  if (!options || typeof options !== 'object') fail$g('provide layer options');
   const {
     camera,
     source
   } = options;
-  if (!(camera instanceof Camera) || !camera.isValid || !camera.node || !fullViewport(camera)) fail$c('camera must be a live, full-viewport Camera');
-  if (!(source instanceof AirRenderTarget) || source.info.disposed || camera.targetTexture === source.renderTexture) fail$c('source must be a live AirRenderTarget distinct from the output');
-  if (!['rgba8', 'rgba16f', 'rgba32f'].includes(source.info.effective.colorFormat)) fail$c('source must provide linear RGBA8, RGBA16F or RGBA32F color');
+  if (!(camera instanceof Camera) || !camera.isValid || !camera.node || !fullViewport(camera)) fail$g('camera must be a live, full-viewport Camera');
+  if (!(source instanceof AirRenderTarget) || source.info.disposed || camera.targetTexture === source.renderTexture) fail$g('source must be a live AirRenderTarget distinct from the output');
+  if (!['rgba8', 'rgba16f', 'rgba32f'].includes(source.info.effective.colorFormat)) fail$g('source must provide linear RGBA8, RGBA16F or RGBA32F color');
   range('viewport width', options.width, 1, 1e6);
   range('viewport height', options.height, 1, 1e6);
-  if (owners$1.has(camera)) fail$c('camera already owns a glass layer');
+  if (owners$1.has(camera)) fail$g('camera already owns a glass layer');
   const root = director.root;
-  if (!root || root.device.gfxAPI !== API.WEBGL2 || !(root.pipeline instanceof ForwardPipeline)) fail$c('glass requires initialized WebGL2 default Forward rendering');
+  if (!root || root.device.gfxAPI !== API.WEBGL2 || !(root.pipeline instanceof ForwardPipeline)) fail$g('glass requires initialized WebGL2 default Forward rendering');
   const {
     device,
     pipeline,
@@ -181220,7 +184655,7 @@ function createAirGlassLayer(options) {
   const value = new Vec4();
   const clear = [new Color$1(0, 0, 0, 0)];
   const alive = () => {
-    if (disposed) fail$c('layer has been disposed');
+    if (disposed) fail$g('layer has been disposed');
   };
   const makeMaterial = variant => {
     const material = new Material();
@@ -181398,7 +184833,7 @@ function createAirGlassLayer(options) {
     },
     addSurface(options) {
       alive();
-      const state = normalize(options);
+      const state = normalize$1(options);
       const variant = variantFor(state);
       const entry = {
         state,
@@ -181416,8 +184851,8 @@ function createAirGlassLayer(options) {
         },
         setOptions(options) {
           alive();
-          if (removed) fail$c('surface has been disposed');
-          const next = normalize(options, entry.state);
+          if (removed) fail$g('surface has been disposed');
+          const next = normalize$1(options, entry.state);
           const variant = variantFor(next);
           if (variant !== entry.variant) {
             const binding = makeMaterial(variant);
@@ -181442,14 +184877,14 @@ function createAirGlassLayer(options) {
   };
 }
 
-function fail$b(message) {
+function fail$f(message) {
   throw Object.assign(new Error(`[AIR_E_GLASS_DOM] ${message}`), {
     code: 'AIR_E_GLASS_DOM'
   });
 }
 function createAirGlassDOMAdapter(canvas, initialLayer = null) {
   var _canvas$ownerDocument;
-  if (!(canvas != null && (_canvas$ownerDocument = canvas.ownerDocument) != null && _canvas$ownerDocument.defaultView)) fail$b('provide a browser canvas');
+  if (!(canvas != null && (_canvas$ownerDocument = canvas.ownerDocument) != null && _canvas$ownerDocument.defaultView)) fail$f('provide a browser canvas');
   const win = canvas.ownerDocument.defaultView;
   const motion = win.matchMedia('(prefers-reduced-motion: reduce)');
   const abort = new AbortController();
@@ -181502,8 +184937,8 @@ function createAirGlassDOMAdapter(canvas, initialLayer = null) {
   }
   function target(entry, element) {
     if (element === entry.element) return;
-    if (element && element.ownerDocument !== canvas.ownerDocument) fail$b('target belongs to a different document');
-    if (element && [...entries].some(other => other !== entry && other.element === element && other.travel === entry.travel)) fail$b('target already has this type of glass binding');
+    if (element && element.ownerDocument !== canvas.ownerDocument) fail$f('target belongs to a different document');
+    if (element && [...entries].some(other => other !== entry && other.element === element && other.travel === entry.travel)) fail$f('target already has this type of glass binding');
     if (entry.element) {
       entry.element.removeAttribute(marker(entry));
       watch(entry.element, false);
@@ -181549,7 +184984,7 @@ function createAirGlassDOMAdapter(canvas, initialLayer = null) {
       return motion.matches;
     },
     bind(element, options = {}) {
-      if (disposed) fail$b('adapter has been disposed');
+      if (disposed) fail$f('adapter has been disposed');
       const entry = {
         element: null,
         bounds: null,
@@ -181563,7 +184998,7 @@ function createAirGlassDOMAdapter(canvas, initialLayer = null) {
       target(entry, element);
       entries.add(entry);
       const alive = () => {
-        if (!entries.has(entry)) fail$b('binding has been disposed');
+        if (!entries.has(entry)) fail$f('binding has been disposed');
       };
       return {
         get bounds() {
@@ -181603,7 +185038,7 @@ function createAirGlassDOMAdapter(canvas, initialLayer = null) {
       };
     },
     setLayer(next) {
-      if (disposed) fail$b('adapter has been disposed');
+      if (disposed) fail$f('adapter has been disposed');
       if (next === layer && !lost) return;
       for (const entry of entries) retire(entry);
       layer = next;
@@ -181758,9 +185193,166 @@ vec3 airFlare(vec2 p){
 }
 `;
 const POST_OUTPUT_FLARE = POST_FLARE_HELPERS + POST_OUTPUT.replace('vec3 c=max(src.rgb+texture(bloomTexture,uv).rgb*params.y,vec3(0.0))*params.x;', 'vec3 c=max(src.rgb+texture(bloomTexture,uv).rgb*params.y+airFlare(v_uv)*flareParams.x,vec3(0.0))*params.x;');
+const POST_GAUSSIAN_PREFILTER = `
+void main(){
+ vec4 src=texture(sourceTexture,v_uv);
+ vec3 c=max(src.rgb,vec3(0.0));
+ float b=max(max(c.r,c.g),c.b),k=params.z*params.w;
+ float soft=clamp(b-params.z+k,0.0,2.0*k);
+ soft=soft*soft/(4.0*k+0.00001);
+ float contribution=max(b-params.z,soft)/max(b,0.00001);
+ cc_FragColor=vec4(c,src.a)*contribution;
+}`;
+const POST_OUTPUT_GAUSSIAN = POST_OUTPUT.replace('vec3 c=max(src.rgb+texture(bloomTexture,uv).rgb*params.y,vec3(0.0))*params.x;', 'vec3 glow=vec3(0.0); if(params.y>0.0 && all(greaterThanEqual(uv,glowRect.xy)) && all(lessThan(uv,glowRect.zw))) glow=texture(bloomTexture,uv).rgb; vec3 c=max(src.rgb+glow*params.y,vec3(0.0))*params.x;');
 
-const isOutput = kind => kind === 'output' || kind === 'output-flare';
-const outputKind = state => usesLensFlare(state) ? 'output-flare' : 'output';
+function failure$1(message) {
+  throw Object.assign(new TypeError('[AIR_E_GAUSSIAN_GLOW] ' + message), {
+    code: 'AIR_E_GAUSSIAN_GLOW'
+  });
+}
+function createAirGaussianKernel(options) {
+  const {
+    sigma,
+    radius,
+    step = 1,
+    mode = 'paired',
+    filter = 'linear',
+    boundary = 'clamp'
+  } = options;
+  if (!Number.isFinite(sigma) || sigma <= 0 || sigma > 32 || !Number.isInteger(radius) || radius < 1 || radius > 32 || !Number.isFinite(step) || step <= 0 || step > 4 || !['reference', 'paired'].includes(mode) || !['linear', 'nearest'].includes(filter) || !['clamp', 'zero'].includes(boundary)) failure$1('invalid bounded Gaussian kernel');
+  const exact = Array.from({
+    length: radius * 2 + 1
+  }, (_, i) => ({
+    offset: (i - radius) * step,
+    weight: Math.exp(-0.5 * ((i - radius) / sigma) ** 2)
+  }));
+  const sum = exact.reduce((n, tap) => n + tap.weight, 0);
+  exact.forEach(tap => {
+    tap.weight /= sum;
+  });
+  const paired = mode === 'paired' && filter === 'linear' && step === 1 && boundary === 'clamp' && exact.every(tap => tap.weight > 0);
+  const taps = [];
+  if (paired) {
+    for (let i = 0; i < exact.length; i += 2) {
+      const a = exact[i],
+        b = exact[i + 1];
+      if (!b) {
+        taps.push(a);
+        break;
+      }
+      const weight = a.weight + b.weight;
+      taps.push({
+        offset: (a.offset * a.weight + b.offset * b.weight) / weight,
+        weight
+      });
+    }
+  } else taps.push(...exact);
+  return Object.freeze({
+    taps: Object.freeze(taps.map(tap => Object.freeze(tap))),
+    referenceTaps: exact.length,
+    paired,
+    support: Math.ceil(radius * step) + (filter === 'linear' ? 1 : 0),
+    boundary
+  });
+}
+function airGaussianFragment(kernel) {
+  const number = n => n.toExponential(12);
+  const lookup = kernel.boundary === 'zero' ? 'vec4 fetchTap(vec2 uv){return any(lessThan(uv,params.xy*0.5))||any(greaterThan(uv,vec2(1.0)-params.xy*0.5))?vec4(0.0):texture(sourceTexture,uv);}' : 'vec4 fetchTap(vec2 uv){return texture(sourceTexture,uv);}';
+  return [lookup, 'void main(){vec2 d=params.xy*params.zw;vec4 sum=vec4(0.0);', ...kernel.taps.map(tap => 'sum+=fetchTap(v_uv+d*' + number(tap.offset) + ')*' + number(tap.weight) + ';'), 'cc_FragColor=sum;}'].join(String.fromCharCode(10));
+}
+function planAirGlowCoverage(width, height, support, projection, bounds, fullViewport = true) {
+  if (!Number.isSafeInteger(width) || width < 1 || !Number.isSafeInteger(height) || height < 1 || !Number.isSafeInteger(support) || support < 0) failure$1('invalid target dimensions or support');
+  const full = {
+    x: 0,
+    y: 0,
+    width,
+    height
+  };
+  const fallback = reason => ({
+    prefilter: full,
+    horizontal: full,
+    vertical: full,
+    local: false,
+    reason
+  });
+  if (!fullViewport) return fallback('viewport');
+  if (!bounds || !Array.isArray(bounds)) return fallback('unknown');
+  let left = Infinity,
+    right = -Infinity,
+    bottom = Infinity,
+    top = -Infinity;
+  for (const bound of bounds) {
+    if (!bound || !bound.center || !bound.halfExtents) return fallback('unknown');
+    if (!bound.opaque) return fallback('transparent');
+    const {
+      center: c,
+      halfExtents: h
+    } = bound;
+    if (![c.x, c.y, c.z, h.x, h.y, h.z].every(Number.isFinite) || Math.min(h.x, h.y, h.z) < 0) return fallback('unknown');
+    const m = projection;
+    let l = Infinity,
+      b = Infinity,
+      r = -Infinity,
+      t = -Infinity;
+    for (let i = 0; i < 8; ++i) {
+      const x = c.x + (i & 1 ? h.x : -h.x),
+        y = c.y + (i & 2 ? h.y : -h.y),
+        z = c.z + (i & 4 ? h.z : -h.z);
+      const w = m.m03 * x + m.m07 * y + m.m11 * z + m.m15,
+        depth = m.m02 * x + m.m06 * y + m.m10 * z + m.m14;
+      if (!(w > 1e-7 && depth >= -w && depth <= w)) return fallback('clipped');
+      const u = ((m.m00 * x + m.m04 * y + m.m08 * z + m.m12) / w * 0.5 + 0.5) * width;
+      const v = ((m.m01 * x + m.m05 * y + m.m09 * z + m.m13) / w * 0.5 + 0.5) * height;
+      if (!Number.isFinite(u) || !Number.isFinite(v)) return fallback('unknown');
+      l = Math.min(l, u);
+      r = Math.max(r, u);
+      b = Math.min(b, v);
+      t = Math.max(t, v);
+    }
+    if (r < 0 || l > width || t < 0 || b > height) continue;
+    left = Math.min(left, l);
+    right = Math.max(right, r);
+    bottom = Math.min(bottom, b);
+    top = Math.max(top, t);
+  }
+  const empty = {
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0
+  };
+  if (left === Infinity) return {
+    prefilter: empty,
+    horizontal: empty,
+    vertical: empty,
+    local: true,
+    reason: 'sparse'
+  };
+  const make = (dx, dy) => {
+    const x = Math.max(0, Math.floor(left) - 1 - dx),
+      y = Math.max(0, Math.floor(bottom) - 1 - dy);
+    const x1 = Math.min(width, Math.ceil(right) + 1 + dx),
+      y1 = Math.min(height, Math.ceil(top) + 1 + dy);
+    return {
+      x,
+      y,
+      width: Math.max(0, x1 - x),
+      height: Math.max(0, y1 - y)
+    };
+  };
+  const vertical = make(support, support);
+  if (vertical.width * vertical.height >= width * height * 0.6) return fallback('dense');
+  return {
+    prefilter: make(0, 0),
+    horizontal: make(support, 0),
+    vertical,
+    local: true,
+    reason: 'sparse'
+  };
+}
+
+const isOutput = kind => kind === 'output' || kind === 'output-flare' || kind === 'output-gaussian';
+const outputKind = (state, gaussian) => usesLensFlare(state) ? 'output-flare' : gaussian ? 'output-gaussian' : 'output';
 const effects = new Map();
 const owners = new WeakMap();
 let serial$1 = 0;
@@ -181773,12 +185365,14 @@ function effectFor(kind) {
     down: POST_DOWN,
     up: POST_UP,
     output: POST_OUTPUT,
-    'output-flare': POST_OUTPUT_FLARE
+    'output-flare': POST_OUTPUT_FLARE,
+    'gaussian-prefilter': POST_GAUSSIAN_PREFILTER,
+    'output-gaussian': POST_OUTPUT_GAUSSIAN
   };
   effect = createAirScreenEffect({
     name: `air-post-hdr-${kind}-v1`,
     body: bodies[kind],
-    constants: kind === 'output-flare' ? ['params', 'viewport', 'aaParams', 'flareParams'] : kind === 'output' ? ['params', 'viewport', 'aaParams'] : ['params'],
+    constants: kind === 'output-flare' ? ['params', 'viewport', 'aaParams', 'flareParams'] : kind === 'output-gaussian' ? ['params', 'viewport', 'aaParams', 'glowRect'] : kind === 'output' ? ['params', 'viewport', 'aaParams'] : ['params'],
     samplers: isOutput(kind) ? ['sourceTexture', 'bloomTexture'] : kind === 'up' ? ['sourceTexture', 'baseTexture'] : ['sourceTexture']
   });
   effects.set(kind, effect);
@@ -181790,6 +185384,7 @@ function createAirPostProcess(camera, options = {}) {
     levels = 5,
     resolutionScale = 1,
     samples = 1,
+    gaussianGlow,
     ...runtime
   } = options;
   let settings = normalizePostSettings(runtime);
@@ -181805,6 +185400,20 @@ function createAirPostProcess(camera, options = {}) {
   if (owners.has(camera)) postProcessError('this camera already owns a post-process handle');
   const root = director.root;
   if (!root || root.device.gfxAPI !== API.WEBGL2 || !(root.pipeline instanceof ForwardPipeline)) postProcessError('requires initialized WebGL2 default forward pipeline');
+  if (gaussianGlow !== undefined && (!gaussianGlow || typeof gaussianGlow !== 'object' || Array.isArray(gaussianGlow) || Object.keys(gaussianGlow).some(key => !['sigma', 'radius', 'mode', 'step', 'bounds'].includes(key)) || gaussianGlow.bounds !== undefined && typeof gaussianGlow.bounds !== 'function')) postProcessError('invalid gaussianGlow options');
+  const gaussian = gaussianGlow ? createAirGaussianKernel({
+    sigma: gaussianGlow.sigma,
+    radius: gaussianGlow.radius,
+    step: gaussianGlow.step,
+    mode: gaussianGlow.mode,
+    filter: root.device.getFormatFeatures(Format.RGBA16F) & FormatFeatureBit.LINEAR_FILTER ? 'linear' : 'nearest'
+  }) : null;
+  const gaussianFilter = root.device.getFormatFeatures(Format.RGBA16F) & FormatFeatureBit.LINEAR_FILTER ? 'linear' : 'nearest';
+  const boundsProvider = gaussianGlow == null ? void 0 : gaussianGlow.bounds;
+  let gaussianEffect = null;
+  let coverage = null;
+  let shadedPixels = 0;
+  let gaussianRendered = false;
   const device = root.device,
     pipeline = root.pipeline,
     events = root.pipelineEvent;
@@ -181842,7 +185451,7 @@ function createAirPostProcess(camera, options = {}) {
     const unbind = [];
     try {
       material.initialize({
-        effectAsset: effectFor(kind)
+        effectAsset: kind === 'gaussian-x' || kind === 'gaussian-y' ? gaussianEffect : effectFor(kind)
       });
       unbind.push(input.bindColor(material, 'sourceTexture'));
       if (base) unbind.push(base.bindColor(material, isOutput(kind) ? 'bloomTexture' : 'baseTexture'));
@@ -181874,28 +185483,36 @@ function createAirPostProcess(camera, options = {}) {
         height: h,
         colorFormat: 'rgba16f',
         depthFormat: 'none',
-        filter: 'linear'
+        filter: gaussian ? gaussianFilter : 'linear'
       });
       nextTargets.push(target);
       return target;
     };
     try {
       let input = source;
-      for (let i = 0; i < levels; ++i) {
-        width = Math.max(1, Math.floor(width / 2));
-        height = Math.max(1, Math.floor(height / 2));
-        const target = makeTarget(width, height);
-        down.push(target);
-        nextStages.push(createStage(i === 0 ? 'prefilter' : 'down', input, target));
-        input = target;
-        if (width === 1 && height === 1) break;
+      if (gaussian) {
+        for (const kind of ['gaussian-prefilter', 'gaussian-x', 'gaussian-y']) {
+          const target = makeTarget(width, height);
+          nextStages.push(createStage(kind, input, target));
+          input = target;
+        }
+      } else {
+        for (let i = 0; i < levels; ++i) {
+          width = Math.max(1, Math.floor(width / 2));
+          height = Math.max(1, Math.floor(height / 2));
+          const target = makeTarget(width, height);
+          down.push(target);
+          nextStages.push(createStage(i === 0 ? 'prefilter' : 'down', input, target));
+          input = target;
+          if (width === 1 && height === 1) break;
+        }
+        for (let i = down.length - 2; i >= 0; --i) {
+          const target = makeTarget(down[i].info.width, down[i].info.height);
+          nextStages.push(createStage('up', input, target, down[i]));
+          input = target;
+        }
       }
-      for (let i = down.length - 2; i >= 0; --i) {
-        const target = makeTarget(down[i].info.width, down[i].info.height);
-        nextStages.push(createStage('up', input, target, down[i]));
-        input = target;
-      }
-      nextStages.push(createStage(outputKind(settings), source, undefined, input));
+      nextStages.push(createStage(outputKind(settings, !!gaussian), source, undefined, input));
     } catch (error) {
       destroyStages(nextStages, nextTargets);
       throw error;
@@ -181906,10 +185523,11 @@ function createAirPostProcess(camera, options = {}) {
     chainWidth = source.info.width;
     chainHeight = source.info.height;
     actualLevels = down.length;
+    gaussianRendered = false;
   };
   const replaceOutput = next => {
     const last = stages[stages.length - 1];
-    const kind = outputKind(next);
+    const kind = outputKind(next, !!gaussian);
     if (!last || last.kind === kind) return;
     const replacement = createStage(kind, last.input, undefined, last.base);
     stages[stages.length - 1] = replacement;
@@ -181950,14 +185568,27 @@ function createAirPostProcess(camera, options = {}) {
   const params = new Vec4(),
     aaParams = new Vec4(),
     flareParams = new Vec4(),
+    glowRect = new Vec4(),
+    scissor = new Rect$1(),
     viewport = new Vec4(),
     rect = new Rect$1(),
     clear = [new Color$1(0, 0, 0, 0)];
   const afterRender = native => {
     if (!enabled || native !== camera.camera) return;
     assertLensFlareViewport(settings, camera.rect);
+    gaussianRendered = false;
     makeOutputPass();
     const commands = pipeline.commandBuffers[0];
+    if (gaussian && camera.camera) {
+      const r = camera.rect;
+      let bounds = null;
+      try {
+        var _boundsProvider;
+        bounds = (_boundsProvider = boundsProvider == null ? void 0 : boundsProvider()) !== null && _boundsProvider !== void 0 ? _boundsProvider : null;
+      } catch {}
+      coverage = planAirGlowCoverage(source.info.width, source.info.height, gaussian.support, camera.camera.matViewProj, bounds, !previousTarget && captureScale === 1 && r.x === 0 && r.y === 0 && r.width === 1 && r.height === 1 && !usesLensFlare(settings));
+      shadedPixels = 0;
+    }
     for (const stage of stages) {
       if (!isOutput(stage.kind) && !settings.bloom.enabled && !usesLensFlare(settings)) continue;
       if (isOutput(stage.kind)) {
@@ -181968,10 +185599,19 @@ function createAirPostProcess(camera, options = {}) {
         stage.material.setProperty('viewport', viewport);
         aaParams.set(1 / stage.input.info.width, 1 / stage.input.info.height, settings.fxaa ? 1 : 0, 0);
         stage.material.setProperty('aaParams', aaParams);
+        if (stage.kind === 'output-gaussian') {
+          const area = coverage.vertical,
+            w = stage.input.info.width,
+            h = stage.input.info.height;
+          glowRect.set(area.x / w, area.y / h, (area.x + area.width) / w, (area.y + area.height) / h);
+          stage.material.setProperty('glowRect', glowRect);
+        }
         if (stage.kind === 'output-flare') {
           flareParams.set(settings.lensFlare.intensity, settings.lensFlare.dispersion, 0, 0);
           stage.material.setProperty('flareParams', flareParams);
         }
+      } else if (stage.kind === 'gaussian-x' || stage.kind === 'gaussian-y') {
+        params.set(1 / stage.input.info.width, 1 / stage.input.info.height, stage.kind === 'gaussian-x' ? 1 : 0, stage.kind === 'gaussian-y' ? 1 : 0);
       } else {
         params.set(1 / stage.input.info.width, 1 / stage.input.info.height, stage.kind === 'up' ? settings.bloom.scatter : settings.bloom.threshold, settings.bloom.softKnee);
       }
@@ -181998,9 +185638,26 @@ function createAirPostProcess(camera, options = {}) {
       commands.bindDescriptorSet(SetIndex.GLOBAL, pipeline.descriptorSet);
       commands.bindDescriptorSet(SetIndex.MATERIAL, pass.descriptorSet);
       commands.bindInputAssembler(ia);
-      commands.draw(ia);
-      commands.endRenderPass();
+      let region;
+      if (coverage && stage.target) {
+        region = stage.kind === 'gaussian-prefilter' ? coverage.prefilter : stage.kind === 'gaussian-x' ? coverage.horizontal : coverage.vertical;
+      }
+      if (region) {
+        scissor.x = region.x;
+        scissor.y = region.y;
+        scissor.width = region.width;
+        scissor.height = region.height;
+        commands.setScissor(scissor);
+        shadedPixels += region.width * region.height;
+      }
+      try {
+        if (!region || region.width && region.height) commands.draw(ia);
+      } finally {
+        if (region) commands.setScissor(rect);
+        commands.endRenderPass();
+      }
     }
+    gaussianRendered = !!gaussian && (settings.bloom.enabled || usesLensFlare(settings));
   };
   const unbind = () => {
     detach == null ? void 0 : detach();
@@ -182009,7 +185666,7 @@ function createAirPostProcess(camera, options = {}) {
     markedCamera = null;
   };
   const dispose = () => {
-    var _outputPass2, _ia, _mesh, _source;
+    var _gaussianEffect, _outputPass2, _ia, _mesh, _source;
     if (disposed) return;
     enabled = false;
     unbind();
@@ -182018,6 +185675,8 @@ function createAirPostProcess(camera, options = {}) {
     destroyStages(stages, targets);
     stages = [];
     targets = [];
+    (_gaussianEffect = gaussianEffect) == null ? void 0 : _gaussianEffect.destroy();
+    gaussianEffect = null;
     (_outputPass2 = outputPass) == null ? void 0 : _outputPass2.destroy();
     outputPass = null;
     (_ia = ia) == null ? void 0 : _ia.destroy();
@@ -182035,7 +185694,7 @@ function createAirPostProcess(camera, options = {}) {
       scale: resolutionScale,
       colorFormat: 'rgba16f',
       depthFormat: 'depth24-stencil8',
-      filter: 'linear',
+      filter: gaussian ? gaussianFilter : 'linear',
       samples,
       sampleFallback: 'lower'
     });
@@ -182046,6 +185705,12 @@ function createAirPostProcess(camera, options = {}) {
     });
     mesh.initialize();
     ia = device.createInputAssembler(mesh.renderingSubMeshes[0].iaInfo);
+    if (gaussian) gaussianEffect = createAirScreenEffect({
+      name: name + '-gaussian',
+      body: airGaussianFragment(gaussian),
+      constants: ['params'],
+      samplers: ['sourceTexture']
+    });
     rebuild();
     enabled = true;
     detach = source.attachCamera(camera, beforeRender);
@@ -182059,6 +185724,11 @@ function createAirPostProcess(camera, options = {}) {
     source,
     get resolutionScale() {
       return captureScale;
+    },
+    readGaussianGlow() {
+      assertAlive();
+      if (!gaussianRendered || !enabled) postProcessError('no rendered Gaussian glow is available');
+      return targets[targets.length - 1].readColor();
     },
     get enabled() {
       return enabled;
@@ -182074,6 +185744,15 @@ function createAirPostProcess(camera, options = {}) {
         intermediateFormat: 'rgba16f',
         ownedTargets: disposed ? 0 : 1 + targets.length,
         ownedMaterials: stages.length,
+        ...(gaussian ? {
+          gaussianGlow: {
+            referenceTaps: gaussian.referenceTaps,
+            taps: gaussian.taps.length,
+            paired: gaussian.paired,
+            coverage: coverage ? structuredClone(coverage) : null,
+            shadedPixels
+          }
+        } : {}),
         settings: Object.freeze({
           ...settings,
           bloom: Object.freeze({
@@ -182095,6 +185774,7 @@ function createAirPostProcess(camera, options = {}) {
       assertLensFlareViewport(candidate, camera.rect);
       replaceOutput(candidate);
       settings = candidate;
+      gaussianRendered = false;
     },
     setEnabled(value) {
       assertAlive();
@@ -182102,6 +185782,7 @@ function createAirPostProcess(camera, options = {}) {
       if (value === enabled) return;
       if (!value) {
         enabled = false;
+        gaussianRendered = false;
         unbind();
       } else {
         if (camera.targetTexture !== previousTarget) postProcessError('camera target changed; recreate the handle');
@@ -182118,6 +185799,446 @@ function createAirPostProcess(camera, options = {}) {
   };
   owners.set(camera, handle);
   return handle;
+}
+
+function failure(message) {
+  throw Object.assign(new RangeError('[AIR_E_ISOSURFACE] ' + message), {
+    code: 'AIR_E_ISOSURFACE'
+  });
+}
+const corners = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
+const edges = [[0, 1, 0], [1, 2, 1], [3, 2, 0], [0, 3, 1], [4, 5, 0], [5, 6, 1], [7, 6, 0], [4, 7, 1], [0, 4, 2], [1, 5, 2], [2, 6, 2], [3, 7, 2]];
+const faces$1 = [[[0, 1, 2, 3], [0, 1, 2, 3]], [[4, 5, 6, 7], [4, 5, 6, 7]], [[0, 1, 5, 4], [0, 9, 4, 8]], [[3, 2, 6, 7], [2, 10, 6, 11]], [[0, 3, 7, 4], [3, 11, 7, 8]], [[1, 2, 6, 5], [1, 10, 5, 9]]];
+const crossing = (mask, edge) => (mask >> edges[edge][0] ^ mask >> edges[edge][1]) & 1;
+function polygon(mask, values) {
+  const a = new Int8Array(12).fill(-1),
+    b = new Int8Array(12).fill(-1);
+  const connect = (i, j) => {
+    if (a[i] < 0) a[i] = j;else b[i] = j;
+    if (a[j] < 0) a[j] = i;else b[j] = i;
+  };
+  for (const [c, e] of faces$1) {
+    const live = e.filter(i => crossing(mask, i));
+    if (live.length === 2) connect(live[0], live[1]);else if (live.length === 4) {
+      if (values[c[0]] * values[c[2]] >= values[c[1]] * values[c[3]]) {
+        connect(e[0], e[1]);
+        connect(e[2], e[3]);
+      } else {
+        connect(e[0], e[3]);
+        connect(e[1], e[2]);
+      }
+    }
+  }
+  const triangles = [];
+  let used = 0;
+  for (let start = 0; start < 12; start++) {
+    if (used >> start & 1 || a[start] < 0) continue;
+    const loop = [start];
+    let prior = start,
+      cur = a[start];
+    used |= 1 << start;
+    while (cur !== start && loop.length < 12 && cur >= 0 && !(used >> cur & 1)) {
+      loop.push(cur);
+      used |= 1 << cur;
+      const next = a[cur] === prior ? b[cur] : a[cur];
+      prior = cur;
+      cur = next;
+    }
+    if (cur !== start) continue;
+    for (let j = 1; j + 1 < loop.length; j++) triangles.push(loop[0], loop[j], loop[j + 1]);
+  }
+  return triangles;
+}
+const cases = Array.from({
+  length: 256
+}, (_, mask) => {
+  const ambiguous = faces$1.some(([, e]) => e.every(i => crossing(mask, i)));
+  return ambiguous ? null : polygon(mask, Array.from({
+    length: 8
+  }, (_, i) => mask >> i & 1 ? 1 : -1));
+});
+function makePlane(n, stride) {
+  return {
+    edges: [new Int32Array(n * n), new Int32Array(n * n), new Int32Array(n * n)],
+    corners: new Int32Array(n * n),
+    normals: new Float32Array(n * n * 3),
+    ready: new Uint8Array(n * n),
+    bits: new Uint32Array(n * stride)
+  };
+}
+function resetPlane(p) {
+  p.edges.forEach(e => e.fill(-1));
+  p.corners.fill(-1);
+  p.ready.fill(0);
+  p.bits.fill(0);
+}
+class AirMarchingCubes {
+  constructor(options) {
+    this.resolution = void 0;
+    this.mode = void 0;
+    this.maxVertices = void 0;
+    this.maxIndices = void 0;
+    this.stride = void 0;
+    this.planes = void 0;
+    this.positions = new Float32Array(1024 * 3);
+    this.normals = new Float32Array(1024 * 3);
+    this.indices = new Uint32Array(2048);
+    this.vertexCount = 0;
+    this.indexCount = 0;
+    this.field = void 0;
+    this.iso = 0;
+    this.evaluatedNormals = 0;
+    this.values = new Float64Array(8);
+    this.ids = new Int32Array(12);
+    this.normalA = new Float32Array(3);
+    this.normalB = new Float32Array(3);
+    this.offsets = void 0;
+    const {
+      resolution: n,
+      mode = 'indexed',
+      maxVertices = 2000000,
+      maxIndices = 6000000
+    } = options;
+    if (!Number.isInteger(n) || n < 2 || n > 128 || !['indexed', 'reference'].includes(mode) || !Number.isSafeInteger(maxVertices) || maxVertices < 3 || maxVertices > 12000000 || !Number.isSafeInteger(maxIndices) || maxIndices < 3 || maxIndices > 36000000) failure('invalid resolution/mode/capacity');
+    this.resolution = n;
+    this.mode = mode;
+    this.maxVertices = maxVertices;
+    this.maxIndices = maxIndices;
+    this.stride = Math.ceil(n / 32) + 1;
+    this.planes = [makePlane(n, this.stride), makePlane(n, this.stride)];
+    this.offsets = corners.map(c => c[0] + n * c[1] + n * n * c[2]);
+  }
+  pack(z, p) {
+    resetPlane(p);
+    const n = this.resolution,
+      plane = n * n,
+      field = this.field,
+      iso = this.iso;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const value = field[z * plane + y * n + x];
+      if (!Number.isFinite(value)) failure('scalar samples must be finite');
+      if (value > iso) p.bits[y * this.stride + (x >>> 5)] |= 1 << (x & 31);
+    }
+  }
+  growVertices() {
+    if (this.vertexCount >= this.maxVertices) failure('vertex capacity exceeded');
+    if ((this.vertexCount + 1) * 3 <= this.positions.length) return;
+    const count = Math.min(this.maxVertices, Math.max(this.vertexCount + 1, this.positions.length / 3 * 2));
+    const p = new Float32Array(count * 3),
+      n = new Float32Array(count * 3);
+    p.set(this.positions);
+    n.set(this.normals);
+    this.positions = p;
+    this.normals = n;
+  }
+  pushTriangle(a, b, c) {
+    if (a === b || a === c || b === c) return;
+    const p = this.positions,
+      n = this.normals,
+      i = a * 3,
+      j = b * 3,
+      k = c * 3;
+    const x = p[j] - p[i],
+      y = p[j + 1] - p[i + 1],
+      z = p[j + 2] - p[i + 2],
+      u = p[k] - p[i],
+      v = p[k + 1] - p[i + 1],
+      w = p[k + 2] - p[i + 2];
+    const nx = y * w - z * v,
+      ny = z * u - x * w,
+      nz = x * v - y * u;
+    if (nx === 0 && ny === 0 && nz === 0) return;
+    if (nx * (n[i] + n[j] + n[k]) + ny * (n[i + 1] + n[j + 1] + n[k + 1]) + nz * (n[i + 2] + n[j + 2] + n[k + 2]) < 0) [b, c] = [c, b];
+    if (this.indexCount + 3 > this.maxIndices) failure('index capacity exceeded');
+    if (this.indexCount + 3 > this.indices.length) {
+      const next = new Uint32Array(Math.min(this.maxIndices, this.indices.length * 2));
+      next.set(this.indices);
+      this.indices = next;
+    }
+    this.indices[this.indexCount++] = a;
+    this.indices[this.indexCount++] = b;
+    this.indices[this.indexCount++] = c;
+  }
+  normal(x, y, z, p, out) {
+    const n = this.resolution,
+      plane = n * n,
+      i = y * n + x,
+      q = z * plane + i,
+      f = this.field;
+    if (p != null && p.ready[i]) {
+      out[0] = p.normals[i * 3];
+      out[1] = p.normals[i * 3 + 1];
+      out[2] = p.normals[i * 3 + 2];
+      return;
+    }
+    const dx = (f[q - (x > 0 ? 1 : 0)] - f[q + (x < n - 1 ? 1 : 0)]) / (x === 0 || x === n - 1 ? 1 : 2),
+      dy = (f[q - (y > 0 ? n : 0)] - f[q + (y < n - 1 ? n : 0)]) / (y === 0 || y === n - 1 ? 1 : 2),
+      dz = (f[q - (z > 0 ? plane : 0)] - f[q + (z < n - 1 ? plane : 0)]) / (z === 0 || z === n - 1 ? 1 : 2);
+    const len = Math.hypot(dx, dy, dz);
+    out[0] = len ? dx / len : 0;
+    out[1] = len ? dy / len : 0;
+    out[2] = len ? dz / len : 0;
+    this.evaluatedNormals++;
+    if (p) {
+      p.ready[i] = 1;
+      p.normals.set(out, i * 3);
+    }
+  }
+  vertex(cx, cy, cz, edge, p0, p1) {
+    const [a, b, axis] = edges[edge],
+      ca = corners[a],
+      cb = corners[b],
+      n = this.resolution,
+      step = 2 / (n - 1);
+    const ax = cx + ca[0],
+      ay = cy + ca[1],
+      az = cz + ca[2],
+      bx = cx + cb[0],
+      by = cy + cb[1],
+      bz = cz + cb[2];
+    const va = this.values[a],
+      vb = this.values[b],
+      t = Math.max(0, Math.min(1, -va / (vb - va)));
+    const pa = ca[2] ? p1 : p0,
+      pb = cb[2] ? p1 : p0;
+    const ai = ay * n + ax,
+      bi = by * n + bx,
+      cache = t === 0 ? pa == null ? void 0 : pa.corners : t === 1 ? pb == null ? void 0 : pb.corners : pa == null ? void 0 : pa.edges[axis],
+      key = t === 1 ? bi : ai;
+    if (cache && cache[key] >= 0) return cache[key];
+    this.growVertices();
+    const id = this.vertexCount++,
+      offset = id * 3;
+    this.positions[offset] = -1 + (ax + (bx - ax) * t) * step;
+    this.positions[offset + 1] = -1 + (ay + (by - ay) * t) * step;
+    this.positions[offset + 2] = -1 + (az + (bz - az) * t) * step;
+    this.normal(ax, ay, az, pa, this.normalA);
+    this.normal(bx, by, bz, pb, this.normalB);
+    let nx = this.normalA[0] * (1 - t) + this.normalB[0] * t,
+      ny = this.normalA[1] * (1 - t) + this.normalB[1] * t,
+      nz = this.normalA[2] * (1 - t) + this.normalB[2] * t;
+    const len = Math.hypot(nx, ny, nz);
+    if (len) {
+      nx /= len;
+      ny /= len;
+      nz /= len;
+    } else {
+      const side = va > 0 ? 1 : -1;
+      nx = axis === 0 ? side : 0;
+      ny = axis === 1 ? side : 0;
+      nz = axis === 2 ? side : 0;
+    }
+    this.normals[offset] = nx;
+    this.normals[offset + 1] = ny;
+    this.normals[offset + 2] = nz;
+    if (cache) cache[key] = id;
+    return id;
+  }
+  cell(x, y, z, mask, p0, p1) {
+    var _cases$mask;
+    const n = this.resolution,
+      q = (z * n + y) * n + x;
+    for (let i = 0; i < 8; i++) this.values[i] = this.field[q + this.offsets[i]] - this.iso;
+    const tris = (_cases$mask = cases[mask]) !== null && _cases$mask !== void 0 ? _cases$mask : polygon(mask, this.values);
+    if (p0) {
+      this.ids.fill(-1);
+      for (let t = 0; t < tris.length; t += 3) {
+        let a = tris[t],
+          b = tris[t + 1],
+          c = tris[t + 2];
+        if (this.ids[a] < 0) this.ids[a] = this.vertex(x, y, z, a, p0, p1);
+        if (this.ids[b] < 0) this.ids[b] = this.vertex(x, y, z, b, p0, p1);
+        if (this.ids[c] < 0) this.ids[c] = this.vertex(x, y, z, c, p0, p1);
+        this.pushTriangle(this.ids[a], this.ids[b], this.ids[c]);
+      }
+    } else {
+      for (let t = 0; t < tris.length; t += 3) this.pushTriangle(this.vertex(x, y, z, tris[t], null, null), this.vertex(x, y, z, tris[t + 1], null, null), this.vertex(x, y, z, tris[t + 2], null, null));
+    }
+  }
+  extract(field, iso) {
+    const n = this.resolution,
+      n2 = n * n;
+    if (!(field instanceof Float32Array) || field.length !== n * n2 || !Number.isFinite(iso)) failure('expected finite threshold and cubic Float32 scalar samples');
+    this.field = field;
+    this.iso = iso;
+    this.vertexCount = this.indexCount = this.evaluatedNormals = 0;
+    try {
+      let activeCells = 0,
+        visitedCells = 0;
+      if (this.mode === 'reference') {
+        for (const value of field) if (!Number.isFinite(value)) failure('scalar samples must be finite');
+        for (let z = 0; z < n - 1; z++) for (let y = 0; y < n - 1; y++) for (let x = 0; x < n - 1; x++) {
+          visitedCells++;
+          const q = (z * n + y) * n + x;
+          let mask = 0;
+          for (let i = 0; i < 8; i++) if (field[q + this.offsets[i]] > iso) mask |= 1 << i;
+          if (mask === 0 || mask === 255) continue;
+          activeCells++;
+          this.cell(x, y, z, mask, null, null);
+        }
+      } else {
+        let bottom = this.planes[0],
+          top = this.planes[1],
+          words = Math.ceil((n - 1) / 32);
+        const stride = this.stride,
+          lastMask = (n - 1) % 32 ? 0xffffffff >>> 32 - (n - 1) % 32 : -1;
+        this.pack(0, bottom);
+        for (let z = 0; z < n - 1; z++) {
+          this.pack(z + 1, top);
+          for (let y = 0; y < n - 1; y++) for (let w = 0; w < words; w++) {
+            const i = y * stride + w,
+              j = i + stride;
+            const A = bottom.bits[i],
+              B = bottom.bits[j],
+              C = top.bits[i],
+              D = top.bits[j],
+              a = A >>> 1 | bottom.bits[i + 1] << 31,
+              b = B >>> 1 | bottom.bits[j + 1] << 31,
+              c = C >>> 1 | top.bits[i + 1] << 31,
+              d = D >>> 1 | top.bits[j + 1] << 31;
+            let bits = (A | B | C | D | a | b | c | d) & ~(A & B & C & D & a & b & c & d);
+            if (w === words - 1) bits &= lastMask;
+            while (bits) {
+              const bit = bits & -bits,
+                k = 31 - Math.clz32(bit);
+              bits ^= bit;
+              const mask = A >>> k & 1 | (a >>> k & 1) << 1 | (b >>> k & 1) << 2 | (B >>> k & 1) << 3 | (C >>> k & 1) << 4 | (c >>> k & 1) << 5 | (d >>> k & 1) << 6 | (D >>> k & 1) << 7;
+              activeCells++;
+              visitedCells++;
+              this.cell((w << 5) + k, y, z, mask, bottom, top);
+            }
+          }
+          const swap = bottom;
+          bottom = top;
+          top = swap;
+        }
+      }
+      const scratchBytes = this.planes.reduce((sum, p) => sum + p.edges.reduce((v, e) => v + e.byteLength, 0) + p.corners.byteLength + p.normals.byteLength + p.ready.byteLength + p.bits.byteLength, 0);
+      return {
+        positions: this.positions.subarray(0, this.vertexCount * 3),
+        normals: this.normals.subarray(0, this.vertexCount * 3),
+        indices: this.indices.subarray(0, this.indexCount),
+        activeCells,
+        visitedCells,
+        vertices: this.vertexCount,
+        triangles: this.indexCount / 3,
+        scratchBytes,
+        normalEvaluations: this.evaluatedNormals
+      };
+    } finally {
+      this.field = new Float32Array(0);
+    }
+  }
+}
+
+function fail$e(message) {
+  throw Object.assign(new Error('[AIR_E_ISOSURFACE_MESH] ' + message), {
+    code: 'AIR_E_ISOSURFACE_MESH'
+  });
+}
+class AirMarchingMesh {
+  constructor(renderer, options) {
+    this.extractor = void 0;
+    this.mesh = null;
+    this.vertexCapacity = 0;
+    this.indexCapacity = 0;
+    this.stride = 2;
+    this.disposed = false;
+    this.resizePending = false;
+    this.renderer = renderer;
+    if (!(renderer instanceof MeshRenderer) || !renderer.isValid || renderer.mesh) fail$e('provide a live empty MeshRenderer');
+    this.extractor = new AirMarchingCubes(options);
+  }
+  get resolution() {
+    return this.extractor.resolution;
+  }
+  alive() {
+    if (this.disposed || !this.renderer.isValid || this.renderer.mesh !== this.mesh) fail$e('renderer ownership changed or disposed');
+  }
+  resize(options) {
+    this.alive();
+    this.extractor = new AirMarchingCubes(options);
+    this.resizePending = true;
+  }
+  update(field, iso) {
+    this.alive();
+    const data = this.extractor.extract(field, iso);
+    let maxIndex = 0;
+    for (const index of data.indices) maxIndex = Math.max(maxIndex, index);
+    const need32 = maxIndex >= 65535;
+    const rebuild = !this.mesh || this.resizePending || data.vertices > this.vertexCapacity || data.indices.length > this.indexCapacity || need32 && this.stride === 2;
+    const capacity = v => Math.max(256, 2 ** Math.ceil(Math.log2(Math.max(1, v))));
+    let vc = this.vertexCapacity,
+      ic = this.indexCapacity,
+      iw = this.stride;
+    if (rebuild) {
+      vc = capacity(data.vertices);
+      ic = capacity(data.indices.length);
+      if (vc > 65535 && data.vertices < 65536 && !need32) vc = 65535;
+      iw = need32 || vc >= 65536 ? 4 : 2;
+    }
+    const geometry = {
+      positions: data.positions,
+      normals: data.normals,
+      ...(iw === 2 ? {
+        indices16: Uint16Array.from(data.indices)
+      } : {
+        indices32: data.indices
+      }),
+      minPos: {
+        x: -1,
+        y: -1,
+        z: -1
+      },
+      maxPos: {
+        x: 1,
+        y: 1,
+        z: 1
+      }
+    };
+    let upload;
+    if (rebuild) {
+      const next = MeshUtils.createDynamicMesh(0, geometry, undefined, {
+        maxSubMeshes: 1,
+        maxSubMeshVertices: vc,
+        maxSubMeshIndices: ic
+      });
+      const old = this.mesh;
+      this.renderer.mesh = next;
+      this.mesh = next;
+      old == null ? void 0 : old.destroy();
+      this.vertexCapacity = vc;
+      this.indexCapacity = ic;
+      this.stride = iw;
+      this.resizePending = false;
+      const indexBytes = data.indices.length * iw,
+        bytes = data.positions.byteLength + data.normals.byteLength + indexBytes;
+      upload = {
+        calls: (data.vertices ? 2 : 0) + (indexBytes ? 1 : 0),
+        bytes,
+        paddedBytes: bytes - indexBytes + Math.ceil(indexBytes / 4) * 4
+      };
+    } else {
+      upload = this.mesh.updateSubMesh(0, geometry, {
+        ownedRanges: true
+      });
+    }
+    return {
+      geometry: data,
+      indexStride: iw,
+      rebuilt: rebuild,
+      upload,
+      allocationBytes: vc * 24 + ic * iw
+    };
+  }
+  dispose() {
+    var _this$mesh;
+    if (this.disposed) return;
+    this.disposed = true;
+    if (this.renderer.isValid && this.renderer.mesh === this.mesh) this.renderer.mesh = null;
+    (_this$mesh = this.mesh) == null ? void 0 : _this$mesh.destroy();
+    this.mesh = null;
+  }
 }
 
 function checkRange(range) {
@@ -182566,7 +186687,7 @@ function createAirMorphField(options) {
     material.setProperty('atlasInfo', new Vec4(width, height, count, mode === 'points' ? 0 : 1));
     const display = new Vec4(intensity, surface === 'polished' ? 1 : 0, roughness, 0);
     material.setProperty('display', display);
-    const source = mode === 'points' ? quad() : box();
+    const source = mode === 'points' ? quad$1() : box();
     source.minPos = new Vec3(-0.5, -0.5, -0.5);
     source.maxPos = new Vec3(0.5, 0.5, 0.5);
     mesh = createMesh(source);
@@ -182885,7 +187006,7 @@ const VIGNETTE_BODY = `void main() {
     float amount = clamp(v * airVignette1.y * airVignette2.w, 0.0, 1.0);
     cc_FragColor = vec4(mix(src.rgb, src.rgb * airVignette2.xyz, amount), src.a);
 }`;
-function fail$a(code, message) {
+function fail$d(code, message) {
   const error = new Error(`[${code}] ${message}`);
   Object.assign(error, {
     code
@@ -182893,13 +187014,13 @@ function fail$a(code, message) {
   throw error;
 }
 function checked$1(value, label, min, max) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) fail$a('AIR_E_VIGNETTE_OPTION', `${label} must be a finite number in [${min}, ${max}]`);
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) fail$d('AIR_E_VIGNETTE_OPTION', `${label} must be a finite number in [${min}, ${max}]`);
   return value;
 }
 let vignetteSerial = 0;
 function attachAirVignette(camera, options = {}) {
   var _options$name;
-  if (!camera || !(camera instanceof Camera)) fail$a('AIR_E_VIGNETTE_CAMERA', 'camera must be a Camera component');
+  if (!camera || !(camera instanceof Camera)) fail$d('AIR_E_VIGNETTE_CAMERA', 'camera must be a Camera component');
   let settings = {
     mode: 'classic',
     color: new Color(0, 0, 0, 255),
@@ -182915,7 +187036,7 @@ function attachAirVignette(camera, options = {}) {
   };
   const assign = next => {
     var _next$color, _next$center$x, _next$center, _next$center$y, _next$center2, _next$intensity, _next$smoothness, _next$roundness, _next$rounded, _next$opacity;
-    if (next.mode !== undefined && next.mode !== 'classic') fail$a('AIR_E_VIGNETTE_MODE', `mode ${String(next.mode)} is not implemented; only classic is available`);
+    if (next.mode !== undefined && next.mode !== 'classic') fail$d('AIR_E_VIGNETTE_MODE', `mode ${String(next.mode)} is not implemented; only classic is available`);
     const merged = {
       mode: 'classic',
       color: (_next$color = next.color) !== null && _next$color !== void 0 ? _next$color : settings.color,
@@ -182929,7 +187050,7 @@ function attachAirVignette(camera, options = {}) {
       rounded: (_next$rounded = next.rounded) !== null && _next$rounded !== void 0 ? _next$rounded : settings.rounded,
       opacity: (_next$opacity = next.opacity) !== null && _next$opacity !== void 0 ? _next$opacity : settings.opacity
     };
-    if (!(merged.color instanceof Color)) fail$a('AIR_E_VIGNETTE_OPTION', 'color must be a Color');
+    if (!(merged.color instanceof Color)) fail$d('AIR_E_VIGNETTE_OPTION', 'color must be a Color');
     checked$1(merged.center.x, 'center.x', -1, 1);
     checked$1(merged.center.y, 'center.y', -1, 1);
     checked$1(merged.intensity, 'intensity', 0, 4);
@@ -182985,12 +187106,12 @@ function attachAirVignette(camera, options = {}) {
       };
     },
     setOptions(next) {
-      if (disposed) fail$a('AIR_E_VIGNETTE_DISPOSED', 'vignette has been disposed');
+      if (disposed) fail$d('AIR_E_VIGNETTE_DISPOSED', 'vignette has been disposed');
       assign(next);
       apply();
     },
     setEnabled(enabled) {
-      if (disposed) fail$a('AIR_E_VIGNETTE_DISPOSED', 'vignette has been disposed');
+      if (disposed) fail$d('AIR_E_VIGNETTE_DISPOSED', 'vignette has been disposed');
       pass.setEnabled(enabled);
     },
     dispose() {
@@ -183028,7 +187149,7 @@ void main() {
     vec3 glow = acc * airBloom2.xyz * (max(airBloom0.w, 0.0) * airBloom2.w);
     cc_FragColor = vec4(min(src.rgb + glow, vec3(1.0)), src.a);
 }`;
-function fail$9(code, message) {
+function fail$c(code, message) {
   const error = new Error(`[${code}] ${message}`);
   Object.assign(error, {
     code
@@ -183036,16 +187157,16 @@ function fail$9(code, message) {
   throw error;
 }
 function checked(value, label, min, max) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) fail$9('AIR_E_BLOOM_OPTION', `${label} must be a finite number in [${min}, ${max}]`);
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) fail$c('AIR_E_BLOOM_OPTION', `${label} must be a finite number in [${min}, ${max}]`);
   return value;
 }
 function rejectDirt(next) {
-  if ('dirtTexture' in next || 'dirtIntensity' in next) fail$9('AIR_E_BLOOM_DIRT', 'the dirt-texture part of Unity Bloom is not implemented; leave dirtTexture/dirtIntensity out');
+  if ('dirtTexture' in next || 'dirtIntensity' in next) fail$c('AIR_E_BLOOM_DIRT', 'the dirt-texture part of Unity Bloom is not implemented; leave dirtTexture/dirtIntensity out');
 }
 let bloomSerial = 0;
 function attachAirBloom(camera, options = {}) {
   var _options$name;
-  if (!camera || !(camera instanceof Camera)) fail$9('AIR_E_BLOOM_CAMERA', 'camera must be a Camera component');
+  if (!camera || !(camera instanceof Camera)) fail$c('AIR_E_BLOOM_CAMERA', 'camera must be a Camera component');
   let settings = {
     intensity: 1.0,
     threshold: 0.6,
@@ -183069,7 +187190,7 @@ function attachAirBloom(camera, options = {}) {
       color: (_next$color = next.color) !== null && _next$color !== void 0 ? _next$color : settings.color,
       fastMode: (_next$fastMode = next.fastMode) !== null && _next$fastMode !== void 0 ? _next$fastMode : settings.fastMode
     };
-    if (!(merged.color instanceof Color)) fail$9('AIR_E_BLOOM_OPTION', 'color must be a Color');
+    if (!(merged.color instanceof Color)) fail$c('AIR_E_BLOOM_OPTION', 'color must be a Color');
     checked(merged.intensity, 'intensity', 0, 8);
     checked(merged.threshold, 'threshold', 0, 1);
     checked(merged.softKnee, 'softKnee', 0, 1);
@@ -183124,12 +187245,12 @@ function attachAirBloom(camera, options = {}) {
       };
     },
     setOptions(next) {
-      if (disposed) fail$9('AIR_E_BLOOM_DISPOSED', 'bloom has been disposed');
+      if (disposed) fail$c('AIR_E_BLOOM_DISPOSED', 'bloom has been disposed');
       assign(next);
       apply();
     },
     setEnabled(enabled) {
-      if (disposed) fail$9('AIR_E_BLOOM_DISPOSED', 'bloom has been disposed');
+      if (disposed) fail$c('AIR_E_BLOOM_DISPOSED', 'bloom has been disposed');
       pass.setEnabled(enabled);
     },
     dispose() {
@@ -183148,7 +187269,7 @@ class AirColorContractError extends TypeError {
     this.name = 'AirColorContractError';
   }
 }
-const fail$8 = (code, property, message) => {
+const fail$b = (code, property, message) => {
   throw new AirColorContractError(code, property, message);
 };
 const srgbFormats = new Set([Format.SRGB8, Format.SRGB8_A8, Format.BC1_SRGB, Format.BC1_SRGB_ALPHA, Format.BC2_SRGB, Format.BC3_SRGB, Format.BC7_SRGB, Format.ETC2_SRGB8, Format.ETC2_SRGB8_A1, Format.ETC2_SRGB8_A8]);
@@ -183161,21 +187282,21 @@ function isAirDepthFormat(format) {
 function resolveAirTextureFormat(info, defaultFormat = Format.RGBA8) {
   const explicit = Object.prototype.hasOwnProperty.call(info, 'format');
   const value = explicit ? info.format : defaultFormat;
-  if (explicit && value === undefined) fail$8('AIR_E_TEXTURE_FORMAT', 'format', 'explicit undefined is not a pixel format; omit format for the default');
+  if (explicit && value === undefined) fail$b('AIR_E_TEXTURE_FORMAT', 'format', 'explicit undefined is not a pixel format; omit format for the default');
   if (typeof value !== 'number' || !Number.isInteger(value) || value <= Format.UNKNOWN || value >= Format.COUNT && ![PixelFormat.RGB_A_PVRTC_2BPPV1, PixelFormat.RGB_A_PVRTC_4BPPV1, PixelFormat.RGBA_ETC1].includes(value)) {
-    fail$8('AIR_E_TEXTURE_FORMAT', 'format', 'use a supported numeric GFX/PixelFormat value');
+    fail$b('AIR_E_TEXTURE_FORMAT', 'format', 'use a supported numeric GFX/PixelFormat value');
   }
   return value;
 }
 function validateAirTextureColorContract(input) {
   const format = resolveAirTextureFormat(input);
-  if (!['color', 'linear-data', 'depth'].includes(input.usage)) fail$8('AIR_E_TEXTURE_COLOR', 'usage', 'declare color, linear-data or depth');
-  if (!['none', 'shader-srgb', 'hardware-srgb'].includes(input.decode)) fail$8('AIR_E_TEXTURE_COLOR', 'decode', 'declare the actual sampling decode exactly once');
+  if (!['color', 'linear-data', 'depth'].includes(input.usage)) fail$b('AIR_E_TEXTURE_COLOR', 'usage', 'declare color, linear-data or depth');
+  if (!['none', 'shader-srgb', 'hardware-srgb'].includes(input.decode)) fail$b('AIR_E_TEXTURE_COLOR', 'decode', 'declare the actual sampling decode exactly once');
   const srgb = isAirSRGBFormat(format),
     depth = isAirDepthFormat(format);
-  if (input.usage === 'depth' !== depth) fail$8('AIR_E_TEXTURE_COLOR', 'format', 'depth usage requires a depth format; depth formats cannot be color/data textures');
-  if (input.usage !== 'color' && (srgb || input.decode !== 'none')) fail$8('AIR_E_TEXTURE_COLOR', 'decode', 'normal/roughness/metallic/depth data must remain linear, with no sRGB decode');
-  if (input.decode === 'hardware-srgb' !== srgb) fail$8('AIR_E_TEXTURE_COLOR', 'decode', 'hardware-srgb requires an sRGB GPU format; an sRGB format already decodes RGB and must not be software-decoded again');
+  if (input.usage === 'depth' !== depth) fail$b('AIR_E_TEXTURE_COLOR', 'format', 'depth usage requires a depth format; depth formats cannot be color/data textures');
+  if (input.usage !== 'color' && (srgb || input.decode !== 'none')) fail$b('AIR_E_TEXTURE_COLOR', 'decode', 'normal/roughness/metallic/depth data must remain linear, with no sRGB decode');
+  if (input.decode === 'hardware-srgb' !== srgb) fail$b('AIR_E_TEXTURE_COLOR', 'decode', 'hardware-srgb requires an sRGB GPU format; an sRGB format already decodes RGB and must not be software-decoded again');
   return Object.freeze({
     format,
     usage: input.usage,
@@ -183184,33 +187305,33 @@ function validateAirTextureColorContract(input) {
 }
 const faces = ['right', 'left', 'top', 'bottom', 'front', 'back'];
 function validateAirPrefilteredEnvironment(cube, contract) {
-  if (!(cube instanceof TextureCube) || !cube.isValid) fail$8('AIR_E_ENV_PREFILTER', 'cube', 'a live native TextureCube is required');
-  if (!cube.isUsingOfflineMipmaps()) fail$8('AIR_E_ENV_PREFILTER', 'cube.mipmapMode', 'native baked convolution data is required; ordinary/AUTO mipmaps are not PMREM');
-  if (contract.distribution !== 'ggx' || typeof contract.source !== 'string' || !contract.source.trim()) fail$8('AIR_E_ENV_PREFILTER', 'source', 'declare GGX prefilter provenance');
+  if (!(cube instanceof TextureCube) || !cube.isValid) fail$b('AIR_E_ENV_PREFILTER', 'cube', 'a live native TextureCube is required');
+  if (!cube.isUsingOfflineMipmaps()) fail$b('AIR_E_ENV_PREFILTER', 'cube.mipmapMode', 'native baked convolution data is required; ordinary/AUTO mipmaps are not PMREM');
+  if (contract.distribution !== 'ggx' || typeof contract.source !== 'string' || !contract.source.trim()) fail$b('AIR_E_ENV_PREFILTER', 'source', 'declare GGX prefilter provenance');
   const levels = cube.mipmaps;
-  if (levels.length < 2 || !Array.isArray(contract.roughnessLevels) || contract.roughnessLevels.length !== levels.length) fail$8('AIR_E_ENV_PREFILTER', 'roughnessLevels', 'provide explicit six-face mipmaps and one roughness value for every level');
+  if (levels.length < 2 || !Array.isArray(contract.roughnessLevels) || contract.roughnessLevels.length !== levels.length) fail$b('AIR_E_ENV_PREFILTER', 'roughnessLevels', 'provide explicit six-face mipmaps and one roughness value for every level');
   const format = cube.getPixelFormat();
   try {
     resolveAirTextureFormat({
       format
     });
   } catch {
-    fail$8('AIR_E_ENV_PREFILTER', 'format', 'a known native color pixel format is required');
+    fail$b('AIR_E_ENV_PREFILTER', 'format', 'a known native color pixel format is required');
   }
-  if (cube.mipmapLevel !== levels.length) fail$8('AIR_E_ENV_PREFILTER', 'cube.mipmapLevel', 'GPU mip count must match the explicit prefiltered levels');
+  if (cube.mipmapLevel !== levels.length) fail$b('AIR_E_ENV_PREFILTER', 'cube.mipmapLevel', 'GPU mip count must match the explicit prefiltered levels');
   for (let level = 0; level < levels.length; ++level) {
     const roughness = contract.roughnessLevels[level];
-    if (!Number.isFinite(roughness) || Math.abs(roughness - level / levels.length) > 1e-6) fail$8('AIR_E_ENV_PREFILTER', 'roughnessLevels', 'native standard shader uses roughness*envmap.mipmapLevel, clamped to the last mip; incompatible schedules need a custom shader');
+    if (!Number.isFinite(roughness) || Math.abs(roughness - level / levels.length) > 1e-6) fail$b('AIR_E_ENV_PREFILTER', 'roughnessLevels', 'native standard shader uses roughness*envmap.mipmapLevel, clamped to the last mip; incompatible schedules need a custom shader');
     const width = Math.max(1, cube.width >> level);
     for (const face of faces) {
       const image = levels[level][face];
-      if (!image || !image.isValid || image.width !== width || image.height !== width || image.format !== format) fail$8('AIR_E_ENV_PREFILTER', `mipmaps[${level}].${face}`, 'all six native image faces must have matching square mip dimensions and format');
+      if (!image || !image.isValid || image.width !== width || image.height !== width || image.format !== format) fail$b('AIR_E_ENV_PREFILTER', `mipmaps[${level}].${face}`, 'all six native image faces must have matching square mip dimensions and format');
     }
   }
-  if (!['linear', 'srgb', 'rgbe'].includes(contract.encoding) || isAirDepthFormat(format)) fail$8('AIR_E_ENV_PREFILTER', 'encoding', 'declare a color encoding for the filtered environment');
-  if (contract.encoding === 'linear') fail$8('AIR_E_ENV_PREFILTER', 'encoding', 'native standard environment sampling decodes sRGB or RGBE; linear input requires a custom environment shader');
-  if (cube.isRGBE !== (contract.encoding === 'rgbe')) fail$8('AIR_E_ENV_PREFILTER', 'cube.isRGBE', 'native cube RGBE metadata must match the declared encoding');
-  if (isAirSRGBFormat(format)) fail$8('AIR_E_ENV_PREFILTER', 'format', 'native environment shaders use software decode; hardware sRGB requires an explicit custom environment shader');
+  if (!['linear', 'srgb', 'rgbe'].includes(contract.encoding) || isAirDepthFormat(format)) fail$b('AIR_E_ENV_PREFILTER', 'encoding', 'declare a color encoding for the filtered environment');
+  if (contract.encoding === 'linear') fail$b('AIR_E_ENV_PREFILTER', 'encoding', 'native standard environment sampling decodes sRGB or RGBE; linear input requires a custom environment shader');
+  if (cube.isRGBE !== (contract.encoding === 'rgbe')) fail$b('AIR_E_ENV_PREFILTER', 'cube.isRGBE', 'native cube RGBE metadata must match the declared encoding');
+  if (isAirSRGBFormat(format)) fail$b('AIR_E_ENV_PREFILTER', 'format', 'native environment shaders use software decode; hardware sRGB requires an explicit custom environment shader');
   return Object.freeze({
     levels: levels.length,
     format,
@@ -183221,9 +187342,9 @@ function validateAirPrefilteredEnvironment(cube, contract) {
 function bindAirPrefilteredEnvironment(scene, cube, contract) {
   const receipt = validateAirPrefilteredEnvironment(cube, contract);
   const envmap = scene == null ? void 0 : scene.globals.skybox.envmap;
-  if (!(scene != null && scene.isValid) || !envmap) fail$8('AIR_E_ENV_PREFILTER', 'scene.envmap', 'set a compatible native environment map first; this helper does not implicitly enable lighting');
-  if (envmap.isRGBE !== cube.isRGBE) fail$8('AIR_E_ENV_PREFILTER', 'scene.envmap.isRGBE', 'the native shader decode macro comes from envmap; reflectionMap encoding must match it');
-  if (envmap.mipmapLevel !== receipt.levels) fail$8('AIR_E_ENV_PREFILTER', 'scene.envmap.mipmapLevel', 'native roughness LOD comes from envmap; its mip count must match reflectionMap');
+  if (!(scene != null && scene.isValid) || !envmap) fail$b('AIR_E_ENV_PREFILTER', 'scene.envmap', 'set a compatible native environment map first; this helper does not implicitly enable lighting');
+  if (envmap.isRGBE !== cube.isRGBE) fail$b('AIR_E_ENV_PREFILTER', 'scene.envmap.isRGBE', 'the native shader decode macro comes from envmap; reflectionMap encoding must match it');
+  if (envmap.mipmapLevel !== receipt.levels) fail$b('AIR_E_ENV_PREFILTER', 'scene.envmap.mipmapLevel', 'native roughness LOD comes from envmap; its mip count must match reflectionMap');
   scene.globals.skybox.reflectionMap = cube;
   return receipt;
 }
@@ -183302,7 +187423,7 @@ function createAirPhysicalMaterial(options = {}) {
 }
 
 const faceNames = ['right', 'left', 'top', 'bottom', 'front', 'back'];
-function fail$7(message) {
+function fail$a(message) {
   throw Object.assign(new Error(`[AIR_E_ENV_PREFILTER] ${message}`), {
     code: 'AIR_E_ENV_PREFILTER'
   });
@@ -183376,10 +187497,10 @@ async function prefilterAirEnvironment(input, options) {
   var _options$faceSize, _options$samples;
   const faceSize = (_options$faceSize = options == null ? void 0 : options.faceSize) !== null && _options$faceSize !== void 0 ? _options$faceSize : 32,
     samples = (_options$samples = options == null ? void 0 : options.samples) !== null && _options$samples !== void 0 ? _options$samples : 64;
-  if (!Number.isInteger(faceSize) || faceSize < 4 || faceSize > 128 || (faceSize & faceSize - 1) !== 0) fail$7('faceSize must be a power of two in [4, 128]');
-  if (!Number.isInteger(samples) || samples < 16 || samples > 128) fail$7('samples must be in [16, 128]');
-  if (typeof (options == null ? void 0 : options.source) !== 'string' || !options.source.trim()) fail$7('source identity is required');
-  if (!input || !Number.isInteger(input.width) || !Number.isInteger(input.height) || input.width !== 2 * input.height || input.height < 2 || input.width > 4096 || !(input.radiance instanceof Float32Array) || input.radiance.length !== input.width * input.height * 3) fail$7('provide finite linear Float32 RGB data for a 2:1 source, up to 4096x2048');
+  if (!Number.isInteger(faceSize) || faceSize < 4 || faceSize > 128 || (faceSize & faceSize - 1) !== 0) fail$a('faceSize must be a power of two in [4, 128]');
+  if (!Number.isInteger(samples) || samples < 16 || samples > 128) fail$a('samples must be in [16, 128]');
+  if (typeof (options == null ? void 0 : options.source) !== 'string' || !options.source.trim()) fail$a('source identity is required');
+  if (!input || !Number.isInteger(input.width) || !Number.isInteger(input.height) || input.width !== 2 * input.height || input.height < 2 || input.width > 4096 || !(input.radiance instanceof Float32Array) || input.radiance.length !== input.width * input.height * 3) fail$a('provide finite linear Float32 RGB data for a 2:1 source, up to 4096x2048');
   const abort = () => {
     var _options$signal;
     if ((_options$signal = options.signal) != null && _options$signal.aborted) throw Object.assign(new Error('Environment prefilter aborted'), {
@@ -183394,7 +187515,7 @@ async function prefilterAirEnvironment(input, options) {
   };
   for (let i = 0; i < image.radiance.length; i++) {
     const value = image.radiance[i];
-    if (!Number.isFinite(value) || value < 0 || value > 1.1 ** 127) fail$7('radiance is outside native RGBE range');
+    if (!Number.isFinite(value) || value < 0 || value > 1.1 ** 127) fail$a('radiance is outside native RGBE range');
     if (i > 0 && i % 1048576 === 0) {
       await yieldToHost();
       abort();
@@ -183463,7 +187584,7 @@ async function prefilterAirEnvironment(input, options) {
 }
 function createAirPrefilteredEnvironment(data) {
   var _data$faces;
-  if (!data || !Number.isInteger(data.faceSize) || data.faceSize < 4 || data.faceSize > 128 || (data.faceSize & data.faceSize - 1) !== 0 || ((_data$faces = data.faces) == null ? void 0 : _data$faces.length) !== 1 + Math.log2(data.faceSize)) fail$7('expected data returned by prefilterAirEnvironment');
+  if (!data || !Number.isInteger(data.faceSize) || data.faceSize < 4 || data.faceSize > 128 || (data.faceSize & data.faceSize - 1) !== 0 || ((_data$faces = data.faces) == null ? void 0 : _data$faces.length) !== 1 + Math.log2(data.faceSize)) fail$a('expected data returned by prefilterAirEnvironment');
   const texture = new TextureCube();
   const images = [];
   let disposed = false;
@@ -183482,7 +187603,7 @@ function createAirPrefilteredEnvironment(data) {
       const size = data.faceSize >> level;
       const make = key => {
         const source = set[key];
-        if (!(source instanceof Uint8Array) || source.length !== size * size * 4) fail$7('invalid mip face byte size');
+        if (!(source instanceof Uint8Array) || source.length !== size * size * 4) fail$a('invalid mip face byte size');
         const asset = new ImageAsset({
           _data: source,
           _compressed: false,
@@ -183625,6 +187746,133 @@ fn scale() -> vec2f { return vec2f(min(view.viewport.x, view.viewport.y)) / view
 }
 `;
 
+const caches = new WeakMap();
+const lost$1 = () => Object.assign(new Error('Particle pipeline device lost during initialization.'), {
+  code: 'AIR_E_GPU_PARTICLE_DEVICE'
+});
+const cancelled$1 = () => Object.assign(new Error('Particle field initialization aborted.'), {
+  name: 'AbortError'
+});
+function cacheFor(device) {
+  const existing = caches.get(device);
+  if (existing) return existing;
+  const cache = {
+    lost: false,
+    render: new Map(),
+    lossWaiters: new Set()
+  };
+  caches.set(device, cache);
+  const invalidate = () => {
+    cache.lost = true;
+    cache.compute = undefined;
+    cache.renderModule = undefined;
+    cache.render.clear();
+    for (const notify of cache.lossWaiters) notify();
+    cache.lossWaiters.clear();
+  };
+  void device.lost.then(invalidate, invalidate);
+  return cache;
+}
+function computePipelines(device, cache) {
+  if (cache.compute) return cache.compute;
+  const task = Promise.resolve().then(async () => {
+    if (cache.lost) throw lost$1();
+    const module = device.createShaderModule({
+      label: 'AIR particle simulation',
+      code: particleCompute
+    });
+    const compile = entryPoint => device.createComputePipelineAsync({
+      label: `AIR particles ${entryPoint}`,
+      layout: 'auto',
+      compute: {
+        module,
+        entryPoint
+      }
+    });
+    return Promise.all([compile('integrate'), compile('insert'), compile('link')]);
+  });
+  cache.compute = task;
+  void task.catch(() => {
+    if (cache.compute === task) cache.compute = undefined;
+  });
+  return task;
+}
+function renderPipelines(device, cache, format) {
+  const existing = cache.render.get(format);
+  if (existing) return existing;
+  let module;
+  const task = Promise.resolve().then(async () => {
+    var _cache$renderModule;
+    if (cache.lost) throw lost$1();
+    module = (_cache$renderModule = cache.renderModule) !== null && _cache$renderModule !== void 0 ? _cache$renderModule : cache.renderModule = device.createShaderModule({
+      label: 'AIR particle rendering',
+      code: particleRender
+    });
+    const blend = {
+      color: {
+        srcFactor: 'one',
+        dstFactor: 'one'
+      },
+      alpha: {
+        srcFactor: 'one',
+        dstFactor: 'one'
+      }
+    };
+    const compile = (vertex, fragment) => device.createRenderPipelineAsync({
+      label: `AIR particles ${vertex}`,
+      layout: 'auto',
+      vertex: {
+        module: module,
+        entryPoint: vertex
+      },
+      fragment: {
+        module: module,
+        entryPoint: fragment,
+        targets: [{
+          format,
+          blend
+        }]
+      },
+      primitive: {
+        topology: 'triangle-list'
+      }
+    });
+    return Promise.all([compile('point', 'dotColor'), compile('edge', 'lineColor')]);
+  });
+  cache.render.set(format, task);
+  void task.catch(() => {
+    if (cache.render.get(format) === task) cache.render.delete(format);
+    if (cache.renderModule === module) cache.renderModule = undefined;
+  });
+  return task;
+}
+function prepareGpuParticlePipelines(device, format, signal) {
+  const cache = cacheFor(device);
+  if (signal != null && signal.aborted) return Promise.reject(cancelled$1());
+  if (cache.lost) return Promise.reject(lost$1());
+  const compute = computePipelines(device, cache),
+    render = renderPipelines(device, cache, format);
+  const shared = Promise.all([compute, render]).then(([c, r]) => [...c, ...r]);
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (value, error) => {
+      if (settled) return;
+      settled = true;
+      signal == null ? void 0 : signal.removeEventListener('abort', onAbort);
+      cache.lossWaiters.delete(onLost);
+      if (value) resolve(value);else reject(error);
+    };
+    const onAbort = () => finish(undefined, cancelled$1());
+    const onLost = () => finish(undefined, lost$1());
+    cache.lossWaiters.add(onLost);
+    signal == null ? void 0 : signal.addEventListener('abort', onAbort, {
+      once: true
+    });
+    void shared.then(v => finish(v), e => finish(undefined, e));
+    if (signal != null && signal.aborted) onAbort();else if (cache.lost) onLost();
+  });
+}
+
 const CELL_COUNT = 64 * 64;
 const CELL_SLOTS = 32;
 const STEP_BYTES = 32;
@@ -183646,29 +187894,29 @@ function listenForFieldLoss(device, dispose) {
     fields.delete(dispose);
   };
 }
-function fail$6(code, message) {
+function fail$9(code, message) {
   throw Object.assign(new Error(`[${code}] ${message}`), {
     code
   });
 }
 function bounded(value, minimum, maximum, name) {
-  if (!Number.isFinite(value) || value < minimum || value > maximum) fail$6('AIR_E_GPU_PARTICLE_OPTION', `${name} must be in [${minimum}, ${maximum}]`);
+  if (!Number.isFinite(value) || value < minimum || value > maximum) fail$9('AIR_E_GPU_PARTICLE_OPTION', `${name} must be in [${minimum}, ${maximum}]`);
   return value;
 }
 async function createAirGpuParticleField(options) {
   var _options$format, _options$seed;
   const root = director.root;
-  if (!(root != null && root.device) || root.device.gfxAPI !== API.WEBGPU) fail$6('AIR_E_GPU_PARTICLE_DEVICE', 'initialize createAirApp with renderer: webgpu');
+  if (!(root != null && root.device) || root.device.gfxAPI !== API.WEBGPU) fail$9('AIR_E_GPU_PARTICLE_DEVICE', 'initialize createAirApp with renderer: webgpu');
   const owner = root.device;
   const device = assertWebGPUDeviceActive(owner);
   const count = bounded(options == null ? void 0 : options.count, 1, 65536, 'count');
-  if (!Number.isInteger(count)) fail$6('AIR_E_GPU_PARTICLE_OPTION', 'count must be an integer');
+  if (!Number.isInteger(count)) fail$9('AIR_E_GPU_PARTICLE_OPTION', 'count must be an integer');
   const format = (_options$format = options.format) !== null && _options$format !== void 0 ? _options$format : 'bgra8unorm';
-  if (!['rgba8unorm', 'bgra8unorm', 'rgba16float', 'rgba8unorm-srgb', 'bgra8unorm-srgb'].includes(format)) fail$6('AIR_E_GPU_PARTICLE_OPTION', 'unsupported target format');
+  if (!['rgba8unorm', 'bgra8unorm', 'rgba16float', 'rgba8unorm-srgb', 'bgra8unorm-srgb'].includes(format)) fail$9('AIR_E_GPU_PARTICLE_OPTION', 'unsupported target format');
   const seed = bounded((_options$seed = options.seed) !== null && _options$seed !== void 0 ? _options$seed : 101, 0, 0xffffffff, 'seed');
-  if (!Number.isInteger(seed)) fail$6('AIR_E_GPU_PARTICLE_OPTION', 'seed must be an integer');
+  if (!Number.isInteger(seed)) fail$9('AIR_E_GPU_PARTICLE_OPTION', 'seed must be an integer');
   const initial = options.initialState;
-  if (initial !== undefined && (!(initial instanceof Float32Array) || initial.length !== count * 4)) fail$6('AIR_E_GPU_PARTICLE_OPTION', 'initialState must have four Float32 values per particle');
+  if (initial !== undefined && (!(initial instanceof Float32Array) || initial.length !== count * 4)) fail$9('AIR_E_GPU_PARTICLE_OPTION', 'initialState must have four Float32 values per particle');
   const {
     signal
   } = options;
@@ -183679,7 +187927,7 @@ async function createAirGpuParticleField(options) {
   };
   abort();
   const sizes = [count * 32, CELL_COUNT * 4, CELL_COUNT * CELL_SLOTS * 4, count * 4];
-  if (sizes.some(size => size > device.limits.maxBufferSize || size > device.limits.maxStorageBufferBindingSize) || Math.ceil(count / 64) > device.limits.maxComputeWorkgroupsPerDimension) fail$6('AIR_E_GPU_PARTICLE_LIMIT', 'device cannot allocate or dispatch this particle field');
+  if (sizes.some(size => size > device.limits.maxBufferSize || size > device.limits.maxStorageBufferBindingSize) || Math.ceil(count / 64) > device.limits.maxComputeWorkgroupsPerDimension) fail$9('AIR_E_GPU_PARTICLE_LIMIT', 'device cannot allocate or dispatch this particle field');
   const data = new Float32Array(count * 8);
   let cursor = seed >>> 0;
   const random = () => {
@@ -183696,55 +187944,10 @@ async function createAirGpuParticleField(options) {
     const vy = bounded((_initial4 = initial == null ? void 0 : initial[i * 4 + 3]) !== null && _initial4 !== void 0 ? _initial4 : 0.1 * Math.cos(angle), -2, 2, 'velocity');
     data.set([x, y, vx, vy, x, y, 0, 0], i * 8);
   }
-  const compute = device.createShaderModule({
-    label: 'AIR particle simulation',
-    code: particleCompute
-  });
-  const render = device.createShaderModule({
-    label: 'AIR particle rendering',
-    code: particleRender
-  });
-  const makeCompute = entryPoint => device.createComputePipelineAsync({
-    label: `AIR particles ${entryPoint}`,
-    layout: 'auto',
-    compute: {
-      module: compute,
-      entryPoint
-    }
-  });
-  const blend = {
-    color: {
-      srcFactor: 'one',
-      dstFactor: 'one'
-    },
-    alpha: {
-      srcFactor: 'one',
-      dstFactor: 'one'
-    }
-  };
-  const makeRender = (vertex, fragment) => device.createRenderPipelineAsync({
-    label: `AIR particles ${vertex}`,
-    layout: 'auto',
-    vertex: {
-      module: render,
-      entryPoint: vertex
-    },
-    fragment: {
-      module: render,
-      entryPoint: fragment,
-      targets: [{
-        format,
-        blend
-      }]
-    },
-    primitive: {
-      topology: 'triangle-list'
-    }
-  });
-  const [integrate, insert, link, points, edges] = await Promise.all([makeCompute('integrate'), makeCompute('insert'), makeCompute('link'), makeRender('point', 'dotColor'), makeRender('edge', 'lineColor')]);
+  const [integrate, insert, link, points, edges] = await prepareGpuParticlePipelines(device, format, signal);
   abort();
   assertWebGPUDeviceActive(owner);
-  if (director.root !== root || owner.nativeDevice !== device) fail$6('AIR_E_GPU_PARTICLE_DEVICE', 'AIR device changed while preparing the field');
+  if (director.root !== root || owner.nativeDevice !== device) fail$9('AIR_E_GPU_PARTICLE_DEVICE', 'AIR device changed while preparing the field');
   const buffers = [];
   const usage = GPUBufferUsage;
   let disposed = false;
@@ -183795,7 +187998,7 @@ async function createAirGpuParticleField(options) {
     const viewFloats = new Float32Array(4);
     const alive = () => {
       assertWebGPUDeviceActive(owner);
-      if (disposed) fail$6('AIR_E_GPU_PARTICLE_DISPOSED', 'particle field has been disposed');
+      if (disposed) fail$9('AIR_E_GPU_PARTICLE_DISPOSED', 'particle field has been disposed');
     };
     const packStep = input => {
       var _pointer$x, _pointer$y, _pointer$strength, _pointer$radius, _input$spring, _input$drag, _input$linkRadius;
@@ -183813,7 +188016,7 @@ async function createAirGpuParticleField(options) {
     const packView = target => {
       var _target$pointSize, _target$gain;
       const texture = target == null ? void 0 : target.texture;
-      if (!texture || texture.format !== format || texture.sampleCount !== 1 || texture.dimension !== '2d' || texture.depthOrArrayLayers !== 1 || !(texture.usage & GPUTextureUsage.RENDER_ATTACHMENT)) fail$6('AIR_E_GPU_PARTICLE_TARGET', 'expected matching single-sampled 2D render attachment');
+      if (!texture || texture.format !== format || texture.sampleCount !== 1 || texture.dimension !== '2d' || texture.depthOrArrayLayers !== 1 || !(texture.usage & GPUTextureUsage.RENDER_ATTACHMENT)) fail$9('AIR_E_GPU_PARTICLE_TARGET', 'expected matching single-sampled 2D render attachment');
       viewFloats[0] = texture.width;
       viewFloats[1] = texture.height;
       viewFloats[2] = bounded((_target$pointSize = target.pointSize) !== null && _target$pointSize !== void 0 ? _target$pointSize : 1.35, 0.25, 24, 'pointSize');
@@ -183883,15 +188086,15 @@ async function createAirGpuParticleField(options) {
         });
       },
       step: input => {
-        if (!input) fail$6('AIR_E_GPU_PARTICLE_OPTION', 'step is required');
+        if (!input) fail$9('AIR_E_GPU_PARTICLE_OPTION', 'step is required');
         submit(input);
       },
       draw: target => {
-        if (!target) fail$6('AIR_E_GPU_PARTICLE_TARGET', 'target is required');
+        if (!target) fail$9('AIR_E_GPU_PARTICLE_TARGET', 'target is required');
         submit(undefined, target);
       },
       stepAndDraw: (input, target) => {
-        if (!input || !target) fail$6('AIR_E_GPU_PARTICLE_OPTION', 'step and target are required');
+        if (!input || !target) fail$9('AIR_E_GPU_PARTICLE_OPTION', 'step and target are required');
         submit(input, target);
       },
       dispose
@@ -183902,7 +188105,1521 @@ async function createAirGpuParticleField(options) {
   }
 }
 
-function fail$5(code, message) {
+const state = `
+struct Particle { positionAge: vec4f, velocityLife: vec4f }
+struct Sim { dimensions: vec4u, seedStep: vec4u, motion: vec4f, mass: vec4f }
+@group(0) @binding(0) var<storage, read_write> particles: array<Particle>;
+@group(0) @binding(1) var<uniform> sim: Sim;
+@group(0) @binding(2) var<storage, read_write> sums: array<atomic<u32>>;
+@group(0) @binding(3) var atlas: texture_storage_2d<rgba16float,write>;
+fn hash(v:u32)->u32 {
+    var x=v;
+    x=(x^(x>>16u))*0x7feb352du; x=(x^(x>>15u))*0x846ca68bu; return x^(x>>16u);
+}
+fn rnd(v:u32)->f32 { return f32(hash(v)&0x00ffffffu)/16777216.0; }
+fn born(i:u32,sequence:u32,stagger:bool)->Particle {
+    let seed=sim.seedStep.x ^ (i*747796405u) ^ (sequence*2891336453u);
+    let shape=sim.seedStep.z;
+    let age=select(0.0,rnd(seed+31u),stagger);
+    let angle=rnd(seed+11u)*6.2831853;
+    let radial=sqrt(rnd(seed+13u))*(0.075+age*0.22);
+    var p=vec3f(0.5+cos(angle)*radial,0.07+age*0.76,0.5+sin(angle)*radial);
+    var v=vec3f(cos(angle)*0.035,0.18+0.12*rnd(seed+17u),sin(angle)*0.035);
+    if(shape==1u){p.y=0.07+age*0.62;v.y=0.25+0.14*rnd(seed+17u);}
+    if(shape==2u){p=vec3f(0.1+0.8*rnd(seed),0.1+0.8*rnd(seed+7u),0.1+0.8*rnd(seed+9u));v=(vec3f(rnd(seed+3u),rnd(seed+2u),rnd(seed+6u))-0.5)*0.07;}
+    return Particle(vec4f(p,age),vec4f(v,1.8+2.2*rnd(seed+3u)));
+}
+@compute @workgroup_size(64)
+fn reset(@builtin(global_invocation_id) id:vec3u) {
+    if(id.x>=sim.dimensions.x){return;}
+    particles[id.x]=born(id.x,0u,true);
+}
+@compute @workgroup_size(64)
+fn integrate(@builtin(global_invocation_id) id:vec3u){
+    if(id.x>=sim.dimensions.x){return;}
+    var pt=particles[id.x];let dt=sim.motion.x;
+    let age=pt.positionAge.w+dt/max(pt.velocityLife.w,0.001);
+    let p=pt.positionAge.xyz;let wave=f32(sim.seedStep.y)*0.022;
+    let swirl=vec3f(sin(12.0*p.y+wave)-cos(8.0*p.z-wave),0.2*sin(17.0*p.x+wave),cos(12.0*p.y-wave)-sin(9.0*p.x+wave));
+    let accel=vec3f(0.0,sim.motion.y,0.0)+swirl*sim.motion.z;
+    var vel=(pt.velocityLife.xyz+accel*dt)*exp(-sim.motion.w*dt);
+    vel*=min(1.0,2.0/max(length(vel),1e-6));
+    let next=p+vel*dt;
+    if(age>=1.0 || any(next<vec3f(0.0)) || any(next>vec3f(1.0))){
+        particles[id.x]=born(id.x,sim.seedStep.y,false);
+    } else { particles[id.x]=Particle(vec4f(next,age),vec4f(vel,pt.velocityLife.w)); }
+}
+fn cellIndex(p:vec3u)->u32 {
+    let n=sim.dimensions.y; return (p.z*n*n+p.y*n+p.x)*2u;
+}
+@compute @workgroup_size(64)
+fn deposit(@builtin(global_invocation_id) id:vec3u){
+    if(id.x>=sim.dimensions.x){return;}
+    let pt=particles[id.x];let age=pt.positionAge.w;
+    if(age<0.0 || age>=1.0 || any(pt.positionAge.xyz<vec3f(0.0)) || any(pt.positionAge.xyz>vec3f(1.0))){return;}
+    var density=smoothstep(0.0,0.10,age)*(1.0-smoothstep(0.50,1.0,age));
+    var emission=0.0;
+    if(sim.seedStep.z==1u){density*=0.65; emission=(1.0-smoothstep(0.25,0.9,age))*smoothstep(0.0,0.04,age);}
+    if(sim.seedStep.z==2u){density=1.0;}
+    let dims=vec3u(sim.dimensions.y,sim.dimensions.y,sim.dimensions.z);
+    let g=clamp(pt.positionAge.xyz*vec3f(dims)-vec3f(0.5),vec3f(0.0),vec3f(dims-vec3u(1u)));
+    let lo=vec3u(floor(g));let t=fract(g);let hi=min(lo+vec3u(1u),dims-vec3u(1u));
+    for(var z=0u;z<2u;z++){for(var y=0u;y<2u;y++){for(var x=0u;x<2u;x++){
+        let corner=vec3u(x,y,z);let q=select(lo,hi,corner==vec3u(1u));
+        let w=select(vec3f(1.0)-t,t,corner==vec3u(1u));let weight=w.x*w.y*w.z;
+        let index=cellIndex(q);
+        atomicAdd(&sums[index],u32(round(density*weight*65536.0)));
+        atomicAdd(&sums[index+1u],u32(round(emission*weight*65536.0)));
+    }}}
+}
+@compute @workgroup_size(8,8)
+fn resolveAtlas(@builtin(global_invocation_id) id:vec3u){
+    let ext=textureDimensions(atlas);if(any(id.xy>=ext)){return;}
+    let n=sim.dimensions.y;let slice=(id.y/n)*sim.dimensions.w+id.x/n;
+    if(slice>=sim.dimensions.z){textureStore(atlas,vec2i(id.xy),vec4f(0.0));return;}
+    let index=cellIndex(vec3u(id.x%n,id.y%n,slice));
+    let factor=f32(n*n*sim.dimensions.z)/(65536.0*f32(sim.dimensions.x));
+    let density=f32(atomicLoad(&sums[index]))*factor*sim.mass.x+sim.mass.z;
+    let emission=f32(atomicLoad(&sums[index+1u]))*factor*sim.mass.y+sim.mass.w;
+    textureStore(atlas,vec2i(id.xy),vec4f(min(density,65504.0),min(emission,65504.0),0.0,0.0));
+}
+`;
+const airVolumeCompute = state;
+const quad = `
+@vertex fn fullScreen(@builtin(vertex_index) v:u32)->@builtin(position) vec4f {
+    let p=array<vec2f,3>(vec2f(-1.0,-1.0),vec2f(3.0,-1.0),vec2f(-1.0,3.0));
+    return vec4f(p[v],0.0,1.0);
+}
+`;
+const rayUniform = `
+struct Ray {
+    inverseVP:mat4x4f, minBounds:vec4f, maxBounds:vec4f, viewportSteps:vec4f,
+    lightDir:vec4f, lightColor:vec4f, scatter:vec4f, emission:vec4f, atlasDims:vec4u
+}
+fn depthRasterUV(uv:vec2f,ray:Ray)->vec2f{return uv+vec2f(ray.minBounds.w,ray.maxBounds.w);}
+`;
+const airVolumeRay = quad + rayUniform + `
+@group(0) @binding(0) var<uniform> ray:Ray;
+@group(0) @binding(1) var volumeAtlas:texture_2d<f32>;
+@group(0) @binding(2) var atlasSampler:sampler;
+@group(0) @binding(3) var opaqueDepth:texture_depth_2d;
+struct FragmentOut { @location(0) color:vec4f, @location(1) depth:f32 }
+fn point(uv:vec2f,depth:f32)->vec4f{
+    return ray.inverseVP*vec4f(uv.x*2.0-1.0,1.0-uv.y*2.0,depth,1.0);
+}
+fn slab(origin:vec3f,d:vec3f)->vec2f{
+    let parallel=abs(d)<vec3f(1e-7);
+    if((parallel.x&&(origin.x<ray.minBounds.x||origin.x>ray.maxBounds.x))||
+       (parallel.y&&(origin.y<ray.minBounds.y||origin.y>ray.maxBounds.y))||
+       (parallel.z&&(origin.z<ray.minBounds.z||origin.z>ray.maxBounds.z))){return vec2f(1.0,0.0);}
+    let dd=select(d,vec3f(1.0),parallel);
+    let a=(ray.minBounds.xyz-origin)/dd;let b=(ray.maxBounds.xyz-origin)/dd;
+    let lo=select(min(a,b),vec3f(-1e20),parallel);
+    let hi=select(max(a,b),vec3f(1e20),parallel);
+    return vec2f(max(lo.x,max(lo.y,lo.z)),min(hi.x,min(hi.y,hi.z)));
+}
+fn sampleSlice(p:vec2f,z:u32)->vec2f{
+    let n=f32(ray.atlasDims.x);
+    let tile=vec2f(f32(z%ray.atlasDims.z),f32(z/ray.atlasDims.z))*n;
+    let local=clamp(p*n-vec2f(0.5),vec2f(0.0),vec2f(n-1.0));
+    let uv=(tile+local+vec2f(0.5))/vec2f(textureDimensions(volumeAtlas));
+    return textureSampleLevel(volumeAtlas,atlasSampler,uv,0.0).rg;
+}
+fn sampleVolume(world:vec3f)->vec2f{
+    let p=(world-ray.minBounds.xyz)/(ray.maxBounds.xyz-ray.minBounds.xyz);
+    if(any(p<vec3f(0.0))||any(p>vec3f(1.0))){return vec2f(0.0);}
+    let z=clamp(p.z*f32(ray.atlasDims.y)-0.5,0.0,f32(ray.atlasDims.y-1u));
+    let a=u32(floor(z));let b=min(a+1u,ray.atlasDims.y-1u);
+    return mix(sampleSlice(p.xy,a),sampleSlice(p.xy,b),fract(z));
+}
+fn phase(cosTheta:f32,g:f32)->f32 {
+    // HG normalized relative to isotropic (phase=1 at g=0).
+    return (1.0-g*g)/pow(max(1.0+g*g-2.0*g*cosTheta,0.001),1.5);
+}
+fn shadow(p:vec3f)->f32{
+    let count=u32(ray.viewportSteps.w);
+    if(count==0u){return 1.0;}
+    let l=ray.lightDir.xyz;let cut=slab(p,l);
+    let dist=max(cut.y,0.0);let ds=dist/f32(count);var tau=0.0;
+    for(var s=0u;s<count;s++){tau+=sampleVolume(p+l*((f32(s)+0.5)*ds)).x*ds;}
+    return exp(-tau);
+}
+@fragment fn march(@builtin(position) pixel:vec4f)->FragmentOut {
+    let uv=depthRasterUV(pixel.xy/ray.viewportSteps.xy,ray);let depthSize=textureDimensions(opaqueDepth);
+    let ij=min(vec2u(clamp(uv,vec2f(0.0),vec2f(1.0))*vec2f(depthSize)),depthSize-vec2u(1u));
+    let depth=textureLoad(opaqueDepth,vec2i(ij),0);
+    let near=point(uv,0.0);let far=point(uv,1.0);let scene=point(uv,depth);
+    if(abs(near.w)<1e-7||abs(far.w)<1e-7||abs(scene.w)<1e-7){return FragmentOut(vec4f(0.0),depth);}
+    let origin=near.xyz/near.w;let end=far.xyz/far.w;
+    let delta=end-origin;let len=length(delta);
+    if(len<1e-7){return FragmentOut(vec4f(0.0),depth);}
+    let dir=delta/len;let span=slab(origin,dir);
+    let a=max(0.0,span.x);let b=min(span.y,min(len,max(0.0,dot(scene.xyz/scene.w-origin,dir))));
+    if(!(b>a)){return FragmentOut(vec4f(0.0),depth);}
+    let count=u32(ray.viewportSteps.z);let ds=(b-a)/f32(count);
+    let lightPhase=phase(dot(ray.lightDir.xyz,-dir),ray.lightDir.w);
+    var T=1.0;var radiance=vec3f(0.0);
+    for(var s=0u;s<count;s++){
+        let p=origin+dir*(a+(f32(s)+0.5)*ds);let medium=sampleVolume(p);
+        let sigma=max(medium.x,0.0);let emissive=max(medium.y,0.0);
+        if(sigma<=0.0 && emissive<=0.0){continue;}
+        let segmentT=exp(-sigma*ds);let alpha=1.0-segmentT;
+        let integral=select(ds,alpha/max(sigma,1e-7),sigma>1e-7);
+        let lit=ray.scatter.rgb*(vec3f(ray.lightColor.w)+ray.lightColor.rgb*lightPhase*shadow(p));
+        radiance+=T*(lit*alpha+ray.emission.rgb*emissive*integral);
+        T*=segmentT;
+        // No cutoff in the analytic path: full Beer-Lambert product is retained.
+    }
+    return FragmentOut(vec4f(min(radiance,vec3f(65504.0)),clamp(1.0-T,0.0,1.0)),depth);
+}
+`;
+const airVolumeComposite = quad + rayUniform + `
+@group(0) @binding(0) var sceneColor:texture_2d<f32>;
+@group(0) @binding(1) var lowVolume:texture_2d<f32>;
+@group(0) @binding(2) var lowDepth:texture_2d<f32>;
+@group(0) @binding(3) var sceneDepth:texture_depth_2d;
+@group(0) @binding(4) var<uniform> ray:Ray;
+@fragment fn combine(@builtin(position) pixel:vec4f)->@location(0) vec4f {
+    let size=textureDimensions(sceneColor);let i=vec2i(pixel.xy);
+    let src=textureLoad(sceneColor,i,0);let uv=pixel.xy/vec2f(size);
+    let depthSize=textureDimensions(sceneDepth);
+    let depthUV=clamp(depthRasterUV(uv,ray),vec2f(0.0),vec2f(1.0));
+    let depthPixel=min(vec2u(depthUV*vec2f(depthSize)),depthSize-vec2u(1u));
+    let fullDepth=textureLoad(sceneDepth,vec2i(depthPixel),0);
+    let small=vec2i(textureDimensions(lowVolume));
+    let low=uv*vec2f(small)-vec2f(0.5);
+    let base=vec2i(floor(low));let f=fract(low);
+    var volume=vec4f(0.0);var weight=0.0;
+    for(var y=0;y<2;y++){for(var x=0;x<2;x++){
+        let q=clamp(base+vec2i(x,y),vec2i(0),small-vec2i(1));
+        let d=textureLoad(lowDepth,q,0).x;
+        // Reject samples integrated farther through a closer opaque edge. Equal depth
+        // recovers bilinear colour, nearer candidates only conservatively under-fill.
+        if(d>fullDepth+0.0005){continue;}
+        let w=select(1.0-f.x,f.x,x==1)*select(1.0-f.y,f.y,y==1);
+        volume+=textureLoad(lowVolume,q,0)*w;weight+=w;
+    }}
+    if(weight>1e-7){volume/=weight;}
+    return volume+src*(1.0-volume.a);
+}
+`;
+
+const cache = new WeakMap();
+const aborted = () => Object.assign(new Error('Volume pipeline preparation cancelled'), {
+  name: 'AbortError'
+});
+const lost = () => Object.assign(new Error('Volume pipeline device lost'), {
+  code: 'AIR_E_VOLUME_DEVICE'
+});
+async function checkedModule(device, label, code) {
+  const module = device.createShaderModule({
+    label,
+    code
+  });
+  const info = await module.getCompilationInfo();
+  const errors = info.messages.filter(m => m.type === 'error');
+  if (errors.length) throw Object.assign(new Error(label + ': ' + errors.map(m => m.lineNum + ':' + m.linePos + ' ' + m.message).join('; ')), {
+    code: 'AIR_E_VOLUME_SHADER'
+  });
+  return module;
+}
+function getShared(device) {
+  let s = cache.get(device);
+  if (s) return s;
+  s = {
+    lost: false,
+    composite: new Map(),
+    waiters: new Set()
+  };
+  cache.set(device, s);
+  const entry = s;
+  const invalidate = () => {
+    entry.lost = true;
+    entry.compute = undefined;
+    entry.ray = undefined;
+    entry.composite.clear();
+    for (const waiter of entry.waiters) waiter();
+    entry.waiters.clear();
+  };
+  void device.lost.then(invalidate, invalidate);
+  return entry;
+}
+function prepare(device, s, format) {
+  if (!s.compute) {
+    const task = Promise.resolve().then(async () => {
+      if (s.lost) throw lost();
+      const module = await checkedModule(device, 'AIR volume local atlas', airVolumeCompute);
+      const get = entryPoint => device.createComputePipelineAsync({
+        label: 'AIR volume ' + entryPoint,
+        layout: 'auto',
+        compute: {
+          module,
+          entryPoint
+        }
+      });
+      return Promise.all([get('reset'), get('integrate'), get('deposit'), get('resolveAtlas')]);
+    });
+    s.compute = task;
+    void task.catch(() => {
+      if (s.compute === task) s.compute = undefined;
+    });
+  }
+  if (!s.ray) {
+    const task = Promise.resolve().then(async () => {
+      if (s.lost) throw lost();
+      const module = await checkedModule(device, 'AIR volume ray march', airVolumeRay);
+      return device.createRenderPipelineAsync({
+        label: 'AIR optical volume',
+        layout: 'auto',
+        vertex: {
+          module,
+          entryPoint: 'fullScreen'
+        },
+        fragment: {
+          module,
+          entryPoint: 'march',
+          targets: [{
+            format: 'rgba16float'
+          }, {
+            format: 'r32float'
+          }]
+        },
+        primitive: {
+          topology: 'triangle-list'
+        }
+      });
+    });
+    s.ray = task;
+    void task.catch(() => {
+      if (s.ray === task) s.ray = undefined;
+    });
+  }
+  let composite = s.composite.get(format);
+  if (!composite) {
+    const task = Promise.resolve().then(async () => {
+      if (s.lost) throw lost();
+      const module = await checkedModule(device, 'AIR depth-aware volume composite', airVolumeComposite);
+      const bindings = device.createBindGroupLayout({
+        entries: [{
+          binding: 0,
+          visibility: GPUShaderStage.FRAGMENT,
+          texture: {
+            sampleType: 'float'
+          }
+        }, {
+          binding: 1,
+          visibility: GPUShaderStage.FRAGMENT,
+          texture: {
+            sampleType: 'float'
+          }
+        }, {
+          binding: 2,
+          visibility: GPUShaderStage.FRAGMENT,
+          texture: {
+            sampleType: 'unfilterable-float'
+          }
+        }, {
+          binding: 3,
+          visibility: GPUShaderStage.FRAGMENT,
+          texture: {
+            sampleType: 'depth'
+          }
+        }, {
+          binding: 4,
+          visibility: GPUShaderStage.FRAGMENT,
+          buffer: {
+            type: 'uniform'
+          }
+        }]
+      });
+      const layout = device.createPipelineLayout({
+        bindGroupLayouts: [bindings]
+      });
+      return device.createRenderPipelineAsync({
+        label: 'AIR volume composite',
+        layout,
+        vertex: {
+          module,
+          entryPoint: 'fullScreen'
+        },
+        fragment: {
+          module,
+          entryPoint: 'combine',
+          targets: [{
+            format
+          }]
+        },
+        primitive: {
+          topology: 'triangle-list'
+        }
+      });
+    });
+    composite = task;
+    s.composite.set(format, task);
+    void task.catch(() => {
+      if (s.composite.get(format) === task) s.composite.delete(format);
+    });
+  }
+  return Promise.all([s.compute, s.ray, composite]).then(([compute, ray, composite]) => ({
+    compute,
+    ray,
+    composite
+  }));
+}
+function prepareAirVolumePipelines(device, format, signal) {
+  const s = getShared(device);
+  if (signal != null && signal.aborted) return Promise.reject(aborted());
+  if (s.lost) return Promise.reject(lost());
+  const task = prepare(device, s, format);
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const finish = (value, error) => {
+      if (done) return;
+      done = true;
+      signal == null ? void 0 : signal.removeEventListener('abort', onAbort);
+      s.waiters.delete(onLoss);
+      if (value) resolve(value);else reject(error);
+    };
+    const onAbort = () => finish(undefined, aborted()),
+      onLoss = () => finish(undefined, lost());
+    signal == null ? void 0 : signal.addEventListener('abort', onAbort, {
+      once: true
+    });
+    s.waiters.add(onLoss);
+    void task.then(v => finish(v), e => finish(undefined, e));
+    if (signal != null && signal.aborted) onAbort();else if (s.lost) onLoss();
+  });
+}
+
+const AIR_VOLUME_MAX_PARTICLES = 50000;
+function volumeError(code, message) {
+  throw Object.assign(new Error('[' + code + '] ' + message), {
+    code
+  });
+}
+function volumeNumber(n, lo, hi, name, integer = false) {
+  if (typeof n !== 'number' || !Number.isFinite(n) || n < lo || n > hi || integer && !Number.isInteger(n)) volumeError('AIR_E_VOLUME_OPTION', name + ' must be ' + (integer ? 'an integer ' : '') + 'in [' + lo + ',' + hi + ']');
+  return n;
+}
+function makeAirVolumeAtlasLayout(size, slices) {
+  volumeNumber(size, 8, 64, 'sliceSize', true);
+  volumeNumber(slices, 4, 48, 'slices', true);
+  const columns = Math.ceil(Math.sqrt(slices)),
+    rows = Math.ceil(slices / columns);
+  const voxels = size * size * slices;
+  return Object.freeze({
+    size,
+    slices,
+    columns,
+    rows,
+    width: columns * size,
+    height: rows * size,
+    voxels,
+    accumulatorBytes: voxels * 8,
+    atlasBytes: columns * rows * size * size * 8
+  });
+}
+function validateAirVolumeBounds(bounds) {
+  if (!bounds || !Array.isArray(bounds.min) || !Array.isArray(bounds.max) || bounds.min.length !== 3 || bounds.max.length !== 3) volumeError('AIR_E_VOLUME_BOUNDS', 'provide min and max world XYZ');
+  for (let i = 0; i < 3; i++) {
+    const a = bounds.min[i],
+      b = bounds.max[i];
+    if (!Number.isFinite(a) || !Number.isFinite(b) || Math.abs(a) > 1e6 || Math.abs(b) > 1e6 || b - a < 0.001) volumeError('AIR_E_VOLUME_BOUNDS', 'bounds must be finite, ordered and at least 0.001 world units per axis');
+  }
+  return bounds;
+}
+function airVolumeTransmittance(extinction, pathLength) {
+  if (!Number.isFinite(extinction) || extinction < 0 || !Number.isFinite(pathLength) || pathLength < 0) volumeError('AIR_E_VOLUME_OPTION', 'density and path length must be finite and nonnegative');
+  return Math.exp(-extinction * pathLength);
+}
+function airVolumeRayInterval(origin, direction, bounds, depthDistance = Infinity) {
+  validateAirVolumeBounds(bounds);
+  if (origin.length !== 3 || direction.length !== 3 || ![...origin, ...direction].every(Number.isFinite) || Math.abs(Math.hypot(...direction) - 1) > 1e-6) volumeError('AIR_E_VOLUME_RAY', 'origin must be finite and direction a unit vector');
+  if (!(depthDistance >= 0)) volumeError('AIR_E_VOLUME_RAY', 'depth distance must be nonnegative');
+  let enter = 0,
+    exit = depthDistance;
+  for (let j = 0; j < 3; j++) {
+    if (direction[j] === 0) {
+      if (origin[j] < bounds.min[j] || origin[j] > bounds.max[j]) return null;
+    } else {
+      const a = (bounds.min[j] - origin[j]) / direction[j],
+        b = (bounds.max[j] - origin[j]) / direction[j];
+      enter = Math.max(enter, Math.min(a, b));
+      exit = Math.min(exit, Math.max(a, b));
+    }
+  }
+  return exit > enter ? [enter, exit] : null;
+}
+
+const formats$1 = ['rgba8unorm', 'rgba16float', 'bgra8unorm', 'rgba8unorm-srgb', 'bgra8unorm-srgb'];
+const depthFormats = ['depth24plus', 'depth24plus-stencil8', 'depth32float', 'depth32float-stencil8'];
+const profileNumber = {
+  smoke: 0,
+  fire: 1,
+  fog: 2
+};
+const VOLUME_SIM_BYTES = 64,
+  VOLUME_RAY_BYTES = 192;
+const triplet = (v, fallback, max, name) => {
+  const a = v !== null && v !== void 0 ? v : fallback;
+  if (!Array.isArray(a) || a.length !== 3) volumeError('AIR_E_VOLUME_OPTION', name + ' must be an XYZ triple');
+  a.forEach(x => volumeNumber(x, 0, max, name));
+  return a;
+};
+function airVolumetricParticleCapability() {
+  var _director$root;
+  const device = (_director$root = director.root) == null ? void 0 : _director$root.device;
+  if ((device == null ? void 0 : device.gfxAPI) === API.WEBGPU && !device.isLost && device.nativeDevice) return {
+    native: true,
+    fallback: null,
+    reason: null
+  };
+  return {
+    native: false,
+    fallback: 'billboard-2d',
+    reason: 'WebGPU compute/storage texture and sampleable depth are required for native volume rendering'
+  };
+}
+function getAirVolumetricOpaqueAttachments(camera) {
+  var _director$root2, _target$getGFXTexture, _target$window, _target$window$frameb, _capture$inverseViewP;
+  const owner = (_director$root2 = director.root) == null ? void 0 : _director$root2.device;
+  if ((owner == null ? void 0 : owner.gfxAPI) !== API.WEBGPU || !(camera instanceof Camera) || !camera.isValid || !camera.camera || camera.rect.x !== 0 || camera.rect.y !== 0 || camera.rect.width !== 1 || camera.rect.height !== 1) volumeError('AIR_E_VOLUME_CAMERA', 'use a live full-viewport WebGPU camera');
+  const native = assertWebGPUDeviceActive(owner);
+  assertWebGPUResourceUsesIdle(native);
+  const target = camera.targetTexture;
+  const color = target == null ? void 0 : (_target$getGFXTexture = target.getGFXTexture()) == null ? void 0 : _target$getGFXTexture.getTextureHandle();
+  const custom = director.root.usesCustomPipeline;
+  const capture = custom ? borrowAirOpaqueDepth(director.root.pipeline, camera.camera, director.getTotalFrames()) : null;
+  if (custom && !capture) volumeError('AIR_E_VOLUME_CAMERA', 'no uniquely owned completed Custom depth (unsupported jitter or shared windows)');
+  const depth = custom ? capture.texture.getTextureHandle() : target == null ? void 0 : (_target$window = target.window) == null ? void 0 : (_target$window$frameb = _target$window.framebuffer.depthStencilTexture) == null ? void 0 : _target$window$frameb.getTextureHandle();
+  if (!color || !depth || typeof color !== 'object' || typeof depth !== 'object') volumeError('AIR_E_VOLUME_CAMERA', 'camera must render into a native readable color/depth RenderTexture');
+  const c = color,
+    d = depth;
+  if (c.sampleCount !== 1 || d.sampleCount !== 1 || !custom && (c.width !== d.width || c.height !== d.height) || d.width > c.width || d.height > c.height || !(c.usage & GPUTextureUsage.TEXTURE_BINDING) || !(d.usage & GPUTextureUsage.TEXTURE_BINDING) || !formats$1.includes(c.format) || !depthFormats.includes(d.format)) volumeError('AIR_E_VOLUME_CAMERA', 'the opaque capture must have single-sample aligned shader-visible color/depth');
+  return {
+    sceneColor: c,
+    sceneDepth: d,
+    ...(capture ? {
+      sceneDepthRasterUVOffset: capture.rasterUVOffset
+    } : {}),
+    inverseViewProjection: (_capture$inverseViewP = capture == null ? void 0 : capture.inverseViewProjection) !== null && _capture$inverseViewP !== void 0 ? _capture$inverseViewP : Mat4.toArray(new Float32Array(16), camera.camera.matViewProjInv)
+  };
+}
+const volumeFail = message => volumeError('AIR_E_VOLUME_DEVICE', message);
+async function createAirVolumetricParticleField(app, options) {
+  var _root$device, _options$seed, _options$profile, _options$sliceSize, _options$slices, _options$outputFormat, _options$resolutionSc;
+  const root = director.root;
+  if ((root == null ? void 0 : (_root$device = root.device) == null ? void 0 : _root$device.gfxAPI) !== API.WEBGPU) volumeFail('Native volume requires WebGPU; use the billboard-2d fallback');
+  const owner = root.device,
+    device = assertWebGPUDeviceActive(owner);
+  const {
+    signal
+  } = options !== null && options !== void 0 ? options : {};
+  const checkOwner = () => {
+    const reg = airBootstrapRegistry();
+    if (reg.app !== app || reg.status !== 'ready' || director.root !== root || root.device !== owner || assertWebGPUDeviceActive(owner) !== device || app.contextHealth.snapshot().state !== 'healthy') volumeFail('The AIR device/session is no longer active');
+    if (signal != null && signal.aborted) throw Object.assign(new Error('Volume initialization cancelled'), {
+      name: 'AbortError'
+    });
+  };
+  checkOwner();
+  const count = volumeNumber(options == null ? void 0 : options.count, 1, AIR_VOLUME_MAX_PARTICLES, 'count', true);
+  let seed = volumeNumber((_options$seed = options.seed) !== null && _options$seed !== void 0 ? _options$seed : 101, 0, 0xffffffff, 'seed', true);
+  const profile = (_options$profile = options.profile) !== null && _options$profile !== void 0 ? _options$profile : 'smoke';
+  if (!Object.prototype.hasOwnProperty.call(profileNumber, profile)) volumeError('AIR_E_VOLUME_OPTION', 'unknown volume profile');
+  const layout = makeAirVolumeAtlasLayout((_options$sliceSize = options.sliceSize) !== null && _options$sliceSize !== void 0 ? _options$sliceSize : 32, (_options$slices = options.slices) !== null && _options$slices !== void 0 ? _options$slices : 24);
+  const format = (_options$outputFormat = options.outputFormat) !== null && _options$outputFormat !== void 0 ? _options$outputFormat : 'rgba16float';
+  if (!formats$1.includes(format)) volumeError('AIR_E_VOLUME_OPTION', 'unsupported output format');
+  const sizeCheck = (width, height, scale) => {
+    const max = device.limits.maxTextureDimension2D;
+    volumeNumber(width, 1, max, 'width', true);
+    volumeNumber(height, 1, max, 'height', true);
+    volumeNumber(scale, 0.25, 1, 'resolutionScale');
+  };
+  sizeCheck(options.width, options.height, (_options$resolutionSc = options.resolutionScale) !== null && _options$resolutionSc !== void 0 ? _options$resolutionSc : 0.5);
+  if (layout.width > device.limits.maxTextureDimension2D || layout.height > device.limits.maxTextureDimension2D || [count * 32, layout.accumulatorBytes].some(n => n > device.limits.maxBufferSize || n > device.limits.maxStorageBufferBindingSize) || Math.ceil(count / 64) > device.limits.maxComputeWorkgroupsPerDimension || Math.max(Math.ceil(layout.width / 8), Math.ceil(layout.height / 8)) > device.limits.maxComputeWorkgroupsPerDimension) volumeError('AIR_E_VOLUME_LIMIT', 'device cannot allocate/dispatch these local slices and particles');
+  let initial;
+  if (options.initialState !== undefined) {
+    const data = options.initialState;
+    if (!(data instanceof Float32Array) || data.length !== count * 8) volumeError('AIR_E_VOLUME_OPTION', 'initialState requires eight floats per particle');
+    for (let i = 0; i < data.length; i += 8) {
+      for (let j = 0; j < 4; j++) volumeNumber(data[i + j], 0, 1, 'position/age');
+      for (let j = 4; j < 7; j++) volumeNumber(data[i + j], -2, 2, 'velocity');
+      volumeNumber(data[i + 7], 0.001, 20, 'particle life');
+    }
+    initial = data.slice();
+  }
+  const pipeline = await prepareAirVolumePipelines(device, format, signal);
+  checkOwner();
+  const resources = [];
+  let frame = null,
+    disposed = false,
+    resizing = false,
+    stepCount = 0,
+    atlasBuilds = 0,
+    drawCount = 0,
+    dirty = true;
+  let stopHealth, stopScope;
+  const retireFrame = f => {
+    if (f) {
+      retireWebGPUResource(owner, f.volume);
+      retireWebGPUResource(owner, f.depth);
+    }
+  };
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    signal == null ? void 0 : signal.removeEventListener('abort', dispose);
+    stopHealth == null ? void 0 : stopHealth();
+    stopScope == null ? void 0 : stopScope();
+    for (const resource of resources) retireWebGPUResource(owner, resource);
+    retireFrame(frame);
+    frame = null;
+    initial = undefined;
+    bindings = null;
+  };
+  const alive = () => {
+    if (disposed) volumeError('AIR_E_VOLUME_DISPOSED', 'Volume field was disposed');
+    checkOwner();
+    assertWebGPUResourceUsesIdle(owner);
+  };
+  let bindings = null;
+  const resize = async (width, height, scale = ((_frame$scale, _frame) => (_frame$scale = (_frame = frame) == null ? void 0 : _frame.scale) !== null && _frame$scale !== void 0 ? _frame$scale : 0.5)()) => {
+    var _frame2;
+    alive();
+    sizeCheck(width, height, scale);
+    if (resizing) volumeError('AIR_E_VOLUME_BUSY', 'await the previous volume resize');
+    if (((_frame2 = frame) == null ? void 0 : _frame2.width) === width && frame.height === height && frame.scale === scale) return;
+    resizing = true;
+    const temporary = [];
+    try {
+      var _ref, _ve$message;
+      const lowWidth = Math.max(1, Math.floor(width * scale)),
+        lowHeight = Math.max(1, Math.floor(height * scale));
+      device.pushErrorScope('out-of-memory');
+      device.pushErrorScope('validation');
+      let next, thrown;
+      try {
+        var _frame$generation, _frame3;
+        const make = (format, label) => {
+          const result = device.createTexture({
+            label,
+            size: [lowWidth, lowHeight],
+            format,
+            usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC
+          });
+          temporary.push(result);
+          return result;
+        };
+        const volume = make('rgba16float', 'AIR optical result'),
+          depth = make('r32float', 'AIR optical depth guide');
+        next = {
+          width,
+          height,
+          scale,
+          lowWidth,
+          lowHeight,
+          generation: ((_frame$generation = (_frame3 = frame) == null ? void 0 : _frame3.generation) !== null && _frame$generation !== void 0 ? _frame$generation : 0) + 1,
+          volume,
+          depth,
+          volumeView: volume.createView(),
+          depthView: depth.createView()
+        };
+      } catch (e) {
+        thrown = e;
+      }
+      const validation = device.popErrorScope(),
+        memory = device.popErrorScope();
+      const [ve, me] = await Promise.all([validation, memory]);
+      if (thrown) throw thrown;
+      if (!next || ve || me) volumeError('AIR_E_VOLUME_ALLOCATION', (_ref = (_ve$message = ve == null ? void 0 : ve.message) !== null && _ve$message !== void 0 ? _ve$message : me == null ? void 0 : me.message) !== null && _ref !== void 0 ? _ref : 'volume attachment allocation failed');
+      alive();
+      const old = frame;
+      frame = next;
+      temporary.length = 0;
+      bindings = null;
+      retireFrame(old);
+    } finally {
+      temporary.forEach(t => t.destroy());
+      resizing = false;
+    }
+  };
+  try {
+    var _app$session, _ref2, _ve$message2, _options$resolutionSc2;
+    stopHealth = app.contextHealth.onChange(state => {
+      if (state.state !== 'healthy') dispose();
+    });
+    stopScope = (_app$session = app.session) == null ? void 0 : _app$session.own(dispose, 'AIR local volumetric particles');
+    signal == null ? void 0 : signal.addEventListener('abort', dispose, {
+      once: true
+    });
+    const buffer = (label, size, usage) => {
+      const b = device.createBuffer({
+        label,
+        size,
+        usage
+      });
+      resources.push(b);
+      return b;
+    };
+    device.pushErrorScope('out-of-memory');
+    device.pushErrorScope('validation');
+    let stateBuffer, sumBuffer, simBuffer, rayBuffer, atlas;
+    let thrown;
+    try {
+      stateBuffer = buffer('AIR local particle state', count * 32, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC);
+      sumBuffer = buffer('AIR local slice accumulation', layout.accumulatorBytes, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
+      simBuffer = buffer('AIR volume step', VOLUME_SIM_BYTES, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
+      rayBuffer = buffer('AIR volume view', VOLUME_RAY_BYTES, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
+      atlas = device.createTexture({
+        label: 'AIR local density/emission slices',
+        size: [layout.width, layout.height],
+        format: 'rgba16float',
+        usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC
+      });
+      resources.push(atlas);
+    } catch (e) {
+      thrown = e;
+    }
+    const validation = device.popErrorScope(),
+      memory = device.popErrorScope();
+    const [ve, me] = await Promise.all([validation, memory]);
+    if (thrown) throw thrown;
+    if (ve || me) volumeError('AIR_E_VOLUME_ALLOCATION', (_ref2 = (_ve$message2 = ve == null ? void 0 : ve.message) !== null && _ve$message2 !== void 0 ? _ve$message2 : me == null ? void 0 : me.message) !== null && _ref2 !== void 0 ? _ref2 : 'volume storage allocation failed');
+    alive();
+    const atlasView = atlas.createView(),
+      atlasSampler = device.createSampler({
+        minFilter: 'linear',
+        magFilter: 'linear',
+        mipmapFilter: 'nearest',
+        addressModeU: 'clamp-to-edge',
+        addressModeV: 'clamp-to-edge'
+      });
+    const [resetPipeline, integrate, deposit, resolve] = pipeline.compute;
+    const group = (p, items) => device.createBindGroup({
+      layout: p.getBindGroupLayout(0),
+      entries: items
+    });
+    const common = [{
+      binding: 0,
+      resource: {
+        buffer: stateBuffer
+      }
+    }, {
+      binding: 1,
+      resource: {
+        buffer: simBuffer
+      }
+    }];
+    const resetGroup = group(resetPipeline, common),
+      stepGroup = group(integrate, common),
+      depositGroup = group(deposit, [...common, {
+        binding: 2,
+        resource: {
+          buffer: sumBuffer
+        }
+      }]),
+      resolveGroup = group(resolve, [{
+        binding: 1,
+        resource: {
+          buffer: simBuffer
+        }
+      }, {
+        binding: 2,
+        resource: {
+          buffer: sumBuffer
+        }
+      }, {
+        binding: 3,
+        resource: atlasView
+      }]);
+    const simBytes = new ArrayBuffer(VOLUME_SIM_BYTES),
+      simF = new Float32Array(simBytes),
+      simU = new Uint32Array(simBytes);
+    const rayBytes = new ArrayBuffer(VOLUME_RAY_BYTES),
+      rayF = new Float32Array(rayBytes),
+      rayU = new Uint32Array(rayBytes);
+    simU.set([count, layout.size, layout.slices, layout.columns], 0);
+    simU.set([seed, 0, profileNumber[profile], 0], 4);
+    simF.set([0, 0.08, 0.06, 0.7], 8);
+    simF.set([0.8, profile === 'fire' ? 2 : 0, 0, 0], 12);
+    const dispatch = (encoder, p, b, x, y = 1) => {
+      const pass = encoder.beginComputePass();
+      pass.setPipeline(p);
+      pass.setBindGroup(0, b);
+      pass.dispatchWorkgroups(x, y);
+      pass.end();
+    };
+    const particleGroups = Math.ceil(count / 64);
+    const reset = (newSeed = seed) => {
+      alive();
+      seed = volumeNumber(newSeed, 0, 0xffffffff, 'seed', true);
+      stepCount = 0;
+      simU[4] = seed;
+      simU[5] = 0;
+      if (initial) device.queue.writeBuffer(stateBuffer, 0, initial);else {
+        device.queue.writeBuffer(simBuffer, 0, simBytes);
+        const encoder = device.createCommandEncoder({
+          label: 'AIR volume reset'
+        });
+        dispatch(encoder, resetPipeline, resetGroup, particleGroups);
+        device.queue.submit([encoder.finish()]);
+      }
+      dirty = true;
+    };
+    const packStep = step => {
+      var _step$buoyancy, _step$turbulence, _step$drag;
+      if (!step) volumeError('AIR_E_VOLUME_OPTION', 'step is required');
+      simF[8] = volumeNumber(step.dt, Number.MIN_VALUE, 1 / 30, 'dt');
+      simF[9] = volumeNumber((_step$buoyancy = step.buoyancy) !== null && _step$buoyancy !== void 0 ? _step$buoyancy : 0.08, -1, 1, 'buoyancy');
+      simF[10] = volumeNumber((_step$turbulence = step.turbulence) !== null && _step$turbulence !== void 0 ? _step$turbulence : 0.06, 0, 1, 'turbulence');
+      simF[11] = volumeNumber((_step$drag = step.drag) !== null && _step$drag !== void 0 ? _step$drag : 0.7, 0, 10, 'drag');
+      simU[5] = stepCount + 1 >>> 0;
+    };
+    function packDraw(draw) {
+      var _draw$density, _draw$emission, _draw$uniformDensity, _draw$uniformEmission, _draw$lightDirection, _draw$raySteps, _draw$shadowSteps, _draw$anisotropy, _draw$ambient, _offset$, _offset$2;
+      if (!draw || !frame || resizing) volumeError('AIR_E_VOLUME_TARGET', 'provide ready volume attachments');
+      const {
+        sceneColor,
+        sceneDepth,
+        output
+      } = draw;
+      const offset = draw.sceneDepthRasterUVOffset;
+      if (offset !== undefined && (!Array.isArray(offset) || offset.length !== 2 || !offset.every(value => Number.isFinite(value) && Math.abs(value) <= 1))) {
+        volumeError('AIR_E_VOLUME_TARGET', 'invalid resolved-to-depth UV offset');
+      }
+      const valid = (t, usage) => !!t && t.width === frame.width && t.height === frame.height && t.dimension === '2d' && t.depthOrArrayLayers === 1 && t.sampleCount === 1 && (t.usage & usage) !== 0;
+      if (!valid(sceneColor, GPUTextureUsage.TEXTURE_BINDING) || !formats$1.includes(sceneColor.format) || !sceneDepth || sceneDepth.width < 1 || sceneDepth.height < 1 || !offset && (sceneDepth.width !== frame.width || sceneDepth.height !== frame.height) || sceneDepth.width > frame.width || sceneDepth.height > frame.height || sceneDepth.dimension !== '2d' || sceneDepth.depthOrArrayLayers !== 1 || sceneDepth.sampleCount !== 1 || !(sceneDepth.usage & GPUTextureUsage.TEXTURE_BINDING) || !depthFormats.includes(sceneDepth.format) || !valid(output, GPUTextureUsage.RENDER_ATTACHMENT) || output.format !== format || sceneColor === output || sceneDepth === output) volumeError('AIR_E_VOLUME_TARGET', 'expected distinct aligned live single-sample linear scene color/depth and matching output');
+      const bound = validateAirVolumeBounds(draw.bounds),
+        matrix = draw.inverseViewProjection;
+      if (!matrix || matrix.length !== 16 || !Array.from(matrix).every(v => Number.isFinite(v) && Math.abs(v) <= 1e12)) volumeError('AIR_E_VOLUME_OPTION', 'expected finite column-major inverseViewProjection');
+      const mass = [volumeNumber((_draw$density = draw.density) !== null && _draw$density !== void 0 ? _draw$density : 0.8, 0, 16, 'density'), volumeNumber((_draw$emission = draw.emission) !== null && _draw$emission !== void 0 ? _draw$emission : profile === 'fire' ? 2 : 0, 0, 16, 'emission'), volumeNumber((_draw$uniformDensity = draw.uniformDensity) !== null && _draw$uniformDensity !== void 0 ? _draw$uniformDensity : 0, 0, 16, 'uniformDensity'), volumeNumber((_draw$uniformEmission = draw.uniformEmission) !== null && _draw$uniformEmission !== void 0 ? _draw$uniformEmission : 0, 0, 16, 'uniformEmission')];
+      const light = (_draw$lightDirection = draw.lightDirection) !== null && _draw$lightDirection !== void 0 ? _draw$lightDirection : [0.6, 0.7, 0.4];
+      if (!Array.isArray(light) || light.length !== 3 || !light.every(Number.isFinite) || Math.hypot(...light) < 1e-6) volumeError('AIR_E_VOLUME_OPTION', 'lightDirection must be a finite nonzero XYZ vector');
+      const len = Math.hypot(...light);
+      const lightColor = triplet(draw.lightColor, [0.85, 0.85, 0.85], 16, 'lightColor');
+      const scatter = triplet(draw.albedo, [0.65, 0.7, 0.8], 1, 'albedo');
+      const emission = triplet(draw.emissionColor, [1, 0.24, 0.035], 16, 'emissionColor');
+      const steps = volumeNumber((_draw$raySteps = draw.raySteps) !== null && _draw$raySteps !== void 0 ? _draw$raySteps : 48, 1, 128, 'raySteps', true),
+        shadowSteps = volumeNumber((_draw$shadowSteps = draw.shadowSteps) !== null && _draw$shadowSteps !== void 0 ? _draw$shadowSteps : 4, 0, 8, 'shadowSteps', true);
+      const g = volumeNumber((_draw$anisotropy = draw.anisotropy) !== null && _draw$anisotropy !== void 0 ? _draw$anisotropy : 0, -0.9, 0.9, 'anisotropy'),
+        ambient = volumeNumber((_draw$ambient = draw.ambient) !== null && _draw$ambient !== void 0 ? _draw$ambient : 0.2, 0, 16, 'ambient');
+      for (let i = 0; i < 4; i++) if (simF[12 + i] !== Math.fround(mass[i])) dirty = true;
+      simF.set(mass, 12);
+      rayF.set(matrix, 0);
+      rayF.set(bound.min, 16);
+      rayF.set(bound.max, 20);
+      rayF[19] = (_offset$ = offset == null ? void 0 : offset[0]) !== null && _offset$ !== void 0 ? _offset$ : 0;
+      rayF[23] = (_offset$2 = offset == null ? void 0 : offset[1]) !== null && _offset$2 !== void 0 ? _offset$2 : 0;
+      rayF.set([frame.lowWidth, frame.lowHeight, steps, shadowSteps], 24);
+      rayF.set([light[0] / len, light[1] / len, light[2] / len, g], 28);
+      rayF.set([...lightColor, ambient], 32);
+      rayF.set(scatter, 36);
+      rayF.set(emission, 40);
+      rayU.set([layout.size, layout.slices, layout.columns, layout.rows], 44);
+      if (!bindings || bindings.color !== sceneColor || bindings.depth !== sceneDepth || bindings.generation !== frame.generation) {
+        const dep = sceneDepth.createView({
+          aspect: 'depth-only',
+          baseMipLevel: 0,
+          mipLevelCount: 1
+        });
+        const col = sceneColor.createView({
+          baseMipLevel: 0,
+          mipLevelCount: 1
+        });
+        const rg = device.createBindGroup({
+          layout: pipeline.ray.getBindGroupLayout(0),
+          entries: [{
+            binding: 0,
+            resource: {
+              buffer: rayBuffer
+            }
+          }, {
+            binding: 1,
+            resource: atlasView
+          }, {
+            binding: 2,
+            resource: atlasSampler
+          }, {
+            binding: 3,
+            resource: dep
+          }]
+        });
+        const cg = device.createBindGroup({
+          layout: pipeline.composite.getBindGroupLayout(0),
+          entries: [{
+            binding: 0,
+            resource: col
+          }, {
+            binding: 1,
+            resource: frame.volumeView
+          }, {
+            binding: 2,
+            resource: frame.depthView
+          }, {
+            binding: 3,
+            resource: dep
+          }, {
+            binding: 4,
+            resource: {
+              buffer: rayBuffer
+            }
+          }]
+        });
+        bindings = {
+          color: sceneColor,
+          depth: sceneDepth,
+          generation: frame.generation,
+          ray: rg,
+          composite: cg
+        };
+      }
+    }
+    const submit = (step, draw) => {
+      alive();
+      if (resizing) volumeError('AIR_E_VOLUME_BUSY', 'await resize before drawing');
+      if (step) packStep(step);
+      if (draw) packDraw(draw);
+      const encoder = device.createCommandEncoder({
+        label: 'AIR local volumetric frame'
+      });
+      if (step || draw && dirty) device.queue.writeBuffer(simBuffer, 0, simBytes);
+      if (step) {
+        dispatch(encoder, integrate, stepGroup, particleGroups);
+        dirty = true;
+      }
+      if (draw) {
+        if (dirty) {
+          encoder.clearBuffer(sumBuffer);
+          dispatch(encoder, deposit, depositGroup, particleGroups);
+          dispatch(encoder, resolve, resolveGroup, Math.ceil(layout.width / 8), Math.ceil(layout.height / 8));
+          dirty = false;
+          atlasBuilds++;
+        }
+        device.queue.writeBuffer(rayBuffer, 0, rayBytes);
+        const march = encoder.beginRenderPass({
+          colorAttachments: [{
+            view: frame.volumeView,
+            loadOp: 'clear',
+            clearValue: [0, 0, 0, 0],
+            storeOp: 'store'
+          }, {
+            view: frame.depthView,
+            loadOp: 'clear',
+            clearValue: [1, 0, 0, 0],
+            storeOp: 'store'
+          }]
+        });
+        march.setPipeline(pipeline.ray);
+        march.setBindGroup(0, bindings.ray);
+        march.draw(3);
+        march.end();
+        const output = encoder.beginRenderPass({
+          colorAttachments: [{
+            view: draw.output.createView({
+              baseMipLevel: 0,
+              mipLevelCount: 1
+            }),
+            loadOp: 'clear',
+            clearValue: [0, 0, 0, 0],
+            storeOp: 'store'
+          }]
+        });
+        output.setPipeline(pipeline.composite);
+        output.setBindGroup(0, bindings.composite);
+        output.draw(3);
+        output.end();
+      }
+      device.queue.submit([encoder.finish()]);
+      if (step) stepCount++;
+      if (draw) drawCount++;
+    };
+    await resize(options.width, options.height, (_options$resolutionSc2 = options.resolutionScale) !== null && _options$resolutionSc2 !== void 0 ? _options$resolutionSc2 : 0.5);
+    reset();
+    return Object.freeze({
+      get info() {
+        var _f$generation, _f$width, _f$height, _f$lowWidth, _f$lowHeight;
+        const f = frame;
+        return Object.freeze({
+          count,
+          layout,
+          disposed,
+          generation: (_f$generation = f == null ? void 0 : f.generation) !== null && _f$generation !== void 0 ? _f$generation : 0,
+          width: (_f$width = f == null ? void 0 : f.width) !== null && _f$width !== void 0 ? _f$width : 0,
+          height: (_f$height = f == null ? void 0 : f.height) !== null && _f$height !== void 0 ? _f$height : 0,
+          lowWidth: (_f$lowWidth = f == null ? void 0 : f.lowWidth) !== null && _f$lowWidth !== void 0 ? _f$lowWidth : 0,
+          lowHeight: (_f$lowHeight = f == null ? void 0 : f.lowHeight) !== null && _f$lowHeight !== void 0 ? _f$lowHeight : 0,
+          gpuBytes: disposed ? 0 : count * 32 + layout.accumulatorBytes + layout.atlasBytes + VOLUME_SIM_BYTES + VOLUME_RAY_BYTES + (f ? f.lowWidth * f.lowHeight * 12 : 0),
+          stepCount,
+          atlasBuilds,
+          drawCount
+        });
+      },
+      get atlasTexture() {
+        alive();
+        return atlas;
+      },
+      get volumeTexture() {
+        alive();
+        return frame.volume;
+      },
+      step(input) {
+        if (!input) volumeError('AIR_E_VOLUME_OPTION', 'step is required');
+        submit(input);
+      },
+      draw(input) {
+        if (!input) volumeError('AIR_E_VOLUME_OPTION', 'draw is required');
+        submit(undefined, input);
+      },
+      stepAndDraw(step, draw) {
+        if (!step || !draw) volumeError('AIR_E_VOLUME_OPTION', 'step and draw required');
+        submit(step, draw);
+      },
+      reset,
+      resize,
+      dispose
+    });
+  } catch (e) {
+    dispose();
+    throw e;
+  }
+}
+
+const airVoxelProbeBakeWGSL = `
+struct Config {
+    dimsSamples: vec4<u32>,
+    sky: vec4<f32>,
+    counts: vec4<u32>,
+}
+@group(0) @binding(0) var<uniform> cfg: Config;
+@group(0) @binding(1) var<storage, read> voxels: array<vec4<f32>>;
+@group(0) @binding(2) var<storage, read> probes: array<vec4<f32>>;
+@group(0) @binding(3) var<storage, read> directions: array<vec4<f32>>;
+@group(0) @binding(4) var<storage, read_write> sh: array<vec4<f32>>;
+
+
+fn firstHit(origin: vec3<f32>, ray: vec3<f32>) -> i32 {
+    let dims = vec3<i32>(cfg.dimsSamples.xyz);
+    var cell = vec3<i32>(floor(origin));
+    var advance = vec3<i32>(0);
+    var next = vec3<f32>(1e30);
+    var delta = vec3<f32>(1e30);
+    for (var axis = 0u; axis < 3u; axis++) {
+        let v = ray[axis];
+        if (v == 0.0) { continue; }
+        if (v < 0.0 && origin[axis] == floor(origin[axis])) {
+            cell[axis] -= 1;
+        }
+        advance[axis] = select(-1, 1, v > 0.0);
+        next[axis] = (f32(cell[axis]) + select(0.0, 1.0, v > 0.0) - origin[axis]) / v;
+        delta[axis] = abs(1.0 / v);
+    }
+    let maxSteps = dims.x + dims.y + dims.z;
+    for (var iter = 0; iter <= maxSteps; iter++) {
+        if (any(cell < vec3<i32>(0)) || any(cell >= dims)) { return -1; }
+        let i = cell.x + dims.x * (cell.y + dims.y * cell.z);
+        if (voxels[u32(i)].w > 0.5) { return i; }
+        let t = min(next.x, min(next.y, next.z));
+        let tolerance = 1e-6 * max(1.0, abs(t));
+        // Advance tied axes together to avoid phantom corner-contact hits.
+        for (var axis = 0u; axis < 3u; axis++) {
+            if (advance[axis] != 0 && next[axis] <= t + tolerance) {
+                cell[axis] += advance[axis];
+                next[axis] += delta[axis];
+            }
+        }
+    }
+    return -2; // diagnostic failure: impossible for a correctly traversed finite grid.
+}
+fn basis(d: vec3<f32>) -> array<f32, 9> {
+    let x = d.x; let y = d.y; let z = d.z;
+    return array<f32, 9>(
+        0.2820947918,
+        0.4886025119 * y, 0.4886025119 * z, 0.4886025119 * x,
+        1.0925484306 * x * y, 1.0925484306 * y * z,
+        0.9461746958 * (z * z - 1.0 / 3.0),
+        1.0925484306 * x * z, 0.5462742153 * (x * x - y * y)
+    );
+}
+
+@compute @workgroup_size(32)
+fn bake(@builtin(global_invocation_id) id: vec3<u32>) {
+    if (id.x >= cfg.counts.z) { return; }
+    let probe = cfg.counts.y + id.x;
+    if (probe >= cfg.counts.x) { return; }
+    let samples = cfg.dimsSamples.w;
+    let weight = 12.566370614359172 / f32(samples);
+    var coefficients: array<vec3<f32>, 9>;
+    for (var k = 0u; k < 9u; k++) { coefficients[k] = vec3<f32>(0.0); }
+    for (var rayIndex = 0u; rayIndex < samples; rayIndex++) {
+        let d = normalize(directions[rayIndex].xyz);
+        let hit = firstHit(probes[probe].xyz, d);
+        var color = cfg.sky.xyz;
+        if (hit >= 0) { color = voxels[u32(hit)].xyz; }
+        let y = basis(d);
+        for (var k = 0u; k < 9u; k++) {
+            coefficients[k] += color * (y[k] * weight);
+        }
+    }
+    for (var k = 0u; k < 9u; k++) {
+        sh[probe * 16u + k] = vec4<f32>(coefficients[k], 0.0);
+    }
+}
+`;
+
+const fail$8 = (code, message) => {
+  throw Object.assign(new Error('[' + code + '] ' + message), {
+    code
+  });
+};
+const finite$1 = v => typeof v === 'number' && Number.isFinite(v);
+const int = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
+const product = v => v[0] * v[1] * v[2];
+const checkXYZ = (v, check, label) => {
+  if (!Array.isArray(v) || v.length !== 3 || !v.every(check)) fail$8('AIR_E_VOXEL_INPUT', label);
+};
+const xyz = a => [a[0], a[1], a[2]];
+const vec = (a, w = 0) => new Vec4(a[0], a[1], a[2], w);
+function normalize(input) {
+  var _input$worldOrigin, _input$voxelSize, _input$samples;
+  if (!input || typeof input !== 'object') fail$8('AIR_E_VOXEL_INPUT', 'grid input required');
+  if (input.directions !== undefined && !(input.directions instanceof Float32Array)) fail$8('AIR_E_VOXEL_INPUT', 'directions must be Float32Array XYZ triples');
+  checkXYZ(input.size, n => int(n, 1, 256), 'size must be 3 integers in [1,256]');
+  checkXYZ(input.probeSize, n => int(n, 1, 4096), 'probeSize must be positive integer XYZ');
+  checkXYZ(input.probeOrigin, finite$1, 'probeOrigin must be finite XYZ');
+  checkXYZ(input.probeStep, n => finite$1(n) && n > 0, 'probeStep must be positive finite XYZ');
+  checkXYZ(input.sky, n => finite$1(n) && n >= 0 && n <= 65504, 'sky must be finite linear radiance');
+  const world = (_input$worldOrigin = input.worldOrigin) !== null && _input$worldOrigin !== void 0 ? _input$worldOrigin : [0, 0, 0];
+  checkXYZ(world, finite$1, 'worldOrigin must be finite XYZ');
+  const voxelSize = (_input$voxelSize = input.voxelSize) !== null && _input$voxelSize !== void 0 ? _input$voxelSize : 1;
+  if (!finite$1(voxelSize) || voxelSize <= 0) fail$8('AIR_E_VOXEL_INPUT', 'voxelSize must be positive finite');
+  const cells = product(input.size),
+    count = product(input.probeSize);
+  if (cells > 1048576 || count > 4096 || !(input.solid instanceof Uint8Array) || input.solid.length !== cells || !(input.radiance instanceof Float32Array) || input.radiance.length !== cells * 3) fail$8('AIR_E_VOXEL_INPUT', 'bounded grid/texture dimensions and exact input lengths required');
+  const packed = new Float32Array(cells * 4);
+  for (let i = 0; i < cells; i++) {
+    if (input.solid[i] > 1) fail$8('AIR_E_VOXEL_INPUT', 'solid must be 0/1');
+    for (let c = 0; c < 3; c++) {
+      const v = input.radiance[i * 3 + c];
+      if (!finite$1(v) || v < 0 || v > 65504) fail$8('AIR_E_VOXEL_INPUT', 'invalid linear radiance');
+      packed[i * 4 + c] = v;
+    }
+    packed[i * 4 + 3] = input.solid[i];
+  }
+  const probes = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) {
+    const [nx, ny] = input.probeSize,
+      p = [i % nx, Math.floor(i / nx) % ny, Math.floor(i / (nx * ny))].map((x, a) => Math.fround(input.probeOrigin[a] + input.probeStep[a] * x));
+    if (p.some((x, a) => x < 0 || x >= input.size[a])) fail$8('AIR_E_VOXEL_INPUT', 'probe lies outside voxel grid');
+    const [x, y, z] = p.map(Math.floor);
+    if (input.solid[x + input.size[0] * (y + input.size[1] * z)]) fail$8('AIR_E_VOXEL_INPUT', 'probe lies in occupied voxel');
+    probes.set(p, i * 4);
+  }
+  const samples = input.directions ? input.directions.length / 3 : (_input$samples = input.samples) !== null && _input$samples !== void 0 ? _input$samples : 128;
+  if (!int(samples, 1, 1024) || !input.directions && samples < 16) fail$8('AIR_E_VOXEL_INPUT', 'direction count 1..1024, generated >=16');
+  const directions = new Float32Array(samples * 4);
+  for (let i = 0; i < samples; i++) {
+    let x, y, z;
+    if (input.directions) {
+      x = input.directions[i * 3];
+      y = input.directions[i * 3 + 1];
+      z = input.directions[i * 3 + 2];
+      const length = Math.hypot(x, y, z);
+      if (!finite$1(length) || length === 0) fail$8('AIR_E_VOXEL_INPUT', 'direction must be finite and nonzero');
+      x /= length;
+      y /= length;
+      z /= length;
+    } else {
+      z = 1 - 2 * (i + .5) / samples;
+      const r = Math.sqrt(1 - z * z),
+        a = i * Math.PI * (3 - Math.sqrt(5));
+      x = r * Math.cos(a);
+      y = r * Math.sin(a);
+    }
+    directions.set([x, y, z], i * 4);
+  }
+  const origin = xyz(input.probeOrigin).map((x, i) => world[i] + x * voxelSize);
+  const inverse = xyz(input.probeStep).map(x => 1 / (x * voxelSize));
+  return {
+    packed,
+    probes,
+    directions,
+    count,
+    samples,
+    dims: xyz(input.size),
+    sky: xyz(input.sky),
+    origin,
+    inverse,
+    probeSize: xyz(input.probeSize)
+  };
+}
+async function createAirVoxelProbeBaker(app) {
+  var _app$session;
+  const root = director.root,
+    owner = root == null ? void 0 : root.device;
+  if ((owner == null ? void 0 : owner.gfxAPI) !== API.WEBGPU) fail$8('AIR_E_VOXEL_BACKEND', 'native WebGPU required');
+  const device = assertWebGPUDeviceActive(owner);
+  const alive = () => {
+    if (disposed || director.root !== root || root.device !== owner || airBootstrapRegistry().app !== app || app.contextHealth.snapshot().state !== 'healthy' || assertWebGPUDeviceActive(owner) !== device) fail$8('AIR_E_VOXEL_DISPOSED', 'baker/session is not live');
+    assertWebGPUResourceUsesIdle(owner);
+  };
+  let disposed = false,
+    generation = 0,
+    current = null,
+    creating = false,
+    inFlight = false;
+  const bindings = new Map();
+  const black = builtinResMgr.get('black-texture');
+  const module = device.createShaderModule({
+    label: 'AIR progressive voxel L2 SH',
+    code: airVoxelProbeBakeWGSL
+  });
+  const diagnostics = (await module.getCompilationInfo()).messages;
+  if (diagnostics.some(m => m.type === 'error')) fail$8('AIR_E_VOXEL_SHADER', diagnostics.map(m => m.message).join('; '));
+  const pipeline = await device.createComputePipelineAsync({
+    layout: 'auto',
+    compute: {
+      module,
+      entryPoint: 'bake'
+    }
+  });
+  alive();
+  const progress = () => {
+    var _current$done, _current, _current$input$count, _current2, _current$ready, _current3;
+    return Object.freeze({
+      generation,
+      complete: (_current$done = (_current = current) == null ? void 0 : _current.done) !== null && _current$done !== void 0 ? _current$done : 0,
+      total: (_current$input$count = (_current2 = current) == null ? void 0 : _current2.input.count) !== null && _current$input$count !== void 0 ? _current$input$count : 0,
+      ready: (_current$ready = (_current3 = current) == null ? void 0 : _current3.ready) !== null && _current$ready !== void 0 ? _current$ready : false,
+      disposed
+    });
+  };
+  const refresh = (material, strength) => {
+    var _current4, _j$texture;
+    if (!material.isValid) {
+      bindings.delete(material);
+      return;
+    }
+    const j = (_current4 = current) != null && _current4.ready ? current : null;
+    material.setProperty('airVoxelProbeTex', (_j$texture = j == null ? void 0 : j.texture) !== null && _j$texture !== void 0 ? _j$texture : black);
+    material.setProperty('airVoxelProbeOrigin', j ? vec(j.input.origin, strength) : new Vec4(0, 0, 0, 0));
+    material.setProperty('airVoxelProbeInvStep', j ? vec(j.input.inverse) : new Vec4(1, 1, 1, 0));
+    material.setProperty('airVoxelProbeDims', j ? vec(j.input.probeSize) : new Vec4(1, 1, 1, 0));
+  };
+  const clear = () => {
+    const old = current;
+    current = null;
+    for (const [m, s] of bindings) refresh(m, s);
+    if (old) {
+      for (const b of old.buffers) retireWebGPUResource(owner, b);
+      old.texture.destroy();
+    }
+  };
+  const invalidate = () => {
+    ++generation;
+    clear();
+  };
+  let stopHealth, stopScope;
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    invalidate();
+    for (const m of bindings.keys()) if (m.isValid) m.recompileShaders({
+      USE_AIR_VOXEL_PROBES: false
+    });
+    bindings.clear();
+    stopHealth == null ? void 0 : stopHealth();
+    stopScope == null ? void 0 : stopScope();
+  };
+  stopHealth = app.contextHealth.onChange(state => {
+    if (state.state !== 'healthy') dispose();
+  });
+  stopScope = (_app$session = app.session) == null ? void 0 : _app$session.own(dispose, 'AIR static voxel probe baker');
+  const start = async input => {
+    alive();
+    if (creating || inFlight) fail$8('AIR_E_VOXEL_BUSY', 'await previous start');
+    const i = normalize(input);
+    if (i.count > device.limits.maxTextureDimension2D || [i.packed.byteLength, i.probes.byteLength, i.directions.byteLength, i.count * 256].some(n => n > device.limits.maxBufferSize || n > device.limits.maxStorageBufferBindingSize)) fail$8('AIR_E_VOXEL_LIMIT', 'native storage/texture limits');
+    invalidate();
+    const g = generation;
+    creating = true;
+    const buffers = [];
+    let texture;
+    const make = (size, usage, data) => {
+      const b = device.createBuffer({
+        size,
+        usage
+      });
+      buffers.push(b);
+      if (data) device.queue.writeBuffer(b, 0, data);
+      return b;
+    };
+    device.pushErrorScope('validation');
+    let scopeOpen = true;
+    try {
+      var _texture$getGFXTextur;
+      const uniform = make(48, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
+      const voxels = make(i.packed.byteLength, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST, i.packed);
+      const probes = make(i.probes.byteLength, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST, i.probes);
+      const rays = make(i.directions.byteLength, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST, i.directions);
+      const coeff = make(i.count * 256, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC);
+      texture = new Texture2D();
+      texture.name = 'AIR voxel SH generation ' + g;
+      texture.setFilters(Texture2D.Filter.NEAREST, Texture2D.Filter.NEAREST);
+      texture.setMipFilter(Texture2D.Filter.NONE);
+      texture.reset({
+        width: 16,
+        height: i.count,
+        format: Texture2D.PixelFormat.RGBA32F,
+        mipmapLevel: 1
+      });
+      const native = (_texture$getGFXTextur = texture.getGFXTexture()) == null ? void 0 : _texture$getGFXTextur.getTextureHandle();
+      if (!native || native.format !== 'rgba32float' || !(native.usage & GPUTextureUsage.COPY_DST)) fail$8('AIR_E_VOXEL_TEXTURE', 'native coefficient atlas must be RGBA32F copy destination');
+      const group = device.createBindGroup({
+        layout: pipeline.getBindGroupLayout(0),
+        entries: [uniform, voxels, probes, rays, coeff].map((buffer, binding) => ({
+          binding,
+          resource: {
+            buffer
+          }
+        }))
+      });
+      scopeOpen = false;
+      const error = await device.popErrorScope();
+      if (error) fail$8('AIR_E_VOXEL_GPU', error.message);
+      alive();
+      if (g !== generation) fail$8('AIR_E_VOXEL_CANCELED', 'generation canceled while allocating');
+      current = {
+        generation: g,
+        input: i,
+        buffers,
+        uniform,
+        coeff,
+        group,
+        texture,
+        done: 0,
+        ready: false,
+        busy: false
+      };
+      return g;
+    } catch (e) {
+      var _texture;
+      for (const b of buffers) retireWebGPUResource(owner, b);
+      (_texture = texture) == null ? void 0 : _texture.destroy();
+      throw e;
+    } finally {
+      if (scopeOpen) await device.popErrorScope().catch(() => null);
+      creating = false;
+    }
+  };
+  const advance = async (maxProbes = 16) => {
+    alive();
+    const j = current;
+    if (!j) fail$8('AIR_E_VOXEL_NO_JOB', 'start a generation first');
+    if (j.busy || inFlight || creating) fail$8('AIR_E_VOXEL_BUSY', 'await previous batch');
+    if (j.ready) return progress();
+    if (!int(maxProbes, 1, 64)) fail$8('AIR_E_VOXEL_INPUT', 'batch budget must be 1..64 probes');
+    const job = j,
+      next = Math.min(job.input.count, job.done + maxProbes),
+      batch = next - job.done;
+    job.busy = true;
+    inFlight = true;
+    device.pushErrorScope('validation');
+    let scopeOpen = true;
+    try {
+      const params = new ArrayBuffer(48);
+      new Uint32Array(params, 0, 4).set([...job.input.dims, job.input.samples]);
+      new Float32Array(params, 16, 4).set(job.input.sky);
+      new Uint32Array(params, 32, 4).set([job.input.count, job.done, batch, 0]);
+      device.queue.writeBuffer(job.uniform, 0, params);
+      const enc = device.createCommandEncoder({
+        label: 'AIR voxel bake batch ' + job.generation
+      });
+      const pass = enc.beginComputePass();
+      pass.setPipeline(pipeline);
+      pass.setBindGroup(0, job.group);
+      pass.dispatchWorkgroups(Math.ceil(batch / 32));
+      pass.end();
+      if (next === job.input.count) enc.copyBufferToTexture({
+        buffer: job.coeff,
+        bytesPerRow: 256
+      }, {
+        texture: job.texture.getGFXTexture().getTextureHandle()
+      }, [16, job.input.count]);
+      device.queue.submit([enc.finish()]);
+      await device.queue.onSubmittedWorkDone();
+      scopeOpen = false;
+      const error = await device.popErrorScope();
+      if (error) fail$8('AIR_E_VOXEL_GPU', error.message);
+      alive();
+      if (current !== job) fail$8('AIR_E_VOXEL_CANCELED', 'old generation may not publish');
+      job.done = next;
+      if (next === job.input.count) {
+        job.ready = true;
+        for (const [m, s] of bindings) refresh(m, s);
+      }
+      return progress();
+    } finally {
+      if (scopeOpen) await device.popErrorScope().catch(() => null);
+      job.busy = false;
+      inFlight = false;
+    }
+  };
+  return {
+    get progress() {
+      return progress();
+    },
+    get texture() {
+      var _current5;
+      return (_current5 = current) != null && _current5.ready ? current.texture : null;
+    },
+    start,
+    advance,
+    invalidate,
+    dispose,
+    attachMaterial(material, strength = 1) {
+      var _material$effectAsset, _material$passes$;
+      alive();
+      if (!(material instanceof MaterialInstance) || !material.isValid || ((_material$effectAsset = material.effectAsset) == null ? void 0 : _material$effectAsset.name) !== 'air-gltf-physical' || ((_material$passes$ = material.passes[0]) == null ? void 0 : _material$passes$.defines.AIR_GLTF_OPAQUE) !== true || !finite$1(strength) || strength < 0 || strength > 1) fail$8('AIR_E_VOXEL_MATERIAL', 'use renderer.getMaterialInstance(slot) for a live opaque physical glTF material, strength [0,1]');
+      if (bindings.has(material)) fail$8('AIR_E_VOXEL_MATERIAL', 'already attached');
+      bindings.set(material, strength);
+      refresh(material, strength);
+      material.recompileShaders({
+        USE_AIR_VOXEL_PROBES: true
+      });
+      return () => {
+        if (!bindings.delete(material) || !material.isValid) return;
+        refresh(material, 0);
+        material.recompileShaders({
+          USE_AIR_VOXEL_PROBES: false
+        });
+        material.setProperty('airVoxelProbeTex', black);
+      };
+    }
+  };
+}
+
+function createAirVolumetricParticleFallback(app, options) {
+  var _director$root, _options$count, _options$profile, _options$position;
+  const reg = airBootstrapRegistry();
+  if (reg.app !== app || reg.status !== 'ready' || ((_director$root = director.root) == null ? void 0 : _director$root.device.gfxAPI) !== API.WEBGL2 || app.contextHealth.snapshot().state !== 'healthy') volumeError('AIR_E_VOLUME_DEVICE', 'Billboard fallback requires the active WebGL2 AIR app');
+  if (!((options == null ? void 0 : options.parent) instanceof Node$1) || !options.parent.isValid) volumeError('AIR_E_VOLUME_OPTION', 'provide a live parent Node');
+  const count = volumeNumber((_options$count = options.count) !== null && _options$count !== void 0 ? _options$count : 512, 1, 4096, 'fallback count', true),
+    profile = (_options$profile = options.profile) !== null && _options$profile !== void 0 ? _options$profile : 'smoke';
+  if (!['smoke', 'fire', 'fog'].includes(profile)) volumeError('AIR_E_VOLUME_OPTION', 'unknown fallback profile');
+  const pos = (_options$position = options.position) !== null && _options$position !== void 0 ? _options$position : [0, 0, 0];
+  if (!Array.isArray(pos) || pos.length !== 3 || !pos.every(Number.isFinite)) volumeError('AIR_E_VOLUME_OPTION', 'fallback position must be finite XYZ');
+  const texture = new Texture2D();
+  const n = 64,
+    data = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const r = Math.hypot((x + 0.5) * 2 / n - 1, (y + 0.5) * 2 / n - 1),
+      t = Math.max(0, 1 - r * r);
+    const i = (y * n + x) * 4;
+    data[i] = data[i + 1] = data[i + 2] = 255;
+    data[i + 3] = Math.round(t * t * t * 255);
+  }
+  texture.name = 'AIR soft volume billboard';
+  let system;
+  try {
+    texture.reset({
+      width: n,
+      height: n,
+      format: Texture2D.PixelFormat.RGBA8888,
+      mipmapLevel: 1
+    });
+    texture.setFilters(Texture2D.Filter.LINEAR, Texture2D.Filter.LINEAR);
+    texture.setWrapMode(Texture2D.WrapMode.CLAMP_TO_EDGE, Texture2D.WrapMode.CLAMP_TO_EDGE);
+    texture.uploadData(data);
+    system = createAirParticleSystem({
+      parent: options.parent,
+      name: 'AIR ' + profile + ' billboard-2d fallback',
+      useGPU: false,
+      configure(p) {
+        p.node.setPosition(new Vec3(...pos));
+        p.node.setRotationFromEuler(90, 0, 0);
+        p.capacity = count;
+        p.startLifetime.constant = profile === 'fog' ? 5 : profile === 'fire' ? 1.8 : 3.5;
+        p.rateOverTime.constant = count / p.startLifetime.constant;
+        p.startSpeed.constant = profile === 'fog' ? 0.14 : profile === 'fire' ? 1.25 : 0.55;
+        p.startSizeX.constant = profile === 'fog' ? 0.45 : profile === 'fire' ? 0.2 : 0.34;
+        p.startColor.color = profile === 'fire' ? new Color(255, 127, 38, 150) : new Color(153, 172, 190, 75);
+        p.simulationSpace = ParticleSpace.World;
+        p.renderer.renderMode = ParticleRenderMode.Billboard;
+        p.renderer.mainTexture = texture;
+        p.shapeModule.enable = true;
+        p.shapeModule.shapeType = profile === 'fog' ? ParticleShapeType.Sphere : ParticleShapeType.Cone;
+        p.shapeModule.radius = profile === 'fog' ? 0.8 : 0.32;
+        p.shapeModule.angle = 22;
+        const size = p.sizeOvertimeModule;
+        size.enable = true;
+        size.size.mode = Mode$1.Curve;
+        size.size.spline.assignSorted([[0, {
+          value: 0.5
+        }], [0.35, {
+          value: 1
+        }], [1, {
+          value: profile === 'fire' ? 0.1 : 2.5
+        }]]);
+      }
+    });
+  } catch (error) {
+    texture.destroy();
+    throw error;
+  }
+  let disposed = false,
+    stopScope,
+    stopHealth;
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    stopScope == null ? void 0 : stopScope();
+    stopHealth == null ? void 0 : stopHealth();
+    if (system.isValid) {
+      system.stop();
+      system.node.active = false;
+      system.node.destroy();
+    }
+    texture.destroy();
+  };
+  const alive = () => {
+    if (disposed || !system.isValid) volumeError('AIR_E_VOLUME_DISPOSED', 'fallback was disposed');
+  };
+  try {
+    var _app$session;
+    stopScope = (_app$session = app.session) == null ? void 0 : _app$session.own(dispose, 'AIR billboard volume fallback');
+    stopHealth = app.contextHealth.onChange(s => {
+      if (s.state !== 'healthy') dispose();
+    });
+    system.play();
+    return Object.freeze({
+      kind: 'billboard-2d',
+      opticalDepth: false,
+      selfShadow: false,
+      maxCount: count,
+      system,
+      pause() {
+        alive();
+        system.pause();
+      },
+      resume() {
+        alive();
+        system.play();
+      },
+      reset() {
+        alive();
+        system.stop();
+        system.play();
+      },
+      dispose
+    });
+  } catch (e) {
+    dispose();
+    throw e;
+  }
+}
+
+function fail$7(code, message) {
   throw Object.assign(new Error(`[${code}] ${message}`), {
     code
   });
@@ -183910,24 +189627,24 @@ function fail$5(code, message) {
 async function createAirWebGPURenderTarget(app, options) {
   var _root$device;
   const root = director.root;
-  if ((root == null ? void 0 : (_root$device = root.device) == null ? void 0 : _root$device.gfxAPI) !== API.WEBGPU) fail$5('AIR_E_WEBGPU_TARGET_DEVICE', 'Initialize an AIR WebGPU app first.');
+  if ((root == null ? void 0 : (_root$device = root.device) == null ? void 0 : _root$device.gfxAPI) !== API.WEBGPU) fail$7('AIR_E_WEBGPU_TARGET_DEVICE', 'Initialize an AIR WebGPU app first.');
   const owner = root.device;
   const device = assertWebGPUDeviceActive(owner);
   const liveOwner = () => {
     const registry = airBootstrapRegistry();
-    if (registry.app !== app || registry.status !== 'ready' || director.root !== root || root.device !== owner || assertWebGPUDeviceActive(owner) !== device || app.contextHealth.snapshot().state !== 'healthy') fail$5('AIR_E_WEBGPU_TARGET_DEVICE', 'The active WebGPU app/device is unavailable.');
+    if (registry.app !== app || registry.status !== 'ready' || director.root !== root || root.device !== owner || assertWebGPUDeviceActive(owner) !== device || app.contextHealth.snapshot().state !== 'healthy') fail$7('AIR_E_WEBGPU_TARGET_DEVICE', 'The active WebGPU app/device is unavailable.');
   };
   liveOwner();
-  if (!options || typeof options !== 'object' || Array.isArray(options)) fail$5('AIR_E_WEBGPU_TARGET_OPTION', 'Provide attachment options.');
+  if (!options || typeof options !== 'object' || Array.isArray(options)) fail$7('AIR_E_WEBGPU_TARGET_OPTION', 'Provide attachment options.');
   for (const key of Object.keys(options)) {
-    if (!['name', 'width', 'height', 'colorFormat', 'depthFormat'].includes(key) || options[key] === undefined) fail$5('AIR_E_WEBGPU_TARGET_OPTION', `Unknown or explicitly undefined option '${key}'.`);
+    if (!['name', 'width', 'height', 'colorFormat', 'depthFormat'].includes(key) || options[key] === undefined) fail$7('AIR_E_WEBGPU_TARGET_OPTION', `Unknown or explicitly undefined option '${key}'.`);
   }
   const colorFormat = 'colorFormat' in options ? options.colorFormat : 'rgba16float';
   const depthFormat = 'depthFormat' in options ? options.depthFormat : 'depth32float';
   const label = 'name' in options ? options.name : 'AIR native target';
-  if (typeof label !== 'string' || !['rgba8unorm', 'rgba16float'].includes(colorFormat) || !['none', 'depth32float'].includes(depthFormat)) fail$5('AIR_E_WEBGPU_TARGET_OPTION', 'Unsupported name or format.');
+  if (typeof label !== 'string' || !['rgba8unorm', 'rgba16float'].includes(colorFormat) || !['none', 'depth32float'].includes(depthFormat)) fail$7('AIR_E_WEBGPU_TARGET_OPTION', 'Unsupported name or format.');
   const validate = (width, height) => {
-    if (![width, height].every(value => Number.isSafeInteger(value) && value > 0 && value <= device.limits.maxTextureDimension2D)) fail$5('AIR_E_WEBGPU_TARGET_SIZE', 'Dimensions must be positive integral pixels within device limits.');
+    if (![width, height].every(value => Number.isSafeInteger(value) && value > 0 && value <= device.limits.maxTextureDimension2D)) fail$7('AIR_E_WEBGPU_TARGET_SIZE', 'Dimensions must be positive integral pixels within device limits.');
   };
   let current = null;
   let disposed = false;
@@ -183951,14 +189668,14 @@ async function createAirWebGPURenderTarget(app, options) {
     retire(previous);
   };
   const alive = () => {
-    if (disposed) fail$5('AIR_E_WEBGPU_TARGET_DISPOSED', 'The target is disposed.');
+    if (disposed) fail$7('AIR_E_WEBGPU_TARGET_DISPOSED', 'The target is disposed.');
     liveOwner();
   };
   const resize = async (width, height) => {
     var _current;
     alive();
     validate(width, height);
-    if (resizing) fail$5('AIR_E_WEBGPU_TARGET_BUSY', 'Await the pending resize first.');
+    if (resizing) fail$7('AIR_E_WEBGPU_TARGET_BUSY', 'Await the pending resize first.');
     if (((_current = current) == null ? void 0 : _current.width) === width && current.height === height) return;
     resizing = true;
     const allocated = [];
@@ -184002,7 +189719,7 @@ async function createAirWebGPURenderTarget(app, options) {
         memory = device.popErrorScope();
       const [validationError, memoryError] = await Promise.all([validation, memory]);
       if (rejected) throw thrown;
-      if (!next || validationError || memoryError) fail$5('AIR_E_WEBGPU_TARGET_ALLOCATION', (validationError == null ? void 0 : validationError.message) || (memoryError == null ? void 0 : memoryError.message) || 'Allocation failed.');
+      if (!next || validationError || memoryError) fail$7('AIR_E_WEBGPU_TARGET_ALLOCATION', (validationError == null ? void 0 : validationError.message) || (memoryError == null ? void 0 : memoryError.message) || 'Allocation failed.');
       alive();
       const previous = current;
       current = next;
@@ -184272,7 +189989,7 @@ function inspectAirDirectionalLights(scene) {
   });
 }
 
-function fail$4(message) {
+function fail$6(message) {
   const error = new Error(`AIR_E_GLYPH_TAGS: ${message}`);
   Object.assign(error, {
     code: 'AIR_E_GLYPH_TAGS'
@@ -184308,7 +190025,7 @@ function readSprite(body) {
     attrs.set(match[1].toLowerCase(), (_ref3 = (_ref4 = (_match$2 = match[2]) !== null && _match$2 !== void 0 ? _match$2 : match[3]) !== null && _ref4 !== void 0 ? _ref4 : match[4]) !== null && _ref3 !== void 0 ? _ref3 : '');
   }
   const name = (_attrs$get = attrs.get('name')) !== null && _attrs$get !== void 0 ? _attrs$get : '';
-  if (!name) fail$4(`sprite tag has no name: <sprite${body}>`);
+  if (!name) fail$6(`sprite tag has no name: <sprite${body}>`);
   const tint = attrs.has('tint') ? attrs.get('tint') !== '0' : true;
   return {
     name,
@@ -184341,7 +190058,7 @@ function parseAirGlyphTags(source) {
     const spriteTag = linkOpen || linkClose ? null : SPRITE.exec(head);
     if (linkOpen) {
       const id = firstGroup(linkOpen);
-      if (!id) fail$4(`link tag has no id: ${linkOpen[0]}`);
+      if (!id) fail$6(`link tag has no id: ${linkOpen[0]}`);
       open.push({
         id,
         start: ordinals
@@ -184351,7 +190068,7 @@ function parseAirGlyphTags(source) {
     }
     if (linkClose) {
       const span = open.pop();
-      if (!span) fail$4(`</link> without a matching <link> in ${JSON.stringify(source.slice(0, 40))}`);
+      if (!span) fail$6(`</link> without a matching <link> in ${JSON.stringify(source.slice(0, 40))}`);
       if (ordinals - 1 >= span.start) links.push({
         id: span.id,
         start: span.start,
@@ -184378,7 +190095,7 @@ function parseAirGlyphTags(source) {
     append('<');
     cursor = mark + 1;
   }
-  if (open.length) fail$4(`unclosed <link="${open[open.length - 1].id}">`);
+  if (open.length) fail$6(`unclosed <link="${open[open.length - 1].id}">`);
   return {
     text: display,
     icons,
@@ -184391,7 +190108,7 @@ const ATLAS_SIZE = 1024;
 const CELL_PAD = 2;
 const MAX_GLYPHS = 4096;
 const SHOW_ALL = Number.MAX_SAFE_INTEGER;
-function fail$3(message) {
+function fail$5(message) {
   const error = new Error(`AIR_E_GLYPH_TEXT: ${message}`);
   Object.assign(error, {
     code: 'AIR_E_GLYPH_TEXT'
@@ -184407,7 +190124,7 @@ const measureAirGlyphFallback = (grapheme, fontSize) => {
 function layoutAirGlyphs(text, options) {
   var _options$lineHeight, _options$letterSpacin, _options$maxWidth, _options$measure;
   const fontSize = options.fontSize;
-  if (!Number.isFinite(fontSize) || fontSize <= 0) fail$3(`fontSize must be positive, got ${options.fontSize}`);
+  if (!Number.isFinite(fontSize) || fontSize <= 0) fail$5(`fontSize must be positive, got ${options.fontSize}`);
   const lineHeight = (_options$lineHeight = options.lineHeight) !== null && _options$lineHeight !== void 0 ? _options$lineHeight : Math.ceil(fontSize * 1.25);
   const letterSpacing = (_options$letterSpacin = options.letterSpacing) !== null && _options$letterSpacin !== void 0 ? _options$letterSpacin : 0;
   const maxWidth = (_options$maxWidth = options.maxWidth) !== null && _options$maxWidth !== void 0 ? _options$maxWidth : 0;
@@ -184420,7 +190137,7 @@ function layoutAirGlyphs(text, options) {
     height: lineHeight
   };
   const total = getSymbolLength(text);
-  if (total > MAX_GLYPHS) fail$3(`string has ${total} graphemes, the limit is ${MAX_GLYPHS}`);
+  if (total > MAX_GLYPHS) fail$5(`string has ${total} graphemes, the limit is ${MAX_GLYPHS}`);
   const rows = [];
   let row = [];
   let penX = 0;
@@ -184741,7 +190458,7 @@ let AirGlyphText = (_dec$9 = ccclass$x('AirGlyphText'), _dec2$7 = requireCompone
   }
   set fontSize(value) {
     if (value === this._fontSize) return;
-    if (!Number.isFinite(value) || value <= 0) fail$3(`fontSize must be positive, got ${value}`);
+    if (!Number.isFinite(value) || value <= 0) fail$5(`fontSize must be positive, got ${value}`);
     this._fontSize = value;
     this._lineHeight = Math.ceil(value * 1.25);
     this._invalidate();
@@ -184751,7 +190468,7 @@ let AirGlyphText = (_dec$9 = ccclass$x('AirGlyphText'), _dec2$7 = requireCompone
   }
   set lineHeight(value) {
     if (value === this._lineHeight) return;
-    if (!Number.isFinite(value) || value <= 0) fail$3(`lineHeight must be positive, got ${value}`);
+    if (!Number.isFinite(value) || value <= 0) fail$5(`lineHeight must be positive, got ${value}`);
     this._lineHeight = value;
     this._invalidate();
   }
@@ -184768,7 +190485,7 @@ let AirGlyphText = (_dec$9 = ccclass$x('AirGlyphText'), _dec2$7 = requireCompone
   }
   set maxWidth(value) {
     if (value === this._maxWidth) return;
-    if (value < 0) fail$3(`maxWidth must be >= 0, got ${value}`);
+    if (value < 0) fail$5(`maxWidth must be >= 0, got ${value}`);
     this._maxWidth = value;
     this._invalidate();
   }
@@ -184777,7 +190494,7 @@ let AirGlyphText = (_dec$9 = ccclass$x('AirGlyphText'), _dec2$7 = requireCompone
   }
   set horizontalAlign(value) {
     if (value === this._horizontalAlign) return;
-    if (value !== 'left' && value !== 'center' && value !== 'right') fail$3(`unknown horizontalAlign ${value}`);
+    if (value !== 'left' && value !== 'center' && value !== 'right') fail$5(`unknown horizontalAlign ${value}`);
     this._horizontalAlign = value;
     this._invalidate();
   }
@@ -184883,8 +190600,8 @@ let AirGlyphText = (_dec$9 = ccclass$x('AirGlyphText'), _dec2$7 = requireCompone
   }
   setCharacterAlpha(index, alpha) {
     const count = this.characterCount;
-    if (index < 0 || index >= count) fail$3(`character index ${index} out of range 0..${count - 1}`);
-    if (!Number.isFinite(alpha) || alpha < 0 || alpha > 1) fail$3(`alpha must be in [0,1], got ${alpha}`);
+    if (index < 0 || index >= count) fail$5(`character index ${index} out of range 0..${count - 1}`);
+    if (!Number.isFinite(alpha) || alpha < 0 || alpha > 1) fail$5(`alpha must be in [0,1], got ${alpha}`);
     if (!this._alphas) this._alphas = new Array(count).fill(1);
     if (this._alphas[index] === alpha) return;
     this._alphas[index] = alpha;
@@ -185182,7 +190899,7 @@ let AirGlyphIconLayer = (_dec$8 = ccclass$x('AirGlyphIconLayer'), _dec2$6 = requ
 var _dec$7, _dec2$5, _class$7;
 const LONG_PUNCTUATION = '.!?…。！？';
 const MIDDLE_PUNCTUATION = ',;:—、，；：';
-function fail$2(message) {
+function fail$4(message) {
   const error = new Error(`AIR_E_TYPEWRITER: ${message}`);
   Object.assign(error, {
     code: 'AIR_E_TYPEWRITER'
@@ -185229,7 +190946,7 @@ let AirTypewriter = (_dec$7 = ccclass$x('AirTypewriter'), _dec2$5 = requireCompo
   get glyphText() {
     if (!this._text) {
       this._text = this.getComponent(AirGlyphText);
-      if (!this._text) fail$2('requires an AirGlyphText on the same node');
+      if (!this._text) fail$4('requires an AirGlyphText on the same node');
     }
     return this._text;
   }
@@ -185268,7 +190985,6 @@ let AirTypewriter = (_dec$7 = ccclass$x('AirTypewriter'), _dec2$5 = requireCompo
     if (this.hideAppearancesOnSkip) target.clearCharacterAlphas();
     if (this._hiding) {
       var _this$onTextDisappear;
-      this._emitRange(this._index, 0);
       this._index = 0;
       target.maxVisibleCharacters = 0;
       this._hiding = false;
@@ -185276,7 +190992,14 @@ let AirTypewriter = (_dec$7 = ccclass$x('AirTypewriter'), _dec2$5 = requireCompo
       return;
     }
     if (!this._showing) return;
-    this._emitRange(this._index, count);
+    if (this.triggerEventsOnSkip) {
+      const revision = this._passRevision;
+      for (let i = this._index; i < count; i++) {
+        var _this$onCharacterVisi, _target$glyphAt$char, _target$glyphAt;
+        (_this$onCharacterVisi = this.onCharacterVisible) == null ? void 0 : _this$onCharacterVisi.call(this, (_target$glyphAt$char = (_target$glyphAt = target.glyphAt(i)) == null ? void 0 : _target$glyphAt.char) !== null && _target$glyphAt$char !== void 0 ? _target$glyphAt$char : '');
+        if (revision !== this._passRevision) return;
+      }
+    }
     this._index = count;
     target.maxVisibleCharacters = Infinity;
     this._showing = false;
@@ -185301,7 +191024,7 @@ let AirTypewriter = (_dec$7 = ccclass$x('AirTypewriter'), _dec2$5 = requireCompo
   }
   update(dt) {
     if (!this._showing && !this._hiding) return;
-    if (dt < 0 || !Number.isFinite(dt)) fail$2(`dt must be a finite number >= 0, got ${dt}`);
+    if (dt < 0 || !Number.isFinite(dt)) fail$4(`dt must be a finite number >= 0, got ${dt}`);
     this._timer += dt;
     let guard = 0;
     while ((this._showing || this._hiding) && this._timer >= this._currentWait() && guard++ < 4096) {
@@ -185310,7 +191033,7 @@ let AirTypewriter = (_dec$7 = ccclass$x('AirTypewriter'), _dec2$5 = requireCompo
     }
   }
   _stepShow() {
-    var _target$glyphAt$char, _target$glyphAt, _this$onCharacterVisi;
+    var _target$glyphAt$char2, _target$glyphAt2, _this$onCharacterVisi2;
     const target = this.glyphText;
     const count = target.characterCount;
     if (this._index >= count) {
@@ -185318,9 +191041,9 @@ let AirTypewriter = (_dec$7 = ccclass$x('AirTypewriter'), _dec2$5 = requireCompo
       return;
     }
     target.maxVisibleCharacters = this._index + 1;
-    const grapheme = (_target$glyphAt$char = (_target$glyphAt = target.glyphAt(this._index)) == null ? void 0 : _target$glyphAt.char) !== null && _target$glyphAt$char !== void 0 ? _target$glyphAt$char : '';
+    const grapheme = (_target$glyphAt$char2 = (_target$glyphAt2 = target.glyphAt(this._index)) == null ? void 0 : _target$glyphAt2.char) !== null && _target$glyphAt$char2 !== void 0 ? _target$glyphAt$char2 : '';
     const revision = this._passRevision;
-    (_this$onCharacterVisi = this.onCharacterVisible) == null ? void 0 : _this$onCharacterVisi.call(this, grapheme);
+    (_this$onCharacterVisi2 = this.onCharacterVisible) == null ? void 0 : _this$onCharacterVisi2.call(this, grapheme);
     if (revision !== this._passRevision) return;
     this._index++;
     this._pendingWait = this._index >= count ? this.waitForLastCharacter : this._waitOf(target, this._index);
@@ -185342,14 +191065,6 @@ let AirTypewriter = (_dec$7 = ccclass$x('AirTypewriter'), _dec2$5 = requireCompo
     this._showing = false;
     target.maxVisibleCharacters = Infinity;
     (_this$onTextShowed2 = this.onTextShowed) == null ? void 0 : _this$onTextShowed2.call(this);
-  }
-  _emitRange(from, to) {
-    if (!this.triggerEventsOnSkip || to <= from) return;
-    const target = this.glyphText;
-    for (let i = from; i < to; i++) {
-      var _this$onCharacterVisi2, _target$glyphAt$char2, _target$glyphAt2;
-      (_this$onCharacterVisi2 = this.onCharacterVisible) == null ? void 0 : _this$onCharacterVisi2.call(this, (_target$glyphAt$char2 = (_target$glyphAt2 = target.glyphAt(i)) == null ? void 0 : _target$glyphAt2.char) !== null && _target$glyphAt$char2 !== void 0 ? _target$glyphAt$char2 : '');
-    }
   }
   _currentWait() {
     return this._hiding ? this._hideWait() : this._pendingWait;
@@ -186306,18 +192021,18 @@ function upperBound(times, value) {
   return lo;
 }
 
-function fail$1(message) {
+function fail$3(message) {
   throw Object.assign(new Error('[AIR_E_I18N] ' + message), {
     code: 'AIR_E_I18N'
   });
 }
 const intl = Intl;
 const canonical = locale => {
-  if (typeof intl.getCanonicalLocales !== 'function') fail$1('Intl.getCanonicalLocales unavailable');
+  if (typeof intl.getCanonicalLocales !== 'function') fail$3('Intl.getCanonicalLocales unavailable');
   try {
-    return intl.getCanonicalLocales(locale)[0] || fail$1('empty locale');
+    return intl.getCanonicalLocales(locale)[0] || fail$3('empty locale');
   } catch {
-    return fail$1('invalid locale: ' + locale);
+    return fail$3('invalid locale: ' + locale);
   }
 };
 function parents(locale) {
@@ -186340,27 +192055,27 @@ function createAirI18n(options) {
   const defaultLocale = canonical(options.fallbackLocale);
   for (const [rawLocale, entries] of Object.entries(options.catalogs)) {
     const locale = canonical(rawLocale);
-    if (catalogs.has(locale)) fail$1('duplicate locale: ' + locale);
+    if (catalogs.has(locale)) fail$3('duplicate locale: ' + locale);
     const messages = new Map();
     for (const [key, value] of Object.entries(entries)) {
-      if (!key) fail$1('empty message key in ' + locale);
+      if (!key) fail$3('empty message key in ' + locale);
       if (typeof value === 'string') messages.set(key, value);else {
         if (!value || typeof value !== 'object' || !own(value, 'other') || typeof value.other !== 'string') {
-          fail$1('plural requires other: ' + locale + '/' + key);
+          fail$3('plural requires other: ' + locale + '/' + key);
         }
         const copy = Object.create(null);
         for (const [category, template] of Object.entries(value)) {
-          if (!categories.has(category) || typeof template !== 'string') fail$1('invalid plural category: ' + locale + '/' + key);
+          if (!categories.has(category) || typeof template !== 'string') fail$3('invalid plural category: ' + locale + '/' + key);
           copy[category] = template;
         }
-        if (!intl.PluralRules || !intl.PluralRules.supportedLocalesOf([locale]).length) fail$1('plural rules unsupported: ' + locale);
+        if (!intl.PluralRules || !intl.PluralRules.supportedLocalesOf([locale]).length) fail$3('plural rules unsupported: ' + locale);
         rules.set(locale, new intl.PluralRules(locale));
         messages.set(key, Object.freeze(copy));
       }
     }
     catalogs.set(locale, messages);
   }
-  if (!catalogs.has(defaultLocale)) fail$1('fallback catalog missing: ' + defaultLocale);
+  if (!catalogs.has(defaultLocale)) fail$3('fallback catalog missing: ' + defaultLocale);
   let locale = canonical((_options$locale = options.locale) !== null && _options$locale !== void 0 ? _options$locale : defaultLocale);
   return {
     get locale() {
@@ -186379,24 +192094,24 @@ function createAirI18n(options) {
         if (typeof message === 'string') template = message;else {
           var _message$category;
           const count = own(params, 'count') ? params.count : undefined;
-          if (typeof count !== 'number' || !Number.isFinite(count)) fail$1('finite count required: ' + key);
+          if (typeof count !== 'number' || !Number.isFinite(count)) fail$3('finite count required: ' + key);
           const category = rules.get(candidate).select(count);
           template = (_message$category = message[category]) !== null && _message$category !== void 0 ? _message$category : message.other;
         }
         return template.replace(tokens, (_, name) => {
           const value = own(params, name) ? params[name] : undefined;
           if (typeof value !== 'string' && (typeof value !== 'number' || !Number.isFinite(value))) {
-            return fail$1('missing/invalid parameter ' + name + ': ' + key);
+            return fail$3('missing/invalid parameter ' + name + ': ' + key);
           }
           return String(value);
         });
       }
-      return fail$1('missing message: ' + key + ' (' + locale + ')');
+      return fail$3('missing message: ' + key + ' (' + locale + ')');
     }
   };
 }
 
-function fail(detail) {
+function fail$2(detail) {
   throw Object.assign(new Error('[AIR_E_MANIFEST] ' + detail), {
     code: 'AIR_E_MANIFEST'
   });
@@ -186408,26 +192123,26 @@ const safePart = part => portableID.test(part) && !part.endsWith('.') && !reserv
 const relativePath = path => path.split('/').every(safePart);
 const less = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 function createAirGameManifest(input) {
-  if (!input || input.version !== 1 || !Array.isArray(input.assets)) fail('unsupported manifest version/shape');
+  if (!input || input.version !== 1 || !Array.isArray(input.assets)) fail$2('unsupported manifest version/shape');
   const records = new Map();
   const paths = new Set();
   for (const asset of input.assets) {
     if (!asset || typeof asset.id !== 'string' || !safePart(asset.id) || records.has(asset.id)) {
-      fail('invalid or duplicate asset id: ' + (asset == null ? void 0 : asset.id));
+      fail$2('invalid or duplicate asset id: ' + (asset == null ? void 0 : asset.id));
     }
     if (typeof asset.path !== 'string' || !relativePath(asset.path) || paths.has(asset.path.toLowerCase())) {
-      fail('invalid or conflicting portable path: ' + asset.path);
+      fail$2('invalid or conflicting portable path: ' + asset.path);
     }
     if (typeof asset.pack !== 'string' || !safePart(asset.pack) || asset.pack !== asset.pack.toLowerCase()) {
-      fail('invalid package: ' + asset.pack);
+      fail$2('invalid package: ' + asset.pack);
     }
     if (!Number.isSafeInteger(asset.bytes) || asset.bytes < 0 || typeof asset.sha256 !== 'string' || !hash.test(asset.sha256)) {
-      fail('invalid byte identity: ' + asset.id);
+      fail$2('invalid byte identity: ' + asset.id);
     }
     if (!Array.isArray(asset.dependencies) || !asset.dependencies.every(d => typeof d === 'string' && safePart(d)) || new Set(asset.dependencies).size !== asset.dependencies.length) {
-      fail('invalid or duplicate dependency: ' + asset.id);
+      fail$2('invalid or duplicate dependency: ' + asset.id);
     }
-    if (typeof asset.license !== 'string' || !asset.license.trim()) fail('license declaration missing: ' + asset.id);
+    if (typeof asset.license !== 'string' || !asset.license.trim()) fail$2('license declaration missing: ' + asset.id);
     paths.add(asset.path.toLowerCase());
     records.set(asset.id, Object.freeze({
       id: asset.id,
@@ -186442,7 +192157,7 @@ function createAirGameManifest(input) {
   const assets = Object.freeze([...records.values()].sort((a, b) => less(a.id, b.id)));
   const get = id => {
     var _records$get;
-    return (_records$get = records.get(id)) !== null && _records$get !== void 0 ? _records$get : fail('unknown asset: ' + id);
+    return (_records$get = records.get(id)) !== null && _records$get !== void 0 ? _records$get : fail$2('unknown asset: ' + id);
   };
   const order = ids => {
     const state = new Map();
@@ -186461,7 +192176,7 @@ function createAirGameManifest(input) {
           continue;
         }
         if (state.get(step.id) === 2) continue;
-        if (state.get(step.id) === 1) fail('cyclic asset dependency: ' + step.id);
+        if (state.get(step.id) === 1) fail$2('cyclic asset dependency: ' + step.id);
         const asset = get(step.id);
         state.set(step.id, 1);
         stack.push({
@@ -186491,13 +192206,13 @@ function createAirGameManifest(input) {
     },
     async verify(id, bytes) {
       const record = get(id);
-      if (!(bytes instanceof Uint8Array) || bytes.byteLength !== record.bytes) fail('byte length mismatch: ' + id);
+      if (!(bytes instanceof Uint8Array) || bytes.byteLength !== record.bytes) fail$2('byte length mismatch: ' + id);
       const copy = new Uint8Array(bytes);
       const subtle = typeof crypto !== 'undefined' ? crypto.subtle : undefined;
-      if (!subtle) fail('SHA-256 unavailable (requires a secure context)');
+      if (!subtle) fail$2('SHA-256 unavailable (requires a secure context)');
       const digest = new Uint8Array(await subtle.digest('SHA-256', copy));
       const actual = Array.from(digest, b => b.toString(16).padStart(2, '0')).join('');
-      if (actual !== record.sha256) fail('SHA-256 mismatch: ' + id);
+      if (actual !== record.sha256) fail$2('SHA-256 mismatch: ' + id);
       return copy;
     }
   };
@@ -186681,6 +192396,318 @@ function createAirAssetPacks(options) {
       queue.length = 0;
       for (const entry of idle) remove(entry);
     }
+  };
+}
+
+const entries = [[37, Format.RGBA8, 1, 1, 4, 1], [43, Format.SRGB8_A8, 1, 1, 4, 1, true], [97, Format.RGBA16F, 1, 1, 8, 2], [109, Format.RGBA32F, 1, 1, 16, 4], [131, Format.BC1, 128, 4, 8, 1], [132, Format.BC1_SRGB, 128, 4, 8, 1, true], [133, Format.BC1_ALPHA, 128, 4, 8, 1], [134, Format.BC1_SRGB_ALPHA, 128, 4, 8, 1, true], [135, Format.BC2, 129, 4, 16, 1], [136, Format.BC2_SRGB, 129, 4, 16, 1, true], [137, Format.BC3, 130, 4, 16, 1], [138, Format.BC3_SRGB, 130, 4, 16, 1, true], [139, Format.BC4, 131, 4, 8, 1], [140, Format.BC4_SNORM, 131, 4, 8, 1], [141, Format.BC5, 132, 4, 16, 1], [142, Format.BC5_SNORM, 132, 4, 16, 1], [143, Format.BC6H_UF16, 133, 4, 16, 1], [144, Format.BC6H_SF16, 133, 4, 16, 1], [145, Format.BC7, 134, 4, 16, 1], [146, Format.BC7_SRGB, 134, 4, 16, 1, true], [157, Format.ASTC_RGBA_4X4, 162, 4, 16, 1]];
+const formats = new Map(entries.map(([vk, format, model, block, bytes, componentBytes, srgb]) => [vk, {
+  format,
+  model,
+  block,
+  bytes,
+  componentBytes,
+  srgb: !!srgb
+}]));
+function fail$1(code, reason) {
+  throw Object.assign(new Error('[AIR_E_KTX2_' + code + '] ' + reason), {
+    code: 'AIR_E_KTX2_' + code
+  });
+}
+function readAirNativeKTX2(bytes) {
+  if (!isKTX2(bytes) || bytes.length < 104) fail$1('HEADER', 'expected a KTX2 header and level index');
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength),
+    u = o => v.getUint32(o, true);
+  const vkFormat = u(12),
+    f = formats.get(vkFormat);
+  if (!f) fail$1('FORMAT', vkFormat === 0 ? 'VK_FORMAT_UNDEFINED requires a Basis or other decoder' : 'unsupported vkFormat ' + vkFormat);
+  if (u(44) !== 0) fail$1('COMPRESSION', 'native route requires supercompressionScheme NONE');
+  const width = u(20),
+    height = u(24),
+    rawDepth = u(28),
+    depth = rawDepth || 1,
+    rawLayers = u(32),
+    faces = u(36),
+    n = u(40);
+  if (!width || !height || width > 16384 || height > 16384 || depth > 16384 || rawLayers > 65535 || faces !== 1 && faces !== 6 || faces === 6 && (rawDepth || rawLayers || width !== height) || rawDepth && rawLayers) fail$1('DIMENSION', 'expected a 2D, 2D array, cube or 3D native texture');
+  if (!n || n > 1 + Math.floor(Math.log2(Math.max(width, height, depth))) || 80 + n * 24 > bytes.length) fail$1('LEVELS', 'invalid or implicit mip chain');
+  const layers = faces === 6 ? 6 : Math.max(rawLayers, 1),
+    type = faces === 6 ? TextureType.CUBE : rawDepth ? TextureType.TEX3D : rawLayers ? TextureType.TEX2D_ARRAY : TextureType.TEX2D;
+  const dfd = u(48),
+    dfdLength = u(52),
+    kvd = u(56),
+    kvdLength = u(60),
+    indexEnd = 80 + n * 24;
+  if (u(16) !== f.componentBytes || dfd < indexEnd || dfd % 4 || dfdLength < 44 || dfd + dfdLength > bytes.length || u(dfd) !== dfdLength || u(dfd + 4) !== 0 || v.getUint16(dfd + 8, true) !== 2 || v.getUint16(dfd + 10, true) !== dfdLength - 4 || (dfdLength - 28) % 16 || v.getUint8(dfd + 12) !== f.model || v.getUint8(dfd + 14) !== (f.srgb ? 2 : 1) || v.getUint8(dfd + 16) !== f.block - 1 || v.getUint8(dfd + 17) !== f.block - 1 || v.getUint16(dfd + 18, true) !== 0 || v.getUint8(dfd + 20) !== f.bytes || bytes.subarray(dfd + 21, dfd + 28).some(b => b !== 0)) fail$1('DESCRIPTOR', 'basic DFD must match the native vkFormat, transfer, block and plane');
+  if (kvdLength && (kvd < dfd + dfdLength || kvd % 4 || kvd + kvdLength > bytes.length) || !kvdLength && kvd || u(64) || u(68) || u(72) || u(76)) fail$1('METADATA', 'invalid metadata sections for native storage');
+  const asciiIs = (raw, s) => raw.length === s.length && raw.every((byte, i) => byte === s.charCodeAt(i));
+  for (let cursor = kvd; cursor < kvd + kvdLength;) {
+    if (cursor + 4 > kvd + kvdLength) fail$1('METADATA', 'incomplete key header');
+    const size = u(cursor),
+      begin = cursor + 4,
+      end = begin + size,
+      next = begin + Math.ceil(size / 4) * 4;
+    if (!size || next > kvd + kvdLength) fail$1('METADATA', 'incomplete metadata entry');
+    const raw = bytes.subarray(begin, end),
+      terminator = raw.indexOf(0);
+    if (terminator <= 0) fail$1('METADATA', 'invalid metadata key');
+    const key = raw.subarray(0, terminator),
+      swizzle = asciiIs(key, 'KTXswizzle'),
+      orientation = asciiIs(key, 'KTXorientation');
+    if (swizzle || orientation) {
+      const value = raw.subarray(terminator + 1, raw[raw.length - 1] === 0 ? raw.length - 1 : raw.length);
+      if (!asciiIs(value, swizzle ? 'rgba' : rawDepth ? 'rdi' : 'rd')) fail$1('LAYOUT', 'unsupported swizzle or orientation');
+    }
+    cursor = next;
+  }
+  const u64 = offset => {
+    const hi = u(offset + 4);
+    if (hi > 0x1fffff) fail$1('LEVELS', 'level offset/size is not a safe integer');
+    return hi * 0x100000000 + u(offset);
+  };
+  const metaEnd = Math.max(dfd + dfdLength, kvd + kvdLength),
+    levels = [];
+  let previous = bytes.length;
+  for (let i = 0; i < n; i++) {
+    const entry = 80 + i * 24,
+      start = u64(entry),
+      length = u64(entry + 8),
+      unpacked = u64(entry + 16);
+    const w = Math.max(width >>> i, 1),
+      h = Math.max(height >>> i, 1),
+      d = Math.max(depth >>> i, 1);
+    const slice = FormatSize(f.format, w, h, d),
+      expected = slice * layers;
+    if (!Number.isSafeInteger(expected) || start < metaEnd || start % Math.max(4, f.bytes) || length !== expected || unpacked !== length || start + length > previous) fail$1('LEVELS', 'incorrect mip length, order or alignment at level ' + i);
+    previous = start;
+    const images = [];
+    for (let j = 0; j < layers; j++) images.push(bytes.subarray(start + j * slice, start + (j + 1) * slice));
+    levels.push({
+      width: w,
+      height: h,
+      depth: d,
+      images
+    });
+  }
+  return {
+    vkFormat,
+    format: f.format,
+    colorSpace: f.srgb ? 'srgb' : 'linear',
+    type,
+    width,
+    height,
+    depth,
+    layers,
+    levels
+  };
+}
+function createAirNativeKTX2Texture(device, bytes, options = {}) {
+  const source = readAirNativeKTX2(bytes),
+    caps = device.capabilities;
+  if (options.role === 'data' && source.colorSpace === 'srgb') fail$1('COLOR_SPACE', 'normal and other data textures require a linear source');
+  if (!(device.getFormatFeatures(source.format) & FormatFeatureBit.SAMPLED_TEXTURE)) fail$1('DEVICE_FORMAT', 'device cannot sample ' + Format[source.format]);
+  const limit = source.type === TextureType.CUBE ? caps.maxCubeMapTextureSize : source.type === TextureType.TEX3D ? caps.max3DTextureSize : caps.maxTextureSize;
+  if (Math.max(source.width, source.height, source.depth) > limit || source.type === TextureType.TEX2D_ARRAY && source.layers > caps.maxArrayTextureLayers) fail$1('DEVICE_LIMIT', 'texture exceeds the device dimension or layer limit');
+  const texture = device.createTexture(new TextureInfo(source.type, TextureUsageBit.SAMPLED | TextureUsageBit.TRANSFER_DST | TextureUsageBit.TRANSFER_SRC, source.format, source.width, source.height, 0, source.layers, source.levels.length, undefined, source.depth));
+  try {
+    const componentBytes = formats.get(source.vkFormat).componentBytes;
+    const views = [],
+      regions = [];
+    source.levels.forEach((level, i) => {
+      const r = new BufferTextureCopy();
+      r.texExtent.width = level.width;
+      r.texExtent.height = level.height;
+      r.texExtent.depth = level.depth;
+      r.texSubres.mipLevel = i;
+      r.texSubres.layerCount = source.layers;
+      for (const image of level.images) {
+        views.push(image.byteOffset % componentBytes ? new Uint8Array(image) : image);
+      }
+      regions.push(r);
+    });
+    device.copyBuffersToTexture(views, texture, regions);
+    return texture;
+  } catch (e) {
+    texture.destroy();
+    throw e;
+  }
+}
+
+function readAirRawASTC(bytes) {
+  if (bytes.length < 16 || bytes[0] !== 0x13 || bytes[1] !== 0xab || bytes[2] !== 0xa1 || bytes[3] !== 0x5c) {
+    throw new Error('AIR_E_ASTC_HEADER: expected standalone ASTC');
+  }
+  const image = ImageAsset.parseCompressedTextures(bytes, compressType.ASTC);
+  return {
+    width: image.width,
+    height: image.height,
+    format: image.format,
+    data: image._data
+  };
+}
+function createAirRawASTCTexture(device, bytes, colorSpace) {
+  const source = readAirRawASTC(bytes);
+  if (colorSpace !== 'linear' && colorSpace !== 'srgb') throw new Error('AIR_E_ASTC_COLOR_SPACE: explicit color space required');
+  const format = colorSpace === 'linear' ? source.format : source.format - Format.ASTC_RGBA_4X4 + Format.ASTC_SRGBA_4X4;
+  if (!(device.getFormatFeatures(format) & FormatFeatureBit.SAMPLED_TEXTURE)) {
+    throw Object.assign(new Error('AIR_E_ASTC_DEVICE_FORMAT: ' + Format[format]), {
+      code: 'AIR_E_ASTC_DEVICE_FORMAT'
+    });
+  }
+  if (Math.max(source.width, source.height) > device.capabilities.maxTextureSize) throw new Error('AIR_E_ASTC_DEVICE_LIMIT');
+  const block = formatAlignment(format);
+  if (device.gfxAPI === API.WEBGPU && (source.width % block.width || source.height % block.height)) {
+    throw Object.assign(new Error('AIR_E_ASTC_DEVICE_LAYOUT: WebGPU requires a block-aligned base level'), {
+      code: 'AIR_E_ASTC_DEVICE_LAYOUT'
+    });
+  }
+  const texture = device.createTexture(new TextureInfo(TextureType.TEX2D, TextureUsageBit.SAMPLED | TextureUsageBit.TRANSFER_DST, format, source.width, source.height));
+  try {
+    const region = new BufferTextureCopy();
+    region.texExtent.width = source.width;
+    region.texExtent.height = source.height;
+    device.copyBuffersToTexture([source.data], texture, [region]);
+    return texture;
+  } catch (error) {
+    texture.destroy();
+    throw error;
+  }
+}
+
+const fail = (code, message) => {
+  throw Object.assign(new Error(`[${code}] ${message}`), {
+    code
+  });
+};
+function nativeDevice(device) {
+  if (device.gfxAPI === API.WEBGPU) return assertWebGPUDeviceActive(device);
+  if (device.gfxAPI === API.WEBGL2) {
+    const gl = device.gl;
+    assertWebGL2ContextActive(gl);
+    return gl;
+  }
+  return fail('AIR_E_TEXTURE_LEASE_BACKEND', 'Shared native textures require WebGL2 or WebGPU.');
+}
+function createAirSharedTexture(device, info, ownerScope) {
+  const native = nativeDevice(device),
+    desc = new TextureInfo().copy(info);
+  if (!(desc.usage & TextureUsageBit.SAMPLED) || desc.samples !== SampleCount.X1 || desc.externalRes) {
+    fail('AIR_E_TEXTURE_LEASE_SOURCE', 'Expected owned single-sampled texture with SAMPLED usage.');
+  }
+  if (!(device.getFormatFeatures(desc.format) & FormatFeatureBit.SAMPLED_TEXTURE)) {
+    fail('AIR_E_TEXTURE_LEASE_FORMAT', 'Device cannot sample this format.');
+  }
+  const source = device.createTexture(desc),
+    handle = source.getTextureHandle();
+  if (!handle) {
+    source.destroy();
+    fail('AIR_E_TEXTURE_LEASE_SOURCE', 'Device did not allocate an owned texture.');
+  }
+  let ownerReleased = false,
+    destroyed = false,
+    leases = 0,
+    unregisterOwner;
+  function current() {
+    if (destroyed) fail('AIR_E_TEXTURE_LEASE_DISPOSED', 'Source has been released.');
+    if (nativeDevice(device) !== native || source.getTextureHandle() !== handle || source.info.width !== desc.width || source.info.height !== desc.height || source.info.depth !== desc.depth || source.info.format !== desc.format || source.info.levelCount !== desc.levelCount || source.info.layerCount !== desc.layerCount) {
+      fail('AIR_E_TEXTURE_LEASE_GENERATION', 'Source storage changed; create a new owner instead of reusing stale views.');
+    }
+  }
+  function finish() {
+    if (ownerReleased && leases === 0 && !destroyed) {
+      destroyed = true;
+      source.destroy();
+    }
+  }
+  function releaseOwner() {
+    if (ownerReleased) return;
+    ownerReleased = true;
+    unregisterOwner == null ? void 0 : unregisterOwner();
+    unregisterOwner = undefined;
+    finish();
+  }
+  try {
+    if (ownerScope) unregisterOwner = ownerScope.own(releaseOwner, 'shared-texture-source');
+  } catch (error) {
+    releaseOwner();
+    throw error;
+  }
+  return {
+    get state() {
+      return Object.freeze({
+        ownerReleased,
+        leases,
+        destroyed
+      });
+    },
+    upload(buffers, regions) {
+      if (ownerReleased) fail('AIR_E_TEXTURE_LEASE_OWNER', 'Source owner no longer admits uploads.');
+      current();
+      if (!(desc.usage & TextureUsageBit.TRANSFER_DST)) fail('AIR_E_TEXTURE_LEASE_USAGE', 'Source does not allow uploads.');
+      device.copyBuffersToTexture(buffers, source, regions);
+    },
+    acquire(options = {}) {
+      if (ownerReleased) fail('AIR_E_TEXTURE_LEASE_OWNER', 'Source owner no longer admits leases.');
+      current();
+      let nativeView,
+        unregister,
+        released = false;
+      if (options.view) {
+        const v = options.view,
+          values = [v.baseLevel, v.levelCount, v.baseLayer, v.layerCount];
+        if (device.gfxAPI !== API.WEBGPU || desc.type !== TextureType.TEX2D && desc.type !== TextureType.TEX2D_ARRAY) {
+          fail('AIR_E_TEXTURE_LEASE_VIEW_UNSUPPORTED', 'Sampling subresource views require WebGPU 2D/array storage.');
+        }
+        if (!values.every(Number.isSafeInteger) || v.baseLevel < 0 || v.baseLayer < 0 || v.levelCount < 1 || v.layerCount < 1 || v.baseLevel + v.levelCount > desc.levelCount || v.baseLayer + v.layerCount > desc.layerCount) {
+          fail('AIR_E_TEXTURE_LEASE_VIEW_RANGE', 'Requested subresources exceed the original allocation.');
+        }
+        nativeView = device.createTexture(new TextureViewInfo(source, v.layerCount === 1 ? TextureType.TEX2D : TextureType.TEX2D_ARRAY, desc.format, v.baseLevel, v.levelCount, v.baseLayer, v.layerCount));
+      }
+      let sampler;
+      try {
+        var _options$sampler;
+        sampler = device.getSampler((_options$sampler = options.sampler) !== null && _options$sampler !== void 0 ? _options$sampler : new SamplerInfo());
+      } catch (error) {
+        var _nativeView;
+        (_nativeView = nativeView) == null ? void 0 : _nativeView.destroy();
+        throw error;
+      }
+      leases++;
+      function live() {
+        if (released) fail('AIR_E_TEXTURE_LEASE_DISPOSED', 'Consumer lease released.');
+        current();
+      }
+      function release() {
+        if (released) return;
+        released = true;
+        unregister == null ? void 0 : unregister();
+        try {
+          var _nativeView2;
+          (_nativeView2 = nativeView) == null ? void 0 : _nativeView2.destroy();
+        } finally {
+          leases--;
+          finish();
+        }
+      }
+      try {
+        if (options.scope) unregister = options.scope.own(release, 'shared-texture-view');
+      } catch (error) {
+        release();
+        throw error;
+      }
+      return {
+        get texture() {
+          var _nativeView3;
+          live();
+          return (_nativeView3 = nativeView) !== null && _nativeView3 !== void 0 ? _nativeView3 : source;
+        },
+        get sampler() {
+          live();
+          return sampler;
+        },
+        release
+      };
+    },
+    release: releaseOwner
   };
 }
 
@@ -188702,6 +194729,7 @@ function getExtensions(gl) {
     EXT_texture_filter_anisotropic: getExtension(gl, 'EXT_texture_filter_anisotropic'),
     EXT_color_buffer_half_float: getExtension(gl, 'EXT_color_buffer_half_float'),
     EXT_color_buffer_float: getExtension(gl, 'EXT_color_buffer_float'),
+    EXT_texture_compression_rgtc: getExtension(gl, 'EXT_texture_compression_rgtc'),
     WEBGL_compressed_texture_etc1: getExtension(gl, 'WEBGL_compressed_texture_etc1'),
     WEBGL_compressed_texture_etc: getExtension(gl, 'WEBGL_compressed_texture_etc'),
     WEBGL_compressed_texture_pvrtc: getExtension(gl, 'WEBGL_compressed_texture_pvrtc'),
@@ -189057,6 +195085,9 @@ class WebGL2Device extends Device {
       formatFeatures[Format.RG32F] |= FormatFeatureBit.LINEAR_FILTER;
     }
     const compressedFeature = FormatFeatureBit.SAMPLED_TEXTURE | FormatFeatureBit.LINEAR_FILTER;
+    if (exts.EXT_texture_compression_rgtc) {
+      setFormatFeature(formatFeatures, [Format.BC4, Format.BC4_SNORM, Format.BC5, Format.BC5_SNORM], compressedFeature);
+    }
     if (exts.WEBGL_compressed_texture_etc1) {
       formatFeatures[Format.ETC_RGB8] = compressedFeature;
     }
@@ -190632,5 +196663,5 @@ var legacy_rendering = /*#__PURE__*/Object.freeze({
 
 legacyCC.legacy_rendering = legacy_rendering;
 
-export { AIR_AUDIO_BUSES, AIR_BUILD_DATE, AIR_BUILD_NUMBER, AIR_ICON_PLACEHOLDER, AIR_INSTANCE_ATTRIBUTES, AIR_REVISION, AIR_SCREEN_PASS_LAYER, AIR_VERSION, Acceleration, AirActionError, AirAppImpl, AirBufferUpdateBatch, AirColorContractError, AirContentSizeFitter, AirFlatTrack, AirFlatTrackCursor, AirGlyphIconLayer, AirGlyphText, AirMRTTarget, AirPixelGrid, AirPixelPerfect, AirRenderGraph, AirRenderTarget, AirRenderTargetPool, AirTransmissionCapture, AirTypewriter, AirUIMesh, AlphaKey, AmbientInfo, AnimCurve, Animation$2 as Animation, AnimationClip, Animation$2 as AnimationComponent, AnimationManager, AnimationState$1 as AnimationState, Asset, AssetBank, AssetLibrary, AssetManager, AsyncDelegate, Atlas, AudioClip, AudioMixer, AudioPCMDataView, AudioService, AudioSource, AudioSource as AudioSourceComponent, BASELINE_RATIO, BITMASK_TAG, Node$1 as BaseNode, BaseRenderData, SkinnedMeshBatchRenderer as BatchedSkinningModelComponent, BatchingUtility, Billboard, BitMask, BitmapFont, BlockInputEvents, BlockInputEvents as BlockInputEventsComponent, BloomStage, BoxCharacterController, BoxCollider, BoxCollider2D, BoxCollider as BoxColliderComponent, BufferAsset, BuiltinResMgr, Burst, Button, Button as ButtonComponent, CCBoolean, CCClass, CCFloat, CCInteger, CCLoader, CCObject, CCObjectFlags, CCString, CacheMode, CachedArray, CallbacksInvoker, Camera, Camera as CameraComponent, Canvas, Canvas as CanvasComponent, CapsuleCharacterController, CapsuleCollider, CapsuleCollider as CapsuleColliderComponent, CharacterController, CharacterControllerContact, CircleCollider2D, Collider, Collider2D, Collider as ColliderComponent, Color, ColorKey, ColorOvertimeModule, CompactValueTypeArray, Component, ConeCollider, ConfigurableConstraint, ConstantForce, Constraint, Contact2DType, CurveRange, CylinderCollider, CylinderCollider as CylinderColliderComponent, DEFAULT_OCTREE_DEPTH, DEFAULT_WORLD_MAX_POS, DEFAULT_WORLD_MIN_POS, DebugMode, DebugView, DeferredPipeline, Details, DirectionalLight, DirectionalLight as DirectionalLightComponent, Director, DirectorEvent, DistanceJoint2D, DynamicAtlasManager, EAxisDirection, ECollider2DType, EColliderType, EJoint2DType, ENUM_TAG, EPSILON$3 as EPSILON, EPhysics2DDrawFlags, EPhysicsDrawFlags, ERaycast2DType, ERigidBody2DType, ERigidBodyType, EXT_MESHOPT_COMPRESSION, EasingMethod, EditBox, EditBox as EditBoxComponent, EditorExtendable, EffectAsset, EmptyDevice, Enum, Event, EventAcceleration, EventGamepad, EventHMD, EventHandheld, EventHandle, EventHandler, EventInfo, EventKeyboard, EventMouse, EventTarget, EventTouch, Eventify, ExtrapolationMode, FeedStatusController, FixedConstraint, FixedJoint2D, FogInfo, Font, ForceOvertimeModule, ForwardFlow, ForwardPipeline, ForwardStage, GCObject, GLTFAsset, GLTFError, GLTFExtensionRegistry, GLTFLoader, Game, GbufferStage, GeometryRenderer, Gradient, GradientRange, Graphics, Graphics as GraphicsComponent, HALF_PI, HingeConstraint, HingeJoint2D, HorizontalTextAlignment, HtmlTextParser, ImageAsset, Input, InstanceMaterialType, InstancedBuffer, Intersection2D, JavaScript, Joint2D, JsonAsset, KHR_DRACO_MESH_COMPRESSION, KHR_MESHOPT_COMPRESSION, KHR_MESH_QUANTIZATION, KTX2_RAW_MIME, KeyCode, LOD, LODGroup, LRUCache, Label, LabelAtlas, Label as LabelComponent, LabelOutline, LabelOutline as LabelOutlineComponent, LabelShadow, Layers, Layout$1 as Layout, Layout$1 as LayoutComponent, Light, Light as LightComponent, LightProbeInfo, LightingStage, LimitVelocityOvertimeModule, MATH_FLOAT_ARRAY, MIDDLE_RATIO, MainFlow, Mask, Mask as MaskComponent, MaskType, Mat3, Mat4, Material, MathBase, MaxDPR, Mesh, MeshBuffer, MeshCollider, MeshCollider as MeshColliderComponent, MeshRenderData, MeshRenderer, MissingScript, MobilityMode, MeshRenderer as ModelComponent, ModelRenderer, MotionStreak, MotionStreakAssemblerManager, MouseJoint2D, Node$1 as Node, NodeActivator, NodeEventType, NodePool, NodeSpace, NoiseModule, ObjectCurve, OctreeInfo, Overflow$1 as Overflow, PHYSICS_2D_PTM_RATIO, PageView, PageView as PageViewComponent, PageViewIndicator, PageViewIndicator as PageViewIndicatorComponent, ParticleAlignmentSpace, ParticleArcMode, ParticleAsset, ParticleCullingMode, Mode$1 as ParticleCurveMode, ParticleEmitLocation, ParticleModuleRandSeed, ParticleRenderMode, ParticleShapeType, ParticleSpace, ParticleSystem, ParticleSystem2D, ParticleSystem2DAssembler, ParticleTextureMode, ParticleTrailMode, ParticleUtils, PhysicsMaterial as PhysicMaterial, Physics2DManifoldType, Physics2DUtils, PhysicsGroup$1 as PhysicsGroup, PhysicsGroup2D, PhysicsLineStripCastResult, PhysicsMaterial, PhysicsRayResult, PhysicsSystem, PhysicsSystem2D, PipelineEventProcessor, PipelineEventType, PipelineInputAssemblerData, PipelineSceneData, PipelineStateManager, PlaneCollider, PointLight, PointToPointConstraint, PolygonCollider2D, Pool$1 as Pool, PostProcessStage, PostSettingsInfo, Prefab, PrefabLink, Primitive, PrivateNode, Profiler, ProgressBar, ProgressBar as ProgressBarComponent, QuadRenderData, Quat, QuatCurve, QuatInterpolationMode, RangedDirectionalLight, RatioSampler, RealCurve, RealInterpolationMode, Rect, RecyclePool, ReflectionProbe, ReflectionProbeFlow, ReflectionProbeManager, ReflectionProbeStage, ReflectionProbeType, RelativeJoint2D, UIRenderer as RenderComponent, RenderData$1 as RenderData, RenderFlow, RenderPipeline, RenderRoot2D, RenderStage, RenderTexture, UIRenderer as Renderable2D, ModelRenderer as RenderableComponent, Renderer, RenderingSubMesh, ResolutionPolicy, RichText as RichTextComponent, RigidBody, RigidBody2D, RigidBody as RigidBodyComponent, Root, RotationOvertimeModule, SUPPORTED_IMAGE_MIMES, SafeArea, SafeArea as SafeAreaComponent, Scene, SceneAsset, SceneGlobals, SceneStack, Scheduler, Script, ScrollBar, ScrollBar as ScrollBarComponent, ScrollView, ScrollView as ScrollViewComponent, Settings, SettingsCategory, ShadowFlow, ShadowStage, ShadowsInfo, ShapeModule, SimplexCollider, Size, SizeOvertimeModule, SkelAnimDataHub, SkeletalAnimation, SkeletalAnimation as SkeletalAnimationComponent, SkeletalAnimationState, Skeleton$1 as Skeleton, SkinInfo, SkinnedMeshBatchRenderer, SkinnedMeshRenderer, SkinnedMeshUnit, SkinnedMeshRenderer as SkinningModelComponent, SkinnedMeshUnit as SkinningModelUnit, SkyboxInfo, Slider, Slider as SliderComponent, SliderJoint2D, Socket, Sorting, Sorting2D, SortingLayers, SphereCollider, SphereCollider as SphereColliderComponent, SphereLight, SphereLight as SphereLightComponent, SpotLight, SpotLight as SpotLightComponent, SpringJoint2D, Sprite, SpriteAtlas, Sprite as SpriteComponent, SpriteFrame, SpriteFrameEvent, SpriteRenderer, StencilManager, SubContextView, System, SystemEvent, SystemEventType, SystemPriority, TRANSMISSION_LAYER, TTFFont, TWO_PI, TangentWeightMode, TerrainCollider, TextAsset, Texture2D, TextureAnimationModule, TextureCube, TiledLayer, TiledMap, TiledMapAsset, TiledObjectGroup, TiledTile, TiledUserNodeData, Toggle, Toggle as ToggleComponent, ToggleContainer, ToggleContainer as ToggleContainerComponent, Touch, TrailModule, TransformBit, Tween, TweenAction, TweenSystem, TypeScript, Batcher2D as UI, UIComponent, UICoordinateTracker, UICoordinateTracker as UICoordinateTrackerComponent, UIDrawBatch, UIMesh, UIMeshRenderer, UIMeshRenderer as UIModelComponent, UIOpacity, UIOpacity as UIOpacityComponent, UIRenderer as UIRenderable, UIRenderer, UIReorderComponent, UIStaticBatch, UIStaticBatch as UIStaticBatchComponent, UITransform, UITransform as UITransformComponent, vertexFormat as UIVertexFormat, engineVersion as VERSION, ValueType, Vec2, Vec3, Vec4, VelocityOvertimeModule, VerticalTextAlignment, VideoClip, VideoPlayer, View, ViewGroup, WebGL2Device, WebView, WheelJoint2D, Widget, Widget as WidgetComponent, WorkerPool, WorldNode3DToLocalNodeUI, WorldNode3DToWorldNodeUI, __checkObsoleteInNamespace__, __checkObsolete__, _decorator, _resetDebugSetting, absMax, absMaxComponent, airActionSourceKey, airGraphicsCommandsToSvg, airPixelOrtho, animation, applyMixins, approx, approxGE, approxGT, approxLE, approxLT, assert, assertID, assertIsNonNullable, assertIsTrue, assertValidSource, assertsArrayIndex, assetManager, attachAirBloom, attachAirMotionDriver, attachAirSpriteMask, attachAirVignette, attachContextHealth, bezier$1 as bezier, bezierByTime, binarySearch, binarySearchBy, binarySearchEpsilon, bindAirMotionNode, bindAirMotionOpacity, bindAirMotionUniform, bindAirPrefilteredEnvironment, bits, buildSkeletonTree, builtinResMgr, ccenum, cclegacy, checkWorkerScript, clamp$1 as clamp, clamp01, color$1 as color, compileAirFlatRealTrack, computeAirResolution, computeRatioByType, configureGLTFLoaderDefaults, convertUtils, createActionInput, createActionState, createAirAnimationBatch, createAirApp, createAirAssetPacks, createAirBone2dPlayer, createAirDOMOverlay, createAirFlatEvents, createAirGameManifest, createAirGlassDOMAdapter, createAirGlassLayer, createAirGpuParticleField, createAirGradientEffect, createAirHTMLSource, createAirI18n, createAirInstanceBatch, createAirInstanceMaterial, createAirMRTTarget, createAirMorphField, createAirMotionStagger, createAirMotionTimeline, createAirParticleSystem, createAirPhysicalMaterial, createAirPostProcess, createAirPrefilteredEnvironment, createAirRenderGraph, createAirRenderTarget, createAirRenderTargetPool, createAirResolutionManager, createAirScreenEffect, createAirScreenPass, createAirSkinnedGroup, createAirSoftParticleMaterial, createAirTextureSprite, createAirUIBlendScope, createAirUnlitFogEffect, createAirWebGPURenderTarget, createAtlasHandle, createAtlasSpriteFrame, createBitmapFont, createBox3DKinematicTarget, createDefaultPipeline, createDracoDecoder, createGamepadActionInput, createKTX2Transcoder, createMenuFocus, createMeshoptDecoder, createPrimitiveGeometry, createSessionGate, createSessionScope, createStepClock, createUICanvas, createWorker, debug, debugID, defaultTransmissionVisibility, deprecateModuleExportedName, describeAirTextureFormat, deserialize, deserializeTag, detectImageMime, director, disallowAnimation, displayName, displayOrder, dracoCompressionFactory, index$2 as dragonBones, drawAirGraphics, dynamicAtlasManager, easing, editable, editorExtrasTag, enumerableProps, equals$2 as equals, error$1 as error, errorID, find, flattenCodeArray, floatToHalf, forgetInterruptedActionSource, formerlySerializedAs$3 as formerlySerializedAs, fragmentText, frameObject, game, garbageCollectionManager, geometry, getAirHTMLSourceSupport, getBaselineOffset, getBox2D3Stats, getEnglishWordPartAtFirst, getEnglishWordPartAtLast, getError, getOptimalWorkerCount, getPathFromRoot, getPhaseID$1 as getPhaseID, getSerializationMetadata, getSymbolAt, getSymbolCodeAt, getSymbolLength, getWorkerCapabilities, getWorkerConcurrencyLimit, getWorldTransformUntilRoot, index$5 as gfx, graphicsAssemblerManager as graphicsAssembler, halfToFloat, input, inspectAirAnimationControllers, inspectAirDirectionalLights, inspectAirGeometry, inspectAirMaterial, inspectAirMeshMaterial, instantiate, instantiateTiledObjects, inverseLerp, isAirDepthFormat, isAirSRGBFormat, isCCClassOrFastDefined, isCCObject, isDisplayStats, isEnglishWordPartAtFirst, isEnglishWordPartAtLast, isKTX2, isKTX2Available, isMeshoptAvailable, isSupportStandardWorker, isTransmissionMaterial, isUnicodeCJK, isUnicodeSpace, isValid, isWorkerSupported, js$1 as js, labelAssembler, labelNode, layoutAirGlyphs, lerp, loadAssetAsync, loadAtlas, loadBitmapFont, loadBox2D3, loadTiledMap, loadWasmModuleSpine, loader, log, logID, macro, markAsWarning, mat4, math, measureAirGlyphFallback, index$6 as memop, mergeAirBufferUpdateRanges, meshQuantizationFactory, meshoptCompressionFactory, misc, murmurhash2_32_gc, native$1 as native, nextPow2, override$1 as override, parseAirGlyphTags, parseAtlasText, parseBone2dProject, parseFnt, path, physics, pingPong, define$1 as pipeline, index$1 as postProcess, preTransforms, prefilterAirEnvironment, primitives, profiler, pseudoRandom, pseudoRandomRange, pseudoRandomRangeInt, quat$1 as quat, queryBox3DCommittedColliders, queryBox3DCommittedRay, random$1 as random, randomRange, randomRangeInt, range$1 as range, rangeStep, rasterizeAirGraphics, readBox3DBodyMotion, readConstraintState as readBox3DConstraintState, rect, registerBox3DBeforeStep, registerGLTFLoader, removeProperty, renderer, rendering, repeat$2 as repeat, replaceActionInputBindings, replaceProperty, resolveAirPixelRatio, resolveAirTextureFormat, resources, restoreBindPose, safeMeasureText, sampleAirImageShape, sampleAirTextShape, sampleAirTriangleShape, sampleAnimationCurve, sampleBone2dProject, screen$1 as screen, selectPhysics2DBackend, selectPhysicsBackend, selector$1 as selector, serializable$c as serializable, serializeTag, setAirParticleForceField, setAirRenderScale, setDefaultLogTimes, setDisplayStats, setPropertyEnumType, setPropertyEnumTypeOnAttrs, setRandGenerator, setTextureSupportForTesting, settings, shift, size, slide, index$3 as sp, spriteAssembler, spriteNode, sys, systemEvent, tiledLayerAssembler, toDegree, toRadian, tooltip, tween, tweenProgress, tweenUtil, url, utils, v2$1 as v2, v3, v4, validateAirGraphicsCommands, validateAirPrefilteredEnvironment, validateAirTextureColorContract, view, visible, visibleRect, warn, warnID, wasm, widgetManager };
+export { AIR_AUDIO_BUSES, AIR_BUILD_DATE, AIR_BUILD_NUMBER, AIR_ICON_PLACEHOLDER, AIR_INSTANCE_ATTRIBUTES, AIR_REVISION, AIR_SCREEN_PASS_LAYER, AIR_VERSION, Acceleration, AirActionError, AirAppImpl, AirBufferUpdateBatch, AirColorContractError, AirContentSizeFitter, AirFlatTrack, AirFlatTrackCursor, AirGlyphIconLayer, AirGlyphText, AirMRTTarget, AirMarchingCubes, AirMarchingMesh, AirPixelGrid, AirPixelPerfect, AirRenderGraph, AirRenderTarget, AirRenderTargetPool, AirTransmissionCapture, AirTypewriter, AirUIMesh, AlphaKey, AmbientInfo, AnimCurve, Animation$2 as Animation, AnimationClip, Animation$2 as AnimationComponent, AnimationManager, AnimationState$1 as AnimationState, Asset, AssetBank, AssetLibrary, AssetManager, AsyncDelegate, Atlas, AudioClip, AudioMixer, AudioPCMDataView, AudioService, AudioSource, AudioSource as AudioSourceComponent, BASELINE_RATIO, BITMASK_TAG, Node$1 as BaseNode, BaseRenderData, SkinnedMeshBatchRenderer as BatchedSkinningModelComponent, BatchingUtility, Billboard, BitMask, BitmapFont, BlockInputEvents, BlockInputEvents as BlockInputEventsComponent, BloomStage, BoxCharacterController, BoxCollider, BoxCollider2D, BoxCollider as BoxColliderComponent, BufferAsset, BuiltinResMgr, Burst, Button, Button as ButtonComponent, CCBoolean, CCClass, CCFloat, CCInteger, CCLoader, CCObject, CCObjectFlags, CCString, CacheMode, CachedArray, CallbacksInvoker, Camera, Camera as CameraComponent, Canvas, Canvas as CanvasComponent, CapsuleCharacterController, CapsuleCollider, CapsuleCollider as CapsuleColliderComponent, CharacterController, CharacterControllerContact, CircleCollider2D, Collider, Collider2D, Collider as ColliderComponent, Color, ColorKey, ColorOvertimeModule, CompactValueTypeArray, Component, ConeCollider, ConfigurableConstraint, ConstantForce, Constraint, Contact2DType, CurveRange, CylinderCollider, CylinderCollider as CylinderColliderComponent, DEFAULT_OCTREE_DEPTH, DEFAULT_WORLD_MAX_POS, DEFAULT_WORLD_MIN_POS, DebugMode, DebugView, DeferredPipeline, Details, DirectionalLight, DirectionalLight as DirectionalLightComponent, Director, DirectorEvent, DistanceJoint2D, DynamicAtlasManager, EAxisDirection, ECollider2DType, EColliderType, EJoint2DType, ENUM_TAG, EPSILON$3 as EPSILON, EPhysics2DDrawFlags, EPhysicsDrawFlags, ERaycast2DType, ERigidBody2DType, ERigidBodyType, EXT_MESHOPT_COMPRESSION, EasingMethod, EditBox, EditBox as EditBoxComponent, EditorExtendable, EffectAsset, EmptyDevice, Enum, Event, EventAcceleration, EventGamepad, EventHMD, EventHandheld, EventHandle, EventHandler, EventInfo, EventKeyboard, EventMouse, EventTarget, EventTouch, Eventify, ExtrapolationMode, FeedStatusController, FixedConstraint, FixedJoint2D, FogInfo, Font, ForceOvertimeModule, ForwardFlow, ForwardPipeline, ForwardStage, GCObject, GLTFAsset, GLTFError, GLTFExtensionRegistry, GLTFLoader, Game, GbufferStage, GeometryRenderer, Gradient, GradientRange, Graphics, Graphics as GraphicsComponent, HALF_PI, HingeConstraint, HingeJoint2D, HorizontalTextAlignment, HtmlTextParser, ImageAsset, Input, InstanceMaterialType, InstancedBuffer, Intersection2D, JavaScript, Joint2D, JsonAsset, KHR_DRACO_MESH_COMPRESSION, KHR_MESHOPT_COMPRESSION, KHR_MESH_QUANTIZATION, KTX2_RAW_MIME, KeyCode, LOD, LODGroup, LRUCache, Label, LabelAtlas, Label as LabelComponent, LabelOutline, LabelOutline as LabelOutlineComponent, LabelShadow, Layers, Layout$1 as Layout, Layout$1 as LayoutComponent, Light, Light as LightComponent, LightProbeInfo, LightingStage, LimitVelocityOvertimeModule, MATH_FLOAT_ARRAY, MIDDLE_RATIO, MainFlow, Mask, Mask as MaskComponent, MaskType, Mat3, Mat4, Material, MathBase, MaxDPR, Mesh, MeshBuffer, MeshCollider, MeshCollider as MeshColliderComponent, MeshRenderData, MeshRenderer, MissingScript, MobilityMode, MeshRenderer as ModelComponent, ModelRenderer, MotionStreak, MotionStreakAssemblerManager, MouseJoint2D, Node$1 as Node, NodeActivator, NodeEventType, NodePool, NodeSpace, NoiseModule, ObjectCurve, OctreeInfo, Overflow$1 as Overflow, PHYSICS_2D_PTM_RATIO, PageView, PageView as PageViewComponent, PageViewIndicator, PageViewIndicator as PageViewIndicatorComponent, ParticleAlignmentSpace, ParticleArcMode, ParticleAsset, ParticleCullingMode, Mode$1 as ParticleCurveMode, ParticleEmitLocation, ParticleModuleRandSeed, ParticleRenderMode, ParticleShapeType, ParticleSpace, ParticleSystem, ParticleSystem2D, ParticleSystem2DAssembler, ParticleTextureMode, ParticleTrailMode, ParticleUtils, PhysicsMaterial as PhysicMaterial, Physics2DManifoldType, Physics2DUtils, PhysicsGroup$1 as PhysicsGroup, PhysicsGroup2D, PhysicsLineStripCastResult, PhysicsMaterial, PhysicsRayResult, PhysicsSystem, PhysicsSystem2D, PipelineEventProcessor, PipelineEventType, PipelineInputAssemblerData, PipelineSceneData, PipelineStateManager, PlaneCollider, PointLight, PointToPointConstraint, PolygonCollider2D, Pool$1 as Pool, PostProcessStage, PostSettingsInfo, Prefab, PrefabLink, Primitive, PrivateNode, Profiler, ProgressBar, ProgressBar as ProgressBarComponent, QuadRenderData, Quat, QuatCurve, QuatInterpolationMode, RangedDirectionalLight, RatioSampler, RealCurve, RealInterpolationMode, Rect, RecyclePool, ReflectionProbe, ReflectionProbeFlow, ReflectionProbeManager, ReflectionProbeStage, ReflectionProbeType, RelativeJoint2D, UIRenderer as RenderComponent, RenderData$1 as RenderData, RenderFlow, RenderPipeline, RenderRoot2D, RenderStage, RenderTexture, UIRenderer as Renderable2D, ModelRenderer as RenderableComponent, Renderer, RenderingSubMesh, ResolutionPolicy, RichText as RichTextComponent, RigidBody, RigidBody2D, RigidBody as RigidBodyComponent, Root, RotationOvertimeModule, SUPPORTED_IMAGE_MIMES, SafeArea, SafeArea as SafeAreaComponent, Scene, SceneAsset, SceneGlobals, SceneStack, Scheduler, Script, ScrollBar, ScrollBar as ScrollBarComponent, ScrollView, ScrollView as ScrollViewComponent, Settings, SettingsCategory, ShadowFlow, ShadowStage, ShadowsInfo, ShapeModule, SimplexCollider, Size, SizeOvertimeModule, SkelAnimDataHub, SkeletalAnimation, SkeletalAnimation as SkeletalAnimationComponent, SkeletalAnimationState, Skeleton$1 as Skeleton, SkinInfo, SkinnedMeshBatchRenderer, SkinnedMeshRenderer, SkinnedMeshUnit, SkinnedMeshRenderer as SkinningModelComponent, SkinnedMeshUnit as SkinningModelUnit, SkyboxInfo, Slider, Slider as SliderComponent, SliderJoint2D, Socket, Sorting, Sorting2D, SortingLayers, SphereCollider, SphereCollider as SphereColliderComponent, SphereLight, SphereLight as SphereLightComponent, SpotLight, SpotLight as SpotLightComponent, SpringJoint2D, Sprite, SpriteAtlas, Sprite as SpriteComponent, SpriteFrame, SpriteFrameEvent, SpriteRenderer, StencilManager, SubContextView, System, SystemEvent, SystemEventType, SystemPriority, TRANSMISSION_LAYER, TTFFont, TWO_PI, TangentWeightMode, TerrainCollider, TextAsset, Texture2D, TextureAnimationModule, TextureCube, TiledLayer, TiledMap, TiledMapAsset, TiledObjectGroup, TiledTile, TiledUserNodeData, Toggle, Toggle as ToggleComponent, ToggleContainer, ToggleContainer as ToggleContainerComponent, Touch, TrailModule, TransformBit, Tween, TweenAction, TweenSystem, TypeScript, Batcher2D as UI, UIComponent, UICoordinateTracker, UICoordinateTracker as UICoordinateTrackerComponent, UIDrawBatch, UIMesh, UIMeshRenderer, UIMeshRenderer as UIModelComponent, UIOpacity, UIOpacity as UIOpacityComponent, UIRenderer as UIRenderable, UIRenderer, UIReorderComponent, UIStaticBatch, UIStaticBatch as UIStaticBatchComponent, UITransform, UITransform as UITransformComponent, vertexFormat as UIVertexFormat, engineVersion as VERSION, ValueType, Vec2, Vec3, Vec4, VelocityOvertimeModule, VerticalTextAlignment, VideoClip, VideoPlayer, View, ViewGroup, WebGL2Device, WebView, WheelJoint2D, Widget, Widget as WidgetComponent, WorkerPool, WorldNode3DToLocalNodeUI, WorldNode3DToWorldNodeUI, __checkObsoleteInNamespace__, __checkObsolete__, _decorator, _resetDebugSetting, absMax, absMaxComponent, airActionSourceKey, airGaussianFragment, airGraphicsCommandsToSvg, airPixelOrtho, airVolumeRayInterval, airVolumeTransmittance, airVolumetricParticleCapability, animation, applyMixins, approx, approxGE, approxGT, approxLE, approxLT, assert, assertID, assertIsNonNullable, assertIsTrue, assertValidSource, assertsArrayIndex, assetManager, attachAirBloom, attachAirMotionDriver, attachAirSpriteMask, attachAirVignette, attachContextHealth, bezier$1 as bezier, bezierByTime, binarySearch, binarySearchBy, binarySearchEpsilon, bindAirMotionNode, bindAirMotionOpacity, bindAirMotionUniform, bindAirPrefilteredEnvironment, bits, buildSkeletonTree, builtinResMgr, ccenum, cclegacy, checkWorkerScript, clamp$1 as clamp, clamp01, color$1 as color, compileAirFlatRealTrack, computeAirResolution, computeRatioByType, configureGLTFLoaderDefaults, convertUtils, createActionInput, createActionState, createAirAnimationBatch, createAirApp, createAirAssetPacks, createAirBone2dPlayer, createAirDOMOverlay, createAirFlatEvents, createAirGameManifest, createAirGaussianKernel, createAirGlassDOMAdapter, createAirGlassLayer, createAirGpuParticleField, createAirGradientEffect, createAirHTMLSource, createAirI18n, createAirInstanceBatch, createAirInstanceMaterial, createAirMRTTarget, createAirMorphField, createAirMotionStagger, createAirMotionTimeline, createAirNativeKTX2Texture, createAirParticleSystem, createAirPhysicalMaterial, createAirPostProcess, createAirPrefilteredEnvironment, createAirRawASTCTexture, createAirRenderGraph, createAirRenderTarget, createAirRenderTargetPool, createAirResolutionManager, createAirScreenEffect, createAirScreenPass, createAirSharedTexture, createAirSkinnedGroup, createAirSoftParticleMaterial, createAirTextureSprite, createAirUIBlendScope, createAirUnlitFogEffect, createAirVolumetricParticleFallback, createAirVolumetricParticleField, createAirVoxelProbeBaker, createAirWebGPURenderTarget, createAtlasHandle, createAtlasSpriteFrame, createBitmapFont, createBox3DKinematicTarget, createDefaultPipeline, createDracoDecoder, createGamepadActionInput, createKTX2Transcoder, createMenuFocus, createMeshoptDecoder, createPrimitiveGeometry, createSessionGate, createSessionScope, createStepClock, createUICanvas, createWorker, debug, debugID, defaultTransmissionVisibility, deprecateModuleExportedName, describeAirTextureFormat, deserialize, deserializeTag, detectImageMime, director, disallowAnimation, displayName, displayOrder, dracoCompressionFactory, index$2 as dragonBones, drawAirGraphics, dynamicAtlasManager, easing, editable, editorExtrasTag, enumerableProps, equals$2 as equals, error$1 as error, errorID, find, flattenCodeArray, floatToHalf, forgetInterruptedActionSource, formerlySerializedAs$3 as formerlySerializedAs, fragmentText, frameObject, game, garbageCollectionManager, geometry, getAirHTMLSourceSupport, getAirVolumetricOpaqueAttachments, getBaselineOffset, getBox2D3Stats, getEnglishWordPartAtFirst, getEnglishWordPartAtLast, getError, getOptimalWorkerCount, getPathFromRoot, getPhaseID$1 as getPhaseID, getSerializationMetadata, getSymbolAt, getSymbolCodeAt, getSymbolLength, getWorkerCapabilities, getWorkerConcurrencyLimit, getWorldTransformUntilRoot, index$5 as gfx, graphicsAssemblerManager as graphicsAssembler, halfToFloat, input, inspectAirAnimationControllers, inspectAirDirectionalLights, inspectAirGeometry, inspectAirMaterial, inspectAirMeshMaterial, instantiate, instantiateTiledObjects, inverseLerp, isAirDepthFormat, isAirSRGBFormat, isCCClassOrFastDefined, isCCObject, isDisplayStats, isEnglishWordPartAtFirst, isEnglishWordPartAtLast, isKTX2, isKTX2Available, isMeshoptAvailable, isSupportStandardWorker, isTransmissionMaterial, isUnicodeCJK, isUnicodeSpace, isValid, isWorkerSupported, js$1 as js, labelAssembler, labelNode, layoutAirGlyphs, lerp, loadAssetAsync, loadAtlas, loadBitmapFont, loadBox2D3, loadTiledMap, loadWasmModuleSpine, loader, log, logID, macro, makeAirVolumeAtlasLayout, markAsWarning, mat4, math, measureAirGlyphFallback, index$6 as memop, mergeAirBufferUpdateRanges, meshQuantizationFactory, meshoptCompressionFactory, misc, murmurhash2_32_gc, native$1 as native, nextPow2, override$1 as override, parseAirGlyphTags, parseAtlasText, parseBone2dProject, parseFnt, path, physics, pingPong, define$1 as pipeline, planAirGlowCoverage, index$1 as postProcess, preTransforms, prefilterAirEnvironment, primitives, profiler, pseudoRandom, pseudoRandomRange, pseudoRandomRangeInt, quat$1 as quat, queryBox3DCommittedColliders, queryBox3DCommittedRay, random$1 as random, randomRange, randomRangeInt, range$1 as range, rangeStep, rasterizeAirGraphics, readAirNativeKTX2, readAirRawASTC, readBox3DBodyMotion, readConstraintState as readBox3DConstraintState, rect, registerBox3DBeforeStep, registerGLTFLoader, removeProperty, renderer, rendering, repeat$2 as repeat, replaceActionInputBindings, replaceProperty, resolveAirPixelRatio, resolveAirTextureFormat, resources, restoreBindPose, safeMeasureText, sampleAirImageShape, sampleAirTextShape, sampleAirTriangleShape, sampleAnimationCurve, sampleBone2dProject, screen$1 as screen, selectPhysics2DBackend, selectPhysicsBackend, selector$1 as selector, serializable$c as serializable, serializeTag, setAirParticleForceField, setAirRenderScale, setDefaultLogTimes, setDisplayStats, setPropertyEnumType, setPropertyEnumTypeOnAttrs, setRandGenerator, setTextureSupportForTesting, settings, shift, size, slide, index$3 as sp, spriteAssembler, spriteNode, sys, systemEvent, tiledLayerAssembler, toDegree, toRadian, tooltip, tween, tweenProgress, tweenUtil, url, utils, v2$1 as v2, v3, v4, validateAirGraphicsCommands, validateAirPrefilteredEnvironment, validateAirTextureColorContract, view, visible, visibleRect, warn, warnID, wasm, widgetManager };
 //# sourceMappingURL=cocosair.module.js.map
