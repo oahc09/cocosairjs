@@ -88,9 +88,8 @@
  *    - Matrix4.makePerspective 转调 cc.Mat4.frustum（同为 -1..1 深度约定）；far === Infinity 与
  *      WebGPU 0..1（coordinateSystem === 2001）两条分支引擎无对应静态，按 Three 原式做列主序字段写入；
  *      makeOrthographic 的 2001 分支直接映射到 cc.Mat4.ortho 的 minClipZ 参数。
- *    - Ray.intersectBox 转调引擎 ray-AABB slab，并补两个契约空隙：空盒（±Infinity，AABB 无法表达）与
- *      起点恰在盒面上时引擎返回出口距离（Three 要入口点）；方向分量为 0 时以 Number.EPSILON 摄动，
- *      等价于 Three slab 的 ±Infinity 分支（引擎用 1/d 会得到 ±Infinity/NaN）。
+ *    - Ray.intersectBox 转调引擎 ray-AABB 的精确平行轴 slab。空盒返回 null；起点在非平行面上时
+ *      单独返回起点，以区分 Three 的零距离命中与引擎的 0（未命中）哨兵。切向射线保留 slab 的出口点。
  *    - Box3.applyMatrix4 转调 cc.geometry.AABB.transform（极值点法），与 Three 的八顶点展开在仿射输入下同解。
  * 8. Vector.set(...)/Matrix.set(...) 与 makeBasis/extractBasis/setPosition/setFromMatrix3 之类是纯索引映射
  *    （Three 行主序入参 ↔ 列主序存储），不构成算法主体；MatrixStorage 的 copy/fromArray/toArray 同理。
@@ -2507,35 +2506,25 @@ export class Ray {
         return CCVec3.distance(this.closestPointToPoint(p, new Vector3()), p);
     }
 
-    /** 起点是否恰落在盒子某个面上（用于补引擎 ray-AABB 在 entry===0 时的返回语义）。 */
-    private _originOnBoxFace(b: Box3): boolean {
+    /** 起点位于盒内且射线非平行穿过该面时，Three 的命中点就是起点。 */
+    private _originCrossesBoxFace(b: Box3): boolean {
         const o = this.origin;
+        const d = this.direction;
         return (
-            o.x === b.min.x ||
-            o.x === b.max.x ||
-            o.y === b.min.y ||
-            o.y === b.max.y ||
-            o.z === b.min.z ||
-            o.z === b.max.z
+            (d.x !== 0 && (o.x === b.min.x || o.x === b.max.x)) ||
+            (d.y !== 0 && (o.y === b.min.y || o.y === b.max.y)) ||
+            (d.z !== 0 && (o.z === b.min.z || o.z === b.max.z))
         );
     }
 
-    /**
-     * 委托 cc.geometry.intersect 的 ray-AABB slab（引擎返回距离而非布尔）。
-     * 补两处契约空隙：空盒无法表达为 AABB；方向分量为 0 时引擎以 1/d 计算会得 ±Infinity/NaN，
-     * 用 Number.EPSILON 摄动等价于 Three 的 ±Infinity 分支。
-     */
+    /** 委托引擎 slab；精确保留平行方向（包括负零）与面上的零距离命中。 */
     public intersectBox(b: Box3, t: Vector3): Vector3 | null {
         if (b.isEmpty()) return null;
+        if (this._originCrossesBoxFace(b) && this.containsOriginInside(b)) return t.copy(this.origin);
         CCVec3.copy(engineRay.o, this.origin);
         CCVec3.copy(engineRay.d, this.direction);
-        if (engineRay.d.x === 0) engineRay.d.x = Number.EPSILON;
-        if (engineRay.d.y === 0) engineRay.d.y = Number.EPSILON;
-        if (engineRay.d.z === 0) engineRay.d.z = Number.EPSILON;
         const hit = rayAabbTest(engineRay, readAABB(aabbA, b));
-        if (!hit) return null;
-        if (this.containsOriginInside(b) && this._originOnBoxFace(b)) return t.copy(this.origin);
-        return this.at(hit, t);
+        return hit ? this.at(hit, t) : null;
     }
 
     /** 引擎命中距离为 0 才判空；起点在盒内时 Three 仍认为相交。 */
