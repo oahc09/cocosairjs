@@ -1,5 +1,7 @@
 # UPSTREAM
 
+2027-01-02 UI bounds: `UITransform.getBoundingBoxTo` now maps each source rectangle into the target coordinate system as `inverse(targetWorld) * sourceWorld`, including active direct children. Regression: `test/smoke/ui-target-bounds.test.ts`.
+
 2027-01-02 legacy particle curves: sample each Hermite segment with the left key’s outgoing tangent and the right key’s incoming tangent, matching the authored envelope and the public particle `CurveRange.evaluate` result. Symmetric ramps and keyframe insertion behavior are unchanged. Regression: `test/smoke/animation-curve-asymmetric-tangents.test.ts`.
 
 2027-01-01 frustum plane reconstruction: preserve matrix-created and shape-created vertex ring order while rebuilding inward-facing planes in left/right/bottom/top/near/far order. This fixes CPU culling after transforming a matrix-created frustum or reflecting a shape-created one. Regression: `test/smoke/frustum-plane-rebuild.test.ts`.
