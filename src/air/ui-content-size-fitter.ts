@@ -280,6 +280,8 @@ export class AirContentSizeFitter extends Component {
      * Binding set mirrors upstream `Layout._addChildrenEventListeners`.
      */
     protected _bindChildren (): void {
+        // The minimum enclosing size also depends on the container's own anchor.
+        this.node.on(NodeEventType.ANCHOR_CHANGED, this.markDirty, this);
         this.node.on(NodeEventType.CHILD_ADDED, this._onChildAdded, this);
         this.node.on(NodeEventType.CHILD_REMOVED, this._onChildRemoved, this);
         const children = this.node.children;
@@ -287,6 +289,7 @@ export class AirContentSizeFitter extends Component {
     }
 
     protected _unbindChildren (): void {
+        this.node.off(NodeEventType.ANCHOR_CHANGED, this.markDirty, this);
         this.node.off(NodeEventType.CHILD_ADDED, this._onChildAdded, this);
         this.node.off(NodeEventType.CHILD_REMOVED, this._onChildRemoved, this);
         const children = this.node.children;
