@@ -12,7 +12,12 @@ const mime = Object.freeze({
     '.json': 'application/json',
     '.wasm': 'application/wasm',
     '.png': 'image/png',
+    '.wav': 'audio/wav',
     '.glb': 'model/gltf-binary',
+    '.gltf': 'model/gltf+json',
+    '.atlas': 'text/plain;charset=utf-8',
+    '.fnt': 'text/plain;charset=utf-8',
+    '.ktx2': 'image/ktx2',
     '.bin': 'application/octet-stream',
 });
 const windowsReserved = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
@@ -24,6 +29,9 @@ export function validateAssetId(id) {
             (s) =>
                 /^[A-Za-z0-9_.-]+$/.test(s) && s !== '.' && s !== '..' && !s.endsWith('.') && !windowsReserved.test(s),
         );
+}
+export function supportedAssetId(id) {
+    return validateAssetId(id) && Object.hasOwn(mime, path.extname(id).toLowerCase());
 }
 export function parseRequestTarget(raw) {
     // Inspect original request target before URL normalization, not parsed pathname.

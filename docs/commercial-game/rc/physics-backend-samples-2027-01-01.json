@@ -1,0 +1,365 @@
+{
+  "source": "1633c9138e215ad851ed180658e889fd43847af3 (prior physical example input)",
+  "sdk": "c49c3f2bfd48f1fbddadd564569c2ea75762a4f5",
+  "scope": "four true existing example runs with actual software WebGL2 pinned SDK, one WASM variant only changes explicitly selected backend; not games direct physics/real hardware",
+  "legacyBox2D": {
+    "backend": "box2d",
+    "worldCtor": "b2PhysicsWorld",
+    "ptmRatio": 32,
+    "autoSimulation": false,
+    "fixedTimeStepR2": 0.02,
+    "gravityY": -320,
+    "stepIndex": 490,
+    "tallyKeys": 58,
+    "colliderIsBase": true,
+    "sensorFlag": true,
+    "groupDefault": 1,
+    "muteListenerNow": true,
+    "sensorBeginStep": 54,
+    "sensorEndStep": 69,
+    "sensorCount": 1,
+    "sensorPts": 0,
+    "sensorSep": 0,
+    "sensorNormal": "[0,0]",
+    "sensorManifoldType": -1,
+    "sensorImpulse": "impulse-null",
+    "sensorTouching": true,
+    "boxBeginStep": 72,
+    "boxPreStep": 72,
+    "boxPostStep": 72,
+    "boxEndStep": -1,
+    "boxBeginPts": "[[-180,-119.87],[-140,-119.87]]",
+    "boxBeginNormal": "[0,1]",
+    "boxManifoldType": 1,
+    "boxBeginImpulse": "impulse-null",
+    "boxPostPts": "[[-180,-119.63],[-140,-119.62]]",
+    "boxPostImpN": "[299.93,300.11]",
+    "boxPostImpT": "[-0.01,0]",
+    "boxFrictionCombine": 0.24,
+    "boxRestitutionCombine": 0,
+    "ballRestitutionCombine": 0.6,
+    "ballPostImpN": "[753.98]",
+    "ballBounces": 1,
+    "ballEndStep": 73,
+    "ballEndCount": 1,
+    "muteSideBeginBeforeFlip": 0,
+    "groundSideBeginAtFlip": 1,
+    "muteSideBeginAfterFlip": 0,
+    "muteSidePreAfterFlip": 13,
+    "muteSidePostAfterFlip": 13,
+    "muteSidePreFirstStep": 91,
+    "pDefaultFellTo": -234,
+    "pAsymFellTo": -234,
+    "pAsymBegin": 0,
+    "pSymRestY": -104.23,
+    "qSymFellTo": -234,
+    "pqBeginSymmetric": 0,
+    "pqGapFiltered": 25,
+    "pqBeginOpen": 1,
+    "pqGapOpen": 30.77,
+    "pNoApplyRestY": -104.23,
+    "qNoApplyRestY": -104.23,
+    "pqGapNoApply": 30.77,
+    "pAfterApplyFellTo": -145.57,
+    "qAfterApplyFellTo": -145.57,
+    "matrixFinal": "[1,0,0]",
+    "boxRestY": -99.23,
+    "ballRestY": -99.54,
+    "muteRestY": -99.23,
+    "pRestY": -266.9,
+    "qRestY": -266.9,
+    "positions": {
+      "Ground": [
+        0,
+        -130
+      ],
+      "SensorBand": [
+        0,
+        -36
+      ],
+      "Box": [
+        -160,
+        -99.23
+      ],
+      "Ball": [
+        -80,
+        -99.54
+      ],
+      "Mute": [
+        0,
+        -99.23
+      ],
+      "P": [
+        67.11,
+        -266.9
+      ],
+      "Q": [
+        97.88,
+        -266.9
+      ]
+    }
+  },
+  "box2D3Wasm": {
+    "backend": "none",
+    "worldCtor": "Box2D3World",
+    "ptmRatio": 32,
+    "autoSimulation": false,
+    "fixedTimeStepR2": 0.02,
+    "gravityY": -320,
+    "stepIndex": 490,
+    "tallyKeys": 58,
+    "colliderIsBase": true,
+    "sensorFlag": true,
+    "groupDefault": 1,
+    "muteListenerNow": true,
+    "sensorBeginStep": 54,
+    "sensorEndStep": 68,
+    "sensorCount": 1,
+    "sensorPts": 0,
+    "sensorSep": 0,
+    "sensorNormal": "[0,0]",
+    "sensorManifoldType": 1,
+    "sensorImpulse": "impulse-null",
+    "sensorTouching": true,
+    "boxBeginStep": 73,
+    "boxPreStep": 73,
+    "boxPostStep": 73,
+    "boxEndStep": 90,
+    "boxBeginPts": "[[-140,-120.6],[-180,-120.6]]",
+    "boxBeginNormal": "[0,1]",
+    "boxManifoldType": 1,
+    "boxBeginImpulse": "impulse-null",
+    "boxPostPts": "[[-140,-120.6],[-180,-120.6]]",
+    "boxPostImpN": "[308.04,303.86]",
+    "boxPostImpT": "[0,0]",
+    "boxFrictionCombine": 0.24,
+    "boxRestitutionCombine": 0,
+    "ballRestitutionCombine": 0.6,
+    "ballPostImpN": "[760.53]",
+    "ballBounces": 1,
+    "ballEndStep": 75,
+    "ballEndCount": 1,
+    "muteSideBeginBeforeFlip": 0,
+    "groundSideBeginAtFlip": 1,
+    "muteSideBeginAfterFlip": 1,
+    "muteSidePreAfterFlip": 1,
+    "muteSidePostAfterFlip": 19,
+    "muteSidePreFirstStep": 91,
+    "pDefaultFellTo": -231,
+    "pAsymFellTo": -231,
+    "pAsymBegin": 0,
+    "pSymRestY": -105.03,
+    "qSymFellTo": -231,
+    "pqBeginSymmetric": 0,
+    "pqGapFiltered": 25.25,
+    "pqBeginOpen": 1,
+    "pqGapOpen": 34.03,
+    "pNoApplyRestY": -105,
+    "qNoApplyRestY": -176.55,
+    "pqGapNoApply": 34,
+    "pAfterApplyFellTo": -145.34,
+    "qAfterApplyFellTo": -323.51,
+    "matrixFinal": "[1,0,0]",
+    "boxRestY": -100,
+    "ballRestY": -100,
+    "muteRestY": -100,
+    "pRestY": -265.67,
+    "qRestY": -550.48,
+    "positions": {
+      "Ground": [
+        0,
+        -130
+      ],
+      "SensorBand": [
+        0,
+        -36
+      ],
+      "Box": [
+        -160.12,
+        -100
+      ],
+      "Ball": [
+        -80,
+        -100
+      ],
+      "Mute": [
+        -0.12,
+        -100
+      ],
+      "P": [
+        65.26,
+        -265.67
+      ],
+      "Q": [
+        99.19,
+        -550.48
+      ]
+    }
+  },
+  "wasmRuntimeReceipt": {
+    "version": "3.2.0",
+    "emscripten": "4.0.21",
+    "sourceManifest": "a6ddaa79883b819e664e349c696845e9cdff38f9b2bf3f96ddb5f69782a4480f",
+    "inputs": {
+      "tools/build/box2d/bridge.cpp": "20a6b1ca9db9195364807397e728aa8f8652af86201f6fb10cf0af10a2263ff1",
+      "tools/build/box2d/CMakeLists.txt": "f8a0cfd076e83a3f00c21ea490921dd3ebcd3c0c2df6536648f788d6f7a075e9",
+      "tools/build/box2d/contact-material.c": "dae4b0a5398b4847cf978a16f249b2c7e49067cca6a2f9a6e8e38b72b4b3635f",
+      "tools/build/box2d/nfd.h": "36563ec12178a5b1747f4bf4534d91f11cabf34e4f9f7467130c7bf3b4f1c130",
+      "tools/build/box2d/samples.cpp": "5d9f1c2171871362f49e0a429451fd2b0a61a567288a45ba4955052543d16605"
+    },
+    "files": {
+      "air-box2d.mjs": "5a7d80e036a41ce9921daed74c31d7a30d1a7f41c103e207576991d1db126485",
+      "air-box2d.wasm": "3391e2ace476adba36297ff8ce66766a0a09d9365caec8079b6843d1dd4219ec",
+      "LICENSE.Box2D.txt": "68a3e676d7e94093b102d5cba0d4e04af812040d6f230c3db67a6664574e43d2"
+    }
+  },
+  "cannon": {
+    "backendWorldCtor": "CannonWorld",
+    "sysNone": false,
+    "sysBuiltin": false,
+    "sysCannon": true,
+    "sysBullet": false,
+    "sysPhysx": false,
+    "gravityY": -10,
+    "worldHasGravity": false,
+    "bodyCount": 3,
+    "groundType": "STATIC",
+    "ballAType": "DYNAMIC",
+    "ballBType": "DYNAMIC",
+    "fixedTimeStep": 0.02,
+    "maxSubSteps": 1,
+    "simSteps": 180,
+    "startYA": 3,
+    "startYB": 5.5,
+    "restYA": 0.5,
+    "restYB": 1.5,
+    "restStable": true,
+    "fallDeltaA": 2.5,
+    "enterTotal": 2,
+    "stayTotal": 320,
+    "exitTotal": 0,
+    "enterPairs": "BallA|BallB,BallA|Ground",
+    "contactsAtFirstEnter": 1,
+    "velocityYBAtEnter": 0,
+    "rayHitName": "BallB",
+    "rayHitDist": 8,
+    "rayHitCount": 4,
+    "rayHitNormalY": 1,
+    "rayClosestName": "Ground",
+    "rayClosestDist": 10
+  },
+  "builtin": {
+    "flagBuiltin": true,
+    "worldCtor": "BuiltInWorld",
+    "threeDSelectorId": "builtin",
+    "worldHasGravity": false,
+    "bodyCount": 5,
+    "shapeCount": 5,
+    "trigEnterFiltered": 0,
+    "trigStayFiltered": 0,
+    "trigEnter": 1,
+    "trigStay": 1,
+    "trigExit": 1,
+    "trigCollision": 0,
+    "trigSelfName": "Sensor",
+    "trigOtherName": "Crate",
+    "castXNormalX": 0,
+    "castXNormalY": 0,
+    "castXNormalZ": 0,
+    "castSensorHit": true,
+    "castSensorNames": "Crate,Sensor",
+    "sweepAll": false,
+    "sweepClosest": false
+  },
+  "observations": {
+    "backendLabel": "source physics-system.ts 176-181 checks only legacy IDs; box2d3.ts 307 registers box2d-v3-wasm. Raw sample says none while actual world constructor is Box2D3World. Do not equate legacy selector flags with absence of physics.",
+    "lateListener": "legacy BEGIN after flip 0, Box2D3 1; box2d3.ts 392-450 maintains contact lifecycle using actual observations; cause and contracts require focused further analysis.",
+    "filter": "legacy Q no apply restY -104.23, Box2D3 -176.55. Legacy assumes creation-time filter; Box2D3 845-860 has native apply and explicit group mutation. Numerical and contact/filter differences not claimed proven adapter bugs.",
+    "unsupported": "Builtin no dynamic simulation or sweep; Box3D EX01/EX05, joint/CCD and hardware remain open."
+  },
+  "sampleVisualFix": {
+    "oldArgumentFinite": {
+      "scalars": 3267,
+      "finite": 0
+    },
+    "correctArgumentFinite": {
+      "scalars": 3267,
+      "finite": 3267
+    },
+    "oldActualMeshes": [
+      {
+        "name": "BallA",
+        "position": {
+          "x": 0,
+          "y": 0.49995500016881483,
+          "z": 0
+        },
+        "mesh": {
+          "scalars": 3267,
+          "finite": 0
+        }
+      },
+      {
+        "name": "BallB",
+        "position": {
+          "x": 0,
+          "y": 1.4999449982633202,
+          "z": 0
+        },
+        "mesh": {
+          "scalars": 3267,
+          "finite": 0
+        }
+      }
+    ],
+    "newActualMeshes": [
+      {
+        "name": "BallA",
+        "position": {
+          "x": 0,
+          "y": 0.49995500016881483,
+          "z": 0
+        },
+        "mesh": {
+          "scalars": 3267,
+          "finite": 3267
+        }
+      },
+      {
+        "name": "BallB",
+        "position": {
+          "x": 0,
+          "y": 1.4999449982633202,
+          "z": 0
+        },
+        "mesh": {
+          "scalars": 3267,
+          "finite": 3267
+        }
+      }
+    ],
+    "samePhysicsAllReportedExceptFrames": true,
+    "origin": "examples/physics-3d-collision/main.js:136,144 used sphere({radius:.5}); SDK declares sphere(radius?: number, opts?). Two numeric argument replacements only.",
+    "centerRoiChangedPixels": 7852,
+    "regressionRed": true,
+    "regressionGreen": true,
+    "newImageSha256": "f30a470c7341e75c3bc2396138088d4bab25d2f9e42f1bc82b2e9f2492332e1a",
+    "oldImageSha256": "b5c605f593d4f2d84c198e809d6367112b2a435059fa20bc94a5549b2b7857ab"
+  },
+  "originalErrors": [],
+  "rawHashes": {
+    "receipt.json": "374bca2b1fbb606132e85e1b0c5974521a76e7a03b482a81cd38086b5e8ad60a",
+    "wasm-receipt.json": "bffbca6391f65e4a86fefc73b78152ed26def9e0fd9fe6095d6f3934c0be8600",
+    "sphere-old.json": "f91f92f082f6e14cfb9678e9f475dfcca446ad1e94146076b2a6f0b90cba6c78",
+    "sphere-new.json": "84cf832a1488074a80871d3b4ad47c2d4a17a2e7d5bc22a150ee4a35e4e92eca",
+    "regression-red/receipt.json": "90bbfbbd3cda49769cad083274c2f150d9b46340cae78ca93ae2c2d68b02a507",
+    "regression-green/receipt.json": "a78f8edcf5ffb54f4bf6a08e2445dfb1d6668750970505b60a6722b68c57196c"
+  },
+  "archiveSha256": "e86fceecbb64996edd6d830e71091c56625934ef4a89b035bdcbe07f5947bdba",
+  "limits": [
+    "no actual qualified Box3D current SDK native EX01 100 cycles/EX05 30 per tier",
+    "not complete joint/CCD/CPU-vs-GPU matrix",
+    "existing games use custom deterministic discrete collision/puzzle rules; samples do not prove game backends",
+    "no physical hardware, native EX03/EX05 or independently signed acceptance"
+  ]
+}

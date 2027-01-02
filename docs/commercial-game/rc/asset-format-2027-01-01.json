@@ -1,0 +1,82 @@
+{
+  "scope": "Software WebGL2 cloud browser with reviewed offline npm SDK; not real GPU or offline encoding/rights sign-off.",
+  "sdkSource": "c49c3f2bfd48f1fbddadd564569c2ea75762a4f5",
+  "releaseManifestSha256": "6e8148b12917f00c0b1bf83911eef5e0c73e3d66faa5dde1544e9eb50e97e51f",
+  "sdkSha256": "8a6311ec6003b64dce6a20d5fa98619390e84016b8ac7ed5e870305198aad255",
+  "sourceLicenseFiles": [
+    "examples/gltf-basic/assets/BoxTextured.LICENSE.md",
+    "examples/gltf-draco/assets/draco.LICENSE.md",
+    "examples/gltf-meshopt/assets/meshopt-khr.LICENSE.md"
+  ],
+  "results": [
+    {
+      "id": "basic",
+      "meshes": 1,
+      "missing": "GLTF_EXTENSION_UNSUPPORTED",
+      "optionalFallback": false,
+      "calls": [],
+      "inputBytes": 5956,
+      "parseInstantiateMs": 18.699999999254942,
+      "inputSha": "b510eca2e2ef33f62f9ed57d6e7ce2d10ebb2bdebc4a8e59d347719ba81abdf4",
+      "changedPixelsVsEmpty": 29497,
+      "viewport": [
+        420,
+        300
+      ],
+      "screenshotSha": "11643df9cad24ca63d3af26797c4273af00a6ea38111b818ec89ee4374e024de",
+      "pageErrors": []
+    },
+    {
+      "id": "meshopt",
+      "meshes": 1,
+      "missing": "GLTF_DECODER_MISSING",
+      "optionalFallback": true,
+      "calls": [
+        {
+          "encoded": 103,
+          "decoded": 128
+        },
+        {
+          "encoded": 19,
+          "decoded": 12
+        }
+      ],
+      "inputBytes": 1428,
+      "parseInstantiateMs": 5.600000001490116,
+      "inputSha": "22d51b56d641745f5e6cec51a9fe19b7c043508d2b4c4b11d2257c307589e857",
+      "changedPixelsVsEmpty": 19403,
+      "viewport": [
+        420,
+        300
+      ],
+      "screenshotSha": "8668dcb197868563fcdff38a02bc8ef837c2dc4b61855eb29c9480173624f5d3",
+      "pageErrors": []
+    },
+    {
+      "id": "draco",
+      "meshes": 1,
+      "missing": "GLTF_DECODER_MISSING",
+      "optionalFallback": false,
+      "calls": [
+        {
+          "encoded": 165,
+          "attributes": [
+            "POSITION",
+            "NORMAL",
+            "TEXCOORD_0"
+          ]
+        }
+      ],
+      "inputBytes": 992,
+      "parseInstantiateMs": 24.699999999254942,
+      "inputSha": "010bf1c7436242b51fbf59b458f950fdaa30f7b358898afde7cb97f0ff58ab50",
+      "changedPixelsVsEmpty": 19403,
+      "viewport": [
+        420,
+        300
+      ],
+      "screenshotSha": "8668dcb197868563fcdff38a02bc8ef837c2dc4b61855eb29c9480173624f5d3",
+      "pageErrors": []
+    }
+  ]
+}
