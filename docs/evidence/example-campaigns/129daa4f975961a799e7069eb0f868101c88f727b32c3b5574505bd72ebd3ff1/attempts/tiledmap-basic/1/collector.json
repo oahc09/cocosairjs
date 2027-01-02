@@ -1,0 +1,1289 @@
+{
+  "schema": "cocos-air.example-evidence-worker/v1",
+  "measuredAt": "2027-01-01T14:13:53.983Z",
+  "runner": "tools/verify/example-spec-browser.cjs",
+  "browser": "chromium",
+  "mode": "spec-driven-v4-supervised-attempt",
+  "instrumentation": "per-api-execution-trace (cocosair.traced.js via importmap)",
+  "candidateFingerprint": "e274d2d6a0ff997a",
+  "apiProofTotals": {
+    "verified": 48,
+    "attested": 0,
+    "unproven": 0
+  },
+  "total": 1,
+  "pass": 1,
+  "fail": 0,
+  "partial": true,
+  "completed": false,
+  "scopePassed": true,
+  "subset": [
+    "tiledmap-basic"
+  ],
+  "runPass": 1,
+  "runTotal": 1,
+  "results": [
+    {
+      "id": "tiledmap-basic",
+      "result": "PASS",
+      "specFingerprint": "f12c4a0edc15",
+      "sourceFingerprint": "d1abf2359fc4da5e",
+      "candidateFingerprint": "e274d2d6a0ff997a",
+      "instrumentation": {
+        "name": "cocosair.traced.js",
+        "exports": 747,
+        "unitCount": 48,
+        "bytes": 72745,
+        "hash": "7473ef13ddc7ad48",
+        "notes": [
+          "Node.addChild: no own descriptor on static",
+          "Node.addComponent: no own descriptor on static",
+          "Node.getChildByName: no own descriptor on static",
+          "Node.on: no own descriptor on static",
+          "TiledLayer.getLayerName: no own descriptor on static",
+          "TiledLayer.getLayerSize: no own descriptor on static",
+          "TiledLayer.getPositionAt: no own descriptor on static",
+          "TiledLayer.getProperties: no own descriptor on static",
+          "TiledLayer.getTextures: no own descriptor on static",
+          "TiledLayer.getTileFlagsAt: no own descriptor on static",
+          "TiledLayer.getTileGIDAt: no own descriptor on static",
+          "TiledLayer.getTileSet: no own descriptor on static",
+          "TiledLayer.isCullingDirty: no own descriptor on static",
+          "TiledLayer.setTileGIDAt: no own descriptor on static",
+          "TiledMap.getLayer: no own descriptor on static",
+          "TiledMap.getLayers: no own descriptor on static",
+          "TiledMap.getMapOrientation: no own descriptor on static",
+          "TiledMap.getMapSize: no own descriptor on static",
+          "TiledMap.getObjectGroup: no own descriptor on static",
+          "TiledMap.getObjectGroups: no own descriptor on static",
+          "TiledMap.getProperties: no own descriptor on static",
+          "TiledMap.getPropertiesForGID: no own descriptor on static",
+          "TiledMap.getProperty: no own descriptor on static",
+          "TiledMap.getTileSize: no own descriptor on static",
+          "TiledObjectGroup.getGroupName: no own descriptor on static",
+          "TiledObjectGroup.getObject: no own descriptor on static",
+          "TiledObjectGroup.getObjects: no own descriptor on static",
+          "TiledObjectGroup.getPositionOffset: no own descriptor on static",
+          "TiledObjectGroup.getProperties: no own descriptor on static"
+        ],
+        "observed": 48,
+        "total": 48
+      },
+      "apiProof": [
+        {
+          "api": "Camera",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 49,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Canvas",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 2,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Color",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Label",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 2,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Layers",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 0,
+          "reads": 1,
+          "via": "read",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Node",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 7,
+          "reads": 79,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Node.addChild",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 18,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Node.addComponent",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 43,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Node.getChildByName",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 24,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Node.on",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 108,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "frame-diff",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "ResolutionPolicy",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 0,
+          "reads": 1,
+          "via": "read",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Scene",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Size",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 6,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "transform-equals",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "SpriteFrame",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Texture2D",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 1,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledLayer",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 0,
+          "reads": 2,
+          "via": "read",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledLayer.getLayerName",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 36,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledLayer.getLayerSize",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 8,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "transform-equals",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledLayer.getPositionAt",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 12,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "transform-equals",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledLayer.getProperties",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 6,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledLayer.getTextures",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 6,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledLayer.getTileFlagsAt",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 132,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "transform-equals",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledLayer.getTileGIDAt",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 156,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "transform-equals",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledLayer.getTileSet",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 6,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledLayer.isCullingDirty",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 439,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledLayer.setTileGIDAt",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 10,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "transform-equals",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledMap",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 4,
+          "reads": 16,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledMap.getLayer",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 16,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledMap.getLayers",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 472,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledMap.getMapOrientation",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 8,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledMap.getMapSize",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 8,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "transform-equals",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledMap.getObjectGroup",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 8,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledMap.getObjectGroups",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledMap.getProperties",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledMap.getPropertiesForGID",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 6,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledMap.getProperty",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 4,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledMap.getTileSize",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 4,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "transform-equals",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledMapAsset",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 6,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledObjectGroup",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 0,
+          "reads": 2,
+          "via": "read",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledObjectGroup.getGroupName",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 14,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledObjectGroup.getObject",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 8,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledObjectGroup.getObjects",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 4,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledObjectGroup.getPositionOffset",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 8,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "transform-equals",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "TiledObjectGroup.getProperties",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 4,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "UITransform",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 6,
+          "reads": 40,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "transform-equals",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "assetManager",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 0,
+          "reads": 4,
+          "via": "read",
+          "mechanism": "export-object",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "createAirApp",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "view",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 0,
+          "reads": 1,
+          "via": "read",
+          "mechanism": "export-object",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "expectationGaps": {
+        "transform-equals": {
+          "compared": 5,
+          "graph": 5,
+          "missing": []
+        },
+        "material-property": {
+          "compared": 0,
+          "graph": 5,
+          "missing": [
+            "Canvas",
+            "UICamera",
+            "Status",
+            "OrthoMap",
+            "IsoMap"
+          ]
+        },
+        "asset-loaded": {
+          "paths": 0,
+          "specAssets": 4,
+          "kinds": 0
+        }
+      },
+      "specDimensions": {
+        "ready": [
+          "scene-ready"
+        ],
+        "functional": [
+          "node-exists",
+          "transform-equals",
+          "no-runtime-error"
+        ],
+        "interaction": [
+          "frame-diff"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "lifecycle": [
+          "resource-released"
+        ],
+        "capability": []
+      },
+      "validatorResults": [
+        {
+          "validatorId": "scene-ready",
+          "state": "PASS",
+          "detail": "sceneId=scene-1 nodeCount=13"
+        },
+        {
+          "validatorId": "node-exists",
+          "state": "PASS",
+          "detail": "5 expected nodes present"
+        },
+        {
+          "validatorId": "transform-equals",
+          "state": "PASS",
+          "detail": "7 declared components matched (nodes 5/5 in graph) | coverage 5/5 nodes authored"
+        },
+        {
+          "validatorId": "no-runtime-error",
+          "state": "PASS",
+          "detail": "clean"
+        },
+        {
+          "validatorId": "visible-frame",
+          "state": "PASS",
+          "detail": "litRatio=1.0000"
+        },
+        {
+          "validatorId": "interaction:frame-diff",
+          "state": "PASS",
+          "detail": "canvas state changed after real input"
+        },
+        {
+          "validatorId": "resource-released",
+          "state": "PASS",
+          "detail": "held=3 leaked=0 reloaded=true litRatio=1.0000 assetUnits=13"
+        },
+        {
+          "validatorId": "post-close-no-runtime-error",
+          "state": "PASS",
+          "detail": "0 runtime errors through physical close"
+        }
+      ],
+      "scenarioProbe": null,
+      "probeContracts": null,
+      "lifecycleReport": {
+        "schemaVersion": "example-asset-lifecycle/1",
+        "label": "tiledmap-basic",
+        "held": 3,
+        "released": true,
+        "leaked": [],
+        "reloaded": true,
+        "errors": [],
+        "runs": 1,
+        "settlement": {
+          "release": {
+            "source": "director-update-then-draw",
+            "frames": [
+              228,
+              229
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 24.600000000093132
+          },
+          "reacquire": {
+            "source": "director-update-then-draw",
+            "frames": [
+              230,
+              231
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 48.6999999997206
+          }
+        },
+        "observations": {
+          "released": [
+            {
+              "name": "orthoAsset",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "isoAsset",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "tileFrame",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            }
+          ],
+          "reacquired": [
+            {
+              "name": "orthoAsset",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "isoAsset",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "tileFrame",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            }
+          ]
+        }
+      },
+      "networkAssetsScope": "recorded-server-responses",
+      "networkAssets": [
+        {
+          "path": "/examples/tiledmap-basic/index.html",
+          "status": 200,
+          "bytes": 1197,
+          "observation": "server-response",
+          "sha256": "285355568f3d67ca59f612ba523f23fcf74e8fe03fb4fbd8358308db2b60b0f2",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": {
+              "path": "examples/tiledmap-basic/index.html",
+              "sha256": "685fc0172641a48db2e8ed317cb4f6faf6434873b5a76a9ae0607214ef53ca4f"
+            }
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/285355568f3d67ca59f612ba523f23fcf74e8fe03fb4fbd8358308db2b60b0f2.body",
+            "bytes": 1197,
+            "sha256": "285355568f3d67ca59f612ba523f23fcf74e8fe03fb4fbd8358308db2b60b0f2"
+          }
+        },
+        {
+          "path": "/examples/tiledmap-basic/main.js",
+          "status": 200,
+          "bytes": 21206,
+          "observation": "server-response",
+          "sha256": "24ad44274d9d94f937e8811d68b24e2650cd107824ebe84c349488fd4edac684",
+          "source": {
+            "path": "examples/tiledmap-basic/main.js",
+            "sha256": "82169bb6cbf2fee0386534875f98c4c9549c8566016c13e5ab5d912ec6d97e99",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/24ad44274d9d94f937e8811d68b24e2650cd107824ebe84c349488fd4edac684.body",
+            "bytes": 21206,
+            "sha256": "24ad44274d9d94f937e8811d68b24e2650cd107824ebe84c349488fd4edac684"
+          }
+        },
+        {
+          "path": "/__bench-prelude.js",
+          "status": 200,
+          "bytes": 1930,
+          "observation": "server-response",
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+            "bytes": 1930,
+            "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+          }
+        },
+        {
+          "path": "/examples/tiledmap-basic/cocosair.traced.js",
+          "status": 200,
+          "bytes": 73811,
+          "observation": "server-response",
+          "sha256": "7473ef13ddc7ad48a5698548f52bd36d69ebe3872dce6d08eb2a30f20dfffe9c",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": null
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/7473ef13ddc7ad48a5698548f52bd36d69ebe3872dce6d08eb2a30f20dfffe9c.body",
+            "bytes": 73811,
+            "sha256": "7473ef13ddc7ad48a5698548f52bd36d69ebe3872dce6d08eb2a30f20dfffe9c"
+          }
+        },
+        {
+          "path": "/build/cocosair.module.js",
+          "status": 200,
+          "bytes": 9578780,
+          "observation": "server-response",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "source": {
+            "path": "build/cocosair.module.js",
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+            "kind": "repository-build"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+            "bytes": 9578780,
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+          }
+        },
+        {
+          "path": "/__debug/agent-session.js",
+          "status": 200,
+          "bytes": 178870,
+          "observation": "server-response",
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+            "bytes": 178870,
+            "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+          }
+        },
+        {
+          "path": "/examples/tiledmap-basic/assets/orthogonal.tmx",
+          "status": 200,
+          "bytes": 1744,
+          "observation": "server-response",
+          "sha256": "2db1cf105bd253013e479739c08c9f2adfdb197d8355aab650b18a7a99d393d7",
+          "source": {
+            "path": "examples/tiledmap-basic/assets/orthogonal.tmx",
+            "sha256": "2db1cf105bd253013e479739c08c9f2adfdb197d8355aab650b18a7a99d393d7",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/2db1cf105bd253013e479739c08c9f2adfdb197d8355aab650b18a7a99d393d7.body",
+            "bytes": 1744,
+            "sha256": "2db1cf105bd253013e479739c08c9f2adfdb197d8355aab650b18a7a99d393d7"
+          }
+        },
+        {
+          "path": "/examples/tiledmap-basic/assets/tiles.tsx",
+          "status": 200,
+          "bytes": 733,
+          "observation": "server-response",
+          "sha256": "e13c6373a7b25d8dd2ed0f8366378aadb52a7cf02c95c7186a74aa065fb757fe",
+          "source": {
+            "path": "examples/tiledmap-basic/assets/tiles.tsx",
+            "sha256": "e13c6373a7b25d8dd2ed0f8366378aadb52a7cf02c95c7186a74aa065fb757fe",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/e13c6373a7b25d8dd2ed0f8366378aadb52a7cf02c95c7186a74aa065fb757fe.body",
+            "bytes": 733,
+            "sha256": "e13c6373a7b25d8dd2ed0f8366378aadb52a7cf02c95c7186a74aa065fb757fe"
+          }
+        },
+        {
+          "path": "/examples/tiledmap-basic/assets/isometric.tmx",
+          "status": 200,
+          "bytes": 772,
+          "observation": "server-response",
+          "sha256": "a6ea87a20ded7938923fe9e5cf98361584b2973903ea0ea9c242063a0aa28aec",
+          "source": {
+            "path": "examples/tiledmap-basic/assets/isometric.tmx",
+            "sha256": "a6ea87a20ded7938923fe9e5cf98361584b2973903ea0ea9c242063a0aa28aec",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/a6ea87a20ded7938923fe9e5cf98361584b2973903ea0ea9c242063a0aa28aec.body",
+            "bytes": 772,
+            "sha256": "a6ea87a20ded7938923fe9e5cf98361584b2973903ea0ea9c242063a0aa28aec"
+          }
+        },
+        {
+          "path": "/examples/tiledmap-basic/assets/tiles.png",
+          "status": 200,
+          "bytes": 276,
+          "observation": "server-response",
+          "sha256": "23015cf95e3d71f99a029baadf4c35785a51a7d68304508a5b0c4b33f2392a9c",
+          "source": {
+            "path": "examples/tiledmap-basic/assets/tiles.png",
+            "sha256": "23015cf95e3d71f99a029baadf4c35785a51a7d68304508a5b0c4b33f2392a9c",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/23015cf95e3d71f99a029baadf4c35785a51a7d68304508a5b0c4b33f2392a9c.body",
+            "bytes": 276,
+            "sha256": "23015cf95e3d71f99a029baadf4c35785a51a7d68304508a5b0c4b33f2392a9c"
+          }
+        }
+      ],
+      "artifact": {
+        "path": "../gallery-main-1798807533369-run2/attempts/tiledmap-basic/1/images/tiledmap-basic.png",
+        "bytes": 16389,
+        "hash": "b5d617bd7acbf711"
+      },
+      "assetDigests": [
+        {
+          "path": "assets/isometric.tmx",
+          "declared": true,
+          "bytes": 772,
+          "hash": "a6ea87a20ded7938",
+          "present": true
+        },
+        {
+          "path": "assets/orthogonal.tmx",
+          "declared": true,
+          "bytes": 1744,
+          "hash": "2db1cf105bd25301",
+          "present": true
+        },
+        {
+          "path": "assets/tiles.png",
+          "declared": true,
+          "bytes": 276,
+          "hash": "23015cf95e3d71f9",
+          "present": true
+        },
+        {
+          "path": "assets/tiles.tsx",
+          "declared": true,
+          "bytes": 733,
+          "hash": "e13c6373a7b25d8d",
+          "present": true
+        }
+      ],
+      "nodeCount": 0,
+      "errors": [],
+      "closure": {
+        "schemaVersion": "example-close-result/2",
+        "result": "CLOSED"
+      },
+      "functionalResult": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/tiledmap-basic/1/images/tiledmap-basic-primary.functional.json",
+        "bytes": 33369,
+        "sha256": "3b3eec657dbb4e0dce16a486d88f91686b2da1088a8dd9845a79c31b344567bf",
+        "completed": true,
+        "result": "PASS"
+      }
+    }
+  ]
+}

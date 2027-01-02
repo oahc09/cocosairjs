@@ -1,0 +1,318 @@
+// ../../../tmp/v11-example-f5NwyW/examples/ui-api-lifecycle/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  Canvas,
+  UITransform,
+  Widget,
+  UIRenderer,
+  Label,
+  Sprite,
+  Layers,
+  Color
+} from "cocosair";
+
+// ../../../tmp/v11-example-f5NwyW/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-f5NwyW/examples/ui-api-lifecycle/src/main.ts
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("ui-api-lifecycle");
+var canvasNode = new Node("Canvas");
+var canvasTransform = canvasNode.addComponent(UITransform);
+canvasTransform.setContentSize(480, 360);
+var canvas = canvasNode.addComponent(Canvas);
+scene.addChild(canvasNode);
+var cameraNode = new Node("UICamera");
+canvasNode.addChild(cameraNode);
+cameraNode.setPosition(0, 0, 1e3);
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.ORTHO;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(18, 22, 34, 255);
+camera.visibility = Layers.Enum.UI_3D;
+canvas.cameraComponent = camera;
+var titleNode = new Node("TitleLabel");
+canvasNode.addChild(titleNode);
+var titleTransform = titleNode.addComponent(UITransform);
+titleTransform.setContentSize(400, 56);
+var title = titleNode.addComponent(Label);
+title.string = "Widget and UI lifecycle";
+title.fontSize = 24;
+title.color = new Color(120, 210, 250, 255);
+title.horizontalAlign = Label.HorizontalAlign.CENTER;
+title.verticalAlign = Label.VerticalAlign.CENTER;
+var titleWidget = titleNode.addComponent(Widget);
+titleWidget.isAlignLeft = true;
+titleWidget.isAlignRight = true;
+titleWidget.isAlignTop = true;
+titleWidget.left = 24;
+titleWidget.right = 24;
+titleWidget.top = 28;
+titleWidget.alignMode = Widget.AlignMode.ON_WINDOW_RESIZE;
+var hooks = {
+  widgetEnable: 0,
+  widgetDisable: 0,
+  widgetDestroy: 0,
+  rendererDestroy: 0,
+  spriteDestroy: 0,
+  labelDestroy: 0
+};
+var WidgetLifecycleProbe = class extends Widget {
+  onEnable() {
+    super.onEnable();
+    hooks.widgetEnable++;
+  }
+  onDisable() {
+    super.onDisable();
+    hooks.widgetDisable++;
+  }
+  onDestroy() {
+    super.onDestroy();
+    hooks.widgetDestroy++;
+  }
+};
+var UIRendererLifecycleProbe = class extends UIRenderer {
+  onDestroy() {
+    super.onDestroy();
+    hooks.rendererDestroy++;
+  }
+};
+var SpriteLifecycleProbe = class extends Sprite {
+  onDestroy() {
+    super.onDestroy();
+    hooks.spriteDestroy++;
+  }
+};
+var LabelLifecycleProbe = class extends Label {
+  onDestroy() {
+    super.onDestroy();
+    hooks.labelDestroy++;
+  }
+};
+var probeNode = (name) => {
+  const node = new Node(name);
+  canvasNode.addChild(node);
+  node.addComponent(UITransform).setContentSize(1, 1);
+  node.setPosition(1e4, 1e4, 0);
+  return node;
+};
+var editorValues = [
+  titleWidget.editorTop,
+  titleWidget.editorBottom,
+  titleWidget.editorLeft,
+  titleWidget.editorRight,
+  titleWidget.editorHorizontalCenter,
+  titleWidget.editorVerticalCenter
+];
+var apiNodes;
+function buildApiNodes() {
+  const widgetNode = probeNode("WidgetLifecycleProbe");
+  const widget = widgetNode.addComponent(WidgetLifecycleProbe);
+  widget.isAlignTop = true;
+  widget.editorTop = 0;
+  widget.enabled = false;
+  widget.enabled = true;
+  const rendererNode = probeNode("UIRendererLifecycleProbe");
+  const renderer = rendererNode.addComponent(UIRendererLifecycleProbe);
+  const rendererConstructorName = renderer.constructor.name;
+  renderer.onRestore();
+  renderer.destroyRenderData();
+  const spriteNode = probeNode("SpriteLifecycleProbe");
+  spriteNode.addComponent(SpriteLifecycleProbe);
+  const labelNode = probeNode("LabelLifecycleProbe");
+  labelNode.addComponent(LabelLifecycleProbe).string = "";
+  return { widgetNode, rendererNode, spriteNode, labelNode, rendererConstructorName };
+}
+var apiState = {
+  alignMode: titleWidget.alignMode === Widget.AlignMode.ON_WINDOW_RESIZE,
+  editorValuesFinite: editorValues.every(Number.isFinite)
+};
+app.run(scene);
+apiNodes = buildApiNodes();
+window.__trialProbe = {
+  id: "ui-api-lifecycle",
+  ready: false,
+  ok: true,
+  checks: [],
+  apiState,
+  hooks
+};
+window.__probe = async () => ({ apiState, hooks, editorValues });
+var ownedApiNodes = () => [
+  { name: "WidgetLifecycleProbe", ref: apiNodes.widgetNode },
+  { name: "UIRendererLifecycleProbe", ref: apiNodes.rendererNode },
+  { name: "SpriteLifecycleProbe", ref: apiNodes.spriteNode },
+  { name: "LabelLifecycleProbe", ref: apiNodes.labelNode }
+];
+installAssetLifecycle({
+  label: "ui-api-lifecycle",
+  hold: ownedApiNodes,
+  release: () => {
+    for (const entry of ownedApiNodes()) entry.ref.destroy();
+  },
+  reacquire: async () => {
+    apiNodes = buildApiNodes();
+    return ownedApiNodes();
+  }
+});
+requestAnimationFrame(
+  () => requestAnimationFrame(() => {
+    const probe = window.__trialProbe;
+    probe.checks = [
+      { name: "widget-editor-values", ok: apiState.editorValuesFinite, detail: editorValues.join(",") },
+      { name: "widget-align-mode", ok: apiState.alignMode },
+      { name: "ui-renderer-constructor", ok: apiNodes.rendererConstructorName === "UIRendererLifecycleProbe" }
+    ];
+    probe.ok = probe.checks.every((entry) => entry.ok);
+    probe.ready = true;
+  })
+);
+console.log("[ui-api-lifecycle] running");

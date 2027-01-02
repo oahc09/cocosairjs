@@ -26,9 +26,9 @@ import { ccclass, tooltip, displayOrder, type, serializable, range } from 'cc.de
 import { Material } from '../../asset/assets/material';
 import { RenderingSubMesh } from '../../asset/assets/rendering-sub-mesh';
 import { director } from '../../game/director';
-import { AttributeName, BufferUsageBit, Format, FormatInfos, MemoryUsageBit, PrimitiveMode,
+import { AttributeName, BufferUsageBit, Feature, Format, FormatInfos, MemoryUsageBit, PrimitiveMode,
     Device, Attribute, BufferInfo } from '../../gfx';
-import { Color, Mat4, Quat, toRadian, Vec3, Pool, warnID, cclegacy } from '../../core';
+import { Color, Mat4, Quat, toRadian, Vec3, Pool, cclegacy } from '../../core';
 import { scene } from '../../render-scene';
 import CurveRange from '../animator/curve-range';
 import GradientRange from '../animator/gradient-range';
@@ -329,7 +329,6 @@ export default class TrailModule {
 
     private _minSquaredDistance = 0;
     private _vertSize: number;
-    private _trailNum = 0;
     private _trailLifetime = 0;
     private vbOffset = 0;
     private ibOffset = 0;
@@ -340,12 +339,10 @@ export default class TrailModule {
     private _vertAttrs: Attribute[];
     private _vbF32: Float32Array | null = null;
     private _vbUint32: Uint32Array | null = null;
-    private _iBuffer: Uint16Array | null = null;
+    private _iBuffer: Uint16Array | Uint32Array | null = null;
     private _needTransform = false;
     private _material: Material | null = null;
     private _psTransform = new Mat4();
-    private _iaVertCount = 0;
-    private _iaIndexCount = 0;
     /**
      * @engineInternal
      */
@@ -374,24 +371,9 @@ export default class TrailModule {
         ps.processor.updateTrailMaterial();
         this.updateMaterial();
         this.minParticleDistance = this._minParticleDistance;
-        let burstCount = 0;
-        const psTime = ps.startLifetime.getMax();
-        const psRate = ps.rateOverTime.getMax();
-        const duration = ps.duration;
-        for (let i = 0, len = ps.bursts.length; i < len; i++) {
-            const b = ps.bursts[i];
-            burstCount += b.getMaxCount(ps) * Math.ceil(psTime / duration);
-        }
-        if (this.lifeTime.getMax() < 1.0) {
-            warnID(6036);
-        }
-        let pCount: number = psRate * duration; // potential particle count
-        pCount = ps.prewarm ? pCount * 2 : pCount; // if prewarm we need double space
-        pCount = pCount > ps.capacity ? ps.capacity : pCount; // max particle count is less/equal than capacity
-        this._trailNum = Math.ceil(psTime * Math.ceil(this.lifeTime.getMax()) * 60 * (pCount + burstCount));
         this._trailSegments = new Pool(
             (): TrailSegment => new TrailSegment(10),
-            Math.ceil(psRate * duration),
+            1,
             (obj: TrailSegment): void => { obj.trailElements.length = 0; },
         );
         if (this._enable) {
@@ -565,6 +547,17 @@ export default class TrailModule {
     public updateRenderData (): void {
         this.vbOffset = 0;
         this.ibOffset = 0;
+        if (!this._subMeshData) return;
+        let vertices = 0;
+        let indices = 0;
+        for (const trail of this._particleTrail.values()) {
+            if (trail.start === -1) continue;
+            const end = trail.start >= trail.end ? trail.end + trail.trailElements.length : trail.end;
+            const segments = end - trail.start;
+            vertices += 2 * (segments + 1);
+            indices += 6 * segments;
+        }
+        this.reserveTrailGeometry(vertices, indices);
         for (const p of this._particleTrail.keys()) {
             const trailSeg = this._particleTrail.get(p)!;
             if (trailSeg.start === -1) {
@@ -664,11 +657,13 @@ export default class TrailModule {
         const subModels = this._trailModel && this._trailModel.subModels;
         if (subModels && subModels.length > 0) {
             const subModel = subModels[0];
-            subModel.inputAssembler.vertexBuffers[0].update(this._vbF32!);
-            subModel.inputAssembler.indexBuffer!.update(this._iBuffer!);
+            if (count > 0) {
+                subModel.inputAssembler.vertexBuffers[0].update(this._vbF32!.subarray(0, this.vbOffset));
+                subModel.inputAssembler.indexBuffer!.update(this._iBuffer!.subarray(0, count));
+            }
             subModel.inputAssembler.firstIndex = 0;
             subModel.inputAssembler.indexCount = count;
-            subModel.inputAssembler.vertexCount = this._iaVertCount;
+            subModel.inputAssembler.vertexCount = this.vbOffset * Float32Array.BYTES_PER_ELEMENT / this._vertSize;
         }
     }
 
@@ -690,25 +685,23 @@ export default class TrailModule {
         const vertexBuffer = device.createBuffer(new BufferInfo(
             BufferUsageBit.VERTEX | BufferUsageBit.TRANSFER_DST,
             MemoryUsageBit.HOST | MemoryUsageBit.DEVICE,
-            self._vertSize * (self._trailNum + 1) * 2,
+            self._vertSize * 2,
             self._vertSize,
         ));
-        const vBuffer: ArrayBuffer = new ArrayBuffer(self._vertSize * (self._trailNum + 1) * 2);
+        const vBuffer = new ArrayBuffer(self._vertSize * 2);
         self._vbF32 = new Float32Array(vBuffer);
         self._vbUint32 = new Uint32Array(vBuffer);
         vertexBuffer.update(vBuffer);
 
+        const IndexArray = device.hasFeature(Feature.ELEMENT_INDEX_UINT) ? Uint32Array : Uint16Array;
+        self._iBuffer = new IndexArray(6);
         const indexBuffer = device.createBuffer(new BufferInfo(
             BufferUsageBit.INDEX | BufferUsageBit.TRANSFER_DST,
             MemoryUsageBit.HOST | MemoryUsageBit.DEVICE,
-            Math.max(1, self._trailNum) * 6 * Uint16Array.BYTES_PER_ELEMENT,
-            Uint16Array.BYTES_PER_ELEMENT,
+            self._iBuffer.byteLength,
+            self._iBuffer.BYTES_PER_ELEMENT,
         ));
-        self._iBuffer = new Uint16Array(Math.max(1, self._trailNum) * 6);
         indexBuffer.update(self._iBuffer);
-
-        self._iaVertCount = (self._trailNum + 1) * 2;
-        self._iaIndexCount = self._trailNum * 6;
 
         self._subMeshData = new RenderingSubMesh([vertexBuffer], self._vertAttrs, PrimitiveMode.TRIANGLE_LIST, indexBuffer);
 
@@ -718,6 +711,33 @@ export default class TrailModule {
             trailModel.visFlags = self._particleSystem!.visibility;
             trailModel.initSubModel(0, self._subMeshData, self._material);
             trailModel.enabled = true;
+        }
+    }
+
+    private reserveTrailGeometry (vertices: number, indices: number): void {
+        const mesh = this._subMeshData!;
+        const vertexBuffer = mesh.vertexBuffers[0];
+        const indexBuffer = mesh.indexBuffer!;
+        const oldIndices = this._iBuffer!;
+        if (oldIndices instanceof Uint16Array && vertices > 0x10000) {
+            throw new Error('[AIR_PARTICLE_TRAIL_INDEX_LIMIT] This device cannot index the live trail geometry.');
+        }
+        const stride = oldIndices.BYTES_PER_ELEMENT;
+        const vertexBytes = vertices * this._vertSize;
+        const indexBytes = indices * stride;
+        if (vertexBytes > vertexBuffer.size) {
+            const data = new ArrayBuffer(Math.max(vertexBytes, vertexBuffer.size * 2));
+            vertexBuffer.resize(data.byteLength);
+            if (vertexBuffer.size !== data.byteLength) throw new Error('[AIR_PARTICLE_TRAIL_BUFFER] Vertex allocation failed.');
+            this._vbF32 = new Float32Array(data);
+            this._vbUint32 = new Uint32Array(data);
+        }
+        if (indexBytes > indexBuffer.size) {
+            const count = Math.max(indices, oldIndices.length * 2);
+            const data = stride === 4 ? new Uint32Array(count) : new Uint16Array(count);
+            indexBuffer.resize(data.byteLength);
+            if (indexBuffer.size !== data.byteLength) throw new Error('[AIR_PARTICLE_TRAIL_BUFFER] Index allocation failed.');
+            this._iBuffer = data;
         }
     }
 

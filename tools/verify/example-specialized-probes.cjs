@@ -268,4 +268,33 @@ async function collectProbe(page, scope) {
     }
     return data;
 }
-module.exports = { ID, SCHEMA, DT, validateProbe, collectProbe };
+function checkInteraction(id, evidence) {
+    if (id === 'audio-basic') {
+        const clock = evidence?.p5TimeMachine;
+        const loop = evidence?.p8LoopOneShot;
+        if (!(
+            clock?.clockAdvancedWhilePlaying === true &&
+            clock.posDelta > 0 &&
+            clock.stateAfterPause === 'PAUSED(2)' &&
+            clock.frozenWhilePaused === 0 &&
+            clock.resumedFromOffset === true &&
+            loop?.playingBeforeOneShot === true &&
+            loop.stillPlayingAfterOneShot === true &&
+            loop.playingAfterExplicitPlay === true
+        ))
+            throw Error('Missing playback clock, pause, resume or one-shot evidence');
+    } else if (id === 'skinned-instance-lifecycle') {
+        if (
+            !Array.isArray(evidence) ||
+            evidence.length !== 3 ||
+            !evidence.every((s) => s?.selected === 'rig-1' && finite(s.time)) ||
+            evidence[0].paused !== true ||
+            evidence[1].paused !== true ||
+            evidence[2].paused !== false ||
+            !near(evidence[1].time - evidence[0].time, DT) ||
+            evidence[2].time <= evidence[1].time
+        )
+            throw Error('Missing selected rig pause, single-step or resumed clock evidence');
+    } else if (evidence !== undefined) throw Error('Unexpected interaction evidence');
+}
+module.exports = { ID, SCHEMA, DT, validateProbe, collectProbe, checkInteraction };

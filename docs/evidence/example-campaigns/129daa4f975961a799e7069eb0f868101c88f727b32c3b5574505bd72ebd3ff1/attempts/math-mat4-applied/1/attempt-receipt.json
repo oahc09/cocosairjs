@@ -1,0 +1,3637 @@
+{
+  "schemaVersion": "example-evidence-attempt/2",
+  "attemptId": "f546a41d-0eff-41fc-af19-c320bd94c681",
+  "id": "math-mat4-applied",
+  "cpuDummy": false,
+  "cpuCase": null,
+  "expectedModes": [
+    "primary"
+  ],
+  "runtimeIdentity": {
+    "browserType": "chromium",
+    "executablePath": "/root/air-1798339240765/chrome/chrome-headless-shell-linux64/chrome-headless-shell",
+    "playwrightVersion": "1.62.1",
+    "executableVersion": "Google Chrome for Testing 151.0.7922.34",
+    "executableSha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f",
+    "launchArgs": [
+      "--use-gl=angle",
+      "--enable-unsafe-swiftshader",
+      "--disable-gpu-sandbox",
+      "--use-angle=swiftshader"
+    ],
+    "traceOn": true,
+    "custody": {
+      "schemaVersion": "example-evidence-custody-runtime/1",
+      "platform": "linux",
+      "ipc": "inherited-anonymous-pipes/v1",
+      "python": {
+        "executablePath": "/usr/bin/python3.12",
+        "version": "Python 3.12.3",
+        "sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f"
+      },
+      "helper": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369/tools/verify/example-evidence-custodian.py",
+        "sha256": "33464900375390593cd40dbab75aacb1d8fb86e7949a235b367c7c1423b292fd"
+      }
+    },
+    "host": {
+      "executablePath": "/root/air-1798339240765/chrome/chrome-headless-shell-linux64/chrome-headless-shell",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "executableSha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f",
+  "startedAt": "2027-01-01T13:53:49.988Z",
+  "supervisorStartedAt": "2027-01-01T13:53:50.711Z",
+  "elapsedBeforeSpawnMs": 839,
+  "endedAt": "2027-01-01T13:53:54.924Z",
+  "limits": {
+    "startupMs": 30000,
+    "closeMs": 4000,
+    "innerMs": 120000,
+    "abortMs": 125000,
+    "forceMs": 133000,
+    "finalMs": 139000
+  },
+  "command": {
+    "executable": "/root/air-1798339240765/package/bin/node",
+    "args": [
+      "--require",
+      "/root/air-1798339240765/gallery-main-1798807533369/tools/verify/example-evidence-observer.cjs",
+      "/root/air-1798339240765/gallery-main-1798807533369/tools/verify/example-spec-browser.cjs",
+      "--ids=math-mat4-applied",
+      "--out=/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/collector.json",
+      "--artifact-dir=/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/images",
+      "--browser=chromium"
+    ],
+    "cwd": "/root/air-1798339240765/gallery-main-1798807533369"
+  },
+  "output": {
+    "report": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/collector.json",
+    "artifactDir": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/images",
+    "responseDir": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses",
+    "receipt": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/attempt-receipt.json",
+    "stdout": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/worker.stdout.log",
+    "stderr": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/worker.stderr.log"
+  },
+  "worker": {
+    "pid": 18675,
+    "startTicks": "136444",
+    "namespace": "pid:[4026532217]",
+    "initial": {
+      "pid": 18675,
+      "state": "R",
+      "ppid": 18668,
+      "pgrp": 18675,
+      "startTicks": "136444"
+    },
+    "detached": true,
+    "spawn": {
+      "pid": 18675,
+      "startTicks": "136444",
+      "namespace": "pid:[4026532217]",
+      "type": "worker-spawn",
+      "source": "supervisor",
+      "eventId": 1,
+      "supervisorElapsedMs": 848.4101360000001,
+      "receivedUtc": "2027-01-01T13:53:50.837Z"
+    },
+    "exit": {
+      "code": 0,
+      "signal": null,
+      "type": "worker-exit",
+      "source": "supervisor",
+      "eventId": 54,
+      "supervisorElapsedMs": 4919.543012,
+      "receivedUtc": "2027-01-01T13:53:54.908Z"
+    },
+    "close": {
+      "code": 0,
+      "signal": null,
+      "type": "worker-stdio-close",
+      "source": "supervisor",
+      "eventId": 55,
+      "supervisorElapsedMs": 4919.577132,
+      "receivedUtc": "2027-01-01T13:53:54.908Z"
+    }
+  },
+  "events": [
+    {
+      "pid": 18675,
+      "startTicks": "136444",
+      "namespace": "pid:[4026532217]",
+      "type": "worker-spawn",
+      "source": "supervisor",
+      "eventId": 1,
+      "supervisorElapsedMs": 848.4101360000001,
+      "receivedUtc": "2027-01-01T13:53:50.837Z"
+    },
+    {
+      "pid": 18675,
+      "startTicks": "136444",
+      "namespace": "pid:[4026532217]",
+      "role": "collector-worker",
+      "pgrp": 18675,
+      "ppid": 18668,
+      "processDiagnostic": {
+        "schemaVersion": "example-evidence-process-diagnostic/1",
+        "purpose": "diagnostic-only",
+        "status": "observed",
+        "identity": {
+          "pid": 18675,
+          "startTicks": "136444",
+          "namespace": "pid:[4026532217]"
+        },
+        "before": {
+          "state": "R",
+          "ppid": 18668,
+          "pgrp": 18675
+        },
+        "after": {
+          "state": "R",
+          "ppid": 18668,
+          "pgrp": 18675
+        },
+        "details": {
+          "executable": "node",
+          "command": "node",
+          "processType": "unknown",
+          "utilitySubType": "unknown",
+          "flags": {}
+        },
+        "reasons": [],
+        "signalSender": "unknown"
+      },
+      "type": "owned-process-observed",
+      "source": "supervisor",
+      "eventId": 2,
+      "supervisorElapsedMs": 848.820003,
+      "receivedUtc": "2027-01-01T13:53:50.837Z"
+    },
+    {
+      "leaderPID": 18675,
+      "leaderStartTicks": "136444",
+      "namespace": "pid:[4026532217]",
+      "type": "owned-group-observed",
+      "source": "supervisor",
+      "eventId": 3,
+      "supervisorElapsedMs": 848.8318290000001,
+      "receivedUtc": "2027-01-01T13:53:50.837Z"
+    },
+    {
+      "limits": {
+        "startupMs": 30000,
+        "closeMs": 4000,
+        "innerMs": 120000,
+        "abortMs": 125000,
+        "forceMs": 133000,
+        "finalMs": 139000
+      },
+      "serverModel": "HTTP server shares the physical collector worker PID",
+      "esbuildWorkerThreads": "0",
+      "type": "observer-start",
+      "sequence": 1,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 0.1276969999999995,
+      "utc": "2027-01-01T13:53:50.852Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 4,
+      "supervisorElapsedMs": 864.9911280000001,
+      "receivedUtc": "2027-01-01T13:53:50.853Z"
+    },
+    {
+      "requestId": 1,
+      "runtimeId": "runtime-1",
+      "phase": "start",
+      "custodyEventId": 6,
+      "startEventId": null,
+      "rejection": null,
+      "workerPID": 18675,
+      "workerStartTicks": "136444",
+      "namespace": "pid:[4026532217]",
+      "deadlineMs": 5177.552743,
+      "childPID": 18675,
+      "workerExitEventId": null,
+      "workerCloseEventId": null,
+      "observation": {
+        "status": "LIVE",
+        "before": {
+          "pid": 18675,
+          "state": "S",
+          "ppid": 18668,
+          "pgrp": 18675,
+          "startTicks": "136444",
+          "namespace": "pid:[4026532217]"
+        },
+        "after": {
+          "pid": 18675,
+          "state": "S",
+          "ppid": 18668,
+          "pgrp": 18675,
+          "startTicks": "136444",
+          "namespace": "pid:[4026532217]"
+        }
+      },
+      "type": "custody-response-ipc-send",
+      "source": "supervisor",
+      "eventId": 5,
+      "supervisorElapsedMs": 1180.9735460000002,
+      "receivedUtc": "2027-01-01T13:53:51.169Z"
+    },
+    {
+      "requestId": 1,
+      "runtimeId": "runtime-1",
+      "phase": "start",
+      "outcome": "response",
+      "type": "custody-request-settled",
+      "source": "supervisor",
+      "eventId": 6,
+      "supervisorElapsedMs": 1181.1679290000002,
+      "receivedUtc": "2027-01-01T13:53:51.169Z"
+    },
+    {
+      "requestId": 1,
+      "runtimeId": "runtime-1",
+      "phase": "start",
+      "custodyEventId": 6,
+      "startEventId": null,
+      "rejection": null,
+      "workerPID": 18675,
+      "workerStartTicks": "136444",
+      "namespace": "pid:[4026532217]",
+      "deadlineMs": 5177.552743,
+      "sendEventId": 5,
+      "outcome": "callback",
+      "errorCode": null,
+      "failed": false,
+      "childPID": 18675,
+      "workerExitEventId": null,
+      "workerCloseEventId": null,
+      "observation": {
+        "status": "LIVE",
+        "before": {
+          "pid": 18675,
+          "state": "R",
+          "ppid": 18668,
+          "pgrp": 18675,
+          "startTicks": "136444",
+          "namespace": "pid:[4026532217]"
+        },
+        "after": {
+          "pid": 18675,
+          "state": "R",
+          "ppid": 18668,
+          "pgrp": 18675,
+          "startTicks": "136444",
+          "namespace": "pid:[4026532217]"
+        }
+      },
+      "type": "custody-response-ipc-result",
+      "source": "supervisor",
+      "eventId": 7,
+      "supervisorElapsedMs": 1181.289647,
+      "receivedUtc": "2027-01-01T13:53:51.169Z"
+    },
+    {
+      "runtimeId": "runtime-1",
+      "phase": "start",
+      "requestId": 1,
+      "custodianPID": 18663,
+      "custodyEventId": 6,
+      "type": "custody-barrier-ack",
+      "sequence": 2,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 317.22821,
+      "utc": "2027-01-01T13:53:51.170Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 8,
+      "supervisorElapsedMs": 1181.553636,
+      "receivedUtc": "2027-01-01T13:53:51.170Z"
+    },
+    {
+      "runtimeId": "runtime-1",
+      "exampleId": "math-mat4-applied",
+      "mode": "primary",
+      "kind": "engine",
+      "viewport": {
+        "width": 480,
+        "height": 360
+      },
+      "type": "runtime-start",
+      "sequence": 3,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 317.265123,
+      "utc": "2027-01-01T13:53:51.170Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 9,
+      "supervisorElapsedMs": 1181.5647680000002,
+      "receivedUtc": "2027-01-01T13:53:51.170Z"
+    },
+    {
+      "serverId": "server-runtime-1-1",
+      "runtimeId": "runtime-1",
+      "ownerPID": 18675,
+      "physicalProcess": "collector-worker",
+      "listening": null,
+      "close": null,
+      "type": "server-listen-request",
+      "sequence": 4,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 731.345074,
+      "utc": "2027-01-01T13:53:51.584Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 10,
+      "supervisorElapsedMs": 1595.82723,
+      "receivedUtc": "2027-01-01T13:53:51.584Z"
+    },
+    {
+      "serverId": "server-runtime-1-1",
+      "runtimeId": "runtime-1",
+      "ownerPID": 18675,
+      "physicalProcess": "collector-worker",
+      "listening": {
+        "address": "127.0.0.1",
+        "family": "IPv4",
+        "port": 42425
+      },
+      "close": null,
+      "address": {
+        "address": "127.0.0.1",
+        "family": "IPv4",
+        "port": 42425
+      },
+      "type": "server-listening",
+      "sequence": 5,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 734.757913,
+      "utc": "2027-01-01T13:53:51.587Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 11,
+      "supervisorElapsedMs": 1599.206396,
+      "receivedUtc": "2027-01-01T13:53:51.587Z"
+    },
+    {
+      "runtimeId": "runtime-1",
+      "launchId": "launch-runtime-1",
+      "executablePath": "/root/air-1798339240765/chrome/chrome-headless-shell-linux64/chrome-headless-shell",
+      "launchArgs": [
+        "--use-gl=angle",
+        "--enable-unsafe-swiftshader",
+        "--disable-gpu-sandbox",
+        "--use-angle=swiftshader"
+      ],
+      "startupDeadlineMs": 30000,
+      "type": "launch-begin",
+      "sequence": 6,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 866.867852,
+      "utc": "2027-01-01T13:53:51.719Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 12,
+      "supervisorElapsedMs": 1731.2373440000001,
+      "receivedUtc": "2027-01-01T13:53:51.719Z"
+    },
+    {
+      "row": {
+        "pid": 18696,
+        "startTicks": "136535",
+        "namespace": "pid:[4026532217]",
+        "initial": {
+          "pid": 18696,
+          "state": "R",
+          "ppid": 18675,
+          "pgrp": 18696,
+          "startTicks": "136535"
+        },
+        "runtimeId": "runtime-1",
+        "launchId": "launch-runtime-1",
+        "command": "/root/air-1798339240765/chrome/chrome-headless-shell-linux64/chrome-headless-shell",
+        "detached": true,
+        "exit": null,
+        "close": null
+      },
+      "type": "browser-spawn",
+      "sequence": 7,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 885.837516,
+      "utc": "2027-01-01T13:53:51.738Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 13,
+      "supervisorElapsedMs": 1750.3747660000001,
+      "receivedUtc": "2027-01-01T13:53:51.739Z"
+    },
+    {
+      "pid": 18696,
+      "startTicks": "136535",
+      "namespace": "pid:[4026532217]",
+      "role": "browser",
+      "pgrp": 18696,
+      "ppid": 18675,
+      "processDiagnostic": {
+        "schemaVersion": "example-evidence-process-diagnostic/1",
+        "purpose": "diagnostic-only",
+        "status": "observed",
+        "identity": {
+          "pid": 18696,
+          "startTicks": "136535",
+          "namespace": "pid:[4026532217]"
+        },
+        "before": {
+          "state": "R",
+          "ppid": 18675,
+          "pgrp": 18696
+        },
+        "after": {
+          "state": "R",
+          "ppid": 18675,
+          "pgrp": 18696
+        },
+        "details": {
+          "executable": "chromium-headless-shell",
+          "command": "chromium-headless-shell",
+          "processType": "browser",
+          "utilitySubType": "unknown",
+          "flags": {
+            "disableDevShmUsage": true,
+            "noSandbox": true,
+            "disableGpuSandbox": true,
+            "headless": true,
+            "useGl": "angle",
+            "useAngle": "swiftshader"
+          }
+        },
+        "reasons": [],
+        "signalSender": "unknown"
+      },
+      "type": "owned-process-observed",
+      "source": "supervisor",
+      "eventId": 14,
+      "supervisorElapsedMs": 1750.785435,
+      "receivedUtc": "2027-01-01T13:53:51.739Z"
+    },
+    {
+      "leaderPID": 18696,
+      "leaderStartTicks": "136535",
+      "namespace": "pid:[4026532217]",
+      "type": "owned-group-observed",
+      "source": "supervisor",
+      "eventId": 15,
+      "supervisorElapsedMs": 1750.803543,
+      "receivedUtc": "2027-01-01T13:53:51.739Z"
+    },
+    {
+      "pid": 18698,
+      "startTicks": "136536",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "pgrp": 18696,
+      "ppid": 18696,
+      "processDiagnostic": {
+        "schemaVersion": "example-evidence-process-diagnostic/1",
+        "purpose": "diagnostic-only",
+        "status": "observed",
+        "identity": {
+          "pid": 18698,
+          "startTicks": "136536",
+          "namespace": "pid:[4026532217]"
+        },
+        "before": {
+          "state": "S",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "after": {
+          "state": "S",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "details": {
+          "executable": "chromium-headless-shell",
+          "command": "chromium-headless-shell",
+          "processType": "browser",
+          "utilitySubType": "unknown",
+          "flags": {}
+        },
+        "reasons": [],
+        "signalSender": "unknown"
+      },
+      "type": "owned-process-observed",
+      "source": "supervisor",
+      "eventId": 16,
+      "supervisorElapsedMs": 1780.238811,
+      "receivedUtc": "2027-01-01T13:53:51.768Z"
+    },
+    {
+      "pid": 18699,
+      "startTicks": "136536",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "pgrp": 18696,
+      "ppid": 18696,
+      "processDiagnostic": {
+        "schemaVersion": "example-evidence-process-diagnostic/1",
+        "purpose": "diagnostic-only",
+        "status": "observed",
+        "identity": {
+          "pid": 18699,
+          "startTicks": "136536",
+          "namespace": "pid:[4026532217]"
+        },
+        "before": {
+          "state": "S",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "after": {
+          "state": "S",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "details": {
+          "executable": "chromium-headless-shell",
+          "command": "chromium-headless-shell",
+          "processType": "browser",
+          "utilitySubType": "unknown",
+          "flags": {}
+        },
+        "reasons": [],
+        "signalSender": "unknown"
+      },
+      "type": "owned-process-observed",
+      "source": "supervisor",
+      "eventId": 17,
+      "supervisorElapsedMs": 1780.346787,
+      "receivedUtc": "2027-01-01T13:53:51.769Z"
+    },
+    {
+      "pid": 18713,
+      "startTicks": "136537",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "pgrp": 18696,
+      "ppid": 18696,
+      "processDiagnostic": {
+        "schemaVersion": "example-evidence-process-diagnostic/1",
+        "purpose": "diagnostic-only",
+        "status": "observed",
+        "identity": {
+          "pid": 18713,
+          "startTicks": "136537",
+          "namespace": "pid:[4026532217]"
+        },
+        "before": {
+          "state": "R",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "after": {
+          "state": "R",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "details": {
+          "executable": "chromium-headless-shell",
+          "command": "chromium-headless-shell",
+          "processType": "browser",
+          "utilitySubType": "unknown",
+          "flags": {}
+        },
+        "reasons": [],
+        "signalSender": "unknown"
+      },
+      "type": "owned-process-observed",
+      "source": "supervisor",
+      "eventId": 18,
+      "supervisorElapsedMs": 1780.432225,
+      "receivedUtc": "2027-01-01T13:53:51.769Z"
+    },
+    {
+      "pid": 18714,
+      "startTicks": "136537",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "pgrp": 18696,
+      "ppid": 18696,
+      "processDiagnostic": {
+        "schemaVersion": "example-evidence-process-diagnostic/1",
+        "purpose": "diagnostic-only",
+        "status": "observed",
+        "identity": {
+          "pid": 18714,
+          "startTicks": "136537",
+          "namespace": "pid:[4026532217]"
+        },
+        "before": {
+          "state": "R",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "after": {
+          "state": "R",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "details": {
+          "executable": "chromium-headless-shell",
+          "command": "chromium-headless-shell",
+          "processType": "browser",
+          "utilitySubType": "unknown",
+          "flags": {}
+        },
+        "reasons": [],
+        "signalSender": "unknown"
+      },
+      "type": "owned-process-observed",
+      "source": "supervisor",
+      "eventId": 19,
+      "supervisorElapsedMs": 1780.500636,
+      "receivedUtc": "2027-01-01T13:53:51.769Z"
+    },
+    {
+      "pid": 18732,
+      "startTicks": "136538",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "pgrp": 18696,
+      "ppid": 18699,
+      "processDiagnostic": {
+        "schemaVersion": "example-evidence-process-diagnostic/1",
+        "purpose": "diagnostic-only",
+        "status": "observed",
+        "identity": {
+          "pid": 18732,
+          "startTicks": "136538",
+          "namespace": "pid:[4026532217]"
+        },
+        "before": {
+          "state": "S",
+          "ppid": 18699,
+          "pgrp": 18696
+        },
+        "after": {
+          "state": "S",
+          "ppid": 18699,
+          "pgrp": 18696
+        },
+        "details": {
+          "executable": "chromium-headless-shell",
+          "command": "chromium-headless-shell",
+          "processType": "browser",
+          "utilitySubType": "unknown",
+          "flags": {}
+        },
+        "reasons": [],
+        "signalSender": "unknown"
+      },
+      "type": "owned-process-observed",
+      "source": "supervisor",
+      "eventId": 20,
+      "supervisorElapsedMs": 1805.444076,
+      "receivedUtc": "2027-01-01T13:53:51.794Z"
+    },
+    {
+      "pid": 18769,
+      "startTicks": "136568",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "pgrp": 18696,
+      "ppid": 18696,
+      "processDiagnostic": {
+        "schemaVersion": "example-evidence-process-diagnostic/1",
+        "purpose": "diagnostic-only",
+        "status": "observed",
+        "identity": {
+          "pid": 18769,
+          "startTicks": "136568",
+          "namespace": "pid:[4026532217]"
+        },
+        "before": {
+          "state": "S",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "after": {
+          "state": "S",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "details": {
+          "executable": "chromium-headless-shell",
+          "command": "chromium-headless-shell",
+          "processType": "browser",
+          "utilitySubType": "unknown",
+          "flags": {}
+        },
+        "reasons": [],
+        "signalSender": "unknown"
+      },
+      "type": "owned-process-observed",
+      "source": "supervisor",
+      "eventId": 21,
+      "supervisorElapsedMs": 2106.064472,
+      "receivedUtc": "2027-01-01T13:53:52.094Z"
+    },
+    {
+      "frames": 2,
+      "clock": "NATIVE_PACER_EVENT_AFTER_DRAW",
+      "runtimeId": "runtime-1",
+      "launchId": "launch-runtime-1",
+      "kind": "engine",
+      "launchElapsedMs": 531.7927060000001,
+      "type": "runtime-ready",
+      "sequence": 8,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 1398.665257,
+      "utc": "2027-01-01T13:53:52.251Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 22,
+      "supervisorElapsedMs": 2263.4188759999997,
+      "receivedUtc": "2027-01-01T13:53:52.252Z"
+    },
+    {
+      "runtimeId": "runtime-1",
+      "launchId": "launch-runtime-1",
+      "deadlineMs": 4000,
+      "type": "stop-begin",
+      "sequence": 9,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 3963.915048,
+      "utc": "2027-01-01T13:53:54.816Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 23,
+      "supervisorElapsedMs": 4828.313786,
+      "receivedUtc": "2027-01-01T13:53:54.816Z"
+    },
+    {
+      "pid": 18675,
+      "startTicks": "136444",
+      "namespace": "pid:[4026532217]",
+      "runtimeId": "runtime-1",
+      "phase": "stop-begin-received",
+      "sourceEventId": 23,
+      "processDiagnostic": {
+        "schemaVersion": "example-evidence-process-diagnostic/1",
+        "purpose": "diagnostic-only",
+        "status": "observed",
+        "identity": {
+          "pid": 18675,
+          "startTicks": "136444",
+          "namespace": "pid:[4026532217]"
+        },
+        "before": {
+          "state": "S",
+          "ppid": 18668,
+          "pgrp": 18675
+        },
+        "after": {
+          "state": "S",
+          "ppid": 18668,
+          "pgrp": 18675
+        },
+        "details": {
+          "executable": "node",
+          "command": "unknown",
+          "processType": "unknown",
+          "utilitySubType": "unknown",
+          "flags": {}
+        },
+        "reasons": [],
+        "signalSender": "unknown"
+      },
+      "type": "owned-process-diagnostic",
+      "source": "supervisor",
+      "eventId": 24,
+      "supervisorElapsedMs": 4828.807425,
+      "receivedUtc": "2027-01-01T13:53:54.817Z"
+    },
+    {
+      "pid": 18696,
+      "startTicks": "136535",
+      "namespace": "pid:[4026532217]",
+      "runtimeId": "runtime-1",
+      "phase": "stop-begin-received",
+      "sourceEventId": 23,
+      "processDiagnostic": {
+        "schemaVersion": "example-evidence-process-diagnostic/1",
+        "purpose": "diagnostic-only",
+        "status": "observed",
+        "identity": {
+          "pid": 18696,
+          "startTicks": "136535",
+          "namespace": "pid:[4026532217]"
+        },
+        "before": {
+          "state": "S",
+          "ppid": 18675,
+          "pgrp": 18696
+        },
+        "after": {
+          "state": "S",
+          "ppid": 18675,
+          "pgrp": 18696
+        },
+        "details": {
+          "executable": "chromium-headless-shell",
+          "command": "chromium-headless-shell",
+          "processType": "browser",
+          "utilitySubType": "unknown",
+          "flags": {}
+        },
+        "reasons": [],
+        "signalSender": "unknown"
+      },
+      "type": "owned-process-diagnostic",
+      "source": "supervisor",
+      "eventId": 25,
+      "supervisorElapsedMs": 4828.87738,
+      "receivedUtc": "2027-01-01T13:53:54.817Z"
+    },
+    {
+      "pid": 18698,
+      "startTicks": "136536",
+      "namespace": "pid:[4026532217]",
+      "runtimeId": "runtime-1",
+      "phase": "stop-begin-received",
+      "sourceEventId": 23,
+      "processDiagnostic": {
+        "schemaVersion": "example-evidence-process-diagnostic/1",
+        "purpose": "diagnostic-only",
+        "status": "observed",
+        "identity": {
+          "pid": 18698,
+          "startTicks": "136536",
+          "namespace": "pid:[4026532217]"
+        },
+        "before": {
+          "state": "S",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "after": {
+          "state": "S",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "details": {
+          "executable": "chromium-headless-shell",
+          "command": "chromium-headless-shell",
+          "processType": "browser",
+          "utilitySubType": "unknown",
+          "flags": {}
+        },
+        "reasons": [],
+        "signalSender": "unknown"
+      },
+      "type": "owned-process-diagnostic",
+      "source": "supervisor",
+      "eventId": 26,
+      "supervisorElapsedMs": 4828.922299,
+      "receivedUtc": "2027-01-01T13:53:54.817Z"
+    },
+    {
+      "pid": 18699,
+      "startTicks": "136536",
+      "namespace": "pid:[4026532217]",
+      "runtimeId": "runtime-1",
+      "phase": "stop-begin-received",
+      "sourceEventId": 23,
+      "processDiagnostic": {
+        "schemaVersion": "example-evidence-process-diagnostic/1",
+        "purpose": "diagnostic-only",
+        "status": "observed",
+        "identity": {
+          "pid": 18699,
+          "startTicks": "136536",
+          "namespace": "pid:[4026532217]"
+        },
+        "before": {
+          "state": "S",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "after": {
+          "state": "S",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "details": {
+          "executable": "chromium-headless-shell",
+          "command": "chromium-headless-shell",
+          "processType": "browser",
+          "utilitySubType": "unknown",
+          "flags": {}
+        },
+        "reasons": [],
+        "signalSender": "unknown"
+      },
+      "type": "owned-process-diagnostic",
+      "source": "supervisor",
+      "eventId": 27,
+      "supervisorElapsedMs": 4828.95443,
+      "receivedUtc": "2027-01-01T13:53:54.817Z"
+    },
+    {
+      "pid": 18713,
+      "startTicks": "136537",
+      "namespace": "pid:[4026532217]",
+      "runtimeId": "runtime-1",
+      "phase": "stop-begin-received",
+      "sourceEventId": 23,
+      "processDiagnostic": {
+        "schemaVersion": "example-evidence-process-diagnostic/1",
+        "purpose": "diagnostic-only",
+        "status": "observed",
+        "identity": {
+          "pid": 18713,
+          "startTicks": "136537",
+          "namespace": "pid:[4026532217]"
+        },
+        "before": {
+          "state": "S",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "after": {
+          "state": "S",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "details": {
+          "executable": "chromium-headless-shell",
+          "command": "chromium-headless-shell",
+          "processType": "browser",
+          "utilitySubType": "unknown",
+          "flags": {}
+        },
+        "reasons": [],
+        "signalSender": "unknown"
+      },
+      "type": "owned-process-diagnostic",
+      "source": "supervisor",
+      "eventId": 28,
+      "supervisorElapsedMs": 4829.004814,
+      "receivedUtc": "2027-01-01T13:53:54.817Z"
+    },
+    {
+      "pid": 18714,
+      "startTicks": "136537",
+      "namespace": "pid:[4026532217]",
+      "runtimeId": "runtime-1",
+      "phase": "stop-begin-received",
+      "sourceEventId": 23,
+      "processDiagnostic": {
+        "schemaVersion": "example-evidence-process-diagnostic/1",
+        "purpose": "diagnostic-only",
+        "status": "observed",
+        "identity": {
+          "pid": 18714,
+          "startTicks": "136537",
+          "namespace": "pid:[4026532217]"
+        },
+        "before": {
+          "state": "S",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "after": {
+          "state": "S",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "details": {
+          "executable": "chromium-headless-shell",
+          "command": "chromium-headless-shell",
+          "processType": "browser",
+          "utilitySubType": "unknown",
+          "flags": {}
+        },
+        "reasons": [],
+        "signalSender": "unknown"
+      },
+      "type": "owned-process-diagnostic",
+      "source": "supervisor",
+      "eventId": 29,
+      "supervisorElapsedMs": 4829.043102,
+      "receivedUtc": "2027-01-01T13:53:54.817Z"
+    },
+    {
+      "pid": 18732,
+      "startTicks": "136538",
+      "namespace": "pid:[4026532217]",
+      "runtimeId": "runtime-1",
+      "phase": "stop-begin-received",
+      "sourceEventId": 23,
+      "processDiagnostic": {
+        "schemaVersion": "example-evidence-process-diagnostic/1",
+        "purpose": "diagnostic-only",
+        "status": "observed",
+        "identity": {
+          "pid": 18732,
+          "startTicks": "136538",
+          "namespace": "pid:[4026532217]"
+        },
+        "before": {
+          "state": "S",
+          "ppid": 18699,
+          "pgrp": 18696
+        },
+        "after": {
+          "state": "S",
+          "ppid": 18699,
+          "pgrp": 18696
+        },
+        "details": {
+          "executable": "chromium-headless-shell",
+          "command": "chromium-headless-shell",
+          "processType": "browser",
+          "utilitySubType": "unknown",
+          "flags": {}
+        },
+        "reasons": [],
+        "signalSender": "unknown"
+      },
+      "type": "owned-process-diagnostic",
+      "source": "supervisor",
+      "eventId": 30,
+      "supervisorElapsedMs": 4829.106213,
+      "receivedUtc": "2027-01-01T13:53:54.817Z"
+    },
+    {
+      "pid": 18769,
+      "startTicks": "136568",
+      "namespace": "pid:[4026532217]",
+      "runtimeId": "runtime-1",
+      "phase": "stop-begin-received",
+      "sourceEventId": 23,
+      "processDiagnostic": {
+        "schemaVersion": "example-evidence-process-diagnostic/1",
+        "purpose": "diagnostic-only",
+        "status": "observed",
+        "identity": {
+          "pid": 18769,
+          "startTicks": "136568",
+          "namespace": "pid:[4026532217]"
+        },
+        "before": {
+          "state": "S",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "after": {
+          "state": "S",
+          "ppid": 18696,
+          "pgrp": 18696
+        },
+        "details": {
+          "executable": "chromium-headless-shell",
+          "command": "chromium-headless-shell",
+          "processType": "browser",
+          "utilitySubType": "unknown",
+          "flags": {}
+        },
+        "reasons": [],
+        "signalSender": "unknown"
+      },
+      "type": "owned-process-diagnostic",
+      "source": "supervisor",
+      "eventId": 31,
+      "supervisorElapsedMs": 4829.148192,
+      "receivedUtc": "2027-01-01T13:53:54.817Z"
+    },
+    {
+      "requestId": 2,
+      "runtimeId": "runtime-1",
+      "phase": "closing",
+      "custodyEventId": 7,
+      "startEventId": null,
+      "rejection": null,
+      "workerPID": 18675,
+      "workerStartTicks": "136444",
+      "namespace": "pid:[4026532217]",
+      "deadlineMs": 8828.313785999999,
+      "childPID": 18675,
+      "workerExitEventId": null,
+      "workerCloseEventId": null,
+      "observation": {
+        "status": "LIVE",
+        "before": {
+          "pid": 18675,
+          "state": "S",
+          "ppid": 18668,
+          "pgrp": 18675,
+          "startTicks": "136444",
+          "namespace": "pid:[4026532217]"
+        },
+        "after": {
+          "pid": 18675,
+          "state": "S",
+          "ppid": 18668,
+          "pgrp": 18675,
+          "startTicks": "136444",
+          "namespace": "pid:[4026532217]"
+        }
+      },
+      "type": "custody-response-ipc-send",
+      "source": "supervisor",
+      "eventId": 32,
+      "supervisorElapsedMs": 4835.128875,
+      "receivedUtc": "2027-01-01T13:53:54.823Z"
+    },
+    {
+      "requestId": 2,
+      "runtimeId": "runtime-1",
+      "phase": "closing",
+      "outcome": "response",
+      "type": "custody-request-settled",
+      "source": "supervisor",
+      "eventId": 33,
+      "supervisorElapsedMs": 4835.18798,
+      "receivedUtc": "2027-01-01T13:53:54.823Z"
+    },
+    {
+      "requestId": 2,
+      "runtimeId": "runtime-1",
+      "phase": "closing",
+      "custodyEventId": 7,
+      "startEventId": null,
+      "rejection": null,
+      "workerPID": 18675,
+      "workerStartTicks": "136444",
+      "namespace": "pid:[4026532217]",
+      "deadlineMs": 8828.313785999999,
+      "sendEventId": 32,
+      "outcome": "callback",
+      "errorCode": null,
+      "failed": false,
+      "childPID": 18675,
+      "workerExitEventId": null,
+      "workerCloseEventId": null,
+      "observation": {
+        "status": "LIVE",
+        "before": {
+          "pid": 18675,
+          "state": "R",
+          "ppid": 18668,
+          "pgrp": 18675,
+          "startTicks": "136444",
+          "namespace": "pid:[4026532217]"
+        },
+        "after": {
+          "pid": 18675,
+          "state": "R",
+          "ppid": 18668,
+          "pgrp": 18675,
+          "startTicks": "136444",
+          "namespace": "pid:[4026532217]"
+        }
+      },
+      "type": "custody-response-ipc-result",
+      "source": "supervisor",
+      "eventId": 34,
+      "supervisorElapsedMs": 4835.225299,
+      "receivedUtc": "2027-01-01T13:53:54.823Z"
+    },
+    {
+      "runtimeId": "runtime-1",
+      "phase": "closing",
+      "requestId": 2,
+      "custodianPID": 18663,
+      "custodyEventId": 7,
+      "type": "custody-barrier-ack",
+      "sequence": 10,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 3971.1155569999996,
+      "utc": "2027-01-01T13:53:54.823Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 35,
+      "supervisorElapsedMs": 4835.405985,
+      "receivedUtc": "2027-01-01T13:53:54.824Z"
+    },
+    {
+      "runtimeId": "runtime-1",
+      "launchId": "launch-runtime-1",
+      "healthy": true,
+      "functionalResult": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/images/math-mat4-applied-primary.functional.json",
+        "bytes": 15884,
+        "sha256": "0e93820bec5f0b6811174f09440f9d247f42f41bd9a9fa84f921ae0232289857",
+        "completed": true,
+        "result": "PASS"
+      },
+      "type": "close-authorized",
+      "sequence": 11,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 3971.1554279999996,
+      "utc": "2027-01-01T13:53:54.824Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 36,
+      "supervisorElapsedMs": 4835.4153830000005,
+      "receivedUtc": "2027-01-01T13:53:54.824Z"
+    },
+    {
+      "pid": 18714,
+      "startTicks": "136537",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "type": "owned-process-absent",
+      "source": "supervisor",
+      "eventId": 37,
+      "supervisorElapsedMs": 4847.045935,
+      "receivedUtc": "2027-01-01T13:53:54.835Z"
+    },
+    {
+      "pid": 18732,
+      "startTicks": "136538",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "type": "owned-process-absent",
+      "source": "supervisor",
+      "eventId": 38,
+      "supervisorElapsedMs": 4847.073174,
+      "receivedUtc": "2027-01-01T13:53:54.835Z"
+    },
+    {
+      "runtimeId": "runtime-1",
+      "launchId": "launch-runtime-1",
+      "pid": 18696,
+      "code": 0,
+      "signal": null,
+      "type": "browser-exit",
+      "sequence": 12,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 3998.4462639999997,
+      "utc": "2027-01-01T13:53:54.851Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 39,
+      "supervisorElapsedMs": 4862.871056,
+      "receivedUtc": "2027-01-01T13:53:54.851Z"
+    },
+    {
+      "runtimeId": "runtime-1",
+      "launchId": "launch-runtime-1",
+      "pid": 18696,
+      "code": 0,
+      "signal": null,
+      "type": "browser-close",
+      "sequence": 13,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 3999.2656599999996,
+      "utc": "2027-01-01T13:53:54.852Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 40,
+      "supervisorElapsedMs": 4863.560237,
+      "receivedUtc": "2027-01-01T13:53:54.852Z"
+    },
+    {
+      "serverId": "server-runtime-1-1",
+      "runtimeId": "runtime-1",
+      "ownerPID": 18675,
+      "physicalProcess": "collector-worker",
+      "type": "server-close",
+      "sequence": 14,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 4001.7949639999997,
+      "utc": "2027-01-01T13:53:54.854Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 41,
+      "supervisorElapsedMs": 4866.128489,
+      "receivedUtc": "2027-01-01T13:53:54.854Z"
+    },
+    {
+      "pid": 18696,
+      "startTicks": "136535",
+      "namespace": "pid:[4026532217]",
+      "role": "browser",
+      "type": "owned-process-absent",
+      "source": "supervisor",
+      "eventId": 42,
+      "supervisorElapsedMs": 4871.574851,
+      "receivedUtc": "2027-01-01T13:53:54.860Z"
+    },
+    {
+      "pid": 18698,
+      "startTicks": "136536",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "type": "owned-process-absent",
+      "source": "supervisor",
+      "eventId": 43,
+      "supervisorElapsedMs": 4871.586888,
+      "receivedUtc": "2027-01-01T13:53:54.860Z"
+    },
+    {
+      "pid": 18699,
+      "startTicks": "136536",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "type": "owned-process-absent",
+      "source": "supervisor",
+      "eventId": 44,
+      "supervisorElapsedMs": 4871.593493,
+      "receivedUtc": "2027-01-01T13:53:54.860Z"
+    },
+    {
+      "pid": 18713,
+      "startTicks": "136537",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "type": "owned-process-absent",
+      "source": "supervisor",
+      "eventId": 45,
+      "supervisorElapsedMs": 4871.600506,
+      "receivedUtc": "2027-01-01T13:53:54.860Z"
+    },
+    {
+      "pid": 18769,
+      "startTicks": "136568",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "type": "owned-process-absent",
+      "source": "supervisor",
+      "eventId": 46,
+      "supervisorElapsedMs": 4871.617229,
+      "receivedUtc": "2027-01-01T13:53:54.860Z"
+    },
+    {
+      "leaderPID": 18696,
+      "leaderStartTicks": "136535",
+      "namespace": "pid:[4026532217]",
+      "type": "owned-group-empty",
+      "source": "supervisor",
+      "eventId": 47,
+      "supervisorElapsedMs": 4871.623324,
+      "receivedUtc": "2027-01-01T13:53:54.860Z"
+    },
+    {
+      "requestId": 3,
+      "runtimeId": "runtime-1",
+      "phase": "stop",
+      "custodyEventId": 16,
+      "startEventId": null,
+      "rejection": null,
+      "workerPID": 18675,
+      "workerStartTicks": "136444",
+      "namespace": "pid:[4026532217]",
+      "deadlineMs": 8828.313785999999,
+      "childPID": 18675,
+      "workerExitEventId": null,
+      "workerCloseEventId": null,
+      "observation": {
+        "status": "LIVE",
+        "before": {
+          "pid": 18675,
+          "state": "S",
+          "ppid": 18668,
+          "pgrp": 18675,
+          "startTicks": "136444",
+          "namespace": "pid:[4026532217]"
+        },
+        "after": {
+          "pid": 18675,
+          "state": "S",
+          "ppid": 18668,
+          "pgrp": 18675,
+          "startTicks": "136444",
+          "namespace": "pid:[4026532217]"
+        }
+      },
+      "type": "custody-response-ipc-send",
+      "source": "supervisor",
+      "eventId": 48,
+      "supervisorElapsedMs": 4878.744945,
+      "receivedUtc": "2027-01-01T13:53:54.867Z"
+    },
+    {
+      "requestId": 3,
+      "runtimeId": "runtime-1",
+      "phase": "stop",
+      "outcome": "response",
+      "type": "custody-request-settled",
+      "source": "supervisor",
+      "eventId": 49,
+      "supervisorElapsedMs": 4878.816847,
+      "receivedUtc": "2027-01-01T13:53:54.867Z"
+    },
+    {
+      "requestId": 3,
+      "runtimeId": "runtime-1",
+      "phase": "stop",
+      "custodyEventId": 16,
+      "startEventId": null,
+      "rejection": null,
+      "workerPID": 18675,
+      "workerStartTicks": "136444",
+      "namespace": "pid:[4026532217]",
+      "deadlineMs": 8828.313785999999,
+      "sendEventId": 48,
+      "outcome": "callback",
+      "errorCode": null,
+      "failed": false,
+      "childPID": 18675,
+      "workerExitEventId": null,
+      "workerCloseEventId": null,
+      "observation": {
+        "status": "LIVE",
+        "before": {
+          "pid": 18675,
+          "state": "R",
+          "ppid": 18668,
+          "pgrp": 18675,
+          "startTicks": "136444",
+          "namespace": "pid:[4026532217]"
+        },
+        "after": {
+          "pid": 18675,
+          "state": "R",
+          "ppid": 18668,
+          "pgrp": 18675,
+          "startTicks": "136444",
+          "namespace": "pid:[4026532217]"
+        }
+      },
+      "type": "custody-response-ipc-result",
+      "source": "supervisor",
+      "eventId": 50,
+      "supervisorElapsedMs": 4878.880263,
+      "receivedUtc": "2027-01-01T13:53:54.867Z"
+    },
+    {
+      "runtimeId": "runtime-1",
+      "phase": "stop",
+      "requestId": 3,
+      "custodianPID": 18663,
+      "custodyEventId": 16,
+      "type": "custody-barrier-ack",
+      "sequence": 15,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 4014.7082939999996,
+      "utc": "2027-01-01T13:53:54.867Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 51,
+      "supervisorElapsedMs": 4878.999215,
+      "receivedUtc": "2027-01-01T13:53:54.867Z"
+    },
+    {
+      "runtimeId": "runtime-1",
+      "launchId": "launch-runtime-1",
+      "durationMs": 50.838716000000204,
+      "browserCount": 1,
+      "serverCount": 1,
+      "type": "stop-complete",
+      "sequence": 16,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 4014.760089,
+      "utc": "2027-01-01T13:53:54.867Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 52,
+      "supervisorElapsedMs": 4879.042671,
+      "receivedUtc": "2027-01-01T13:53:54.867Z"
+    },
+    {
+      "runtimeCount": 1,
+      "type": "observer-complete",
+      "sequence": 17,
+      "workerPID": 18675,
+      "namespace": "pid:[4026532217]",
+      "elapsedMs": 4036.3880379999996,
+      "utc": "2027-01-01T13:53:54.889Z",
+      "cpuDummy": false,
+      "source": "observer",
+      "eventId": 53,
+      "supervisorElapsedMs": 4900.762902,
+      "receivedUtc": "2027-01-01T13:53:54.889Z"
+    },
+    {
+      "code": 0,
+      "signal": null,
+      "type": "worker-exit",
+      "source": "supervisor",
+      "eventId": 54,
+      "supervisorElapsedMs": 4919.543012,
+      "receivedUtc": "2027-01-01T13:53:54.908Z"
+    },
+    {
+      "code": 0,
+      "signal": null,
+      "type": "worker-stdio-close",
+      "source": "supervisor",
+      "eventId": 55,
+      "supervisorElapsedMs": 4919.577132,
+      "receivedUtc": "2027-01-01T13:53:54.908Z"
+    },
+    {
+      "pid": 18675,
+      "startTicks": "136444",
+      "namespace": "pid:[4026532217]",
+      "role": "collector-worker",
+      "type": "owned-process-absent",
+      "source": "supervisor",
+      "eventId": 56,
+      "supervisorElapsedMs": 4919.915687,
+      "receivedUtc": "2027-01-01T13:53:54.908Z"
+    },
+    {
+      "leaderPID": 18675,
+      "leaderStartTicks": "136444",
+      "namespace": "pid:[4026532217]",
+      "type": "owned-group-empty",
+      "source": "supervisor",
+      "eventId": 57,
+      "supervisorElapsedMs": 4919.959174,
+      "receivedUtc": "2027-01-01T13:53:54.908Z"
+    }
+  ],
+  "browsers": [
+    {
+      "pid": 18696,
+      "startTicks": "136535",
+      "namespace": "pid:[4026532217]",
+      "initial": {
+        "pid": 18696,
+        "state": "R",
+        "ppid": 18675,
+        "pgrp": 18696,
+        "startTicks": "136535"
+      },
+      "runtimeId": "runtime-1",
+      "launchId": "launch-runtime-1",
+      "command": "/root/air-1798339240765/chrome/chrome-headless-shell-linux64/chrome-headless-shell",
+      "detached": true,
+      "exit": {
+        "runtimeId": "runtime-1",
+        "launchId": "launch-runtime-1",
+        "pid": 18696,
+        "code": 0,
+        "signal": null,
+        "type": "browser-exit",
+        "sequence": 12,
+        "workerPID": 18675,
+        "namespace": "pid:[4026532217]",
+        "elapsedMs": 3998.4462639999997,
+        "utc": "2027-01-01T13:53:54.851Z",
+        "cpuDummy": false,
+        "source": "observer",
+        "eventId": 39,
+        "supervisorElapsedMs": 4862.871056,
+        "receivedUtc": "2027-01-01T13:53:54.851Z"
+      },
+      "close": {
+        "runtimeId": "runtime-1",
+        "launchId": "launch-runtime-1",
+        "pid": 18696,
+        "code": 0,
+        "signal": null,
+        "type": "browser-close",
+        "sequence": 13,
+        "workerPID": 18675,
+        "namespace": "pid:[4026532217]",
+        "elapsedMs": 3999.2656599999996,
+        "utc": "2027-01-01T13:53:54.852Z",
+        "cpuDummy": false,
+        "source": "observer",
+        "eventId": 40,
+        "supervisorElapsedMs": 4863.560237,
+        "receivedUtc": "2027-01-01T13:53:54.852Z"
+      },
+      "spawn": {
+        "row": {
+          "pid": 18696,
+          "startTicks": "136535",
+          "namespace": "pid:[4026532217]",
+          "initial": {
+            "pid": 18696,
+            "state": "R",
+            "ppid": 18675,
+            "pgrp": 18696,
+            "startTicks": "136535"
+          },
+          "runtimeId": "runtime-1",
+          "launchId": "launch-runtime-1",
+          "command": "/root/air-1798339240765/chrome/chrome-headless-shell-linux64/chrome-headless-shell",
+          "detached": true,
+          "exit": null,
+          "close": null
+        },
+        "type": "browser-spawn",
+        "sequence": 7,
+        "workerPID": 18675,
+        "namespace": "pid:[4026532217]",
+        "elapsedMs": 885.837516,
+        "utc": "2027-01-01T13:53:51.738Z",
+        "cpuDummy": false,
+        "source": "observer",
+        "eventId": 13,
+        "supervisorElapsedMs": 1750.3747660000001,
+        "receivedUtc": "2027-01-01T13:53:51.739Z"
+      }
+    }
+  ],
+  "servers": [
+    {
+      "serverId": "server-runtime-1-1",
+      "runtimeId": "runtime-1",
+      "ownerPID": 18675,
+      "physicalProcess": "collector-worker",
+      "listenRequest": {
+        "serverId": "server-runtime-1-1",
+        "runtimeId": "runtime-1",
+        "ownerPID": 18675,
+        "physicalProcess": "collector-worker",
+        "listening": null,
+        "close": null,
+        "type": "server-listen-request",
+        "sequence": 4,
+        "workerPID": 18675,
+        "namespace": "pid:[4026532217]",
+        "elapsedMs": 731.345074,
+        "utc": "2027-01-01T13:53:51.584Z",
+        "cpuDummy": false,
+        "source": "observer",
+        "eventId": 10,
+        "supervisorElapsedMs": 1595.82723,
+        "receivedUtc": "2027-01-01T13:53:51.584Z"
+      },
+      "listening": {
+        "serverId": "server-runtime-1-1",
+        "runtimeId": "runtime-1",
+        "ownerPID": 18675,
+        "physicalProcess": "collector-worker",
+        "listening": {
+          "address": "127.0.0.1",
+          "family": "IPv4",
+          "port": 42425
+        },
+        "close": null,
+        "address": {
+          "address": "127.0.0.1",
+          "family": "IPv4",
+          "port": 42425
+        },
+        "type": "server-listening",
+        "sequence": 5,
+        "workerPID": 18675,
+        "namespace": "pid:[4026532217]",
+        "elapsedMs": 734.757913,
+        "utc": "2027-01-01T13:53:51.587Z",
+        "cpuDummy": false,
+        "source": "observer",
+        "eventId": 11,
+        "supervisorElapsedMs": 1599.206396,
+        "receivedUtc": "2027-01-01T13:53:51.587Z"
+      },
+      "close": {
+        "serverId": "server-runtime-1-1",
+        "runtimeId": "runtime-1",
+        "ownerPID": 18675,
+        "physicalProcess": "collector-worker",
+        "type": "server-close",
+        "sequence": 14,
+        "workerPID": 18675,
+        "namespace": "pid:[4026532217]",
+        "elapsedMs": 4001.7949639999997,
+        "utc": "2027-01-01T13:53:54.854Z",
+        "cpuDummy": false,
+        "source": "observer",
+        "eventId": 41,
+        "supervisorElapsedMs": 4866.128489,
+        "receivedUtc": "2027-01-01T13:53:54.854Z"
+      }
+    }
+  ],
+  "runtimes": [
+    {
+      "runtimeId": "runtime-1",
+      "exampleId": "math-mat4-applied",
+      "mode": "primary",
+      "kind": "engine",
+      "viewport": {
+        "width": 480,
+        "height": 360
+      },
+      "start": {
+        "runtimeId": "runtime-1",
+        "exampleId": "math-mat4-applied",
+        "mode": "primary",
+        "kind": "engine",
+        "viewport": {
+          "width": 480,
+          "height": 360
+        },
+        "type": "runtime-start",
+        "sequence": 3,
+        "workerPID": 18675,
+        "namespace": "pid:[4026532217]",
+        "elapsedMs": 317.265123,
+        "utc": "2027-01-01T13:53:51.170Z",
+        "cpuDummy": false,
+        "source": "observer",
+        "eventId": 9,
+        "supervisorElapsedMs": 1181.5647680000002,
+        "receivedUtc": "2027-01-01T13:53:51.170Z"
+      },
+      "launch": {
+        "runtimeId": "runtime-1",
+        "launchId": "launch-runtime-1",
+        "executablePath": "/root/air-1798339240765/chrome/chrome-headless-shell-linux64/chrome-headless-shell",
+        "launchArgs": [
+          "--use-gl=angle",
+          "--enable-unsafe-swiftshader",
+          "--disable-gpu-sandbox",
+          "--use-angle=swiftshader"
+        ],
+        "startupDeadlineMs": 30000,
+        "type": "launch-begin",
+        "sequence": 6,
+        "workerPID": 18675,
+        "namespace": "pid:[4026532217]",
+        "elapsedMs": 866.867852,
+        "utc": "2027-01-01T13:53:51.719Z",
+        "cpuDummy": false,
+        "source": "observer",
+        "eventId": 12,
+        "supervisorElapsedMs": 1731.2373440000001,
+        "receivedUtc": "2027-01-01T13:53:51.719Z"
+      },
+      "ready": {
+        "frames": 2,
+        "clock": "NATIVE_PACER_EVENT_AFTER_DRAW",
+        "runtimeId": "runtime-1",
+        "launchId": "launch-runtime-1",
+        "kind": "engine",
+        "launchElapsedMs": 531.7927060000001,
+        "type": "runtime-ready",
+        "sequence": 8,
+        "workerPID": 18675,
+        "namespace": "pid:[4026532217]",
+        "elapsedMs": 1398.665257,
+        "utc": "2027-01-01T13:53:52.251Z",
+        "cpuDummy": false,
+        "source": "observer",
+        "eventId": 22,
+        "supervisorElapsedMs": 2263.4188759999997,
+        "receivedUtc": "2027-01-01T13:53:52.252Z"
+      },
+      "stopBegin": {
+        "runtimeId": "runtime-1",
+        "launchId": "launch-runtime-1",
+        "deadlineMs": 4000,
+        "type": "stop-begin",
+        "sequence": 9,
+        "workerPID": 18675,
+        "namespace": "pid:[4026532217]",
+        "elapsedMs": 3963.915048,
+        "utc": "2027-01-01T13:53:54.816Z",
+        "cpuDummy": false,
+        "source": "observer",
+        "eventId": 23,
+        "supervisorElapsedMs": 4828.313786,
+        "receivedUtc": "2027-01-01T13:53:54.816Z"
+      },
+      "stopComplete": {
+        "runtimeId": "runtime-1",
+        "launchId": "launch-runtime-1",
+        "durationMs": 50.838716000000204,
+        "browserCount": 1,
+        "serverCount": 1,
+        "type": "stop-complete",
+        "sequence": 16,
+        "workerPID": 18675,
+        "namespace": "pid:[4026532217]",
+        "elapsedMs": 4014.760089,
+        "utc": "2027-01-01T13:53:54.867Z",
+        "cpuDummy": false,
+        "source": "observer",
+        "eventId": 52,
+        "supervisorElapsedMs": 4879.042671,
+        "receivedUtc": "2027-01-01T13:53:54.867Z"
+      },
+      "closingProofId": 7,
+      "closeAuthorized": {
+        "runtimeId": "runtime-1",
+        "launchId": "launch-runtime-1",
+        "healthy": true,
+        "functionalResult": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/images/math-mat4-applied-primary.functional.json",
+          "bytes": 15884,
+          "sha256": "0e93820bec5f0b6811174f09440f9d247f42f41bd9a9fa84f921ae0232289857",
+          "completed": true,
+          "result": "PASS"
+        },
+        "type": "close-authorized",
+        "sequence": 11,
+        "workerPID": 18675,
+        "namespace": "pid:[4026532217]",
+        "elapsedMs": 3971.1554279999996,
+        "utc": "2027-01-01T13:53:54.824Z",
+        "cpuDummy": false,
+        "source": "observer",
+        "eventId": 36,
+        "supervisorElapsedMs": 4835.4153830000005,
+        "receivedUtc": "2027-01-01T13:53:54.824Z"
+      }
+    }
+  ],
+  "ownedProcesses": [
+    {
+      "pid": 18675,
+      "startTicks": "136444",
+      "namespace": "pid:[4026532217]",
+      "role": "collector-worker",
+      "firstObserved": {
+        "pid": 18675,
+        "startTicks": "136444",
+        "namespace": "pid:[4026532217]",
+        "role": "collector-worker",
+        "pgrp": 18675,
+        "ppid": 18668,
+        "processDiagnostic": {
+          "schemaVersion": "example-evidence-process-diagnostic/1",
+          "purpose": "diagnostic-only",
+          "status": "observed",
+          "identity": {
+            "pid": 18675,
+            "startTicks": "136444",
+            "namespace": "pid:[4026532217]"
+          },
+          "before": {
+            "state": "R",
+            "ppid": 18668,
+            "pgrp": 18675
+          },
+          "after": {
+            "state": "R",
+            "ppid": 18668,
+            "pgrp": 18675
+          },
+          "details": {
+            "executable": "node",
+            "command": "node",
+            "processType": "unknown",
+            "utilitySubType": "unknown",
+            "flags": {}
+          },
+          "reasons": [],
+          "signalSender": "unknown"
+        },
+        "type": "owned-process-observed",
+        "source": "supervisor",
+        "eventId": 2,
+        "supervisorElapsedMs": 848.820003,
+        "receivedUtc": "2027-01-01T13:53:50.837Z"
+      },
+      "disappearance": {
+        "pid": 18675,
+        "startTicks": "136444",
+        "namespace": "pid:[4026532217]",
+        "role": "collector-worker",
+        "type": "owned-process-absent",
+        "source": "supervisor",
+        "eventId": 56,
+        "supervisorElapsedMs": 4919.915687,
+        "receivedUtc": "2027-01-01T13:53:54.908Z"
+      }
+    },
+    {
+      "pid": 18696,
+      "startTicks": "136535",
+      "namespace": "pid:[4026532217]",
+      "role": "browser",
+      "firstObserved": {
+        "pid": 18696,
+        "startTicks": "136535",
+        "namespace": "pid:[4026532217]",
+        "role": "browser",
+        "pgrp": 18696,
+        "ppid": 18675,
+        "processDiagnostic": {
+          "schemaVersion": "example-evidence-process-diagnostic/1",
+          "purpose": "diagnostic-only",
+          "status": "observed",
+          "identity": {
+            "pid": 18696,
+            "startTicks": "136535",
+            "namespace": "pid:[4026532217]"
+          },
+          "before": {
+            "state": "R",
+            "ppid": 18675,
+            "pgrp": 18696
+          },
+          "after": {
+            "state": "R",
+            "ppid": 18675,
+            "pgrp": 18696
+          },
+          "details": {
+            "executable": "chromium-headless-shell",
+            "command": "chromium-headless-shell",
+            "processType": "browser",
+            "utilitySubType": "unknown",
+            "flags": {
+              "disableDevShmUsage": true,
+              "noSandbox": true,
+              "disableGpuSandbox": true,
+              "headless": true,
+              "useGl": "angle",
+              "useAngle": "swiftshader"
+            }
+          },
+          "reasons": [],
+          "signalSender": "unknown"
+        },
+        "type": "owned-process-observed",
+        "source": "supervisor",
+        "eventId": 14,
+        "supervisorElapsedMs": 1750.785435,
+        "receivedUtc": "2027-01-01T13:53:51.739Z"
+      },
+      "disappearance": {
+        "pid": 18696,
+        "startTicks": "136535",
+        "namespace": "pid:[4026532217]",
+        "role": "browser",
+        "type": "owned-process-absent",
+        "source": "supervisor",
+        "eventId": 42,
+        "supervisorElapsedMs": 4871.574851,
+        "receivedUtc": "2027-01-01T13:53:54.860Z"
+      }
+    },
+    {
+      "pid": 18698,
+      "startTicks": "136536",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "firstObserved": {
+        "pid": 18698,
+        "startTicks": "136536",
+        "namespace": "pid:[4026532217]",
+        "role": "owned-group-descendant",
+        "pgrp": 18696,
+        "ppid": 18696,
+        "processDiagnostic": {
+          "schemaVersion": "example-evidence-process-diagnostic/1",
+          "purpose": "diagnostic-only",
+          "status": "observed",
+          "identity": {
+            "pid": 18698,
+            "startTicks": "136536",
+            "namespace": "pid:[4026532217]"
+          },
+          "before": {
+            "state": "S",
+            "ppid": 18696,
+            "pgrp": 18696
+          },
+          "after": {
+            "state": "S",
+            "ppid": 18696,
+            "pgrp": 18696
+          },
+          "details": {
+            "executable": "chromium-headless-shell",
+            "command": "chromium-headless-shell",
+            "processType": "browser",
+            "utilitySubType": "unknown",
+            "flags": {}
+          },
+          "reasons": [],
+          "signalSender": "unknown"
+        },
+        "type": "owned-process-observed",
+        "source": "supervisor",
+        "eventId": 16,
+        "supervisorElapsedMs": 1780.238811,
+        "receivedUtc": "2027-01-01T13:53:51.768Z"
+      },
+      "disappearance": {
+        "pid": 18698,
+        "startTicks": "136536",
+        "namespace": "pid:[4026532217]",
+        "role": "owned-group-descendant",
+        "type": "owned-process-absent",
+        "source": "supervisor",
+        "eventId": 43,
+        "supervisorElapsedMs": 4871.586888,
+        "receivedUtc": "2027-01-01T13:53:54.860Z"
+      }
+    },
+    {
+      "pid": 18699,
+      "startTicks": "136536",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "firstObserved": {
+        "pid": 18699,
+        "startTicks": "136536",
+        "namespace": "pid:[4026532217]",
+        "role": "owned-group-descendant",
+        "pgrp": 18696,
+        "ppid": 18696,
+        "processDiagnostic": {
+          "schemaVersion": "example-evidence-process-diagnostic/1",
+          "purpose": "diagnostic-only",
+          "status": "observed",
+          "identity": {
+            "pid": 18699,
+            "startTicks": "136536",
+            "namespace": "pid:[4026532217]"
+          },
+          "before": {
+            "state": "S",
+            "ppid": 18696,
+            "pgrp": 18696
+          },
+          "after": {
+            "state": "S",
+            "ppid": 18696,
+            "pgrp": 18696
+          },
+          "details": {
+            "executable": "chromium-headless-shell",
+            "command": "chromium-headless-shell",
+            "processType": "browser",
+            "utilitySubType": "unknown",
+            "flags": {}
+          },
+          "reasons": [],
+          "signalSender": "unknown"
+        },
+        "type": "owned-process-observed",
+        "source": "supervisor",
+        "eventId": 17,
+        "supervisorElapsedMs": 1780.346787,
+        "receivedUtc": "2027-01-01T13:53:51.769Z"
+      },
+      "disappearance": {
+        "pid": 18699,
+        "startTicks": "136536",
+        "namespace": "pid:[4026532217]",
+        "role": "owned-group-descendant",
+        "type": "owned-process-absent",
+        "source": "supervisor",
+        "eventId": 44,
+        "supervisorElapsedMs": 4871.593493,
+        "receivedUtc": "2027-01-01T13:53:54.860Z"
+      }
+    },
+    {
+      "pid": 18713,
+      "startTicks": "136537",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "firstObserved": {
+        "pid": 18713,
+        "startTicks": "136537",
+        "namespace": "pid:[4026532217]",
+        "role": "owned-group-descendant",
+        "pgrp": 18696,
+        "ppid": 18696,
+        "processDiagnostic": {
+          "schemaVersion": "example-evidence-process-diagnostic/1",
+          "purpose": "diagnostic-only",
+          "status": "observed",
+          "identity": {
+            "pid": 18713,
+            "startTicks": "136537",
+            "namespace": "pid:[4026532217]"
+          },
+          "before": {
+            "state": "R",
+            "ppid": 18696,
+            "pgrp": 18696
+          },
+          "after": {
+            "state": "R",
+            "ppid": 18696,
+            "pgrp": 18696
+          },
+          "details": {
+            "executable": "chromium-headless-shell",
+            "command": "chromium-headless-shell",
+            "processType": "browser",
+            "utilitySubType": "unknown",
+            "flags": {}
+          },
+          "reasons": [],
+          "signalSender": "unknown"
+        },
+        "type": "owned-process-observed",
+        "source": "supervisor",
+        "eventId": 18,
+        "supervisorElapsedMs": 1780.432225,
+        "receivedUtc": "2027-01-01T13:53:51.769Z"
+      },
+      "disappearance": {
+        "pid": 18713,
+        "startTicks": "136537",
+        "namespace": "pid:[4026532217]",
+        "role": "owned-group-descendant",
+        "type": "owned-process-absent",
+        "source": "supervisor",
+        "eventId": 45,
+        "supervisorElapsedMs": 4871.600506,
+        "receivedUtc": "2027-01-01T13:53:54.860Z"
+      }
+    },
+    {
+      "pid": 18714,
+      "startTicks": "136537",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "firstObserved": {
+        "pid": 18714,
+        "startTicks": "136537",
+        "namespace": "pid:[4026532217]",
+        "role": "owned-group-descendant",
+        "pgrp": 18696,
+        "ppid": 18696,
+        "processDiagnostic": {
+          "schemaVersion": "example-evidence-process-diagnostic/1",
+          "purpose": "diagnostic-only",
+          "status": "observed",
+          "identity": {
+            "pid": 18714,
+            "startTicks": "136537",
+            "namespace": "pid:[4026532217]"
+          },
+          "before": {
+            "state": "R",
+            "ppid": 18696,
+            "pgrp": 18696
+          },
+          "after": {
+            "state": "R",
+            "ppid": 18696,
+            "pgrp": 18696
+          },
+          "details": {
+            "executable": "chromium-headless-shell",
+            "command": "chromium-headless-shell",
+            "processType": "browser",
+            "utilitySubType": "unknown",
+            "flags": {}
+          },
+          "reasons": [],
+          "signalSender": "unknown"
+        },
+        "type": "owned-process-observed",
+        "source": "supervisor",
+        "eventId": 19,
+        "supervisorElapsedMs": 1780.500636,
+        "receivedUtc": "2027-01-01T13:53:51.769Z"
+      },
+      "disappearance": {
+        "pid": 18714,
+        "startTicks": "136537",
+        "namespace": "pid:[4026532217]",
+        "role": "owned-group-descendant",
+        "type": "owned-process-absent",
+        "source": "supervisor",
+        "eventId": 37,
+        "supervisorElapsedMs": 4847.045935,
+        "receivedUtc": "2027-01-01T13:53:54.835Z"
+      }
+    },
+    {
+      "pid": 18732,
+      "startTicks": "136538",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "firstObserved": {
+        "pid": 18732,
+        "startTicks": "136538",
+        "namespace": "pid:[4026532217]",
+        "role": "owned-group-descendant",
+        "pgrp": 18696,
+        "ppid": 18699,
+        "processDiagnostic": {
+          "schemaVersion": "example-evidence-process-diagnostic/1",
+          "purpose": "diagnostic-only",
+          "status": "observed",
+          "identity": {
+            "pid": 18732,
+            "startTicks": "136538",
+            "namespace": "pid:[4026532217]"
+          },
+          "before": {
+            "state": "S",
+            "ppid": 18699,
+            "pgrp": 18696
+          },
+          "after": {
+            "state": "S",
+            "ppid": 18699,
+            "pgrp": 18696
+          },
+          "details": {
+            "executable": "chromium-headless-shell",
+            "command": "chromium-headless-shell",
+            "processType": "browser",
+            "utilitySubType": "unknown",
+            "flags": {}
+          },
+          "reasons": [],
+          "signalSender": "unknown"
+        },
+        "type": "owned-process-observed",
+        "source": "supervisor",
+        "eventId": 20,
+        "supervisorElapsedMs": 1805.444076,
+        "receivedUtc": "2027-01-01T13:53:51.794Z"
+      },
+      "disappearance": {
+        "pid": 18732,
+        "startTicks": "136538",
+        "namespace": "pid:[4026532217]",
+        "role": "owned-group-descendant",
+        "type": "owned-process-absent",
+        "source": "supervisor",
+        "eventId": 38,
+        "supervisorElapsedMs": 4847.073174,
+        "receivedUtc": "2027-01-01T13:53:54.835Z"
+      }
+    },
+    {
+      "pid": 18769,
+      "startTicks": "136568",
+      "namespace": "pid:[4026532217]",
+      "role": "owned-group-descendant",
+      "firstObserved": {
+        "pid": 18769,
+        "startTicks": "136568",
+        "namespace": "pid:[4026532217]",
+        "role": "owned-group-descendant",
+        "pgrp": 18696,
+        "ppid": 18696,
+        "processDiagnostic": {
+          "schemaVersion": "example-evidence-process-diagnostic/1",
+          "purpose": "diagnostic-only",
+          "status": "observed",
+          "identity": {
+            "pid": 18769,
+            "startTicks": "136568",
+            "namespace": "pid:[4026532217]"
+          },
+          "before": {
+            "state": "S",
+            "ppid": 18696,
+            "pgrp": 18696
+          },
+          "after": {
+            "state": "S",
+            "ppid": 18696,
+            "pgrp": 18696
+          },
+          "details": {
+            "executable": "chromium-headless-shell",
+            "command": "chromium-headless-shell",
+            "processType": "browser",
+            "utilitySubType": "unknown",
+            "flags": {}
+          },
+          "reasons": [],
+          "signalSender": "unknown"
+        },
+        "type": "owned-process-observed",
+        "source": "supervisor",
+        "eventId": 21,
+        "supervisorElapsedMs": 2106.064472,
+        "receivedUtc": "2027-01-01T13:53:52.094Z"
+      },
+      "disappearance": {
+        "pid": 18769,
+        "startTicks": "136568",
+        "namespace": "pid:[4026532217]",
+        "role": "owned-group-descendant",
+        "type": "owned-process-absent",
+        "source": "supervisor",
+        "eventId": 46,
+        "supervisorElapsedMs": 4871.617229,
+        "receivedUtc": "2027-01-01T13:53:54.860Z"
+      }
+    }
+  ],
+  "ownedGroups": [
+    {
+      "leaderPID": 18675,
+      "leaderStartTicks": "136444",
+      "namespace": "pid:[4026532217]",
+      "firstObserved": {
+        "leaderPID": 18675,
+        "leaderStartTicks": "136444",
+        "namespace": "pid:[4026532217]",
+        "type": "owned-group-observed",
+        "source": "supervisor",
+        "eventId": 3,
+        "supervisorElapsedMs": 848.8318290000001,
+        "receivedUtc": "2027-01-01T13:53:50.837Z"
+      },
+      "empty": {
+        "leaderPID": 18675,
+        "leaderStartTicks": "136444",
+        "namespace": "pid:[4026532217]",
+        "type": "owned-group-empty",
+        "source": "supervisor",
+        "eventId": 57,
+        "supervisorElapsedMs": 4919.959174,
+        "receivedUtc": "2027-01-01T13:53:54.908Z"
+      }
+    },
+    {
+      "leaderPID": 18696,
+      "leaderStartTicks": "136535",
+      "namespace": "pid:[4026532217]",
+      "firstObserved": {
+        "leaderPID": 18696,
+        "leaderStartTicks": "136535",
+        "namespace": "pid:[4026532217]",
+        "type": "owned-group-observed",
+        "source": "supervisor",
+        "eventId": 15,
+        "supervisorElapsedMs": 1750.803543,
+        "receivedUtc": "2027-01-01T13:53:51.739Z"
+      },
+      "empty": {
+        "leaderPID": 18696,
+        "leaderStartTicks": "136535",
+        "namespace": "pid:[4026532217]",
+        "type": "owned-group-empty",
+        "source": "supervisor",
+        "eventId": 47,
+        "supervisorElapsedMs": 4871.623324,
+        "receivedUtc": "2027-01-01T13:53:54.860Z"
+      }
+    }
+  ],
+  "errors": [],
+  "lifecycleErrors": [],
+  "forced": false,
+  "timedOut": false,
+  "noOwnedProcesses": true,
+  "collector": {
+    "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/collector.json",
+    "sha256": "5d6d1b48a4dc89d2564e788f58a79da00b20f29482f66bb39d7184832349eb1c",
+    "partial": true,
+    "completed": false,
+    "scopePassed": true,
+    "subset": [
+      "math-mat4-applied"
+    ],
+    "runTotal": 1,
+    "runPass": 1,
+    "ids": [
+      "math-mat4-applied"
+    ],
+    "statuses": [
+      {
+        "id": "math-mat4-applied",
+        "result": "PASS"
+      }
+    ]
+  },
+  "ok": true,
+  "coreOk": true,
+  "pending": false,
+  "custody": {
+    "schemaVersion": "example-evidence-custody/2",
+    "runtimeIdentity": {
+      "schemaVersion": "example-evidence-custody-runtime/1",
+      "platform": "linux",
+      "ipc": "inherited-anonymous-pipes/v1",
+      "python": {
+        "executablePath": "/usr/bin/python3.12",
+        "version": "Python 3.12.3",
+        "sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f"
+      },
+      "helper": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369/tools/verify/example-evidence-custodian.py",
+        "sha256": "33464900375390593cd40dbab75aacb1d8fb86e7949a235b367c7c1423b292fd"
+      }
+    },
+    "wrapper": {
+      "pid": 18663,
+      "startTicks": "136422",
+      "namespace": "pid:[4026532217]",
+      "initial": {
+        "pid": 18663,
+        "state": "R",
+        "ppid": 18653,
+        "pgrp": 18663,
+        "startTicks": "136422"
+      },
+      "spawn": {
+        "type": "custodian-spawn",
+        "elapsedMs": 623.634664,
+        "utc": "2027-01-01T13:53:50.611Z",
+        "pid": 18663,
+        "startTicks": "136422",
+        "namespace": "pid:[4026532217]"
+      },
+      "exit": {
+        "type": "custodian-exit",
+        "elapsedMs": 4935.2618999999995,
+        "utc": "2027-01-01T13:53:54.923Z",
+        "code": 0,
+        "signal": null
+      },
+      "close": {
+        "type": "custodian-stdio-close",
+        "elapsedMs": 4935.286234,
+        "utc": "2027-01-01T13:53:54.923Z",
+        "code": 0,
+        "signal": null
+      }
+    },
+    "artifacts": {
+      "raw": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/custodian-observations.json",
+        "bytes": 33029,
+        "sha256": "d6f80965a89d8529f6e67fdf607d0ec49dffbf36f8b3cc5666c52329e261f41d"
+      },
+      "nodeReceipt": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/pending-node-receipt.json",
+        "bytes": 70722,
+        "sha256": "9cc63a9932cef98fe088e81a54592921ddfd0c6cd4bef9e2bf6887a159fab9ef"
+      },
+      "journal": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/custodian.events.jsonl",
+        "bytes": 9657,
+        "sha256": "460f0b29542fdb7acb0fcbd94ee63ccc89b08d49a82e638e82adc610d32ed755"
+      },
+      "stdout": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/custodian.stdout.log",
+        "bytes": 150,
+        "sha256": "54caccb2d2cf12dc5c0a2fc3132a071dab80306e22f5bcedeaa9489c9806758d"
+      },
+      "stderr": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/custodian.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "observation": {
+      "schemaVersion": "example-evidence-custody-observation/2",
+      "runtimeIdentity": {
+        "schemaVersion": "example-evidence-custody-runtime/1",
+        "platform": "linux",
+        "ipc": "inherited-anonymous-pipes/v1",
+        "python": {
+          "executablePath": "/usr/bin/python3.12",
+          "version": "Python 3.12.3",
+          "sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f"
+        },
+        "helper": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369/tools/verify/example-evidence-custodian.py",
+          "sha256": "33464900375390593cd40dbab75aacb1d8fb86e7949a235b367c7c1423b292fd"
+        }
+      },
+      "custodian": {
+        "pid": 18663,
+        "state": "R",
+        "ppid": 18653,
+        "pgrp": 18663,
+        "startTicks": "136422",
+        "namespace": "pid:[4026532217]"
+      },
+      "startedAt": "2027-01-01T13:53:50.694Z",
+      "endedAt": "2027-01-01T13:53:54.914Z",
+      "events": [
+        {
+          "type": "parent-death-signal",
+          "eventId": 1,
+          "utc": "2027-01-01T13:53:50.694Z",
+          "elapsedMs": 706.117566648345,
+          "parentPID": 18653,
+          "signal": "SIGTERM",
+          "observed": 15
+        },
+        {
+          "type": "kernel-initial-echild",
+          "eventId": 2,
+          "utc": "2027-01-01T13:53:50.694Z",
+          "elapsedMs": 706.1868816483639,
+          "result": "ECHILD",
+          "priorSubreaper": 0
+        },
+        {
+          "type": "kernel-subreaper-enabled",
+          "eventId": 3,
+          "utc": "2027-01-01T13:53:50.694Z",
+          "elapsedMs": 706.201989648207,
+          "observed": 1
+        },
+        {
+          "type": "frozen-browser-image",
+          "eventId": 4,
+          "utc": "2027-01-01T13:53:50.694Z",
+          "elapsedMs": 706.2117756481712,
+          "image": {
+            "device": "2096",
+            "inode": "196684",
+            "bytes": 196975952,
+            "mtimeNs": "1798339533160811901",
+            "sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
+          },
+          "cpuDummy": false
+        },
+        {
+          "type": "inner-supervisor-spawn",
+          "eventId": 5,
+          "utc": "2027-01-01T13:53:50.694Z",
+          "elapsedMs": 706.8330516483456,
+          "identity": {
+            "pid": 18668,
+            "state": "R",
+            "ppid": 18663,
+            "pgrp": 18668,
+            "startTicks": "136430",
+            "namespace": "pid:[4026532217]"
+          }
+        },
+        {
+          "type": "runtime-custody-barrier",
+          "eventId": 6,
+          "utc": "2027-01-01T13:53:51.168Z",
+          "elapsedMs": 1180.8283686482355,
+          "requestId": 1,
+          "workerPID": 18675,
+          "workerStartTicks": "136444",
+          "namespace": "pid:[4026532217]",
+          "nodeSupervisorPID": 18668,
+          "runtimeId": "runtime-1",
+          "phase": "start",
+          "deadlineMs": 5177.552700042725,
+          "closeBudget": null,
+          "directChildren": [
+            18668
+          ],
+          "observedSubreaper": 1,
+          "ok": true,
+          "transport": "inherited-anonymous-pipes/v1",
+          "snapshot": null,
+          "closure": null,
+          "policy": "browser-shutdown/2"
+        },
+        {
+          "type": "runtime-custody-barrier",
+          "eventId": 7,
+          "utc": "2027-01-01T13:53:54.823Z",
+          "elapsedMs": 4835.534864648253,
+          "requestId": 2,
+          "workerPID": 18675,
+          "workerStartTicks": "136444",
+          "namespace": "pid:[4026532217]",
+          "nodeSupervisorPID": 18668,
+          "runtimeId": "runtime-1",
+          "phase": "closing",
+          "deadlineMs": 8828.313827514648,
+          "closeBudget": {
+            "originEventId": 23,
+            "originElapsedMs": 4828.313786,
+            "deadlineMs": 8828.313785999999
+          },
+          "directChildren": [
+            18668
+          ],
+          "observedSubreaper": 1,
+          "ok": true,
+          "transport": "inherited-anonymous-pipes/v1",
+          "snapshot": {
+            "browser": {
+              "pid": 18696,
+              "state": "S",
+              "ppid": 18675,
+              "pgrp": 18696,
+              "startTicks": "136535",
+              "namespace": "pid:[4026532217]"
+            },
+            "image": {
+              "device": "2096",
+              "inode": "196684",
+              "bytes": 196975952,
+              "mtimeNs": "1798339533160811901",
+              "sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
+            },
+            "candidates": [
+              {
+                "identity": {
+                  "pid": 18698,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136536",
+                  "namespace": "pid:[4026532217]"
+                },
+                "before": {
+                  "pid": 18698,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136536",
+                  "namespace": "pid:[4026532217]"
+                },
+                "lineage": [],
+                "role": "unspecified",
+                "image": {
+                  "device": "2096",
+                  "inode": "196684",
+                  "bytes": 196975952,
+                  "mtimeNs": "1798339533160811901",
+                  "sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
+                },
+                "imageMatchesFrozen": true
+              },
+              {
+                "identity": {
+                  "pid": 18699,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136536",
+                  "namespace": "pid:[4026532217]"
+                },
+                "before": {
+                  "pid": 18699,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136536",
+                  "namespace": "pid:[4026532217]"
+                },
+                "lineage": [],
+                "role": "unspecified",
+                "image": {
+                  "device": "2096",
+                  "inode": "196684",
+                  "bytes": 196975952,
+                  "mtimeNs": "1798339533160811901",
+                  "sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
+                },
+                "imageMatchesFrozen": true
+              },
+              {
+                "identity": {
+                  "pid": 18713,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136537",
+                  "namespace": "pid:[4026532217]"
+                },
+                "before": {
+                  "pid": 18713,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136537",
+                  "namespace": "pid:[4026532217]"
+                },
+                "lineage": [],
+                "role": "unspecified",
+                "image": {
+                  "device": "2096",
+                  "inode": "196684",
+                  "bytes": 196975952,
+                  "mtimeNs": "1798339533160811901",
+                  "sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
+                },
+                "imageMatchesFrozen": true
+              },
+              {
+                "identity": {
+                  "pid": 18714,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136537",
+                  "namespace": "pid:[4026532217]"
+                },
+                "before": {
+                  "pid": 18714,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136537",
+                  "namespace": "pid:[4026532217]"
+                },
+                "lineage": [],
+                "role": "unspecified",
+                "image": {
+                  "device": "2096",
+                  "inode": "196684",
+                  "bytes": 196975952,
+                  "mtimeNs": "1798339533160811901",
+                  "sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
+                },
+                "imageMatchesFrozen": true
+              },
+              {
+                "identity": {
+                  "pid": 18732,
+                  "state": "S",
+                  "ppid": 18699,
+                  "pgrp": 18696,
+                  "startTicks": "136538",
+                  "namespace": "pid:[4026532217]"
+                },
+                "before": {
+                  "pid": 18732,
+                  "state": "S",
+                  "ppid": 18699,
+                  "pgrp": 18696,
+                  "startTicks": "136538",
+                  "namespace": "pid:[4026532217]"
+                },
+                "lineage": [
+                  {
+                    "pid": 18699,
+                    "state": "S",
+                    "ppid": 18696,
+                    "pgrp": 18696,
+                    "startTicks": "136536",
+                    "namespace": "pid:[4026532217]"
+                  }
+                ],
+                "role": "unspecified",
+                "image": {
+                  "device": "2096",
+                  "inode": "196684",
+                  "bytes": 196975952,
+                  "mtimeNs": "1798339533160811901",
+                  "sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
+                },
+                "imageMatchesFrozen": true
+              },
+              {
+                "identity": {
+                  "pid": 18769,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136568",
+                  "namespace": "pid:[4026532217]"
+                },
+                "before": {
+                  "pid": 18769,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136568",
+                  "namespace": "pid:[4026532217]"
+                },
+                "lineage": [],
+                "role": "unspecified",
+                "image": {
+                  "device": "2096",
+                  "inode": "196684",
+                  "bytes": 196975952,
+                  "mtimeNs": "1798339533160811901",
+                  "sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
+                },
+                "imageMatchesFrozen": true
+              }
+            ],
+            "issues": [],
+            "functionalResult": {
+              "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/images/math-mat4-applied-primary.functional.json",
+              "bytes": 15884,
+              "sha256": "0e93820bec5f0b6811174f09440f9d247f42f41bd9a9fa84f921ae0232289857",
+              "completed": true,
+              "result": "PASS"
+            },
+            "healthy": true,
+            "completed": true,
+            "result": "PASS",
+            "cpuDummy": false
+          },
+          "closure": null,
+          "policy": "browser-shutdown/2"
+        },
+        {
+          "type": "adopted-child",
+          "eventId": 8,
+          "utc": "2027-01-01T13:53:54.856Z",
+          "elapsedMs": 4868.039855648249,
+          "identity": {
+            "pid": 18698,
+            "state": "Z",
+            "ppid": 18663,
+            "pgrp": 18696,
+            "startTicks": "136536",
+            "namespace": "pid:[4026532217]"
+          }
+        },
+        {
+          "type": "adopted-waitpid",
+          "eventId": 9,
+          "utc": "2027-01-01T13:53:54.856Z",
+          "elapsedMs": 4868.133932648334,
+          "pid": 18698,
+          "startTicks": "136536",
+          "namespace": "pid:[4026532217]",
+          "rawStatus": 0,
+          "code": 0,
+          "signal": null
+        },
+        {
+          "type": "adopted-absent",
+          "eventId": 10,
+          "utc": "2027-01-01T13:53:54.856Z",
+          "elapsedMs": 4868.162422648311,
+          "pid": 18698,
+          "startTicks": "136536",
+          "namespace": "pid:[4026532217]"
+        },
+        {
+          "type": "adopted-disposition",
+          "eventId": 11,
+          "utc": "2027-01-01T13:53:54.856Z",
+          "elapsedMs": 4868.174240648159,
+          "pid": 18698,
+          "startTicks": "136536",
+          "namespace": "pid:[4026532217]",
+          "result": "clean-exit",
+          "closingEventId": null,
+          "candidate": null,
+          "policy": "browser-shutdown/2"
+        },
+        {
+          "type": "adopted-child",
+          "eventId": 12,
+          "utc": "2027-01-01T13:53:54.856Z",
+          "elapsedMs": 4868.213674648359,
+          "identity": {
+            "pid": 18699,
+            "state": "Z",
+            "ppid": 18663,
+            "pgrp": 18696,
+            "startTicks": "136536",
+            "namespace": "pid:[4026532217]"
+          }
+        },
+        {
+          "type": "adopted-waitpid",
+          "eventId": 13,
+          "utc": "2027-01-01T13:53:54.856Z",
+          "elapsedMs": 4868.271260648271,
+          "pid": 18699,
+          "startTicks": "136536",
+          "namespace": "pid:[4026532217]",
+          "rawStatus": 0,
+          "code": 0,
+          "signal": null
+        },
+        {
+          "type": "adopted-absent",
+          "eventId": 14,
+          "utc": "2027-01-01T13:53:54.856Z",
+          "elapsedMs": 4868.289092648183,
+          "pid": 18699,
+          "startTicks": "136536",
+          "namespace": "pid:[4026532217]"
+        },
+        {
+          "type": "adopted-disposition",
+          "eventId": 15,
+          "utc": "2027-01-01T13:53:54.856Z",
+          "elapsedMs": 4868.296602648343,
+          "pid": 18699,
+          "startTicks": "136536",
+          "namespace": "pid:[4026532217]",
+          "result": "clean-exit",
+          "closingEventId": null,
+          "candidate": null,
+          "policy": "browser-shutdown/2"
+        },
+        {
+          "type": "runtime-custody-barrier",
+          "eventId": 16,
+          "utc": "2027-01-01T13:53:54.867Z",
+          "elapsedMs": 4879.066704648267,
+          "requestId": 3,
+          "workerPID": 18675,
+          "workerStartTicks": "136444",
+          "namespace": "pid:[4026532217]",
+          "nodeSupervisorPID": 18668,
+          "runtimeId": "runtime-1",
+          "phase": "stop",
+          "deadlineMs": 8828.313827514648,
+          "closeBudget": {
+            "originEventId": 23,
+            "originElapsedMs": 4828.313786,
+            "deadlineMs": 8828.313785999999
+          },
+          "directChildren": [
+            18668
+          ],
+          "observedSubreaper": 1,
+          "ok": true,
+          "transport": "inherited-anonymous-pipes/v1",
+          "snapshot": null,
+          "closure": {
+            "browsers": [
+              {
+                "pid": 18696,
+                "startTicks": "136535",
+                "namespace": "pid:[4026532217]",
+                "exit": {
+                  "runtimeId": "runtime-1",
+                  "launchId": "launch-runtime-1",
+                  "pid": 18696,
+                  "code": 0,
+                  "signal": null,
+                  "type": "browser-exit",
+                  "sequence": 12,
+                  "workerPID": 18675,
+                  "namespace": "pid:[4026532217]",
+                  "elapsedMs": 3998.4462639999997,
+                  "utc": "2027-01-01T13:53:54.851Z",
+                  "cpuDummy": false,
+                  "source": "observer",
+                  "eventId": 39,
+                  "supervisorElapsedMs": 4862.871056,
+                  "receivedUtc": "2027-01-01T13:53:54.851Z"
+                },
+                "close": {
+                  "runtimeId": "runtime-1",
+                  "launchId": "launch-runtime-1",
+                  "pid": 18696,
+                  "code": 0,
+                  "signal": null,
+                  "type": "browser-close",
+                  "sequence": 13,
+                  "workerPID": 18675,
+                  "namespace": "pid:[4026532217]",
+                  "elapsedMs": 3999.2656599999996,
+                  "utc": "2027-01-01T13:53:54.852Z",
+                  "cpuDummy": false,
+                  "source": "observer",
+                  "eventId": 40,
+                  "supervisorElapsedMs": 4863.560237,
+                  "receivedUtc": "2027-01-01T13:53:54.852Z"
+                }
+              }
+            ],
+            "servers": [
+              {
+                "serverId": "server-runtime-1-1",
+                "close": {
+                  "serverId": "server-runtime-1-1",
+                  "runtimeId": "runtime-1",
+                  "ownerPID": 18675,
+                  "physicalProcess": "collector-worker",
+                  "type": "server-close",
+                  "sequence": 14,
+                  "workerPID": 18675,
+                  "namespace": "pid:[4026532217]",
+                  "elapsedMs": 4001.7949639999997,
+                  "utc": "2027-01-01T13:53:54.854Z",
+                  "cpuDummy": false,
+                  "source": "observer",
+                  "eventId": 41,
+                  "supervisorElapsedMs": 4866.128489,
+                  "receivedUtc": "2027-01-01T13:53:54.854Z"
+                }
+              }
+            ]
+          },
+          "policy": "browser-shutdown/2"
+        },
+        {
+          "type": "inner-supervisor-stderr-eof",
+          "eventId": 17,
+          "utc": "2027-01-01T13:53:54.914Z",
+          "elapsedMs": 4926.187199648211
+        },
+        {
+          "type": "inner-supervisor-stdout-eof",
+          "eventId": 18,
+          "utc": "2027-01-01T13:53:54.914Z",
+          "elapsedMs": 4926.235413648328
+        },
+        {
+          "type": "inner-supervisor-waitpid",
+          "eventId": 19,
+          "utc": "2027-01-01T13:53:54.914Z",
+          "elapsedMs": 4926.275420648153,
+          "code": 0,
+          "signal": null
+        },
+        {
+          "type": "kernel-final-echild",
+          "eventId": 20,
+          "utc": "2027-01-01T13:53:54.914Z",
+          "elapsedMs": 4926.630460648312,
+          "result": "ECHILD"
+        },
+        {
+          "type": "kernel-subreaper-restored",
+          "eventId": 21,
+          "utc": "2027-01-01T13:53:54.914Z",
+          "elapsedMs": 4926.658837648347,
+          "observed": 0,
+          "expected": 0
+        }
+      ],
+      "errors": [],
+      "forced": false,
+      "barriers": [
+        {
+          "type": "runtime-custody-barrier",
+          "eventId": 6,
+          "utc": "2027-01-01T13:53:51.168Z",
+          "elapsedMs": 1180.8283686482355,
+          "requestId": 1,
+          "workerPID": 18675,
+          "workerStartTicks": "136444",
+          "namespace": "pid:[4026532217]",
+          "nodeSupervisorPID": 18668,
+          "runtimeId": "runtime-1",
+          "phase": "start",
+          "deadlineMs": 5177.552700042725,
+          "closeBudget": null,
+          "directChildren": [
+            18668
+          ],
+          "observedSubreaper": 1,
+          "ok": true,
+          "transport": "inherited-anonymous-pipes/v1",
+          "snapshot": null,
+          "closure": null,
+          "policy": "browser-shutdown/2"
+        },
+        {
+          "type": "runtime-custody-barrier",
+          "eventId": 7,
+          "utc": "2027-01-01T13:53:54.823Z",
+          "elapsedMs": 4835.534864648253,
+          "requestId": 2,
+          "workerPID": 18675,
+          "workerStartTicks": "136444",
+          "namespace": "pid:[4026532217]",
+          "nodeSupervisorPID": 18668,
+          "runtimeId": "runtime-1",
+          "phase": "closing",
+          "deadlineMs": 8828.313827514648,
+          "closeBudget": {
+            "originEventId": 23,
+            "originElapsedMs": 4828.313786,
+            "deadlineMs": 8828.313785999999
+          },
+          "directChildren": [
+            18668
+          ],
+          "observedSubreaper": 1,
+          "ok": true,
+          "transport": "inherited-anonymous-pipes/v1",
+          "snapshot": {
+            "browser": {
+              "pid": 18696,
+              "state": "S",
+              "ppid": 18675,
+              "pgrp": 18696,
+              "startTicks": "136535",
+              "namespace": "pid:[4026532217]"
+            },
+            "image": {
+              "device": "2096",
+              "inode": "196684",
+              "bytes": 196975952,
+              "mtimeNs": "1798339533160811901",
+              "sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
+            },
+            "candidates": [
+              {
+                "identity": {
+                  "pid": 18698,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136536",
+                  "namespace": "pid:[4026532217]"
+                },
+                "before": {
+                  "pid": 18698,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136536",
+                  "namespace": "pid:[4026532217]"
+                },
+                "lineage": [],
+                "role": "unspecified",
+                "image": {
+                  "device": "2096",
+                  "inode": "196684",
+                  "bytes": 196975952,
+                  "mtimeNs": "1798339533160811901",
+                  "sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
+                },
+                "imageMatchesFrozen": true
+              },
+              {
+                "identity": {
+                  "pid": 18699,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136536",
+                  "namespace": "pid:[4026532217]"
+                },
+                "before": {
+                  "pid": 18699,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136536",
+                  "namespace": "pid:[4026532217]"
+                },
+                "lineage": [],
+                "role": "unspecified",
+                "image": {
+                  "device": "2096",
+                  "inode": "196684",
+                  "bytes": 196975952,
+                  "mtimeNs": "1798339533160811901",
+                  "sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
+                },
+                "imageMatchesFrozen": true
+              },
+              {
+                "identity": {
+                  "pid": 18713,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136537",
+                  "namespace": "pid:[4026532217]"
+                },
+                "before": {
+                  "pid": 18713,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136537",
+                  "namespace": "pid:[4026532217]"
+                },
+                "lineage": [],
+                "role": "unspecified",
+                "image": {
+                  "device": "2096",
+                  "inode": "196684",
+                  "bytes": 196975952,
+                  "mtimeNs": "1798339533160811901",
+                  "sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
+                },
+                "imageMatchesFrozen": true
+              },
+              {
+                "identity": {
+                  "pid": 18714,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136537",
+                  "namespace": "pid:[4026532217]"
+                },
+                "before": {
+                  "pid": 18714,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136537",
+                  "namespace": "pid:[4026532217]"
+                },
+                "lineage": [],
+                "role": "unspecified",
+                "image": {
+                  "device": "2096",
+                  "inode": "196684",
+                  "bytes": 196975952,
+                  "mtimeNs": "1798339533160811901",
+                  "sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
+                },
+                "imageMatchesFrozen": true
+              },
+              {
+                "identity": {
+                  "pid": 18732,
+                  "state": "S",
+                  "ppid": 18699,
+                  "pgrp": 18696,
+                  "startTicks": "136538",
+                  "namespace": "pid:[4026532217]"
+                },
+                "before": {
+                  "pid": 18732,
+                  "state": "S",
+                  "ppid": 18699,
+                  "pgrp": 18696,
+                  "startTicks": "136538",
+                  "namespace": "pid:[4026532217]"
+                },
+                "lineage": [
+                  {
+                    "pid": 18699,
+                    "state": "S",
+                    "ppid": 18696,
+                    "pgrp": 18696,
+                    "startTicks": "136536",
+                    "namespace": "pid:[4026532217]"
+                  }
+                ],
+                "role": "unspecified",
+                "image": {
+                  "device": "2096",
+                  "inode": "196684",
+                  "bytes": 196975952,
+                  "mtimeNs": "1798339533160811901",
+                  "sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
+                },
+                "imageMatchesFrozen": true
+              },
+              {
+                "identity": {
+                  "pid": 18769,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136568",
+                  "namespace": "pid:[4026532217]"
+                },
+                "before": {
+                  "pid": 18769,
+                  "state": "S",
+                  "ppid": 18696,
+                  "pgrp": 18696,
+                  "startTicks": "136568",
+                  "namespace": "pid:[4026532217]"
+                },
+                "lineage": [],
+                "role": "unspecified",
+                "image": {
+                  "device": "2096",
+                  "inode": "196684",
+                  "bytes": 196975952,
+                  "mtimeNs": "1798339533160811901",
+                  "sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
+                },
+                "imageMatchesFrozen": true
+              }
+            ],
+            "issues": [],
+            "functionalResult": {
+              "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/math-mat4-applied/1/images/math-mat4-applied-primary.functional.json",
+              "bytes": 15884,
+              "sha256": "0e93820bec5f0b6811174f09440f9d247f42f41bd9a9fa84f921ae0232289857",
+              "completed": true,
+              "result": "PASS"
+            },
+            "healthy": true,
+            "completed": true,
+            "result": "PASS",
+            "cpuDummy": false
+          },
+          "closure": null,
+          "policy": "browser-shutdown/2"
+        },
+        {
+          "type": "runtime-custody-barrier",
+          "eventId": 16,
+          "utc": "2027-01-01T13:53:54.867Z",
+          "elapsedMs": 4879.066704648267,
+          "requestId": 3,
+          "workerPID": 18675,
+          "workerStartTicks": "136444",
+          "namespace": "pid:[4026532217]",
+          "nodeSupervisorPID": 18668,
+          "runtimeId": "runtime-1",
+          "phase": "stop",
+          "deadlineMs": 8828.313827514648,
+          "closeBudget": {
+            "originEventId": 23,
+            "originElapsedMs": 4828.313786,
+            "deadlineMs": 8828.313785999999
+          },
+          "directChildren": [
+            18668
+          ],
+          "observedSubreaper": 1,
+          "ok": true,
+          "transport": "inherited-anonymous-pipes/v1",
+          "snapshot": null,
+          "closure": {
+            "browsers": [
+              {
+                "pid": 18696,
+                "startTicks": "136535",
+                "namespace": "pid:[4026532217]",
+                "exit": {
+                  "runtimeId": "runtime-1",
+                  "launchId": "launch-runtime-1",
+                  "pid": 18696,
+                  "code": 0,
+                  "signal": null,
+                  "type": "browser-exit",
+                  "sequence": 12,
+                  "workerPID": 18675,
+                  "namespace": "pid:[4026532217]",
+                  "elapsedMs": 3998.4462639999997,
+                  "utc": "2027-01-01T13:53:54.851Z",
+                  "cpuDummy": false,
+                  "source": "observer",
+                  "eventId": 39,
+                  "supervisorElapsedMs": 4862.871056,
+                  "receivedUtc": "2027-01-01T13:53:54.851Z"
+                },
+                "close": {
+                  "runtimeId": "runtime-1",
+                  "launchId": "launch-runtime-1",
+                  "pid": 18696,
+                  "code": 0,
+                  "signal": null,
+                  "type": "browser-close",
+                  "sequence": 13,
+                  "workerPID": 18675,
+                  "namespace": "pid:[4026532217]",
+                  "elapsedMs": 3999.2656599999996,
+                  "utc": "2027-01-01T13:53:54.852Z",
+                  "cpuDummy": false,
+                  "source": "observer",
+                  "eventId": 40,
+                  "supervisorElapsedMs": 4863.560237,
+                  "receivedUtc": "2027-01-01T13:53:54.852Z"
+                }
+              }
+            ],
+            "servers": [
+              {
+                "serverId": "server-runtime-1-1",
+                "close": {
+                  "serverId": "server-runtime-1-1",
+                  "runtimeId": "runtime-1",
+                  "ownerPID": 18675,
+                  "physicalProcess": "collector-worker",
+                  "type": "server-close",
+                  "sequence": 14,
+                  "workerPID": 18675,
+                  "namespace": "pid:[4026532217]",
+                  "elapsedMs": 4001.7949639999997,
+                  "utc": "2027-01-01T13:53:54.854Z",
+                  "cpuDummy": false,
+                  "source": "observer",
+                  "eventId": 41,
+                  "supervisorElapsedMs": 4866.128489,
+                  "receivedUtc": "2027-01-01T13:53:54.854Z"
+                }
+              }
+            ]
+          },
+          "policy": "browser-shutdown/2"
+        }
+      ],
+      "adopted": [
+        {
+          "pid": 18698,
+          "state": "Z",
+          "ppid": 18663,
+          "pgrp": 18696,
+          "startTicks": "136536",
+          "namespace": "pid:[4026532217]",
+          "observed": {
+            "type": "adopted-child",
+            "eventId": 8,
+            "utc": "2027-01-01T13:53:54.856Z",
+            "elapsedMs": 4868.039855648249,
+            "identity": {
+              "pid": 18698,
+              "state": "Z",
+              "ppid": 18663,
+              "pgrp": 18696,
+              "startTicks": "136536",
+              "namespace": "pid:[4026532217]"
+            }
+          },
+          "reap": {
+            "type": "adopted-waitpid",
+            "eventId": 9,
+            "utc": "2027-01-01T13:53:54.856Z",
+            "elapsedMs": 4868.133932648334,
+            "pid": 18698,
+            "startTicks": "136536",
+            "namespace": "pid:[4026532217]",
+            "rawStatus": 0,
+            "code": 0,
+            "signal": null
+          },
+          "absent": {
+            "type": "adopted-absent",
+            "eventId": 10,
+            "utc": "2027-01-01T13:53:54.856Z",
+            "elapsedMs": 4868.162422648311,
+            "pid": 18698,
+            "startTicks": "136536",
+            "namespace": "pid:[4026532217]"
+          },
+          "disposition": {
+            "type": "adopted-disposition",
+            "eventId": 11,
+            "utc": "2027-01-01T13:53:54.856Z",
+            "elapsedMs": 4868.174240648159,
+            "pid": 18698,
+            "startTicks": "136536",
+            "namespace": "pid:[4026532217]",
+            "result": "clean-exit",
+            "closingEventId": null,
+            "candidate": null,
+            "policy": "browser-shutdown/2"
+          }
+        },
+        {
+          "pid": 18699,
+          "state": "Z",
+          "ppid": 18663,
+          "pgrp": 18696,
+          "startTicks": "136536",
+          "namespace": "pid:[4026532217]",
+          "observed": {
+            "type": "adopted-child",
+            "eventId": 12,
+            "utc": "2027-01-01T13:53:54.856Z",
+            "elapsedMs": 4868.213674648359,
+            "identity": {
+              "pid": 18699,
+              "state": "Z",
+              "ppid": 18663,
+              "pgrp": 18696,
+              "startTicks": "136536",
+              "namespace": "pid:[4026532217]"
+            }
+          },
+          "reap": {
+            "type": "adopted-waitpid",
+            "eventId": 13,
+            "utc": "2027-01-01T13:53:54.856Z",
+            "elapsedMs": 4868.271260648271,
+            "pid": 18699,
+            "startTicks": "136536",
+            "namespace": "pid:[4026532217]",
+            "rawStatus": 0,
+            "code": 0,
+            "signal": null
+          },
+          "absent": {
+            "type": "adopted-absent",
+            "eventId": 14,
+            "utc": "2027-01-01T13:53:54.856Z",
+            "elapsedMs": 4868.289092648183,
+            "pid": 18699,
+            "startTicks": "136536",
+            "namespace": "pid:[4026532217]"
+          },
+          "disposition": {
+            "type": "adopted-disposition",
+            "eventId": 15,
+            "utc": "2027-01-01T13:53:54.856Z",
+            "elapsedMs": 4868.296602648343,
+            "pid": 18699,
+            "startTicks": "136536",
+            "namespace": "pid:[4026532217]",
+            "result": "clean-exit",
+            "closingEventId": null,
+            "candidate": null,
+            "policy": "browser-shutdown/2"
+          }
+        }
+      ],
+      "initial": {
+        "type": "kernel-initial-echild",
+        "eventId": 2,
+        "utc": "2027-01-01T13:53:50.694Z",
+        "elapsedMs": 706.1868816483639,
+        "result": "ECHILD",
+        "priorSubreaper": 0
+      },
+      "enabled": {
+        "type": "kernel-subreaper-enabled",
+        "eventId": 3,
+        "utc": "2027-01-01T13:53:50.694Z",
+        "elapsedMs": 706.201989648207,
+        "observed": 1
+      },
+      "final": {
+        "type": "kernel-final-echild",
+        "eventId": 20,
+        "utc": "2027-01-01T13:53:54.914Z",
+        "elapsedMs": 4926.630460648312,
+        "result": "ECHILD"
+      },
+      "restored": {
+        "type": "kernel-subreaper-restored",
+        "eventId": 21,
+        "utc": "2027-01-01T13:53:54.914Z",
+        "elapsedMs": 4926.658837648347,
+        "observed": 0,
+        "expected": 0
+      },
+      "innerSupervisor": {
+        "pid": 18668,
+        "state": "R",
+        "ppid": 18663,
+        "pgrp": 18668,
+        "startTicks": "136430",
+        "namespace": "pid:[4026532217]",
+        "spawn": {
+          "type": "inner-supervisor-spawn",
+          "eventId": 5,
+          "utc": "2027-01-01T13:53:50.694Z",
+          "elapsedMs": 706.8330516483456,
+          "identity": {
+            "pid": 18668,
+            "state": "R",
+            "ppid": 18663,
+            "pgrp": 18668,
+            "startTicks": "136430",
+            "namespace": "pid:[4026532217]"
+          }
+        },
+        "exit": {
+          "type": "inner-supervisor-waitpid",
+          "eventId": 19,
+          "utc": "2027-01-01T13:53:54.914Z",
+          "elapsedMs": 4926.275420648153,
+          "code": 0,
+          "signal": null
+        },
+        "stdoutEOF": {
+          "type": "inner-supervisor-stdout-eof",
+          "eventId": 18,
+          "utc": "2027-01-01T13:53:54.914Z",
+          "elapsedMs": 4926.235413648328
+        },
+        "stderrEOF": {
+          "type": "inner-supervisor-stderr-eof",
+          "eventId": 17,
+          "utc": "2027-01-01T13:53:54.914Z",
+          "elapsedMs": 4926.187199648211
+        }
+      },
+      "parentDeath": {
+        "type": "parent-death-signal",
+        "eventId": 1,
+        "utc": "2027-01-01T13:53:50.694Z",
+        "elapsedMs": 706.117566648345,
+        "parentPID": 18653,
+        "signal": "SIGTERM",
+        "observed": 15
+      },
+      "browserImage": {
+        "type": "frozen-browser-image",
+        "eventId": 4,
+        "utc": "2027-01-01T13:53:50.694Z",
+        "elapsedMs": 706.2117756481712,
+        "image": {
+          "device": "2096",
+          "inode": "196684",
+          "bytes": 196975952,
+          "mtimeNs": "1798339533160811901",
+          "sha256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f"
+        },
+        "cpuDummy": false
+      }
+    }
+  }
+}

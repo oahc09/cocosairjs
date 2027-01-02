@@ -36,7 +36,7 @@ const esbuild = require(path.join(REPO, 'node_modules', 'esbuild'));
 const { BrowserRuntime } = require(path.join(REPO, 'tools', 'benchmark', 'runner', 'browser-runtime.cjs'));
 const specCommon = require(path.join(REPO, 'tools', 'verify', 'example-spec-common.cjs'));
 const { specFingerprintOf, assetDigestsOf } = specCommon;
-const { prepareExampleWorkspace } = require('./example-workspace.cjs');
+const { BOX_DIR, prepareExampleWorkspace } = require('./example-workspace.cjs');
 const specializedProbes = require('./example-specialized-probes.cjs');
 const apiTrace = require(path.join(REPO, 'tools', 'verify', 'api-trace.cjs'));
 const readback = require(path.join(REPO, 'tools', 'verify', 'runtime-readback.cjs'));
@@ -125,14 +125,21 @@ function prepareWorkspace(example, workspace, spec, options = {}) {
                 `trace-bypass: 源码直连 /build/cocosair.module.js (${bypass.join(', ')})，逐 API 证据不可信`,
             );
         }
-        let tracedHtml = html.replace('"/build/cocosair.module.js"', `"./${apiTrace.TRACE_FILE_NAME}"`);
+        const mounted = example.dir === BOX_DIR;
+        const modulePath = mounted ? './runtime/cocosair.module.js' : '/build/cocosair.module.js';
+        let tracedHtml = html.replace(JSON.stringify(modulePath), `"./${apiTrace.TRACE_FILE_NAME}"`);
         if (tracedHtml === html) {
             throw new Error(
                 'trace-importmap-rewrite-failed: index.html 没有 "/build/cocosair.module.js" importmap 项，插桩未生效',
             );
         }
         const units = apiTrace.claimedUnits([example], () => spec);
-        const trace = apiTrace.writeTraceWorkspace(workspace, units);
+        const trace = apiTrace.writeTraceWorkspace(
+            workspace,
+            units,
+            modulePath,
+            mounted ? path.join(workspace, modulePath) : undefined,
+        );
         if (tracedHtml.includes('"/build/cocosair.module.js"')) {
             // Keep bootstrap lazy: initialize the trace only after the real safe startup completed.
             const bootstrapTrace = `export * from '/build/cocosair.module.js';\nimport { createAirApp as start } from '/build/cocosair.module.js';\nexport function createAirApp(...args) {\n  const promise = start(...args);\n  promise.then(async () => {\n    await import('./${apiTrace.TRACE_FILE_NAME}');\n    window.__apiTrace.hit('createAirApp');\n  }, () => {}).catch((error) => console.error('[bootstrap-trace]', error));\n  return promise;\n}\n`;
@@ -143,6 +150,14 @@ function prepareWorkspace(example, workspace, spec, options = {}) {
                 bytes: Buffer.byteLength(bootstrapTrace),
                 hash: require('crypto').createHash('sha256').update(bootstrapTrace).digest('hex'),
             };
+        }
+        if (mounted) {
+            // Native frame observation and readbacks must use the same director as the traced application.
+            tracedHtml = tracedHtml.replace(/(<script type="importmap">)([^<]+)(<\/script>)/, (_, start, json, end) => {
+                const map = JSON.parse(json);
+                map.imports['/build/cocosair.module.js'] = modulePath;
+                return start + JSON.stringify(map) + end;
+            });
         }
         fs.writeFileSync(path.join(workspace, 'index.html'), tracedHtml);
         return { html: tracedHtml, units, trace };
@@ -508,7 +523,7 @@ async function runSpecChecks(example, runtime, channel, spec) {
                 msgs.length
                     ? msgs
                           .slice(0, 2)
-                          .map((m) => String(m).slice(0, 90))
+                          .map((m) => String(m.message || m).slice(0, 180))
                           .join(' | ')
                     : 'clean',
             ),
@@ -679,7 +694,8 @@ async function runInteractionChecks(example, runtime, spec, beforeCaptureArg) {
     // 绝不静默跳过后让 claim 的 API 靠"示例级 PASS"顶包（frameObject 这类只挂在按钮上的 API）。
     let buttonSteps = 0;
     let buttonMisses = 0;
-    for (const step of steps.filter((s) => s && s.buttonText)) {
+    const rigSnapshots = [];
+    async function clickButton(step) {
         const stepCheck = (...args) => ({ ...check(...args), stepIndex: steps.indexOf(step) });
         const label = String(step.buttonText);
         buttonSteps++;
@@ -687,11 +703,19 @@ async function runInteractionChecks(example, runtime, spec, beforeCaptureArg) {
         if ((await locator.count()) === 0) {
             buttonMisses++;
             results.push(stepCheck('interaction:button-click', false, `DOM 按钮不存在，步骤未执行：${label}`));
-            continue;
+            return;
         }
         await locator.first().click();
         await new Promise((resolve) => setTimeout(resolve, 800));
         const shot = await capture(runtime);
+        if (example.id === 'skinned-instance-lifecycle') {
+            rigSnapshots.push(
+                await runtime.page.evaluate(() => {
+                    const { selected, instances } = JSON.parse(document.querySelector('#status').textContent);
+                    return { selected, time: instances[1].time, paused: instances[1].paused };
+                }),
+            );
+        }
         if (pngDiffers(beforeCapture, shot)) {
             changed = true;
         }
@@ -708,7 +732,7 @@ async function runInteractionChecks(example, runtime, spec, beforeCaptureArg) {
     // 选项不存在或加载不完成即 FAIL——gltf-viewer 的 AnimationClip 等 API 只在换模型后才执行，
     // 静默跳过会让"示例级 PASS"替未执行的 API 顶包。
     let selectMisses = 0;
-    for (const step of steps.filter((s) => s && s.selectId)) {
+    async function selectOption(step) {
         const stepCheck = (...args) => ({ ...check(...args), stepIndex: steps.indexOf(step) });
         const switched = await runtime.page.evaluate(
             (arg) => {
@@ -729,7 +753,7 @@ async function runInteractionChecks(example, runtime, spec, beforeCaptureArg) {
         if (!switched.ok) {
             selectMisses++;
             results.push(stepCheck('interaction:select-option', false, `步骤未执行：${switched.why}`));
-            continue;
+            return;
         }
         // 换模型是异步加载：等状态行脱离"加载中"再取帧，否则差异可能来自空档而非新模型
         let settled = true;
@@ -739,6 +763,7 @@ async function runInteractionChecks(example, runtime, spec, beforeCaptureArg) {
                     const s = document.querySelector('#status');
                     return !s || !/加载中/.test(s.textContent || '');
                 },
+                undefined,
                 { timeout: 15000 },
             );
         } catch (err) {
@@ -759,6 +784,10 @@ async function runInteractionChecks(example, runtime, spec, beforeCaptureArg) {
                     : `${switched.why} 切换后 15s 内未完成加载`,
             ),
         );
+    }
+    for (const step of steps) {
+        if (step?.selectId) await selectOption(step);
+        if (step?.buttonText) await clickButton(step);
     }
     // 逐点击捕获：任一中间帧与初始帧不同即证明真实输入产生了状态变化（切换奇偶性鲁棒）。
     // 拖动后同时取「立即帧」与「沉淀帧」：短生命周期效果（如轨迹老化 <1s）只在立即帧可见，
@@ -878,7 +907,7 @@ async function runInteractionChecks(example, runtime, spec, beforeCaptureArg) {
             results.push(check('transform-equals:interaction-driven', r.ok, `跨交互两次读回：${r.detail}`));
         }
     }
-    return { results, after };
+    return { results, after, rigSnapshots };
 }
 
 /** 摘出交给交互窗口判定的 vary 期望（deferTo: 'interaction-window'）。 */
@@ -1067,6 +1096,7 @@ async function verifyApp(example, workspace, html, spec, prepared) {
             paths: { workspace, serveRoot: prepared.serveRoot },
             evidenceMode: prepared.mode || 'primary',
             evidenceKind: 'engine',
+            mountedSources: prepared.mountedSources,
             evidenceResponseDir: process.env.EXAMPLE_EVIDENCE_RESPONSE_DIR,
             startupButtonText: spec.bench && spec.bench.startupButtonText,
             entryQuery: spec.bench && spec.bench.entryQuery,
@@ -1152,12 +1182,23 @@ async function verifyApp(example, workspace, html, spec, prepared) {
         const { results, capture: specCapture } = await runSpecChecks(example, runtime, channel, spec);
 
         let interaction = [];
+        let interactionEvidence;
         let finalCapture = specCapture;
         if (((spec.interaction && spec.interaction.steps) || []).length > 0) {
             const out = await runInteractionChecks(example, runtime, spec, specCapture);
             interaction = out.results;
             finalCapture = out.after || specCapture;
+            if (example.id === 'audio-basic') {
+                // A changing waveform can precede the seek, loop and one-shot sequence.
+                // Wait for the example's real controls before releasing either source.
+                interactionEvidence = await runtime.page.evaluate(async () => {
+                    if (!window.__audioSequence) throw Error('Audio gesture was not delivered');
+                    const { p5TimeMachine, p8LoopOneShot } = await window.__audioSequence;
+                    return { p5TimeMachine, p8LoopOneShot };
+                });
+            } else if (example.id === 'skinned-instance-lifecycle') interactionEvidence = out.rigSnapshots;
         }
+        specializedProbes.checkInteraction(example.id, interactionEvidence);
         const probeScope = {
             id: example.id,
             mode: prepared.mode || 'primary',
@@ -1265,6 +1306,7 @@ async function verifyApp(example, workspace, html, spec, prepared) {
             specFingerprint: specFingerprintOf(spec),
             sourceFingerprint: prepared.identity.sourceFingerprint,
             candidateFingerprint: prepared.identity.candidateFingerprint,
+            ...(spec.bench?.apiVariants?.length ? { query: spec.bench.entryQuery || '' } : {}),
             instrumentation: prepared.trace
                 ? {
                       ...prepared.trace,
@@ -1284,6 +1326,7 @@ async function verifyApp(example, workspace, html, spec, prepared) {
                 capability: validation.capability,
             },
             validatorResults: all,
+            interactionEvidence,
             scenarioProbe,
             probeContracts,
             lifecycleReport: lifecycleOut.report || null,
@@ -1316,6 +1359,7 @@ async function verifyOne(example, identity) {
                 serveRoot: staged.serveRoot,
             }),
             serveRoot: staged.serveRoot,
+            mountedSources: staged.references.filter((item) => item.kind === 'mounted-runtime'),
             identity,
             mode: 'primary',
         };
@@ -1367,10 +1411,7 @@ async function verifyOne(example, identity) {
             apiProof: proof,
             validatorResults: checks,
             errors: failed.map((v) => `${v.validatorId}: ${v.detail}`),
-            modeEvidence: rows.map((r, index) => ({
-                ...r,
-                query: index ? spec.bench.apiVariants[index - 1].query : '',
-            })),
+            modeEvidence: rows,
         };
     } catch (error) {
         return {

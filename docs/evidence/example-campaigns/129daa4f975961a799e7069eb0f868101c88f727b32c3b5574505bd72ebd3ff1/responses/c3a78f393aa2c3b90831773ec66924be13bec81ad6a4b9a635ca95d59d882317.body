@@ -1,0 +1,20 @@
+// ../../../tmp/v11-example-rtyjL4/examples/starter/src/main.ts
+import { createAirApp, Scene, Node, Camera, Layers, Color } from "cocosair";
+var app = await createAirApp({
+  canvas: "#GameCanvas",
+  // Native EXACT_FIT. UI Canvas uses the same two-axis projection for display and hit tests.
+  designResolution: { width: 978, height: 846, policy: 0 }
+});
+var scene = new Scene("Main");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.ORTHO;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(20, 60, 120, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+app.run(scene);
+window.__airApp = app;
+var running = app.getScene();
+console.log("[starter] running \u2014 minimal Code First scene; app.getScene() =", running && running.name);

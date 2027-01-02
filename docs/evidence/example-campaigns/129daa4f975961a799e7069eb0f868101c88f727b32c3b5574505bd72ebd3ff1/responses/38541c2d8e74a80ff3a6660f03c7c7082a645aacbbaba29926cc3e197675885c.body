@@ -1,0 +1,1315 @@
+// ../../../tmp/v11-example-6ceuQs/examples/shader-emboss/src/main.ts
+import {
+  createAirApp,
+  createStepClock,
+  createAirRenderTarget,
+  Scene,
+  Node,
+  Camera,
+  MeshRenderer,
+  Material,
+  EffectAsset,
+  Color,
+  Vec4,
+  utils,
+  game,
+  director as director2,
+  Director as Director2,
+  gfx,
+  Component
+} from "cocosair";
+
+// ../../../tmp/v11-example-6ceuQs/examples/shader-emboss/src/effect.generated.ts
+var embossEffectDefinition = {
+  name: "air-e05-emboss",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "air-e05-emboss-program",
+          rasterizerState: { cullMode: 0 },
+          depthStencilState: { depthTest: true, depthWrite: true },
+          blendState: { targets: [{ blend: false }] },
+          properties: {
+            emboss0: { value: [1, 0, -0.5, 260] },
+            emboss1: { value: [0.6, 0.3, 0, 0] },
+            emboss2: { value: [640, 400, 0, 0] }
+          }
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "air-e05-emboss-program",
+      hash: 9000205,
+      builtins: {
+        statistics: { CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 47, CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 11 },
+        globals: {
+          blocks: [
+            { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+            { name: "CCCamera", defines: [], set: 0, binding: 1 }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [{ name: "SHAPE_BOX", type: "boolean" }],
+      attributes: [
+        { name: "a_position", defines: [], format: 32, location: 0 },
+        { name: "a_texCoord", defines: [], format: 21, location: 2 }
+      ],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 16,
+          members: [
+            { name: "emboss0", type: 16, count: 1 },
+            { name: "emboss1", type: 16, count: 1 },
+            { name: "emboss2", type: 16, count: 1 }
+          ]
+        }
+      ],
+      samplerTextures: [
+        { name: "childTexture", type: 28, count: 1, defines: [], stageFlags: 16, set: 1, binding: 1 }
+      ],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl1: {
+        vert: "precision highp float;\nuniform highp mat4 cc_matView;\nuniform highp mat4 cc_matViewInv;\nuniform highp mat4 cc_matProj;\nuniform highp mat4 cc_matProjInv;\nuniform highp mat4 cc_matViewProj;\nuniform highp mat4 cc_matViewProjInv;\nuniform highp vec4 cc_cameraPos;\nuniform mediump vec4 cc_surfaceTransform;\nuniform mediump vec4 cc_screenScale;\nuniform mediump vec4 cc_exposure;\nuniform mediump vec4 cc_mainLitDir;\nuniform mediump vec4 cc_mainLitColor;\nuniform mediump vec4 cc_ambientSky;\nuniform mediump vec4 cc_ambientGround;\nuniform mediump vec4 cc_fogColor;\nuniform mediump vec4 cc_fogBase;\nuniform mediump vec4 cc_fogAdd;\nuniform mediump vec4 cc_nearFar;\nuniform mediump vec4 cc_viewPort;\nuniform highp mat4 cc_matWorld;\nuniform highp mat4 cc_matWorldIT;\nuniform highp vec4 cc_lightingMapUVParam;\nuniform highp vec4 cc_localShadowBias;\nattribute highp vec3 a_position;\nattribute mediump vec2 a_texCoord;\nvarying mediump vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        frag: "precision highp float; void main(){gl_FragColor=vec4(0.0);}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// Adapted math ideas: Shader Effects Inc. 2026 MIT, see ../UPSTREAM.md and ../LICENSE.reference.txt.\n// Independent flat-2D implementation: analytic SDF shapes (circle / rounded box), no TypeGPU\n// runtime, no SDF texture platform, no volumetric path. Signed height plateau from the SDF,\n// central-difference normals, two-tap cast-shadow trace and a parallax-like child UV warp.\nprecision highp float;\nin highp vec2 v_uv;\nuniform Constants {\n    vec4 emboss0;  // scale, rotation(deg), depth(signed), lightAngle(deg)\n    vec4 emboss1;  // lightIntensity, shadowIntensity, unused, linearDiagnostic\n    vec4 emboss2;  // canvas.width, canvas.height, sourceKind, unused\n};\nuniform highp sampler2D childTexture;\nout vec4 cc_FragColor;\nconst float INV_LIGHT_LEN = 0.81923192051904048;\nconst float LZN = 0.57346234436332832;\nfloat distanceField(vec2 p) {\n#if SHAPE_BOX\n    vec2 q = abs(p) - vec2(0.24, 0.16);\n    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.04;\n#else\n    return length(p) - 0.30;\n#endif\n}\n// Signed plateau height. The reference writes smoothstep(tw, -tw, s) with reversed edges; GLSL\n// leaves edge0 > edge1 undefined, so this is the explicit ordered-edge inverse.\nfloat heightField(float s, float depth, float transitionW) {\n    return depth * (1.0 - smoothstep(-transitionW, transitionW, s));\n}\nvoid main() {\n    float aspect = emboss2.x / emboss2.y;\n    vec2 delta = vec2((v_uv.x - 0.5) * aspect, v_uv.y - 0.5);\n    float rad = emboss0.y * 0.017453292519943295;\n    float cosR = cos(rad);\n    float sinR = sin(rad);\n    vec2 f = vec2(delta.x * cosR + delta.y * sinR, delta.y * cosR - delta.x * sinR) / emboss0.x;\n    const float eps = 0.003;\n    const float tw = 0.003;\n    float depth = emboss0.z;\n    // Centre + four cardinal SDF taps (central differences) and the two shadow-trace taps.\n    float sC = distanceField(f);\n    float sR = distanceField(f + vec2(eps, 0.0));\n    float sL = distanceField(f - vec2(eps, 0.0));\n    float sU = distanceField(f + vec2(0.0, eps));\n    float sD = distanceField(f - vec2(0.0, eps));\n    float lightRad = emboss0.w * 0.017453292519943295;\n    float lx = cos(lightRad);\n    float ly = sin(lightRad);\n    float absDepth = max(abs(depth), 0.0001);\n    float spread = absDepth * 0.06;\n    float h1raw = distanceField(f + vec2(lx, ly) * spread * 0.5);\n    float h2raw = distanceField(f + vec2(lx, ly) * spread);\n    // Surface normal from the height gradient; edge lighting relative to the flat z baseline.\n    float hR = heightField(sR, depth, tw);\n    float hL = heightField(sL, depth, tw);\n    float hU = heightField(sU, depth, tw);\n    float hD = heightField(sD, depth, tw);\n    float dhx = (hR - hL) / (eps * 2.0);\n    float dhy = (hU - hD) / (eps * 2.0);\n    float nLen = sqrt(dhx * dhx + dhy * dhy + 1.0);\n    float NdotL = (-dhx / nLen) * (lx * INV_LIGHT_LEN) + (-dhy / nLen) * (ly * INV_LIGHT_LEN) + (1.0 / nLen) * LZN;\n    float edgeLighting = (NdotL - LZN) * emboss1.x;\n    float highlight = max(edgeLighting, 0.0);\n    float edgeShadow = max(-edgeLighting, 0.0);\n    // Cast shadow: heights at the two trace points vs the centre, through the wide transition.\n    float hC = heightField(sC, depth, tw);\n    float shadowTw = absDepth * 0.06;\n    float h1 = heightField(h1raw, depth, shadowTw);\n    float h2 = heightField(h2raw, depth, shadowTw);\n    float diff1 = (h1 - hC) / absDepth;\n    float diff2 = (h2 - hC) / absDepth;\n    float castShadow = smoothstep(0.0, 0.5, diff1) * 0.55 + smoothstep(0.0, 0.5, diff2) * 0.45;\n    float totalShadow = clamp(edgeShadow + castShadow, 0.0, 1.0) * emboss1.y;\n    // Parallax-like child UV warp: scale the child around the centre inside the boundary. This is\n    // a UV warp, not a claim of physical geometry displacement.\n    float inside = 1.0 - smoothstep(-tw, tw, sC);\n    float dispScale = 1.0 - depth * 0.05 * inside;\n    vec2 warped = vec2(0.5 + (v_uv.x - 0.5) * dispScale, 0.5 + (v_uv.y - 0.5) * dispScale);\n    // Child RTT samples are premultiplied; unpremultiply (alpha-0 safe) to straight colour.\n    vec4 child = texture(childTexture, warped);\n    float childAlpha = child.a;\n    vec3 straightRgb = childAlpha > 0.001 ? child.rgb / childAlpha : vec3(0.0);\n    vec3 finalRgb = clamp(straightRgb * (1.0 - totalShadow) + vec3(highlight), 0.0, 1.0);\n    // Straight linear RGBA out; the preview applies the sRGB OETF once, the linear diagnostic\n    // render target receives the raw values on a transparent clear with blending disabled.\n    vec3 outRgb = emboss1.w > 0.5\n        ? finalRgb\n        : mix(12.92 * finalRgb, 1.055 * pow(max(finalRgb, 0.0), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), finalRgb));\n    cc_FragColor = vec4(outRgb, childAlpha);\n}\n"
+      },
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: "// Adapted math ideas: Shader Effects Inc. 2026 MIT, see ../UPSTREAM.md and ../LICENSE.reference.txt.\n// Independent flat-2D implementation: analytic SDF shapes (circle / rounded box), no TypeGPU\n// runtime, no SDF texture platform, no volumetric path. Signed height plateau from the SDF,\n// central-difference normals, two-tap cast-shadow trace and a parallax-like child UV warp.\nprecision highp float;\nin highp vec2 v_uv;\nlayout(set = 1, binding = 0) uniform Constants {\n    vec4 emboss0;  // scale, rotation(deg), depth(signed), lightAngle(deg)\n    vec4 emboss1;  // lightIntensity, shadowIntensity, unused, linearDiagnostic\n    vec4 emboss2;  // canvas.width, canvas.height, sourceKind, unused\n};\nlayout(set = 1, binding = 1) uniform highp sampler2D childTexture;\nout vec4 cc_FragColor;\nconst float INV_LIGHT_LEN = 0.81923192051904048;\nconst float LZN = 0.57346234436332832;\nfloat distanceField(vec2 p) {\n#if SHAPE_BOX\n    vec2 q = abs(p) - vec2(0.24, 0.16);\n    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.04;\n#else\n    return length(p) - 0.30;\n#endif\n}\n// Signed plateau height. The reference writes smoothstep(tw, -tw, s) with reversed edges; GLSL\n// leaves edge0 > edge1 undefined, so this is the explicit ordered-edge inverse.\nfloat heightField(float s, float depth, float transitionW) {\n    return depth * (1.0 - smoothstep(-transitionW, transitionW, s));\n}\nvoid main() {\n    float aspect = emboss2.x / emboss2.y;\n    vec2 delta = vec2((v_uv.x - 0.5) * aspect, v_uv.y - 0.5);\n    float rad = emboss0.y * 0.017453292519943295;\n    float cosR = cos(rad);\n    float sinR = sin(rad);\n    vec2 f = vec2(delta.x * cosR + delta.y * sinR, delta.y * cosR - delta.x * sinR) / emboss0.x;\n    const float eps = 0.003;\n    const float tw = 0.003;\n    float depth = emboss0.z;\n    // Centre + four cardinal SDF taps (central differences) and the two shadow-trace taps.\n    float sC = distanceField(f);\n    float sR = distanceField(f + vec2(eps, 0.0));\n    float sL = distanceField(f - vec2(eps, 0.0));\n    float sU = distanceField(f + vec2(0.0, eps));\n    float sD = distanceField(f - vec2(0.0, eps));\n    float lightRad = emboss0.w * 0.017453292519943295;\n    float lx = cos(lightRad);\n    float ly = sin(lightRad);\n    float absDepth = max(abs(depth), 0.0001);\n    float spread = absDepth * 0.06;\n    float h1raw = distanceField(f + vec2(lx, ly) * spread * 0.5);\n    float h2raw = distanceField(f + vec2(lx, ly) * spread);\n    // Surface normal from the height gradient; edge lighting relative to the flat z baseline.\n    float hR = heightField(sR, depth, tw);\n    float hL = heightField(sL, depth, tw);\n    float hU = heightField(sU, depth, tw);\n    float hD = heightField(sD, depth, tw);\n    float dhx = (hR - hL) / (eps * 2.0);\n    float dhy = (hU - hD) / (eps * 2.0);\n    float nLen = sqrt(dhx * dhx + dhy * dhy + 1.0);\n    float NdotL = (-dhx / nLen) * (lx * INV_LIGHT_LEN) + (-dhy / nLen) * (ly * INV_LIGHT_LEN) + (1.0 / nLen) * LZN;\n    float edgeLighting = (NdotL - LZN) * emboss1.x;\n    float highlight = max(edgeLighting, 0.0);\n    float edgeShadow = max(-edgeLighting, 0.0);\n    // Cast shadow: heights at the two trace points vs the centre, through the wide transition.\n    float hC = heightField(sC, depth, tw);\n    float shadowTw = absDepth * 0.06;\n    float h1 = heightField(h1raw, depth, shadowTw);\n    float h2 = heightField(h2raw, depth, shadowTw);\n    float diff1 = (h1 - hC) / absDepth;\n    float diff2 = (h2 - hC) / absDepth;\n    float castShadow = smoothstep(0.0, 0.5, diff1) * 0.55 + smoothstep(0.0, 0.5, diff2) * 0.45;\n    float totalShadow = clamp(edgeShadow + castShadow, 0.0, 1.0) * emboss1.y;\n    // Parallax-like child UV warp: scale the child around the centre inside the boundary. This is\n    // a UV warp, not a claim of physical geometry displacement.\n    float inside = 1.0 - smoothstep(-tw, tw, sC);\n    float dispScale = 1.0 - depth * 0.05 * inside;\n    vec2 warped = vec2(0.5 + (v_uv.x - 0.5) * dispScale, 0.5 + (v_uv.y - 0.5) * dispScale);\n    // Child RTT samples are premultiplied; unpremultiply (alpha-0 safe) to straight colour.\n    vec4 child = texture(childTexture, warped);\n    float childAlpha = child.a;\n    vec3 straightRgb = childAlpha > 0.001 ? child.rgb / childAlpha : vec3(0.0);\n    vec3 finalRgb = clamp(straightRgb * (1.0 - totalShadow) + vec3(highlight), 0.0, 1.0);\n    // Straight linear RGBA out; the preview applies the sRGB OETF once, the linear diagnostic\n    // render target receives the raw values on a transparent clear with blending disabled.\n    vec3 outRgb = emboss1.w > 0.5\n        ? finalRgb\n        : mix(12.92 * finalRgb, 1.055 * pow(max(finalRgb, 0.0), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), finalRgb));\n    cc_FragColor = vec4(outRgb, childAlpha);\n}\n"
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+var patternEffectDefinition = {
+  name: "air-e05-child-pattern",
+  techniques: [
+    {
+      passes: [
+        {
+          program: "air-e05-child-pattern-program",
+          rasterizerState: { cullMode: 0 },
+          depthStencilState: { depthTest: true, depthWrite: true },
+          blendState: { targets: [{ blend: false }] },
+          properties: { pattern0: { value: [0, 0, 0, 0] } }
+        }
+      ]
+    }
+  ],
+  shaders: [
+    {
+      name: "air-e05-child-pattern-program",
+      hash: 9000206,
+      builtins: {
+        statistics: { CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 47, CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 5 },
+        globals: {
+          blocks: [
+            { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+            { name: "CCCamera", defines: [], set: 0, binding: 1 }
+          ],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        },
+        locals: {
+          blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+          samplerTextures: [],
+          buffers: [],
+          images: []
+        }
+      },
+      defines: [],
+      attributes: [
+        { name: "a_position", defines: [], format: 32, location: 0 },
+        { name: "a_texCoord", defines: [], format: 21, location: 2 }
+      ],
+      blocks: [
+        {
+          name: "Constants",
+          defines: [],
+          binding: 0,
+          stageFlags: 16,
+          members: [{ name: "pattern0", type: 16, count: 1 }]
+        }
+      ],
+      samplerTextures: [],
+      buffers: [],
+      images: [],
+      textures: [],
+      samplers: [],
+      subpassInputs: [],
+      glsl1: {
+        vert: "precision highp float;\nuniform highp mat4 cc_matView;\nuniform highp mat4 cc_matViewInv;\nuniform highp mat4 cc_matProj;\nuniform highp mat4 cc_matProjInv;\nuniform highp mat4 cc_matViewProj;\nuniform highp mat4 cc_matViewProjInv;\nuniform highp vec4 cc_cameraPos;\nuniform mediump vec4 cc_surfaceTransform;\nuniform mediump vec4 cc_screenScale;\nuniform mediump vec4 cc_exposure;\nuniform mediump vec4 cc_mainLitDir;\nuniform mediump vec4 cc_mainLitColor;\nuniform mediump vec4 cc_ambientSky;\nuniform mediump vec4 cc_ambientGround;\nuniform mediump vec4 cc_fogColor;\nuniform mediump vec4 cc_fogBase;\nuniform mediump vec4 cc_fogAdd;\nuniform mediump vec4 cc_nearFar;\nuniform mediump vec4 cc_viewPort;\nuniform highp mat4 cc_matWorld;\nuniform highp mat4 cc_matWorldIT;\nuniform highp vec4 cc_lightingMapUVParam;\nuniform highp vec4 cc_localShadowBias;\nattribute highp vec3 a_position;\nattribute mediump vec2 a_texCoord;\nvarying mediump vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);\n}",
+        frag: "precision highp float; void main(){gl_FragColor=vec4(0.0);}"
+      },
+      glsl3: {
+        vert: "precision highp float;\nuniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nuniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: '// E05 deterministic child source pattern. Renders PREMULTIPLIED output into the child render\n// target over a transparent clear (the canonical RTT convention the emboss shader inverts).\n// Contents: 8x8 checker with a u-gradient (UV-direction anchors), opaque left half, exactly\n// 0.5-alpha right half (no-double-premultiply probe), an alpha-0 disc with hidden non-zero RGB\n// (premultiply storage zeroes it; the unpremultiply guard must yield 0 with no NaN), an opaque\n// anchor disc, and a fully transparent "blank" mode.\nprecision highp float;\nin highp vec2 v_uv;\nuniform Constants {\n    vec4 pattern0;  // sourceKind(0=standard,1=blank), unused, unused, unused\n};\nout vec4 cc_FragColor;\nvoid main() {\n    if (pattern0.x > 0.5) {\n        cc_FragColor = vec4(0.0, 0.0, 0.0, 0.0);\n        return;\n    }\n    vec2 cell = floor(v_uv * 8.0);\n    float check = mod(cell.x + cell.y, 2.0) < 0.5 ? 0.35 : 0.65;\n    vec3 rgb = vec3(check, check * 0.8, check * 0.6);\n    rgb.r += v_uv.x * 0.1;\n    float alpha = v_uv.x < 0.5 ? 1.0 : 0.5;\n    if (length(v_uv - vec2(0.75, 0.25)) < 0.08) {\n        rgb = vec3(1.0, 0.437, 0.0);\n        alpha = 0.0;\n    }\n    if (length(v_uv - vec2(0.25, 0.75)) < 0.08) {\n        rgb = vec3(0.9, 0.2, 0.5);\n        alpha = 1.0;\n    }\n    cc_FragColor = vec4(clamp(rgb, 0.0, 1.0) * alpha, alpha);\n}\n'
+      },
+      glsl4: {
+        vert: "precision highp float;\nlayout(set = 0, binding = 1) uniform CCCamera {\n  highp   mat4 cc_matView;\n  highp   mat4 cc_matViewInv;\n  highp   mat4 cc_matProj;\n  highp   mat4 cc_matProjInv;\n  highp   mat4 cc_matViewProj;\n  highp   mat4 cc_matViewProjInv;\n  highp   vec4 cc_cameraPos;\n  mediump vec4 cc_surfaceTransform;\n  mediump vec4 cc_screenScale;\n  mediump vec4 cc_exposure;\n  mediump vec4 cc_mainLitDir;\n  mediump vec4 cc_mainLitColor;\n  mediump vec4 cc_ambientSky;\n  mediump vec4 cc_ambientGround;\n  mediump vec4 cc_fogColor;\n  mediump vec4 cc_fogBase;\n  mediump vec4 cc_fogAdd;\n  mediump vec4 cc_nearFar;\n  mediump vec4 cc_viewPort;\n};\nlayout(set = 2, binding = 0) uniform CCLocal {\n  highp mat4 cc_matWorld;\n  highp mat4 cc_matWorldIT;\n  highp vec4 cc_lightingMapUVParam;\n  highp vec4 cc_localShadowBias;\n};\nin vec3 a_position;\nin vec2 a_texCoord;\nout highp vec2 v_uv;\nvoid main () {\n  v_uv = a_texCoord;\n  gl_Position = vec4(a_position.xy, 0.0, 1.0);\n}",
+        frag: '// E05 deterministic child source pattern. Renders PREMULTIPLIED output into the child render\n// target over a transparent clear (the canonical RTT convention the emboss shader inverts).\n// Contents: 8x8 checker with a u-gradient (UV-direction anchors), opaque left half, exactly\n// 0.5-alpha right half (no-double-premultiply probe), an alpha-0 disc with hidden non-zero RGB\n// (premultiply storage zeroes it; the unpremultiply guard must yield 0 with no NaN), an opaque\n// anchor disc, and a fully transparent "blank" mode.\nprecision highp float;\nin highp vec2 v_uv;\nlayout(set = 1, binding = 0) uniform Constants {\n    vec4 pattern0;  // sourceKind(0=standard,1=blank), unused, unused, unused\n};\nout vec4 cc_FragColor;\nvoid main() {\n    if (pattern0.x > 0.5) {\n        cc_FragColor = vec4(0.0, 0.0, 0.0, 0.0);\n        return;\n    }\n    vec2 cell = floor(v_uv * 8.0);\n    float check = mod(cell.x + cell.y, 2.0) < 0.5 ? 0.35 : 0.65;\n    vec3 rgb = vec3(check, check * 0.8, check * 0.6);\n    rgb.r += v_uv.x * 0.1;\n    float alpha = v_uv.x < 0.5 ? 1.0 : 0.5;\n    if (length(v_uv - vec2(0.75, 0.25)) < 0.08) {\n        rgb = vec3(1.0, 0.437, 0.0);\n        alpha = 0.0;\n    }\n    if (length(v_uv - vec2(0.25, 0.75)) < 0.08) {\n        rgb = vec3(0.9, 0.2, 0.5);\n        alpha = 1.0;\n    }\n    cc_FragColor = vec4(clamp(rgb, 0.0, 1.0) * alpha, alpha);\n}\n'
+      }
+    }
+  ],
+  combinations: [],
+  hideInEditor: false
+};
+
+// ../../../tmp/v11-example-6ceuQs/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released3 = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released3 = entry.released();
+        if (typeof released3 !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released3 = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released: released3,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-6ceuQs/examples/shared/shader-lifecycle.ts
+var DISPOSED_CODE = "SHADER_LIFECYCLE_DISPOSED";
+function installShaderLifecycle(options) {
+  let cachedPromise = null;
+  let disposed = false;
+  const bridgeErrors = [];
+  const checkDisposed = () => {
+    if (disposed || options.isDisposed()) {
+      disposed = true;
+      const error = new Error("Shader example has been terminally released");
+      Object.assign(error, { code: DISPOSED_CODE });
+      throw error;
+    }
+  };
+  const settle2 = async () => {
+    if (options.stepClock) {
+      await options.stepClock();
+      await options.stepClock();
+      return;
+    }
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 250)));
+    });
+  };
+  let retiredInstance = null;
+  let originalAssetNames = [];
+  let retiredAssets = [];
+  const retirementReceipt = [];
+  const shared = installAssetLifecycle({
+    label: options.label,
+    hold: () => {
+      if (disposed || options.isDisposed()) return [];
+      const current = options.getInstance();
+      if (!current) return [];
+      const assets = options.ownedAssets(current);
+      originalAssetNames = assets.map((a) => a.name);
+      return assets.map((entry) => ({
+        ...entry,
+        released: () => entry.ref.refCount === 0 && entry.ref.isValid === false
+      }));
+    },
+    release: async () => {
+      checkDisposed();
+      const current = options.getInstance();
+      if (!current) return;
+      const assets = options.ownedAssets(current);
+      retiredAssets = assets;
+      const beforeRefs = assets.map((asset) => asset.ref.refCount);
+      const trace = options.retireInstance(current);
+      retiredInstance = current;
+      const stillCurrent = options.getInstance();
+      if (stillCurrent === current) {
+        bridgeErrors.push("retire did not clear the current instance pointer");
+      }
+      if (!Array.isArray(trace.refs) || trace.refs.length !== assets.length) {
+        bridgeErrors.push("retirement trace does not cover every owned asset");
+      }
+      for (const [index, asset] of assets.entries()) {
+        const refRow = trace.refs?.[index];
+        if (!refRow || !Number.isSafeInteger(beforeRefs[index]) || beforeRefs[index] < 1 || refRow.before !== beforeRefs[index] || refRow.after !== asset.ref.refCount || refRow.after !== 0) {
+          bridgeErrors.push(`retirement trace ${asset.name}: references do not match the actual owned asset`);
+        }
+      }
+      await settle2();
+      retirementReceipt.push(
+        ...assets.map((asset, index) => ({
+          name: asset.name,
+          before: beforeRefs[index],
+          after: asset.ref.refCount,
+          validAfterSettle: asset.ref.isValid
+        }))
+      );
+    },
+    reacquire: async () => {
+      checkDisposed();
+      const fresh = options.createInstance();
+      if (retiredInstance !== null && fresh === retiredInstance) {
+        bridgeErrors.push("reacquire returned the retired instance (not a distinct replacement)");
+      }
+      const freshAssets = options.ownedAssets(fresh);
+      const freshNames = new Set(freshAssets.map((a) => a.name));
+      const missing = originalAssetNames.filter((name) => !freshNames.has(name));
+      if (missing.length > 0 || freshNames.size !== freshAssets.length || freshAssets.length !== originalAssetNames.length) {
+        bridgeErrors.push(`reacquire missing previously owned asset kinds: ${missing.join(", ")}`);
+      }
+      if (new Set(freshAssets.map((asset) => asset.ref)).size !== freshAssets.length || freshAssets.some((asset) => retiredAssets.some((retired) => retired.ref === asset.ref))) {
+        bridgeErrors.push("reacquire reused retired assets instead of fresh owned assets");
+      }
+      await settle2();
+      return freshAssets;
+    }
+  });
+  const lifecycleWindow = window;
+  const sharedLifecycle = lifecycleWindow.__lifecycle;
+  if (sharedLifecycle) {
+    lifecycleWindow.__lifecycle = () => {
+      if (cachedPromise) return cachedPromise;
+      if (disposed || options.isDisposed()) {
+        disposed = true;
+        return Promise.reject(
+          Object.assign(new Error("Shader example has been terminally released"), { code: DISPOSED_CODE })
+        );
+      }
+      cachedPromise = (async () => {
+        const report = await sharedLifecycle();
+        const record = report;
+        record.retirement = retirementReceipt;
+        if (bridgeErrors.length > 0) {
+          const errors = record.errors ?? [];
+          errors.push(...bridgeErrors);
+          record.errors = errors;
+          record.released = false;
+          record.reloaded = false;
+        }
+        if (disposed || options.isDisposed()) {
+          disposed = true;
+          record.reloaded = false;
+          const errors = record.errors ?? [];
+          errors.push(DISPOSED_CODE + ": terminal release during pending settle");
+          record.errors = errors;
+        }
+        return record;
+      })();
+      return cachedPromise;
+    };
+  }
+  const sharedHold = lifecycleWindow.__lifecycleHold;
+  if (sharedHold) {
+    lifecycleWindow.__lifecycleHold = () => {
+      if (disposed || options.isDisposed()) {
+        disposed = true;
+        return 0;
+      }
+      return sharedHold();
+    };
+  }
+}
+
+// ../../../tmp/v11-example-6ceuQs/examples/shader-emboss/src/child-rt-release.ts
+var released = /* @__PURE__ */ new WeakSet();
+function retireChildTarget(owner, target, camera2) {
+  if (released.has(owner)) {
+    return { childTargetDetached: camera2.targetTextureIsNull(), childDisposed: true, samplerUnbound: true };
+  }
+  released.add(owner);
+  target.unbindSampler();
+  target.detachCamera();
+  const childTargetDetached = camera2.targetTextureIsNull();
+  target.dispose();
+  return { childTargetDetached, childDisposed: true, samplerUnbound: true };
+}
+
+// ../../../tmp/v11-example-6ceuQs/examples/shader-emboss/src/parameters.ts
+function validate(definition2, value) {
+  const errors = [];
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    return { ok: false, errors: [{ code: "EMBOSS_PARAMETERS", parameter: "$" }] };
+  const source = value;
+  for (const key of Object.keys(source))
+    if (!Object.hasOwn(definition2.params, key)) errors.push({ code: "EMBOSS_UNKNOWN_PARAMETER", parameter: key });
+  for (const [key, d] of Object.entries(definition2.params)) {
+    const v = source[key];
+    if (typeof v !== d.type || typeof v === "number" && !Number.isFinite(v))
+      errors.push({ code: "EMBOSS_PARAMETER_TYPE", parameter: key });
+    else if (d.enum && !d.enum.includes(v))
+      errors.push({ code: "EMBOSS_PARAMETER_ENUM", parameter: key });
+    else if (typeof v === "number" && (d.min !== void 0 && v < d.min || d.max !== void 0 && v > d.max))
+      errors.push({ code: "EMBOSS_PARAMETER_RANGE", parameter: key });
+  }
+  return errors.length ? { ok: false, errors } : { ok: true, errors, values: { ...source } };
+}
+
+// ../../../tmp/v11-example-6ceuQs/examples/shader-emboss/src/main.ts
+var definition = await (await fetch("../shader-emboss/parameters.json")).json();
+var initial = Object.fromEntries(
+  Object.entries(definition.params).map(([key, d]) => [key, d.defaultValue])
+);
+var query = new URLSearchParams(location.search);
+var test = query.get("test") === "1";
+if (test) document.documentElement.classList.add("test");
+var canvas = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas, pixelRatioCap: 2 });
+var scene = new Scene("E05-native-emboss");
+var device = director2.root.device;
+var gl = canvas.getContext("webgl2");
+var CHILD_WIDTH = 256;
+var CHILD_HEIGHT = 256;
+var childCameraNode = new Node("child-source-camera");
+scene.addChild(childCameraNode);
+childCameraNode.setPosition(0, 0, 3);
+var childCamera = childCameraNode.addComponent(Camera);
+childCamera.projection = Camera.ProjectionType.ORTHO;
+childCamera.orthoHeight = 1;
+childCamera.near = 0.1;
+childCamera.far = 10;
+childCamera.priority = 0;
+childCamera.visibility = 1 << 21;
+childCamera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+childCamera.clearColor = new Color(0, 0, 0, 0);
+var cameraNode = new Node("native-camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(0, 0, 3);
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.ORTHO;
+camera.orthoHeight = 1;
+camera.near = 0.1;
+camera.far = 10;
+camera.priority = 1;
+camera.visibility = 1 << 20;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(10, 12, 16, 255);
+var params = { ...initial };
+var time = 0;
+var paused = false;
+var released2 = false;
+var ownerID = 0;
+var updates = 0;
+var linearDiagnostic = false;
+var background = [10, 12, 16];
+var instance = null;
+var abort = new AbortController();
+var events = [];
+var listenerAdds = 0;
+var listenerRemoves = 0;
+var manualSteps = 0;
+var lastAction = { method: "native-scene-create", sequence: 0 };
+var perf = {
+  active: false,
+  frames: [],
+  updateCalls: [],
+  commands: [],
+  draws: [],
+  queue: [],
+  queries: [],
+  gpu: [],
+  queryEvents: [],
+  queryFrame: 0,
+  startedAtMs: 0,
+  readPixelsDuringWindow: 0,
+  fixedStart: null,
+  restorers: [],
+  last: 0,
+  begin: 0,
+  currentQuery: null,
+  extension: null
+};
+var memory = () => ({ bufferSize: device.memoryStatus.bufferSize, textureSize: device.memoryStatus.textureSize });
+function createQuadMesh() {
+  const mesh = utils.createMesh(
+    {
+      positions: [-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0],
+      uvs: [0, 0, 1, 0, 0, 1, 1, 1],
+      indices: [0, 1, 2, 1, 3, 2]
+    },
+    void 0,
+    { calculateBounds: true }
+  );
+  mesh.addRef();
+  return mesh;
+}
+function createInstance() {
+  const id = ++ownerID;
+  const childEffect = Object.assign(new EffectAsset(), JSON.parse(JSON.stringify(patternEffectDefinition)));
+  childEffect.addRef();
+  childEffect.onLoaded();
+  const childMesh = createQuadMesh();
+  const childMaterial = new Material();
+  childMaterial.initialize({
+    effectAsset: childEffect,
+    states: {
+      rasterizerState: { cullMode: gfx.CullMode.NONE },
+      depthStencilState: { depthTest: false, depthWrite: false },
+      blendState: { targets: [{ blend: false }] }
+    }
+  });
+  childMaterial.addRef();
+  const childNode = new Node(`owned-emboss-child-${id}`);
+  childNode.layer = 1 << 21;
+  scene.addChild(childNode);
+  const childRenderer = childNode.addComponent(MeshRenderer);
+  childRenderer.mesh = childMesh;
+  childRenderer.setSharedMaterial(childMaterial, 0);
+  const childTarget = createAirRenderTarget({
+    name: `E05-child-source-${id}`,
+    width: CHILD_WIDTH,
+    height: CHILD_HEIGHT,
+    colorFormat: "rgba8",
+    depthFormat: "none",
+    samples: 1,
+    filter: "nearest",
+    sampleFallback: "error"
+  });
+  const detachChildCamera = childTarget.attachCamera(childCamera);
+  const effect = Object.assign(new EffectAsset(), JSON.parse(JSON.stringify(embossEffectDefinition)));
+  effect.addRef();
+  effect.onLoaded();
+  const mesh = createQuadMesh();
+  const material = new Material();
+  material.initialize({
+    effectAsset: effect,
+    defines: { SHAPE_BOX: params.shape === "rounded-box" },
+    states: {
+      rasterizerState: { cullMode: gfx.CullMode.NONE },
+      depthStencilState: { depthTest: false, depthWrite: false },
+      blendState: {
+        targets: [
+          {
+            blend: !linearDiagnostic,
+            blendSrc: gfx.BlendFactor.SRC_ALPHA,
+            blendDst: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA,
+            blendSrcAlpha: gfx.BlendFactor.ONE,
+            blendDstAlpha: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA
+          }
+        ]
+      }
+    }
+  });
+  material.addRef();
+  const node = new Node(`owned-emboss-${id}`);
+  node.layer = 1 << 20;
+  scene.addChild(node);
+  const renderer = node.addComponent(MeshRenderer);
+  renderer.mesh = mesh;
+  renderer.setSharedMaterial(material, 0);
+  const result = {
+    id,
+    node,
+    renderer,
+    mesh,
+    material,
+    effect,
+    childNode,
+    childRenderer,
+    childMesh,
+    childMaterial,
+    childEffect,
+    childTarget,
+    unbindChild: () => {
+    },
+    detachChildCamera,
+    released: false
+  };
+  result.unbindChild = childTarget.bindColor(material, "childTexture");
+  sync(result);
+  return result;
+}
+function sync(target) {
+  target.childMaterial.setProperty("pattern0", new Vec4(params.sourceKind === "blank" ? 1 : 0, 0, 0, 0));
+  for (const pass of target.childMaterial.passes) pass.update();
+  target.material.setProperty("emboss0", new Vec4(params.scale, params.rotation, params.depth, params.lightAngle));
+  target.material.setProperty(
+    "emboss1",
+    new Vec4(params.lightIntensity, params.shadowIntensity, 0, linearDiagnostic ? 1 : 0)
+  );
+  target.material.setProperty("emboss2", new Vec4(canvas.width, canvas.height, 0, 0));
+  for (const pass of target.material.passes) pass.update();
+  updates++;
+}
+function retire(target) {
+  if (target.released) return { id: target.id, idempotent: true, refs: [] };
+  target.released = true;
+  const child = retireChildTarget(
+    target.childTarget,
+    {
+      unbindSampler: () => target.unbindChild(),
+      detachCamera: () => target.detachChildCamera(),
+      dispose: () => target.childTarget.dispose()
+    },
+    { targetTextureIsNull: () => childCamera.targetTexture === null }
+  );
+  target.renderer.mesh = null;
+  target.renderer.setSharedMaterial(null, 0);
+  target.node.removeFromParent();
+  target.node.destroy();
+  target.childRenderer.mesh = null;
+  target.childRenderer.setSharedMaterial(null, 0);
+  target.childNode.removeFromParent();
+  target.childNode.destroy();
+  EffectAsset.remove(target.effect);
+  EffectAsset.remove(target.childEffect);
+  const refs = [
+    ["mesh", target.mesh],
+    ["material", target.material],
+    ["effect", target.effect],
+    ["childMesh", target.childMesh],
+    ["childMaterial", target.childMaterial],
+    ["childEffect", target.childEffect]
+  ];
+  return {
+    id: target.id,
+    idempotent: false,
+    rendererUnbound: target.renderer.mesh === null && target.renderer.getSharedMaterial(0) === null,
+    nodeRemoved: target.node.parent === null,
+    childRendererUnbound: target.childRenderer.mesh === null && target.childRenderer.getSharedMaterial(0) === null,
+    childNodeRemoved: target.childNode.parent === null,
+    childTargetDetached: child.childTargetDetached,
+    childTargetDisposed: target.childTarget.info.disposed,
+    refs: refs.map(([kind, a]) => {
+      const before = a.refCount;
+      a.decRef();
+      const after = a.refCount;
+      if (after === 0) a.destroy();
+      return { kind, before, after, uuid: a.uuid };
+    })
+  };
+}
+function ensure() {
+  if (released2) throw Object.assign(new Error("Emboss released"), { code: "EMBOSS_DISPOSED" });
+}
+function update(dt) {
+  const started = performance.now();
+  if (!paused && instance && !released2) {
+    time += dt;
+    sync(instance);
+  }
+  if (perf.active) perf.updateCalls.push({ frame: director2.getTotalFrames(), ms: performance.now() - started });
+}
+var EmbossUpdater = class extends Component {
+  update(dt) {
+    update(dt);
+  }
+};
+var updater = cameraNode.addComponent(EmbossUpdater);
+instance = createInstance();
+app.run(scene);
+var clock = null;
+if (test) {
+  game.pause();
+  clock = createStepClock();
+  clock.begin();
+  await clock.step(0);
+  manualSteps++;
+}
+var DOMAINS = [
+  [0.5, 0.5],
+  [0.5, 0.35],
+  [0.5, 0.65],
+  [0.44, 0.5],
+  [0.5, 0.2],
+  [0.5, 0.8],
+  [0.3125, 0.5],
+  [0.6875, 0.5],
+  [0.08, 0.5],
+  [0.92, 0.5],
+  [0.5, 0.08],
+  [0.5, 0.92],
+  [0.75, 0.25],
+  [0.25, 0.75],
+  [0.75, 0.5],
+  [0.25, 0.5],
+  [0.35, 0.66]
+];
+var samplePoints = () => DOMAINS.map(([u, v]) => ({
+  x: Math.max(0, Math.min(canvas.width - 1, Math.floor(u * canvas.width))),
+  y: Math.max(0, Math.min(canvas.height - 1, Math.floor(v * canvas.height)))
+})).filter((p, index, all) => all.findIndex((q) => q.x === p.x && q.y === p.y) === index);
+var gpuPixels = [];
+var gpuReceipt = null;
+function afterDraw() {
+  if (perf.active) return;
+  gpuPixels = samplePoints().map((p) => {
+    const bytes = new Uint8Array(4);
+    gl.readPixels(p.x, p.y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+    return { ...p, rgba: Array.from(bytes) };
+  });
+  gpuReceipt = {
+    frame: director2.getTotalFrames(),
+    time,
+    canvas: { width: canvas.width, height: canvas.height },
+    glViewport: Array.from(gl.getParameter(gl.VIEWPORT)),
+    defaultFramebuffer: gl.getParameter(gl.FRAMEBUFFER_BINDING) === null,
+    cameraTargetTextureNull: camera.targetTexture === null,
+    childCameraTarget: childCamera.targetTexture !== null,
+    cameraProjection: camera.projection,
+    orthoHeight: camera.orthoHeight,
+    drawCalls: device.numDrawCalls,
+    glError: gl.getError(),
+    background: [...background]
+  };
+}
+director2.on(Director2.EVENT_AFTER_DRAW, afterDraw);
+listenerAdds++;
+function startPerformance() {
+  ensure();
+  if (perf.active) throw new Error("PERF_ACTIVE");
+  if (clock) {
+    clock.end();
+    clock = null;
+  }
+  paused = false;
+  perf.active = true;
+  perf.startedAtMs = performance.now();
+  perf.readPixelsDuringWindow = 0;
+  perf.last = 0;
+  perf.frames = [];
+  perf.updateCalls = [];
+  perf.commands = [];
+  perf.draws = [];
+  perf.queue = [];
+  perf.gpu = [];
+  perf.queryEvents = [];
+  perf.extension = gl.getExtension("EXT_disjoint_timer_query_webgl2");
+  function wrap(object, key, array) {
+    const original = object[key];
+    object[key] = function(...args) {
+      const t = performance.now();
+      try {
+        return original.apply(this, args);
+      } finally {
+        array.push({ frame: director2.getTotalFrames(), operation: key, ms: performance.now() - t });
+      }
+    };
+    perf.restorers.push(() => object[key] = original);
+  }
+  const command = device.commandBuffer;
+  for (const key of [
+    "begin",
+    "end",
+    "beginRenderPass",
+    "endRenderPass",
+    "bindPipelineState",
+    "bindDescriptorSet",
+    "bindInputAssembler",
+    "draw"
+  ])
+    if (typeof command[key] === "function") wrap(command, key, perf.commands);
+  const readPixelsOriginal = gl.readPixels;
+  gl.readPixels = function(...args) {
+    perf.readPixelsDuringWindow++;
+    return readPixelsOriginal.apply(this, args);
+  };
+  perf.restorers.push(() => gl.readPixels = readPixelsOriginal);
+  for (const key of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"])
+    wrap(gl, key, perf.draws);
+  wrap(device.queue, "submit", perf.queue);
+  director2.on(Director2.EVENT_BEFORE_DRAW, perfBefore);
+  director2.on(Director2.EVENT_AFTER_DRAW, perfAfter);
+  listenerAdds += 2;
+  perf.fixedStart = snapshot();
+  game.resume();
+}
+function perfBefore() {
+  perf.begin = performance.now();
+  if (perf.extension && !perf.currentQuery) {
+    const q = gl.createQuery();
+    if (q) {
+      perf.currentQuery = q;
+      perf.queryFrame = director2.getTotalFrames();
+      perf.queryEvents.push({ frame: perf.queryFrame, event: "begin" });
+      gl.beginQuery(perf.extension.TIME_ELAPSED_EXT, q);
+    }
+  }
+}
+function perfAfter() {
+  const now = performance.now();
+  if (perf.last)
+    perf.frames.push({
+      frame: director2.getTotalFrames(),
+      intervalMs: now - perf.last,
+      renderEnvelopeMs: now - perf.begin,
+      drawCalls: device.numDrawCalls,
+      bufferBytes: memory().bufferSize,
+      textureBytes: memory().textureSize
+    });
+  perf.last = now;
+  if (perf.currentQuery) {
+    gl.endQuery(perf.extension.TIME_ELAPSED_EXT);
+    perf.queries.push({ query: perf.currentQuery, frame: perf.queryFrame });
+    perf.queryEvents.push({ frame: perf.queryFrame, event: "end" });
+    perf.currentQuery = null;
+  }
+  pollQueries();
+}
+function pollQueries() {
+  for (let i = perf.queries.length - 1; i >= 0; i--) {
+    const entry = perf.queries[i], q = entry.query;
+    if (gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) {
+      const disjoint = !!gl.getParameter(perf.extension.GPU_DISJOINT_EXT);
+      const nanoseconds = gl.getQueryParameter(q, gl.QUERY_RESULT);
+      perf.queryEvents.push({ frame: entry.frame, event: "resolved", disjoint, nanoseconds });
+      if (!disjoint) perf.gpu.push({ frame: entry.frame, ms: nanoseconds / 1e6 });
+      gl.deleteQuery(q);
+      perf.queryEvents.push({ frame: entry.frame, event: "deleted", nativeIsQueryAfter: gl.isQuery(q) });
+      perf.queries.splice(i, 1);
+    }
+  }
+}
+async function stopPerformance() {
+  perf.active = false;
+  game.pause();
+  director2.off(Director2.EVENT_BEFORE_DRAW, perfBefore);
+  director2.off(Director2.EVENT_AFTER_DRAW, perfAfter);
+  listenerRemoves += 2;
+  for (const restore of perf.restorers.splice(0)) restore();
+  for (let i = 0; i < 25 && perf.queries.length; i++) {
+    pollQueries();
+    if (perf.queries.length) await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  for (const entry of perf.queries.splice(0)) {
+    perf.queryEvents.push({ frame: entry.frame, event: "timeout" });
+    gl.deleteQuery(entry.query);
+    perf.queryEvents.push({ frame: entry.frame, event: "deleted", nativeIsQueryAfter: gl.isQuery(entry.query) });
+  }
+  return {
+    fixedStart: perf.fixedStart,
+    fixedEnd: snapshot(),
+    frames: perf.frames,
+    updateCalls: perf.updateCalls,
+    commands: perf.commands,
+    draws: perf.draws,
+    queueBookkeeping: perf.queue,
+    gpuSamples: perf.gpu,
+    queryEvents: perf.queryEvents,
+    warmupFrames: 30,
+    window: {
+      start: perf.frames[0]?.frame,
+      end: perf.frames.at(-1)?.frame,
+      startedAtMs: perf.startedAtMs,
+      endedAtMs: performance.now(),
+      durationMs: perf.frames.reduce((n, r) => n + r.intervalMs, 0)
+    },
+    timerAvailable: !!perf.extension,
+    readPixelsDuringWindow: perf.readPixelsDuringWindow,
+    device: { renderer: device.renderer, vendor: device.vendor },
+    viewport: {
+      width: innerWidth,
+      height: innerHeight,
+      dpr: devicePixelRatio,
+      backing: { width: canvas.width, height: canvas.height }
+    },
+    memory: memory(),
+    methods: {
+      commands: "CPU native gfx method wall envelope; includes immediate GL dispatch, not pure encoding",
+      draws: "CPU actual GL draw dispatch only, same Cocos context",
+      queue: "CPU statistics bookkeeping, not GPU command submission",
+      frames: "native AFTER_DRAW callback interval, not monitor presentation",
+      gpu: "TOOL_DIAGNOSTIC same-context native BEFORE_DRAW/AFTER_DRAW TIME_ELAPSED_EXT",
+      passes: "child RTT pass and emboss pass are both native render passes in every timed frame"
+    }
+  };
+}
+function snapshot() {
+  return {
+    viewport: { width: innerWidth, height: innerHeight },
+    dpr: devicePixelRatio,
+    seed: 0,
+    seedMethod: "deterministic model; no RNG",
+    simulationStep: clock?.stepped ?? manualSteps,
+    input: { ...lastAction },
+    params: { ...params },
+    time,
+    paused,
+    released: released2,
+    background: [...background],
+    linearDiagnostic,
+    childTarget: instance ? { width: CHILD_WIDTH, height: CHILD_HEIGHT, attached: childCamera.targetTexture !== null } : null,
+    frame: director2.getTotalFrames(),
+    updates,
+    instance: instance?.id,
+    shaderPasses: [
+      ...instance?.material.passes.map((p) => ({
+        program: p.program,
+        shaderCompiled: !!p.getShaderVariant()
+      })) ?? [],
+      ...instance?.childMaterial.passes.map((p) => ({
+        program: p.program,
+        shaderCompiled: !!p.getShaderVariant()
+      })) ?? []
+    ],
+    canvas: {
+      width: canvas.width,
+      height: canvas.height,
+      css: { width: canvas.clientWidth, height: canvas.clientHeight }
+    },
+    pixels: gpuPixels,
+    gpuReceipt,
+    memory: memory(),
+    listeners: { adds: listenerAdds, removes: listenerRemoves },
+    events: [...events],
+    oneCanvas: document.querySelectorAll("canvas").length
+  };
+}
+async function step(dt = 0) {
+  ensure();
+  if (!clock) {
+    game.pause();
+    clock = createStepClock();
+    clock.begin();
+  }
+  await clock.step(dt);
+  manualSteps++;
+  return snapshot();
+}
+async function set(values) {
+  ensure();
+  lastAction = { method: "native-parameter-api", sequence: lastAction.sequence + 1, input: values };
+  const checked = validate(definition, values);
+  if (!checked.ok) return checked;
+  const oldShape = params.shape;
+  params = { ...checked.values };
+  let retirement = null;
+  if (oldShape !== params.shape) {
+    if (instance) retirement = retire(instance);
+    instance = createInstance();
+  } else if (instance) sync(instance);
+  return { ok: true, retirement, snapshot: snapshot() };
+}
+var releasePromise = null;
+function release() {
+  if (releasePromise) return releasePromise;
+  released2 = true;
+  paused = true;
+  updater.enabled = false;
+  director2.off(Director2.EVENT_AFTER_DRAW, afterDraw);
+  listenerRemoves++;
+  abort.abort();
+  for (const b of Array.from(document.querySelectorAll("button"))) b.disabled = true;
+  const retirement = instance ? retire(instance) : null;
+  instance = null;
+  releasePromise = Promise.resolve(app.close()).then((receipt) => ({
+    retirement,
+    receipt,
+    listenerAdds,
+    listenerRemoves,
+    sceneCleared: app.getScene() === null
+  }));
+  return releasePromise;
+}
+async function cycles() {
+  ensure();
+  if (instance) {
+    retire(instance);
+    instance = null;
+    await step(0);
+  }
+  const rows = [];
+  let warm = createInstance();
+  await step(0);
+  retire(warm);
+  await step(0);
+  await step(0);
+  for (let index = 0; index < 100; index++) {
+    const before = memory();
+    const item = createInstance();
+    await step(0);
+    const created = memory();
+    const refsBefore = [
+      item.mesh.refCount,
+      item.material.refCount,
+      item.effect.refCount,
+      item.childMesh.refCount,
+      item.childMaterial.refCount,
+      item.childEffect.refCount
+    ];
+    const trace = retire(item), repeat = retire(item);
+    await step(0);
+    await step(0);
+    rows.push({
+      index,
+      id: item.id,
+      before,
+      created,
+      after: memory(),
+      refsBefore,
+      trace,
+      repeat,
+      nodeValid: item.node.isValid,
+      childNodeValid: item.childNode.isValid,
+      assetsValid: [
+        item.mesh.isValid,
+        item.material.isValid,
+        item.effect.isValid,
+        item.childMesh.isValid,
+        item.childMaterial.isValid,
+        item.childEffect.isValid
+      ],
+      childTargetDisposedAfterRetire: item.childTarget.info.disposed,
+      registryPresent: EffectAsset.get("air-e05-emboss") === item.effect || EffectAsset.get("air-e05-child-pattern") === item.childEffect
+    });
+  }
+  instance = createInstance();
+  await step(0);
+  return {
+    rows,
+    borrowed: ["runtime", "native scheduler", "builtin resources", "program/PSO cache"],
+    listeners: { adds: listenerAdds, removes: listenerRemoves }
+  };
+}
+async function linearProbe() {
+  ensure();
+  const before = memory();
+  const target = createAirRenderTarget({
+    name: "E05-linear-straight-emboss",
+    width: canvas.width,
+    height: canvas.height,
+    colorFormat: "rgba8",
+    depthFormat: "none",
+    filter: "nearest"
+  });
+  const previous = camera.targetTexture, clear = camera.clearColor.clone();
+  const detach = target.attachCamera(camera);
+  linearDiagnostic = true;
+  camera.clearColor = new Color(0, 0, 0, 0);
+  if (instance) {
+    retire(instance);
+    instance = createInstance();
+  }
+  await step(0);
+  target.resolve();
+  const captured = snapshot(), capturedFrame = director2.getTotalFrames() - 1;
+  const pixels = samplePoints().map((p) => ({
+    ...p,
+    rgba: Array.from(target.readColor({ x: p.x, y: p.y, width: 1, height: 1 }))
+  }));
+  const info = target.info;
+  detach();
+  const detached = camera.targetTexture === previous;
+  target.dispose();
+  linearDiagnostic = false;
+  camera.clearColor = clear;
+  if (instance) {
+    retire(instance);
+    instance = createInstance();
+  }
+  await step(0);
+  await step(0);
+  return {
+    ...captured,
+    frame: capturedFrame + 1,
+    pixels,
+    gpuReceipt: {
+      frame: capturedFrame,
+      time,
+      canvas: { width: info.width, height: info.height },
+      targetRGBA8: true,
+      transparentClear: true,
+      childStillAttached: childCamera.targetTexture !== null,
+      detached,
+      disposed: target.info.disposed,
+      glError: gl.getError()
+    },
+    memoryBefore: before,
+    memoryAfter: memory()
+  };
+}
+var controls = document.querySelector("#parameters");
+for (const [key, d] of Object.entries(definition.params)) {
+  const label = document.createElement("label");
+  label.textContent = key;
+  let control;
+  if (d.enum) {
+    control = document.createElement("select");
+    for (const option of d.enum) {
+      const o = document.createElement("option");
+      o.value = option;
+      o.textContent = option;
+      control.append(o);
+    }
+  } else {
+    control = document.createElement("input");
+    control.type = "range";
+    control.min = String(d.min);
+    control.max = String(d.max);
+    control.step = String(d.step);
+  }
+  control.value = String(d.defaultValue);
+  control.dataset.parameter = key;
+  control.addEventListener(
+    "input",
+    (e) => {
+      events.push({ type: `parameter:${key}`, isTrusted: e.isTrusted, frame: director2.getTotalFrames() });
+      void set({ ...params, [key]: d.type === "number" ? Number(control.value) : control.value });
+    },
+    { signal: abort.signal }
+  );
+  label.append(control);
+  controls.append(label);
+}
+for (const action of ["pause", "resume", "reset", "release"])
+  document.getElementById(action).addEventListener(
+    "click",
+    (event) => {
+      events.push({ type: action, isTrusted: event.isTrusted, frame: director2.getTotalFrames() });
+      if (action === "pause") {
+        paused = true;
+      } else if (action === "resume") {
+        paused = false;
+      } else if (action === "reset") {
+        time = 0;
+        void set(initial);
+      } else void release();
+    },
+    { signal: abort.signal }
+  );
+Object.assign(window, {
+  __emboss: {
+    ready: true,
+    definition,
+    snapshot,
+    step,
+    set,
+    setTime(value) {
+      ensure();
+      if (!Number.isFinite(value)) throw new Error("EMBOSS_TIME");
+      time = value;
+      lastAction = { method: "native-time-api", sequence: lastAction.sequence + 1, input: value };
+      if (instance) sync(instance);
+    },
+    cycles,
+    linearProbe,
+    release,
+    startPerformance,
+    stopPerformance,
+    resumePacer() {
+      ensure();
+      if (clock) {
+        clock.end();
+        clock = null;
+      }
+      paused = true;
+      game.resume();
+    },
+    pausePacer() {
+      game.pause();
+      return snapshot();
+    },
+    setPresentation(value) {
+      ensure();
+      if (value.background.length !== 3 || value.background.some((x) => !Number.isInteger(x) || x < 0 || x > 255))
+        throw new Error("EMBOSS_BACKGROUND");
+      background = [...value.background];
+      const changed = linearDiagnostic !== value.linearDiagnostic;
+      linearDiagnostic = value.linearDiagnostic;
+      camera.clearColor = new Color(...background, 255);
+      if (changed && instance) {
+        retire(instance);
+        instance = createInstance();
+      } else if (instance) sync(instance);
+    },
+    recreate: async () => {
+      ensure();
+      const trace = instance ? retire(instance) : null;
+      instance = createInstance();
+      await step(0);
+      return { trace, snapshot: snapshot() };
+    },
+    pause() {
+      paused = true;
+    },
+    resume() {
+      paused = false;
+    }
+  }
+});
+window.addEventListener(
+  "pagehide",
+  () => {
+    void release();
+  },
+  { once: true, signal: abort.signal }
+);
+installShaderLifecycle({
+  label: "shader-emboss",
+  isDisposed: () => released2,
+  getInstance: () => instance,
+  createInstance: () => {
+    ensure();
+    instance = createInstance();
+    return instance;
+  },
+  retireInstance: (target) => {
+    const trace = retire(target);
+    if (instance === target) instance = null;
+    return trace;
+  },
+  ownedAssets: (item) => [
+    { name: "emboss-mesh", ref: item.mesh },
+    { name: "emboss-material", ref: item.material },
+    { name: "emboss-effect", ref: item.effect },
+    { name: "emboss-child-mesh", ref: item.childMesh },
+    { name: "emboss-child-material", ref: item.childMaterial },
+    { name: "emboss-child-effect", ref: item.childEffect }
+  ],
+  stepClock: clock ? async () => {
+    await clock.step(1 / 60);
+  } : void 0
+});

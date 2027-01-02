@@ -20,9 +20,18 @@
     "visual": "capture 显示红绿色块及蓝色标记；native 显示红绿蓝黄棋盘，LOD+ 后变为蓝黄紫青。"
   },
   "api": {
-    "primary": ["createAirRenderTarget"],
-    "supporting": ["Material.initialize", "gfx.CommandBuffer.draw"],
-    "claims": ["createAirRenderTarget", "Material.initialize", "gfx.CommandBuffer.draw"],
+    "primary": [
+      "createAirRenderTarget"
+    ],
+    "supporting": [
+      "Material.initialize",
+      "gfx.CommandBuffer.draw"
+    ],
+    "claims": [
+      "createAirRenderTarget",
+      "Material.initialize",
+      "gfx.CommandBuffer.draw"
+    ],
     "forbiddenShortcut": [
       "用未采样的 mip 层声明冒充像素证据",
       "把静态 binding 检测说成运行时 GL 拒绝",
@@ -50,11 +59,20 @@
       }
     ]
   },
-  "capabilities": ["rendering", "material"],
+  "capabilities": [
+    "rendering",
+    "material"
+  ],
   "assets": [],
   "scene": {
     "expectedGraph": {
-      "nodes": ["source-red", "source-green", "capture-camera", "display-camera", "display-quad"]
+      "nodes": [
+        "source-red",
+        "source-green",
+        "capture-camera",
+        "display-camera",
+        "display-quad"
+      ]
     }
   },
   "interaction": {
@@ -67,13 +85,24 @@
     ]
   },
   "ready": {
-    "validators": ["scene-ready"]
+    "validators": [
+      "scene-ready"
+    ]
   },
   "validation": {
-    "functional": ["node-exists", "no-runtime-error"],
-    "interaction": ["frame-diff"],
-    "visual": ["visible-frame"],
-    "lifecycle": ["resource-released"],
+    "functional": [
+      "node-exists",
+      "no-runtime-error"
+    ],
+    "interaction": [
+      "frame-diff"
+    ],
+    "visual": [
+      "visible-frame"
+    ],
+    "lifecycle": [
+      "resource-released"
+    ],
     "capability": []
   },
   "coverage": {
@@ -93,7 +122,7 @@
   "promotion": {
     "spec": "01803626c5c7",
     "source": "456a26784e651023",
-    "candidate": "0a6c249084b50f2f",
+    "candidate": "e274d2d6a0ff997a",
     "verified": 2,
     "attested": 1,
     "units": 3

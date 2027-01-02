@@ -1,0 +1,2086 @@
+{
+  "schema": "cocos-air.example-evidence-worker/v1",
+  "measuredAt": "2027-01-01T13:35:15.131Z",
+  "runner": "tools/verify/example-spec-browser.cjs",
+  "browser": "chromium",
+  "mode": "spec-driven-v4-supervised-attempt",
+  "instrumentation": "per-api-execution-trace (cocosair.traced.js via importmap)",
+  "candidateFingerprint": "e274d2d6a0ff997a",
+  "apiProofTotals": {
+    "verified": 7,
+    "attested": 0,
+    "unproven": 0
+  },
+  "total": 1,
+  "pass": 1,
+  "fail": 0,
+  "partial": true,
+  "completed": false,
+  "scopePassed": true,
+  "subset": [
+    "skinned-instance-lifecycle"
+  ],
+  "runPass": 1,
+  "runTotal": 1,
+  "results": [
+    {
+      "id": "skinned-instance-lifecycle",
+      "result": "PASS",
+      "specFingerprint": "857d496cf9df",
+      "sourceFingerprint": "a04a1abe3fd263bc",
+      "candidateFingerprint": "e274d2d6a0ff997a",
+      "instrumentation": {
+        "name": "cocosair.traced.js",
+        "exports": 747,
+        "unitCount": 7,
+        "bytes": 68915,
+        "hash": "6e06693f2d8a78aa",
+        "notes": [
+          "Animation.pause: no own descriptor on static",
+          "Animation.resume: no own descriptor on static",
+          "Camera.screenPointToRay: no own descriptor on static",
+          "GLTFAsset.instantiate: no own descriptor on static",
+          "MeshRenderer.setWeight: no own descriptor on static",
+          "Node.setPosition: no own descriptor on static"
+        ],
+        "observed": 7,
+        "total": 7
+      },
+      "apiProof": [
+        {
+          "api": "Animation",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 0,
+          "reads": 1081,
+          "via": "read",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "animation-playing",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Animation.pause",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "frame-diff",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Animation.resume",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "frame-diff",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Camera.screenPointToRay",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "frame-diff",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "GLTFAsset.instantiate",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 8,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "asset-loaded",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "MeshRenderer.setWeight",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1507,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "frame-diff",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Node.setPosition",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1580,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "frame-diff",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "expectationGaps": {
+        "transform-equals": {
+          "compared": 0,
+          "graph": 20,
+          "missing": [
+            "Inspection camera",
+            "Key light",
+            "Inspection rig 1",
+            "Inspection rig 2",
+            "Inspection rig 3",
+            "Single transmission capture",
+            "Preview A camera",
+            "Preview B camera",
+            "Material sample 1",
+            "Material sample 2",
+            "Material sample 3",
+            "Material sample 4",
+            "Material sample 5",
+            "Material sample 6",
+            "Material sample 7",
+            "Material sample 8",
+            "Material sample 9",
+            "Material sample 10",
+            "Material sample 11",
+            "Material sample 12"
+          ]
+        },
+        "material-property": {
+          "compared": 0,
+          "graph": 20,
+          "missing": [
+            "Inspection camera",
+            "Key light",
+            "Inspection rig 1",
+            "Inspection rig 2",
+            "Inspection rig 3",
+            "Single transmission capture",
+            "Preview A camera",
+            "Preview B camera",
+            "Material sample 1",
+            "Material sample 2",
+            "Material sample 3",
+            "Material sample 4",
+            "Material sample 5",
+            "Material sample 6",
+            "Material sample 7",
+            "Material sample 8",
+            "Material sample 9",
+            "Material sample 10",
+            "Material sample 11",
+            "Material sample 12"
+          ]
+        },
+        "asset-loaded": {
+          "paths": 3,
+          "specAssets": 0,
+          "kinds": 0
+        }
+      },
+      "specDimensions": {
+        "ready": [
+          "scene-ready"
+        ],
+        "functional": [
+          "node-exists",
+          "asset-loaded",
+          "animation-playing",
+          "no-runtime-error"
+        ],
+        "interaction": [
+          "frame-diff"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "lifecycle": [
+          "resource-released"
+        ],
+        "capability": []
+      },
+      "validatorResults": [
+        {
+          "validatorId": "scene-ready",
+          "state": "PASS",
+          "detail": "sceneId=scene-1 nodeCount=54"
+        },
+        {
+          "validatorId": "node-exists",
+          "state": "PASS",
+          "detail": "20 expected nodes present"
+        },
+        {
+          "validatorId": "asset-loaded",
+          "state": "PASS",
+          "detail": "assets/inspection-rig.gltf=13964B,assets/crystal.gltf=11595B,assets/checker.png=397B counts=77 | 3 asset paths proven fetched"
+        },
+        {
+          "validatorId": "no-runtime-error",
+          "state": "PASS",
+          "detail": "clean"
+        },
+        {
+          "validatorId": "animation-playing",
+          "state": "PASS",
+          "detail": "animated frames differ"
+        },
+        {
+          "validatorId": "visible-frame",
+          "state": "PASS",
+          "detail": "litRatio=0.9999"
+        },
+        {
+          "validatorId": "interaction:select-option",
+          "state": "PASS",
+          "detail": "切换「#selection=rig-1」加载完成 lit=0.9999 differs=true",
+          "stepIndex": 0
+        },
+        {
+          "validatorId": "interaction:button-click",
+          "state": "PASS",
+          "detail": "点击「Pause selected」已执行 lit=0.9999 differs=true",
+          "stepIndex": 1
+        },
+        {
+          "validatorId": "interaction:button-click",
+          "state": "PASS",
+          "detail": "点击「Step 1/60s」已执行 lit=0.9999 differs=true",
+          "stepIndex": 2
+        },
+        {
+          "validatorId": "interaction:button-click",
+          "state": "PASS",
+          "detail": "点击「Pause selected」已执行 lit=0.9999 differs=true",
+          "stepIndex": 3
+        },
+        {
+          "validatorId": "interaction:frame-diff",
+          "state": "PASS",
+          "detail": "canvas state changed after real input"
+        },
+        {
+          "validatorId": "resource-released",
+          "state": "PASS",
+          "detail": "held=87 leaked=0 reloaded=true litRatio=0.9999 assetUnits=77"
+        },
+        {
+          "validatorId": "post-close-no-runtime-error",
+          "state": "PASS",
+          "detail": "0 runtime errors through physical close"
+        }
+      ],
+      "interactionEvidence": [
+        {
+          "selected": "rig-1",
+          "time": 4.2139999999999995,
+          "paused": true
+        },
+        {
+          "selected": "rig-1",
+          "time": 4.230666666666666,
+          "paused": true
+        },
+        {
+          "selected": "rig-1",
+          "time": 4.8093666666666754,
+          "paused": false
+        }
+      ],
+      "scenarioProbe": null,
+      "probeContracts": null,
+      "lifecycleReport": {
+        "schemaVersion": "example-asset-lifecycle/1",
+        "label": "skinned-instance-lifecycle",
+        "held": 87,
+        "released": true,
+        "leaked": [],
+        "reloaded": true,
+        "errors": [],
+        "runs": 1,
+        "settlement": {
+          "release": {
+            "source": "director-update-then-draw",
+            "frames": [
+              526,
+              527
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 23.89999999999418
+          },
+          "reacquire": {
+            "source": "director-update-then-draw",
+            "frames": [
+              530,
+              531
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 12.89999999999418
+          }
+        },
+        "observations": {
+          "released": [
+            {
+              "name": "rig-asset",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-asset",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "crystal-asset",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "rig-mesh-0",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "rig-material-0",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "rig-texture-0",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "rig-image-0",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "rig-skeleton-0",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "rig-clip-0",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-mesh-0",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-material-0",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-material-1",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-material-2",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-material-3",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-material-4",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-material-5",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-material-6",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-material-7",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-material-8",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-material-9",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-material-10",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-material-11",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-texture-0",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-image-0",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "crystal-mesh-0",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "crystal-material-0",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-0",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-1",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-2",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-3",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-4",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-5",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-6",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-7",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-8",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-9",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-10",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-11",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-12",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-13",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-14",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-15",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-16",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-17",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-18",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-19",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-20",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-21",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-22",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-23",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-24",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-25",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-26",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-27",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-28",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-29",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-30",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-31",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-32",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "procedural-asset-0",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "procedural-asset-1",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "procedural-asset-2",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "procedural-asset-3",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "procedural-asset-4",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "capture-scene-color",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "rig-0",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "rig-1",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "rig-2",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "gem",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "instance-material-0",
+              "valid": true,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": 0
+            },
+            {
+              "name": "instance-material-1",
+              "valid": true,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": 0
+            },
+            {
+              "name": "instance-material-2",
+              "valid": true,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": 0
+            },
+            {
+              "name": "instance-material-3",
+              "valid": true,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": 0
+            },
+            {
+              "name": "instance-material-4",
+              "valid": true,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": 0
+            },
+            {
+              "name": "instance-material-5",
+              "valid": true,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": 0
+            },
+            {
+              "name": "instance-material-6",
+              "valid": true,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": 0
+            },
+            {
+              "name": "instance-material-7",
+              "valid": true,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": 0
+            },
+            {
+              "name": "instance-material-8",
+              "valid": true,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": 0
+            },
+            {
+              "name": "instance-material-9",
+              "valid": true,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": 0
+            },
+            {
+              "name": "instance-material-10",
+              "valid": true,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": 0
+            },
+            {
+              "name": "instance-material-11",
+              "valid": true,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": 0
+            },
+            {
+              "name": "instance-material-12",
+              "valid": true,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": 0
+            },
+            {
+              "name": "instance-material-13",
+              "valid": true,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": 0
+            },
+            {
+              "name": "instance-material-14",
+              "valid": true,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": 0
+            },
+            {
+              "name": "instance-material-15",
+              "valid": true,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": 0
+            },
+            {
+              "name": "target-0",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "target-1",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            }
+          ],
+          "reacquired": [
+            {
+              "name": "rig-asset",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 4,
+              "passCount": null
+            },
+            {
+              "name": "palette-asset",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 1,
+              "passCount": null
+            },
+            {
+              "name": "crystal-asset",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 2,
+              "passCount": null
+            },
+            {
+              "name": "rig-mesh-0",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "rig-material-0",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "rig-texture-0",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "rig-image-0",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "rig-skeleton-0",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "rig-clip-0",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-mesh-0",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-material-0",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "palette-material-1",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "palette-material-2",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "palette-material-3",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "palette-material-4",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "palette-material-5",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "palette-material-6",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "palette-material-7",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "palette-material-8",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "palette-material-9",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "palette-material-10",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "palette-material-11",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "palette-texture-0",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "palette-image-0",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "crystal-mesh-0",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "crystal-material-0",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "exhibit-node-0",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-1",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-2",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-3",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-4",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-5",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-6",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-7",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-8",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-9",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-10",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-11",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-12",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-13",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-14",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-15",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-16",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-17",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-18",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-19",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-20",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-21",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-22",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-23",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-24",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-25",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-26",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-27",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-28",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-29",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-30",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-31",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "exhibit-node-32",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "procedural-asset-0",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "procedural-asset-1",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "procedural-asset-2",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 6
+            },
+            {
+              "name": "procedural-asset-3",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "procedural-asset-4",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 3
+            },
+            {
+              "name": "capture-scene-color",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "rig-0",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "rig-1",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "rig-2",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "gem",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "instance-material-0",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "instance-material-1",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "instance-material-2",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "instance-material-3",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "instance-material-4",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "instance-material-5",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "instance-material-6",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "instance-material-7",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "instance-material-8",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "instance-material-9",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "instance-material-10",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "instance-material-11",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "instance-material-12",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "instance-material-13",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "instance-material-14",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "instance-material-15",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": 5
+            },
+            {
+              "name": "target-0",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "target-1",
+              "valid": true,
+              "predicate": true,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            }
+          ]
+        }
+      },
+      "networkAssetsScope": "recorded-server-responses",
+      "networkAssets": [
+        {
+          "path": "/examples/skinned-instance-lifecycle/index.html",
+          "status": 200,
+          "bytes": 603,
+          "observation": "server-response",
+          "sha256": "47f73fc25fd3532275eb81ac428dfa43cb92f6021b8e96b8480ca5719805dabe",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": {
+              "path": "examples/skinned-instance-lifecycle/index.html",
+              "sha256": "cc2948cd8f67c29e27c5eda257295b79e5d5ded8a9f886b2b2bcff4440a23586"
+            }
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/47f73fc25fd3532275eb81ac428dfa43cb92f6021b8e96b8480ca5719805dabe.body",
+            "bytes": 603,
+            "sha256": "47f73fc25fd3532275eb81ac428dfa43cb92f6021b8e96b8480ca5719805dabe"
+          }
+        },
+        {
+          "path": "/examples/material-inspection-showroom/style.css",
+          "status": 200,
+          "bytes": 4539,
+          "observation": "server-response",
+          "sha256": "06de6b2c16dc1241635d17ef21f59a38f55886355b1ac666721d54fd470d513c",
+          "source": {
+            "path": "examples/material-inspection-showroom/style.css",
+            "sha256": "06de6b2c16dc1241635d17ef21f59a38f55886355b1ac666721d54fd470d513c",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/06de6b2c16dc1241635d17ef21f59a38f55886355b1ac666721d54fd470d513c.body",
+            "bytes": 4539,
+            "sha256": "06de6b2c16dc1241635d17ef21f59a38f55886355b1ac666721d54fd470d513c"
+          }
+        },
+        {
+          "path": "/examples/skinned-instance-lifecycle/src/main.js",
+          "status": 200,
+          "bytes": 41933,
+          "observation": "server-response",
+          "sha256": "ccb33632479e2c8e0cf48d61d5cc29b7ac57acd59dc9af53c69275ecf3c1ff4c",
+          "source": {
+            "path": "examples/skinned-instance-lifecycle/src/main.ts",
+            "sha256": "b73b2efccd81a341dd7603e772d550c3fc5f4db3f55b6ce09f6252ad5b374c63",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/ccb33632479e2c8e0cf48d61d5cc29b7ac57acd59dc9af53c69275ecf3c1ff4c.body",
+            "bytes": 41933,
+            "sha256": "ccb33632479e2c8e0cf48d61d5cc29b7ac57acd59dc9af53c69275ecf3c1ff4c"
+          }
+        },
+        {
+          "path": "/__bench-prelude.js",
+          "status": 200,
+          "bytes": 1930,
+          "observation": "server-response",
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+            "bytes": 1930,
+            "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+          }
+        },
+        {
+          "path": "/examples/skinned-instance-lifecycle/cocosair.traced.js",
+          "status": 200,
+          "bytes": 69981,
+          "observation": "server-response",
+          "sha256": "6e06693f2d8a78aa29fdd507b256773b9714da3ab6ab82e07a4d1a87a4878e0a",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": null
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/6e06693f2d8a78aa29fdd507b256773b9714da3ab6ab82e07a4d1a87a4878e0a.body",
+            "bytes": 69981,
+            "sha256": "6e06693f2d8a78aa29fdd507b256773b9714da3ab6ab82e07a4d1a87a4878e0a"
+          }
+        },
+        {
+          "path": "/build/cocosair.module.js",
+          "status": 200,
+          "bytes": 9578780,
+          "observation": "server-response",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "source": {
+            "path": "build/cocosair.module.js",
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+            "kind": "repository-build"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+            "bytes": 9578780,
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+          }
+        },
+        {
+          "path": "/__debug/agent-session.js",
+          "status": 200,
+          "bytes": 178870,
+          "observation": "server-response",
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+            "bytes": 178870,
+            "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+          }
+        },
+        {
+          "path": "/examples/material-inspection-showroom/assets/inspection-rig.gltf",
+          "status": 200,
+          "bytes": 13664,
+          "observation": "server-response",
+          "sha256": "7019f2000970043194e94c22d1fd71879a4440bf921ab5ccf5ff0513870a7bae",
+          "source": {
+            "path": "examples/material-inspection-showroom/assets/inspection-rig.gltf",
+            "sha256": "7019f2000970043194e94c22d1fd71879a4440bf921ab5ccf5ff0513870a7bae",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/7019f2000970043194e94c22d1fd71879a4440bf921ab5ccf5ff0513870a7bae.body",
+            "bytes": 13664,
+            "sha256": "7019f2000970043194e94c22d1fd71879a4440bf921ab5ccf5ff0513870a7bae"
+          }
+        },
+        {
+          "path": "/examples/material-inspection-showroom/assets/checker.png",
+          "status": 200,
+          "bytes": 97,
+          "observation": "server-response",
+          "sha256": "34dc4853f731464c784dac0a8dc6d511f2d773e12696c3f7cf6c48fac56af3e8",
+          "source": {
+            "path": "examples/material-inspection-showroom/assets/checker.png",
+            "sha256": "34dc4853f731464c784dac0a8dc6d511f2d773e12696c3f7cf6c48fac56af3e8",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/34dc4853f731464c784dac0a8dc6d511f2d773e12696c3f7cf6c48fac56af3e8.body",
+            "bytes": 97,
+            "sha256": "34dc4853f731464c784dac0a8dc6d511f2d773e12696c3f7cf6c48fac56af3e8"
+          }
+        },
+        {
+          "path": "/examples/material-inspection-showroom/assets/material-palette.gltf",
+          "status": 200,
+          "bytes": 12641,
+          "observation": "server-response",
+          "sha256": "bec35aec0a98e6aeaa26ed5298b3077c68616153af5a7d4ade0fae2956086acb",
+          "source": {
+            "path": "examples/material-inspection-showroom/assets/material-palette.gltf",
+            "sha256": "bec35aec0a98e6aeaa26ed5298b3077c68616153af5a7d4ade0fae2956086acb",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/bec35aec0a98e6aeaa26ed5298b3077c68616153af5a7d4ade0fae2956086acb.body",
+            "bytes": 12641,
+            "sha256": "bec35aec0a98e6aeaa26ed5298b3077c68616153af5a7d4ade0fae2956086acb"
+          }
+        },
+        {
+          "path": "/examples/material-inspection-showroom/assets/checker.png",
+          "status": 200,
+          "bytes": 97,
+          "observation": "server-response",
+          "sha256": "34dc4853f731464c784dac0a8dc6d511f2d773e12696c3f7cf6c48fac56af3e8",
+          "source": {
+            "path": "examples/material-inspection-showroom/assets/checker.png",
+            "sha256": "34dc4853f731464c784dac0a8dc6d511f2d773e12696c3f7cf6c48fac56af3e8",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/34dc4853f731464c784dac0a8dc6d511f2d773e12696c3f7cf6c48fac56af3e8.body",
+            "bytes": 97,
+            "sha256": "34dc4853f731464c784dac0a8dc6d511f2d773e12696c3f7cf6c48fac56af3e8"
+          }
+        },
+        {
+          "path": "/examples/material-inspection-showroom/assets/crystal.gltf",
+          "status": 200,
+          "bytes": 11295,
+          "observation": "server-response",
+          "sha256": "af4f7a96b66e65699dbd8a7ea3e512a55be5aa35796716053387312017deb950",
+          "source": {
+            "path": "examples/material-inspection-showroom/assets/crystal.gltf",
+            "sha256": "af4f7a96b66e65699dbd8a7ea3e512a55be5aa35796716053387312017deb950",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/af4f7a96b66e65699dbd8a7ea3e512a55be5aa35796716053387312017deb950.body",
+            "bytes": 11295,
+            "sha256": "af4f7a96b66e65699dbd8a7ea3e512a55be5aa35796716053387312017deb950"
+          }
+        },
+        {
+          "path": "/examples/material-inspection-showroom/assets/inspection-rig.gltf",
+          "status": 200,
+          "bytes": 13664,
+          "observation": "server-response",
+          "sha256": "7019f2000970043194e94c22d1fd71879a4440bf921ab5ccf5ff0513870a7bae",
+          "source": {
+            "path": "examples/material-inspection-showroom/assets/inspection-rig.gltf",
+            "sha256": "7019f2000970043194e94c22d1fd71879a4440bf921ab5ccf5ff0513870a7bae",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/7019f2000970043194e94c22d1fd71879a4440bf921ab5ccf5ff0513870a7bae.body",
+            "bytes": 13664,
+            "sha256": "7019f2000970043194e94c22d1fd71879a4440bf921ab5ccf5ff0513870a7bae"
+          }
+        },
+        {
+          "path": "/examples/material-inspection-showroom/assets/checker.png",
+          "status": 200,
+          "bytes": 97,
+          "observation": "server-response",
+          "sha256": "34dc4853f731464c784dac0a8dc6d511f2d773e12696c3f7cf6c48fac56af3e8",
+          "source": {
+            "path": "examples/material-inspection-showroom/assets/checker.png",
+            "sha256": "34dc4853f731464c784dac0a8dc6d511f2d773e12696c3f7cf6c48fac56af3e8",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/34dc4853f731464c784dac0a8dc6d511f2d773e12696c3f7cf6c48fac56af3e8.body",
+            "bytes": 97,
+            "sha256": "34dc4853f731464c784dac0a8dc6d511f2d773e12696c3f7cf6c48fac56af3e8"
+          }
+        },
+        {
+          "path": "/examples/material-inspection-showroom/assets/material-palette.gltf",
+          "status": 200,
+          "bytes": 12641,
+          "observation": "server-response",
+          "sha256": "bec35aec0a98e6aeaa26ed5298b3077c68616153af5a7d4ade0fae2956086acb",
+          "source": {
+            "path": "examples/material-inspection-showroom/assets/material-palette.gltf",
+            "sha256": "bec35aec0a98e6aeaa26ed5298b3077c68616153af5a7d4ade0fae2956086acb",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/bec35aec0a98e6aeaa26ed5298b3077c68616153af5a7d4ade0fae2956086acb.body",
+            "bytes": 12641,
+            "sha256": "bec35aec0a98e6aeaa26ed5298b3077c68616153af5a7d4ade0fae2956086acb"
+          }
+        },
+        {
+          "path": "/examples/material-inspection-showroom/assets/checker.png",
+          "status": 200,
+          "bytes": 97,
+          "observation": "server-response",
+          "sha256": "34dc4853f731464c784dac0a8dc6d511f2d773e12696c3f7cf6c48fac56af3e8",
+          "source": {
+            "path": "examples/material-inspection-showroom/assets/checker.png",
+            "sha256": "34dc4853f731464c784dac0a8dc6d511f2d773e12696c3f7cf6c48fac56af3e8",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/34dc4853f731464c784dac0a8dc6d511f2d773e12696c3f7cf6c48fac56af3e8.body",
+            "bytes": 97,
+            "sha256": "34dc4853f731464c784dac0a8dc6d511f2d773e12696c3f7cf6c48fac56af3e8"
+          }
+        },
+        {
+          "path": "/examples/material-inspection-showroom/assets/crystal.gltf",
+          "status": 200,
+          "bytes": 11295,
+          "observation": "server-response",
+          "sha256": "af4f7a96b66e65699dbd8a7ea3e512a55be5aa35796716053387312017deb950",
+          "source": {
+            "path": "examples/material-inspection-showroom/assets/crystal.gltf",
+            "sha256": "af4f7a96b66e65699dbd8a7ea3e512a55be5aa35796716053387312017deb950",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/af4f7a96b66e65699dbd8a7ea3e512a55be5aa35796716053387312017deb950.body",
+            "bytes": 11295,
+            "sha256": "af4f7a96b66e65699dbd8a7ea3e512a55be5aa35796716053387312017deb950"
+          }
+        }
+      ],
+      "artifact": {
+        "path": "../gallery-main-1798807533369-run2/attempts/skinned-instance-lifecycle/1/images/skinned-instance-lifecycle.png",
+        "bytes": 19438,
+        "hash": "be4629aef8055b12"
+      },
+      "assetDigests": [],
+      "nodeCount": 0,
+      "errors": [],
+      "closure": {
+        "schemaVersion": "example-close-result/2",
+        "result": "CLOSED"
+      },
+      "functionalResult": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/skinned-instance-lifecycle/1/images/skinned-instance-lifecycle-primary.functional.json",
+        "bytes": 59588,
+        "sha256": "be1ddb3d27eb1fd5ada1f2267e12209c5c761a540452b23fefd07aede2db82ca",
+        "completed": true,
+        "result": "PASS"
+      }
+    }
+  ]
+}

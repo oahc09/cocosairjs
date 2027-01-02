@@ -1,0 +1,1603 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// ../../../tmp/v11-example-PGANFy/examples/shared/asset-lifecycle.js
+var asset_lifecycle_exports = {};
+__export(asset_lifecycle_exports, {
+  installAssetLifecycle: () => installAssetLifecycle
+});
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released2 = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released2 = entry.released();
+        if (typeof released2 !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released2 = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released: released2,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+var init_asset_lifecycle = __esm({
+  "../../../tmp/v11-example-PGANFy/examples/shared/asset-lifecycle.js"() {
+  }
+});
+
+// ../../../tmp/v11-example-PGANFy/examples/interactive-geometry/src/main.ts
+import {
+  createAirApp,
+  createStepClock,
+  inspectAirGeometry,
+  Scene,
+  Node,
+  Camera,
+  MeshRenderer,
+  Material,
+  Color,
+  Vec3,
+  geometry,
+  utils,
+  game,
+  director as director2,
+  Director as Director2
+} from "cocosair";
+
+// ../../../tmp/v11-example-PGANFy/examples/interactive-geometry/src/geometry-contract.ts
+function isFiniteNumber(value) {
+  return typeof value === "number" && Number.isFinite(value);
+}
+function numericArray(value) {
+  if (!value || typeof value !== "object") return false;
+  const length2 = value.length;
+  if (!Number.isInteger(length2) || length2 < 0) return false;
+  const array = value;
+  for (let i = 0; i < length2; i++) if (!isFiniteNumber(array[i])) return false;
+  return true;
+}
+function validateGeometryUpdate(geometry2, capacity) {
+  const errors = [];
+  if (!geometry2 || typeof geometry2 !== "object" || Array.isArray(geometry2)) {
+    return { ok: false, errors: ["geometry must be a non-null object"] };
+  }
+  if (!capacity || typeof capacity !== "object") {
+    return { ok: false, errors: ["capacity must be an object"] };
+  }
+  const cap = capacity;
+  for (const key of ["maxSubMeshVertices", "maxSubMeshIndices"]) {
+    const value = cap[key];
+    if (!isFiniteNumber(value) || !Number.isSafeInteger(value) || value <= 0) {
+      errors.push(`capacity.${key} must be a positive safe integer (got ${String(value)})`);
+    }
+  }
+  if (errors.length) return { ok: false, errors };
+  const data = geometry2;
+  const positions = data.positions;
+  if (!numericArray(positions) || positions.length === 0) {
+    errors.push("positions must be a non-empty finite array");
+    return { ok: false, errors };
+  }
+  if (positions.length % 3 !== 0) errors.push(`positions length ${positions.length} not a multiple of 3`);
+  if (positions.length / 3 > cap.maxSubMeshVertices) {
+    errors.push(`vertices ${positions.length / 3} exceed capacity ${String(cap.maxSubMeshVertices)}`);
+  }
+  const vertexCount = positions.length / 3;
+  if (data.normals !== void 0) {
+    if (!numericArray(data.normals)) errors.push("normals must be finite");
+    else if (data.normals.length !== positions.length) errors.push("normals length != positions length");
+  }
+  if (data.uvs !== void 0) {
+    if (!numericArray(data.uvs)) errors.push("uvs must be finite");
+    else if (data.uvs.length !== vertexCount * 2)
+      errors.push(`uvs length ${data.uvs.length} != 2 per vertex (${vertexCount * 2})`);
+  }
+  if (data.indices16 !== void 0 && data.indices32 !== void 0) {
+    errors.push("indices16 and indices32 are mutually exclusive (one index stream per update)");
+  }
+  const indices = data.indices16 ?? data.indices32;
+  if (indices !== void 0) {
+    if (!numericArray(indices)) {
+      errors.push("indices must be finite");
+    } else {
+      const is16 = data.indices16 !== void 0;
+      for (let i = 0; i < indices.length; i++) {
+        if (!Number.isSafeInteger(indices[i]) || indices[i] < 0) {
+          errors.push(`indices[${i}]=${indices[i]} must be a non-negative safe integer`);
+          break;
+        }
+        if (indices[i] >= vertexCount) {
+          errors.push(`indices[${i}]=${indices[i]} >= vertex count ${vertexCount}`);
+          break;
+        }
+        if (is16 && indices[i] > 65535) {
+          errors.push(`indices[${i}]=${indices[i]} exceeds the 16-bit range`);
+          break;
+        }
+      }
+      if (indices.length > cap.maxSubMeshIndices) {
+        errors.push(`indices ${indices.length} exceed capacity ${String(cap.maxSubMeshIndices)}`);
+      }
+    }
+  }
+  return { ok: errors.length === 0, errors };
+}
+function clientToCanvasCss(clientX, clientY, rect) {
+  return { x: clientX - rect.left, y: clientY - rect.top };
+}
+function planeFromRays(ray1, ray2) {
+  for (const [name, ray] of [
+    ["ray1", ray1],
+    ["ray2", ray2]
+  ]) {
+    if (!ray || typeof ray !== "object") return { error: `${name} missing` };
+    for (const part of ["origin", "direction"]) {
+      const v = ray[part];
+      if (!v || ![v.x, v.y, v.z].every(isFiniteNumber)) return { error: `${name}.${part} must be finite` };
+    }
+    if (length(ray.direction) < 1e-9) return { error: `${name}.direction is a zero vector` };
+  }
+  const d1 = normalize(ray1.direction);
+  const d2 = normalize(ray2.direction);
+  const delta = sub(ray2.origin, ray1.origin);
+  const normalCandidate = cross(d1, d2);
+  const coplanarity = dot(normalCandidate, delta);
+  if (Math.abs(coplanarity) > 1e-7) return { error: "skew rays admit no common plane (triple product non-zero)" };
+  if (length(normalCandidate) < 1e-9) {
+    if (length(delta) < 1e-9) return { error: "degenerate: rays are collinear through the same point" };
+    if (length(cross(d1, delta)) < 1e-9)
+      return { error: "degenerate: rays are collinear (infinitely many planes contain the line)" };
+    const normal = cross(d1, delta);
+    if (length(normal) < 1e-9) return { error: "degenerate: cannot build a plane from parallel rays" };
+    return { point: { ...ray1.origin }, normal: normalize(normal) };
+  }
+  return { point: { ...ray1.origin }, normal: normalize(normalCandidate) };
+}
+function planeSegmentIntersection(planePoint, planeNormal, a, b) {
+  const ab = sub(b, a);
+  const denom = dot(planeNormal, ab);
+  if (Math.abs(denom) < 1e-9) return null;
+  const t = dot(sub(planePoint, a), planeNormal) / denom;
+  if (t < 0 || t > 1) return null;
+  return add(a, scale(ab, t));
+}
+function rayPlaneIntersect(ray, plane) {
+  const denom = dot(plane.normal, ray.direction);
+  if (Math.abs(denom) < 1e-9) return null;
+  const t = dot(sub(plane.point, ray.origin), plane.normal) / denom;
+  if (t < 0) return null;
+  return add(ray.origin, scale(ray.direction, t));
+}
+var CUT_VERTEX_ERROR_BUDGET_CSS_PX = 0.15;
+function projectionErrorCssPx(worldPoint, inputCss, projectWorldToCss) {
+  const projected = projectWorldToCss(worldPoint);
+  return Math.hypot(projected.x - inputCss.x, projected.y - inputCss.y);
+}
+function pointInQuad(point, quadCenter, quadNormal, quadUp, halfWidth, halfHeight) {
+  const local = sub(point, quadCenter);
+  const u = dot(local, quadUp);
+  const right = normalize(cross(quadUp, quadNormal));
+  const v = dot(local, right);
+  return Math.abs(u) <= halfHeight && Math.abs(v) <= halfWidth;
+}
+function bladeExpectedCenter(w1, w2, phase) {
+  return add(scale(w1, 1 - phase), scale(w2, phase));
+}
+function pointToLineDistanceCssPx(point, a, b) {
+  const abx = b.x - a.x, aby = b.y - a.y;
+  const len = Math.hypot(abx, aby);
+  if (len === 0) return Math.hypot(point.x - a.x, point.y - a.y);
+  return Math.abs((point.x - a.x) * aby - (point.y - a.y) * abx) / len;
+}
+function pointToSegmentDistanceCssPx(point, a, b) {
+  const abx = b.x - a.x, aby = b.y - a.y;
+  const apx = point.x - a.x, apy = point.y - a.y;
+  const len2 = abx * abx + aby * aby;
+  if (len2 === 0) return Math.hypot(apx, apy);
+  const t = Math.max(0, Math.min(1, (apx * abx + apy * aby) / len2));
+  return Math.hypot(point.x - (a.x + abx * t), point.y - (a.y + aby * t));
+}
+function thinQuadCenterLine(positions) {
+  const at = (i) => ({ x: positions[i * 3], y: positions[i * 3 + 1], z: positions[i * 3 + 2] });
+  const a = at(0), b = at(1), c = at(2), d = at(3);
+  return [
+    { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2, z: (a.z + c.z) / 2 },
+    { x: (b.x + d.x) / 2, y: (b.y + d.y) / 2, z: (b.z + d.z) / 2 }
+  ];
+}
+function ribbonVertices(time, width, count) {
+  const out = [];
+  const x0 = -1 + time * 0.12 % 2.4 - 0.2;
+  for (let i = 0; i < count; i++) {
+    const t = i / (count - 1);
+    out.push(x0 + t * 1.6, 0.55 + Math.sin(t * 6 + time * 2) * 0.08, 0);
+  }
+  for (let i = 0; i < count; i++) {
+    const t = i / (count - 1);
+    out.push(x0 + t * 1.6, 0.3 + Math.sin(t * 6 + time * 2 + 0.6) * 0.08, 0);
+  }
+  return out;
+}
+function sub(a, b) {
+  return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };
+}
+function add(a, b) {
+  return { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z };
+}
+function scale(a, s) {
+  return { x: a.x * s, y: a.y * s, z: a.z * s };
+}
+function dot(a, b) {
+  return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+function length(a) {
+  return Math.hypot(a.x, a.y, a.z);
+}
+function normalize(a) {
+  const l = length(a) || 1;
+  return { x: a.x / l, y: a.y / l, z: a.z / l };
+}
+function cross(a, b) {
+  return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x };
+}
+
+// ../../../tmp/v11-example-PGANFy/examples/interactive-geometry/src/main.ts
+var params = new URLSearchParams(location.search);
+var MODE = ["mesh", "cut", "ribbon"].includes(params.get("mode")) ? params.get("mode") : "mesh";
+var TEST = params.get("test") === "1";
+var PROJ = params.get("proj") === "ortho" ? "ortho" : "persp";
+var CAM = ["default", "low", "oblique"].includes(params.get("cam")) ? params.get("cam") : "default";
+var OFFSET = params.get("offset") === "1";
+var CUT_ERROR_BUDGET = CUT_VERTEX_ERROR_BUDGET_CSS_PX;
+var canvas = document.querySelector("#GameCanvas");
+var status = document.querySelector("#status");
+if (OFFSET) document.getElementById("stage").classList.add("offset");
+var app = await createAirApp({ canvas });
+window.__airApp = app;
+var scene = new Scene(`interactive-geometry-${MODE}`);
+var clock = createStepClock();
+var ownedMeshes = [];
+var ownedMaterials = [];
+var ownedAssets = () => [...ownedMeshes, ...ownedMaterials];
+function device() {
+  return director2.root.device;
+}
+var routeNodes = [];
+var submittedFrame = { event: "UNKNOWN" };
+var userAction = null;
+var probeAction = {
+  type: "startup",
+  sequence: 0,
+  isTrusted: false,
+  appliedBy: "probe",
+  timestamp: (/* @__PURE__ */ new Date()).toISOString()
+};
+var userEvents = [];
+var sequence = 0;
+var session = 1;
+function recordUser(action, event) {
+  userAction = {
+    type: action,
+    sequence: ++sequence,
+    isTrusted: event.isTrusted === true,
+    appliedBy: "dom",
+    session,
+    timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+    ...event instanceof PointerEvent ? { clientX: event.clientX, clientY: event.clientY, pointerId: event.pointerId } : {},
+    ...event instanceof KeyboardEvent ? { key: event.key } : {}
+  };
+  userEvents.push({ ...userAction });
+}
+function recordProbe(action) {
+  probeAction = {
+    type: action,
+    sequence: ++sequence,
+    isTrusted: false,
+    appliedBy: "probe",
+    timestamp: (/* @__PURE__ */ new Date()).toISOString()
+  };
+}
+function lastAction() {
+  return userAction ?? probeAction;
+}
+function quadMesh(positions, indices) {
+  const mesh = utils.createMesh({ positions, indices }, void 0, { calculateBounds: true });
+  mesh.addRef();
+  ownedMeshes.push(mesh);
+  return mesh;
+}
+function unlitMaterial(color, overlayOrder) {
+  const material = new Material();
+  material.initialize({
+    effectName: "builtin-unlit",
+    ...overlayOrder === void 0 ? {} : {
+      states: { priority: 128 + overlayOrder, depthStencilState: { depthTest: false, depthWrite: false } }
+    }
+  });
+  material.setProperty("mainColor", color);
+  material.addRef();
+  ownedMaterials.push(material);
+  return material;
+}
+function addNode(name, mesh, material, layer) {
+  const node = new Node(name);
+  routeNodes.push(node);
+  scene.addChild(node);
+  node.layer = layer;
+  node.setPosition(0, 0, 0);
+  const renderer = node.addComponent(MeshRenderer);
+  renderer.mesh = mesh;
+  renderer.setSharedMaterial(material, 0);
+  return { node, renderer };
+}
+var LAYER = 1 << 20;
+var camera;
+function setupCamera() {
+  const node = new Node("camera");
+  routeNodes.push(node);
+  scene.addChild(node);
+  node.setPosition(0, 0, 9);
+  if (CAM === "oblique") node.setPosition(2.2, 1.6, 9);
+  node.lookAt(new Vec3(0, 0, 0));
+  camera = node.addComponent(Camera);
+  camera.projection = PROJ === "ortho" ? Camera.ProjectionType.ORTHO : Camera.ProjectionType.PERSPECTIVE;
+  if (PROJ === "ortho") camera.orthoHeight = 2.4;
+  else camera.fov = 40;
+  if (CAM === "low") node.setPosition(0, -6.5, 4.2), node.lookAt(new Vec3(0, 0.4, 0));
+  camera.near = 0.1;
+  camera.far = 40;
+  camera.visibility = LAYER;
+  camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  camera.clearColor = new Color(13, 15, 22, 255);
+}
+function cssSize() {
+  return { width: canvas.clientWidth || 640, height: canvas.clientHeight || 400 };
+}
+function screenPxFor(css) {
+  const backing = { width: canvas.width, height: canvas.height };
+  const vp = camera.camera.viewport;
+  const viewportPx = {
+    x: vp.x * backing.width,
+    y: vp.y * backing.height,
+    width: vp.width * backing.width,
+    height: vp.height * backing.height
+  };
+  const flipped = { x: css.x, y: cssSize().height - css.y };
+  const size = cssSize();
+  const scaleX = viewportPx.width / size.width;
+  const scaleY = viewportPx.height / size.height;
+  return { x: viewportPx.x + flipped.x * scaleX, y: viewportPx.y + flipped.y * scaleY };
+}
+function worldToCss(world) {
+  const screen = new Vec3();
+  camera.worldToScreen(world, screen);
+  const dprX = canvas.width / (canvas.clientWidth || 1);
+  const dprY = canvas.height / (canvas.clientHeight || 1);
+  return { x: screen.x / dprX, y: (canvas.height - screen.y) / dprY };
+}
+var meshState = { frames: 0, lastPreflight: null };
+function createMeshMode() {
+  setupCamera();
+  const capacity = { maxSubMeshVertices: 4, maxSubMeshIndices: 6 };
+  const staticMesh = quadMesh([-1.6, -0.9, 0, -0.4, -0.9, 0, -1.6, 0.9, 0, -0.4, 0.9, 0], [0, 1, 2, 1, 3, 2]);
+  addNode("static-quad", staticMesh, unlitMaterial(new Color(70, 130, 240, 255)), LAYER);
+  const positions = new Float32Array([0.4, -0.9, 0, 1.6, -0.9, 0, 0.4, 0.9, 0, 1.6, 0.9, 0]);
+  const indices16 = new Uint16Array([0, 1, 2, 1, 3, 2]);
+  const dynamic = utils.MeshUtils.createDynamicMesh(0, { positions, indices16 }, void 0, {
+    maxSubMeshes: 1,
+    maxSubMeshVertices: capacity.maxSubMeshVertices,
+    maxSubMeshIndices: capacity.maxSubMeshIndices
+  });
+  dynamic.addRef();
+  ownedMeshes.push(dynamic);
+  const renderer = addNode("dynamic-quad", dynamic, unlitMaterial(new Color(240, 170, 60, 255)), LAYER).renderer;
+  let frame = 0;
+  const ticker = () => {
+    meshState.frames += 1;
+    frame += 1;
+    const phase = frame / 60;
+    const next = new Float32Array([
+      0.4,
+      -0.9 + Math.sin(phase) * 0.35,
+      0,
+      1.6,
+      -0.9 + Math.cos(phase) * 0.35,
+      0,
+      0.4,
+      0.9 + Math.sin(phase) * 0.35,
+      0,
+      1.6,
+      0.9 + Math.cos(phase) * 0.35,
+      0
+    ]);
+    meshState.lastPreflight = validateGeometryUpdate({ positions: next, indices16 }, capacity);
+    if (meshState.lastPreflight.ok) {
+      dynamic.updateSubMesh(0, { positions: next });
+      renderer.onGeometryChanged();
+    }
+  };
+  director2.on(Director2.EVENT_AFTER_DRAW, ticker);
+  meshTicker = ticker;
+}
+var meshTicker = null;
+var cutState = { records: [], bladePhase: 0 };
+var lastCutFailure = null;
+var cutMesh = null;
+var cutRenderMesh = null;
+var cutRenderRenderer = null;
+var cutRenderer = null;
+var bladeMesh = null;
+var bladeRenderer = null;
+var strokeMesh = null;
+var strokeRenderer = null;
+var targetCenter;
+var TARGET_HALF = { width: 6, height: 4.5 };
+function createCutMode() {
+  setupCamera();
+  targetCenter = new Vec3(0, 0, 0);
+  const target = quadMesh(
+    [
+      -TARGET_HALF.width,
+      -TARGET_HALF.height,
+      0,
+      TARGET_HALF.width,
+      -TARGET_HALF.height,
+      0,
+      -TARGET_HALF.width,
+      TARGET_HALF.height,
+      0,
+      TARGET_HALF.width,
+      TARGET_HALF.height,
+      0
+    ],
+    [0, 1, 2, 1, 3, 2]
+  );
+  const slab = addNode("target-slab", target, unlitMaterial(new Color(38, 52, 72, 255)), LAYER);
+  slab.node.setPosition(0, 0, 0);
+  const capacity = { maxSubMeshVertices: 16, maxSubMeshIndices: 36 };
+  strokeMesh = dynamicEmpty(capacity);
+  cutMesh = dynamicEmpty(capacity);
+  bladeMesh = dynamicEmpty(capacity);
+  cutRenderMesh = dynamicEmpty(capacity);
+  strokeRenderer = addNode(
+    "input-stroke",
+    strokeMesh,
+    unlitMaterial(new Color(255, 235, 90, 255), 3),
+    LAYER
+  ).renderer;
+  cutRenderer = addNode("cut-surface", cutMesh, unlitMaterial(new Color(240, 70, 70, 255), 1), LAYER).renderer;
+  bladeRenderer = addNode(
+    "animated-blade",
+    bladeMesh,
+    unlitMaterial(new Color(160, 230, 255, 255), 4),
+    LAYER
+  ).renderer;
+  cutRenderRenderer = addNode(
+    "cut-render-overlay",
+    cutRenderMesh,
+    unlitMaterial(new Color(240, 70, 70, 255), 2),
+    LAYER
+  ).renderer;
+  pointerAbort = new AbortController();
+  bindPointer();
+  director2.on(Director2.EVENT_AFTER_DRAW, advanceBlade);
+}
+var pointerAbort = null;
+function dynamicEmpty(capacity) {
+  const mesh = utils.MeshUtils.createDynamicMesh(
+    0,
+    {
+      positions: new Float32Array(capacity.maxSubMeshVertices * 3),
+      indices16: new Uint16Array(0)
+    },
+    void 0,
+    {
+      maxSubMeshes: 1,
+      maxSubMeshVertices: capacity.maxSubMeshVertices,
+      maxSubMeshIndices: capacity.maxSubMeshIndices
+    }
+  );
+  mesh.addRef();
+  ownedMeshes.push(mesh);
+  return mesh;
+}
+var gestureStart = null;
+function bindPointer() {
+  const signal = pointerAbort.signal;
+  canvas.addEventListener(
+    "pointerdown",
+    (event) => {
+      recordUser("pointerdown", event);
+      gestureStart = received(event);
+    },
+    { signal }
+  );
+  canvas.addEventListener(
+    "pointerup",
+    (event) => {
+      recordUser("pointerup", event);
+      if (!gestureStart) {
+        lastCutFailure = "pointerup without pointerdown";
+        return;
+      }
+      if (gestureStart.session !== session) {
+        lastCutFailure = `stale session: down session ${gestureStart.session} != live ${session}`;
+        gestureStart = null;
+        return;
+      }
+      applyCut(gestureStart, received(event));
+      gestureStart = null;
+    },
+    { signal }
+  );
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape") {
+        recordUser("escape", event);
+        advanceSession("escape");
+      }
+    },
+    { signal, capture: true }
+  );
+  window.addEventListener(
+    "resize",
+    (event) => {
+      recordUser("resize", event);
+      advanceSession("resize");
+    },
+    { signal }
+  );
+}
+function received(event) {
+  return {
+    clientX: event.clientX,
+    clientY: event.clientY,
+    isTrusted: event.isTrusted === true,
+    sequence,
+    timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+    type: event.type,
+    session
+  };
+}
+function advanceSession(reason) {
+  session += 1;
+  recordProbe(`session-${reason}`);
+  if (MODE === "cut") recreateScratchMeshes();
+  else if (MODE === "mesh") meshState.frames = 0;
+  else {
+    ribbonState.frames = 0;
+    ribbonTime = 0;
+    lastRibbonX = null;
+  }
+  cutState.bladePhase = 0;
+  lastBladePositions = null;
+}
+function recreateScratchMeshes() {
+  const pairs = [
+    [strokeMesh, strokeRenderer, "stroke"],
+    [cutMesh, cutRenderer, "cut"],
+    [bladeMesh, bladeRenderer, "blade"],
+    [cutRenderMesh, cutRenderRenderer, "cutRender"]
+  ];
+  for (const [mesh, renderer] of pairs) {
+    if (mesh && renderer) {
+      renderer.mesh = null;
+      const index = ownedMeshes.indexOf(mesh);
+      if (index >= 0) {
+        ownedMeshes.splice(index, 1);
+        mesh.decRef();
+      }
+      mesh.destroy();
+    }
+  }
+  const capacity = { maxSubMeshVertices: 16, maxSubMeshIndices: 36 };
+  strokeMesh = dynamicEmpty(capacity);
+  cutMesh = dynamicEmpty(capacity);
+  bladeMesh = dynamicEmpty(capacity);
+  cutRenderMesh = dynamicEmpty(capacity);
+  if (strokeRenderer) {
+    strokeRenderer.mesh = strokeMesh;
+    strokeRenderer.onGeometryChanged();
+  }
+  if (cutRenderer) {
+    cutRenderer.mesh = cutMesh;
+    cutRenderer.onGeometryChanged();
+  }
+  if (bladeRenderer) {
+    bladeRenderer.mesh = bladeMesh;
+    bladeRenderer.onGeometryChanged();
+  }
+  if (cutRenderRenderer) {
+    cutRenderRenderer.mesh = cutRenderMesh;
+    cutRenderRenderer.onGeometryChanged();
+  }
+}
+function applyCut(down, up) {
+  const rect = canvas.getBoundingClientRect();
+  const css1 = clientToCanvasCss(down.clientX, down.clientY, rect);
+  const css2 = clientToCanvasCss(up.clientX, up.clientY, rect);
+  const screen1 = screenPxFor(css1);
+  const screen2 = screenPxFor(css2);
+  if (!Number.isFinite(screen1.y) || !Number.isFinite(screen2.y)) {
+    lastCutFailure = `screen NaN: css1=${JSON.stringify(css1)} css2=${JSON.stringify(css2)} rect=${JSON.stringify({ left: rect.left, top: rect.top })} canvasClient=${canvas.clientWidth}x${canvas.clientHeight} backing=${canvas.width}x${canvas.height}`;
+    return;
+  }
+  const ray1 = camera.screenPointToRay(screen1.x, screen1.y, new geometry.Ray());
+  const ray2 = camera.screenPointToRay(screen2.x, screen2.y, new geometry.Ray());
+  const plane = planeFromRays({ origin: ray1.o, direction: ray1.d }, { origin: ray2.o, direction: ray2.d });
+  if ("error" in plane) {
+    lastCutFailure = `plane: ${plane.error}; screen1=${JSON.stringify(screen1)} screen2=${JSON.stringify(screen2)} d1=${JSON.stringify({ x: ray1.d.x, y: ray1.d.y, z: ray1.d.z })} d2=${JSON.stringify({ x: ray2.d.x, y: ray2.d.y, z: ray2.d.z })}`;
+    return;
+  }
+  const slabPlane = { point: new Vec3(0, 0, 0), normal: new Vec3(0, 0, 1) };
+  const rayLike1 = { origin: ray1.o, direction: ray1.d };
+  const rayLike2 = { origin: ray2.o, direction: ray2.d };
+  const w1 = rayPlaneIntersect(rayLike1, slabPlane);
+  const w2 = rayPlaneIntersect(rayLike2, slabPlane);
+  if (!w1 || !w2) {
+    lastCutFailure = `intersect: w1=${w1 ? "ok" : "null"} w2=${w2 ? "ok" : "null"} screen1=${JSON.stringify(screen1)} screen2=${JSON.stringify(screen2)}`;
+    return;
+  }
+  const hit = pointInQuad(
+    w1,
+    targetCenter,
+    { x: 0, y: 0, z: 1 },
+    { x: 0, y: 1, z: 0 },
+    TARGET_HALF.width,
+    TARGET_HALF.height
+  ) && pointInQuad(
+    w2,
+    targetCenter,
+    { x: 0, y: 0, z: 1 },
+    { x: 0, y: 1, z: 0 },
+    TARGET_HALF.width,
+    TARGET_HALF.height
+  );
+  const measuredBeforeFirstStep = true;
+  const capacity = { maxSubMeshVertices: 32, maxSubMeshIndices: 48 };
+  const slabEdges = [
+    [
+      { x: -TARGET_HALF.width, y: -TARGET_HALF.height, z: 0 },
+      { x: TARGET_HALF.width, y: -TARGET_HALF.height, z: 0 }
+    ],
+    [
+      { x: TARGET_HALF.width, y: -TARGET_HALF.height, z: 0 },
+      { x: TARGET_HALF.width, y: TARGET_HALF.height, z: 0 }
+    ],
+    [
+      { x: TARGET_HALF.width, y: TARGET_HALF.height, z: 0 },
+      { x: -TARGET_HALF.width, y: TARGET_HALF.height, z: 0 }
+    ],
+    [
+      { x: -TARGET_HALF.width, y: TARGET_HALF.height, z: 0 },
+      { x: -TARGET_HALF.width, y: -TARGET_HALF.height, z: 0 }
+    ]
+  ];
+  const cutPlane = plane;
+  const cutVertices = [];
+  for (const edge of slabEdges) {
+    const hit2 = planeSegmentIntersection(
+      { x: cutPlane.point.x, y: cutPlane.point.y, z: cutPlane.point.z },
+      { x: cutPlane.normal.x, y: cutPlane.normal.y, z: cutPlane.normal.z },
+      { x: edge[0].x, y: edge[0].y, z: edge[0].z },
+      { x: edge[1].x, y: edge[1].y, z: edge[1].z }
+    );
+    if (hit2) cutVertices.push(hit2);
+  }
+  if (cutVertices.length < 2) return;
+  {
+    const dirX = cutVertices[1].x - cutVertices[0].x;
+    const dirY = cutVertices[1].y - cutVertices[0].y;
+    const len = Math.hypot(dirX, dirY) || 1;
+    const ux = dirX / len;
+    const uy = dirY / len;
+    cutVertices.sort((a, b2) => a.x * ux + a.y * uy - (b2.x * ux + b2.y * uy));
+  }
+  const c = stripGeometry(cutVertices, 0);
+  const cr = stripGeometry(cutVertices, 0, 0.1);
+  const s = thinQuad(w1, w2, 0, 0.05);
+  const bladeStart = bladeExpectedCenter(w1, w2, 0);
+  const bladeEnd = bladeExpectedCenter(w1, w2, 0.08);
+  const b = thinQuad(bladeStart, bladeEnd, 0, 0.22);
+  for (const [mesh, renderer, geometryData] of [
+    [strokeMesh, strokeRenderer, s],
+    [cutMesh, cutRenderer, c],
+    [bladeMesh, bladeRenderer, b],
+    [cutRenderMesh, cutRenderRenderer, cr]
+  ]) {
+    const pre = validateGeometryUpdate(geometryData, capacity);
+    if (!pre.ok) {
+      lastCutFailure = `preflight: ${pre.errors.join(",")}`;
+      return;
+    }
+    mesh.updateSubMesh(0, geometryData);
+    renderer.onGeometryChanged();
+  }
+  const nodePos = (name) => routeNodes.find((node) => node.name === name)?.worldPosition ?? new Vec3();
+  const project = (world) => worldToCss(new Vec3(world.x, world.y, world.z));
+  const toWorld = (local, name) => new Vec3(local.x + nodePos(name).x, local.y + nodePos(name).y, local.z + nodePos(name).z);
+  const strokeLine = thinQuadCenterLine(s.positions).map((v) => toWorld(v, "input-stroke"));
+  const strokeErrorPx = [
+    projectionErrorCssPx(strokeLine[0], css1, project),
+    projectionErrorCssPx(strokeLine[1], css2, project)
+  ];
+  const cutNode = nodePos("cut-surface");
+  const cutVertexErrors = [];
+  for (let i = 0; i < c.positions.length / 3; i++) {
+    const world = toWorld(
+      { x: c.positions[i * 3], y: c.positions[i * 3 + 1], z: c.positions[i * 3 + 2] },
+      "cut-surface"
+    );
+    const css = worldToCss(new Vec3(world.x, world.y, world.z));
+    cutVertexErrors.push(pointToLineDistanceCssPx(css, css1, css2));
+  }
+  const cutErrorPx = [
+    Math.max(...cutVertexErrors),
+    cutVertexErrors.length > 0 ? cutVertexErrors.reduce((a, v) => a + v, 0) / cutVertexErrors.length : 0
+  ];
+  void cutNode;
+  const vp = camera.camera.matViewProj;
+  const vpAny = vp;
+  const vpArray = vpAny ? [
+    "m00",
+    "m01",
+    "m02",
+    "m03",
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12",
+    "m13",
+    "m14",
+    "m15"
+  ].map((key) => vpAny[key]) : null;
+  cutState.records.push({
+    session,
+    inputEvents: [describe(down), describe(up)],
+    cssLine: [css1, css2],
+    worldHits: [new Vec3(w1.x, w1.y, w1.z), new Vec3(w2.x, w2.y, w2.z)],
+    plane: {
+      point: new Vec3(plane.point.x, plane.point.y, plane.point.z),
+      normal: new Vec3(plane.normal.x, plane.normal.y, plane.normal.z)
+    },
+    strokeErrorPx,
+    cutErrorPx,
+    hitTarget: hit,
+    measuredBeforeFirstStep,
+    uploads: {
+      stroke: {
+        positions: Array.from(s.positions),
+        indices16: Array.from(s.indices16),
+        width: 0.02,
+        nodeTranslation: [nodePos("input-stroke").x, nodePos("input-stroke").y, nodePos("input-stroke").z]
+      },
+      cutRender: {
+        positions: Array.from(cr.positions),
+        indices16: Array.from(cr.indices16),
+        width: 0.2,
+        decorative: true,
+        nodeTranslation: [
+          nodePos("cut-render-overlay").x,
+          nodePos("cut-render-overlay").y,
+          nodePos("cut-render-overlay").z
+        ]
+      },
+      cut: {
+        positions: Array.from(c.positions),
+        indices16: Array.from(c.indices16),
+        width: 0.1,
+        nodeTranslation: [nodePos("cut-surface").x, nodePos("cut-surface").y, nodePos("cut-surface").z]
+      },
+      blade: {
+        positions: Array.from(b.positions),
+        indices16: Array.from(b.indices16),
+        width: 0.22,
+        nodeTranslation: [
+          nodePos("animated-blade").x,
+          nodePos("animated-blade").y,
+          nodePos("animated-blade").z
+        ],
+        phase: 0
+      }
+    },
+    camera: {
+      viewProjection: vpArray ? Array.from(vpArray) : [],
+      viewport: {
+        x: camera.camera.viewport.x,
+        y: camera.camera.viewport.y,
+        width: camera.camera.viewport.width,
+        height: camera.camera.viewport.height
+      },
+      backing: { width: canvas.width, height: canvas.height },
+      cssSize: cssSize(),
+      dpr: devicePixelRatio
+    },
+    rect: { left: rect.left, top: rect.top },
+    measuredAtStep: Number(submittedFrame.step ?? 0),
+    objects: { stroke: "input-stroke", cut: "cut-surface", blade: "animated-blade" }
+  });
+  lastBladePositions = b.positions;
+  cutState.bladePhase = 0;
+  function describe(event) {
+    return {
+      type: event.type,
+      clientX: event.clientX,
+      clientY: event.clientY,
+      isTrusted: event.isTrusted,
+      sequence: event.sequence,
+      timestamp: event.timestamp,
+      session: event.session
+    };
+  }
+}
+function stripGeometry(chain, lift, halfWidth = 4e-4) {
+  const positions = new Float32Array(chain.length * 2 * 3);
+  for (let i = 0; i < chain.length; i++) {
+    const prev = chain[Math.max(0, i - 1)];
+    const next = chain[Math.min(chain.length - 1, i + 1)];
+    const dx = next.x - prev.x, dy = next.y - prev.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len * halfWidth, ny = dx / len * halfWidth;
+    positions[i * 6] = chain[i].x - nx;
+    positions[i * 6 + 1] = chain[i].y - ny;
+    positions[i * 6 + 2] = chain[i].z + lift;
+    positions[i * 6 + 3] = chain[i].x + nx;
+    positions[i * 6 + 4] = chain[i].y + ny;
+    positions[i * 6 + 5] = chain[i].z + lift;
+  }
+  const indices16 = new Uint16Array((chain.length - 1) * 6);
+  for (let i = 0; i < chain.length - 1; i++) {
+    const o = i * 6;
+    const top = i * 2;
+    const bot = i * 2 + 1;
+    indices16[o] = top;
+    indices16[o + 1] = top + 2;
+    indices16[o + 2] = bot;
+    indices16[o + 3] = bot;
+    indices16[o + 4] = top + 2;
+    indices16[o + 5] = bot + 2;
+  }
+  return { positions, indices16 };
+}
+function thinQuad(a, b, lift, thickness) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len * (thickness / 2);
+  const ny = dx / len * (thickness / 2);
+  return {
+    positions: new Float32Array([
+      a.x - nx,
+      a.y - ny,
+      lift,
+      b.x - nx,
+      b.y - ny,
+      lift,
+      a.x + nx,
+      a.y + ny,
+      lift,
+      b.x + nx,
+      b.y + ny,
+      lift
+    ]),
+    indices16: new Uint16Array([0, 1, 2, 1, 3, 2])
+  };
+}
+function advanceBlade() {
+  if (!cutMesh || cutState.records.length === 0) return;
+  const record = cutState.records[cutState.records.length - 1];
+  if (record.session !== session) return;
+  cutState.bladePhase = Math.min(1, cutState.bladePhase + 1 / 90);
+  const [w1, w2] = record.worldHits;
+  const start = bladeExpectedCenter(w1, w2, cutState.bladePhase);
+  const end = bladeExpectedCenter(w1, w2, Math.min(1, cutState.bladePhase + 0.08));
+  const geometryData = thinQuad(start, end, 0, 0.22);
+  const capacity = { maxSubMeshVertices: 16, maxSubMeshIndices: 36 };
+  if (validateGeometryUpdate(geometryData, capacity).ok && bladeRenderer) {
+    bladeMesh.updateSubMesh(0, geometryData);
+    bladeRenderer.onGeometryChanged();
+    lastBladePositions = geometryData.positions;
+    lastBladePhase = cutState.bladePhase;
+  }
+}
+var lastBladePositions = null;
+var lastBladePhase = 0;
+function bladeErrorNow() {
+  if (cutState.records.length === 0 || !lastBladePositions) return null;
+  const record = cutState.records[cutState.records.length - 1];
+  const node = routeNodes.find((candidate) => candidate.name === "animated-blade")?.worldPosition ?? new Vec3();
+  const local = thinQuadCenterLine(lastBladePositions);
+  const line = [toWorldBlade(local[0], node), toWorldBlade(local[1], node)];
+  const center = { x: (line[0].x + line[1].x) / 2, y: (line[0].y + line[1].y) / 2, z: (line[0].z + line[1].z) / 2 };
+  const orientation = { x: line[1].x - line[0].x, y: line[1].y - line[0].y, z: line[1].z - line[0].z };
+  const css = worldToCss(new Vec3(center.x, center.y, center.z));
+  const [a, b] = record.cssLine;
+  const driftA = worldToCss(record.worldHits[0]);
+  const driftB = worldToCss(record.worldHits[1]);
+  const lineDriftPx = Math.max(
+    Math.hypot(driftA.x - a.x, driftA.y - a.y),
+    Math.hypot(driftB.x - b.x, driftB.y - b.y)
+  );
+  if (record.uploads)
+    record.uploads.blade = {
+      ...record.uploads.blade,
+      positions: Array.from(lastBladePositions),
+      phase: lastBladePhase,
+      nodeTranslation: [node.x, node.y, node.z]
+    };
+  return {
+    phase: lastBladePhase,
+    errorPx: pointToSegmentDistanceCssPx(css, a, b),
+    lineDriftPx,
+    centerWorld: center,
+    orientation
+  };
+}
+function toWorldBlade(local, node) {
+  return { x: local.x + node.x, y: local.y + node.y, z: local.z + node.z };
+}
+var ribbonState = { frames: 0, movedPx: 0 };
+var ribbonMesh = null;
+var ribbonRenderer = null;
+var RIBBON_COUNT = 24;
+function createRibbonMode() {
+  setupCamera();
+  const first = ribbonVertices(0, canvas.width, RIBBON_COUNT);
+  const positions = new Float32Array(first.length);
+  for (let i = 0; i < first.length / 3; i++) {
+    positions[i * 3] = first[i * 3] * 2.5;
+    positions[i * 3 + 1] = first[i * 3 + 1] * 2;
+    positions[i * 3 + 2] = 0.02;
+  }
+  const indices16 = new Uint16Array((RIBBON_COUNT - 1) * 6);
+  for (let i = 0; i < RIBBON_COUNT - 1; i++) {
+    const o = i * 6;
+    indices16[o] = i;
+    indices16[o + 1] = RIBBON_COUNT + i;
+    indices16[o + 2] = i + 1;
+    indices16[o + 3] = i + 1;
+    indices16[o + 4] = RIBBON_COUNT + i;
+    indices16[o + 5] = RIBBON_COUNT + i + 1;
+  }
+  ribbonMesh = utils.MeshUtils.createDynamicMesh(0, { positions, indices16 }, void 0, {
+    maxSubMeshes: 1,
+    maxSubMeshVertices: RIBBON_COUNT * 2,
+    maxSubMeshIndices: (RIBBON_COUNT - 1) * 6
+  });
+  ribbonMesh.addRef();
+  ownedMeshes.push(ribbonMesh);
+  ribbonRenderer = addNode("rain-ribbon", ribbonMesh, unlitMaterial(new Color(90, 200, 255, 255)), LAYER).renderer;
+  director2.on(Director2.EVENT_AFTER_DRAW, tickRibbon);
+}
+var ribbonTime = 0;
+var lastRibbonX = null;
+function tickRibbon() {
+  ribbonState.frames += 1;
+  ribbonTime += 1 / 60;
+  const ndc = ribbonVertices(ribbonTime, canvas.width, RIBBON_COUNT);
+  const positions = new Float32Array(ndc.length);
+  const slabPlane = { point: new Vec3(0, 0, 0), normal: new Vec3(0, 0, 1) };
+  for (let i = 0; i < ndc.length / 3; i++) {
+    const css = {
+      x: (ndc[i * 3] * 0.5 + 0.5) * cssSize().width,
+      y: (1 - (ndc[i * 3 + 1] * 0.5 + 0.5)) * cssSize().height
+    };
+    const screen = screenPxFor(css);
+    const ray = camera.screenPointToRay(screen.x, screen.y, new geometry.Ray());
+    const hit = rayPlaneIntersect({ origin: ray.o, direction: ray.d }, slabPlane);
+    positions[i * 3] = hit ? hit.x : 0;
+    positions[i * 3 + 1] = hit ? hit.y : 0;
+    positions[i * 3 + 2] = 0.02;
+  }
+  const indices16 = new Uint16Array((RIBBON_COUNT - 1) * 6);
+  for (let i = 0; i < RIBBON_COUNT - 1; i++) {
+    const o = i * 6;
+    indices16[o] = i;
+    indices16[o + 1] = RIBBON_COUNT + i;
+    indices16[o + 2] = i + 1;
+    indices16[o + 3] = i + 1;
+    indices16[o + 4] = RIBBON_COUNT + i;
+    indices16[o + 5] = RIBBON_COUNT + i + 1;
+  }
+  const capacity = { maxSubMeshVertices: RIBBON_COUNT * 2, maxSubMeshIndices: (RIBBON_COUNT - 1) * 6 };
+  if (validateGeometryUpdate({ positions, indices16 }, capacity).ok && ribbonRenderer) {
+    ribbonMesh.updateSubMesh(0, { positions, indices16 });
+    ribbonRenderer.onGeometryChanged();
+    const headCss = worldToCss(new Vec3(positions[0], positions[1], positions[2]));
+    if (lastRibbonX !== null) ribbonState.movedPx += Math.abs(headCss.x - lastRibbonX);
+    lastRibbonX = headCss.x;
+  }
+}
+var released = false;
+var releasePromise = null;
+function snapshot() {
+  const rect = canvas.getBoundingClientRect();
+  const model = MODE === "mesh" ? {
+    mode: "mesh",
+    frames: meshState.frames,
+    lastPreflightOk: meshState.lastPreflight?.ok ?? null,
+    dynamicBounds: dynamicBoundsSummary(),
+    dynamicBoundsNumbers: dynamicBoundsNumbers()
+  } : MODE === "cut" ? {
+    mode: "cut",
+    session,
+    records: cutState.records.length,
+    hitTarget: cutState.records.at(-1)?.hitTarget ?? null,
+    cutErrorPx: cutState.records.at(-1)?.cutErrorPx ?? null,
+    strokeErrorPx: cutState.records.at(-1)?.strokeErrorPx ?? null,
+    blade: bladeErrorNow(),
+    errorBudgetCssPx: CUT_ERROR_BUDGET,
+    lastCutFailure,
+    measuredBeforeFirstStep: cutState.records.at(-1)?.measuredBeforeFirstStep ?? null,
+    raw: rawEvidence(),
+    dynamicBoundsNumbers: dynamicBoundsNumbers()
+  } : { mode: "ribbon", frames: ribbonState.frames, movedCssPx: ribbonState.movedPx };
+  return {
+    receivedEvent: { ...lastAction() },
+    modelState: {
+      ...model,
+      session,
+      receivedSequence: lastAction().sequence,
+      ownedRefCount: ownedMeshes.length + ownedMaterials.length,
+      projection: PROJ,
+      cam: CAM
+    },
+    layoutReceipt: {
+      css: { width: rect.width, height: rect.height },
+      backing: { width: canvas.width, height: canvas.height },
+      rect: { left: rect.left, top: rect.top },
+      viewport: { width: innerWidth, height: innerHeight },
+      dpr: devicePixelRatio
+    },
+    submittedFrame: { ...submittedFrame },
+    clock: TEST ? { method: "STEP_CLOCK", stepping: clock.stepping, stepped: clock.stepped, enginePaused: game.isPaused() } : { method: "NATIVE_PACER", enginePaused: game.isPaused(), totalFrames: director2.getTotalFrames() },
+    released
+  };
+}
+function rawEvidence() {
+  const record = cutState.records[cutState.records.length - 1];
+  if (!record) return null;
+  return {
+    uploads: record.uploads,
+    camera: record.camera,
+    cssLine: record.cssLine,
+    worldHits: record.worldHits.map((v) => ({ x: v.x, y: v.y, z: v.z })),
+    inputEvents: record.inputEvents,
+    rect: record.rect,
+    session: record.session,
+    measuredAtStep: record.measuredAtStep
+  };
+}
+function dynamicBoundsNumbers() {
+  const dynamic = ownedMeshes[1] ?? ownedMeshes[0];
+  if (!dynamic) return null;
+  try {
+    const min = dynamic.struct.minPosition;
+    const max = dynamic.struct.maxPosition;
+    if (!min || !max) return null;
+    return [min.x, min.y, min.z, max.x, max.y, max.z];
+  } catch {
+    return null;
+  }
+}
+function dynamicBoundsSummary() {
+  const dynamic = ownedMeshes[1] ?? ownedMeshes[0];
+  if (!dynamic) return null;
+  try {
+    const min = dynamic.struct.minPosition;
+    const max = dynamic.struct.maxPosition;
+    const finite = !!min && !!max && [min.x, min.y, min.z, max.x, max.y, max.z].every(Number.isFinite);
+    return { readable: true, finite };
+  } catch {
+    return { readable: false, finite: false };
+  }
+}
+async function step() {
+  if (released || releasePromise) throw new Error("GEOMETRY_DISPOSED");
+  recordProbe("step");
+  const receipt = await clock.step(1 / 60);
+  submittedFrame = {
+    event: "AFTER_DRAW",
+    ...receipt,
+    afterDraw: true,
+    inputSequence: lastAction().sequence,
+    timestamp: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  return snapshot();
+}
+function probeCut(css1, css2) {
+  if (released || releasePromise) throw new Error("GEOMETRY_DISPOSED");
+  if (MODE !== "cut") throw new Error("probeCut is cut-mode only");
+  recordProbe("probe-cut");
+  const rect = canvas.getBoundingClientRect();
+  const down = {
+    clientX: rect.left + css1.x,
+    clientY: rect.top + css1.y,
+    isTrusted: false,
+    sequence,
+    timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+    type: "probe",
+    session
+  };
+  const up = {
+    clientX: rect.left + css2.x,
+    clientY: rect.top + css2.y,
+    isTrusted: false,
+    sequence,
+    timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+    type: "probe",
+    session
+  };
+  applyCut(down, up);
+  return {
+    applied: cutState.records.length > 0,
+    records: cutState.records.length,
+    failure: lastCutFailure,
+    ...snapshot().modelState
+  };
+}
+function reset() {
+  if (released || releasePromise) throw new Error("GEOMETRY_DISPOSED");
+  recordProbe("reset");
+  advanceSession("reset");
+  cutState.records.length = 0;
+  return { reset: true, session };
+}
+async function resetCycle(rounds) {
+  if (released || releasePromise) throw new Error("GEOMETRY_DISPOSED");
+  const identities = /* @__PURE__ */ new Map();
+  const id = (asset) => {
+    if (!identities.has(asset)) identities.set(asset, identities.size + 1);
+    return identities.get(asset);
+  };
+  const perRound = [];
+  const rows = [];
+  const dev = device();
+  const textureStart = dev.memoryStatus.textureSize;
+  async function clockStepOnce() {
+    const receipt = await clock.step(1 / 60);
+    submittedFrame = {
+      event: "AFTER_DRAW",
+      ...receipt,
+      afterDraw: true,
+      inputSequence: lastAction().sequence,
+      timestamp: (/* @__PURE__ */ new Date()).toISOString()
+    };
+  }
+  for (let i = 0; i < rounds; i++) {
+    recordProbe(`reset-cycle-${i}`);
+    const assetsBeforeReset = ownedAssets().length;
+    const retiring = [strokeMesh, cutMesh, bladeMesh, cutRenderMesh];
+    const retained = ownedAssets().filter((asset) => !retiring.includes(asset));
+    const refsThisRound = retiring.map((asset) => ({ id: id(asset), before: asset.refCount, after: -1 }));
+    const retainedRefs = retained.map((asset) => ({ id: id(asset), before: asset.refCount, after: -1 }));
+    advanceSession(`reset-cycle-${i}`);
+    retiring.forEach((asset, index) => {
+      refsThisRound[index].after = asset.refCount;
+    });
+    retained.forEach((asset, index) => {
+      retainedRefs[index].after = asset.refCount;
+    });
+    cutState.records.length = 0;
+    await clockStepOnce();
+    const snapshotState = snapshot();
+    rows.push({
+      round: i,
+      ownedBefore: assetsBeforeReset,
+      ownedAfter: ownedAssets().length,
+      ownedConstant: ownedAssets().length === assetsBeforeReset,
+      retiredRefsAllPaired: refsThisRound.every((ref) => ref.before === 1 && ref.after === 0),
+      session: snapshotState.modelState.session ?? 0
+    });
+    perRound.push({ refs: refsThisRound, retained: retainedRefs, nodes: routeNodes.length });
+  }
+  return {
+    rounds,
+    rows,
+    perRound,
+    ownedRefCount: ownedAssets().length,
+    textureDelta: dev.memoryStatus.textureSize - textureStart
+  };
+}
+function geometryInspect() {
+  const mesh = cutMesh ?? ribbonMesh ?? ownedMeshes[1] ?? null;
+  if (!mesh) return null;
+  const node = routeNodes.find((n) => n.name === "cut-surface") ?? routeNodes[routeNodes.length - 1];
+  try {
+    return JSON.parse(JSON.stringify(inspectAirGeometry(mesh, node, void 0, 0, 16)));
+  } catch (error) {
+    return { error: String(error) };
+  }
+}
+function release() {
+  if (releasePromise) return releasePromise;
+  const refs = [...ownedMeshes, ...ownedMaterials].map((asset) => ({ before: asset.refCount, after: -1 }));
+  released = true;
+  document.querySelectorAll("button").forEach((button) => {
+    button.disabled = true;
+  });
+  if (meshTicker) director2.off(Director2.EVENT_AFTER_DRAW, meshTicker);
+  director2.off(Director2.EVENT_AFTER_DRAW, advanceBlade);
+  director2.off(Director2.EVENT_AFTER_DRAW, tickRibbon);
+  if (normalAfterDraw) director2.off(Director2.EVENT_AFTER_DRAW, normalAfterDraw);
+  if (pointerAbort) pointerAbort.abort();
+  controlsAbort?.abort();
+  const renderersToUnbind = [];
+  for (const [mesh, renderer] of [
+    [strokeMesh, strokeRenderer],
+    [cutMesh, cutRenderer],
+    [bladeMesh, bladeRenderer],
+    [cutRenderMesh, cutRenderRenderer],
+    [ribbonMesh, ribbonRenderer]
+  ]) {
+    if (mesh && renderer) renderersToUnbind.push(renderer);
+  }
+  for (const node of routeNodes) {
+    const renderer = node.getComponent(MeshRenderer);
+    if (renderer && !renderersToUnbind.includes(renderer)) renderersToUnbind.push(renderer);
+  }
+  let renderersUnbound = false;
+  for (const renderer of renderersToUnbind) {
+    renderer.mesh = null;
+    renderer.setSharedMaterial(null, 0);
+  }
+  renderersUnbound = renderersToUnbind.length > 0 && renderersToUnbind.every((renderer) => !renderer.mesh && !renderer.getSharedMaterial(0));
+  for (const [index, asset] of [...ownedMeshes, ...ownedMaterials].entries()) {
+    asset.decRef();
+    refs[index].after = asset.refCount;
+  }
+  const nodesRemoved = routeNodes.splice(0).every((node) => {
+    node.removeFromParent();
+    node.destroy();
+    return node.parent === null;
+  });
+  releasePromise = Promise.resolve(app.close ? app.close() : void 0).then(() => ({
+    released,
+    refs,
+    nodesRemoved,
+    renderersUnbound,
+    controlsDisabled: Array.from(document.querySelectorAll("button")).every(
+      (button) => button.disabled
+    ),
+    sessionAdvanced: session,
+    controlsDetached: controlsAbort?.signal.aborted === true,
+    pointerDetached: pointerAbort === null || pointerAbort.signal.aborted,
+    rendererValidity: renderersToUnbind.map((renderer) => renderer.isValid)
+  }));
+  return releasePromise;
+}
+var controlsAbort = null;
+var normalAfterDraw = null;
+if (MODE === "mesh") createMeshMode();
+else if (MODE === "cut") createCutMode();
+else createRibbonMode();
+await app.run(scene);
+{
+  const { installAssetLifecycle: installAssetLifecycle2 } = await Promise.resolve().then(() => (init_asset_lifecycle(), asset_lifecycle_exports));
+  const namedOwned = () => ownedAssets().map((asset, index) => ({
+    name: (ownedMeshes.includes(asset) ? "geo-mesh-" : "geo-material-") + index,
+    ref: asset
+  }));
+  installAssetLifecycle2({
+    label: "interactive-geometry",
+    hold: () => released || releasePromise ? [] : namedOwned(),
+    release: () => {
+      if (meshTicker) director2.off(Director2.EVENT_AFTER_DRAW, meshTicker);
+      director2.off(Director2.EVENT_AFTER_DRAW, advanceBlade);
+      director2.off(Director2.EVENT_AFTER_DRAW, tickRibbon);
+      const bound = [];
+      for (const [mesh, renderer] of [
+        [strokeMesh, strokeRenderer],
+        [cutMesh, cutRenderer],
+        [bladeMesh, bladeRenderer],
+        [cutRenderMesh, cutRenderRenderer]
+      ]) {
+        if (mesh && renderer) bound.push(renderer);
+      }
+      for (const node of routeNodes) {
+        const renderer = node.getComponent(MeshRenderer);
+        if (renderer && !bound.includes(renderer)) bound.push(renderer);
+      }
+      for (const renderer of bound) {
+        renderer.mesh = null;
+        renderer.setSharedMaterial(null, 0);
+      }
+      for (const asset of [...ownedMeshes, ...ownedMaterials]) {
+        asset.decRef();
+        asset.destroy();
+      }
+      ownedMeshes.splice(0);
+      ownedMaterials.splice(0);
+      for (const node of routeNodes.splice(0)) {
+        node.removeFromParent();
+        node.destroy();
+      }
+      strokeMesh = null;
+      cutMesh = null;
+      bladeMesh = null;
+      cutRenderMesh = null;
+      strokeRenderer = null;
+      cutRenderer = null;
+      bladeRenderer = null;
+      cutRenderRenderer = null;
+    },
+    reacquire: async () => {
+      if (MODE === "mesh") createMeshMode();
+      else if (MODE === "cut") createCutMode();
+      else createRibbonMode();
+      await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+      return namedOwned();
+    }
+  });
+}
+if (TEST) {
+  game.pause();
+  clock.begin();
+  const first = await clock.step(1 / 60);
+  submittedFrame = {
+    event: "AFTER_DRAW",
+    ...first,
+    afterDraw: true,
+    inputSequence: 0,
+    timestamp: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  window.__geometry = {
+    mode: MODE,
+    projection: PROJ,
+    cam: CAM,
+    calibrate: () => {
+      const top = worldToCss(new Vec3(0, 1.2, 0));
+      const bottom = worldToCss(new Vec3(0, -1.2, 0));
+      const right = worldToCss(new Vec3(1.5, 0, 0));
+      const screenRaw = (world) => {
+        const out = new Vec3();
+        camera.worldToScreen(world, out);
+        return { x: out.x, y: out.y };
+      };
+      return {
+        canvasCss: cssSize(),
+        backing: { width: canvas.width, height: canvas.height },
+        dpr: devicePixelRatio,
+        topCss: top,
+        bottomCss: bottom,
+        rightCss: right,
+        topScreen: screenRaw(new Vec3(0, 1.2, 0)),
+        bottomScreen: screenRaw(new Vec3(0, -1.2, 0))
+      };
+    },
+    snapshot,
+    step,
+    probeCut,
+    reset,
+    resetCycle,
+    geometryInspect,
+    release,
+    // late-release contract: an up event from an older session must not cut
+    staleUp: (css) => {
+      recordProbe("stale-up");
+      const rect = canvas.getBoundingClientRect();
+      const stale = {
+        clientX: rect.left + css.x,
+        clientY: rect.top + css.y,
+        isTrusted: false,
+        sequence,
+        timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+        type: "probe",
+        session: session - 1
+      };
+      applyCut(stale, stale);
+      return { records: cutState.records.length, session };
+    }
+  };
+} else {
+  normalAfterDraw = () => {
+    submittedFrame = {
+      event: "AFTER_DRAW",
+      afterDraw: true,
+      totalFrames: director2.getTotalFrames(),
+      inputSequence: lastAction().sequence,
+      timestamp: (/* @__PURE__ */ new Date()).toISOString()
+    };
+  };
+  director2.on(Director2.EVENT_AFTER_DRAW, normalAfterDraw);
+  window.__geometryNormal = {
+    snapshot,
+    release,
+    userEvents: () => [...userEvents]
+  };
+}
+controlsAbort = new AbortController();
+document.querySelector("#reset").addEventListener(
+  "click",
+  (event) => {
+    if (released) return;
+    recordUser("reset", event);
+    void reset();
+  },
+  { signal: controlsAbort.signal }
+);
+document.querySelector("#release").addEventListener(
+  "click",
+  (event) => {
+    if (released) return;
+    recordUser("release", event);
+    void release();
+    document.querySelectorAll("button").forEach((button) => {
+      button.disabled = true;
+    });
+  },
+  { signal: controlsAbort.signal }
+);
+window.addEventListener(
+  "keydown",
+  (event) => {
+    if (MODE !== "cut" && event.key === "Escape" && !released) {
+      recordUser("escape", event);
+      advanceSession("escape");
+    }
+  },
+  { signal: controlsAbort.signal, capture: true }
+);
+window.addEventListener(
+  "resize",
+  (event) => {
+    if (MODE !== "cut" && !released) {
+      recordUser("resize", event);
+      advanceSession("resize");
+    }
+  },
+  { signal: controlsAbort.signal }
+);
+if (TEST)
+  Object.assign(window.__geometry, { userEvents: () => [...userEvents] });
+status.textContent = `IER-04 ${MODE} \xB7 ${PROJ}/${CAM}${TEST ? " \xB7 step clock" : " \xB7 native pacer"}`;
+console.log(`[interactive-geometry] mode=${MODE} test=${TEST} proj=${PROJ} cam=${CAM} offset=${OFFSET}`);

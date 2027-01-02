@@ -1,0 +1,95 @@
+// ../../../tmp/v11-example-DcycRu/examples/camera/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node as Node2,
+  MeshRenderer,
+  Camera as Camera2,
+  Layers as Layers2,
+  Vec3 as Vec32,
+  utils,
+  frameObject,
+  primitives,
+  builtinResMgr
+} from "cocosair";
+
+// ../../../tmp/v11-example-DcycRu/examples/shared/scene-kit.js
+import { Node, Camera, DirectionalLight, Layers, Vec3, Color } from "cocosair";
+function setupCamera(scene2, {
+  position = [0, 2.4, 6.5],
+  rotationEuler = [-20, 0, 0],
+  lookAt = null,
+  fov = 45,
+  near = 0.1,
+  far = 1e3,
+  clearColor = [30, 40, 60, 255]
+} = {}) {
+  const cameraNode = new Node("Main Camera");
+  scene2.addChild(cameraNode);
+  cameraNode.setPosition(new Vec3(position[0], position[1], position[2]));
+  if (lookAt) {
+    cameraNode.lookAt(new Vec3(lookAt[0], lookAt[1], lookAt[2]));
+  } else {
+    cameraNode.setRotationFromEuler(rotationEuler[0], rotationEuler[1], rotationEuler[2]);
+  }
+  const camera2 = cameraNode.addComponent(Camera);
+  camera2.projection = Camera.ProjectionType.PERSPECTIVE;
+  camera2.fov = fov;
+  camera2.near = near;
+  camera2.far = far;
+  camera2.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  camera2.clearColor = new Color(clearColor[0], clearColor[1], clearColor[2], clearColor[3]);
+  camera2.visibility = Layers.Enum.DEFAULT;
+  return camera2;
+}
+function setupDirectionalLight(scene2, { position = [0, 8, 0], rotationEuler = [-45, -30, 0], illuminance = 5e4 } = {}) {
+  const lightNode = new Node("Main Light");
+  scene2.addChild(lightNode);
+  lightNode.setPosition(new Vec3(position[0], position[1], position[2]));
+  lightNode.setRotationFromEuler(rotationEuler[0], rotationEuler[1], rotationEuler[2]);
+  const light = lightNode.addComponent(DirectionalLight);
+  light.illuminance = illuminance;
+  return light;
+}
+
+// ../../../tmp/v11-example-DcycRu/examples/camera/main.ts
+var app = await createAirApp({ canvas: "#GameCanvas" });
+var scene = new Scene("camera-demo");
+var camera = setupCamera(scene, { position: [0, 3, 9], rotationEuler: [-15, 0, 0], fov: 45 });
+setupDirectionalLight(scene, { rotationEuler: [-45, -30, 0] });
+var group = new Node2("group");
+scene.addChild(group);
+for (let i = 0; i < 5; i++) {
+  const node = new Node2(`cube-${i}`);
+  node.layer = Layers2.Enum.DEFAULT;
+  node.setPosition(new Vec32((i - 2) * 1.2, 0, -i * 1.2));
+  group.addChild(node);
+  const renderer = node.addComponent(MeshRenderer);
+  renderer.mesh = utils.createMesh(primitives.box({ width: 0.8, height: 0.8, length: 0.8 }));
+  renderer.material = builtinResMgr.get("builtin-standard-material");
+}
+window.__airApp = app;
+app.run(scene);
+frameObject(camera, group);
+var bar = document.createElement("div");
+bar.style.cssText = "position:fixed;left:12px;bottom:12px;display:flex;gap:8px;z-index:10;font:13px system-ui;background:rgba(20,20,40,.8);padding:8px;border-radius:8px";
+var button = (label, onClick) => {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.onclick = onClick;
+  bar.appendChild(b);
+};
+document.body.appendChild(bar);
+var ortho = false;
+button("\u5207\u6362\u6B63\u4EA4/\u900F\u89C6", () => {
+  ortho = !ortho;
+  camera.projection = ortho ? Camera2.ProjectionType.ORTHO : Camera2.ProjectionType.PERSPECTIVE;
+  if (ortho) {
+    camera.orthoHeight = 4;
+  }
+  bar.dataset.mode = ortho ? "ortho" : "perspective";
+});
+button("frameObject \u53D6\u666F", () => {
+  frameObject(camera, group);
+});
+console.log("[camera] running \u2014 \u900F\u89C6/\u6B63\u4EA4\u5207\u6362\u4E0E frameObject \u53D6\u666F");

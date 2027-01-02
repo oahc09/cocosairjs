@@ -1,0 +1,150 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// ../../../tmp/v11-example-43HQMI/examples/math-rect-ops/src/instance-contract.ts
+var instance_contract_exports = {};
+__export(instance_contract_exports, {
+  verifyRectInstanceContract: () => verifyRectInstanceContract
+});
+import { Rect } from "cocosair";
+function verifyRectInstanceContract() {
+  const probe2 = { ready: false, ok: false, checks: [] };
+  window.__trialProbe = probe2;
+  try {
+    const rect = new Rect(1, 2, 3, 4);
+    probe2.checks.push({
+      name: "equals",
+      ok: rect.equals(new Rect(1, 2, 3, 4)) && !rect.equals(new Rect(1, 2, 3, 5)),
+      detail: ""
+    });
+    const midpoint = new Rect(0, 0, 0, 0).lerp(new Rect(10, 20, 30, 40), 0.5);
+    probe2.checks.push({
+      name: "lerp",
+      ok: midpoint.x === 5 && midpoint.y === 10 && midpoint.width === 15 && midpoint.height === 20,
+      detail: `${midpoint.x},${midpoint.y},${midpoint.width},${midpoint.height}`
+    });
+    probe2.ok = probe2.checks.every((entry) => entry.ok);
+  } catch (error) {
+    probe2.checks.push({ name: "unexpected-error", ok: false, detail: String(error) });
+  } finally {
+    probe2.ready = true;
+  }
+}
+var init_instance_contract = __esm({
+  "../../../tmp/v11-example-43HQMI/examples/math-rect-ops/src/instance-contract.ts"() {
+  }
+});
+
+// ../../../tmp/v11-example-43HQMI/examples/math-rect-ops/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  MeshRenderer,
+  Material,
+  Layers,
+  Color,
+  Vec3,
+  Vec2,
+  utils,
+  primitives,
+  Rect as Rect2,
+  Mat4
+} from "cocosair";
+import * as cocosairNS from "cocosair";
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("wave-math-rect-ops");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 2.2, 6.2));
+cameraNode.lookAt(new Vec3(0, 0.6, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(28, 36, 52, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var cube = new Node("Cube");
+cube.layer = Layers.Enum.DEFAULT;
+scene.addChild(cube);
+cube.setPosition(new Vec3(0, 0.6, 0));
+var cubeRenderer = cube.addComponent(MeshRenderer);
+cubeRenderer.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+var cubeMaterial = new Material();
+cubeMaterial.initialize({ effectName: "builtin-standard" });
+cubeMaterial.setProperty("mainColor", new Color(140, 210, 190));
+cubeRenderer.material = cubeMaterial;
+var probe = {};
+probe.ctorHook = Vec2.prototype.hasOwnProperty("constructor");
+function T(name, fn) {
+  try {
+    probe[name] = fn();
+  } catch (e) {
+    probe[name] = "threw";
+  }
+}
+var r = new Rect2(0, 0, 10, 10);
+var o = new Rect2();
+var m = new Mat4();
+T("ctor", () => r.x + "," + r.y + "," + r.width + "," + r.height);
+r.x = 1;
+r.y = 2;
+r.width = 3;
+r.height = 4;
+T("xywh", () => r.x + "," + r.y + "," + r.width + "," + r.height);
+T("cloneX", () => r.clone().width);
+T("setRT", () => Rect2.set(o, 5, 6, 7, 8).height);
+T("equals", () => Rect2.equals(r, o));
+T("lerp", () => {
+  Rect2.lerp(o, new Rect2(0, 0, 0, 0), new Rect2(10, 10, 10, 10), 0.5);
+  return o.x + "," + o.width;
+});
+T("toString", () => typeof r.toString());
+T("intersects", () => new Rect2(0, 0, 5, 5).intersects(new Rect2(4, 4, 5, 5)));
+T("notIntersects", () => new Rect2(0, 0, 1, 1).intersects(new Rect2(5, 5, 1, 1)));
+T("contains", () => new Rect2(0, 0, 10, 10).contains(new Vec2(5, 5)));
+T("containsRect", () => new Rect2(0, 0, 10, 10).containsRect(new Rect2(2, 2, 3, 3)));
+T("xform", () => {
+  Mat4.identity(m);
+  m.m12 = 10;
+  var transformed = new Rect2(0, 0, 1, 1).transformMat4(m);
+  return Math.round(transformed.x);
+});
+T("xformPts", () => {
+  try {
+    var pts = [new Vec2(), new Vec2(), new Vec2(), new Vec2()];
+    new Rect2(0, 0, 1, 1).transformMat4ToPoints(m, pts[0], pts[1], pts[2], pts[3]);
+    return pts[0].x + "," + pts[2].y;
+  } catch (e) {
+    return "threw";
+  }
+});
+probe.topic = "math-rect-ops";
+window.__probe = async () => probe;
+app.run(scene);
+void Promise.resolve().then(() => (init_instance_contract(), instance_contract_exports)).then(({ verifyRectInstanceContract: verifyRectInstanceContract2 }) => verifyRectInstanceContract2());
+console.log("[math-rect-ops] running");

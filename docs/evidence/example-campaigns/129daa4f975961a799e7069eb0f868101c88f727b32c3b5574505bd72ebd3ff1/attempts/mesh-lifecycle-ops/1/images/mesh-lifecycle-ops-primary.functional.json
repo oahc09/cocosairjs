@@ -1,0 +1,972 @@
+{
+  "schemaVersion": "example-functional-result/2",
+  "id": "mesh-lifecycle-ops",
+  "mode": "primary",
+  "completed": true,
+  "result": "PASS",
+  "measuredAt": "2027-01-01T14:00:03.905Z",
+  "output": {
+    "id": "mesh-lifecycle-ops",
+    "result": "PASS",
+    "specFingerprint": "83e8aa4de17a",
+    "sourceFingerprint": "22ad5db42f3d1a3a",
+    "candidateFingerprint": "e274d2d6a0ff997a",
+    "instrumentation": {
+      "name": "cocosair.traced.js",
+      "exports": 747,
+      "unitCount": 37,
+      "bytes": 71495,
+      "hash": "c6674e58769b17ee",
+      "notes": [
+        "Material.initialize: no own descriptor on static",
+        "Material.setProperty: no own descriptor on static",
+        "Mesh.allowDataAccess: no own descriptor on static",
+        "Mesh.assign: no own descriptor on static",
+        "Mesh.data: no own descriptor on static",
+        "Mesh.destroyRenderingMesh: no own descriptor on static",
+        "Mesh.hash: no own descriptor on static",
+        "Mesh.initDefault: no own descriptor on static",
+        "Mesh.initialize: no own descriptor on static",
+        "Mesh.jointBufferIndices: no own descriptor on static",
+        "Mesh.merge: no own descriptor on static",
+        "Mesh.morphRendering: no own descriptor on static",
+        "Mesh.morphRendering: no own descriptor on prototype",
+        "Mesh.renderingSubMeshes: no own descriptor on static",
+        "Mesh.reset: no own descriptor on static",
+        "Mesh.struct: no own descriptor on static",
+        "Mesh.updateSubMesh: no own descriptor on static",
+        "Mesh.validateMergingMesh: no own descriptor on static",
+        "ModelRenderer.priority: no own descriptor on static",
+        "ModelRenderer.visibility: no own descriptor on static",
+        "Node.addChild: no own descriptor on static",
+        "Node.addComponent: no own descriptor on static",
+        "Node.setPosition: no own descriptor on static",
+        "Node.setRotationFromEuler: no own descriptor on static"
+      ],
+      "observed": 37,
+      "total": 37
+    },
+    "apiProof": [
+      {
+        "api": "Camera",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 10,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Color",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "DirectionalLight",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 8,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Layers",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 2,
+        "via": "read",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 9,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material.initialize",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 27,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material.setProperty",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 4,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.allowDataAccess",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.assign",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.data",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 7,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.destroyRenderingMesh",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 18,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.hash",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.initDefault",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.initialize",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 10,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.jointBufferIndices",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.merge",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.morphRendering",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 1,
+        "via": "read",
+        "mechanism": "instance-data-property",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.renderingSubMeshes",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 6,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.reset",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 10,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.struct",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 27,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.updateSubMesh",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Mesh.validateMergingMesh",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "MeshRenderer",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 29,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "ModelRenderer",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 1,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "ModelRenderer.constructor",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "alias:ModelRenderer",
+        "observedVia": "ModelRenderer",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "ModelRenderer.priority",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "ModelRenderer.visibility",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "no-runtime-error",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 24,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.addChild",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.addComponent",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.setPosition",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.setRotationFromEuler",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Scene",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "createAirApp",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "math.Vec3",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 4,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "alias:Vec3",
+        "observedVia": "Vec3",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "primitives.box",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 7,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "frozen-namespace-member",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "utils.createMesh",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 7,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "frozen-namespace-member",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "expectationGaps": {
+      "transform-equals": {
+        "compared": 0,
+        "graph": 3,
+        "missing": [
+          "Main Camera",
+          "Main Light",
+          "Cube"
+        ]
+      },
+      "material-property": {
+        "compared": 0,
+        "graph": 3,
+        "missing": [
+          "Main Camera",
+          "Main Light",
+          "Cube"
+        ]
+      },
+      "asset-loaded": {
+        "paths": 0,
+        "specAssets": 0,
+        "kinds": 0
+      }
+    },
+    "specDimensions": {
+      "ready": [
+        "scene-ready"
+      ],
+      "functional": [
+        "node-exists",
+        "no-runtime-error"
+      ],
+      "interaction": [],
+      "visual": [
+        "visible-frame"
+      ],
+      "lifecycle": [
+        "resource-released"
+      ],
+      "capability": []
+    },
+    "validatorResults": [
+      {
+        "validatorId": "scene-ready",
+        "state": "PASS",
+        "detail": "sceneId=scene-1 nodeCount=4"
+      },
+      {
+        "validatorId": "node-exists",
+        "state": "PASS",
+        "detail": "3 expected nodes present"
+      },
+      {
+        "validatorId": "no-runtime-error",
+        "state": "PASS",
+        "detail": "clean"
+      },
+      {
+        "validatorId": "visible-frame",
+        "state": "PASS",
+        "detail": "litRatio=1.0000"
+      },
+      {
+        "validatorId": "resource-released",
+        "state": "PASS",
+        "detail": "held=4 leaked=0 reloaded=true litRatio=1.0000 assetUnits=6"
+      }
+    ],
+    "scenarioProbe": null,
+    "probeContracts": null,
+    "lifecycleReport": {
+      "schemaVersion": "example-asset-lifecycle/1",
+      "label": "mesh-lifecycle-ops",
+      "held": 4,
+      "released": true,
+      "leaked": [],
+      "reloaded": true,
+      "errors": [],
+      "runs": 1,
+      "settlement": {
+        "release": {
+          "source": "director-update-then-draw",
+          "frames": [
+            129,
+            130
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 41.5
+        },
+        "reacquire": {
+          "source": "director-update-then-draw",
+          "frames": [
+            131,
+            132
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 31.699999999953434
+        }
+      },
+      "observations": {
+        "released": [
+          {
+            "name": "cube-mesh",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "cube-material",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "mesh-one",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "mesh-two",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          }
+        ],
+        "reacquired": [
+          {
+            "name": "cube-mesh",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "cube-material",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 6
+          },
+          {
+            "name": "mesh-one",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "mesh-two",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          }
+        ]
+      }
+    },
+    "networkAssetsScope": "recorded-server-responses",
+    "networkAssets": [
+      {
+        "path": "/examples/mesh-lifecycle-ops/index.html",
+        "status": 200,
+        "bytes": 1195,
+        "observation": "server-response",
+        "sha256": "4993403070feef64759f501ad3695c086b25cb6904238df144b72b480f491070",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": {
+            "path": "examples/mesh-lifecycle-ops/index.html",
+            "sha256": "b650270639dcd470f53d197ea8e5607f14318dd4e02a081fc0c7dc4d9bfa296a"
+          }
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/4993403070feef64759f501ad3695c086b25cb6904238df144b72b480f491070.body",
+          "bytes": 1195,
+          "sha256": "4993403070feef64759f501ad3695c086b25cb6904238df144b72b480f491070"
+        }
+      },
+      {
+        "path": "/examples/mesh-lifecycle-ops/src/main.ts",
+        "status": 200,
+        "bytes": 11202,
+        "observation": "server-response",
+        "sha256": "3cb39378b30c273ce9ff1fbed74b66ad1e13685170c4f0df8e2881754f939908",
+        "source": {
+          "path": "examples/mesh-lifecycle-ops/src/main.ts",
+          "sha256": "c326eccdc4978a7b4d59b8a8ca4517f0244a0c9c03d1d1d61b56cb9a4776f1c8",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/3cb39378b30c273ce9ff1fbed74b66ad1e13685170c4f0df8e2881754f939908.body",
+          "bytes": 11202,
+          "sha256": "3cb39378b30c273ce9ff1fbed74b66ad1e13685170c4f0df8e2881754f939908"
+        }
+      },
+      {
+        "path": "/__bench-prelude.js",
+        "status": 200,
+        "bytes": 1930,
+        "observation": "server-response",
+        "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+          "bytes": 1930,
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+        }
+      },
+      {
+        "path": "/examples/mesh-lifecycle-ops/cocosair.traced.js",
+        "status": 200,
+        "bytes": 72561,
+        "observation": "server-response",
+        "sha256": "c6674e58769b17ee876b35f03d07c83d35c1520172822649f8e207ec922aeba6",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": null
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/c6674e58769b17ee876b35f03d07c83d35c1520172822649f8e207ec922aeba6.body",
+          "bytes": 72561,
+          "sha256": "c6674e58769b17ee876b35f03d07c83d35c1520172822649f8e207ec922aeba6"
+        }
+      },
+      {
+        "path": "/build/cocosair.module.js",
+        "status": 200,
+        "bytes": 9578780,
+        "observation": "server-response",
+        "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+        "source": {
+          "path": "build/cocosair.module.js",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "kind": "repository-build"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+          "bytes": 9578780,
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+        }
+      },
+      {
+        "path": "/__debug/agent-session.js",
+        "status": 200,
+        "bytes": 178870,
+        "observation": "server-response",
+        "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+          "bytes": 178870,
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+        }
+      }
+    ],
+    "artifact": {
+      "path": "../gallery-main-1798807533369-run2/attempts/mesh-lifecycle-ops/1/images/mesh-lifecycle-ops.png",
+      "bytes": 5104,
+      "hash": "9da80390046f5738"
+    },
+    "assetDigests": [],
+    "nodeCount": 0,
+    "errors": []
+  }
+}

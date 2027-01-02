@@ -1,0 +1,687 @@
+{
+  "schema": "cocos-air.example-evidence-worker/v1",
+  "measuredAt": "2027-01-01T14:14:34.331Z",
+  "runner": "tools/verify/example-spec-browser.cjs",
+  "browser": "chromium",
+  "mode": "spec-driven-v4-supervised-attempt",
+  "instrumentation": "per-api-execution-trace (cocosair.traced.js via importmap)",
+  "candidateFingerprint": "e274d2d6a0ff997a",
+  "apiProofTotals": {
+    "verified": 17,
+    "attested": 0,
+    "unproven": 0
+  },
+  "total": 1,
+  "pass": 1,
+  "fail": 0,
+  "partial": true,
+  "completed": false,
+  "scopePassed": true,
+  "subset": [
+    "ui-api-lifecycle"
+  ],
+  "runPass": 1,
+  "runTotal": 1,
+  "results": [
+    {
+      "id": "ui-api-lifecycle",
+      "result": "PASS",
+      "specFingerprint": "fb73abcb354f",
+      "sourceFingerprint": "59231c951d6a22fd",
+      "candidateFingerprint": "e274d2d6a0ff997a",
+      "instrumentation": {
+        "name": "cocosair.traced.js",
+        "exports": 747,
+        "unitCount": 17,
+        "bytes": 69877,
+        "hash": "3fb45017107f62aa",
+        "notes": [
+          "Label.onDestroy: no own descriptor on static",
+          "Sprite.onDestroy: no own descriptor on static",
+          "UIRenderer.destroyRenderData: no own descriptor on static",
+          "UIRenderer.onDestroy: no own descriptor on static",
+          "UIRenderer.onRestore: no own descriptor on static",
+          "Widget.editorBottom: no own descriptor on static",
+          "Widget.editorHorizontalCenter: no own descriptor on static",
+          "Widget.editorLeft: no own descriptor on static",
+          "Widget.editorRight: no own descriptor on static",
+          "Widget.editorTop: no own descriptor on static",
+          "Widget.editorVerticalCenter: no own descriptor on static",
+          "Widget.onDestroy: no own descriptor on static",
+          "Widget.onDisable: no own descriptor on static",
+          "Widget.onEnable: no own descriptor on static"
+        ],
+        "observed": 17,
+        "total": 17
+      },
+      "apiProof": [
+        {
+          "api": "Label.onDestroy",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Sprite.onDestroy",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "UIRenderer",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 5,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "UIRenderer.constructor",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "alias:UIRenderer",
+          "observedVia": "UIRenderer",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "UIRenderer.destroyRenderData",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 13,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "UIRenderer.onDestroy",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 3,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "UIRenderer.onRestore",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Widget.AlignMode",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 0,
+          "reads": 2,
+          "via": "read",
+          "mechanism": "data-property",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Widget.editorBottom",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Widget.editorHorizontalCenter",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Widget.editorLeft",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Widget.editorRight",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Widget.editorTop",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 3,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Widget.editorVerticalCenter",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Widget.onDestroy",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Widget.onDisable",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 3,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Widget.onEnable",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 5,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "no-runtime-error",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "expectationGaps": {
+        "transform-equals": {
+          "compared": 0,
+          "graph": 3,
+          "missing": [
+            "Canvas",
+            "UICamera",
+            "TitleLabel"
+          ]
+        },
+        "material-property": {
+          "compared": 0,
+          "graph": 3,
+          "missing": [
+            "Canvas",
+            "UICamera",
+            "TitleLabel"
+          ]
+        },
+        "asset-loaded": {
+          "paths": 0,
+          "specAssets": 0,
+          "kinds": 0
+        }
+      },
+      "specDimensions": {
+        "ready": [
+          "scene-ready"
+        ],
+        "functional": [
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "interaction": [],
+        "visual": [
+          "visible-frame"
+        ],
+        "lifecycle": [
+          "resource-released"
+        ],
+        "capability": []
+      },
+      "validatorResults": [
+        {
+          "validatorId": "scene-ready",
+          "state": "PASS",
+          "detail": "sceneId=scene-1 nodeCount=8"
+        },
+        {
+          "validatorId": "node-exists",
+          "state": "PASS",
+          "detail": "3 expected nodes present"
+        },
+        {
+          "validatorId": "no-runtime-error",
+          "state": "PASS",
+          "detail": "clean"
+        },
+        {
+          "validatorId": "visible-frame",
+          "state": "PASS",
+          "detail": "litRatio=1.0000"
+        },
+        {
+          "validatorId": "resource-released",
+          "state": "PASS",
+          "detail": "held=4 leaked=0 reloaded=true litRatio=1.0000 assetUnits=8"
+        },
+        {
+          "validatorId": "post-close-no-runtime-error",
+          "state": "PASS",
+          "detail": "0 runtime errors through physical close"
+        }
+      ],
+      "scenarioProbe": {
+        "id": "ui-api-lifecycle",
+        "ready": true,
+        "ok": true,
+        "checks": [
+          {
+            "name": "widget-editor-values",
+            "ok": true,
+            "detail": "28,0,24,24,0,0"
+          },
+          {
+            "name": "widget-align-mode",
+            "ok": true
+          },
+          {
+            "name": "ui-renderer-constructor",
+            "ok": true
+          }
+        ],
+        "apiState": {
+          "alignMode": true,
+          "editorValuesFinite": true
+        },
+        "hooks": {
+          "widgetEnable": 2,
+          "widgetDisable": 1,
+          "widgetDestroy": 0,
+          "rendererDestroy": 0,
+          "spriteDestroy": 0,
+          "labelDestroy": 0
+        }
+      },
+      "probeContracts": null,
+      "lifecycleReport": {
+        "schemaVersion": "example-asset-lifecycle/1",
+        "label": "ui-api-lifecycle",
+        "held": 4,
+        "released": true,
+        "leaked": [],
+        "reloaded": true,
+        "errors": [],
+        "runs": 1,
+        "settlement": {
+          "release": {
+            "source": "director-update-then-draw",
+            "frames": [
+              133,
+              134
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 24.5
+          },
+          "reacquire": {
+            "source": "director-update-then-draw",
+            "frames": [
+              135,
+              136
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 32.60000000009313
+          }
+        },
+        "observations": {
+          "released": [
+            {
+              "name": "WidgetLifecycleProbe",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "UIRendererLifecycleProbe",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "SpriteLifecycleProbe",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "LabelLifecycleProbe",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            }
+          ],
+          "reacquired": [
+            {
+              "name": "WidgetLifecycleProbe",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "UIRendererLifecycleProbe",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "SpriteLifecycleProbe",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "LabelLifecycleProbe",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            }
+          ]
+        }
+      },
+      "networkAssetsScope": "recorded-server-responses",
+      "networkAssets": [
+        {
+          "path": "/examples/ui-api-lifecycle/index.html",
+          "status": 200,
+          "bytes": 827,
+          "observation": "server-response",
+          "sha256": "368eef8ef49696978297e6489096cfc27b2f41e95e26ca58075748bfff6ad014",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": {
+              "path": "examples/ui-api-lifecycle/index.html",
+              "sha256": "0a69d8683001ac3dd72870f2d90b44746e9cc5c1278aafd31da1b9aafa8e72d3"
+            }
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/368eef8ef49696978297e6489096cfc27b2f41e95e26ca58075748bfff6ad014.body",
+            "bytes": 827,
+            "sha256": "368eef8ef49696978297e6489096cfc27b2f41e95e26ca58075748bfff6ad014"
+          }
+        },
+        {
+          "path": "/examples/ui-api-lifecycle/src/main.ts",
+          "status": 200,
+          "bytes": 10445,
+          "observation": "server-response",
+          "sha256": "27eca09535bb6eb2803e81325a07857528373a6f9562e67941e0219a373882b3",
+          "source": {
+            "path": "examples/ui-api-lifecycle/src/main.ts",
+            "sha256": "dd8fdf9290b8b35162b18827fd866c4b5f15588b19120029c0f9e6b4f0b7e0cd",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/27eca09535bb6eb2803e81325a07857528373a6f9562e67941e0219a373882b3.body",
+            "bytes": 10445,
+            "sha256": "27eca09535bb6eb2803e81325a07857528373a6f9562e67941e0219a373882b3"
+          }
+        },
+        {
+          "path": "/__bench-prelude.js",
+          "status": 200,
+          "bytes": 1930,
+          "observation": "server-response",
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+            "bytes": 1930,
+            "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+          }
+        },
+        {
+          "path": "/examples/ui-api-lifecycle/cocosair.traced.js",
+          "status": 200,
+          "bytes": 70943,
+          "observation": "server-response",
+          "sha256": "3fb45017107f62aaef5f1e4590479f7f2b3a0a4c1463824b2985d69c2548dffa",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": null
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/3fb45017107f62aaef5f1e4590479f7f2b3a0a4c1463824b2985d69c2548dffa.body",
+            "bytes": 70943,
+            "sha256": "3fb45017107f62aaef5f1e4590479f7f2b3a0a4c1463824b2985d69c2548dffa"
+          }
+        },
+        {
+          "path": "/build/cocosair.module.js",
+          "status": 200,
+          "bytes": 9578780,
+          "observation": "server-response",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "source": {
+            "path": "build/cocosair.module.js",
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+            "kind": "repository-build"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+            "bytes": 9578780,
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+          }
+        },
+        {
+          "path": "/__debug/agent-session.js",
+          "status": 200,
+          "bytes": 178870,
+          "observation": "server-response",
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+            "bytes": 178870,
+            "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+          }
+        }
+      ],
+      "artifact": {
+        "path": "../gallery-main-1798807533369-run2/attempts/ui-api-lifecycle/1/images/ui-api-lifecycle.png",
+        "bytes": 4786,
+        "hash": "ec03cc59880dd947"
+      },
+      "assetDigests": [],
+      "nodeCount": 0,
+      "errors": [],
+      "closure": {
+        "schemaVersion": "example-close-result/2",
+        "result": "CLOSED"
+      },
+      "functionalResult": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/ui-api-lifecycle/1/images/ui-api-lifecycle-primary.functional.json",
+        "bytes": 17726,
+        "sha256": "7c7a18fc7f884450ed475c97e4c39de67c3db79f7549d96f59973fcc0c258c14",
+        "completed": true,
+        "result": "PASS"
+      }
+    }
+  ]
+}

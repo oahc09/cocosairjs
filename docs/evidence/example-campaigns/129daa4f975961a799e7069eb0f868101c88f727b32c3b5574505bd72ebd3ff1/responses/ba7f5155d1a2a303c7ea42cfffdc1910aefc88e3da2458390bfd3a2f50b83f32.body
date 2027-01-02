@@ -1,0 +1,340 @@
+// ../../../tmp/v11-example-w8OhFo/examples/point-cloud-basics/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  Color,
+  MeshRenderer,
+  Material,
+  EffectAsset,
+  Vec4,
+  gfx,
+  utils,
+  director as director2,
+  Director as Director2,
+  Layers
+} from "cocosair";
+
+// ../../../tmp/v11-example-w8OhFo/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-w8OhFo/examples/point-cloud-basics/src/main.ts
+var probe = {
+  id: "point-cloud-basics",
+  ready: false,
+  ok: false,
+  checks: [],
+  state: {}
+};
+window.__trialProbe = probe;
+function check(name, ok, detail) {
+  probe.checks.push({ name, ok, detail });
+  if (!ok) throw new Error(`[point-cloud-basics] ${name}: ${detail}`);
+}
+async function main() {
+  const response = await fetch(new URL("point.effect.json", document.baseURI));
+  if (!response.ok) throw new Error(`effect JSON: HTTP ${response.status}`);
+  const effectJson = await response.json();
+  const app = await createAirApp({ canvas: "#GameCanvas" });
+  window.__airApp = app;
+  const scene = new Scene("Points and lines");
+  const cameraNode = new Node("Main Camera");
+  cameraNode.setPosition(0, 0, 5);
+  scene.addChild(cameraNode);
+  const camera = cameraNode.addComponent(Camera);
+  camera.projection = Camera.ProjectionType.ORTHO;
+  camera.orthoHeight = 1.8;
+  camera.visibility = Layers.Enum.DEFAULT;
+  camera.clearColor = new Color(16, 18, 25, 255);
+  camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  camera.near = 0.1;
+  camera.far = 20;
+  let effects = [];
+  let meshes = [];
+  let materials = [];
+  let nodes = [];
+  function build() {
+    const points = [];
+    for (let row = 0; row < 4; row++)
+      for (let col = 0; col < 12; col++) points.push(-1.5 + col * (3 / 11), 0.35 + row * 0.24, 0);
+    const lines = [];
+    const canvas = document.getElementById("GameCanvas");
+    const worldPerPixel = 2 * camera.orthoHeight / canvas.height;
+    for (let row = 0; row < 4; row++) {
+      const y = -0.35 - row * 0.24;
+      const screenY = canvas.height / 2 - y / worldPerPixel;
+      const alignedY = (canvas.height / 2 - (Math.floor(screenY) + 0.5)) * worldPerPixel;
+      lines.push(-1.5, alignedY, 0, 1.5, alignedY, 0);
+    }
+    for (const [name, positions, primitiveMode, tint] of [
+      ["PointCloud", points, gfx.PrimitiveMode.POINT_LIST, new Vec4(0.1, 0.8, 1, 1)],
+      ["LineGrid", lines, gfx.PrimitiveMode.LINE_LIST, new Vec4(1, 0.35, 0.05, 1)]
+    ]) {
+      const json = JSON.parse(JSON.stringify(effectJson));
+      json.name += name;
+      json.techniques[0].passes[0].primitive = primitiveMode;
+      json.techniques[0].passes[0].program += name;
+      json.shaders[0].name = json.techniques[0].passes[0].program;
+      json.shaders[0].hash += primitiveMode;
+      const effect = Object.assign(new EffectAsset(), json);
+      effect.onLoaded();
+      const material = new Material();
+      material.initialize({ effectAsset: effect });
+      material.setProperty("tint", tint);
+      const mesh = utils.createMesh({ positions: [...positions], primitiveMode }, void 0, {
+        calculateBounds: true
+      });
+      const node = new Node(name);
+      scene.addChild(node);
+      const renderer = node.addComponent(MeshRenderer);
+      renderer.mesh = mesh;
+      renderer.setSharedMaterial(material, 0);
+      check(
+        `topology-${name}`,
+        mesh.struct.primitives[0].primitiveMode === primitiveMode && material.passes[0].primitive === primitiveMode,
+        `mesh and pass = ${primitiveMode}`
+      );
+      effects.push(effect);
+      meshes.push(mesh);
+      materials.push(material);
+      nodes.push(node);
+    }
+  }
+  function release() {
+    for (const node of nodes) node.destroy();
+    for (const material of materials) material.destroy();
+    for (const mesh of meshes) mesh.destroy();
+    for (const effect of effects) {
+      EffectAsset.remove(effect);
+      effect.destroy();
+    }
+    nodes = [];
+    materials = [];
+    meshes = [];
+    effects = [];
+  }
+  const held = () => [
+    ...effects.map((ref, i) => ({ name: `effect-${i}`, ref })),
+    ...meshes.map((ref, i) => ({ name: `mesh-${i}`, ref })),
+    ...materials.map((ref, i) => ({ name: `material-${i}`, ref }))
+  ];
+  build();
+  app.run(scene);
+  function pixels() {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        director2.off(Director2.EVENT_AFTER_DRAW, sample);
+        reject(new Error("no rendered frame"));
+      }, 8e3);
+      function sample() {
+        director2.off(Director2.EVENT_AFTER_DRAW, sample);
+        clearTimeout(timer);
+        try {
+          const canvas = document.getElementById("GameCanvas");
+          const copy = document.createElement("canvas");
+          copy.width = canvas.width;
+          copy.height = canvas.height;
+          const ctx = copy.getContext("2d");
+          ctx.drawImage(canvas, 0, 0);
+          const data = ctx.getImageData(0, 0, copy.width, copy.height).data;
+          let cyan = 0;
+          let orange = 0;
+          for (let y = 0; y < copy.height; y++)
+            for (let x = 0; x < copy.width; x++) {
+              const i = (y * copy.width + x) * 4;
+              if (y < copy.height / 2 && data[i + 2] > 180 && data[i + 1] > 140 && data[i] < 80) cyan++;
+              if (y >= copy.height / 2 && data[i] > 180 && data[i + 1] > 50 && data[i + 2] < 80) orange++;
+            }
+          resolve({ cyan, orange });
+        } catch (error) {
+          reject(error);
+        }
+      }
+      director2.on(Director2.EVENT_AFTER_DRAW, sample);
+    });
+  }
+  const initial = await pixels();
+  probe.state.initial = initial;
+  check("points-visible", initial.cyan > 300, JSON.stringify(initial));
+  check("lines-visible", initial.orange > 100, JSON.stringify(initial));
+  materials[0].setProperty("params", new Vec4(16, 0, 0, 0));
+  const larger = await pixels();
+  probe.state.larger = larger;
+  check("point-size-pixel-change", larger.cyan > initial.cyan * 2, JSON.stringify({ initial, larger }));
+  materials[0].setProperty("params", new Vec4(8, 0, 0, 0));
+  installAssetLifecycle({
+    label: "point-cloud-basics",
+    hold: held,
+    release,
+    reacquire: async () => {
+      build();
+      await pixels();
+      return held();
+    }
+  });
+  window.__pointCloudProbe = { pixels, release, rebuild: build };
+  window.__probe = async () => {
+    const live = await pixels();
+    return {
+      meshPrimitive: meshes.map((m) => m.struct.primitives[0].primitiveMode),
+      passPrimitive: materials.map((m) => m.passes[0].primitive),
+      livePixels: live,
+      initialPixels: probe.state.initial,
+      largerPixels: probe.state.larger,
+      canvas: { width: app.canvas.width, height: app.canvas.height }
+    };
+  };
+  probe.ready = true;
+  probe.ok = true;
+}
+main().catch((error) => {
+  probe.ready = true;
+  probe.ok = false;
+  probe.state.fatal = String(error);
+  throw error;
+});

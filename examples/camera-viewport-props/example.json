@@ -78,7 +78,10 @@
     "visual": "深蓝底（clearColor 28,36,52）三件套场景：居中立方体（颜色 155,215,205）、方向光、透视相机。"
   },
   "api": {
-    "primary": ["Camera.postProcess", "renderer.scene.Camera.pipeline"],
+    "primary": [
+      "Camera.postProcess",
+      "renderer.scene.Camera.pipeline"
+    ],
     "supporting": [
       "createAirApp",
       "Scene",
@@ -184,7 +187,9 @@
       "Camera.onDestroy",
       "Camera.convertToUINode"
     ],
-    "forbiddenShortcut": ["不得以 console 断言替代 __probe readback；readback 值必须确定性可比对。"],
+    "forbiddenShortcut": [
+      "不得以 console 断言替代 __probe readback；readback 值必须确定性可比对。"
+    ],
     "evidence": [
       {
         "api": "createAirApp",
@@ -521,21 +526,34 @@
   "assets": [],
   "scene": {
     "expectedGraph": {
-      "nodes": ["Main Camera", "Main Light", "Cube"]
+      "nodes": [
+        "Main Camera",
+        "Main Light",
+        "Cube"
+      ]
     }
   },
   "interaction": {
     "steps": []
   },
   "validation": {
-    "functional": ["node-exists", "no-runtime-error"],
-    "lifecycle": ["resource-released"],
+    "functional": [
+      "node-exists",
+      "no-runtime-error"
+    ],
+    "lifecycle": [
+      "resource-released"
+    ],
     "interaction": [],
-    "visual": ["visible-frame"],
+    "visual": [
+      "visible-frame"
+    ],
     "capability": []
   },
   "ready": {
-    "validators": ["scene-ready"]
+    "validators": [
+      "scene-ready"
+    ]
   },
   "coverage": {
     "benchmarkRefs": [],
@@ -549,7 +567,7 @@
   "promotion": {
     "spec": "a326405c616f",
     "source": "57978adce068771d",
-    "candidate": "0a6c249084b50f2f",
+    "candidate": "e274d2d6a0ff997a",
     "verified": 55,
     "attested": 0,
     "units": 55

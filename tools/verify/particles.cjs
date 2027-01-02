@@ -23,6 +23,7 @@ const inputs = [
     path.resolve(__dirname, 'example-probe-source-binding.cjs'),
     __filename,
     path.join(root, 'src/air/particles.ts'),
+    path.join(root, 'src/air/rendering/soft-particles.ts'),
     path.join(root, 'src/air/index.ts'),
     path.join(root, 'src/cocos/particle/renderer/trail.ts'),
     path.join(root, 'src/cocos/particle/animator/texture-animation.ts'),
@@ -299,6 +300,45 @@ const timer = setTimeout(() => {
             report.lateTrail.initiallyDisabled && report.lateTrail.indices > 0,
             'initially disabled trail must initialize material and draw when enabled later',
         );
+        report.largeTrail = await page.evaluate(async () => {
+            const { a, scene, step, gl } = rig;
+            const count = 10000;
+            const burst = new a.Burst();
+            burst.repeatCount = 1;
+            burst.count.constant = count;
+            const system = a.createAirParticleSystem({
+                parent: scene,
+                configure(p) {
+                    p.capacity = count;
+                    p.duration = 2;
+                    p.loop = false;
+                    p.rateOverTime.constant = 0;
+                    p.bursts = [burst];
+                    p.startLifetime.constant = 3600;
+                    p.startSpeed.constant = 0.65;
+                    p.trailModule.lifeTime.constant = 0.13;
+                    p.trailModule.minParticleDistance = 0.008;
+                    p.trailModule.enable = true;
+                },
+            });
+            await step(8);
+            const ia = system.trailModule.getModel().subModels[0].inputAssembler;
+            const native = [ia.vertexBuffers[0], ia.indexBuffer].map((buffer) => buffer.getGpuBuffer().glBuffer);
+            const evidence = {
+                live: system.getParticleCount(),
+                indices: ia.indexCount,
+                indexStride: ia.indexBuffer.stride,
+                bytes: ia.indexBuffer.size + ia.vertexBuffers[0].size,
+                nativeAlive: native.every((buffer) => gl.isBuffer(buffer)),
+            };
+            system.node.destroy();
+            await step(2);
+            return { ...evidence, released: native.every((buffer) => !gl.isBuffer(buffer)) };
+        });
+        assert.equal(report.largeTrail.live, 10000);
+        assert.equal(report.largeTrail.indexStride, 4);
+        assert.ok(report.largeTrail.indices > 65535 && report.largeTrail.bytes < 32 * 1024 * 1024);
+        assert.ok(report.largeTrail.nativeAlive && report.largeTrail.released);
         report.release = await page.evaluate(async () => {
             const { a, cpu, gpu, deleted, gl, step, scene, make } = rig;
             const bufferBefore = deleted.buffers.length,

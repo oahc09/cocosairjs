@@ -1,0 +1,315 @@
+// ../../../tmp/v11-example-tRxOFo/examples/gltf-clearcoat/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  Layers,
+  Vec3,
+  Color,
+  frameObject,
+  GLTFLoader
+} from "cocosair";
+
+// ../../../tmp/v11-example-tRxOFo/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-tRxOFo/examples/gltf-clearcoat/src/main.ts
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("gltf-clearcoat");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 1.2, 7.5));
+cameraNode.setRotationFromEuler(-5, 0, 0);
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(22, 28, 44, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var keyNode = new Node("Main Light");
+scene.addChild(keyNode);
+keyNode.setPosition(new Vec3(0, 6, 4));
+keyNode.setRotationFromEuler(-50, 0, 0);
+var key = keyNode.addComponent(DirectionalLight);
+key.illuminance = 75e3;
+var fillNode = new Node("Fill Light");
+scene.addChild(fillNode);
+fillNode.setPosition(new Vec3(-5, 2, -4));
+fillNode.setRotationFromEuler(-5, 60, 0);
+var fill = fillNode.addComponent(DirectionalLight);
+fill.illuminance = 15e3;
+function sphereGeo(radius, widthSeg, heightSeg) {
+  var positions = [], normals = [], indices = [];
+  for (var y = 0; y <= heightSeg; y++) {
+    var v2 = y / heightSeg, theta = v2 * Math.PI;
+    for (var x = 0; x <= widthSeg; x++) {
+      var u = x / widthSeg, phi = u * Math.PI * 2;
+      var nx = Math.sin(theta) * Math.cos(phi), ny = Math.cos(theta), nz = Math.sin(theta) * Math.sin(phi);
+      positions.push(nx * radius, ny * radius, nz * radius);
+      normals.push(nx, ny, nz);
+    }
+  }
+  for (var yy = 0; yy < heightSeg; yy++) {
+    for (var xx = 0; xx < widthSeg; xx++) {
+      var a = yy * (widthSeg + 1) + xx, b = a + widthSeg + 1;
+      indices.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+  return { positions, normals, indices };
+}
+var geo = sphereGeo(1, 24, 16);
+function floatBytes(arr) {
+  var f = new Float32Array(arr);
+  return new Uint8Array(f.buffer);
+}
+function u16Bytes(arr) {
+  var u = new Uint16Array(arr);
+  return new Uint8Array(u.buffer);
+}
+var posB = floatBytes(geo.positions);
+var nrmB = floatBytes(geo.normals);
+var idxB = u16Bytes(geo.indices);
+var o1 = posB.length;
+var o2 = o1 + nrmB.length;
+var total = o2 + idxB.length;
+var all = new Uint8Array(total);
+all.set(posB, 0);
+all.set(nrmB, o1);
+all.set(idxB, o2);
+var bin = "";
+for (v of all) {
+  bin += String.fromCharCode(v);
+}
+var v;
+var EXT = "KHR_materials_clearcoat";
+var factors = [0, 0.5, 1];
+var gltf = {
+  asset: { version: "2.0" },
+  extensionsUsed: [EXT],
+  buffers: [{ byteLength: total, uri: "data:application/octet-stream;base64," + btoa(bin) }],
+  bufferViews: [
+    { buffer: 0, byteOffset: 0, byteLength: o1 },
+    { buffer: 0, byteOffset: o1, byteLength: o2 - o1 },
+    { buffer: 0, byteOffset: o2, byteLength: total - o2 }
+  ],
+  accessors: [
+    {
+      bufferView: 0,
+      componentType: 5126,
+      count: geo.positions.length / 3,
+      type: "VEC3",
+      min: [-1, -1, -1],
+      max: [1, 1, 1]
+    },
+    { bufferView: 1, componentType: 5126, count: geo.normals.length / 3, type: "VEC3" },
+    { bufferView: 2, componentType: 5123, count: geo.indices.length, type: "SCALAR" }
+  ],
+  materials: factors.map(function(f) {
+    return {
+      name: "clearcoat-" + f,
+      pbrMetallicRoughness: {
+        baseColorFactor: [0.55, 0.62, 0.72, 1],
+        metallicFactor: 0.15,
+        roughnessFactor: 0.5
+      },
+      extensions: { [EXT]: { clearcoatFactor: f, clearcoatRoughnessFactor: 0.12 } }
+    };
+  }),
+  meshes: factors.map(function(_f, i) {
+    return { primitives: [{ attributes: { POSITION: 0, NORMAL: 1 }, indices: 2, material: i }] };
+  }),
+  nodes: factors.map(function(_f, i) {
+    return {
+      name: "Sphere-Co-" + String(factors[i]).replace(".", "_"),
+      mesh: i,
+      translation: [(i - 1) * 2.6, 0, 0]
+    };
+  }),
+  scenes: [{ nodes: [0, 1, 2] }],
+  scene: 0
+};
+var asset;
+var instance;
+async function acquire() {
+  asset = await new GLTFLoader().parseAsync(JSON.stringify(gltf));
+  instance = asset.instantiate();
+  scene.addChild(instance.root);
+  frameObject(camera, instance.root);
+  var coats = asset.materials.map(function(m) {
+    return m.getProperty ? m.getProperty("airClearcoat") !== void 0 ? "ok" : "parsed" : "n/a";
+  });
+  console.log("[gltf-clearcoat] factors", factors, "property states", coats);
+  window.__clearcoatState = { factors, materials: asset.materials.length };
+  return [
+    { name: "GLTFAsset(clearcoat)", ref: asset },
+    { name: "instance.root", ref: instance.root }
+  ];
+}
+await acquire();
+var panel2 = document.createElement("div");
+panel2.style.cssText = "position:fixed;left:10px;top:8px;color:#9cd;font:13px monospace";
+document.body.appendChild(panel2);
+panel2.textContent = "clearcoatFactor: 0 | 0.5 | 1.0  (left \u2192 right)";
+installAssetLifecycle({
+  label: "gltf-clearcoat",
+  hold: () => [
+    { name: "GLTFAsset(clearcoat)", ref: asset },
+    { name: "instance.root", ref: instance.root }
+  ],
+  release: () => {
+    instance.dispose();
+    asset.destroy();
+  },
+  reacquire: acquire
+});
+app.run(scene);

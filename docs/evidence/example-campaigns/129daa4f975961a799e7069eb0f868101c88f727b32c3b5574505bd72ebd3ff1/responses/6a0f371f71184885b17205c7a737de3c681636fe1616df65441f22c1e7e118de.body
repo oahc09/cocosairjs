@@ -1,0 +1,968 @@
+// ../../../tmp/v11-example-w2WTyM/examples/contra-action/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  MeshRenderer,
+  Camera,
+  Component,
+  Layers,
+  Vec3,
+  Color,
+  Material,
+  utils,
+  primitives,
+  Texture2D,
+  input,
+  Input,
+  KeyCode,
+  isValid as isValid2,
+  assetManager,
+  AudioSource
+} from "cocosair";
+
+// ../../../tmp/v11-example-w2WTyM/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-w2WTyM/examples/shared/canvas-texture.js
+function copyCanvasRows(image, target) {
+  const stride = image.width * 4;
+  if (target.length !== image.data.length) throw new Error("canvas texture buffer size mismatch");
+  for (let y = 0; y < image.height; y++) {
+    target.set(image.data.subarray(y * stride, (y + 1) * stride), (image.height - 1 - y) * stride);
+  }
+}
+
+// ../../../tmp/v11-example-w2WTyM/examples/contra-action/src/main.ts
+var probe = {
+  id: "contra-action",
+  ready: false,
+  ok: false,
+  clickPhaseDone: false,
+  checks: [],
+  state: {}
+};
+window.__trialProbe = probe;
+function pcheck(name, ok, detail) {
+  probe.checks.push({ name, ok: !!ok, detail });
+  if (!ok) {
+    throw new Error("[contra-action] assertion failed: " + name + " \u2014 " + detail);
+  }
+}
+var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+var LEVEL_W = 60;
+var VIEW_CELLS = 16;
+var FIXED_DT = 1 / 60;
+var GRAVITY = 22;
+var JUMP_V = 9;
+var RUN_SPEED = 5;
+var BULLET_SPEED = 16;
+var POOL_P = 8;
+var POOL_E = 4;
+var INVULN_STEPS = 90;
+function buildTerrain() {
+  const h = new Array(LEVEL_W).fill(2);
+  h[16] = 0;
+  h[17] = 0;
+  h[40] = 0;
+  h[41] = 0;
+  for (let x = 22; x <= 26; x++) {
+    h[x] = 3;
+  }
+  for (let x = 32; x <= 36; x++) {
+    h[x] = 3;
+  }
+  return h;
+}
+var ContraGame = class {
+  terrain = buildTerrain();
+  px = 2;
+  py = 2;
+  vx = 0;
+  vy = 0;
+  facing = 1;
+  hp = 3;
+  onGround = true;
+  invuln = 0;
+  fireCd = 0;
+  state = "idle";
+  gameState = "playing";
+  steps = 0;
+  scrollX = 0;
+  apexY = 0;
+  kills = 0;
+  shotsFired = 0;
+  bulletsSpent = 0;
+  hitsTaken = 0;
+  invulnSaves = 0;
+  deaths = 0;
+  flagX = 56;
+  cmd = { left: false, right: false, jump: false, fire: false };
+  enemies = [];
+  pBullets = [];
+  eBullets = [];
+  onChange = null;
+  reset() {
+    this.px = 2;
+    this.py = this.groundAt(2);
+    this.vx = 0;
+    this.vy = 0;
+    this.facing = 1;
+    this.hp = 3;
+    this.onGround = true;
+    this.invuln = 0;
+    this.fireCd = 0;
+    this.state = "idle";
+    this.gameState = "playing";
+    this.steps = 0;
+    this.scrollX = 0;
+    this.apexY = 0;
+    this.kills = 0;
+    this.shotsFired = 0;
+    this.bulletsSpent = 0;
+    this.hitsTaken = 0;
+    this.invulnSaves = 0;
+    this.cmd = { left: false, right: false, jump: false, fire: false };
+    this.enemies = [
+      { kind: "walker", x: 12, y: 2, home: 12, dir: -1, alive: true, cooldown: 0 },
+      { kind: "walker", x: 24, y: 3, home: 24, dir: 1, alive: true, cooldown: 0 },
+      { kind: "walker", x: 34, y: 3, home: 34, dir: -1, alive: true, cooldown: 0 },
+      { kind: "turret", x: 44, y: 2, home: 44, dir: -1, alive: true, cooldown: 60 },
+      { kind: "walker", x: 48, y: 2, home: 48, dir: 1, alive: true, cooldown: 0 }
+    ];
+    this.pBullets = [];
+    for (let i = 0; i < POOL_P; i++) {
+      this.pBullets.push({ active: false, x: 0, y: 0, dx: 0 });
+    }
+    this.eBullets = [];
+    for (let i = 0; i < POOL_E; i++) {
+      this.eBullets.push({ active: false, x: 0, y: 0, dx: 0 });
+    }
+    this.emit();
+  }
+  groundAt(x) {
+    const c = Math.max(0, Math.min(LEVEL_W - 1, Math.floor(x)));
+    return this.terrain[c];
+  }
+  step() {
+    if (this.gameState !== "playing") {
+      return;
+    }
+    this.steps++;
+    const wasAir = !this.onGround;
+    this.vx = 0;
+    if (this.cmd.left) {
+      this.vx = -RUN_SPEED;
+      this.facing = -1;
+    }
+    if (this.cmd.right) {
+      this.vx = RUN_SPEED;
+      this.facing = 1;
+    }
+    if (this.cmd.jump && this.onGround) {
+      this.vy = JUMP_V;
+      this.onGround = false;
+      this.apexY = this.py;
+    }
+    this.px += this.vx * FIXED_DT;
+    this.px = Math.max(0.5, Math.min(LEVEL_W - 0.5, this.px));
+    this.vy -= GRAVITY * FIXED_DT;
+    this.py += this.vy * FIXED_DT;
+    const g = this.groundAt(this.px);
+    if (this.py <= g && this.vy <= 0) {
+      this.py = g;
+      this.vy = 0;
+      this.onGround = true;
+    } else if (this.py > g) {
+      this.onGround = false;
+    }
+    if (g === 0 && this.py <= -1) {
+      this.damage();
+      if (this.gameState === "playing") {
+        this.px = Math.max(0.5, this.px - 3);
+        this.py = this.groundAt(this.px) + 1;
+        this.vy = 0;
+      }
+    }
+    if (!this.onGround) {
+      this.apexY = Math.max(this.apexY, this.py);
+    }
+    if (this.fireCd > 0) {
+      this.fireCd--;
+    }
+    if (this.cmd.fire && this.fireCd === 0) {
+      this.fire();
+    }
+    if (this.invuln > 0) {
+      this.invuln--;
+    }
+    if (!this.onGround) {
+      this.state = "air";
+    } else if (this.vx !== 0) {
+      this.state = "run";
+    } else {
+      this.state = "idle";
+    }
+    void wasAir;
+    for (const e of this.enemies) {
+      if (!e.alive) {
+        continue;
+      }
+      if (e.kind === "walker") {
+        e.x += e.dir * 1.2 * FIXED_DT;
+        if (Math.abs(e.x - e.home) > 2) {
+          e.dir = -e.dir;
+        }
+        e.y = this.groundAt(e.x);
+      } else {
+        e.y = this.groundAt(e.x);
+        if (e.cooldown > 0) {
+          e.cooldown--;
+        } else if (Math.abs(e.x - this.px) < 12 && Math.abs(e.y - this.py) < 2) {
+          const b = this.eBullets.find((bb) => !bb.active);
+          if (b) {
+            b.active = true;
+            b.x = e.x;
+            b.y = e.y + 0.5;
+            b.dx = this.px > e.x ? 8 : -8;
+          }
+          e.cooldown = 120;
+        }
+      }
+      if (Math.abs(e.x - this.px) < 0.7 && Math.abs(e.y + 0.4 - this.py) < 0.9) {
+        this.damage();
+      }
+    }
+    for (const b of this.pBullets) {
+      if (!b.active) {
+        continue;
+      }
+      b.x += b.dx * BULLET_SPEED * FIXED_DT;
+      if (b.x < this.scrollX - 1 || b.x > this.scrollX + VIEW_CELLS + 1 || this.groundAt(b.x) > b.y) {
+        b.active = false;
+        this.bulletsSpent++;
+        continue;
+      }
+      for (const e of this.enemies) {
+        if (e.alive && Math.abs(e.x - b.x) < 0.6 && Math.abs(e.y + 0.4 - b.y) < 0.7) {
+          e.alive = false;
+          b.active = false;
+          this.bulletsSpent++;
+          this.kills++;
+          break;
+        }
+      }
+    }
+    for (const b of this.eBullets) {
+      if (!b.active) {
+        continue;
+      }
+      b.x += b.dx * FIXED_DT;
+      if (b.x < 0 || b.x > LEVEL_W || this.groundAt(b.x) > b.y) {
+        b.active = false;
+        continue;
+      }
+      if (Math.abs(b.x - this.px) < 0.5 && Math.abs(b.y - (this.py + 0.4)) < 0.6) {
+        b.active = false;
+        this.damage();
+      }
+    }
+    const target = Math.max(0, Math.min(LEVEL_W - VIEW_CELLS, this.px - VIEW_CELLS / 2));
+    this.scrollX = target;
+    if (this.px >= this.flagX) {
+      this.gameState = "won";
+    }
+    this.emit();
+  }
+  fire() {
+    if (this.fireCd > 0) {
+      return false;
+    }
+    const b = this.pBullets.find((bb) => !bb.active);
+    if (!b) {
+      return false;
+    }
+    b.active = true;
+    b.x = this.px + this.facing * 0.5;
+    b.y = this.py + 0.5;
+    b.dx = this.facing;
+    this.fireCd = 12;
+    this.shotsFired++;
+    return true;
+  }
+  damage() {
+    if (this.invuln > 0) {
+      this.invulnSaves++;
+      return;
+    }
+    this.hp--;
+    this.hitsTaken++;
+    this.invuln = INVULN_STEPS;
+    this.state = "hurt";
+    if (this.hp <= 0) {
+      this.hp = 0;
+      this.state = "dead";
+      this.gameState = "over";
+      this.deaths++;
+    }
+  }
+  runSteps(n, cmd) {
+    if (cmd) {
+      Object.assign(this.cmd, cmd);
+    }
+    for (let i = 0; i < n && this.gameState === "playing"; i++) {
+      this.step();
+    }
+  }
+  runUntil(pred, maxSteps, cmd) {
+    if (cmd) {
+      Object.assign(this.cmd, cmd);
+    }
+    for (let i = 0; i < maxSteps && this.gameState === "playing"; i++) {
+      if (pred()) {
+        return true;
+      }
+      this.step();
+    }
+    return pred();
+  }
+  clearCmd() {
+    this.cmd = { left: false, right: false, jump: false, fire: false };
+  }
+  activeP() {
+    return this.pBullets.filter((b) => b.active).length;
+  }
+  emit() {
+    if (this.onChange) {
+      this.onChange();
+    }
+  }
+};
+var PX = 32;
+var VIEW_W = VIEW_CELLS * PX;
+var VIEW_H = 9 * PX;
+var ViewRenderer = class {
+  canvas;
+  ctx;
+  texture = null;
+  pixels;
+  constructor() {
+    this.canvas = document.createElement("canvas");
+    this.canvas.width = VIEW_W;
+    this.canvas.height = VIEW_H;
+    this.ctx = this.canvas.getContext("2d");
+    this.pixels = new Uint8Array(VIEW_W * VIEW_H * 4);
+  }
+  makeTexture() {
+    const tex = new Texture2D();
+    tex.reset({ width: VIEW_W, height: VIEW_H, format: Texture2D.PixelFormat.RGBA8888 });
+    return tex;
+  }
+  draw(game2) {
+    const ctx = this.ctx;
+    ctx.fillStyle = "#101826";
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    ctx.fillStyle = "#1b2a40";
+    for (let i = 0; i < 24; i++) {
+      const sx = (i * 97 % VIEW_W + VIEW_W - game2.scrollX * PX * 0.3 % VIEW_W) % VIEW_W;
+      ctx.fillRect(sx, i * 53 % (VIEW_H * 0.5), 2, 2);
+    }
+    const wx = (worldX) => (worldX - game2.scrollX) * PX;
+    const wy = (worldY) => VIEW_H - worldY * PX;
+    for (let c = Math.floor(game2.scrollX); c < Math.min(LEVEL_W, game2.scrollX + VIEW_CELLS + 1); c++) {
+      const h = game2.terrain[c];
+      if (h <= 0) {
+        continue;
+      }
+      ctx.fillStyle = "#3d7a3d";
+      ctx.fillRect(wx(c), wy(h), PX, PX * 0.35);
+      ctx.fillStyle = "#5a4632";
+      ctx.fillRect(wx(c), wy(h) + PX * 0.35, PX, h * PX - PX * 0.35);
+    }
+    ctx.fillStyle = "#f2f2f2";
+    ctx.fillRect(wx(game2.flagX), wy(2) - PX * 2.4, 3, PX * 2.4);
+    ctx.fillStyle = "#e2c34c";
+    ctx.fillRect(wx(game2.flagX) + 3, wy(2) - PX * 2.4, 18, 12);
+    for (const e of game2.enemies) {
+      if (!e.alive) {
+        continue;
+      }
+      ctx.fillStyle = e.kind === "walker" ? "#d1584f" : "#8a63c9";
+      ctx.fillRect(wx(e.x) - 10, wy(e.y) - 26, 20, 26);
+      ctx.fillStyle = "#2a2a33";
+      ctx.fillRect(wx(e.x) - 6, wy(e.y) - 22, 12, 6);
+    }
+    ctx.fillStyle = "#ffe27a";
+    for (const b of game2.pBullets) {
+      if (b.active) {
+        ctx.fillRect(wx(b.x) - 3, wy(b.y) - 3, 7, 4);
+      }
+    }
+    ctx.fillStyle = "#ff9d5c";
+    for (const b of game2.eBullets) {
+      if (b.active) {
+        ctx.fillRect(wx(b.x) - 3, wy(b.y) - 3, 6, 6);
+      }
+    }
+    const blink = game2.invuln > 0 && Math.floor(game2.steps / 4) % 2 === 0;
+    if (!blink && game2.state !== "dead") {
+      const legSwing = game2.state === "run" ? Math.sin(game2.steps * 0.4) * 4 : 0;
+      ctx.fillStyle = "#4f86d1";
+      ctx.fillRect(wx(game2.px) - 8, wy(game2.py) - 30, 16, 22);
+      ctx.fillStyle = "#38608f";
+      ctx.fillRect(wx(game2.px) - 7, wy(game2.py) - 8, 5 + legSwing, 8);
+      ctx.fillRect(wx(game2.px) + 2, wy(game2.py) - 8, 5 - legSwing, 8);
+      ctx.fillStyle = "#d8dee9";
+      ctx.fillRect(wx(game2.px) + (game2.facing > 0 ? 6 : -14), wy(game2.py) - 22, 8, 3);
+    }
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = i < game2.hp ? "#e2574c" : "#3a3f4a";
+      ctx.fillRect(8 + i * 18, 8, 14, 12);
+    }
+    ctx.fillStyle = "#9cd";
+    ctx.font = "12px monospace";
+    ctx.fillText(
+      `${game2.gameState.toUpperCase()} kills:${game2.kills} x:${game2.px.toFixed(1)}/${game2.flagX}`,
+      70,
+      18
+    );
+    if (this.texture) {
+      const img = ctx.getImageData(0, 0, VIEW_W, VIEW_H);
+      copyCanvasRows(img, this.pixels);
+      this.texture.uploadData(this.pixels);
+    }
+  }
+};
+var scene;
+var generation = 0;
+var game;
+var view;
+var boardMaterial = null;
+var boardNode = null;
+var audioSrc = null;
+var shotClip = null;
+var panel = document.createElement("div");
+panel.style.cssText = "position:fixed;left:10px;top:8px;color:#9cd;font:13px monospace;z-index:10;white-space:pre";
+document.body.appendChild(panel);
+function renderPanel() {
+  panel.textContent = [
+    `contra-action \xB7 gen${generation} \xB7 ${game.gameState.toUpperCase()} \xB7 hp ${game.hp} \xB7 ${game.state} \xB7 kills ${game.kills}`,
+    `x ${game.px.toFixed(1)} scroll ${game.scrollX.toFixed(1)} shots ${game.shotsFired} spent ${game.bulletsSpent} invulnSaves ${game.invulnSaves}`,
+    "\u2190/\u2192 \u79FB\u52A8 \xB7 \u2191/\u7A7A\u683C \u8DF3 \xB7 \u70B9\u51FB/Z \u5C04\u51FB \xB7 \u5230\u8FBE\u65D7\u5E1C\u83B7\u80DC"
+  ].join("\n");
+}
+function buildBoard() {
+  view.texture = view.makeTexture();
+  boardMaterial = new Material();
+  boardMaterial.initialize({ effectName: "builtin-unlit", defines: { USE_TEXTURE: true } });
+  boardMaterial.setProperty("mainColor", new Color(255, 255, 255, 255));
+  boardMaterial.setProperty("mainTexture", view.texture);
+  boardNode = new Node("Board");
+  boardNode.layer = Layers.Enum.DEFAULT;
+  boardNode.setPosition(new Vec3(0, 0, 0));
+  boardNode.setRotationFromEuler(90, 0, 0);
+  scene.addChild(boardNode);
+  const renderer = boardNode.addComponent(MeshRenderer);
+  renderer.mesh = utils.createMesh(
+    primitives.plane({ width: 6.8, length: 3.83, widthSegments: 1, lengthSegments: 1 })
+  );
+  renderer.setSharedMaterial(boardMaterial, 0);
+}
+var ViewDriver = class extends Component {
+  acc = 0;
+  realtime = false;
+  update(dt) {
+    if (this.realtime && game.gameState === "playing") {
+      this.acc += dt;
+      let guard = 0;
+      while (this.acc >= FIXED_DT && guard < 8) {
+        this.acc -= FIXED_DT;
+        game.step();
+        guard++;
+      }
+    }
+    view.draw(game);
+    renderPanel();
+  }
+};
+var driver;
+function buildScene(name) {
+  const s = new Scene(name);
+  generation++;
+  const cameraNode = new Node("Main Camera");
+  s.addChild(cameraNode);
+  cameraNode.setPosition(new Vec3(0, 0, 6));
+  const camera = cameraNode.addComponent(Camera);
+  camera.projection = Camera.ProjectionType.ORTHO;
+  camera.orthoHeight = 2.3;
+  camera.near = 0.1;
+  camera.far = 20;
+  camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  camera.clearColor = new Color(8, 10, 16, 255);
+  camera.visibility = Layers.Enum.DEFAULT;
+  camera.priority = 0;
+  return s;
+}
+async function main() {
+  const app = await createAirApp({ canvas: "#GameCanvas" });
+  window.__airApp = app;
+  game = new ContraGame();
+  view = new ViewRenderer();
+  game.onChange = () => {
+  };
+  scene = buildScene("contra-action");
+  buildBoard();
+  const driverNode = new Node("Driver");
+  driverNode.setPosition(new Vec3(0, 0, 0));
+  scene.addChild(driverNode);
+  driver = driverNode.addComponent(ViewDriver);
+  const audioNode = new Node("Audio");
+  audioNode.setPosition(new Vec3(0, 0, 0));
+  scene.addChild(audioNode);
+  audioNode.active = false;
+  audioSrc = audioNode.addComponent(AudioSource);
+  audioSrc.playOnAwake = false;
+  audioNode.active = true;
+  app.run(scene);
+  await sleep(350);
+  try {
+    shotClip = await new Promise((resolve, reject) => {
+      assetManager.loadRemote("./assets/tone.wav", (err, clip) => {
+        if (err) {
+          reject(err);
+        } else {
+          resolve(clip);
+        }
+      });
+    });
+    if (audioSrc && shotClip) {
+      audioSrc.clip = shotClip;
+      audioSrc.playOnAwake = false;
+    }
+    pcheck(
+      "audio-clip-loaded",
+      !!shotClip && shotClip.getDuration() > 0,
+      "duration=" + (shotClip ? shotClip.getDuration() : -1)
+    );
+  } catch (e) {
+    pcheck("audio-clip-loaded", false, "loadRemote \u5931\u8D25: " + String(e.message || e));
+  }
+  game.reset();
+  game.runUntil(() => game.px >= 8, 600, { right: true });
+  const scrollErr = Math.abs(game.scrollX - Math.max(0, Math.min(LEVEL_W - VIEW_CELLS, game.px - VIEW_CELLS / 2)));
+  pcheck(
+    "c1-camera-follows",
+    game.px >= 8 && scrollErr < 0.01 && game.state === "run",
+    "px=" + game.px.toFixed(2) + " scrollX=" + game.scrollX.toFixed(2) + " err=" + scrollErr.toFixed(3) + " state=" + game.state
+  );
+  pcheck("c1-camera-bounds", game.scrollX >= 0 && game.scrollX <= LEVEL_W - VIEW_CELLS, "scrollX=" + game.scrollX);
+  game.runUntil(() => game.enemies[0].alive && Math.abs(game.enemies[0].x - game.px) < 5, 600, { right: true });
+  game.clearCmd();
+  const shotsBefore = game.shotsFired;
+  const spentBefore = game.bulletsSpent;
+  game.runSteps(2, { fire: true });
+  game.clearCmd();
+  pcheck(
+    "c3-shot-from-pool",
+    game.shotsFired === shotsBefore + 1 && game.activeP() === 1,
+    "shots=" + game.shotsFired + " activeP=" + game.activeP()
+  );
+  game.runUntil(() => !game.enemies[0].alive, 180, {});
+  pcheck(
+    "c3-kill-and-recycle",
+    game.kills === 1 && !game.enemies[0].alive && game.activeP() === 0 && game.bulletsSpent === spentBefore + 1,
+    "kills=" + game.kills + " activeP=" + game.activeP() + " spent=" + game.bulletsSpent
+  );
+  game.runUntil(() => game.px >= 14, 600, { right: true });
+  const py0 = game.py;
+  game.runSteps(4, { right: true, jump: true });
+  game.cmd.jump = false;
+  game.runUntil(() => game.onGround && game.px > 17.5, 240, { right: true });
+  game.clearCmd();
+  pcheck(
+    "c2-jump-apex-and-landing",
+    game.apexY > py0 + 0.8 && game.onGround && game.py === game.groundAt(game.px) && game.px > 17.5,
+    "apex=" + game.apexY.toFixed(2) + " py0=" + py0.toFixed(2) + " landed y=" + game.py + " ground=" + game.groundAt(game.px) + " x=" + game.px.toFixed(2)
+  );
+  game.hp = 3;
+  game.invuln = 0;
+  game.runUntil(() => game.hitsTaken >= 1, 3600, { right: true });
+  game.clearCmd();
+  const hpAfterFirst = game.hp;
+  pcheck(
+    "c4-first-hit-damages",
+    hpAfterFirst === 2 && game.invuln > 0,
+    "hp=" + hpAfterFirst + " invuln=" + game.invuln + " hitsTaken=" + game.hitsTaken
+  );
+  const liveWalker = game.enemies.find((e) => e.alive && e.kind === "walker");
+  if (liveWalker) {
+    game.px = liveWalker.x;
+    game.py = liveWalker.y;
+    const savesBefore = game.invulnSaves;
+    game.runSteps(30, {});
+    pcheck(
+      "c4-invuln-immunity",
+      game.hp === hpAfterFirst && game.invulnSaves > savesBefore,
+      "hp=" + game.hp + " saves=" + game.invulnSaves
+    );
+    game.invuln = 0;
+    game.px = liveWalker.x;
+    game.py = liveWalker.y;
+    game.runSteps(2, {});
+    pcheck("c4-damage-after-invuln", game.hp === hpAfterFirst - 1, "hp=" + game.hp);
+  } else {
+    pcheck("c4-invuln-immunity", false, "\u65E0\u5B58\u6D3B walker \u53EF\u4F9B\u65E0\u654C\u5E27\u63A5\u89E6\u6F14\u793A");
+  }
+  game.clearCmd();
+  game.hp = 3;
+  game.invuln = INVULN_STEPS;
+  game.px = game.flagX - 2;
+  game.py = game.groundAt(game.flagX - 2);
+  game.runUntil(() => game.gameState === "won", 300, { right: true });
+  pcheck(
+    "c5-reach-goal-won",
+    game.gameState === "won" && game.px >= game.flagX,
+    "state=" + game.gameState + " x=" + game.px.toFixed(2)
+  );
+  game.reset();
+  const walker0 = game.enemies[0];
+  let guard = 0;
+  while (game.gameState === "playing" && guard < 3e3) {
+    game.px = walker0.x + 0.3;
+    game.py = walker0.y;
+    game.step();
+    guard++;
+  }
+  pcheck(
+    "c5-death-and-over",
+    game.gameState === "over" && game.hp === 0 && game.deaths === 1,
+    "state=" + game.gameState + " hp=" + game.hp + " deaths=" + game.deaths + " steps=" + guard
+  );
+  const genBefore = generation;
+  game.reset();
+  const oldScene = scene;
+  if (view.texture) {
+    view.texture.destroy();
+    view.texture = null;
+  }
+  if (boardMaterial) {
+    boardMaterial.destroy();
+    boardMaterial = null;
+  }
+  scene = buildScene("contra-action");
+  buildBoard();
+  const driverNode2 = new Node("Driver");
+  driverNode2.setPosition(new Vec3(0, 0, 0));
+  scene.addChild(driverNode2);
+  driver = driverNode2.addComponent(ViewDriver);
+  const audioNode2 = new Node("Audio");
+  audioNode2.setPosition(new Vec3(0, 0, 0));
+  scene.addChild(audioNode2);
+  audioNode2.active = false;
+  audioSrc = audioNode2.addComponent(AudioSource);
+  audioSrc.playOnAwake = false;
+  audioNode2.active = true;
+  if (shotClip) {
+    audioSrc.clip = shotClip;
+    audioSrc.playOnAwake = false;
+  }
+  app.run(scene);
+  await sleep(300);
+  pcheck(
+    "c6-scene-reentry-fresh",
+    generation === genBefore + 1 && !isValid2(oldScene) && isValid2(scene) && game.steps >= 0,
+    "gen " + genBefore + "\u2192" + generation + " oldSceneValid=" + isValid2(oldScene)
+  );
+  game.reset();
+  driver.realtime = true;
+  const onKeyDown = (event) => {
+    const code = event.keyCode;
+    if (code === KeyCode.ARROW_LEFT) {
+      game.cmd.left = true;
+    } else if (code === KeyCode.ARROW_RIGHT) {
+      game.cmd.right = true;
+    } else if (code === KeyCode.ARROW_UP || code === KeyCode.SPACE) {
+      game.cmd.jump = true;
+    } else if (code === KeyCode.KEY_Z) {
+      onFire();
+    }
+  };
+  const onKeyUp = (event) => {
+    const code = event.keyCode;
+    if (code === KeyCode.ARROW_LEFT) {
+      game.cmd.left = false;
+    } else if (code === KeyCode.ARROW_RIGHT) {
+      game.cmd.right = false;
+    } else if (code === KeyCode.ARROW_UP || code === KeyCode.SPACE) {
+      game.cmd.jump = false;
+    }
+  };
+  function onFire() {
+    const fired = game.fire();
+    if (fired && audioSrc && shotClip) {
+      try {
+        audioSrc.stop();
+        audioSrc.play();
+      } catch (e) {
+      }
+      probe.state.audioState = String(audioSrc.state);
+    }
+    if (!probe.clickPhaseDone) {
+      probe.clickPhaseDone = true;
+      pcheck(
+        "click-fires-through-public-entry",
+        fired || game.fireCd > 0,
+        "fired=" + fired + " cooldown=" + game.fireCd + " shots=" + game.shotsFired
+      );
+    }
+  }
+  const onClick = () => {
+    onFire();
+  };
+  input.on(Input.EventType.KEY_DOWN, onKeyDown);
+  input.on(Input.EventType.KEY_UP, onKeyUp);
+  input.on(Input.EventType.TOUCH_START, onClick);
+  installAssetLifecycle({
+    label: "contra-action",
+    hold: () => {
+      const held = [];
+      if (view.texture) {
+        held.push({ name: "Texture2D(view)", ref: view.texture });
+      }
+      if (boardMaterial) {
+        held.push({ name: "Material(board)", ref: boardMaterial });
+      }
+      if (boardNode) {
+        held.push({ name: "BoardNode", ref: boardNode });
+      }
+      if (shotClip) {
+        held.push({ name: "AudioClip(tone)", ref: shotClip });
+      }
+      return held;
+    },
+    release: () => {
+      input.off(Input.EventType.KEY_DOWN, onKeyDown);
+      input.off(Input.EventType.KEY_UP, onKeyUp);
+      input.off(Input.EventType.TOUCH_START, onClick);
+      driver.realtime = false;
+      game.gameState = "over";
+      if (audioSrc) {
+        audioSrc.stop();
+        audioSrc.clip = null;
+      }
+      if (shotClip) {
+        assetManager.releaseAsset(shotClip);
+        shotClip = null;
+      }
+      if (boardNode) {
+        boardNode.destroy();
+        boardNode = null;
+      }
+      if (boardMaterial) {
+        boardMaterial.destroy();
+        boardMaterial = null;
+      }
+      if (view.texture) {
+        view.texture.destroy();
+        view.texture = null;
+      }
+    },
+    reacquire: async () => {
+      await sleep(300);
+      buildBoard();
+      try {
+        shotClip = await new Promise((resolve, reject) => {
+          assetManager.loadRemote("./assets/tone.wav", (err, clip) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(clip);
+            }
+          });
+        });
+        if (audioSrc && shotClip) {
+          audioSrc.clip = shotClip;
+          audioSrc.playOnAwake = false;
+        }
+      } catch (e) {
+      }
+      game.reset();
+      driver.realtime = true;
+      input.on(Input.EventType.KEY_DOWN, onKeyDown);
+      input.on(Input.EventType.KEY_UP, onKeyUp);
+      input.on(Input.EventType.TOUCH_START, onClick);
+      const held = [
+        { name: "Texture2D(view)", ref: view.texture },
+        { name: "Material(board)", ref: boardMaterial },
+        { name: "BoardNode", ref: boardNode }
+      ];
+      if (shotClip) {
+        held.push({ name: "AudioClip(tone)", ref: shotClip });
+      }
+      return held;
+    }
+  });
+  renderPanel();
+  probe.state.game = {
+    gameState: game.gameState,
+    hp: game.hp,
+    kills: game.kills,
+    shotsFired: game.shotsFired,
+    bulletsSpent: game.bulletsSpent,
+    invulnSaves: game.invulnSaves,
+    deaths: game.deaths,
+    generation
+  };
+  probe.ready = true;
+  probe.ok = probe.checks.every((c) => c.ok);
+}
+main().catch((e) => {
+  probe.ready = true;
+  probe.ok = false;
+  probe.state.fatal = String(e && e.message || e);
+  throw e;
+});

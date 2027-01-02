@@ -1,0 +1,102 @@
+// ../../../tmp/v11-example-oYQmOD/examples/math-color-convert/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  MeshRenderer,
+  Material,
+  Layers,
+  Color,
+  Vec3,
+  Vec2,
+  utils,
+  primitives,
+  Vec4
+} from "cocosair";
+import * as cocosairNS from "cocosair";
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("wave-math-color-convert");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 2.2, 6.2));
+cameraNode.lookAt(new Vec3(0, 0.6, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(28, 36, 52, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var cube = new Node("Cube");
+cube.layer = Layers.Enum.DEFAULT;
+scene.addChild(cube);
+cube.setPosition(new Vec3(0, 0.6, 0));
+var cubeRenderer = cube.addComponent(MeshRenderer);
+cubeRenderer.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+var cubeMaterial = new Material();
+cubeMaterial.initialize({ effectName: "builtin-standard" });
+cubeMaterial.setProperty("mainColor", new Color(240, 150, 150));
+cubeRenderer.material = cubeMaterial;
+var probe = {};
+probe.ctorHook = Vec2.prototype.hasOwnProperty("constructor");
+function T(name, fn) {
+  try {
+    probe[name] = fn();
+  } catch (e) {
+    probe[name] = "threw";
+  }
+}
+var c = new Color(255, 128, 64, 255);
+var v = new Vec4();
+var c2 = new Color();
+T("toVec4", () => {
+  Color.toVec4(v, c);
+  return v.x + "," + v.y + "," + v.z + "," + v.w;
+});
+T("fromVec4", () => {
+  Color.fromVec4(c2, v);
+  return c2.r + "," + c2.g;
+});
+T("toUint32", () => typeof Color.toUint32(c));
+T(
+  "toHEX",
+  () => Color.toHEX ? String(Color.toHEX(c)).slice(0, 1) : String(c.toHEX ? c.toHEX() : "").slice(0, 1)
+);
+T("fromHEX", () => {
+  try {
+    Color.fromHEX(c2, "#336699");
+    return c2.r + "," + c2.b;
+  } catch (e) {
+    return "threw";
+  }
+});
+T("toCSS", () => {
+  try {
+    return String(Color.toCSS ? Color.toCSS(c) : c.toCSS()).slice(0, 3);
+  } catch (e) {
+    return "threw";
+  }
+});
+T("toRGBValue", () => {
+  try {
+    var x = Color.toRGBValue ? Color.toRGBValue(c) : c.toRGBValue();
+    return typeof x;
+  } catch (e) {
+    return "threw";
+  }
+});
+probe.topic = "math-color-convert";
+window.__probe = async () => probe;
+app.run(scene);
+console.log("[math-color-convert] running");

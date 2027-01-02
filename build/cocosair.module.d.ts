@@ -1,8 +1,22 @@
 /**
-     * @en Mesh buffer used for 2d rendering, used internally and not of concern to the user.
-     * @zh 2d 渲染使用的网格缓冲数据，内部使用，用户不须关心。
-     * @deprecated since v3.7.0, this is an engine private interface that will be removed in the future.
+     * @en Create a Cocos AIR application on the given canvas.
+     * @zh 在指定 canvas 上创建 Cocos AIR 应用。canvas 支持元素或 CSS selector 字符串。
+     *
+     * @example
+     * ```ts
+     * import { createAirApp, Scene } from 'cocosair';
+     *
+     * const app = await createAirApp({ canvas: '#GameCanvas' }); // 或 canvas 元素
+     * app.run(new Scene('Main'));
+     * app.getScene(); // → Scene | null
+     * ```
      */
+export function createAirApp(options: AirAppOptions): Promise<AirApp>;
+/**
+ * @en Mesh buffer used for 2d rendering, used internally and not of concern to the user.
+ * @zh 2d 渲染使用的网格缓冲数据，内部使用，用户不须关心。
+ * @deprecated since v3.7.0, this is an engine private interface that will be removed in the future.
+ */
 export class MeshBuffer {
     /**
      * @en The vertex attributes of the buffer.
@@ -5844,8 +5858,6 @@ export enum ReflectionProbeType {
      */
     BLEND_PROBES_AND_SKYBOX = 4
 }
-/** Opt-in browser viewer profile. The full SDK remains the compatibility entry. */
-export function createAirApp(options: AirViewerAppOptions): Promise<AirApp>;
 /**
  * @en The Camera Component.
  * @zh 相机组件。
@@ -11158,6 +11170,8 @@ export namespace gfx {
          * @param size The new buffer size.
          */
         abstract resize(size: number): void;
+        /** GPU-only byte copy at a submitted-work boundary. Unsupported backends fail explicitly. */
+        copyFrom(_source: Buffer, _byteCount: number, _sourceOffset?: number, _destinationOffset?: number): void;
         /**
          * @en Update the buffer data.
          * @zh 更新缓冲内容。
@@ -41192,7 +41206,7 @@ export class TiledLayer extends UIRenderer {
     protected _positionForHexAt(col: number, row: number): Vec2;
     /**
      * @en
-     * Sets the tiles gid (gid = tile global id) at a given tiles rect.
+     * Sets the tile GIDs (tile global IDs) in a rectangle. Values beyond the right or bottom edge are ignored.
      * @zh
      * 设置给定区域的 tile 的 gid (gid = tile 全局 id)，
      * @method setTilesGIDAt
@@ -58191,6 +58205,7 @@ export interface AirSessionScope {
     token(): AirSessionToken;
     /** Cleanup is invoked at most once; unregister transfers its ownership to the caller. */
     own(cleanup: () => void | Promise<void>, label?: string): () => void;
+    /** State snapshots are delivered in transition order, including nested transitions. */
     onChange(callback: (change: AirSessionChange) => void): () => void;
     offChange(callback: (change: AirSessionChange) => void): void;
     /** Default 5s deadline. Does not wait for rendering or restore a lost context. */
@@ -58643,6 +58658,12 @@ export class AirAppImpl implements AirApp {
     close(): Promise<AirSceneReleaseReceipt>;
 }
 /**
+ * Set the active app's presentation density relative to its normal, capped DPR.
+ * [0.25, 1], inclusive. Pass 1 to restore full resolution. CSS size and design
+ * resolution are unchanged. This is not a post-process shading scale.
+ */
+export function setAirRenderScale(app: AirApp, scale: number): void;
+/**
  * @en Structured startup-failure diagnostic attached to the rejected error as
  * `error.airDiagnostic`, logged via console.error, mirrored to
  * `canvas.dataset.airStartupError` (`stage:code`) and dispatched as a
@@ -58885,6 +58906,7 @@ export interface AirStepClock {
     /** 退出手动步进，恢复真实时钟（幂等）。 */
     end(): void;
     readonly stepping: boolean;
+    /** Successful frames over the lifetime of this clock, across manual sessions. */
     readonly stepped: number;
 }
 /** @en Options for [[createStepClock]]. @zh 步进时钟选项。 */
@@ -58894,6 +58916,13 @@ export interface AirStepClockOptions {
     /** 单步 AFTER_DRAW 等待超时毫秒（默认 2000；超时抛错而非静默成功）。 */
     stepTimeoutMs?: number;
 }
+/**
+ * Atomically replace native/dom binding routes for a context or user remap.
+ * Mode declarations and manual/HUD bindings are unchanged. Conflicting controls
+ * are rejected before mutation; currently held native/dom sources are forgotten
+ * without creating gameplay edges. A fresh key/pointer press is required.
+ */
+export function replaceActionInputBindings(state: AirActionState, sources: AirActionInputBindings): void;
 /** @internal Clear one interrupted source without publishing a gameplay edge. */
 export function forgetInterruptedActionSource(state: AirActionState, source: AirActionSource): void;
 /** @en Canonical identity of a source; distinct channels/alias keys never share a key. @zh source 的规范身份；不同通道/别名键永不共享同一 key。 */
@@ -59044,6 +59073,8 @@ export interface AirActionStateOptions {
     /** @en Action declarations; at least one action. @zh 动作声明；至少一个动作。 */
     readonly actions: Readonly<Record<string, AirActionDefinition>>;
 }
+/** Replacement map for routed keyboard/pointer sources. Missing actions are unbound. */
+export type AirActionInputBindings = Readonly<Record<string, NonNullable<AirActionDefinition["sources"]>>>;
 /** @en Create the default session gate with transition notification. @zh 创建带迁移通知的默认会话门。 */
 export function createSessionGate(): AirActionSessionGate;
 /**
@@ -59113,6 +59144,49 @@ export interface AirActionInput {
     /** @en Forward a reset reason to the reducer (pause/restart/deactivate/...); no-op after dispose. @zh 按原因转发 reset（pause/restart/deactivate/...）；dispose 后为 no-op。 */
     reset(reason: AirActionResetReason): void;
     /** @en Terminal: reset('dispose') + detach + gate unbind; idempotent; re-attach impossible. @zh 终态：reset('dispose') + detach + 解绑 gate；幂等；不可再 attach。 */
+    dispose(): void;
+}
+/**
+ * Explicitly sampled standard controller adapter for the existing action reducer.
+ * Gamepad contributions use the manual backend with private, per-adapter source
+ * identities. Keyboard, pointer and HUD contributions remain independent.
+ * A new slot, context or focus epoch must observe neutral before arming a control.
+ */
+export function createGamepadActionInput(options: AirGamepadActionOptions): AirGamepadActionInput;
+/** Standard Gamepad mapping only. Unknown layouts are not guessed. */
+export interface AirGamepadBinding {
+    readonly action: string;
+    readonly control: "button" | "axis";
+    readonly index: number;
+    /** Restrict to a browser slot, otherwise all standard controllers. */
+    readonly slot?: number;
+    /** Axial dead zone, rescaled to the full remaining range. */
+    readonly deadZone?: number;
+    /** Button activation threshold. */
+    readonly threshold?: number;
+    /** Signed multiplier for an axis action driven by a button or axis. */
+    readonly scale?: number;
+}
+export interface AirGamepadActionOptions {
+    readonly state: AirActionState;
+    readonly contexts: Readonly<Record<string, readonly AirGamepadBinding[]>>;
+    readonly context: string;
+    /** Injection for deterministic tests; defaults to navigator.getGamepads(). */
+    readonly getGamepads?: () => readonly (Gamepad | null)[];
+    /** Optional admission check, for example a session gate. */
+    readonly active?: () => boolean;
+}
+export interface AirGamepadActionInput {
+    readonly context: string;
+    /** Call immediately before the business tick consumes state. */
+    sample(): void;
+    setContext(name: string): void;
+    rebind(context: string, action: string, bindings: readonly AirGamepadBinding[]): void;
+    /** Clear only this adapter's contributions, without synthetic gameplay edges. */
+    suspend(): void;
+    resume(): void;
+    /** Detect capability only; does not trigger vibration. */
+    supportsDualRumble(slot: number): boolean;
     dispose(): void;
 }
 /**
@@ -59251,6 +59325,44 @@ declare class AirAssetError extends Error {
 }
 /** @en Stable error codes of the asset-loading surface. @zh 资产加载面的稳定错误码。 */
 export type AirAssetErrorCode = "AIR_E_EXT_REQUIRED" | "AIR_E_INVALID_EXT" | "AIR_E_ABORTED" | "AIR_E_REVOKED" | "AIR_E_LOAD_FAILED" | "AIR_E_PROGRESS_ERROR";
+/**
+ * Linear focus navigation over native controls, with a stack for modal menus.
+ * The caller supplies one activate callback for both native pointer click and
+ * action confirmation, and renders the focus indicator in focusChanged.
+ */
+export function createMenuFocus(options: AirMenuFocusOptions): AirMenuFocus;
+/** An existing native Button and one logical command, owned by this menu. */
+export interface AirMenuItem {
+    readonly id: string;
+    readonly button: Button;
+    readonly activate: () => void;
+}
+export interface AirMenuLayer {
+    readonly id: string;
+    readonly items: readonly AirMenuItem[];
+    readonly initial?: string;
+    readonly fallback?: string;
+    readonly back?: () => void;
+}
+export interface AirMenuFocusOptions {
+    readonly focusChanged: (item: AirMenuItem | null, layerId: string | null) => void;
+    readonly actions?: Partial<{
+        previous: string;
+        next: string;
+        confirm: string;
+        back: string;
+    }>;
+}
+export interface AirMenuFocus {
+    readonly layerId: string | null;
+    readonly focusedId: string | null;
+    open(layer: AirMenuLayer): void;
+    replace(layer: AirMenuLayer): void;
+    close(): void;
+    refresh(): void;
+    consume(tick: AirActionTick): void;
+    dispose(): void;
+}
 /** Positions are local XY pairs; UV pairs address the frame with (0,0) at its bottom-left. */
 export interface AirUIMeshGeometry {
     readonly positions: ReadonlyArray<number>;
@@ -59524,6 +59636,8 @@ export interface AirDOMOverlayBinding {
 }
 export interface AirDOMOverlay {
     readonly root: HTMLDivElement;
+    /** Block new canvas pointer hits, including outside attached controls. */
+    setInputMode(mode: "interactive" | "modal" | "passthrough"): void;
     /** Element is borrowed and restored to its original DOM position on detach. */
     attach(element: HTMLElement, node: Node, camera: Camera, options?: {
         width?: number;
@@ -59532,6 +59646,7 @@ export interface AirDOMOverlay {
             number,
             number
         ];
+        fixedPixels?: boolean;
     }): AirDOMOverlayBinding;
     update(): void;
     dispose(): void;
@@ -59775,12 +59890,23 @@ export interface BgmState {
 export interface AudioServiceOptions {
     /** 音效并发上限（默认 5）。 */
     maxSfxVoices?: number;
+    mixer?: AudioMixer;
+}
+export interface AirAudioSoundOptions {
+    bus?: AirAudioSoundBus;
+    volume?: number;
+    loop?: boolean;
+}
+export interface AirAudioVoice {
+    readonly active: boolean;
+    stop(): void;
 }
 /**
  * @en Business-level audio channels over native AudioSource.
  * @zh 原生 AudioSource 之上的业务音频通道服务。
  */
 export class AudioService {
+    readonly mixer: AudioMixer;
     /** 超限被丢弃的音效次数（观测面）。 */
     sfxDropped: number;
     constructor(scene: Scene, options?: AudioServiceOptions);
@@ -59812,6 +59938,8 @@ export class AudioService {
      * @zh 触发一次性音效。在途实例上限 maxSfxVoices，超限丢弃并计数。
      */
     playSfx(id: string, volume?: number): void;
+    /** Non-music voices share the existing bounded voice pool; loops require explicit stop or disposal. */
+    playSound(id: string, options?: AirAudioSoundOptions): AirAudioVoice | null;
     /** 音乐开关（独立于音效开关；关闭时暂停当前 BGM）。 */
     setMusicEnabled(on: boolean): void;
     /** 音效开关（独立于音乐开关）。 */
@@ -59823,6 +59951,44 @@ export class AudioService {
     bgmState(): BgmState | null;
     /** @en Stop everything and destroy source nodes（页面销毁路径）。 @zh 停止并销毁全部源节点。 */
     dispose(): void;
+}
+/** Business channel gain policy. AudioService applies it to native AudioSources. */
+export const AIR_AUDIO_BUSES: readonly [
+    "master",
+    "music",
+    "sfx",
+    "voice",
+    "ui",
+    "ambient"
+];
+export type AirAudioBus = (typeof AIR_AUDIO_BUSES)[number];
+export type AirAudioChildBus = Exclude<AirAudioBus, "master">;
+export type AirAudioSoundBus = Exclude<AirAudioChildBus, "music">;
+export interface AirAudioBusState {
+    readonly volume: number;
+    readonly muted: boolean;
+}
+export interface AirAudioMixerSnapshot {
+    readonly version: 1;
+    readonly buses: Readonly<Record<AirAudioBus, AirAudioBusState>>;
+}
+export interface AirAudioMixerStorage {
+    getItem(key: string): string | null;
+    setItem(key: string, value: string): void;
+}
+/** Deterministic, explicit-time volume/mute/fade policy with versioned persistence. */
+export class AudioMixer {
+    get(bus: AirAudioBus): AirAudioBusState;
+    gain(bus: AirAudioChildBus): number;
+    onChange(listener: () => void): () => void;
+    setVolume(bus: AirAudioBus, volume: number): void;
+    setMuted(bus: AirAudioBus, muted: boolean): void;
+    fade(bus: AirAudioBus, to: number, durationSeconds: number): void;
+    advance(deltaSeconds: number): void;
+    snapshot(): AirAudioMixerSnapshot;
+    restore(snapshot: unknown): void;
+    save(storage: AirAudioMixerStorage, key: string): void;
+    load(storage: AirAudioMixerStorage, key: string): boolean;
 }
 /**
  * @en Promise wrapper for engine asset loading (resources.load when available,
@@ -59915,8 +60081,15 @@ export type AirPrimitiveDescriptor = (__private._air_primitive_geometry__Geometr
     capped?: boolean;
     arc?: number;
 });
+/** Add a spatial force to every live particle in the native CPU simulation. */
+export function setAirParticleForceField(system: ParticleSystem, field: AirParticleForceField | null): void;
 /** Create and configure the native component without editor-serialized module objects. */
 export function createAirParticleSystem(options: AirParticleOptions): ParticleSystem;
+/** Native additive CPU particle vertex shader with a WebGL2 scene-depth fade. */
+export function createAirSoftParticleMaterial(options: __private._air_rendering_soft_particles__AirSoftParticleMaterialOptions): {
+    material: Material;
+    dispose(): void;
+};
 /**
  * @en
  * Particle system component, which can make many effects such as smoke and fire.
@@ -61344,6 +61517,18 @@ export interface AirParticleOptions {
     /** Runs on an inactive node, before native onLoad/onEnable. Do not activate the node here. */
     configure?: (system: ParticleSystem) => void;
 }
+export interface AirParticleForceField {
+    /** Center in the component's simulation space. */
+    center: Readonly<Pick<Vec3, "x" | "y" | "z">>;
+    /** Positive values attract. Negative values repel. */
+    radial: number;
+    /** Signed acceleration tangent to the XZ plane. */
+    swirl?: number;
+    /** Exponential velocity damping per second. */
+    drag?: number;
+    /** Optional radius with linear falloff. */
+    radius?: number;
+}
 export enum ParticleSpace {
     World = 0,
     Local = 1,
@@ -61765,7 +61950,7 @@ export class AirRenderTarget {
     readonly depthTexture: __private._cocos_asset_assets_texture_base__TextureBase | null;
     constructor(options: AirRenderTargetOptions);
     get info(): Readonly<AirRenderTargetInfo>;
-    resize(baseWidth: number, baseHeight: number): void;
+    resize(baseWidth: number, baseHeight: number, scale?: number): void;
     attachCamera(camera: Camera, beforeRender?: () => void): () => void;
     resolve(): void;
     bindColor(material: Material, property: string, passIdx?: number): () => void;
@@ -61776,6 +61961,194 @@ export class AirRenderTarget {
         width?: number;
         height?: number;
     }): Float32Array | Uint8Array;
+    dispose(): void;
+}
+export function computeAirResolution(width: number, height: number, options?: AirResolutionOptions): AirResolutionInfo;
+/** Borrow cameras and targets. Leave full-screen HUD cameras out of cameras.
+ * Targets keep their own relative scale. Post-process sources are managed by the post-process itself. */
+export function createAirResolutionManager(app: AirApp, options: AirResolutionOptions & {
+    cameras: readonly Camera[];
+    targets?: readonly AirRenderTarget[];
+    postProcesses?: readonly AirPostProcess[];
+    adaptive?: AirAdaptiveQualityOptions;
+}): AirResolutionManager;
+export interface AirAdaptiveQualityInfo {
+    readonly gpuMs: number | null;
+    readonly measurements: number;
+    readonly adjustments: number;
+    readonly reasons: readonly string[];
+}
+export interface AirAdaptiveQualityOptions {
+    targetFPS?: number;
+    minScale?: number;
+    step?: number;
+    /** Number of successful GPU measurements in a decision window. */
+    samples?: number;
+}
+export interface AirResolutionOptions {
+    /** Width divided by height. Omit to fill the canvas. */
+    aspectRatio?: number;
+    /** Scale of the 3D capture relative to actual backing pixels. */
+    sceneScale?: number;
+    maxRenderWidth?: number;
+}
+export interface AirResolutionInfo {
+    readonly width: number;
+    readonly height: number;
+    readonly sceneWidth: number;
+    readonly sceneHeight: number;
+    readonly scale: number;
+    /** Normalized, bottom-left origin. */
+    readonly viewport: Readonly<math.Rect>;
+}
+export interface AirResolutionManager {
+    readonly info: AirResolutionInfo;
+    readonly adaptive: AirAdaptiveQualityInfo | null;
+    /** Replaces the quality preset. */
+    configure(options: AirResolutionOptions): void;
+    sync(): void;
+    dispose(): void;
+}
+export function createAirRenderTargetPool(maxIdle?: number): AirRenderTargetPool;
+/**
+ * An exclusive borrow. Native handles remain valid only for the lifetime of the
+ * lease. Clear or overwrite the target before sampling it. A lease deliberately
+ * exposes no persistent camera or material bindings.
+ */
+export type AirPooledRenderTarget = Pick<AirRenderTarget, "info" | "renderTexture" | "texture" | "depthTexture" | "resolve" | "readColor">;
+export interface AirRenderTargetLease {
+    readonly target: AirPooledRenderTarget;
+    release(): void;
+}
+export interface AirRenderTargetPoolStats {
+    readonly active: number;
+    readonly idle: number;
+    readonly created: number;
+    readonly reused: number;
+    readonly disposed: boolean;
+}
+/** A WebGL2 target pool scoped to one active app. Dispose before closing the app. */
+export class AirRenderTargetPool {
+    constructor(maxIdle?: number);
+    get stats(): AirRenderTargetPoolStats;
+    acquire(options: AirRenderTargetOptions): AirRenderTargetLease;
+    /** Free cached framebuffers while preserving all outstanding borrows. */
+    trim(): void;
+    dispose(): void;
+}
+export function createAirRenderGraph(pool?: AirRenderTargetPool): AirRenderGraph;
+export interface AirRenderPassContext {
+    /** Write the entire target before returning. */
+    readonly output: AirPooledRenderTarget;
+    /** Only declared dependencies may be sampled, and only during this callback. */
+    read(name: string): AirPooledRenderTarget;
+}
+export interface AirRenderGraphPass {
+    /** Unique output name. Dependencies may be registered in any order. */
+    readonly name: string;
+    readonly reads?: readonly string[];
+    /** Width and height come from execute(); scale is relative to that reference size. */
+    readonly target?: Omit<AirRenderTargetOptions, "width" | "height">;
+    /** Submit synchronous WebGL2 work. Deferred camera draws are not supported. */
+    execute(context: AirRenderPassContext): void;
+}
+export interface AirRenderGraphPlan {
+    readonly order: readonly string[];
+    readonly culled: readonly string[];
+    readonly outputs: readonly string[];
+}
+/**
+ * An offscreen graph for synchronous, immediate passes. Capture external inputs
+ * in the pass callback. Each pass writes one target and is culled unless a
+ * requested output depends on it. User-supplied pools remain caller-owned.
+ */
+export class AirRenderGraph {
+    constructor(pool?: AirRenderTargetPool);
+    get plan(): AirRenderGraphPlan | null;
+    get stats(): AirRenderTargetPoolStats;
+    addPass(pass: AirRenderGraphPass): this;
+    /** Validate the whole graph, then retain only the requested dependency closure. */
+    compile(outputs: readonly string[]): this;
+    execute(width: number, height: number): void;
+    /** Valid until the next execute, successful graph edit, recompile, or dispose. */
+    output(name: string): AirPooledRenderTarget;
+    dispose(): void;
+}
+/** Native glTF real-time skinning with independent animation states and shared mesh data.
+ * Each renderer still submits its own draws. The caller owns the source asset. */
+export function createAirSkinnedGroup(options: AirSkinnedGroupOptions): AirSkinnedGroup;
+export interface AirSkinnedGroupOptions {
+    parent: Node;
+    asset: GLTFAsset;
+    count: number;
+    sceneIndex?: number;
+    /** Optional initial looping clip. */
+    clip?: string;
+    /** Offset adjacent instances by this fraction of a clip, in [0, 1]. */
+    phaseStep?: number;
+}
+export interface AirSkinnedGroup {
+    readonly instances: readonly GLTFInstance[];
+    readonly animations: readonly Animation[];
+    readonly rendererCount: number;
+    play(clip: string, fadeSeconds?: number): void;
+    pause(): void;
+    resume(): void;
+    dispose(): void;
+}
+/** One indexed WebGL2 draw per visible batch per camera, using immutable, uniformly sampled animation data. */
+export function createAirAnimationBatch(options: AirAnimationBatchOptions): AirAnimationBatch;
+export interface AirJointAnimationClip extends __private._air_animation_animation_atlas__SampledClip {
+    kind: "skin";
+    /** Mesh-local xyz bind positions; four joint indices and weights per vertex. */
+    positions: Float32Array;
+    joints: Uint16Array | Uint8Array;
+    weights: Float32Array;
+    /** Frame-major column-major affine mat4s, including inverse bind and mesh space correction. */
+    jointMatrices: Float32Array;
+}
+export interface AirVertexAnimationClip extends __private._air_animation_animation_atlas__SampledClip {
+    kind: "vat";
+    /** Frame-major absolute mesh-local xyz values, in indexed vertex order. */
+    positions: Float32Array;
+}
+export interface AirAnimationBatchOptions {
+    parent: Node;
+    count: number;
+    clip: AirVertexAnimationClip | AirJointAnimationClip;
+    indices: readonly number[] | Uint16Array | Uint32Array;
+    /** Mesh-local frame zero (VAT) or bind pose (skin) is used at freezeDistance. */
+    lod?: {
+        stepDistance: number;
+        freezeDistance: number;
+    };
+    /** Opaque, double-sided unlit linear color. */
+    color?: Readonly<Vec4>;
+    /** Padded RGBA32F atlas payload only. Defaults to 256 MiB. */
+    maxAtlasBytes?: number;
+    name?: string;
+}
+export interface AirAnimationBatch {
+    readonly node: Node;
+    readonly info: Readonly<{
+        kind: "vat" | "skin";
+        count: number;
+        frameCount: number;
+        duration: number;
+        atlasBytes: number;
+        instanceBytes: number;
+        disposed: boolean;
+    }>;
+    setMatrix: AirInstanceBatch["setMatrix"];
+    getWorldBounds: AirInstanceBatch["getWorldBounds"];
+    /** Stage a phase in cycles [0,1) and speed multiplier; negative plays backward, zero holds the phase. */
+    setPlayback(index: number, playback: {
+        phase: number;
+        speed: number;
+    }): void;
+    commit: AirInstanceBatch["commit"];
+    /** Absolute seconds on the application's clock. Only a material uniform is changed. */
+    setTime(seconds: number): void;
     dispose(): void;
 }
 export function createAirMRTTarget(options: AirMRTOptions): AirMRTTarget;
@@ -62081,6 +62454,12 @@ export interface AirPostProcessSettings {
         softKnee?: number;
         scatter?: number;
     };
+    /** Optional screen-space ghosts/halo, sharing Bloom's HDR threshold and pyramid. */
+    lensFlare?: {
+        enabled?: boolean;
+        intensity?: number;
+        dispersion?: number;
+    };
 }
 export interface AirPostProcessState {
     exposure: number;
@@ -62092,6 +62471,11 @@ export interface AirPostProcessState {
         threshold: number;
         softKnee: number;
         scatter: number;
+    };
+    lensFlare: {
+        enabled: boolean;
+        intensity: number;
+        dispersion: number;
     };
 }
 export type AirToneMapping = "aces" | "reinhard" | "none";
@@ -62108,11 +62492,14 @@ export interface AirPostProcessInfo {
     readonly settings: Readonly<AirPostProcessState>;
 }
 export interface AirPostProcess {
+    readonly resolutionScale: number;
     /** Owned linear HDR capture. Readback is diagnostic; do not dispose it separately. */
     readonly source: AirRenderTarget;
     readonly enabled: boolean;
     readonly info: Readonly<AirPostProcessInfo>;
     setOptions(options: AirPostProcessSettings): void;
+    /** Applied at the next capture, leaving the presentation canvas at full density. */
+    setResolutionScale(scale: number): void;
     setEnabled(enabled: boolean): void;
     dispose(): void;
 }
@@ -62174,7 +62561,7 @@ export function mergeAirBufferUpdateRanges(ranges: readonly AirBufferUpdateRange
  * adds the explicit batching boundary on top: queue byte ranges during a
  * frame, then `flush()` merges overlapping/adjacent ranges into the fewest
  * equivalent uploads. Sparse ranges are only merged across a gap when the
- * caller supplies a complete CPU shadow of the buffer (so gap bytes are
+ * caller supplies a CPU shadow covering the gap (so gap bytes are
  * rewritten with their current values, never invented) and the gap is within
  * `maxGapBytes`. Queued data is snapshotted at queue time, so later mutation
  * of the source view cannot change a pending upload. Nothing is uploaded
@@ -62193,7 +62580,7 @@ export interface AirBufferUpdateMergeOptions {
      * exactly adjacent ranges merge. Default 0 (never bridge).
      */
     maxGapBytes?: number;
-    /** Complete CPU shadow of the destination buffer, used for gap bytes. */
+    /** Current destination bytes starting at offset 0; must cover every bridged gap. */
     shadow?: Uint8Array;
 }
 /** Minimal structural view of a GFX buffer this batcher can flush into. */
@@ -62451,6 +62838,33 @@ export interface AirPrefilteredEnvironmentReceipt {
     readonly source: string;
     readonly lodMapping: "roughness*envmap.mipmapLevel (clamped)";
 }
+/** Use the same physical shading and channel conventions as a loaded glTF primitive. */
+export function createAirPhysicalMaterial(options?: AirPhysicalMaterialOptions): Material;
+export interface AirPhysicalMaterialOptions {
+    /** Factors use linear RGB. Texture RGB is sRGB encoded in a linear GPU format. */
+    color?: readonly [
+        number,
+        number,
+        number
+    ];
+    baseMap?: Texture2D;
+    normalMap?: Texture2D;
+    metallicRoughnessMap?: Texture2D;
+    metallic?: number;
+    roughness?: number;
+    clearcoat?: number;
+    coatRoughness?: number;
+    sheen?: readonly [
+        number,
+        number,
+        number
+    ];
+    sheenRoughness?: number;
+    iridescence?: number;
+    transmission?: number;
+    ior?: number;
+    doubleSided?: boolean;
+}
 /** Produces explicit six-face mip data on the CPU, yielding between row batches. */
 export function prefilterAirEnvironment(input: AirEnvironmentPrefilterInput, options: AirEnvironmentPrefilterOptions): Promise<AirEnvironmentPrefilterData>;
 /** Upload one prefiltered native cubemap. Caller owns the returned handle and must unbind before dispose. */
@@ -62526,6 +62940,43 @@ export interface AirGpuParticleField {
     draw(target: AirGpuParticleTarget): void;
     /** Compute then draw in one command submission, without CPU readback. */
     stepAndDraw(input: AirGpuParticleStep, target: AirGpuParticleTarget): void;
+    dispose(): void;
+}
+/**
+ * A single-sample attachment pair for custom native WGSL passes on the active
+ * AIR device. It is not a Cocos Camera/RenderTexture, and never acquires a
+ * separate adapter or device. Both textures support render and shader sampling.
+ */
+export function createAirWebGPURenderTarget(app: AirApp, options: AirWebGPURenderTargetOptions): Promise<AirWebGPURenderTarget>;
+export interface AirWebGPURenderTargetOptions {
+    name?: string;
+    /** Integral backing pixels, not CSS dimensions. */
+    width: number;
+    height: number;
+    /** Native shader-visible color format. Default rgba16float. */
+    colorFormat?: "rgba8unorm" | "rgba16float";
+    /** Native float32 depth; no stencil. Default depth32float. */
+    depthFormat?: "none" | "depth32float";
+}
+export interface AirWebGPURenderAttachments {
+    readonly width: number;
+    readonly height: number;
+    readonly generation: number;
+    readonly color: GPUTexture;
+    readonly colorView: GPUTextureView;
+    readonly depth: GPUTexture | null;
+    readonly depthView: GPUTextureView | null;
+}
+export interface AirWebGPURenderTarget {
+    /** Borrowed native device; do not destroy it. */
+    readonly device: GPUDevice;
+    /** Current generation, or throws if disposed. Rebind views after resize. */
+    readonly attachments: AirWebGPURenderAttachments;
+    readonly disposed: boolean;
+    /** Submit or abandon all borrowed native encoder work before resize/dispose.
+     * Allocation failure leaves the previous generation usable. Concurrent resize rejects.
+     */
+    resize(width: number, height: number): Promise<void>;
     dispose(): void;
 }
 /** Read-only native pass/descriptor snapshot. Does not compile, mutate, draw or query the GPU.
@@ -63139,9 +63590,87 @@ export class AirFlatTrackCursor {
     sampleQuat(out: Float32Array | number[], offset?: number): void;
     /**
      * 推进 dt（可为负）。loop 时在 [start, end] 内回绕（多次回绕逐圈发事件）；
-     * 非 loop 时 clamp 到端点。事件在 (from, to]（正放）或 [to, from)（倒放）触发。
+     * 非 loop 时 clamp 到端点。持续正放使用 (from, to]，持续倒放使用 [to, from)。
+     * 首次倒放、换向或回绕到 end 时，保留原有的倒放起点事件。
      */
     advance(dt: number, loop?: boolean, onEvent?: (payload: unknown, time: number) => void): number;
+}
+export function createAirI18n(options: {
+    catalogs: AirLocaleCatalogs;
+    fallbackLocale: string;
+    locale?: string;
+}): AirI18n;
+/** Small, engine-independent catalog for native game UI. No DOM or global locale state. */
+export type AirMessageParams = Readonly<Record<string, string | number>>;
+export type AirPluralMessage = Readonly<{
+    other: string;
+} & Partial<Record<"zero" | "one" | "two" | "few" | "many", string>>>;
+export type AirMessage = string | AirPluralMessage;
+export type AirLocaleCatalogs = Readonly<Record<string, Readonly<Record<string, AirMessage>>>>;
+export interface AirI18n {
+    /** Canonical requested locale, even if a parent or default catalog is used. */
+    readonly locale: string;
+    setLocale(locale: string): void;
+    /** Missing keys/parameters fail visibly instead of rendering incomplete game controls. */
+    t(key: string, params?: AirMessageParams): string;
+}
+export function createAirGameManifest(input: AirGameManifestData): AirGameManifest;
+/** Byte-level identity and declared metadata for a game asset (not decoded engine ownership). */
+export interface AirGameAsset {
+    readonly id: string;
+    readonly path: string;
+    readonly pack: string;
+    readonly bytes: number;
+    readonly sha256: string;
+    readonly dependencies: readonly string[];
+    /** Required declaration; the release owner must separately validate the actual license. */
+    readonly license: string;
+}
+export interface AirGameManifestData {
+    readonly version: 1;
+    readonly assets: readonly AirGameAsset[];
+}
+export interface AirGameManifest {
+    readonly data: AirGameManifestData;
+    get(id: string): AirGameAsset;
+    /** Dependencies before dependents; stable tie order, no duplicate assets. */
+    order(ids: readonly string[]): readonly AirGameAsset[];
+    /** A raw-byte cache identity, independent of path and logical id. */
+    cacheKey(id: string): string;
+    /** Verify a private copy of the exact provided view; return that copy only on success. */
+    verify(id: string, bytes: Uint8Array): Promise<Uint8Array>;
+}
+/** Verified loose-file packs. The byte budget applies to the in-memory cache.
+ * Active leases pin their dependency closure; they can temporarily exceed the budget. */
+export function createAirAssetPacks(options: AirAssetPackOptions): {
+    acquire: (ids: readonly string[], signal?: AbortSignal) => Promise<AirAssetPack>;
+    loadPack(name: string, signal?: AbortSignal): Promise<AirAssetPack>;
+    readonly stats: {
+        bytes: number;
+        maxBytes: number;
+        leases: number;
+        running: number;
+        idle: number;
+        entries: number;
+    };
+    trim(): void;
+    dispose(): void;
+};
+export interface AirAssetPackOptions {
+    manifest: AirGameManifest;
+    /** Base directory URL. Relative URLs resolve against document.baseURI. */
+    baseURL: string;
+    maxBytes: number;
+    concurrency?: number;
+    /** Optional persistent raw-byte cache. Every hit is checked against the manifest. */
+    cache?: Cache;
+    fetcher?: typeof fetch;
+}
+export interface AirAssetPack {
+    readonly assets: readonly AirGameAsset[];
+    /** Returns a private copy so cached bytes cannot be mutated by consumers. */
+    bytes(id: string): Uint8Array;
+    release(): void;
 }
 /**
  * @en
@@ -66105,6 +66634,7 @@ declare class CocosRenderer {
         reset(): void;
     };
     constructor(cc: {
+        readonly "AIR_AUDIO_BUSES": typeof AIR_AUDIO_BUSES;
         readonly "AIR_BUILD_DATE": typeof AIR_BUILD_DATE;
         readonly "AIR_BUILD_NUMBER": typeof AIR_BUILD_NUMBER;
         readonly "AIR_ICON_PLACEHOLDER": typeof AIR_ICON_PLACEHOLDER;
@@ -66126,7 +66656,9 @@ declare class CocosRenderer {
         readonly "AirMRTTarget": typeof AirMRTTarget;
         readonly "AirPixelGrid": typeof AirPixelGrid;
         readonly "AirPixelPerfect": typeof AirPixelPerfect;
+        readonly "AirRenderGraph": typeof AirRenderGraph;
         readonly "AirRenderTarget": typeof AirRenderTarget;
+        readonly "AirRenderTargetPool": typeof AirRenderTargetPool;
         readonly "AirTransmissionCapture": typeof AirTransmissionCapture;
         readonly "AirTypewriter": typeof AirTypewriter;
         readonly "AirUIMesh": typeof AirUIMesh;
@@ -66145,6 +66677,7 @@ declare class CocosRenderer {
         readonly "AsyncDelegate": typeof AsyncDelegate;
         readonly "Atlas": typeof Atlas;
         readonly "AudioClip": typeof AudioClip;
+        readonly "AudioMixer": typeof AudioMixer;
         readonly "AudioPCMDataView": typeof AudioPCMDataView;
         readonly "AudioService": typeof AudioService;
         readonly "AudioSource": typeof AudioSource;
@@ -66581,20 +67114,25 @@ declare class CocosRenderer {
         readonly "clamp01": typeof math.clamp01;
         readonly "color": typeof math.color;
         readonly "compileAirFlatRealTrack": typeof compileAirFlatRealTrack;
+        readonly "computeAirResolution": typeof computeAirResolution;
         readonly "computeRatioByType": typeof computeRatioByType;
         readonly "configureGLTFLoaderDefaults": typeof configureGLTFLoaderDefaults;
         readonly "convertUtils": typeof convertUtils;
         readonly "createActionInput": typeof createActionInput;
         readonly "createActionState": typeof createActionState;
-        readonly "createAirApp": typeof __private._air_bootstrap__createAirApp;
+        readonly "createAirAnimationBatch": typeof createAirAnimationBatch;
+        readonly "createAirApp": typeof createAirApp;
+        readonly "createAirAssetPacks": typeof createAirAssetPacks;
         readonly "createAirBone2dPlayer": typeof createAirBone2dPlayer;
         readonly "createAirDOMOverlay": typeof createAirDOMOverlay;
         readonly "createAirFlatEvents": typeof createAirFlatEvents;
+        readonly "createAirGameManifest": typeof createAirGameManifest;
         readonly "createAirGlassDOMAdapter": typeof createAirGlassDOMAdapter;
         readonly "createAirGlassLayer": typeof createAirGlassLayer;
         readonly "createAirGpuParticleField": typeof createAirGpuParticleField;
         readonly "createAirGradientEffect": typeof createAirGradientEffect;
         readonly "createAirHTMLSource": typeof createAirHTMLSource;
+        readonly "createAirI18n": typeof createAirI18n;
         readonly "createAirInstanceBatch": typeof createAirInstanceBatch;
         readonly "createAirInstanceMaterial": typeof createAirInstanceMaterial;
         readonly "createAirMRTTarget": typeof createAirMRTTarget;
@@ -66602,20 +67140,29 @@ declare class CocosRenderer {
         readonly "createAirMotionStagger": typeof createAirMotionStagger;
         readonly "createAirMotionTimeline": typeof createAirMotionTimeline;
         readonly "createAirParticleSystem": typeof createAirParticleSystem;
+        readonly "createAirPhysicalMaterial": typeof createAirPhysicalMaterial;
         readonly "createAirPostProcess": typeof createAirPostProcess;
         readonly "createAirPrefilteredEnvironment": typeof createAirPrefilteredEnvironment;
+        readonly "createAirRenderGraph": typeof createAirRenderGraph;
         readonly "createAirRenderTarget": typeof createAirRenderTarget;
+        readonly "createAirRenderTargetPool": typeof createAirRenderTargetPool;
+        readonly "createAirResolutionManager": typeof createAirResolutionManager;
         readonly "createAirScreenEffect": typeof createAirScreenEffect;
         readonly "createAirScreenPass": typeof createAirScreenPass;
+        readonly "createAirSkinnedGroup": typeof createAirSkinnedGroup;
+        readonly "createAirSoftParticleMaterial": typeof createAirSoftParticleMaterial;
         readonly "createAirTextureSprite": typeof createAirTextureSprite;
         readonly "createAirUIBlendScope": typeof createAirUIBlendScope;
         readonly "createAirUnlitFogEffect": typeof createAirUnlitFogEffect;
+        readonly "createAirWebGPURenderTarget": typeof createAirWebGPURenderTarget;
         readonly "createAtlasHandle": typeof createAtlasHandle;
         readonly "createAtlasSpriteFrame": typeof createAtlasSpriteFrame;
         readonly "createBitmapFont": typeof createBitmapFont;
         readonly "createBox3DKinematicTarget": typeof createBox3DKinematicTarget;
         readonly "createDracoDecoder": typeof createDracoDecoder;
+        readonly "createGamepadActionInput": typeof createGamepadActionInput;
         readonly "createKTX2Transcoder": typeof createKTX2Transcoder;
+        readonly "createMenuFocus": typeof createMenuFocus;
         readonly "createMeshoptDecoder": typeof createMeshoptDecoder;
         readonly "createPrimitiveGeometry": typeof createPrimitiveGeometry;
         readonly "createSessionGate": typeof createSessionGate;
@@ -66761,6 +67308,7 @@ declare class CocosRenderer {
         readonly "removeProperty": typeof removeProperty;
         readonly "renderer": typeof renderer;
         readonly "repeat": typeof math.repeat;
+        readonly "replaceActionInputBindings": typeof replaceActionInputBindings;
         readonly "replaceProperty": typeof replaceProperty;
         readonly "resolveAirPixelRatio": typeof resolveAirPixelRatio;
         readonly "resolveAirTextureFormat": typeof resolveAirTextureFormat;
@@ -66778,6 +67326,8 @@ declare class CocosRenderer {
         readonly "selector": typeof selector;
         readonly "serializable": typeof _decorator.serializable;
         readonly "serializeTag": typeof serializeTag;
+        readonly "setAirParticleForceField": typeof setAirParticleForceField;
+        readonly "setAirRenderScale": typeof setAirRenderScale;
         readonly "setDefaultLogTimes": typeof setDefaultLogTimes;
         readonly "setDisplayStats": typeof setDisplayStats;
         readonly "setPropertyEnumType": typeof setPropertyEnumType;
@@ -79557,6 +80107,13 @@ declare namespace __private {
         includeNormal?: boolean;
         includeUV?: boolean;
     }
+    export interface _air_rendering_soft_particles__AirSoftParticleMaterialOptions {
+        /** Full-size opaque-only capture using the same projection and viewport as the particle camera. */
+        depthTarget: AirRenderTarget;
+        /** Distance in view-space units over which intersections fade. Zero disables the fade. */
+        fadeDistance: number;
+        texture?: Texture2D;
+    }
     export class _cocos_particle_renderer_particle_system_renderer_data__default {
         /**
          * @zh 设定粒子生成模式。
@@ -79738,6 +80295,12 @@ declare namespace __private {
         abstract name: string;
         abstract animate(p: _cocos_particle_particle__Particle, dt?: number): void;
     }
+    export interface _air_animation_animation_atlas__SampledClip {
+        /** Uniform loop samples, excluding the duplicate endpoint. */
+        frameCount: number;
+        /** Seconds per cycle at speed 1. */
+        duration: number;
+    }
     export type _air_rendering_glass_dom__Box = Pick<AirGlassSurfaceOptions, "x" | "y" | "width" | "height">;
     export type _air_rendering_glass_dom__Style = Omit<AirGlassSurfaceOptions, keyof _air_rendering_glass_dom__Box>;
     export interface _air_effects_vignette__AirVignetteSettings {
@@ -79818,42 +80381,42 @@ declare namespace __private {
         getDescriptorNameID(name: string): number;
         getDescriptorName(nameID: number): string;
     }
-    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__EXT_color_buffer_half_float {
+    export interface ___node_modules_typescript_lib_libdom__EXT_color_buffer_half_float {
         readonly FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE_EXT: GLenum;
         readonly RGB16F_EXT: GLenum;
         readonly RGBA16F_EXT: GLenum;
         readonly UNSIGNED_NORMALIZED_EXT: GLenum;
     }
-    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__EXT_color_buffer_half_float {
+    export interface ___node_modules_typescript_lib_libdom__EXT_color_buffer_half_float {
         readonly RGBA16F_EXT: GLenum;
         readonly RGB16F_EXT: GLenum;
         readonly FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE_EXT: GLenum;
         readonly UNSIGNED_NORMALIZED_EXT: GLenum;
     }
-    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__EXT_color_buffer_float {
+    export interface ___node_modules_typescript_lib_libdom__EXT_color_buffer_float {
     }
-    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__EXT_color_buffer_float {
+    export interface ___node_modules_typescript_lib_libdom__EXT_color_buffer_float {
     }
-    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_multi_draw {
+    export interface ___node_modules_typescript_lib_libdom__WEBGL_multi_draw {
         multiDrawArraysInstancedWEBGL(mode: GLenum, firstsList: Int32Array | GLint[], firstsOffset: GLuint, countsList: Int32Array | GLsizei[], countsOffset: GLuint, instanceCountsList: Int32Array | GLsizei[], instanceCountsOffset: GLuint, drawcount: GLsizei): void;
         multiDrawArraysWEBGL(mode: GLenum, firstsList: Int32Array | GLint[], firstsOffset: GLuint, countsList: Int32Array | GLsizei[], countsOffset: GLuint, drawcount: GLsizei): void;
         multiDrawElementsInstancedWEBGL(mode: GLenum, countsList: Int32Array | GLsizei[], countsOffset: GLuint, type: GLenum, offsetsList: Int32Array | GLsizei[], offsetsOffset: GLuint, instanceCountsList: Int32Array | GLsizei[], instanceCountsOffset: GLuint, drawcount: GLsizei): void;
         multiDrawElementsWEBGL(mode: GLenum, countsList: Int32Array | GLsizei[], countsOffset: GLuint, type: GLenum, offsetsList: Int32Array | GLsizei[], offsetsOffset: GLuint, drawcount: GLsizei): void;
     }
-    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_multi_draw {
+    export interface ___node_modules_typescript_lib_libdom__WEBGL_multi_draw {
         multiDrawArraysWEBGL(mode: GLenum, firstsList: GLint[] | Int32Array, firstsOffset: GLuint, countsList: GLsizei[] | Int32Array, countsOffset: GLuint, drawCount: GLsizei): void;
         multiDrawElementsWEBGL(mode: GLenum, countsList: GLint[] | Int32Array, countsOffset: GLuint, type: GLenum, offsetsList: GLsizei[] | Int32Array, OffsetsOffset: GLuint, drawCount: GLsizei): void;
         multiDrawArraysInstancedWEBGL(mode: GLenum, firstsList: GLint[] | Int32Array, firstsOffset: GLuint, countsList: GLsizei[] | Int32Array, countsOffset: GLuint, instanceCountsList: GLsizei[] | Int32Array, instanceCountsOffset: GLuint, drawCount: GLsizei): void;
         multiDrawElementsInstancedWEBGL(mode: GLenum, countsList: GLint[] | Int32Array, countsOffset: GLuint, type: GLenum, offsetsList: GLsizei[] | Int32Array, OffsetsOffset: GLuint, instanceCountsList: GLsizei[] | Int32Array, instanceCountsOffset: GLuint, drawCount: GLsizei): void;
     }
-    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc1 {
+    export interface ___node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc1 {
         readonly COMPRESSED_RGB_ETC1_WEBGL: GLenum;
     }
     // note that ETC1 is not supported with the compressedTexSubImage2D() method
-    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc1 {
+    export interface ___node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc1 {
         readonly COMPRESSED_RGB_ETC1_WEBGL: GLenum;
     }
-    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc {
+    export interface ___node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc {
         readonly COMPRESSED_R11_EAC: GLenum;
         readonly COMPRESSED_RG11_EAC: GLenum;
         readonly COMPRESSED_RGB8_ETC2: GLenum;
@@ -79865,7 +80428,7 @@ declare namespace __private {
         readonly COMPRESSED_SRGB8_ETC2: GLenum;
         readonly COMPRESSED_SRGB8_PUNCHTHROUGH_ALPHA1_ETC2: GLenum;
     }
-    export interface _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc {
+    export interface ___node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc {
         readonly COMPRESSED_R11_EAC: GLenum;
         readonly COMPRESSED_SIGNED_R11_EAC: GLenum;
         readonly COMPRESSED_RG11_EAC: GLenum;
@@ -79886,11 +80449,11 @@ declare namespace __private {
     /** @mangle */
     export interface _cocos_gfx_webgl2_webgl2_define__IWebGL2Extensions {
         EXT_texture_filter_anisotropic: EXT_texture_filter_anisotropic | null;
-        EXT_color_buffer_half_float: _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__EXT_color_buffer_half_float | null;
-        EXT_color_buffer_float: _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__EXT_color_buffer_float | null;
-        WEBGL_multi_draw: _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_multi_draw | null;
-        WEBGL_compressed_texture_etc1: _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc1 | null;
-        WEBGL_compressed_texture_etc: _E_AIProMax_github_cocosairjs_node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc | null;
+        EXT_color_buffer_half_float: ___node_modules_typescript_lib_libdom__EXT_color_buffer_half_float | null;
+        EXT_color_buffer_float: ___node_modules_typescript_lib_libdom__EXT_color_buffer_float | null;
+        WEBGL_multi_draw: ___node_modules_typescript_lib_libdom__WEBGL_multi_draw | null;
+        WEBGL_compressed_texture_etc1: ___node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc1 | null;
+        WEBGL_compressed_texture_etc: ___node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc | null;
         WEBGL_compressed_texture_pvrtc: _types_webGLextras__WEBGL_compressed_texture_pvrtc | null;
         WEBGL_compressed_texture_astc: WEBGL_compressed_texture_astc | null;
         WEBGL_compressed_texture_s3tc: WEBGL_compressed_texture_s3tc | null;
@@ -80388,20 +80951,6 @@ declare namespace __private {
         getCamera(): null;
         setAnimationLoop(callback: _air_spark_cocos_renderer__AnimationLoopCallback | null): void;
     }
-    /**
-     * @en Create a Cocos AIR application on the given canvas.
-     * @zh 在指定 canvas 上创建 Cocos AIR 应用。canvas 支持元素或 CSS selector 字符串。
-     *
-     * @example
-     * ```ts
-     * import { createAirApp, Scene } from 'cocosair';
-     *
-     * const app = await createAirApp({ canvas: '#GameCanvas' }); // 或 canvas 元素
-     * app.run(new Scene('Main'));
-     * app.getScene(); // → Scene | null
-     * ```
-     */
-    export function _air_bootstrap__createAirApp(options: AirAppOptions): Promise<AirApp>;
     export interface _air_spark_cocos_renderer__SparkVector2Setter {
         set(x: number, y: number): unknown;
     }
@@ -80873,6 +81422,7 @@ import { isCCClassOrFastDefined as _isCCClassOrFastDefined, Details as _Details 
 export {};
 import * as __AirDtsCompatibility from "./cocosair.module.js";
 declare namespace __private {
+    export import _air_bootstrap__createAirApp = __AirDtsCompatibility.createAirApp;
     export import _cocos_2d_utils_text_utils__getEnglishWordPartAtFirst = __AirDtsCompatibility.getEnglishWordPartAtFirst;
     export import _cocos_2d_utils_text_utils__getEnglishWordPartAtLast = __AirDtsCompatibility.getEnglishWordPartAtLast;
     export import _cocos_2d_utils_text_utils__isEnglishWordPartAtFirst = __AirDtsCompatibility.isEnglishWordPartAtFirst;

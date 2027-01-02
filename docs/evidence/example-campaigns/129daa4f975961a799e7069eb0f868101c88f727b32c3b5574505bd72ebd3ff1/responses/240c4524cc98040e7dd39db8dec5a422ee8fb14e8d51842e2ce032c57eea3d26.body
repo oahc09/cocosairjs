@@ -1,0 +1,725 @@
+// ../../../tmp/v11-example-cMevOM/examples/shader-dissolve/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  MeshRenderer,
+  Camera,
+  Component,
+  Layers,
+  Vec3,
+  Color,
+  Material,
+  EffectAsset,
+  Texture2D,
+  ImageAsset,
+  utils,
+  primitives,
+  director as director2,
+  Director as Director2,
+  isValid as isValid2,
+  input,
+  Input
+} from "cocosair";
+
+// ../../../tmp/v11-example-cMevOM/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-cMevOM/examples/shared/shader-blocks.js
+var UBO_CC_CAMERA_GLSL4 = `layout(set = 0, binding = 1) uniform CCCamera {
+  highp   mat4 cc_matView;
+  highp   mat4 cc_matViewInv;
+  highp   mat4 cc_matProj;
+  highp   mat4 cc_matProjInv;
+  highp   mat4 cc_matViewProj;
+  highp   mat4 cc_matViewProjInv;
+  highp   vec4 cc_cameraPos;
+  mediump vec4 cc_surfaceTransform;
+  mediump vec4 cc_screenScale;
+  mediump vec4 cc_exposure;
+  mediump vec4 cc_mainLitDir;
+  mediump vec4 cc_mainLitColor;
+  mediump vec4 cc_ambientSky;
+  mediump vec4 cc_ambientGround;
+  mediump vec4 cc_fogColor;
+  mediump vec4 cc_fogBase;
+  mediump vec4 cc_fogAdd;
+  mediump vec4 cc_nearFar;
+  mediump vec4 cc_viewPort;
+};`;
+var UBO_CC_LOCAL_GLSL4 = `layout(set = 2, binding = 0) uniform CCLocal {
+  highp mat4 cc_matWorld;
+  highp mat4 cc_matWorldIT;
+  highp vec4 cc_lightingMapUVParam;
+  highp vec4 cc_localShadowBias;
+};`;
+var UBO_CC_CAMERA_GLSL1 = `uniform highp mat4 cc_matView;
+uniform highp mat4 cc_matViewInv;
+uniform highp mat4 cc_matProj;
+uniform highp mat4 cc_matProjInv;
+uniform highp mat4 cc_matViewProj;
+uniform highp mat4 cc_matViewProjInv;
+uniform highp vec4 cc_cameraPos;
+uniform mediump vec4 cc_surfaceTransform;
+uniform mediump vec4 cc_screenScale;
+uniform mediump vec4 cc_exposure;
+uniform mediump vec4 cc_mainLitDir;
+uniform mediump vec4 cc_mainLitColor;
+uniform mediump vec4 cc_ambientSky;
+uniform mediump vec4 cc_ambientGround;
+uniform mediump vec4 cc_fogColor;
+uniform mediump vec4 cc_fogBase;
+uniform mediump vec4 cc_fogAdd;
+uniform mediump vec4 cc_nearFar;
+uniform mediump vec4 cc_viewPort;`;
+var UBO_CC_LOCAL_GLSL1 = `uniform highp mat4 cc_matWorld;
+uniform highp mat4 cc_matWorldIT;
+uniform highp vec4 cc_lightingMapUVParam;
+uniform highp vec4 cc_localShadowBias;`;
+function standardVert() {
+  const body4 = `in vec3 a_position;
+in vec2 a_texCoord;
+out mediump vec2 v_uv;
+void main () {
+  v_uv = a_texCoord;
+  gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);
+}`;
+  return {
+    glsl4: "precision highp float;\n" + UBO_CC_CAMERA_GLSL4 + "\n" + UBO_CC_LOCAL_GLSL4 + "\n" + body4,
+    glsl3: "precision highp float;\n" + UBO_CC_CAMERA_GLSL4.replace(/layout\s*\([^)]*\)\s*/g, "") + "\n" + UBO_CC_LOCAL_GLSL4.replace(/layout\s*\([^)]*\)\s*/g, "") + "\n" + body4,
+    glsl1: `precision highp float;
+${UBO_CC_CAMERA_GLSL1}
+${UBO_CC_LOCAL_GLSL1}
+attribute highp vec3 a_position;
+attribute mediump vec2 a_texCoord;
+varying mediump vec2 v_uv;
+void main () {
+  v_uv = a_texCoord;
+  gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);
+}`
+  };
+}
+function fragVariants(glsl4Frag, glsl1Frag) {
+  return {
+    glsl4: glsl4Frag,
+    glsl3: glsl4Frag.replace(/layout\s*\([^)]*\)\s*/g, ""),
+    glsl1: glsl1Frag
+  };
+}
+function makeUserEffectJson(opts) {
+  const members = opts.members || [];
+  const samplers = (opts.samplerTextures || []).map((st, i) => ({
+    name: st.name,
+    type: st.type || 28,
+    count: st.count || 1,
+    defines: [],
+    stageFlags: 16,
+    set: 1,
+    binding: st.binding !== void 0 ? st.binding : i
+  }));
+  return {
+    name: opts.name,
+    techniques: [
+      {
+        passes: [
+          {
+            program: opts.prog,
+            rasterizerState: { cullMode: 0 },
+            depthStencilState: { depthTest: true, depthWrite: true },
+            blendState: { targets: [{ blend: false }] },
+            properties: opts.properties || {}
+          }
+        ]
+      }
+    ],
+    shaders: [
+      {
+        name: opts.prog,
+        hash: opts.hash,
+        builtins: {
+          statistics: {
+            CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 47,
+            CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 4 + members.length + samplers.length * 4
+          },
+          globals: {
+            blocks: [
+              { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+              { name: "CCCamera", defines: [], set: 0, binding: 1 }
+            ],
+            samplerTextures: [],
+            buffers: [],
+            images: []
+          },
+          locals: {
+            blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+            samplerTextures: [],
+            buffers: [],
+            images: []
+          }
+        },
+        defines: opts.defines || [],
+        attributes: [
+          { name: "a_position", defines: [], format: 32, location: 0 },
+          { name: "a_texCoord", defines: [], format: 21, location: 2 }
+        ],
+        blocks: [
+          {
+            name: "Constants",
+            defines: [],
+            binding: 0,
+            stageFlags: 16,
+            members
+          }
+        ],
+        samplerTextures: samplers,
+        buffers: [],
+        images: [],
+        textures: [],
+        samplers: [],
+        subpassInputs: []
+      }
+    ],
+    combinations: [],
+    hideInEditor: false
+  };
+}
+
+// ../../../tmp/v11-example-cMevOM/examples/shader-dissolve/src/main.ts
+var probe = {
+  id: "shader-dissolve",
+  ready: false,
+  ok: false,
+  clickPhaseDone: false,
+  checks: [],
+  state: {}
+};
+window.__trialProbe = probe;
+function pcheck(name, ok, detail) {
+  probe.checks.push({ name, ok: !!ok, detail });
+  if (!ok) {
+    throw new Error("[shader-dissolve] assertion failed: " + name + " \u2014 " + detail);
+  }
+}
+var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+var DISSOLVE_FRAG_GLSL4 = `precision mediump float;
+layout(set = 0, binding = 0) uniform CCGlobal {
+  highp   vec4 cc_time;
+  mediump vec4 cc_screenSize;
+  mediump vec4 cc_nativeSize;
+  mediump vec4 cc_debug_view_mode;
+};
+layout(set = 1, binding = 0) uniform Constants {
+  vec4 mainColor;
+  vec4 edgeColor;
+  float threshold;
+};
+layout(set = 1, binding = 1) uniform sampler2D mainTexture;
+in mediump vec2 v_uv;
+layout(location = 0) out vec4 cc_FragColor;
+float cellHash (vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+void main () {
+  vec4 tex = texture(mainTexture, v_uv);
+  float n = cellHash(floor(v_uv * 16.0));
+  if (n < threshold) { discard; }
+  float edge = (threshold > 0.001 && n >= threshold && n < threshold + 0.08) ? 1.0 : 0.0; // threshold=0 \u65F6\u5173\u95ED\u8FB9\u7F18\u5E26\uFF08\u5B8C\u6574\u8D34\u56FE\u6001\uFF09
+  cc_FragColor = mix(tex * mainColor, edgeColor, edge);
+}`;
+var DISSOLVE_FRAG_GLSL1 = `precision mediump float;
+uniform highp vec4 cc_time;
+uniform mediump vec4 cc_screenSize;
+uniform mediump vec4 cc_nativeSize;
+uniform mediump vec4 cc_debug_view_mode;
+uniform mediump vec4 mainColor;
+uniform mediump vec4 edgeColor;
+uniform mediump float threshold;
+uniform sampler2D mainTexture;
+varying mediump vec2 v_uv;
+float cellHash (vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+void main () {
+  vec4 tex = texture2D(mainTexture, v_uv);
+  float n = cellHash(floor(v_uv * 16.0));
+  if (n < threshold) { discard; }
+  float edge = (threshold > 0.001 && n >= threshold && n < threshold + 0.08) ? 1.0 : 0.0; // threshold=0 \u65F6\u5173\u95ED\u8FB9\u7F18\u5E26\uFF08\u5B8C\u6574\u8D34\u56FE\u6001\uFF09
+  gl_FragColor = mix(tex * mainColor, edgeColor, edge);
+}`;
+var EFFECT_NAME = "air-example-dissolve";
+var PROG = "air-example-dissolve|dissolve-vs:vert|dissolve-fs:frag";
+var CLEAR = [16, 18, 24];
+var vert = standardVert();
+var frag = fragVariants(DISSOLVE_FRAG_GLSL4, DISSOLVE_FRAG_GLSL1);
+var effect = null;
+var material;
+var liveMat;
+var checkerTex = null;
+var quadRenderer;
+var animator;
+var toggled = false;
+var anim = { threshold: 0, animating: true, t: 0 };
+function buildEffect() {
+  const json = makeUserEffectJson({
+    name: EFFECT_NAME,
+    prog: PROG,
+    hash: 926201,
+    properties: {
+      mainColor: { value: [1, 1, 1, 1], type: 16 },
+      edgeColor: { value: [1, 0.16, 0.78, 1], type: 16 },
+      threshold: { value: [0], type: 13 },
+      mainTexture: { value: "grey", type: 28 }
+    },
+    members: [
+      { name: "mainColor", type: 16, count: 1 },
+      { name: "edgeColor", type: 16, count: 1 },
+      { name: "threshold", type: 13, count: 1 }
+    ],
+    samplerTextures: [{ name: "mainTexture", type: 28, binding: 1 }]
+  });
+  const e = Object.assign(new EffectAsset(), json);
+  e.shaders[0].glsl4 = { vert: vert.glsl4, frag: frag.glsl4 };
+  e.shaders[0].glsl3 = { vert: vert.glsl3, frag: frag.glsl3 };
+  e.shaders[0].glsl1 = { vert: vert.glsl1, frag: frag.glsl1 };
+  e.onLoaded();
+  return e;
+}
+function makeCheckerTexture() {
+  const cvs = document.createElement("canvas");
+  cvs.width = 128;
+  cvs.height = 128;
+  const ctx = cvs.getContext("2d");
+  for (let cy = 0; cy < 8; cy++) {
+    for (let cx = 0; cx < 8; cx++) {
+      ctx.fillStyle = (cx + cy) % 2 === 0 ? "#28c8be" : "#f0963c";
+      ctx.fillRect(cx * 16, cy * 16, 16, 16);
+    }
+  }
+  const tex = new Texture2D();
+  tex.image = new ImageAsset(cvs);
+  return tex;
+}
+function buildMaterial() {
+  const m = new Material();
+  m.initialize({ effectAsset: effect });
+  m.setProperty("mainColor", new Color(255, 255, 255, 255));
+  m.setProperty("mainTexture", checkerTex);
+  m.setProperty("edgeColor", new Color(255, 40, 200, 255));
+  m.setProperty("threshold", anim.threshold);
+  return m;
+}
+var DissolveAnimator = class extends Component {
+  update(dt) {
+    if (!anim.animating) {
+      return;
+    }
+    anim.t += dt;
+    anim.threshold = anim.t * 0.2 % 0.92;
+    liveMat.setProperty("threshold", anim.threshold);
+  }
+};
+function sampleUV(u, v) {
+  return new Promise((resolve, reject) => {
+    const canvas = document.getElementById("GameCanvas");
+    const timer = setTimeout(() => {
+      director2.off(Director2.EVENT_AFTER_DRAW, onDraw);
+      reject(new Error("no frame within 8s"));
+    }, 8e3);
+    function onDraw() {
+      director2.off(Director2.EVENT_AFTER_DRAW, onDraw);
+      clearTimeout(timer);
+      try {
+        const snap = document.createElement("canvas");
+        snap.width = canvas.width;
+        snap.height = canvas.height;
+        const ctx = snap.getContext("2d");
+        ctx.drawImage(canvas, 0, 0);
+        const x = Math.max(0, Math.min(snap.width - 1, Math.round(u * snap.width)));
+        const y = Math.max(0, Math.min(snap.height - 1, Math.round(v * snap.height)));
+        const d = ctx.getImageData(x, y, 1, 1).data;
+        resolve([d[0], d[1], d[2], d[3]]);
+      } catch (e) {
+        reject(e);
+      }
+    }
+    director2.on(Director2.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function captureCenterRegion() {
+  return new Promise((resolve, reject) => {
+    const canvas = document.getElementById("GameCanvas");
+    const timer = setTimeout(() => {
+      director2.off(Director2.EVENT_AFTER_DRAW, onDraw);
+      reject(new Error("no frame"));
+    }, 8e3);
+    function onDraw() {
+      director2.off(Director2.EVENT_AFTER_DRAW, onDraw);
+      clearTimeout(timer);
+      try {
+        const snap = document.createElement("canvas");
+        snap.width = canvas.width;
+        snap.height = canvas.height;
+        const ctx = snap.getContext("2d");
+        ctx.drawImage(canvas, 0, 0);
+        const x0 = Math.round(snap.width * 0.25);
+        const y0 = Math.round(snap.height * 0.25);
+        const d = ctx.getImageData(x0, y0, Math.round(snap.width * 0.5), Math.round(snap.height * 0.5)).data;
+        resolve(Array.from(d));
+      } catch (e) {
+        reject(e);
+      }
+    }
+    director2.on(Director2.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+async function scanEdgePixels() {
+  return new Promise((resolve, reject) => {
+    const canvas = document.getElementById("GameCanvas");
+    const timer = setTimeout(() => {
+      director2.off(Director2.EVENT_AFTER_DRAW, onDraw);
+      reject(new Error("no frame"));
+    }, 8e3);
+    function onDraw() {
+      director2.off(Director2.EVENT_AFTER_DRAW, onDraw);
+      clearTimeout(timer);
+      try {
+        const snap = document.createElement("canvas");
+        snap.width = canvas.width;
+        snap.height = canvas.height;
+        const ctx = snap.getContext("2d");
+        ctx.drawImage(canvas, 0, 0);
+        const x0 = Math.round(snap.width * 0.25);
+        const y0 = Math.round(snap.height * 0.25);
+        const w = Math.round(snap.width * 0.5);
+        const h = Math.round(snap.height * 0.5);
+        const d = ctx.getImageData(x0, y0, w, h).data;
+        let count = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i] > 150 && d[i + 2] > 120 && d[i + 1] < 110) {
+            count++;
+          }
+        }
+        resolve(count);
+      } catch (e) {
+        reject(e);
+      }
+    }
+    director2.on(Director2.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+var scene;
+async function main() {
+  const app = await createAirApp({ canvas: "#GameCanvas" });
+  window.__airApp = app;
+  effect = buildEffect();
+  pcheck(
+    "effect-registered",
+    EffectAsset.get(EFFECT_NAME) === effect && effect.validate() === true,
+    "get===" + (EffectAsset.get(EFFECT_NAME) === effect) + " validate=" + effect.validate()
+  );
+  checkerTex = makeCheckerTexture();
+  scene = new Scene("shader-dissolve");
+  const cameraNode = new Node("Main Camera");
+  scene.addChild(cameraNode);
+  cameraNode.setPosition(new Vec3(0, 0, 5));
+  const camera = cameraNode.addComponent(Camera);
+  camera.projection = Camera.ProjectionType.ORTHO;
+  camera.orthoHeight = 1.6;
+  camera.near = 0.1;
+  camera.far = 20;
+  camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  camera.clearColor = new Color(CLEAR[0], CLEAR[1], CLEAR[2], 255);
+  camera.visibility = Layers.Enum.DEFAULT;
+  camera.priority = 0;
+  const quad = new Node("DissolveQuad");
+  quad.layer = Layers.Enum.DEFAULT;
+  quad.setPosition(new Vec3(0, 0, 0));
+  quad.setRotationFromEuler(90, 0, 0);
+  scene.addChild(quad);
+  quadRenderer = quad.addComponent(MeshRenderer);
+  quadRenderer.mesh = utils.createMesh(
+    primitives.plane({ width: 5, length: 3, widthSegments: 1, lengthSegments: 1 })
+  );
+  material = buildMaterial();
+  quadRenderer.setSharedMaterial(material, 0);
+  liveMat = quadRenderer.material;
+  animator = quad.addComponent(DissolveAnimator);
+  const onToggle = () => {
+    if (!liveMat || !isValid2(liveMat)) {
+      return;
+    }
+    toggled = !toggled;
+    liveMat.setProperty("edgeColor", toggled ? new Color(180, 255, 60, 255) : new Color(255, 40, 200, 255));
+    anim.t = 2.5;
+    if (!probe.clickPhaseDone) {
+      probe.clickPhaseDone = true;
+      pcheck("click-toggles-edge-color", true, "toggled=" + toggled + "\uFF08\u9752\u67E0\u2194\u54C1\u7EA2\uFF09");
+    }
+    renderPanel();
+  };
+  input.on(Input.EventType.TOUCH_START, onToggle);
+  app.run(scene);
+  await sleep(700);
+  anim.animating = false;
+  anim.threshold = 0;
+  liveMat.setProperty("threshold", 0);
+  await sleep(150);
+  const c1 = await sampleUV(0.3, 0.56);
+  const c2 = await sampleUV(0.45, 0.56);
+  anim.animating = true;
+  probe.state.checkerSamples = { c1, c2 };
+  const isTeal = (p) => p[1] > 120 && p[2] > 110 && p[0] < 110;
+  const isOrange = (p) => p[0] > 150 && p[1] > 80 && p[2] < 120;
+  pcheck(
+    "texture-bound-checker",
+    isTeal(c1) && isOrange(c2) || isOrange(c1) && isTeal(c2),
+    "c1=" + JSON.stringify(c1) + " c2=" + JSON.stringify(c2) + "\uFF08\u9884\u671F\u9752/\u6A59\u4E92\u8865\uFF09"
+  );
+  await sleep(200);
+  anim.animating = false;
+  liveMat.setProperty("threshold", 0.99);
+  await sleep(150);
+  const gone = await sampleUV(0.375, 0.5);
+  anim.animating = true;
+  probe.state.dissolvedSample = gone;
+  pcheck(
+    "dissolve-to-background",
+    Math.abs(gone[0] - CLEAR[0]) < 12 && Math.abs(gone[1] - CLEAR[1]) < 12 && Math.abs(gone[2] - CLEAR[2]) < 12,
+    "center=" + JSON.stringify(gone) + "\uFF08\u9884\u671F\u2248\u6E05\u5C4F\u8272 " + CLEAR.join(",") + "\uFF09"
+  );
+  await sleep(200);
+  anim.animating = false;
+  liveMat.setProperty("threshold", 0.5);
+  await sleep(150);
+  const edgePx = await scanEdgePixels();
+  anim.animating = true;
+  probe.state.edgePixels = edgePx;
+  pcheck("edge-glow-visible", edgePx >= 30, "edge pixels=" + edgePx);
+  anim.threshold = 0.5;
+  anim.t = 2.5;
+  const frame0 = await captureCenterRegion();
+  await sleep(300);
+  const frame1 = await captureCenterRegion();
+  let changedPx = 0;
+  for (let i = 0; i < frame0.length; i += 4) {
+    if (Math.abs(frame0[i] - frame1[i]) + Math.abs(frame0[i + 1] - frame1[i + 1]) + Math.abs(frame0[i + 2] - frame1[i + 2]) >= 12) {
+      changedPx++;
+    }
+  }
+  probe.state.animDiff = { changedPx, thresholdNow: Number(anim.threshold.toFixed(3)) };
+  pcheck(
+    "dissolve-animation-frame-diff",
+    changedPx >= 50,
+    "changedPx=" + changedPx + " threshold=" + anim.threshold.toFixed(3)
+  );
+  installAssetLifecycle({
+    label: "shader-dissolve",
+    hold: () => {
+      const held = [];
+      if (effect) {
+        held.push({ name: "EffectAsset(dissolve)", ref: effect });
+      }
+      if (material) {
+        held.push({ name: "Material(dissolve)", ref: material });
+      }
+      if (checkerTex) {
+        held.push({ name: "Texture2D(checker)", ref: checkerTex });
+      }
+      return held;
+    },
+    release: () => {
+      input.off(Input.EventType.TOUCH_START, onToggle);
+      anim.animating = false;
+      quadRenderer.setSharedMaterial(null, 0);
+      if (material) {
+        material.destroy();
+      }
+      if (checkerTex) {
+        checkerTex.destroy();
+        checkerTex = null;
+      }
+      if (effect) {
+        EffectAsset.remove(effect);
+        effect.destroy();
+        effect = null;
+      }
+    },
+    reacquire: async () => {
+      await sleep(250);
+      effect = buildEffect();
+      checkerTex = makeCheckerTexture();
+      material = buildMaterial();
+      quadRenderer.setSharedMaterial(material, 0);
+      liveMat = quadRenderer.material;
+      anim.animating = true;
+      input.on(Input.EventType.TOUCH_START, onToggle);
+      return [
+        { name: "EffectAsset(dissolve)", ref: effect },
+        { name: "Material(dissolve)", ref: material },
+        { name: "Texture2D(checker)", ref: checkerTex }
+      ];
+    }
+  });
+  const panel = document.createElement("div");
+  panel.style.cssText = "position:fixed;left:10px;top:8px;color:#9cd;font:13px monospace;z-index:10";
+  document.body.appendChild(panel);
+  function renderPanel() {
+    panel.textContent = "shader-dissolve \xB7 threshold " + anim.threshold.toFixed(2) + " \xB7 edge " + (toggled ? "lime" : "magenta") + " \u2014 click to toggle";
+  }
+  renderPanel();
+  setInterval(renderPanel, 400);
+  probe.state.effectValid = isValid2(effect);
+  probe.state.animatorAlive = isValid2(animator);
+  probe.ready = true;
+  probe.ok = probe.checks.every((c) => c.ok);
+}
+main().catch((e) => {
+  probe.ready = true;
+  probe.ok = false;
+  probe.state.fatal = String(e && e.message || e);
+  throw e;
+});

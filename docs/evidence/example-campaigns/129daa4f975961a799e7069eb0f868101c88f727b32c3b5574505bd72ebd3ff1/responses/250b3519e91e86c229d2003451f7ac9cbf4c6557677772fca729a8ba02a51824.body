@@ -1,0 +1,459 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// ../../../tmp/v11-example-HTVOE5/examples/anim-position/src/animation-contract.ts
+var animation_contract_exports = {};
+__export(animation_contract_exports, {
+  verifyAnimationContract: () => verifyAnimationContract
+});
+import { Animation, AnimationClip, Node, SpriteFrame, animation } from "cocosair";
+async function until(test) {
+  const end = performance.now() + 5e3;
+  while (!test()) {
+    if (performance.now() > end) throw new Error("Animation did not reach the expected state");
+    await sleep(20);
+  }
+}
+async function verifyAnimationContract(scene2) {
+  const probe = { ready: false, ok: false, checks: [] };
+  window.__trialProbe = probe;
+  const check = (name, ok, detail = "") => {
+    probe.checks.push({ name, ok, detail });
+    if (!ok) throw new Error(`${name}: ${detail}`);
+  };
+  const makeClip = () => {
+    const ownedClip = new AnimationClip();
+    ownedClip.name = "air-motion";
+    ownedClip.duration = 1.2;
+    ownedClip.wrapMode = AnimationClip.WrapMode.Loop;
+    const ownedTrack = new animation.VectorTrack();
+    ownedTrack.componentsCount = 3;
+    ownedTrack.path = new animation.TrackPath().toProperty("position");
+    ownedTrack.channels()[0].curve.assignSorted([
+      [0, 0],
+      [0.6, 2],
+      [1.2, 0]
+    ]);
+    ownedTrack.channels()[1].curve.assignSorted([
+      [0, 0],
+      [1.2, 0]
+    ]);
+    ownedTrack.channels()[2].curve.assignSorted([
+      [0, 0],
+      [1.2, 0]
+    ]);
+    ownedTrack.channels()[3].curve.assignSorted([
+      [0, 0],
+      [1.2, 0]
+    ]);
+    ownedClip.addTrack(ownedTrack);
+    return { clip: ownedClip, track: ownedTrack };
+  };
+  let clip;
+  let node;
+  let anim;
+  let state;
+  try {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    check("clip-constructor-shape", typeof AnimationClip.prototype.constructor === "function");
+    const owned = makeClip();
+    clip = owned.clip;
+    const track = owned.track;
+    clip.sample = 30;
+    clip.speed = 1;
+    clip.onLoaded();
+    check("clip-metadata", clip.sample === 30 && clip.speed === 1 && clip.wrapMode === AnimationClip.WrapMode.Loop);
+    check("clip-additive-default", clip.isAdditive_experimental === false);
+    const frameA = new SpriteFrame();
+    const frameB = new SpriteFrame();
+    const spriteClip = AnimationClip.createWithSpriteFrames([frameA, frameB], 10);
+    check(
+      "clip-sprite-frames",
+      spriteClip.sample === 10 && spriteClip.duration === 0.2 && spriteClip.tracksCount === 1
+    );
+    spriteClip.destroy();
+    frameA.destroy();
+    frameB.destroy();
+    const auxiliary = clip.addAuxiliaryCurve_experimental("blend-weight");
+    auxiliary.assignSorted([
+      [0, 0],
+      [1.2, 1]
+    ]);
+    check(
+      "clip-auxiliary-curve-readback",
+      clip.auxiliaryCurveCount_experimental === 1 && clip.getAuxiliaryCurveNames_experimental()[0] === "blend-weight" && clip.hasAuxiliaryCurve_experimental("blend-weight") && clip.getAuxiliaryCurve_experimental("blend-weight").evaluate(0.6) > 0
+    );
+    clip.renameAuxiliaryCurve_experimental("blend-weight", "weight");
+    check("clip-auxiliary-curve-rename", clip.hasAuxiliaryCurve_experimental("weight"));
+    clip.removeAuxiliaryCurve_experimental("weight");
+    check("clip-auxiliary-curve-remove", clip.auxiliaryCurveCount_experimental === 0);
+    check("clip-add-get-track", clip.tracksCount === 1 && clip.getTrack(0) === track);
+    check("clip-tracks", [...clip.tracks].length === 1);
+    const range = clip.range();
+    check(
+      "clip-range",
+      Math.abs(range.min) < 1e-5 && Math.abs(range.max - 1.2) < 1e-5,
+      `${range.min},${range.max}`
+    );
+    check("clip-hash", Number.isFinite(clip.hash));
+    check("clip-events", clip.events.length === 0);
+    check("clip-no-events", !clip.hasEvents());
+    const scratchClip = new AnimationClip();
+    scratchClip.addTrack(new animation.VectorTrack());
+    scratchClip.removeTrack(0);
+    check("clip-remove-track", scratchClip.tracksCount === 0);
+    scratchClip.addTrack(new animation.VectorTrack());
+    scratchClip.clearTracks();
+    check("clip-clear-tracks", scratchClip.tracksCount === 0);
+    check("clip-destroy", scratchClip.destroy() === true);
+    node = new Node("AnimationApiProbe");
+    scene2.addChild(node);
+    anim = node.addComponent(ProbeAnimation);
+    anim.defaultClip = clip;
+    anim.playOnLoad = false;
+    check("animation-play-on-load", anim.playOnLoad === false);
+    anim.enabled = false;
+    check("animation-on-disable", animationLifecycle.onDisable > 0);
+    anim.enabled = true;
+    check("animation-on-enable", animationLifecycle.onEnable > 1);
+    state = anim.addClip(clip, "probe");
+    check("add-get-state", state === anim.getState("probe") && anim.clips.includes(clip));
+    const temporary = anim.createState(clip, "temporary");
+    check("create-state", !!temporary && anim.getState("temporary") === temporary);
+    anim.removeState("temporary");
+    check("remove-state", !anim.getState("temporary"));
+    let playEvents = 0;
+    let onceEvents = 0;
+    const onPlay = () => {
+      playEvents++;
+    };
+    anim.on(Animation.EventType.PLAY, onPlay);
+    anim.once(Animation.EventType.PLAY, () => {
+      onceEvents++;
+    });
+    anim.play("probe");
+    await until(() => node.position.x > 0.1);
+    check(
+      "animation-load-start-hooks",
+      animationLifecycle.onLoad === 1 && animationLifecycle.start === 1,
+      JSON.stringify(animationLifecycle)
+    );
+    check(
+      "play-and-events",
+      state.isPlaying && playEvents >= 1 && onceEvents === 1,
+      `x=${node.position.x} events=${playEvents}/${onceEvents}`
+    );
+    anim.pause();
+    const pausedX = node.position.x;
+    await sleep(120);
+    check("pause", state.isPaused && Math.abs(node.position.x - pausedX) < 1e-5);
+    anim.resume();
+    await until(() => Math.abs(node.position.x - pausedX) > 0.02);
+    check("resume", !state.isPaused);
+    anim.crossFade("probe", 0.1);
+    check("cross-fade", state.isPlaying);
+    anim.off(Animation.EventType.PLAY, onPlay);
+    anim.stop();
+    check("stop", !state.isPlaying && onceEvents === 1);
+    anim.removeClip(clip, true);
+    check("remove-clip", !anim.clips.includes(clip));
+    probe.ok = true;
+  } catch (error) {
+    probe.checks.push({ name: "unexpected-error", ok: false, detail: String(error) });
+  } finally {
+    probe.ready = true;
+  }
+  if (!probe.ok) throw new Error("Animation behavior assertions failed");
+  return {
+    label: "anim-position-runtime-clip",
+    hold: () => [
+      { name: "animation-node", ref: node },
+      { name: "animation-clip", ref: clip }
+    ],
+    release: async () => {
+      anim.stop();
+      anim.removeClip(clip, true);
+      node.destroy();
+      await until(() => animationLifecycle.onDestroy > 0);
+      check("animation-on-destroy", animationLifecycle.onDestroy > 0, JSON.stringify(animationLifecycle));
+      clip.destroy();
+    },
+    reacquire: async () => {
+      const rebuilt = makeClip();
+      clip = rebuilt.clip;
+      node = new Node("AnimationApiProbe");
+      scene2.addChild(node);
+      anim = node.addComponent(ProbeAnimation);
+      anim.defaultClip = clip;
+      state = anim.addClip(clip, "probe");
+      anim.play("probe");
+      return [
+        { name: "animation-node", ref: node },
+        { name: "animation-clip", ref: clip }
+      ];
+    }
+  };
+}
+var sleep, animationLifecycle, ProbeAnimation;
+var init_animation_contract = __esm({
+  "../../../tmp/v11-example-HTVOE5/examples/anim-position/src/animation-contract.ts"() {
+    sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    animationLifecycle = { onLoad: 0, start: 0, onEnable: 0, onDisable: 0, onDestroy: 0 };
+    ProbeAnimation = class extends Animation {
+      onLoad() {
+        super.onLoad();
+        animationLifecycle.onLoad++;
+      }
+      start() {
+        super.start();
+        animationLifecycle.start++;
+      }
+      onEnable() {
+        super.onEnable();
+        animationLifecycle.onEnable++;
+      }
+      onDisable() {
+        super.onDisable();
+        animationLifecycle.onDisable++;
+      }
+      onDestroy() {
+        super.onDestroy();
+        animationLifecycle.onDestroy++;
+      }
+    };
+  }
+});
+
+// ../../../tmp/v11-example-HTVOE5/examples/anim-position/src/main.ts
+import {
+  createAirApp,
+  Scene as Scene2,
+  Node as Node2,
+  MeshRenderer,
+  Camera,
+  DirectionalLight,
+  Component,
+  Layers,
+  Vec3,
+  Color,
+  Material,
+  utils,
+  primitives
+} from "cocosair";
+
+// ../../../tmp/v11-example-HTVOE5/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-HTVOE5/examples/anim-position/src/main.ts
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene2("anim-position");
+function materialWith(color) {
+  var material = new Material();
+  material.initialize({ effectName: "builtin-standard" });
+  material.setProperty("mainColor", color);
+  return material;
+}
+var cameraNode = new Node2("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 2.6, 7.5));
+cameraNode.setRotationFromEuler(-20, 0, 0);
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(30, 40, 60, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node2("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var mover = new Node2("Mover");
+mover.layer = Layers.Enum.DEFAULT;
+scene.addChild(mover);
+mover.setPosition(new Vec3(0, 0.6, 0));
+var renderer = mover.addComponent(MeshRenderer);
+renderer.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+renderer.material = materialWith(new Color(65, 155, 235, 255));
+var SineMover = class extends Component {
+  t = 0;
+  update(dt) {
+    this.t += dt;
+    this.node.setPosition(Math.sin(this.t * 2) * 0.8, 0.6, 0);
+  }
+};
+mover.addComponent(SineMover);
+cameraNode.setPosition(new Vec3(0, 1.4, 4.8));
+cameraNode.lookAt(new Vec3(0, 0.6, 0));
+app.run(scene);
+void Promise.resolve().then(() => (init_animation_contract(), animation_contract_exports)).then(async ({ verifyAnimationContract: verifyAnimationContract2 }) => {
+  installAssetLifecycle(await verifyAnimationContract2(scene));
+}).catch((error) => {
+  if (window.__trialProbe) {
+    window.__trialProbe.ready = true;
+    window.__trialProbe.error = String(error);
+  }
+  throw error;
+});
+console.log("[anim-position] running");

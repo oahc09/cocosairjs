@@ -78,12 +78,24 @@
     "physics.PhysicsRayResult",
     "physics.PhysicsMaterial"
   ],
-  "capabilities": ["physics"],
+  "capabilities": [
+    "physics"
+  ],
   "validation": {
-    "functional": ["node-exists", "transform-equals", "no-runtime-error"],
-    "interaction": ["frame-diff"],
-    "visual": ["visible-frame"],
-    "lifecycle": ["resource-released"],
+    "functional": [
+      "node-exists",
+      "transform-equals",
+      "no-runtime-error"
+    ],
+    "interaction": [
+      "frame-diff"
+    ],
+    "visual": [
+      "visible-frame"
+    ],
+    "lifecycle": [
+      "resource-released"
+    ],
     "capability": []
   },
   "specStatus": "frozen",
@@ -95,16 +107,20 @@
       "碰撞过滤是双向与运算，且 `Collider.collisionMask` 默认只有 `PhysicsGroup.DEFAULT(1)`：只 `setGroup(2)` 的那一侧会被静默摘出所有配对（第一阶段 enter/stay 恒 0，不是「触发器坏了」），必须 crate 与 sensor 两侧都 `setMask(0xffffffff)` 才拿到 enter/stay/exit = 1/1/1。`emitEvents()` 在 builtin 下只发 trigger ⇒ `onCollisionEnter` 计数恒 0，别指望接触回调",
       "变换同步是惰性的三态：点击后 `setPosition` 的那一帧，`worldBounds`/三类查询仍旧值（`unsynced` 与点击前 `before` 逐字段全等），只有 `syncSceneToPhysics()` 之后（`now`）才落到新位置 ⇒ 断言必须同时钉住三态，否则会把自己的读回时序当成引擎行为",
       "查询的能力边界要读回而不是猜：命中法线恒为 `Vec3.ZERO`（`builtin-world.ts` 写死）、`raycast()` 结果按刚体注册序而非距离序、`PhysicsRayResult.segmentIndex` 从不赋值（typeof 为 undefined）、`raycastClosestResult` 是复用的池对象（命中与不命中三处读回 `instanceof PhysicsRayResult` 全为 true）、`sweepBox/sweepBoxClosest` 在 builtin 下恒不命中（传 `new Quat()` 姿态也是 0 条）、`MeshCollider` 进不了世界（`shapeCount` 5 里不含它，`trimeshShapeCtor` 是 Object、`trimeshInWorld` false）",
-      "两个尺寸陷阱：`CapsuleCollider.height` 在 `onLoad` 之前设的值不会传进世界形状（组件读回 1.6，世界胶囊 `2*(halfHeight+radius)` = 1.8）；`primitives.capsule(radiusTop, radiusBottom, height)` 与 `box(opts)`/`sphere(radius)` 签名不对称，照 sphere 的写法 `capsule(0.4, 1.6)` 会算出 `torsoHeight=0` 的退化碗形 ⇒ 视觉对不对只能靠网格 `minPosition/maxPosition` 回读判定",
+      "胶囊总高包括两端半球。半径 0.4、总高 1.6 时，圆柱段高度为 0.8。创建对应网格使用 primitives.capsule(0.4, 0.4, 1.6)，分别传入上半径、下半径和总高。",
       "框架层「类」本身各有契约，不能靠 `instance` 一条路取证：`Collider` 的构造签名是 `new Collider(type: EColliderType)`（可直接 `new`，裸实例 `shape` 仍是 null，但 `worldBounds` 读到的是 `geometry.AABB` 的构造默认值——中心 0、半长 1，不是零盒）；`PhysicsMaterial` 是 `Asset` 子类、默认 friction 0.6 / restitution 0、构造即自动进 `PhysicsMaterial.allMaterials`，而 `BuiltinShape.setMaterial(v){}` 是空实现 ⇒ 材质永远进不了世界形状（`matShapeHasNoMaterial=true`、`matShapeCtorStillBuiltin=\"BuiltinBoxShape\"`），这是「builtin 不模拟」的第 4 条独立证据；`PhysicsSystem` 的单例 `_instance` 由 `constructAndRegister()` 建立且该静态方法幂等（再调一次 `instance` 不变），但它并不禁止 `new PhysicsSystem()`——游离实例的 `physicsWorld` getter 读的是 selector 模块级状态，因此 `sysStraySeesSameWorld=true`（拿到的仍是真世界）；`PhysicsRayResult` 可自构造（新实例 distance 0、collider null、hitPoint 零向量，与池对象同类），`raycastClosestResult` 只是它的字段实例"
     ]
   },
   "effect": {
-    "functional": "Scene 含 9 节点：Main Camera（PERSPECTIVE fov45 near0.1 far100，SOLID_COLOR clearColor(22,28,40,255)，visibility=Layers.Enum.DEFAULT）、Main Light（DirectionalLight illuminance 20000）、Ground（STATIC + BoxCollider 9×0.3×6，中心 (0,-0.15,0)）、Crate（DYNAMIC + BoxCollider 1.5³，初始 (-2.2,0.75,0)，mass2.5/useGravity/allowSleep/linearDamping0.2/angularDamping0.3）、Ball（STATIC + SphereCollider r0.7，(0,0.7,0)）、Capsule（KINEMATIC + CapsuleCollider r0.4/height1.6 轴向Y，(2.2,0.8,0)）、Sensor（STATIC + BoxCollider 2³、needTriggerEvent，(-2.2,3.6,0)，无网格）、Trimesh（torus 0.5/0.18 + MeshCollider，(4.2,0.9,0)）、PhysicsHost（每帧 readback）。后端读回：worldCtor=BuiltInWorld、flagBuiltin=true、flagCannon/flagBullet/flagPhysx/flagNone=false、flatSelectorId=box2d（扁平 selector 是 2D 那个，wrapper 13 个）、bodyCount=5、shapeCount=5、trimeshInWorld=false、enabled/autoSimulation/allowSleep=true、maxSubSteps=1、fixedTimeStep=0.02、gravity=(0,-10,0)、minVolumeSize=0.00001。形状身份：ground/crate=BuiltinBoxShape、ball=BuiltinSphereShape、capsule=BuiltinCapsuleShape、trimesh=Object；世界几何 groundSize 9/0.3/6、ballWorldRadius0.7、capsuleShapeTotalHeight1.8（组件 height 1.6）、crateObbHalfX0.75。不模拟读回：stepsRun=60 后 crateDrift X/Y/Z=0、crateObbCenterDriftX=0、linearSentinel=(9,9,9)、angularSentinel=(8,8,8) 未被写、massReadBack=2.5、isAwakeReadBack=true、obbCenterPreSyncX=0 而 obbCenterAfterFirstSyncX=-2.2（惰性同步）。触发三态（先复现静默过滤再补 mask）：trigEnterFiltered=0/trigStayFiltered=0 → 两侧 setMask(0xffffffff) 后 trigEnter=1、trigStay=1、trigExit=1、trigCollision=0、trigSelfName=Sensor、trigOtherName=Crate、trigNeedEventSensor=true/trigNeedEventCrate=false、trigMaskAfterFix=trigSensorMaskAfterFix=4294967295。查询读回：raycast((-6,0.75,0)→+X) 命中 Ball,Capsule（注册序，首命中距离 5.3）、crate-only 组 0 命中、穿球内部命中 Ball,Capsule、传感器方向命中 Crate,Sensor（firstDist 3.05）、法线恒 (0,0,0)；raycastClosest 同上首条；lineStripCast 三段命中 Ball,Capsule 且 stripFirstSegType=undefined；sweepBox/sweepBoxClosest 恒 false/0 条。点击后三态：before 与 unsynced 逐字段全等（crateAabbcY=0.75、nearXName=Crate、castXNames=Ball,Capsule,Crate、stripCount=3），now 相对它们只在 33 个字段上变化（crateAabbcY=3.6、nearXName=Ball、castXNames=Ball,Capsule、stripCount=2 等）。框架类构造契约（一次性 memoize，整页各一个）：new Collider(crateCollider.type) 裸实例 type=0 与原 collider 一致、instanceof Collider 与 instanceof Component 均 true、shape===null、sharedMaterial===null、worldBounds 读 geometry.AABB 默认值（center.x=0、halfExtents.x=1）；new PhysicsMaterial() 默认 friction=0.6 / restitution=0、自动进 allMaterials（matInAllMaterials=true），赋给 crateCollider.sharedMaterial 后读回 matSharedIsMine=true、matFrictionOnCollider=0.9，但世界形状上没有材质（matShapeHasNoMaterial=true、matShapeCtorStillBuiltin=BuiltinBoxShape）；new PhysicsSystem() 游离实例 instanceof PhysicsSystem=true 且不是单例（sysStrayNotSingleton=true），其 physicsWorld 与单例同一个（sysStraySeesSameWorld=true，getter 读 selector 模块级状态），PhysicsSystem.constructAndRegister() 再调一次 instance 不变（幂等）；new PhysicsRayResult() distance=0、collider=null、hitPoint=\"0,0,0\"、与池对象 raycastClosestResult 同类（rayResFreshSameClassAsPooled=true），后者 instanceof 成立且就是 PhysicsSystem.instance 的字段实例。V1.2 三引擎矩阵按 304 条 probeEquals（274 顶层 + 15×2 个 before./unsynced. 判别字段）逐路径钉死，实测 0 条跨引擎差、0 条次间漂移。",
-    "visual": "深底一屏：灰色地面长条横贯下方，其上左橙木箱、中绿球、右蓝胶囊、最右紫色圆环四个受光体（DirectionalLight illuminance 20000，与 examples/gltf-viewer 同档）；触发盒无形态。真实点击把木箱瞬移到半空触发盒里——因 builtin 不积分，它停在那儿不下落（截图取点击后状态，frameChanged=false 即此事实）。材质在本例只是让物理状态「看得见」的手段，逐节点 effect/属性取证由 examples/mesh-sphere 的 material-property 承担；本例的判别力全在 304 条物理 probeEquals 上"
+    "functional": "Scene 含 9 节点：Main Camera（PERSPECTIVE fov45 near0.1 far100，SOLID_COLOR clearColor(22,28,40,255)，visibility=Layers.Enum.DEFAULT）、Main Light（DirectionalLight illuminance 20000）、Ground（STATIC + BoxCollider 9×0.3×6，中心 (0,-0.15,0)）、Crate（DYNAMIC + BoxCollider 1.5³，初始 (-2.2,0.75,0)，mass2.5/useGravity/allowSleep/linearDamping0.2/angularDamping0.3）、Ball（STATIC + SphereCollider r0.7，(0,0.7,0)）、Capsule（KINEMATIC + CapsuleCollider r0.4/height1.6 轴向Y，(2.2,0.8,0)）、Sensor（STATIC + BoxCollider 2³、needTriggerEvent，(-2.2,3.6,0)，无网格）、Trimesh（torus 0.5/0.18 + MeshCollider，(4.2,0.9,0)）、PhysicsHost（每帧 readback）。后端读回：worldCtor=BuiltInWorld、flagBuiltin=true、flagCannon/flagBullet/flagPhysx/flagNone=false、flatSelectorId=box2d（扁平 selector 是 2D 那个，wrapper 13 个）、bodyCount=5、shapeCount=5、trimeshInWorld=false、enabled/autoSimulation/allowSleep=true、maxSubSteps=1、fixedTimeStep=0.02、gravity=(0,-10,0)、minVolumeSize=0.00001。形状身份：ground/crate=BuiltinBoxShape、ball=BuiltinSphereShape、capsule=BuiltinCapsuleShape、trimesh=Object；世界几何 groundSize 9/0.3/6、ballWorldRadius0.7、capsuleShapeTotalHeight1.6（圆柱段半高 0.4，包围盒半高 0.8）、crateObbHalfX0.75。不模拟读回：stepsRun=60 后 crateDrift X/Y/Z=0、crateObbCenterDriftX=0、linearSentinel=(9,9,9)、angularSentinel=(8,8,8) 未被写、massReadBack=2.5、isAwakeReadBack=true、obbCenterPreSyncX=0 而 obbCenterAfterFirstSyncX=-2.2（惰性同步）。触发三态（先复现静默过滤再补 mask）：trigEnterFiltered=0/trigStayFiltered=0 → 两侧 setMask(0xffffffff) 后 trigEnter=1、trigStay=1、trigExit=1、trigCollision=0、trigSelfName=Sensor、trigOtherName=Crate、trigNeedEventSensor=true/trigNeedEventCrate=false、trigMaskAfterFix=trigSensorMaskAfterFix=4294967295。查询读回：raycast((-6,0.75,0)→+X) 命中 Ball,Capsule（注册序，首命中距离 5.3）、crate-only 组 0 命中、穿球内部命中 Ball,Capsule、传感器方向命中 Crate,Sensor（firstDist 3.05）、法线恒 (0,0,0)；raycastClosest 同上首条；lineStripCast 三段命中 Ball,Capsule 且 stripFirstSegType=undefined；sweepBox/sweepBoxClosest 恒 false/0 条。点击后三态：before 与 unsynced 逐字段全等（crateAabbcY=0.75、nearXName=Crate、castXNames=Ball,Capsule,Crate、stripCount=3），now 相对它们只在 33 个字段上变化（crateAabbcY=3.6、nearXName=Ball、castXNames=Ball,Capsule、stripCount=2 等）。框架类构造契约（一次性 memoize，整页各一个）：new Collider(crateCollider.type) 裸实例 type=0 与原 collider 一致、instanceof Collider 与 instanceof Component 均 true、shape===null、sharedMaterial===null、worldBounds 读 geometry.AABB 默认值（center.x=0、halfExtents.x=1）；new PhysicsMaterial() 默认 friction=0.6 / restitution=0、自动进 allMaterials（matInAllMaterials=true），赋给 crateCollider.sharedMaterial 后读回 matSharedIsMine=true、matFrictionOnCollider=0.9，但世界形状上没有材质（matShapeHasNoMaterial=true、matShapeCtorStillBuiltin=BuiltinBoxShape）；new PhysicsSystem() 游离实例 instanceof PhysicsSystem=true 且不是单例（sysStrayNotSingleton=true），其 physicsWorld 与单例同一个（sysStraySeesSameWorld=true，getter 读 selector 模块级状态），PhysicsSystem.constructAndRegister() 再调一次 instance 不变（幂等）；new PhysicsRayResult() distance=0、collider=null、hitPoint=\"0,0,0\"、与池对象 raycastClosestResult 同类（rayResFreshSameClassAsPooled=true），后者 instanceof 成立且就是 PhysicsSystem.instance 的字段实例。三引擎矩阵逐项检查 307 条 probeEquals，包括 275 个顶层字段、16 个 before 字段和 16 个 unsynced 字段。",
+    "visual": "深底一屏：灰色地面长条横贯下方，其上左橙木箱、中绿球、右蓝胶囊、最右紫色圆环四个受光体（DirectionalLight illuminance 20000，与 examples/gltf-viewer 同档）；触发盒无形态。真实点击把木箱瞬移到半空触发盒里——因 builtin 不积分，它停在那儿不下落（截图取点击后状态，frameChanged=false 即此事实）。材质在本例只是让物理状态「看得见」的手段，逐节点 effect/属性取证由 examples/mesh-sphere 的 material-property 承担；本例的判别力全在 307 条物理 probeEquals 上"
   },
   "api": {
-    "primary": ["physics.PhysicsSystem", "physics.RigidBody", "physics.Collider"],
+    "primary": [
+      "physics.PhysicsSystem",
+      "physics.RigidBody",
+      "physics.Collider"
+    ],
     "supporting": [
       "physics.BoxCollider",
       "physics.SphereCollider",
@@ -215,422 +231,432 @@
         "api": "createAirApp",
         "source": "main.js",
         "validator": "scene-ready",
-        "sourceLocation": "L212"
+        "sourceLocation": "L208"
       },
       {
         "api": "Scene",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L222"
+        "sourceLocation": "L218"
       },
       {
         "api": "Node",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L198"
+        "sourceLocation": "L194"
       },
       {
         "api": "Node.addChild",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L225"
+        "sourceLocation": "L221"
       },
       {
         "api": "Node.addComponent",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L172"
+        "sourceLocation": "L168"
       },
       {
         "api": "Node.getComponent",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L301"
+        "sourceLocation": "L297"
       },
       {
         "api": "Node.setPosition",
         "source": "main.js",
         "validator": "transform-equals",
-        "sourceLocation": "L200"
+        "sourceLocation": "L196"
       },
       {
         "api": "Component",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L485"
+        "sourceLocation": "L481"
       },
       {
         "api": "Camera",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L227"
+        "sourceLocation": "L223"
       },
       {
         "api": "DirectionalLight",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L240"
+        "sourceLocation": "L236"
       },
       {
         "api": "Layers",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L199"
+        "sourceLocation": "L195"
       },
       {
         "api": "Color",
         "source": "main.js",
         "validator": "visible-frame",
-        "sourceLocation": "L233"
+        "sourceLocation": "L229"
       },
       {
         "api": "math.Vec3",
         "source": "main.js",
         "validator": "transform-equals",
-        "sourceLocation": "L200"
+        "sourceLocation": "L196"
       },
       {
         "api": "math.Quat",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L593"
+        "sourceLocation": "L589"
       },
       {
         "api": "isValid",
         "source": "main.js",
         "validator": "resource-released",
-        "sourceLocation": "L192"
+        "sourceLocation": "L188"
       },
       {
         "api": "input",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L720"
+        "sourceLocation": "L717"
       },
       {
         "api": "Input",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L720"
+        "sourceLocation": "L717"
       },
       {
         "api": "MeshRenderer",
         "source": "main.js",
         "validator": "visible-frame",
-        "sourceLocation": "L172"
+        "sourceLocation": "L168"
       },
       {
         "api": "Material",
         "source": "main.js",
         "validator": "visible-frame",
-        "sourceLocation": "L164"
+        "sourceLocation": "L160"
       },
       {
         "api": "Material.initialize",
         "source": "main.js",
         "validator": "visible-frame",
-        "sourceLocation": "L165"
+        "sourceLocation": "L161"
       },
       {
         "api": "Material.setProperty",
         "source": "main.js",
         "validator": "visible-frame",
-        "sourceLocation": "L166"
+        "sourceLocation": "L162"
       },
       {
         "api": "utils.createMesh",
         "source": "main.js",
         "validator": "visible-frame",
-        "sourceLocation": "L180"
+        "sourceLocation": "L176"
       },
       {
         "api": "primitives.box",
         "source": "main.js",
         "validator": "visible-frame",
-        "sourceLocation": "L246"
+        "sourceLocation": "L242"
       },
       {
         "api": "primitives.sphere",
         "source": "main.js",
         "validator": "visible-frame",
-        "sourceLocation": "L270"
+        "sourceLocation": "L266"
       },
       {
         "api": "primitives.capsule",
         "source": "main.js",
         "validator": "visible-frame",
-        "sourceLocation": "L279"
+        "sourceLocation": "L275"
       },
       {
         "api": "primitives.torus",
         "source": "main.js",
         "validator": "visible-frame",
-        "sourceLocation": "L299"
+        "sourceLocation": "L295"
       },
       {
         "api": "geometry.Ray",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L523"
+        "sourceLocation": "L519"
       },
       {
         "api": "PhysicsGroup",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L156"
+        "sourceLocation": "L152"
       },
       {
         "api": "physics.selector",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L613"
+        "sourceLocation": "L609"
       },
       {
         "api": "physics.PhysicsSystem",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L475"
+        "sourceLocation": "L471"
       },
       {
         "api": "physics.PhysicsSystem.constructAndRegister",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L477"
+        "sourceLocation": "L473"
       },
       {
         "api": "physics.PhysicsSystem.syncSceneToPhysics",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L372"
+        "sourceLocation": "L368"
       },
       {
         "api": "physics.PhysicsSystem.step",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L376"
+        "sourceLocation": "L372"
       },
       {
         "api": "physics.PhysicsSystem.emitEvents",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L414"
+        "sourceLocation": "L410"
       },
       {
         "api": "physics.PhysicsSystem.raycast",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L524"
+        "sourceLocation": "L520"
       },
       {
         "api": "physics.PhysicsSystem.raycastClosest",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L541"
+        "sourceLocation": "L537"
       },
       {
         "api": "physics.PhysicsSystem.raycastResults",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L527"
+        "sourceLocation": "L523"
       },
       {
         "api": "physics.PhysicsSystem.raycastClosestResult",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L480"
+        "sourceLocation": "L476"
       },
       {
         "api": "physics.PhysicsSystem.lineStripCast",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L574"
+        "sourceLocation": "L570"
       },
       {
         "api": "physics.PhysicsSystem.lineStripCastResults",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L575"
+        "sourceLocation": "L571"
       },
       {
         "api": "physics.PhysicsSystem.sweepBox",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L594"
+        "sourceLocation": "L590"
       },
       {
         "api": "physics.PhysicsSystem.sweepBoxClosest",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L596"
+        "sourceLocation": "L592"
       },
       {
         "api": "physics.PhysicsSystem.sweepCastResults",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L595"
+        "sourceLocation": "L591"
       },
       {
         "api": "physics.PhysicsSystem.minVolumeSize",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L633"
+        "sourceLocation": "L629"
       },
       {
         "api": "physics.RigidBody",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L247"
+        "sourceLocation": "L243"
       },
       {
         "api": "physics.RigidBody.applyForce",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L355"
+        "sourceLocation": "L351"
       },
       {
         "api": "physics.RigidBody.applyImpulse",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L356"
+        "sourceLocation": "L352"
       },
       {
         "api": "physics.RigidBody.applyTorque",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L357"
+        "sourceLocation": "L353"
       },
       {
         "api": "physics.RigidBody.setLinearVelocity",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L358"
+        "sourceLocation": "L354"
       },
       {
         "api": "physics.RigidBody.getLinearVelocity",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L364"
+        "sourceLocation": "L360"
       },
       {
         "api": "physics.RigidBody.setAngularVelocity",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L359"
+        "sourceLocation": "L355"
       },
       {
         "api": "physics.RigidBody.getAngularVelocity",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L365"
+        "sourceLocation": "L361"
       },
       {
         "api": "physics.RigidBody.wakeUp",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L368"
+        "sourceLocation": "L364"
       },
       {
         "api": "physics.RigidBody.sleep",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L369"
+        "sourceLocation": "L365"
       },
       {
         "api": "physics.RigidBody.clearState",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L370"
+        "sourceLocation": "L366"
       },
       {
         "api": "physics.RigidBody.clearForces",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L366"
+        "sourceLocation": "L362"
       },
       {
         "api": "physics.RigidBody.clearVelocity",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L367"
+        "sourceLocation": "L363"
       },
       {
         "api": "physics.Collider",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L466"
+        "sourceLocation": "L462"
       },
       {
         "api": "physics.Collider.type",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L208"
+        "sourceLocation": "L204"
       },
       {
         "api": "physics.Collider.getGroup",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L330"
+        "sourceLocation": "L326"
       },
       {
         "api": "physics.Collider.setGroup",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L326"
+        "sourceLocation": "L322"
       },
       {
         "api": "physics.Collider.getMask",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L331"
+        "sourceLocation": "L327"
       },
       {
         "api": "physics.Collider.setMask",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L432"
+        "sourceLocation": "L428"
       },
       {
         "api": "physics.BoxCollider",
         "source": "main.js",
         "validator": "transform-equals",
-        "sourceLocation": "L249"
+        "sourceLocation": "L245"
       },
       {
         "api": "physics.SphereCollider",
         "source": "main.js",
         "validator": "transform-equals",
-        "sourceLocation": "L273"
+        "sourceLocation": "L269"
       },
       {
         "api": "physics.CapsuleCollider",
         "source": "main.js",
         "validator": "transform-equals",
-        "sourceLocation": "L282"
+        "sourceLocation": "L278"
       },
       {
         "api": "physics.MeshCollider",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L300"
+        "sourceLocation": "L296"
       },
       {
         "api": "physics.PhysicsRayResult",
         "source": "main.js",
         "validator": "node-exists",
-        "sourceLocation": "L479"
+        "sourceLocation": "L475"
       },
       {
         "api": "physics.PhysicsMaterial",
         "source": "main.js",
         "validator": "visible-frame",
-        "sourceLocation": "L468"
+        "sourceLocation": "L464"
       }
     ]
   },
   "assets": [],
   "scene": {
     "expectedGraph": {
-      "nodes": ["Main Camera", "Main Light", "Ground", "Crate", "Ball", "Capsule", "Sensor", "Trimesh", "PhysicsHost"]
+      "nodes": [
+        "Main Camera",
+        "Main Light",
+        "Ground",
+        "Crate",
+        "Ball",
+        "Capsule",
+        "Sensor",
+        "Trimesh",
+        "PhysicsHost"
+      ]
     }
   },
   "interaction": {
@@ -642,7 +668,9 @@
     ]
   },
   "ready": {
-    "validators": ["scene-ready"]
+    "validators": [
+      "scene-ready"
+    ]
   },
   "coverage": {
     "benchmarkRefs": [],
@@ -655,93 +683,137 @@
   "validationExpectations": {
     "transform-equals": {
       "Main Camera": {
-        "position": [0, 3.6, 9.4],
+        "position": [
+          0,
+          3.6,
+          9.4
+        ],
         "provenance": [
           {
             "source": "main.js",
-            "line": 224,
-            "text": "makeNode(Main Camera) → position [0,3.6,9.4]（工厂形参见 L200）"
+            "line": 220,
+            "text": "makeNode(Main Camera) → position [0,3.6,9.4]（工厂形参见 L193）"
           }
         ]
       },
       "Main Light": {
-        "position": [0, 8, 0],
+        "position": [
+          0,
+          8,
+          0
+        ],
         "provenance": [
           {
             "source": "main.js",
-            "line": 237,
-            "text": "makeNode(Main Light) → position [0,8,0]（工厂形参见 L200）"
+            "line": 233,
+            "text": "makeNode(Main Light) → position [0,8,0]（工厂形参见 L193）"
           }
         ]
       },
       "Ground": {
-        "position": [0, -0.15, 0],
+        "position": [
+          0,
+          -0.15,
+          0
+        ],
         "provenance": [
           {
             "source": "main.js",
-            "line": 244,
-            "text": "makeNode(Ground) → position [0,-0.15,0]（工厂形参见 L200）"
+            "line": 240,
+            "text": "makeNode(Ground) → position [0,-0.15,0]（工厂形参见 L193）"
           }
         ]
       },
       "Crate": {
-        "position": [-2.2, 0.75, 0],
+        "position": [
+          -2.2,
+          0.75,
+          0
+        ],
         "provenance": [
           {
             "source": "main.js",
-            "line": 254,
-            "text": "makeNode(Crate) → position [-2.2,0.75,0]（工厂形参见 L200）"
+            "line": 250,
+            "text": "makeNode(Crate) → position [-2.2,0.75,0]（工厂形参见 L193）"
           }
         ]
       },
       "Ball": {
-        "position": [0, 0.7, 0],
+        "position": [
+          0,
+          0.7,
+          0
+        ],
         "provenance": [
           {
             "source": "main.js",
-            "line": 268,
-            "text": "makeNode(Ball) → position [0,0.7,0]（工厂形参见 L200）"
+            "line": 264,
+            "text": "makeNode(Ball) → position [0,0.7,0]（工厂形参见 L193）"
           }
         ]
       },
       "Capsule": {
-        "position": [2.2, 0.8, 0],
+        "position": [
+          2.2,
+          0.8,
+          0
+        ],
         "provenance": [
           {
             "source": "main.js",
-            "line": 277,
-            "text": "makeNode(Capsule) → position [2.2,0.8,0]（工厂形参见 L200）"
+            "line": 273,
+            "text": "makeNode(Capsule) → position [2.2,0.8,0]（工厂形参见 L193）"
           }
         ]
       },
       "Sensor": {
-        "position": [-2.2, 3.6, 0],
+        "position": [
+          -2.2,
+          3.6,
+          0
+        ],
         "provenance": [
           {
             "source": "main.js",
-            "line": 287,
-            "text": "makeNode(Sensor) → position [-2.2,3.6,0]（工厂形参见 L200）"
+            "line": 283,
+            "text": "makeNode(Sensor) → position [-2.2,3.6,0]（工厂形参见 L193）"
           }
         ]
       },
       "Trimesh": {
-        "position": [4.2, 0.9, 0],
+        "position": [
+          4.2,
+          0.9,
+          0
+        ],
         "provenance": [
           {
             "source": "main.js",
-            "line": 297,
-            "text": "makeNode(Trimesh) → position [4.2,0.9,0]（工厂形参见 L200）"
+            "line": 293,
+            "text": "makeNode(Trimesh) → position [4.2,0.9,0]（工厂形参见 L193）"
           }
         ]
       },
       "PhysicsHost": {
-        "position": [0, 0, 0],
-        "rotationEuler": [0, 0, 0],
-        "scale": [1, 1, 1],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotationEuler": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
         "provenance": [
           {
             "source": "main.js",
-            "line": 729,
+            "line": 726,
             "text": "new Node(...) 之后未赋局部变换，合同为引擎默认 identity"
           }
         ]
@@ -749,9 +821,9 @@
     }
   },
   "promotion": {
-    "spec": "c8e36fab4e52",
-    "source": "5a37fd3d3300ace6",
-    "candidate": "0a6c249084b50f2f",
+    "spec": "2c6984c432ce",
+    "source": "abc3ebfd3bb38578",
+    "candidate": "e274d2d6a0ff997a",
     "verified": 63,
     "attested": 6,
     "units": 69

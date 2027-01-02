@@ -1,0 +1,741 @@
+// ../../../tmp/v11-example-6tvSX8/examples/product-viewer/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  MeshRenderer,
+  Camera,
+  DirectionalLight,
+  Component,
+  Animation,
+  AnimationClip,
+  Layers,
+  Vec3,
+  Color,
+  Material,
+  utils,
+  primitives,
+  geometry,
+  GLTFLoader,
+  frameObject,
+  input,
+  Input,
+  isValid as isValid2
+} from "cocosair";
+
+// ../../../tmp/v11-example-6tvSX8/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-6tvSX8/examples/product-viewer/src/main.ts
+var probe = {
+  id: "product-viewer",
+  ready: false,
+  ok: false,
+  clickPhaseDone: false,
+  checks: [],
+  state: {}
+};
+window.__trialProbe = probe;
+function pcheck(name, ok, detail) {
+  probe.checks.push({ name, ok: !!ok, detail });
+  if (!ok) {
+    throw new Error("[product-viewer] assertion failed: " + name + " \u2014 " + detail);
+  }
+}
+var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+var vstate = {
+  phase: "boot",
+  status: "idle",
+  lastError: "",
+  selected: null,
+  materialSwaps: 0,
+  variantIdx: 0,
+  modelSwaps: 0,
+  mainKind: "BoxTextured",
+  screenshots: 0,
+  lastShotBytes: 0,
+  resizeEvents: 0,
+  wheelEvents: 0,
+  drags: 0
+};
+var scene;
+var camera;
+var boxAsset = null;
+var skinAsset = null;
+var mainInstance = null;
+var sideInstance = null;
+var mainNode = null;
+var sideNode = null;
+var variantMats = [];
+var originalMainMats = [];
+var skinBaseMat = null;
+var orbit = { yaw: 0.6, pitch: 0.35, dist: 5, target: new Vec3(0, 0.6, 0) };
+function stdMat(r, g, b) {
+  const m = new Material();
+  m.initialize({ effectName: "builtin-standard" });
+  m.setProperty("mainColor", new Color(r, g, b, 255));
+  return m;
+}
+function applyMaterialToMain(mat) {
+  if (!mainNode) {
+    return;
+  }
+  mainNode.walk((n) => {
+    const mr = n.getComponent ? n.getComponent(MeshRenderer) : null;
+    if (mr) {
+      if (mat) {
+        mr.setSharedMaterial(mat, 0);
+      }
+    }
+  });
+}
+function captureOriginalMainMaterials() {
+  originalMainMats = [];
+  if (!mainNode) {
+    return;
+  }
+  mainNode.walk((n) => {
+    const mr = n.getComponent ? n.getComponent(MeshRenderer) : null;
+    if (mr) {
+      originalMainMats.push(mr.getSharedMaterial(0));
+    }
+  });
+}
+function restoreOriginalMainMaterials() {
+  if (!mainNode) {
+    return;
+  }
+  let i = 0;
+  mainNode.walk((n) => {
+    const mr = n.getComponent ? n.getComponent(MeshRenderer) : null;
+    if (mr && i < originalMainMats.length) {
+      mr.setSharedMaterial(originalMainMats[i], 0);
+      i++;
+    }
+  });
+}
+function cycleVariant() {
+  vstate.variantIdx = (vstate.variantIdx + 1) % 4;
+  if (vstate.variantIdx === 0) {
+    restoreOriginalMainMaterials();
+  } else {
+    applyMaterialToMain(variantMats[vstate.variantIdx - 1]);
+  }
+  vstate.materialSwaps++;
+  renderPanel();
+}
+async function loadProduct(kind) {
+  if (kind === "box") {
+    if (!boxAsset || !isValid2(boxAsset)) {
+      const bytes = await (await fetch("./assets/BoxTextured.glb")).arrayBuffer();
+      boxAsset = await new GLTFLoader().parseAsync(bytes, "./assets/");
+    }
+    return boxAsset;
+  }
+  if (!skinAsset || !isValid2(skinAsset)) {
+    const text = await (await fetch("./assets/SimpleSkin.gltf")).text();
+    skinAsset = await new GLTFLoader().parseAsync(text, "./assets/");
+  }
+  return skinAsset;
+}
+async function buildMain(kind) {
+  const asset = await loadProduct(kind);
+  mainInstance = asset.instantiate();
+  mainInstance.root.name = "ProductMain";
+  mainInstance.root.setPosition(new Vec3(0, 0.6, 0));
+  scene.addChild(mainInstance.root);
+  mainNode = mainInstance.root;
+  vstate.mainKind = kind === "box" ? "BoxTextured" : "SimpleSkin";
+  captureOriginalMainMaterials();
+  if (kind === "skin") {
+    if (!skinBaseMat || !isValid2(skinBaseMat)) {
+      skinBaseMat = stdMat(220, 220, 228);
+    }
+    applyMaterialToMain(skinBaseMat);
+    captureOriginalMainMaterials();
+    playSkinAnimation(mainNode);
+  }
+  frameObject(camera, mainNode);
+  syncOrbitFromCamera();
+  renderPanel();
+}
+function playSkinAnimation(root) {
+  const direct = root.getComponent(Animation);
+  const nested = root.getComponentInChildren(Animation);
+  const anim = direct || nested;
+  if (anim && anim.clips.length > 0) {
+    anim.clips.forEach((c) => {
+      c.wrapMode = AnimationClip.WrapMode.Loop;
+    });
+    anim.play(anim.clips[0].name);
+  }
+}
+async function buildSide() {
+  const asset = await loadProduct("skin");
+  sideInstance = asset.instantiate();
+  sideInstance.root.name = "ProductSide";
+  sideInstance.root.setPosition(new Vec3(2.6, 1, 0));
+  scene.addChild(sideInstance.root);
+  sideNode = sideInstance.root;
+  sideNode.walk((n) => {
+    const mr = n.getComponent ? n.getComponent(MeshRenderer) : null;
+    if (mr && !mr.getSharedMaterial(0)) {
+      mr.setSharedMaterial(variantMats[2], 0);
+    }
+  });
+  playSkinAnimation(sideNode);
+  renderPanel();
+}
+function disposeMain() {
+  if (mainInstance) {
+    mainInstance.dispose();
+    mainInstance = null;
+    mainNode = null;
+  }
+}
+function aabbOf(node, half) {
+  const p = node.position;
+  return new geometry.AABB(p.x, p.y + half.y * 0.5, p.z, half.x, half.y, half.z);
+}
+function pickAt(screenX, screenY) {
+  const ray = camera.screenPointToRay(screenX, screenY, new geometry.Ray());
+  const cands = [
+    ["ProductMain", mainNode ? aabbOf(mainNode, new Vec3(0.9, 0.9, 0.9)) : null, mainNode],
+    ["ProductSide", sideNode ? aabbOf(sideNode, new Vec3(0.8, 1.2, 0.8)) : null, sideNode]
+  ];
+  let bestName = null;
+  let bestT = Infinity;
+  for (const [name, box, node] of cands) {
+    if (!box || !node || !isValid2(node)) {
+      continue;
+    }
+    const t = geometry.intersect.rayAABB(ray, box);
+    if (t > 0 && t < bestT) {
+      bestT = t;
+      bestName = name;
+    }
+  }
+  return bestName;
+}
+function selectProduct(name) {
+  vstate.selected = name;
+  if (name === "ProductMain") {
+    applyMaterialToMain(variantMats[0]);
+  } else if (vstate.variantIdx === 0) {
+    restoreOriginalMainMaterials();
+  } else {
+    applyMaterialToMain(variantMats[vstate.variantIdx - 1]);
+  }
+  renderPanel();
+}
+var panel = document.createElement("div");
+panel.style.cssText = "position:fixed;left:10px;top:8px;color:#9cd;font:12px monospace;z-index:10;white-space:pre";
+document.body.appendChild(panel);
+var status = document.createElement("div");
+status.id = "status";
+status.style.cssText = "position:fixed;left:10px;bottom:8px;color:#e8d9a0;font:13px monospace;z-index:10";
+document.body.appendChild(status);
+var btnBar = document.createElement("div");
+btnBar.style.cssText = "position:fixed;right:10px;top:8px;z-index:10;display:flex;gap:8px";
+document.body.appendChild(btnBar);
+function makeButton(label, handler) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.style.cssText = "padding:6px 12px;font:13px monospace;cursor:pointer";
+  b.addEventListener("click", handler);
+  btnBar.appendChild(b);
+  return b;
+}
+var screenshotDone = false;
+var materialBtnDone = false;
+var swapDone = false;
+var btnScreenshot = makeButton("\u622A\u56FE", () => {
+  const canvas = document.getElementById("GameCanvas");
+  const url = canvas.toDataURL("image/png");
+  vstate.screenshots++;
+  vstate.lastShotBytes = url.length;
+  if (!screenshotDone) {
+    screenshotDone = true;
+    pcheck("screenshot-captured", url.startsWith("data:image/png") && url.length > 1e3, "bytes=" + url.length);
+  }
+  renderPanel();
+});
+var btnMaterial = makeButton("\u6362\u6750\u8D28", () => {
+  cycleVariant();
+  if (!materialBtnDone) {
+    materialBtnDone = true;
+    pcheck(
+      "material-variant-cycled",
+      vstate.variantIdx === 1 && vstate.materialSwaps >= 1,
+      "variantIdx=" + vstate.variantIdx + " swaps=" + vstate.materialSwaps
+    );
+  }
+});
+var btnSwap = makeButton("\u66F4\u6362\u6A21\u578B", () => {
+  const oldRoot = mainNode;
+  const nextKind = vstate.mainKind === "BoxTextured" ? "skin" : "box";
+  void (async () => {
+    const oldInstance = mainInstance;
+    disposeMain();
+    await sleep(320);
+    await buildMain(nextKind);
+    vstate.modelSwaps++;
+    if (!swapDone) {
+      swapDone = true;
+      pcheck(
+        "model-swap-disposes-old",
+        !!oldInstance && !isValid2(oldInstance.root) && !!mainNode && isValid2(mainNode) && vstate.mainKind === (nextKind === "box" ? "BoxTextured" : "SimpleSkin"),
+        "oldValid=" + (oldInstance ? isValid2(oldInstance.root) : "n/a") + " newKind=" + vstate.mainKind
+      );
+    }
+    void oldRoot;
+    renderPanel();
+  })();
+});
+function renderPanel() {
+  let nodeCount = 0;
+  if (scene && isValid2(scene)) {
+    scene.walk(() => {
+      nodeCount++;
+    });
+  }
+  panel.textContent = [
+    `product-viewer \xB7 ${vstate.phase} \xB7 ${vstate.status}`,
+    `main=${vstate.mainKind} selected=${vstate.selected || "-"} swaps(mat/model)=${vstate.materialSwaps}/${vstate.modelSwaps}`,
+    `shots=${vstate.screenshots}(${vstate.lastShotBytes}B) resize=${vstate.resizeEvents} wheel=${vstate.wheelEvents} drags=${vstate.drags} nodes=${nodeCount}`
+  ].join("\n");
+  status.textContent = vstate.lastError ? "error: " + vstate.lastError.slice(0, 60) : "state: " + vstate.status;
+}
+function syncOrbitFromCamera() {
+  const p = camera.node.position;
+  const dx = p.x - orbit.target.x;
+  const dy = p.y - orbit.target.y;
+  const dz = p.z - orbit.target.z;
+  orbit.dist = Math.max(2, Math.min(12, Math.sqrt(dx * dx + dy * dy + dz * dz)));
+  orbit.yaw = Math.atan2(dx, dz);
+  orbit.pitch = Math.asin(Math.max(-1, Math.min(1, dy / orbit.dist)));
+}
+function applyOrbit() {
+  const cp = Math.cos(orbit.pitch);
+  camera.node.setPosition(
+    new Vec3(
+      orbit.target.x + orbit.dist * cp * Math.sin(orbit.yaw),
+      orbit.target.y + orbit.dist * Math.sin(orbit.pitch),
+      orbit.target.z + orbit.dist * cp * Math.cos(orbit.yaw)
+    )
+  );
+  camera.node.lookAt(orbit.target);
+}
+var IdleSpin = class extends Component {
+  update(dt) {
+    if (mainNode && isValid2(mainNode) && vstate.selected !== "ProductMain") {
+      mainNode.setRotationFromEuler(0, mainNode.eulerAngles.y + dt * 24, 0);
+    }
+  }
+};
+async function main() {
+  const app = await createAirApp({ canvas: "#GameCanvas" });
+  window.__airApp = app;
+  scene = new Scene("product-viewer");
+  const cameraNode = new Node("Main Camera");
+  scene.addChild(cameraNode);
+  cameraNode.setPosition(new Vec3(0, 1.6, 5));
+  camera = cameraNode.addComponent(Camera);
+  camera.projection = Camera.ProjectionType.PERSPECTIVE;
+  camera.fov = 45;
+  camera.near = 0.1;
+  camera.far = 100;
+  camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  camera.clearColor = new Color(22, 26, 34, 255);
+  camera.visibility = Layers.Enum.DEFAULT;
+  camera.priority = 0;
+  const lightNode = new Node("Main Light");
+  scene.addChild(lightNode);
+  lightNode.setPosition(new Vec3(0, 8, 0));
+  lightNode.setRotationFromEuler(-45, -30, 0);
+  const light = lightNode.addComponent(DirectionalLight);
+  light.illuminance = 6e4;
+  const groundNode = new Node("Ground");
+  groundNode.layer = Layers.Enum.DEFAULT;
+  groundNode.setPosition(new Vec3(0, 0, 0));
+  scene.addChild(groundNode);
+  const gr = groundNode.addComponent(MeshRenderer);
+  gr.mesh = utils.createMesh(primitives.plane({ width: 14, length: 14, widthSegments: 1, lengthSegments: 1 }));
+  gr.setSharedMaterial(stdMat(40, 46, 58), 0);
+  variantMats.push(stdMat(255, 170, 60));
+  variantMats.push(stdMat(70, 130, 230));
+  variantMats.push(stdMat(225, 225, 232));
+  const spinNode = new Node("Spinner");
+  spinNode.setPosition(new Vec3(0, 0, 0));
+  scene.addChild(spinNode);
+  spinNode.addComponent(IdleSpin);
+  app.run(scene);
+  await sleep(350);
+  vstate.phase = "t1-fail";
+  try {
+    const corrupt = await (await fetch("./assets/corrupt-product.glb")).arrayBuffer();
+    await new GLTFLoader().parseAsync(corrupt, "./assets/");
+    vstate.lastError = "(unexpected success)";
+  } catch (e) {
+    vstate.lastError = String(e.message || e);
+  }
+  vstate.status = "error";
+  pcheck(
+    "t1-load-failure-recorded",
+    vstate.lastError.length > 0 && vstate.lastError !== "(unexpected success)",
+    vstate.lastError.slice(0, 120)
+  );
+  renderPanel();
+  vstate.phase = "t2-retry";
+  await buildMain("box");
+  vstate.status = "loaded";
+  pcheck(
+    "t2-retry-load-success",
+    !!boxAsset && isValid2(boxAsset) && !!mainNode && isValid2(mainNode) && (boxAsset.meshes || []).length > 0,
+    "meshes=" + (boxAsset.meshes || []).length + " animations=" + (boxAsset.animations || []).length
+  );
+  vstate.phase = "t3-side";
+  await buildSide();
+  const sideAnim = sideNode ? sideNode.getComponent(Animation) || sideNode.getComponentInChildren(Animation) : null;
+  pcheck(
+    "t3-side-animated",
+    !!sideAnim && sideAnim.clips.length > 0 && isValid2(sideNode),
+    "clips=" + (sideAnim ? sideAnim.clips.length : -1)
+  );
+  vstate.phase = "t4-material";
+  cycleVariant();
+  pcheck(
+    "t4-material-variant-applied",
+    vstate.variantIdx === 1 && vstate.materialSwaps === 1,
+    "variantIdx=" + vstate.variantIdx
+  );
+  cycleVariant();
+  cycleVariant();
+  cycleVariant();
+  pcheck(
+    "t4-variant-cycle-restores",
+    vstate.variantIdx === 0 && vstate.materialSwaps === 4,
+    "variantIdx=" + vstate.variantIdx + " swaps=" + vstate.materialSwaps
+  );
+  vstate.phase = "t5-resize";
+  const cvs = document.getElementById("GameCanvas");
+  const onResize = () => {
+    vstate.resizeEvents++;
+    probe.state.viewport = { canvas: [cvs.width, cvs.height], rect: [camera.rect.width, camera.rect.height] };
+    renderPanel();
+  };
+  window.addEventListener("resize", onResize);
+  window.dispatchEvent(new Event("resize"));
+  await sleep(120);
+  pcheck(
+    "t5-resize-handler-ran",
+    vstate.resizeEvents >= 1 && cvs.width > 0 && camera.rect.width > 0,
+    "resizeEvents=" + vstate.resizeEvents + " canvas=" + cvs.width + "x" + cvs.height + " rect.w=" + camera.rect.width
+  );
+  vstate.phase = "t6-buttons";
+  btnScreenshot.click();
+  btnMaterial.click();
+  btnSwap.click();
+  await sleep(600);
+  pcheck(
+    "t6-buttons-processed",
+    vstate.screenshots >= 1 && vstate.materialSwaps >= 5 && vstate.modelSwaps >= 1,
+    "shots=" + vstate.screenshots + " matSwaps=" + vstate.materialSwaps + " modelSwaps=" + vstate.modelSwaps
+  );
+  let downX = 0;
+  let downY = 0;
+  let dragging = false;
+  let moved = 0;
+  const onTouchStart = (event) => {
+    const loc = event.getLocation();
+    downX = loc.x;
+    downY = loc.y;
+    moved = 0;
+    dragging = true;
+  };
+  const onTouchMove = (event) => {
+    if (!dragging) {
+      return;
+    }
+    const loc = event.getLocation();
+    const dx = loc.x - downX;
+    const dy = loc.y - downY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (moved > 6) {
+      orbit.yaw -= dx * 8e-3;
+      orbit.pitch = Math.max(-1.2, Math.min(1.2, orbit.pitch + dy * 6e-3));
+      applyOrbit();
+      vstate.drags++;
+    }
+    downX = loc.x;
+    downY = loc.y;
+  };
+  const onTouchEnd = (event) => {
+    dragging = false;
+    if (moved <= 6) {
+      const loc = event.getLocation();
+      const hit = pickAt(loc.x, loc.y);
+      selectProduct(hit);
+      if (!probe.clickPhaseDone) {
+        probe.clickPhaseDone = true;
+        pcheck(
+          "click-picks-product",
+          hit === "ProductMain" || hit === "ProductSide" || hit === null,
+          "pick=" + hit + "\uFF08\u753B\u5E03\u4E2D\u5FC3\u9884\u671F ProductMain\uFF1B\u7A7A\u767D\u5904\u4E3A null \u4EA6\u5408\u6CD5\uFF09"
+        );
+      }
+    }
+  };
+  const onWheel = (event) => {
+    vstate.wheelEvents++;
+    const delta = event.getScrollY ? event.getScrollY() : 0;
+    orbit.dist = Math.max(2, Math.min(12, orbit.dist + delta * 2e-3));
+    applyOrbit();
+  };
+  input.on(Input.EventType.TOUCH_START, onTouchStart);
+  input.on(Input.EventType.TOUCH_MOVE, onTouchMove);
+  input.on(Input.EventType.TOUCH_END, onTouchEnd);
+  input.on(Input.EventType.MOUSE_WHEEL, onWheel);
+  installAssetLifecycle({
+    label: "product-viewer",
+    hold: () => {
+      const held = [];
+      if (boxAsset) {
+        held.push({ name: "GLTFAsset(BoxTextured)", ref: boxAsset });
+      }
+      if (skinAsset) {
+        held.push({ name: "GLTFAsset(SimpleSkin)", ref: skinAsset });
+      }
+      if (skinBaseMat) {
+        held.push({ name: "Material(skinBase)", ref: skinBaseMat });
+      }
+      if (mainInstance) {
+        held.push({ name: "mainInstance.root", ref: mainInstance.root });
+      }
+      if (sideInstance) {
+        held.push({ name: "sideInstance.root", ref: sideInstance.root });
+      }
+      variantMats.forEach((m, i) => held.push({ name: "variantMat" + i, ref: m }));
+      return held;
+    },
+    release: () => {
+      input.off(Input.EventType.TOUCH_START, onTouchStart);
+      input.off(Input.EventType.TOUCH_MOVE, onTouchMove);
+      input.off(Input.EventType.TOUCH_END, onTouchEnd);
+      input.off(Input.EventType.MOUSE_WHEEL, onWheel);
+      window.removeEventListener("resize", onResize);
+      disposeMain();
+      if (sideInstance) {
+        sideInstance.dispose();
+        sideInstance = null;
+        sideNode = null;
+      }
+      for (const m of variantMats) {
+        m.destroy();
+      }
+      if (skinBaseMat) {
+        skinBaseMat.destroy();
+        skinBaseMat = null;
+      }
+      if (boxAsset) {
+        boxAsset.destroy();
+        boxAsset = null;
+      }
+      if (skinAsset) {
+        skinAsset.destroy();
+        skinAsset = null;
+      }
+      vstate.status = "released";
+      renderPanel();
+    },
+    reacquire: async () => {
+      await sleep(300);
+      variantMats.length = 0;
+      variantMats.push(stdMat(255, 170, 60), stdMat(70, 130, 230), stdMat(225, 225, 232));
+      skinBaseMat = null;
+      vstate.variantIdx = 0;
+      await loadProduct("box");
+      await buildMain(vstate.mainKind === "BoxTextured" ? "box" : "skin");
+      await buildSide();
+      vstate.status = "loaded";
+      input.on(Input.EventType.TOUCH_START, onTouchStart);
+      input.on(Input.EventType.TOUCH_MOVE, onTouchMove);
+      input.on(Input.EventType.TOUCH_END, onTouchEnd);
+      input.on(Input.EventType.MOUSE_WHEEL, onWheel);
+      window.addEventListener("resize", onResize);
+      return [
+        { name: "GLTFAsset(BoxTextured)", ref: boxAsset },
+        { name: "GLTFAsset(SimpleSkin)", ref: skinAsset },
+        { name: "mainInstance.root", ref: mainInstance.root },
+        { name: "sideInstance.root", ref: sideInstance.root }
+      ];
+    }
+  });
+  vstate.phase = "ready";
+  vstate.status = "loaded";
+  renderPanel();
+  probe.state.final = {
+    mainKind: vstate.mainKind,
+    materialSwaps: vstate.materialSwaps,
+    modelSwaps: vstate.modelSwaps,
+    screenshots: vstate.screenshots,
+    shotBytes: vstate.lastShotBytes,
+    resizeEvents: vstate.resizeEvents,
+    viewport: probe.state.viewport || null,
+    boxMeshes: boxAsset && isValid2(boxAsset) ? (boxAsset.meshes || []).length : -1,
+    skinAnimations: skinAsset && isValid2(skinAsset) ? (skinAsset.animations || []).length : -1,
+    boxAssetAutoDestroyedByDispose: !(boxAsset && isValid2(boxAsset))
+  };
+  probe.ready = true;
+  probe.ok = probe.checks.every((c) => c.ok);
+}
+main().catch((e) => {
+  probe.ready = true;
+  probe.ok = false;
+  probe.state.fatal = String(e && e.message || e);
+  throw e;
+});

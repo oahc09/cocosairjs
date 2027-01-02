@@ -1,0 +1,384 @@
+// ../../../tmp/v11-example-xEKwJZ/examples/animated-character-showcase/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  SphereLight,
+  Color,
+  Vec3,
+  Vec4,
+  Component,
+  Material,
+  MeshRenderer,
+  GLTFLoader,
+  Animation,
+  utils,
+  primitives
+} from "cocosair";
+
+// ../../../tmp/v11-example-xEKwJZ/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held2 = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held2.length;
+    if (held2.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held2, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held2 = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held2.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-xEKwJZ/examples/animated-character-showcase/src/main.ts
+var canvas = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas });
+var scene = new Scene("animated-character-showcase");
+scene.globals.ambient.skyColor = new Vec4(0.65, 0.7, 0.8, 1);
+scene.globals.shadows.enabled = true;
+scene.globals.shadows.shadowColor = new Color(12, 17, 25, 80);
+var cameraNode = new Node("Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(0, 2.2, 8);
+cameraNode.lookAt(new Vec3(0, 1, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.near = 0.1;
+camera.far = 100;
+camera.fov = 45;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(29, 37, 50, 255);
+var key = new Node("Key");
+scene.addChild(key);
+key.setRotationFromEuler(-35, -35, 0);
+key.addComponent(DirectionalLight).illuminance = 45e3;
+for (const [index, position] of [
+  [4, 3, 4],
+  [-2, 4, -3]
+].entries()) {
+  const node = new Node(["Fill", "Rim"][index]);
+  scene.addChild(node);
+  node.setPosition(position[0], position[1], position[2]);
+  const light = node.addComponent(SphereLight);
+  light.range = 15;
+  light.color = index === 0 ? new Color(165, 195, 255, 255) : new Color(255, 237, 210, 255);
+  light.luminousFlux = [12e3, 16e3][index];
+}
+var floor = new Node("Ground");
+scene.addChild(floor);
+var renderer = floor.addComponent(MeshRenderer);
+renderer.mesh = utils.createMesh(primitives.plane({ width: 22, length: 20, widthSegments: 1, lengthSegments: 1 }));
+var floorMaterial = new Material();
+floorMaterial.initialize({ effectName: "builtin-standard" });
+floorMaterial.setProperty("albedo", new Color(70, 82, 96, 255));
+floorMaterial.setProperty("roughness", 0.95);
+renderer.material = floorMaterial;
+var slots = { A: null, B: null };
+var assetLoaded = false;
+var resetCount = 0;
+var destroyedInstance = null;
+var frameTimes = [];
+var modelURL = new URL("assets/character.glb", document.baseURI).href;
+var response = await fetch(modelURL);
+if (!response.ok) throw new Error(`character.glb: HTTP ${response.status}`);
+var cachedBytes = await response.arrayBuffer();
+var loader = new GLTFLoader();
+var asset = await loader.parseAsync(cachedBytes, modelURL);
+asset.addRef();
+var clipNames = {
+  idle: asset.animations.find((clip) => /idle|survey/i.test(clip.name))?.name || asset.animations[0]?.name,
+  walk: asset.animations.find((clip) => /walk/i.test(clip.name))?.name
+};
+if (!clipNames.idle || !clipNames.walk || asset.skeletons.length === 0)
+  throw new Error("E10 needs a skinned GLB with Idle/Walk clips.");
+function createSlot(id) {
+  const instance = asset.instantiate();
+  const scale = 0.035;
+  instance.root.setScale(scale, scale, scale);
+  instance.root.setPosition(id === "A" ? -2.5 : 2.5, 0, 0);
+  instance.setAnimationLoop(true);
+  const animation = instance.root.getComponent(Animation);
+  slots[id] = { instance, animation, sourceName: clipNames.idle };
+  scene.addChild(instance.root);
+  instance.root.getComponentsInChildren(MeshRenderer).forEach((mesh) => {
+    mesh.shadowCastingMode = MeshRenderer.ShadowCastingMode.ON;
+  });
+  animation.play(clipNames.idle);
+}
+function select(id, canonical) {
+  const slot = slots[id];
+  if (!slot) return;
+  slot.sourceName = clipNames[canonical];
+  slot.animation.play(slot.sourceName);
+}
+function dispose(id) {
+  const slot = slots[id];
+  if (!slot) return;
+  slot.instance.root.removeFromParent();
+  slot.instance.dispose();
+  slots[id] = null;
+}
+function reset() {
+  if (!assetLoaded) return;
+  dispose("A");
+  dispose("B");
+  createSlot("A");
+  createSlot("B");
+  destroyedInstance = null;
+  resetCount++;
+  document.querySelector('[data-ui="destroy-a"]').disabled = false;
+}
+for (const id of ["A", "B"])
+  for (const clip of ["idle", "walk"]) {
+    document.querySelector(`[data-ui="anim-${id.toLowerCase()}-${clip}"]`).addEventListener("click", () => select(id, clip));
+  }
+document.querySelector('[data-ui="destroy-a"]').addEventListener("click", () => {
+  dispose("A");
+  destroyedInstance = "A";
+  document.querySelector('[data-ui="destroy-a"]').disabled = true;
+});
+document.querySelector('[data-ui="reset"]').addEventListener("click", reset);
+function snapshot(id) {
+  const slot = slots[id];
+  if (!slot) return null;
+  const state = slot.animation.getState(slot.sourceName);
+  return { clip: state.name === clipNames.walk ? "walk" : "idle", time: state.time };
+}
+function getState() {
+  const span = frameTimes.length > 1 ? frameTimes[frameTimes.length - 1] - frameTimes[0] : 0;
+  return {
+    assetLoaded,
+    instanceCount: Number(!!slots.A) + Number(!!slots.B),
+    instances: { A: snapshot("A"), B: snapshot("B") },
+    destroyedInstance,
+    resetCount,
+    fps: span > 0 ? (frameTimes.length - 1) * 1e3 / span : 0
+  };
+}
+var Observe = class extends Component {
+  update() {
+    frameTimes.push(performance.now());
+    if (frameTimes.length > 60) frameTimes.shift();
+    document.querySelector("#status").textContent = `${snapshot("A")?.clip ?? "removed"} / ${snapshot("B")?.clip ?? "removed"} \xB7 reset ${resetCount} \xB7 frame callbacks ${getState().fps.toFixed(1)} fps`;
+  }
+};
+var observer = new Node("Frame observation");
+scene.addChild(observer);
+observer.addComponent(Observe);
+window.__airApp = app;
+window.__bench = { getState, reset };
+function held() {
+  const values = [{ name: "parsed glTF asset", ref: asset }];
+  for (const [kind, resources] of Object.entries({
+    meshes: asset.meshes,
+    materials: asset.materials,
+    textures: asset.textures,
+    images: asset.images,
+    skeletons: asset.skeletons,
+    clips: asset.animations
+  }))
+    resources.forEach((ref, index) => values.push({ name: `${kind}${index}`, ref }));
+  for (const id of ["A", "B"])
+    if (slots[id]) values.push({ name: `instance${id}`, ref: slots[id].instance.root });
+  for (const id of ["A", "B"])
+    slots[id]?.instance.animations.forEach((ref, index) => values.push({ name: `instance${id}clip${index}`, ref }));
+  return values;
+}
+function releaseParsed() {
+  assetLoaded = false;
+  window.__appReady = false;
+  dispose("A");
+  dispose("B");
+  asset.destroy();
+  asset.decRef(false);
+}
+installAssetLifecycle({
+  label: "animated-character-showcase",
+  hold: held,
+  release: releaseParsed,
+  reacquire: async () => {
+    asset = await loader.parseAsync(cachedBytes, modelURL);
+    asset.addRef();
+    createSlot("A");
+    createSlot("B");
+    destroyedInstance = null;
+    assetLoaded = true;
+    window.__appReady = true;
+    return held();
+  }
+});
+function skinPose(id) {
+  const slot = slots[id];
+  if (!slot) return null;
+  const values = [];
+  asset.skeletons[0].joints.forEach((path) => {
+    const joint = slot.instance.root.getChildByPath(path);
+    const rotation = joint.rotation;
+    values.push(
+      joint.position.x,
+      joint.position.y,
+      joint.position.z,
+      rotation.x,
+      rotation.y,
+      rotation.z,
+      rotation.w
+    );
+  });
+  return values;
+}
+window.__characterProbe = () => ({
+  skeletonJoints: asset.skeletons.map((skin) => skin.joints.length),
+  sharedMesh: !!slots.A && !!slots.B && slots.A.instance.root.getComponentsInChildren(MeshRenderer)[0].mesh === slots.B.instance.root.getComponentsInChildren(MeshRenderer)[0].mesh,
+  aAttached: !!slots.A && slots.A.instance.root.parent === scene,
+  bAttached: !!slots.B && slots.B.instance.root.parent === scene,
+  aPose: skinPose("A"),
+  bPose: skinPose("B"),
+  assetRefCount: asset.refCount
+});
+app.run(scene);
+createSlot("A");
+createSlot("B");
+assetLoaded = true;
+window.__appReady = true;
+window.addEventListener(
+  "pagehide",
+  () => {
+    releaseParsed();
+    floorMaterial.destroy();
+  },
+  { once: true }
+);

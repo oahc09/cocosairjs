@@ -1,0 +1,289 @@
+{
+  "schemaVersion": "example-functional-result/2",
+  "id": "spark-splats",
+  "mode": "primary",
+  "completed": true,
+  "result": "PASS",
+  "measuredAt": "2027-01-01T13:36:46.154Z",
+  "output": {
+    "id": "spark-splats",
+    "result": "PASS",
+    "specFingerprint": "8e51c07631e3",
+    "sourceFingerprint": "922fa8f88ac1e5e6",
+    "candidateFingerprint": "e274d2d6a0ff997a",
+    "instrumentation": {
+      "name": "cocosair.traced.js",
+      "exports": 747,
+      "unitCount": 3,
+      "bytes": 68146,
+      "hash": "17af3050abad925c",
+      "notes": [],
+      "observed": 3,
+      "total": 3
+    },
+    "apiProof": [
+      {
+        "api": "Camera",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 165,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 12,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "createAirApp",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "expectationGaps": {
+      "transform-equals": {
+        "compared": 0,
+        "graph": 2,
+        "missing": [
+          "Camera",
+          "Splats"
+        ]
+      },
+      "material-property": {
+        "compared": 0,
+        "graph": 2,
+        "missing": [
+          "Camera",
+          "Splats"
+        ]
+      },
+      "asset-loaded": {
+        "paths": 0,
+        "specAssets": 0,
+        "kinds": 0
+      }
+    },
+    "specDimensions": {
+      "ready": [
+        "scene-ready"
+      ],
+      "functional": [
+        "node-exists",
+        "no-runtime-error"
+      ],
+      "interaction": [],
+      "visual": [
+        "visible-frame"
+      ],
+      "lifecycle": [],
+      "capability": []
+    },
+    "validatorResults": [
+      {
+        "validatorId": "scene-ready",
+        "state": "PASS",
+        "detail": "sceneId=scene-1 nodeCount=3"
+      },
+      {
+        "validatorId": "node-exists",
+        "state": "PASS",
+        "detail": "2 expected nodes present"
+      },
+      {
+        "validatorId": "no-runtime-error",
+        "state": "PASS",
+        "detail": "clean"
+      },
+      {
+        "validatorId": "visible-frame",
+        "state": "PASS",
+        "detail": "litRatio=0.9991"
+      }
+    ],
+    "scenarioProbe": {
+      "ready": true,
+      "ok": true,
+      "checks": [
+        {
+          "name": "shared-device",
+          "ok": true
+        },
+        {
+          "name": "splat-count",
+          "ok": true
+        },
+        {
+          "name": "sort-settled",
+          "ok": true
+        }
+      ]
+    },
+    "probeContracts": null,
+    "lifecycleReport": null,
+    "networkAssetsScope": "recorded-server-responses",
+    "networkAssets": [
+      {
+        "path": "/examples/spark-splats/index.html",
+        "status": 200,
+        "bytes": 1188,
+        "observation": "server-response",
+        "sha256": "2ae47e23d0fb443708cad91e9adc0604fc2410862cf689253963e6c14d34251f",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": {
+            "path": "examples/spark-splats/index.html",
+            "sha256": "314049b5c4348e1a5497e4d5dc4d8a87d4cefceb2257637325f390fc022ddedc"
+          }
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/2ae47e23d0fb443708cad91e9adc0604fc2410862cf689253963e6c14d34251f.body",
+          "bytes": 1188,
+          "sha256": "2ae47e23d0fb443708cad91e9adc0604fc2410862cf689253963e6c14d34251f"
+        }
+      },
+      {
+        "path": "/examples/spark-splats/src/main.ts",
+        "status": 200,
+        "bytes": 2832,
+        "observation": "server-response",
+        "sha256": "ac54f3dc1d9dddd5321bd8948532e5ed05c59d7f1fed23b1707ff73e65704927",
+        "source": {
+          "path": "examples/spark-splats/src/main.ts",
+          "sha256": "924962b71a4f2d63614253ad0dd6b5ee634a40f5e51db910150a7b9ea1885c1d",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/ac54f3dc1d9dddd5321bd8948532e5ed05c59d7f1fed23b1707ff73e65704927.body",
+          "bytes": 2832,
+          "sha256": "ac54f3dc1d9dddd5321bd8948532e5ed05c59d7f1fed23b1707ff73e65704927"
+        }
+      },
+      {
+        "path": "/__bench-prelude.js",
+        "status": 200,
+        "bytes": 1930,
+        "observation": "server-response",
+        "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+          "bytes": 1930,
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+        }
+      },
+      {
+        "path": "/examples/spark-splats/cocosair.traced.js",
+        "status": 200,
+        "bytes": 69212,
+        "observation": "server-response",
+        "sha256": "17af3050abad925c735284df40f2f3f6e2cfb0663bc2a446f24612d58f0167e1",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": null
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/17af3050abad925c735284df40f2f3f6e2cfb0663bc2a446f24612d58f0167e1.body",
+          "bytes": 69212,
+          "sha256": "17af3050abad925c735284df40f2f3f6e2cfb0663bc2a446f24612d58f0167e1"
+        }
+      },
+      {
+        "path": "/build/cocosair.module.js",
+        "status": 200,
+        "bytes": 9578780,
+        "observation": "server-response",
+        "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+        "source": {
+          "path": "build/cocosair.module.js",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "kind": "repository-build"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+          "bytes": 9578780,
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+        }
+      },
+      {
+        "path": "/build/spark.module.js",
+        "status": 200,
+        "bytes": 2980321,
+        "observation": "server-response",
+        "sha256": "c7a455664e2d58ae5f81ed372221f770e7efd38322cde96a978db4ddf3a7325c",
+        "source": {
+          "path": "build/spark.module.js",
+          "sha256": "c7a455664e2d58ae5f81ed372221f770e7efd38322cde96a978db4ddf3a7325c",
+          "kind": "repository-build"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/c7a455664e2d58ae5f81ed372221f770e7efd38322cde96a978db4ddf3a7325c.body",
+          "bytes": 2980321,
+          "sha256": "c7a455664e2d58ae5f81ed372221f770e7efd38322cde96a978db4ddf3a7325c"
+        }
+      },
+      {
+        "path": "/__debug/agent-session.js",
+        "status": 200,
+        "bytes": 178870,
+        "observation": "server-response",
+        "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+          "bytes": 178870,
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+        }
+      }
+    ],
+    "artifact": {
+      "path": "../gallery-main-1798807533369-run2/attempts/spark-splats/1/images/spark-splats.png",
+      "bytes": 69223,
+      "hash": "d19d41a591147484"
+    },
+    "assetDigests": [],
+    "nodeCount": 0,
+    "errors": []
+  }
+}

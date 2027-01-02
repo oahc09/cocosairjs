@@ -109,7 +109,7 @@ export class AirRenderTarget {
     public readonly depthTexture: TextureBase | null;
     private readonly device: WebGL2Device;
     private requested: Readonly<AirRenderTargetOptions>;
-    private readonly effective: AirRenderTargetInfo['effective'];
+    private effective: AirRenderTargetInfo['effective'];
     private readonly supportedSamples: number[];
     private output: RenderTexture;
     private readonly bindings = new Set<() => void>();
@@ -274,13 +274,17 @@ export class AirRenderTarget {
             gl.bindFramebuffer(gl.READ_FRAMEBUFFER, beforeRead);
         }
     }
-    public resize(baseWidth: number, baseHeight: number): void {
+    public resize(baseWidth: number, baseHeight: number, scale = this.effective.scale): void {
         this.alive();
-        const width = Math.max(1, Math.floor(positive(baseWidth, 'width') * this.effective.scale));
-        const height = Math.max(1, Math.floor(positive(baseHeight, 'height') * this.effective.scale));
+        positive(scale, 'scale');
+        const width = Math.max(1, Math.floor(positive(baseWidth, 'width') * scale));
+        const height = Math.max(1, Math.floor(positive(baseHeight, 'height') * scale));
         if (width > this.device.capabilities.maxTextureSize || height > this.device.capabilities.maxTextureSize)
             failure('AIR_E_RENDER_TARGET_SIZE', 'scaled dimensions exceed MAX_TEXTURE_SIZE');
-        if (width === this.width && height === this.height) return;
+        if (width === this.width && height === this.height) {
+            if (scale !== this.effective.scale) this.updateScale(baseWidth, baseHeight, scale);
+            return;
+        }
         const rendering = new RenderTexture(this.requested.name);
         const output =
             this.effective.samples > 1
@@ -316,7 +320,8 @@ export class AirRenderTarget {
         this.rendering = rendering;
         this.output = output;
         this.glSamples = glSamples;
-        this.requested = Object.freeze({ ...this.requested, width: baseWidth, height: baseHeight });
+        if (scale !== this.effective.scale) this.updateScale(baseWidth, baseHeight, scale);
+        else this.requested = Object.freeze({ ...this.requested, width: baseWidth, height: baseHeight });
         this.width = width;
         this.height = height;
         ++this.generation;
@@ -330,6 +335,10 @@ export class AirRenderTarget {
         if (oldOutput !== oldRendering) oldOutput.destroy();
         oldRendering.destroy();
         this.destroyColorPyramid(oldPyramid);
+    }
+    private updateScale(width: number, height: number, scale: number): void {
+        this.effective = Object.freeze({ ...this.effective, scale });
+        this.requested = Object.freeze({ ...this.requested, width, height, scale });
     }
     public attachCamera(camera: Camera, beforeRender?: () => void): () => void {
         this.alive();

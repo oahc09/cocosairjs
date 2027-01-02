@@ -1,0 +1,1296 @@
+// ../../../tmp/v11-example-djY01R/examples/neon-city/src/main.ts
+import {
+  createAirApp,
+  createAirPostProcess,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  MeshRenderer,
+  Material,
+  Layers,
+  Vec3,
+  Vec4,
+  Color,
+  utils,
+  primitives,
+  director as director2,
+  Director as Director2,
+  EffectAsset,
+  Billboard,
+  Texture2D,
+  ImageAsset,
+  isValid as isValid2
+} from "cocosair";
+
+// ../../../tmp/v11-example-djY01R/examples/shared/shader-blocks.js
+var UBO_CC_CAMERA_GLSL4 = `layout(set = 0, binding = 1) uniform CCCamera {
+  highp   mat4 cc_matView;
+  highp   mat4 cc_matViewInv;
+  highp   mat4 cc_matProj;
+  highp   mat4 cc_matProjInv;
+  highp   mat4 cc_matViewProj;
+  highp   mat4 cc_matViewProjInv;
+  highp   vec4 cc_cameraPos;
+  mediump vec4 cc_surfaceTransform;
+  mediump vec4 cc_screenScale;
+  mediump vec4 cc_exposure;
+  mediump vec4 cc_mainLitDir;
+  mediump vec4 cc_mainLitColor;
+  mediump vec4 cc_ambientSky;
+  mediump vec4 cc_ambientGround;
+  mediump vec4 cc_fogColor;
+  mediump vec4 cc_fogBase;
+  mediump vec4 cc_fogAdd;
+  mediump vec4 cc_nearFar;
+  mediump vec4 cc_viewPort;
+};`;
+var UBO_CC_LOCAL_GLSL4 = `layout(set = 2, binding = 0) uniform CCLocal {
+  highp mat4 cc_matWorld;
+  highp mat4 cc_matWorldIT;
+  highp vec4 cc_lightingMapUVParam;
+  highp vec4 cc_localShadowBias;
+};`;
+var UBO_CC_GLOBAL_GLSL4 = `layout(set = 0, binding = 0) uniform CCGlobal {
+  highp   vec4 cc_time;
+  mediump vec4 cc_screenSize;
+  mediump vec4 cc_nativeSize;
+  mediump vec4 cc_debug_view_mode;
+};`;
+var UBO_CC_CAMERA_GLSL1 = `uniform highp mat4 cc_matView;
+uniform highp mat4 cc_matViewInv;
+uniform highp mat4 cc_matProj;
+uniform highp mat4 cc_matProjInv;
+uniform highp mat4 cc_matViewProj;
+uniform highp mat4 cc_matViewProjInv;
+uniform highp vec4 cc_cameraPos;
+uniform mediump vec4 cc_surfaceTransform;
+uniform mediump vec4 cc_screenScale;
+uniform mediump vec4 cc_exposure;
+uniform mediump vec4 cc_mainLitDir;
+uniform mediump vec4 cc_mainLitColor;
+uniform mediump vec4 cc_ambientSky;
+uniform mediump vec4 cc_ambientGround;
+uniform mediump vec4 cc_fogColor;
+uniform mediump vec4 cc_fogBase;
+uniform mediump vec4 cc_fogAdd;
+uniform mediump vec4 cc_nearFar;
+uniform mediump vec4 cc_viewPort;`;
+var UBO_CC_LOCAL_GLSL1 = `uniform highp mat4 cc_matWorld;
+uniform highp mat4 cc_matWorldIT;
+uniform highp vec4 cc_lightingMapUVParam;
+uniform highp vec4 cc_localShadowBias;`;
+var UBO_CC_GLOBAL_GLSL1 = `uniform highp vec4 cc_time;
+uniform mediump vec4 cc_screenSize;
+uniform mediump vec4 cc_nativeSize;
+uniform mediump vec4 cc_debug_view_mode;`;
+
+// ../../../tmp/v11-example-djY01R/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-djY01R/examples/neon-city/src/main.ts
+var stripLayout = (src) => src.replace(/layout\s*\([^)]*\)\s*/g, "");
+var MAT_WORLD_HELPERS_GLSL4 = `
+mat4 airWorldMatrix () {
+  #if USE_INSTANCING
+    return mat4(
+      vec4(a_matWorld0.xyz, 0.0),
+      vec4(a_matWorld1.xyz, 0.0),
+      vec4(a_matWorld2.xyz, 0.0),
+      vec4(a_matWorld0.w, a_matWorld1.w, a_matWorld2.w, 1.0)
+    );
+  #else
+    return cc_matWorld;
+  #endif
+}
+vec3 airWorldScale (mat4 m) {
+  return vec3(length(m[0].xyz), length(m[1].xyz), length(m[2].xyz));
+}
+float airHash (vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z); // sin-free: D3D large-arg sin ULP instability gets amplified by *43758 into per-pixel dots
+}
+float airHash11 (float p) {
+  return airHash(vec2(p, p * 1.37));
+}`;
+var SKY_VERT_GLSL4 = `${UBO_CC_CAMERA_GLSL4}
+${UBO_CC_LOCAL_GLSL4}
+in vec3 a_position;
+out highp vec3 v_dir;
+void main () {
+  v_dir = a_position;
+  gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);
+}`;
+var SKY_FRAG_GLSL4 = `precision highp float;
+${UBO_CC_GLOBAL_GLSL4}
+in highp vec3 v_dir;
+layout(location = 0) out vec4 cc_FragColor;
+float airHashS (vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z); // sin-free\uFF1AD3D \u5927\u53C2\u6570 sin \u7684 ULP \u4E0D\u7A33\u5B9A\u6027\u4F1A\u88AB *43758 \u653E\u5927\u6210\u9010\u50CF\u7D20\u70B9\u9635
+}
+void main () {
+  vec3 d = normalize(v_dir);
+  float h = clamp(d.y, 0.0, 1.0);
+  vec3 horizon = vec3(0.15, 0.09, 0.28);
+  vec3 mid = vec3(0.045, 0.028, 0.105);
+  vec3 zenith = vec3(0.006, 0.006, 0.018);
+  vec3 col = mix(horizon, mid, smoothstep(0.0, 0.22, h));
+  col = mix(col, zenith, smoothstep(0.18, 0.65, h));
+  // \u57CE\u5E02\u5149\u6C61\u67D3\uFF1A\u8D34\u5730\u5E73\u7EBF\u7684\u6696\u7D2B\u8F89\u5149
+  col += vec3(0.34, 0.13, 0.11) * exp(-h * 13.0) * 0.75;
+  // \u7A0B\u5E8F\u661F\u7A7A\uFF1A\u65B9\u4F4D/\u4EF0\u89D2\u7F51\u683C hash\uFF0C\u7A00\u758F\u70B9 + \u95EA\u70C1
+  if (d.y > 0.015) {
+    float az = atan(d.z, d.x) * 57.29578;
+    float el = asin(clamp(d.y, -1.0, 1.0)) * 57.29578;
+    vec2 g = vec2(az * 0.9, el * 1.5);
+    vec2 cell = floor(g);
+    float rnd = airHashS(cell);
+    float star = step(0.984, rnd);
+    vec2 pos = vec2(airHashS(cell + 7.3), airHashS(cell + 3.1)) * 0.6 + 0.2;
+    float dd = length(fract(g) - pos);
+    float tw = 0.55 + 0.45 * sin(cc_time.x * (0.8 + rnd * 2.6) + rnd * 41.0);
+    float amp = smoothstep(0.015, 0.14, d.y) * (0.35 + rnd);
+    col += vec3(0.9, 0.95, 1.0) * star * smoothstep(0.22, 0.0, dd) * tw * amp * 1.5;
+  }
+  cc_FragColor = vec4(col * 0.15, 1.0);
+}`;
+var SKY_VERT_GLSL1 = `${UBO_CC_CAMERA_GLSL1}
+${UBO_CC_LOCAL_GLSL1}
+attribute highp vec3 a_position;
+varying highp vec3 v_dir;
+void main () {
+  v_dir = a_position;
+  gl_Position = cc_matViewProj * cc_matWorld * vec4(a_position, 1.0);
+}`;
+var SKY_FRAG_GLSL1 = `precision highp float;
+uniform highp vec4 cc_time;
+varying highp vec3 v_dir;
+float airHashS (vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+void main () {
+  vec3 d = normalize(v_dir);
+  float h = clamp(d.y, 0.0, 1.0);
+  vec3 col = mix(vec3(0.15, 0.09, 0.28), vec3(0.045, 0.028, 0.105), smoothstep(0.0, 0.22, h));
+  col = mix(col, vec3(0.006, 0.006, 0.018), smoothstep(0.18, 0.65, h));
+  col += vec3(0.32, 0.12, 0.10) * exp(-h * 16.0) * 0.55;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+var FACADE_VERT_BODY_GLSL4 = `${UBO_CC_CAMERA_GLSL4}
+${UBO_CC_LOCAL_GLSL4}
+layout(set = 1, binding = 0) uniform Constants {
+  vec4 fogColor;
+  vec4 facadeParams;
+};
+in vec3 a_position;
+in vec3 a_normal;
+#if USE_INSTANCING
+in vec4 a_matWorld0;
+in vec4 a_matWorld1;
+in vec4 a_matWorld2;
+#endif
+${MAT_WORLD_HELPERS_GLSL4}
+out highp vec3 v_objPos;
+out highp vec3 v_worldPos;
+out mediump vec3 v_normalW;
+out mediump float v_seed;
+out mediump float v_height;
+out mediump float v_fog;
+out mediump float v_lod;
+out mediump vec3 v_tintAvg;
+vec3 neonPaletteV (float t) {
+  vec3 cyan    = vec3(0.16, 0.90, 1.00);
+  vec3 magenta = vec3(1.00, 0.24, 0.94);
+  vec3 amber   = vec3(1.00, 0.70, 0.28);
+  vec3 white   = vec3(0.82, 0.90, 1.00);
+  vec3 c = mix(cyan, magenta, clamp(t * 4.0, 0.0, 1.0));
+  c = mix(c, amber, clamp(t * 4.0 - 1.0, 0.0, 1.0));
+  c = mix(c, white, clamp(t * 4.0 - 2.0, 0.0, 1.0));
+  return c;
+}
+void main () {
+  mat4 world = airWorldMatrix();
+  vec3 scale = airWorldScale(world);
+  v_objPos = a_position * scale;
+  v_worldPos = (world * vec4(a_position, 1.0)).xyz;
+  v_normalW = normalize(mat3(world) * a_normal);
+  v_seed = airHash(world[3].xz + world[3].y * 0.37);
+  v_height = scale.y;
+  float dist = distance(v_worldPos, cc_cameraPos.xyz);
+  v_fog = clamp(1.0 - exp(-pow(dist * facadeParams.x, 2.0)), 0.0, 1.0);
+  v_lod = smoothstep(35.0, 110.0, dist);
+  // \u8BE5\u697C\u7684\u5E73\u5747\u7A97\u8272\uFF08LOD \u8FDC\u666F\u9000\u5316\u4E3A\u67D4\u548C\u5149\u67F1\uFF09
+  float toneSeed = airHash11(v_seed * 31.0);
+  v_tintAvg = neonPaletteV(toneSeed) * (0.05 + 0.11 * airHash11(v_seed * 7.7));
+  gl_Position = cc_matViewProj * vec4(v_worldPos, 1.0);
+}`;
+var FACADE_FRAG_GLSL4 = `precision highp float;
+${UBO_CC_GLOBAL_GLSL4}
+layout(set = 1, binding = 0) uniform Constants {
+  vec4 fogColor;
+  vec4 facadeParams;
+};
+in highp vec3 v_objPos;
+in highp vec3 v_worldPos;
+in mediump vec3 v_normalW;
+in mediump float v_seed;
+in mediump float v_height;
+in mediump float v_fog;
+in mediump float v_lod;
+in mediump vec3 v_tintAvg;
+layout(location = 0) out vec4 cc_FragColor;
+float airHashF (vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z); // sin-free\uFF1AD3D \u5927\u53C2\u6570 sin \u7684 ULP \u4E0D\u7A33\u5B9A\u6027\u4F1A\u88AB *43758 \u653E\u5927\u6210\u9010\u50CF\u7D20\u70B9\u9635
+}
+vec3 neonPalette (float t) {
+  vec3 cyan    = vec3(0.16, 0.90, 1.00);
+  vec3 magenta = vec3(1.00, 0.24, 0.94);
+  vec3 amber   = vec3(1.00, 0.70, 0.28);
+  vec3 white   = vec3(0.82, 0.90, 1.00);
+  vec3 c = mix(cyan, magenta, clamp(t * 4.0, 0.0, 1.0));
+  c = mix(c, amber, clamp(t * 4.0 - 1.0, 0.0, 1.0));
+  c = mix(c, white, clamp(t * 4.0 - 2.0, 0.0, 1.0));
+  return c;
+}
+void main () {
+  float upN = abs(v_normalW.y);
+  float alongX = abs(v_normalW.x);
+  float hN = clamp(v_objPos.y / max(v_height, 0.001) + 0.5, 0.0, 1.0);
+  vec3 base = mix(vec3(0.020, 0.022, 0.050), vec3(0.055, 0.058, 0.120), hN);
+  vec3 col = base;
+  if (upN < 0.5) {
+    float u = alongX > 0.5 ? v_objPos.z : v_objPos.x;
+    vec2 grid = vec2(u / facadeParams.y, v_objPos.y / facadeParams.z);
+    vec2 cell = floor(grid);
+    vec2 f = fract(grid);
+    // \u6297\u952F\u9F7F\u7A97\u6846\uFF08fwidth \u81EA\u9002\u5E94\uFF09
+    vec2 fw = fwidth(grid) * 0.7 + vec2(0.0008);
+    float fx = smoothstep(0.18 - fw.x, 0.18 + fw.x, f.x) * (1.0 - smoothstep(0.82 - fw.x, 0.82 + fw.x, f.x));
+    float fy = smoothstep(0.26 - fw.y, 0.26 + fw.y, f.y) * (1.0 - smoothstep(0.88 - fw.y, 0.88 + fw.y, f.y));
+    float frame = fx * fy;
+    // \u6309\u5C42\u4F9B\u7535\uFF1A\u6574\u5C42\u7535\u8DEF hash \u51B3\u5B9A\uFF0C\u5C42\u5185\u7A97\u518D\u62BD\u6837 \u2014\u2014 \u884C/\u5217\u76F8\u5E72\uFF0C\u675C\u7EDD\u566A\u70B9\u82B1\u6591
+    float row = floor(grid.y);
+    float rowOn = step(0.34, airHashF(vec2(row * 1.31 + v_seed * 17.0, 7.1)));
+    float winOn = step(0.22, airHashF(cell + v_seed * 61.0));
+    float lit = frame * rowOn * winOn;
+    float tone = airHashF(vec2(row + v_seed * 31.0, 11.3));
+    vec3 winColor = neonPalette(tone);
+    float bright = 0.78 + 0.22 * airHashF(cell + v_seed * 7.0);
+    // \u7F55\u89C1\u574F\u706F\u95EA\u70C1\uFF08\u4EC5\u8FD1\u666F\uFF0C\u8FDC\u666F\u5173\u95ED\u9632\u9891\u95EA\uFF09
+    float twinkle = (v_lod < 0.45 && airHashF(cell + v_seed) > 0.985)
+      ? (0.5 + 0.5 * sin(cc_time.x * 9.0 + airHashF(cell) * 911.0)) : 1.0;
+    vec3 pattern = base + winColor * lit * bright * twinkle * 5.0; // Linear HDR radiance.
+    // \u6469\u5C14\u7EB9\u9632\u7EBF\uFF1A\u7A97\u683C\u5C4F\u5E55\u5C3A\u5BF8 <~4px \u65F6\u6574\u4F53\u6DE1\u51FA\u4E3A\u5E73\u5747\u8F89\u5149\uFF08\u900F\u89C6\u538B\u7F29\u654F\u611F\uFF0C\u8865\u8DDD\u79BB LOD \u7684\u76F2\u5E26\uFF09
+    vec2 fwRaw = fwidth(grid);
+    float winPx = min(facadeParams.y / max(fwRaw.x, 1e-5), facadeParams.z / max(fwRaw.y, 1e-5));
+    float lod = max(v_lod, 1.0 - smoothstep(2.0, 5.0, winPx));
+    col = mix(pattern, base * 0.55 + v_tintAvg, lod);
+  } else {
+    col = base * 0.5;
+  }
+  col = mix(col, fogColor.rgb, v_fog);
+  cc_FragColor = vec4(col, 1.0);
+}`;
+var FACADE_VERT_GLSL1 = `${UBO_CC_CAMERA_GLSL1}
+${UBO_CC_LOCAL_GLSL1}
+uniform mediump vec4 facadeParams;
+attribute highp vec3 a_position;
+attribute mediump vec3 a_normal;
+varying highp vec3 v_objPos;
+varying highp vec3 v_worldPos;
+varying mediump vec3 v_normalW;
+varying mediump float v_seed;
+varying mediump float v_height;
+varying mediump float v_fog;
+varying mediump float v_lod;
+varying mediump vec3 v_tintAvg;
+void main () {
+  v_objPos = a_position;
+  v_worldPos = (cc_matWorld * vec4(a_position, 1.0)).xyz;
+  v_normalW = normalize(mat3(cc_matWorld) * a_normal);
+  v_seed = fract(sin(dot(cc_matWorld[3].xz, vec2(127.1, 311.7))) * 43758.5453);
+  v_height = length(cc_matWorld[1].xyz);
+  float dist = distance(v_worldPos, cc_cameraPos.xyz);
+  v_fog = clamp(1.0 - exp(-pow(dist * facadeParams.x, 2.0)), 0.0, 1.0);
+  v_lod = smoothstep(60.0, 170.0, dist);
+  v_tintAvg = vec3(0.08, 0.10, 0.14);
+  gl_Position = cc_matViewProj * vec4(v_worldPos, 1.0);
+}`;
+var FACADE_FRAG_GLSL1 = `precision highp float;
+uniform highp vec4 cc_time;
+uniform mediump vec4 fogColor;
+uniform mediump vec4 facadeParams;
+varying highp vec3 v_objPos;
+varying highp vec3 v_worldPos;
+varying mediump vec3 v_normalW;
+varying mediump float v_seed;
+varying mediump float v_height;
+varying mediump float v_fog;
+varying mediump float v_lod;
+varying mediump vec3 v_tintAvg;
+float airHashF (vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+vec3 neonPalette (float t) {
+  vec3 c = mix(vec3(0.16, 0.90, 1.00), vec3(1.00, 0.24, 0.94), clamp(t * 4.0, 0.0, 1.0));
+  c = mix(c, vec3(1.00, 0.70, 0.28), clamp(t * 4.0 - 1.0, 0.0, 1.0));
+  c = mix(c, vec3(0.82, 0.90, 1.00), clamp(t * 4.0 - 2.0, 0.0, 1.0));
+  return c;
+}
+void main () {
+  float upN = abs(v_normalW.y);
+  float alongX = abs(v_normalW.x);
+  float hN = clamp(v_objPos.y / max(v_height, 0.001) + 0.5, 0.0, 1.0);
+  vec3 base = mix(vec3(0.020, 0.022, 0.050), vec3(0.055, 0.058, 0.120), hN);
+  vec3 col = base;
+  if (upN < 0.5) {
+    float u = alongX > 0.5 ? v_objPos.z : v_objPos.x;
+    vec2 grid = vec2(u / facadeParams.y, v_objPos.y / facadeParams.z);
+    vec2 cell = floor(grid);
+    vec2 f = fract(grid);
+    float frame = step(0.18, f.x) * step(f.x, 0.82) * step(0.26, f.y) * step(f.y, 0.88);
+    float row = floor(grid.y);
+    float rowOn = step(0.34, airHashF(vec2(row * 1.31 + v_seed * 17.0, 7.1)));
+    float winOn = step(0.22, airHashF(cell + v_seed * 61.0));
+    float lit = frame * rowOn * winOn;
+    vec3 winColor = neonPalette(airHashF(vec2(row + v_seed * 31.0, 11.3)));
+    float bright = 0.78 + 0.22 * airHashF(cell + v_seed * 7.0);
+    col = base + winColor * lit * bright;
+  } else {
+    col = base * 0.5;
+  }
+  col = mix(col, fogColor.rgb, v_fog);
+  gl_FragColor = vec4(col, 1.0);
+}`;
+var GLOW_VERT_BODY_GLSL4 = `${UBO_CC_GLOBAL_GLSL4}
+${UBO_CC_CAMERA_GLSL4}
+${UBO_CC_LOCAL_GLSL4}
+in vec3 a_position;
+#if USE_INSTANCING
+in vec4 a_matWorld0;
+in vec4 a_matWorld1;
+in vec4 a_matWorld2;
+#endif
+${MAT_WORLD_HELPERS_GLSL4}
+layout(set = 1, binding = 0) uniform Constants {
+  vec4 glowColor;
+  vec4 glowParams1;  // x=\u8109\u51B2\u901F\u7387 y=\u8109\u51B2\u5E45\u5EA6 z=\u96E8\u901F w=\u95EA\u70C1\u5F00\u5173
+  vec4 glowParams2;  // x=\u96E8\u9876 y=\u96E8\u7A0B
+  vec4 fogParams;    // x=\u96FE\u5BC6\u5EA6
+};
+out mediump float v_seed;
+out mediump float v_fog;
+void main () {
+  mat4 world = airWorldMatrix();
+  v_seed = airHash(world[3].xz + world[3].y * 0.61);
+  vec3 wp = (world * vec4(a_position, 1.0)).xyz;
+  #if RAIN_MODE
+    // \u4E0B\u843D/\u56DE\u7ED5\u5728\u9876\u70B9\u5185\u5B8C\u6210\uFF1B\u4FDD\u7559\u5C40\u90E8 y \u504F\u79FB\uFF0C\u96E8\u4E1D\u81EA\u8EAB\u957F\u5EA6\u4E0D\u584C\u7F29
+    float span = glowParams2.y;
+    float fall = mod(cc_time.x * glowParams1.z + v_seed * span, span);
+    float localY = wp.y - world[3].y;
+    wp.y = glowParams2.x - span + fall + localY;
+  #endif
+  v_fog = clamp(1.0 - exp(-pow(distance(wp, cc_cameraPos.xyz) * fogParams.x, 2.0)), 0.0, 1.0);
+  gl_Position = cc_matViewProj * vec4(wp, 1.0);
+}`;
+var GLOW_FRAG_GLSL4 = `precision highp float;
+${UBO_CC_GLOBAL_GLSL4}
+layout(set = 1, binding = 0) uniform Constants {
+  vec4 glowColor;
+  vec4 glowParams1;
+  vec4 glowParams2;
+  vec4 fogParams;
+};
+in mediump float v_seed;
+in mediump float v_fog;
+layout(location = 0) out vec4 cc_FragColor;
+void main () {
+  float pulse = 1.0 + glowParams1.y * sin(cc_time.x * glowParams1.x + v_seed * 6.2831);
+  // \u9713\u8679\u62DB\u724C\u65AD\u7535\u95EA\u70C1\uFF1A0.5s \u7C92\u5EA6\u65F6\u95F4\u69FD hash\uFF08w>0.5 \u542F\u7528\uFF09
+  float flick = 1.0;
+  if (glowParams1.w > 0.5) {
+    float slot = floor(cc_time.x * 2.3 + v_seed * 97.0);
+    flick = step(0.12, fract(sin(slot * 91.7) * 43758.5453));
+  }
+  vec3 c = glowColor.rgb * glowColor.a * pulse * flick * (1.0 - v_fog) * 4.0;
+  // Keep these additive radiance contributions on a binary grid for repeatable RGBA16F blending.
+  cc_FragColor = vec4(floor(c * 128.0 + 0.5) / 128.0, 1.0);
+}`;
+var GLOW_VERT_GLSL1 = `${UBO_CC_CAMERA_GLSL1}
+${UBO_CC_LOCAL_GLSL1}
+${UBO_CC_GLOBAL_GLSL1}
+attribute highp vec3 a_position;
+uniform mediump vec4 glowParams2;
+uniform mediump vec4 fogParams;
+varying mediump float v_seed;
+varying mediump float v_fog;
+void main () {
+  v_seed = fract(sin(dot(cc_matWorld[3].xz, vec2(127.1, 311.7))) * 43758.5453);
+  vec3 wp = (cc_matWorld * vec4(a_position, 1.0)).xyz;
+  v_fog = clamp(1.0 - exp(-pow(distance(wp, cc_cameraPos.xyz) * fogParams.x, 2.0)), 0.0, 1.0);
+  gl_Position = cc_matViewProj * vec4(wp, 1.0);
+}`;
+var GLOW_FRAG_GLSL1 = `precision highp float;
+uniform highp vec4 cc_time;
+uniform mediump vec4 glowColor;
+uniform mediump vec4 glowParams1;
+varying mediump float v_seed;
+varying mediump float v_fog;
+void main () {
+  float pulse = 1.0 + glowParams1.y * sin(cc_time.x * glowParams1.x + v_seed * 6.2831);
+  gl_FragColor = vec4(glowColor.rgb * glowColor.a * pulse * (1.0 - v_fog), 1.0);
+}`;
+var TYPE_FLOAT4 = 16;
+var FORMAT_RGB32F = 32;
+var FORMAT_RGBA32F = 44;
+function buildEffectJson(opts) {
+  return {
+    name: opts.name,
+    techniques: [
+      {
+        passes: [
+          {
+            program: opts.prog,
+            priority: opts.priority ?? 0,
+            rasterizerState: { cullMode: opts.cullFront ? 2 : 0 },
+            // 2 = CullMode.FRONT（穹顶内视）
+            depthStencilState: { depthTest: !opts.noDepth, depthWrite: !(opts.additive || opts.noDepth) },
+            blendState: {
+              targets: [
+                opts.additive ? {
+                  blend: true,
+                  blendSrc: 1,
+                  // BlendFactor.ONE（片元已预乘 alpha）
+                  blendDst: 1,
+                  blendSrcAlpha: 1,
+                  blendDstAlpha: 1
+                } : { blend: false }
+              ]
+            },
+            properties: opts.properties
+          }
+        ]
+      }
+    ],
+    shaders: [
+      {
+        name: opts.prog,
+        hash: void 0,
+        builtins: {
+          statistics: {
+            CC_EFFECT_USED_VERTEX_UNIFORM_VECTORS: 47,
+            CC_EFFECT_USED_FRAGMENT_UNIFORM_VECTORS: 8
+          },
+          globals: {
+            blocks: [
+              { name: "CCGlobal", defines: [], set: 0, binding: 0 },
+              { name: "CCCamera", defines: [], set: 0, binding: 1 }
+            ],
+            samplerTextures: [],
+            buffers: [],
+            images: []
+          },
+          locals: {
+            blocks: [{ name: "CCLocal", defines: [], set: 2, binding: 0 }],
+            samplerTextures: [],
+            buffers: [],
+            images: []
+          }
+        },
+        defines: opts.defines,
+        attributes: opts.attributes,
+        blocks: opts.members.length ? [
+          {
+            name: "Constants",
+            set: 1,
+            binding: 0,
+            members: opts.members,
+            stageFlags: 17
+          }
+        ] : [],
+        // 空 Constants 会触发引擎建 0 字节 UBO 而崩溃
+        samplerTextures: [],
+        samplers: [],
+        textures: [],
+        buffers: [],
+        images: [],
+        subpassInputs: [],
+        descriptors: []
+      }
+    ],
+    combinations: []
+  };
+}
+var INSTANCED_ATTRS = [0, 1, 2].map((i) => ({
+  name: `a_matWorld${i}`,
+  defines: ["USE_INSTANCING"],
+  format: FORMAT_RGBA32F,
+  isInstanced: true,
+  location: 9 + i
+}));
+var BASE_ATTRS = [
+  { name: "a_position", defines: [], format: FORMAT_RGB32F, location: 0 },
+  { name: "a_normal", defines: [], format: FORMAT_RGB32F, location: 1 }
+];
+var POS_ONLY_ATTRS = [{ name: "a_position", defines: [], format: FORMAT_RGB32F, location: 0 }];
+var FOG_COLOR = new Color(24, 14, 46, 255);
+var FOG_DENSITY = 4e-3;
+var CITY = {
+  grid: 21,
+  cell: 9,
+  rainDrops: 800,
+  carsPerLane: 18,
+  rainTop: 88,
+  rainRange: 80,
+  rainSpeed: 30,
+  maxBuildings: 760
+};
+var state = {
+  fps: 0,
+  frames: 0,
+  startedAt: 0,
+  buildings: 0,
+  cars: 0,
+  rainDrops: 0,
+  billboards: 0,
+  seed: 20871
+};
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = a + 1831565813 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+var scene;
+var unitBox;
+var skyEffect;
+var facadeEffect;
+var glowEffect;
+var skyMaterial;
+var facadeMaterial;
+var carMaterialA;
+var carMaterialB;
+var rainMaterial;
+var streetMaterialA;
+var streetMaterialB;
+var beaconPulses = [];
+var spireMaterial;
+var billboardMaterials = [];
+var billboardPalette = [
+  new Color(70, 245, 255, 235),
+  new Color(255, 80, 235, 215),
+  new Color(255, 180, 70, 190),
+  new Color(150, 170, 255, 205)
+];
+function makeMaterial(effect, defines) {
+  const m = new Material();
+  m.initialize(defines ? { effectAsset: effect, defines } : { effectAsset: effect });
+  return m;
+}
+var glowTextures = {};
+function makeGlowTexture(name, r, g, b) {
+  const S = 48;
+  const data = new Uint8Array(S * S * 4);
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const dx = (x + 0.5) / S * 2 - 1;
+      const dy = (y + 0.5) / S * 2 - 1;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      const t = Math.max(0, 1 - d);
+      const a = t * t * (3 - 2 * t);
+      const i = (y * S + x) * 4;
+      data[i] = r;
+      data[i + 1] = g;
+      data[i + 2] = b;
+      data[i + 3] = Math.round(255 * a);
+    }
+  }
+  const tex = new Texture2D();
+  tex.image = new ImageAsset({
+    width: S,
+    height: S,
+    _data: data,
+    _compressed: false,
+    format: Texture2D.PixelFormat.RGBA8888
+  });
+  glowTextures[name] = tex;
+  return tex;
+}
+function addBillboardGlow(root, name, pos, size, texture) {
+  const n = new Node(name);
+  n.layer = Layers.Enum.DEFAULT;
+  root.addChild(n);
+  n.setPosition(pos);
+  const bb = n.addComponent(Billboard);
+  bb.texture = texture;
+  bb.width = size;
+  bb.height = size;
+  return bb;
+}
+function generateCity(seed) {
+  const rng = mulberry32(seed);
+  const half = CITY.grid * CITY.cell / 2;
+  const mid = Math.floor(CITY.grid / 2);
+  const buildings = [];
+  const billboards = [];
+  const maxD = half * 1.2;
+  for (let iz = 0; iz < CITY.grid; iz++) {
+    for (let ix = 0; ix < CITY.grid; ix++) {
+      if (ix === mid || iz === mid) continue;
+      if (buildings.length >= CITY.maxBuildings) break;
+      const cx = -half + (ix + 0.5) * CITY.cell;
+      const cz = -half + (iz + 0.5) * CITY.cell;
+      if (rng() < 0.08) continue;
+      const dist = Math.sqrt(cx * cx + cz * cz);
+      const boost = 1 + (1 - Math.min(dist / maxD, 1)) * 1.1;
+      const isLandmark = Math.abs(ix - mid) === 2 && Math.abs(iz - mid) === 2 && rng() < 0.5;
+      const twin = !isLandmark && rng() < 0.18;
+      const count = twin ? 2 : 1;
+      for (let k = 0; k < count; k++) {
+        const w = isLandmark ? 5.8 + rng() * 1.4 : 3 + rng() * 3.2;
+        const d = isLandmark ? 5.8 + rng() * 1.4 : 3 + rng() * 3.2;
+        const h = isLandmark ? 48 + rng() * 16 : (6 + rng() * 9 + Math.pow(rng(), 2.6) * 32) * boost;
+        const ox = twin ? k === 0 ? -2.2 : 2.2 : 0;
+        const oz = twin ? k === 0 ? -2.2 : 2.2 : 0;
+        buildings.push({ x: cx + ox, z: cz + oz, w, d, h: Math.min(h, 70) });
+      }
+    }
+  }
+  const sorted = [...buildings].sort((a, b) => b.h - a.h).slice(0, 14);
+  sorted.forEach((b, i) => {
+    const axis = rng() < 0.5 ? "x" : "z";
+    const side = rng() < 0.5 ? 1 : -1;
+    const reach = axis === "x" ? b.w / 2 + 0.35 : b.d / 2 + 0.35;
+    billboards.push({
+      x: b.x + (axis === "x" ? side * reach : 0),
+      y: b.h * (0.6 + rng() * 0.25),
+      z: b.z + (axis === "z" ? side * reach : 0),
+      axis,
+      side,
+      w: axis === "x" ? 0.45 : 2.8 + rng() * 2,
+      h: 4.6 + rng() * 3.4,
+      colorIdx: i % billboardPalette.length,
+      pulse: 0.7 + rng() * 1.5
+    });
+  });
+  const cars = [];
+  const halfLane = 2.2;
+  ["x", "z"].forEach((axis) => {
+    [1, -1].forEach((dir) => {
+      for (let i = 0; i < CITY.carsPerLane; i++) {
+        cars.push({
+          axis,
+          dir,
+          lane: halfLane * (dir === 1 ? -1 : 1),
+          pos: -half + rng() * half * 2,
+          speed: 10 + rng() * 10
+        });
+      }
+    });
+  });
+  return { buildings, cars, billboards };
+}
+function addGlowBox(root, name, pos, scale, material) {
+  const n = new Node(name);
+  n.layer = Layers.Enum.DEFAULT;
+  root.addChild(n);
+  n.setPosition(pos);
+  n.setScale(scale);
+  const r = n.addComponent(MeshRenderer);
+  r.mesh = unitBox;
+  r.setSharedMaterial(material, 0);
+}
+function buildCity(seed) {
+  const root = new Node("City");
+  scene.addChild(root);
+  beaconPulses.length = 0;
+  const { buildings, cars, billboards } = generateCity(seed);
+  for (const b of buildings) {
+    const n = new Node("b");
+    n.layer = Layers.Enum.DEFAULT;
+    root.addChild(n);
+    n.setPosition(new Vec3(b.x, b.h / 2, b.z));
+    n.setScale(new Vec3(b.w, b.h, b.d));
+    const r = n.addComponent(MeshRenderer);
+    r.mesh = unitBox;
+    r.setSharedMaterial(facadeMaterial, 0);
+  }
+  const carNodes = [];
+  for (const c of cars) {
+    const n = new Node("car");
+    n.layer = Layers.Enum.DEFAULT;
+    root.addChild(n);
+    n.setScale(c.axis === "x" ? new Vec3(4.2, 0.16, 0.42) : new Vec3(0.42, 0.16, 4.2));
+    const r = n.addComponent(MeshRenderer);
+    r.mesh = unitBox;
+    r.setSharedMaterial(c.dir === 1 ? carMaterialA : carMaterialB, 0);
+    const head = new Node("car-glow");
+    head.layer = Layers.Enum.DEFAULT;
+    n.addChild(head);
+    head.setPosition(c.axis === "x" ? new Vec3(c.dir * 4.4 / 4.2, 0, 0) : new Vec3(0, 0, c.dir * 4.4 / 4.2));
+    const headBB = head.addComponent(Billboard);
+    headBB.texture = c.dir === 1 ? glowTextures.cyan : glowTextures.red;
+    headBB.width = 3.2;
+    headBB.height = 3.2;
+    carNodes.push(n);
+  }
+  billboards.forEach((bb) => {
+    addGlowBox(
+      root,
+      "billboard",
+      new Vec3(bb.x, bb.y, bb.z),
+      new Vec3(bb.axis === "x" ? bb.w : bb.h * 0.55, bb.h, bb.axis === "x" ? bb.h * 0.55 : bb.w),
+      billboardMaterials[bb.colorIdx]
+    );
+    addGlowBox(
+      root,
+      "light-pool",
+      new Vec3(bb.x, 0.07, bb.z),
+      new Vec3(bb.h * 1.3, 0.05, bb.h * 1.3),
+      billboardMaterials[bb.colorIdx]
+    );
+  });
+  const byHeight = [...buildings].sort((a, b) => b.h - a.h);
+  const tallest = byHeight[0];
+  if (tallest) {
+    addGlowBox(
+      root,
+      "beacon-beam",
+      new Vec3(tallest.x, tallest.h + 22, tallest.z),
+      new Vec3(0.8, 44, 0.8),
+      billboardMaterials[0]
+    );
+    addGlowBox(
+      root,
+      "beacon-cap",
+      new Vec3(tallest.x, tallest.h + 0.8, tallest.z),
+      new Vec3(2.2, 0.7, 2.2),
+      billboardMaterials[1]
+    );
+  }
+  byHeight.slice(0, 8).forEach((b, i) => {
+    const len = 6 + i % 4 * 2.4;
+    addGlowBox(root, "spire", new Vec3(b.x, b.h + len / 2, b.z), new Vec3(0.14, len, 0.14), spireMaterial);
+  });
+  byHeight.filter((b) => b.h >= 34).slice(0, 26).forEach((b) => {
+    const bb = addBillboardGlow(root, "rooftop-beacon", new Vec3(b.x, b.h + 0.6, b.z), 2.2, glowTextures.red);
+    beaconPulses.push(bb);
+  });
+  if (tallest) {
+    addBillboardGlow(root, "beam-halo", new Vec3(tallest.x, 1.2, tallest.z), 26, glowTextures.cyan);
+  }
+  addBillboardGlow(root, "cross-halo", new Vec3(0, 1, 0), 34, glowTextures.warm);
+  const rngRain = mulberry32(seed ^ 1597463007);
+  for (let i = 0; i < CITY.rainDrops; i++) {
+    const n = new Node("rain");
+    n.layer = Layers.Enum.DEFAULT;
+    root.addChild(n);
+    n.setPosition(new Vec3((rngRain() - 0.5) * 350, 0, (rngRain() - 0.5) * 350));
+    n.setScale(new Vec3(0.13, 2.6, 0.13));
+    const r = n.addComponent(MeshRenderer);
+    r.mesh = unitBox;
+    r.setSharedMaterial(rainMaterial, 0);
+  }
+  return { root, buildings, cars, carNodes, billboards };
+}
+var cityRt;
+var cameraNode;
+var orbit = { theta: 0.68, pitch: 0.34, radius: 168, target: new Vec3(0, 16, 0) };
+function applyOrbit() {
+  const cp = Math.cos(orbit.pitch);
+  cameraNode.setPosition(
+    new Vec3(
+      orbit.target.x + orbit.radius * cp * Math.sin(orbit.theta),
+      orbit.target.y + orbit.radius * Math.sin(orbit.pitch),
+      orbit.target.z + orbit.radius * cp * Math.cos(orbit.theta)
+    )
+  );
+  cameraNode.lookAt(orbit.target);
+}
+function registerEffects() {
+  const attach = (e, v4, v1) => {
+    e.shaders[0].glsl4 = v4;
+    e.shaders[0].glsl3 = { vert: stripLayout(v4.vert), frag: stripLayout(v4.frag) };
+    e.shaders[0].glsl1 = v1;
+    e.onLoaded();
+    EffectAsset.register(e);
+    return e;
+  };
+  skyEffect = attach(
+    Object.assign(
+      new EffectAsset(),
+      buildEffectJson({
+        name: "air-neon-sky",
+        prog: "air-neon-sky|sky-vs:vert|sky-fs:frag",
+        defines: [],
+        attributes: POS_ONLY_ATTRS,
+        members: [],
+        properties: {},
+        noDepth: true,
+        cullFront: true
+      })
+    ),
+    { vert: "precision highp float;\n" + SKY_VERT_GLSL4, frag: SKY_FRAG_GLSL4 },
+    { vert: SKY_VERT_GLSL1, frag: SKY_FRAG_GLSL1 }
+  );
+  facadeEffect = attach(
+    Object.assign(
+      new EffectAsset(),
+      buildEffectJson({
+        name: "air-neon-facade",
+        prog: "air-neon-facade|facade-vs:vert|facade-fs:frag",
+        defines: [{ name: "USE_INSTANCING", type: "boolean" }],
+        attributes: [...BASE_ATTRS, ...INSTANCED_ATTRS],
+        members: [
+          { name: "fogColor", type: TYPE_FLOAT4, count: 1 },
+          { name: "facadeParams", type: TYPE_FLOAT4, count: 1 }
+        ],
+        properties: {
+          fogColor: {
+            value: [FOG_COLOR.r / 255, FOG_COLOR.g / 255, FOG_COLOR.b / 255, 1],
+            type: TYPE_FLOAT4
+          },
+          facadeParams: { value: [FOG_DENSITY, 2.3, 3.6, 0.56], type: TYPE_FLOAT4 }
+        }
+      })
+    ),
+    { vert: "precision highp float;\n" + FACADE_VERT_BODY_GLSL4, frag: FACADE_FRAG_GLSL4 },
+    { vert: FACADE_VERT_GLSL1, frag: FACADE_FRAG_GLSL1 }
+  );
+  glowEffect = attach(
+    Object.assign(
+      new EffectAsset(),
+      buildEffectJson({
+        name: "air-neon-glow",
+        prog: "air-neon-glow|glow-vs:vert|glow-fs:frag",
+        defines: [
+          { name: "USE_INSTANCING", type: "boolean" },
+          { name: "RAIN_MODE", type: "boolean" }
+        ],
+        attributes: [...BASE_ATTRS, ...INSTANCED_ATTRS],
+        members: [
+          { name: "glowColor", type: TYPE_FLOAT4, count: 1 },
+          { name: "glowParams1", type: TYPE_FLOAT4, count: 1 },
+          { name: "glowParams2", type: TYPE_FLOAT4, count: 1 },
+          { name: "fogParams", type: TYPE_FLOAT4, count: 1 }
+        ],
+        properties: {
+          glowColor: { value: [0.5, 0.85, 1, 0.6], type: TYPE_FLOAT4 },
+          glowParams1: { value: [1.2, 0.18, 0, 0], type: TYPE_FLOAT4 },
+          glowParams2: { value: [88, 80, 0, 0], type: TYPE_FLOAT4 },
+          fogParams: { value: [FOG_DENSITY, 0, 0, 0], type: TYPE_FLOAT4 }
+        },
+        additive: true,
+        priority: 128
+      })
+    ),
+    { vert: "precision highp float;\n" + GLOW_VERT_BODY_GLSL4, frag: GLOW_FRAG_GLSL4 },
+    { vert: GLOW_VERT_GLSL1, frag: GLOW_FRAG_GLSL1 }
+  );
+}
+function glowMaterial(defines, color, p1, p2) {
+  const m = makeMaterial(glowEffect, defines);
+  m.setProperty("glowColor", new Vec4(color.r / 255, color.g / 255, color.b / 255, color.a / 255));
+  m.setProperty("glowParams1", new Vec4(p1[0], p1[1], p1[2], p1[3] || 0));
+  m.setProperty("glowParams2", new Vec4(p2[0], p2[1], p2[2] || 0, p2[3] || 0));
+  m.setProperty("fogParams", new Vec4(FOG_DENSITY, 0, 0, 0));
+  return m;
+}
+async function main() {
+  const app = await createAirApp({ canvas: "#GameCanvas" });
+  window.__airApp = app;
+  scene = new Scene("neon-city");
+  const fog = scene.globals.fog;
+  fog.enabled = true;
+  fog.type = 1;
+  fog.fogColor = new Color(FOG_COLOR.r, FOG_COLOR.g, FOG_COLOR.b, 255);
+  fog.fogDensity = FOG_DENSITY;
+  cameraNode = new Node("Main Camera");
+  scene.addChild(cameraNode);
+  const camera = cameraNode.addComponent(Camera);
+  camera.projection = Camera.ProjectionType.PERSPECTIVE;
+  camera.fov = 52;
+  camera.near = 0.5;
+  camera.far = 2e3;
+  camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  camera.clearColor = new Color(FOG_COLOR.r, FOG_COLOR.g, FOG_COLOR.b, 255);
+  camera.visibility = Layers.Enum.DEFAULT;
+  applyOrbit();
+  const post = createAirPostProcess(camera, {
+    levels: 5,
+    toneMapping: "aces",
+    exposure: 0.65,
+    bloom: { intensity: 0.7, threshold: 1, softKnee: 0.5, scatter: 0.7 }
+  });
+  window.__airPostProcess = post;
+  const bloomControl = document.querySelector("#bloom");
+  const toneControl = document.querySelector("#tone");
+  const exposureControl = document.querySelector("#exposure");
+  bloomControl.addEventListener("change", () => post.setOptions({ bloom: { enabled: bloomControl.checked } }));
+  toneControl.addEventListener(
+    "change",
+    () => post.setOptions({ toneMapping: toneControl.value })
+  );
+  exposureControl.addEventListener("input", () => {
+    post.setOptions({ exposure: Number(exposureControl.value) });
+    document.querySelector("#exposure-value").textContent = exposureControl.value;
+  });
+  const moonNode = new Node("Moon");
+  scene.addChild(moonNode);
+  moonNode.setPosition(new Vec3(-40, 90, 30));
+  moonNode.lookAt(new Vec3(0, 0, 0));
+  const moon = moonNode.addComponent(DirectionalLight);
+  moon.illuminance = 1400;
+  if ("color" in moon) moon.color = new Color(140, 160, 255, 255);
+  const groundNode = new Node("Ground");
+  groundNode.layer = Layers.Enum.DEFAULT;
+  scene.addChild(groundNode);
+  groundNode.setPosition(new Vec3(0, -0.5, 0));
+  const groundRenderer = groundNode.addComponent(MeshRenderer);
+  groundRenderer.mesh = utils.createMesh(primitives.box({ width: 700, height: 1, length: 700 }));
+  const groundMaterial = new Material();
+  groundMaterial.initialize({ effectName: "builtin-standard" });
+  groundMaterial.setProperty("mainColor", new Color(14, 13, 22, 255));
+  groundMaterial.setProperty("metallic", 0.15);
+  groundMaterial.setProperty("roughness", 0.55);
+  groundRenderer.material = groundMaterial;
+  const skyNode = new Node("SkyDome");
+  skyNode.layer = Layers.Enum.DEFAULT;
+  scene.addChild(skyNode);
+  const skyRenderer = skyNode.addComponent(MeshRenderer);
+  skyRenderer.mesh = utils.createMesh(primitives.sphere(900));
+  registerEffects();
+  unitBox = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+  skyMaterial = makeMaterial(skyEffect, void 0);
+  skyRenderer.setSharedMaterial(skyMaterial, 0);
+  const createGlowAssets = () => {
+    makeGlowTexture("red", 255, 60, 60);
+    makeGlowTexture("cyan", 150, 240, 255);
+    makeGlowTexture("warm", 255, 170, 90);
+  };
+  createGlowAssets();
+  facadeMaterial = makeMaterial(facadeEffect, { USE_INSTANCING: true });
+  facadeMaterial.setProperty("fogColor", new Vec4(FOG_COLOR.r / 255, FOG_COLOR.g / 255, FOG_COLOR.b / 255, 1));
+  facadeMaterial.setProperty("facadeParams", new Vec4(FOG_DENSITY, 2.3, 3.6, 0.56));
+  carMaterialA = glowMaterial({ USE_INSTANCING: true }, new Color(165, 245, 255, 235), [0, 0, 0, 0], [0, 0, 0, 0]);
+  carMaterialB = glowMaterial({ USE_INSTANCING: true }, new Color(255, 110, 75, 225), [0, 0, 0, 0], [0, 0, 0, 0]);
+  rainMaterial = glowMaterial(
+    { USE_INSTANCING: true, RAIN_MODE: true },
+    new Color(165, 195, 255, 135),
+    [0, 0, CITY.rainSpeed, 0],
+    [CITY.rainTop, CITY.rainRange, 0, 0]
+  );
+  streetMaterialA = glowMaterial(void 0, new Color(60, 220, 255, 190), [0.6, 0.12, 0, 0], [0, 0, 0, 0]);
+  streetMaterialB = glowMaterial(void 0, new Color(255, 80, 240, 165), [0.5, 0.1, 0, 0], [0, 0, 0, 0]);
+  spireMaterial = glowMaterial(void 0, new Color(190, 215, 255, 150), [0, 0, 0, 0], [0, 0, 0, 0]);
+  billboardPalette.forEach((c, i) => {
+    billboardMaterials[i] = glowMaterial(void 0, c, [0.7 + i * 0.23, 0.16, 0, 1], [0, 0, 0, 0]);
+  });
+  const halfExtent = CITY.grid * CITY.cell / 2;
+  const streetX = new Node("street-x");
+  streetX.layer = Layers.Enum.DEFAULT;
+  scene.addChild(streetX);
+  streetX.setPosition(new Vec3(0, 0.05, 0));
+  streetX.setScale(new Vec3(halfExtent * 2, 0.06, 0.85));
+  const rsx = streetX.addComponent(MeshRenderer);
+  rsx.mesh = unitBox;
+  rsx.setSharedMaterial(streetMaterialA, 0);
+  const streetZ = new Node("street-z");
+  streetZ.layer = Layers.Enum.DEFAULT;
+  scene.addChild(streetZ);
+  streetZ.setPosition(new Vec3(0, 0.05, 0));
+  streetZ.setScale(new Vec3(0.85, 0.06, halfExtent * 2));
+  const rsz = streetZ.addComponent(MeshRenderer);
+  rsz.mesh = unitBox;
+  rsz.setSharedMaterial(streetMaterialB, 0);
+  const buildOwnedCity = () => {
+    cityRt = buildCity(state.seed);
+    state.buildings = cityRt.buildings.length;
+    state.cars = cityRt.cars.length;
+    state.rainDrops = CITY.rainDrops;
+    state.billboards = cityRt.billboards.length;
+  };
+  buildOwnedCity();
+  let lifecycleBusy = false;
+  director2.on(Director2.EVENT_AFTER_UPDATE, () => {
+    if (lifecycleBusy) return;
+    const half = halfExtent + 6;
+    for (let i = 0; i < cityRt.cars.length; i++) {
+      const c = cityRt.cars[i];
+      const n = cityRt.carNodes[i];
+      c.pos += c.speed * c.dir;
+      if (c.pos > half) c.pos = -half;
+      if (c.pos < -half) c.pos = half;
+      if (c.axis === "x") n.setPosition(new Vec3(c.pos, 0.4, c.lane));
+      else n.setPosition(new Vec3(c.lane, 0.4, c.pos));
+    }
+    const t = director2.root.cumulativeTime;
+    for (let i = 0; i < beaconPulses.length; i++) {
+      const bb = beaconPulses[i];
+      const s = 1.9 + 0.7 * Math.sin(t * 1.7 + i * 0.83);
+      bb.width = s;
+      bb.height = s;
+    }
+  });
+  const hud = document.getElementById("hud");
+  let windowFrames = 0;
+  let windowStart = performance.now();
+  director2.on(Director2.EVENT_AFTER_DRAW, () => {
+    state.frames++;
+    windowFrames++;
+    const now = performance.now();
+    if (now - windowStart >= 500) {
+      state.fps = Math.round(windowFrames * 1e3 / (now - windowStart));
+      windowFrames = 0;
+      windowStart = now;
+      hud.textContent = `fps ${state.fps}  |  bld ${state.buildings}  car ${state.cars}  rain ${state.rainDrops}`;
+    }
+    if (!window.__appReady) {
+      window.__appReady = true;
+      state.startedAt = now;
+      hud.textContent = `HDR ready | bld ${state.buildings}  car ${state.cars}  rain ${state.rainDrops}`;
+    }
+  });
+  const canvas = document.getElementById("GameCanvas");
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+  canvas.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    orbit.theta -= (e.clientX - lastX) * 5e-3;
+    orbit.pitch = Math.min(1.35, Math.max(0.08, orbit.pitch + (e.clientY - lastY) * 4e-3));
+    lastX = e.clientX;
+    lastY = e.clientY;
+    applyOrbit();
+  });
+  canvas.addEventListener("pointerup", (e) => {
+    dragging = false;
+    try {
+      canvas.releasePointerCapture(e.pointerId);
+    } catch {
+    }
+  });
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      orbit.radius = Math.min(260, Math.max(30, orbit.radius + e.deltaY * 0.08));
+      applyOrbit();
+    },
+    { passive: false }
+  );
+  window.__bench = {
+    getState: () => ({
+      fps: state.fps,
+      frames: state.frames,
+      seconds: Math.round((performance.now() - state.startedAt) / 100) / 10,
+      buildings: state.buildings,
+      cars: state.cars,
+      rainDrops: state.rainDrops,
+      billboards: state.billboards,
+      fog: { enabled: true, type: 1, density: FOG_DENSITY }
+    }),
+    reset: () => {
+      if (lifecycleBusy) throw new Error("City lifecycle is rebuilding resources.");
+      cityRt.root.destroy();
+      state.seed = (state.seed * 1103515245 + 12345) % 2147483647;
+      buildOwnedCity();
+      return state.seed;
+    }
+  };
+  const ownedCityAssets = () => [
+    { name: "City node subtree", ref: cityRt.root },
+    ...Object.entries(glowTextures).flatMap(([name, texture]) => [
+      {
+        name: name + " glow Texture2D",
+        ref: texture,
+        released: () => !texture.getGFXTexture() && !isValid2(texture)
+      },
+      { name: name + " glow ImageAsset", ref: texture.image }
+    ])
+  ];
+  installAssetLifecycle({
+    label: "neon-city glow ownership",
+    hold: () => lifecycleBusy ? [] : ownedCityAssets(),
+    release: () => {
+      lifecycleBusy = true;
+      cityRt.root.removeFromParent();
+      cityRt.root.destroy();
+      beaconPulses.length = 0;
+      for (const [name, texture] of Object.entries(glowTextures)) {
+        const image = texture.image;
+        texture.destroy();
+        image?.destroy();
+        delete glowTextures[name];
+      }
+    },
+    reacquire: async () => {
+      createGlowAssets();
+      buildOwnedCity();
+      lifecycleBusy = false;
+      return ownedCityAssets();
+    }
+  });
+  app.run(scene);
+}
+main().catch((e) => {
+  console.error("[neon-city] fatal:", e);
+  const hud = document.getElementById("hud");
+  if (hud) hud.textContent = "fatal: " + String(e);
+});

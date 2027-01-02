@@ -1,0 +1,426 @@
+{
+  "schemaVersion": "example-functional-result/2",
+  "id": "glass-refraction",
+  "mode": "primary",
+  "completed": true,
+  "result": "PASS",
+  "measuredAt": "2027-01-01T13:37:21.350Z",
+  "output": {
+    "id": "glass-refraction",
+    "result": "PASS",
+    "specFingerprint": "c752e4af877d",
+    "sourceFingerprint": "c569596c91a988b1",
+    "candidateFingerprint": "e274d2d6a0ff997a",
+    "instrumentation": {
+      "name": "cocosair.traced.js",
+      "exports": 747,
+      "unitCount": 2,
+      "bytes": 68291,
+      "hash": "c19832fc66095e32",
+      "notes": [
+        "GLTFLoader.parseAsync: no own descriptor on static",
+        "Material.setProperty: no own descriptor on static"
+      ],
+      "observed": 2,
+      "total": 2
+    },
+    "apiProof": [
+      {
+        "api": "GLTFLoader.parseAsync",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material.setProperty",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1234,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "expectationGaps": {
+      "transform-equals": {
+        "compared": 0,
+        "graph": 4,
+        "missing": [
+          "Studio Camera",
+          "Turntable",
+          "Scene color capture",
+          "Gemstone__0"
+        ]
+      },
+      "material-property": {
+        "compared": 0,
+        "graph": 4,
+        "missing": [
+          "Studio Camera",
+          "Turntable",
+          "Scene color capture",
+          "Gemstone__0"
+        ]
+      },
+      "asset-loaded": {
+        "paths": 0,
+        "specAssets": 0,
+        "kinds": 0
+      }
+    },
+    "specDimensions": {
+      "ready": [
+        "scene-ready"
+      ],
+      "functional": [
+        "node-exists",
+        "no-runtime-error"
+      ],
+      "interaction": [
+        "frame-diff"
+      ],
+      "visual": [
+        "visible-frame",
+        "frame-diff"
+      ],
+      "lifecycle": [
+        "resource-released"
+      ],
+      "capability": []
+    },
+    "validatorResults": [
+      {
+        "validatorId": "scene-ready",
+        "state": "PASS",
+        "detail": "sceneId=scene-1 nodeCount=29"
+      },
+      {
+        "validatorId": "node-exists",
+        "state": "PASS",
+        "detail": "4 expected nodes present"
+      },
+      {
+        "validatorId": "no-runtime-error",
+        "state": "PASS",
+        "detail": "clean"
+      },
+      {
+        "validatorId": "frame-diff",
+        "state": "PASS",
+        "detail": "frame pixels change over time"
+      },
+      {
+        "validatorId": "visible-frame",
+        "state": "PASS",
+        "detail": "litRatio=0.9994"
+      },
+      {
+        "validatorId": "interaction:button-click",
+        "state": "PASS",
+        "detail": "点击「ruby」已执行 lit=0.9994 differs=true",
+        "stepIndex": 0
+      },
+      {
+        "validatorId": "interaction:button-click",
+        "state": "PASS",
+        "detail": "点击「Export PNG」已执行 lit=0.9994 differs=true",
+        "stepIndex": 2
+      },
+      {
+        "validatorId": "interaction:button-click",
+        "state": "PASS",
+        "detail": "点击「reset」已执行 lit=0.9994 differs=true",
+        "stepIndex": 3
+      },
+      {
+        "validatorId": "interaction:frame-diff",
+        "state": "PASS",
+        "detail": "canvas state changed after real input"
+      },
+      {
+        "validatorId": "resource-released",
+        "state": "PASS",
+        "detail": "held=6 leaked=0 reloaded=true litRatio=0.9992 assetUnits=71"
+      }
+    ],
+    "scenarioProbe": null,
+    "probeContracts": null,
+    "lifecycleReport": {
+      "schemaVersion": "example-asset-lifecycle/1",
+      "label": "glass-refraction",
+      "held": 6,
+      "released": true,
+      "leaked": [],
+      "reloaded": true,
+      "errors": [],
+      "runs": 1,
+      "settlement": {
+        "release": {
+          "source": "director-update-then-draw",
+          "frames": [
+            552,
+            553
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 27.100000000034925
+        },
+        "reacquire": {
+          "source": "director-update-then-draw",
+          "frames": [
+            554,
+            555
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 26.600000000034925
+        }
+      },
+      "observations": {
+        "released": [
+          {
+            "name": "gem-asset",
+            "valid": false,
+            "predicate": true,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "gem-root",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": null,
+            "passCount": null
+          },
+          {
+            "name": "gem-mesh",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "gem-material",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "capture-texture",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "gem-material-instance",
+            "valid": true,
+            "predicate": true,
+            "released": true,
+            "refCount": 0,
+            "passCount": 0
+          }
+        ],
+        "reacquired": [
+          {
+            "name": "gem-asset",
+            "valid": true,
+            "predicate": true,
+            "released": false,
+            "refCount": 2,
+            "passCount": null
+          },
+          {
+            "name": "gem-root",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": null,
+            "passCount": null
+          },
+          {
+            "name": "gem-mesh",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "gem-material",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 5
+          },
+          {
+            "name": "capture-texture",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "gem-material-instance",
+            "valid": true,
+            "predicate": true,
+            "released": false,
+            "refCount": 0,
+            "passCount": 5
+          }
+        ]
+      }
+    },
+    "networkAssetsScope": "recorded-server-responses",
+    "networkAssets": [
+      {
+        "path": "/examples/glass-refraction/index.html",
+        "status": 200,
+        "bytes": 4455,
+        "observation": "server-response",
+        "sha256": "79fed72a54d288334c28e4d6a83dc1b647ec5ae2cb8ae5de2244449ee483127c",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": {
+            "path": "examples/glass-refraction/index.html",
+            "sha256": "8548093e139644cc906541a9d5b5461fd2da6dfa651a434fe165c6464b6ed30d"
+          }
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/79fed72a54d288334c28e4d6a83dc1b647ec5ae2cb8ae5de2244449ee483127c.body",
+          "bytes": 4455,
+          "sha256": "79fed72a54d288334c28e4d6a83dc1b647ec5ae2cb8ae5de2244449ee483127c"
+        }
+      },
+      {
+        "path": "/examples/glass-refraction/src/main.ts",
+        "status": 200,
+        "bytes": 20577,
+        "observation": "server-response",
+        "sha256": "9dfdac70b52fed87a54c5d1a4ceba042fab9356080b8ee9c142f83d65551bd1f",
+        "source": {
+          "path": "examples/glass-refraction/src/main.ts",
+          "sha256": "08b2ddc55a22ed82b9b45768f6b4cd886375c494cd2607e9fc26cb8ff5653938",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/9dfdac70b52fed87a54c5d1a4ceba042fab9356080b8ee9c142f83d65551bd1f.body",
+          "bytes": 20577,
+          "sha256": "9dfdac70b52fed87a54c5d1a4ceba042fab9356080b8ee9c142f83d65551bd1f"
+        }
+      },
+      {
+        "path": "/__bench-prelude.js",
+        "status": 200,
+        "bytes": 1930,
+        "observation": "server-response",
+        "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+          "bytes": 1930,
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+        }
+      },
+      {
+        "path": "/examples/glass-refraction/cocosair.traced.js",
+        "status": 200,
+        "bytes": 69357,
+        "observation": "server-response",
+        "sha256": "c19832fc66095e322cc1c2eeaaa6270337d7a1a85845f89484d892593e2a077a",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": null
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/c19832fc66095e322cc1c2eeaaa6270337d7a1a85845f89484d892593e2a077a.body",
+          "bytes": 69357,
+          "sha256": "c19832fc66095e322cc1c2eeaaa6270337d7a1a85845f89484d892593e2a077a"
+        }
+      },
+      {
+        "path": "/build/cocosair.module.js",
+        "status": 200,
+        "bytes": 9578780,
+        "observation": "server-response",
+        "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+        "source": {
+          "path": "build/cocosair.module.js",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "kind": "repository-build"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+          "bytes": 9578780,
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+        }
+      },
+      {
+        "path": "/__debug/agent-session.js",
+        "status": 200,
+        "bytes": 178870,
+        "observation": "server-response",
+        "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+          "bytes": 178870,
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+        }
+      }
+    ],
+    "artifact": {
+      "path": "../gallery-main-1798807533369-run2/attempts/glass-refraction/1/images/glass-refraction.png",
+      "bytes": 45028,
+      "hash": "22fc23fdee6e0aa2"
+    },
+    "assetDigests": [
+      {
+        "path": "assets/benchmark-spec.json",
+        "declared": false,
+        "bytes": 8535,
+        "hash": "681cc72f77d366e9",
+        "present": true
+      }
+    ],
+    "nodeCount": 0,
+    "errors": []
+  }
+}

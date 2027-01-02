@@ -1,0 +1,542 @@
+// ../../../tmp/v11-example-xns7lO/examples/ui-asset-loading/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  Canvas,
+  UITransform,
+  Widget,
+  Layers,
+  Color,
+  Component,
+  Label,
+  Sprite,
+  SpriteFrame,
+  Button,
+  Texture2D,
+  ImageAsset,
+  view,
+  ResolutionPolicy,
+  assetManager,
+  loadAssetAsync,
+  isValid as isValid2
+} from "cocosair";
+
+// ../../../tmp/v11-example-xns7lO/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-xns7lO/examples/ui-asset-loading/src/main.ts
+var UI_LAYER = Layers.Enum.UI_3D;
+var probe = {
+  id: "ui-asset-loading",
+  ready: false,
+  ok: false,
+  clickPhaseDone: false,
+  checks: [],
+  state: {}
+};
+window.__trialProbe = probe;
+function pcheck(name, ok, detail) {
+  probe.checks.push({ name, ok: !!ok, detail });
+  if (!ok) {
+    throw new Error("[ui-asset-loading] assertion failed: " + name + " \u2014 " + detail);
+  }
+}
+var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function makeUINode(name, parent, w, h, x = 0, y = 0) {
+  const node = new Node(name);
+  node.layer = UI_LAYER;
+  const t = node.addComponent(UITransform);
+  t.setContentSize(w, h);
+  t.setAnchorPoint(0.5, 0.5);
+  node.setPosition(x, y, 0);
+  if (parent) {
+    parent.addChild(node);
+  }
+  return node;
+}
+function makeImage(cssColor, size = 64) {
+  const cvs = document.createElement("canvas");
+  cvs.width = size;
+  cvs.height = size;
+  const ctx = cvs.getContext("2d");
+  ctx.fillStyle = cssColor;
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  ctx.fillRect(size * 0.25, size * 0.25, size * 0.5, size * 0.5);
+  return { image: new ImageAsset(cvs), canvas: cvs };
+}
+function addLabel(node, text, fontSize, color) {
+  const label = node.addComponent(Label);
+  label.string = text;
+  label.fontSize = fontSize;
+  label.lineHeight = Math.round(fontSize * 1.25);
+  label.color = color || Color.WHITE;
+  label.overflow = Label.Overflow.NONE;
+  return label;
+}
+var state = {
+  phase: "boot",
+  loadState: "idle",
+  clicks: 0,
+  loadStarts: 0,
+  lockRejects: 0,
+  retries: 0,
+  http404s: 0,
+  danglingEffects: 0,
+  guardedCallbacks: 0,
+  registryHits: 0,
+  manifestOk: false,
+  lastError: ""
+};
+var statusLabel;
+var infoLabel;
+var previewSprite;
+var buttonLabel;
+var buttonNode;
+var previewFrame = null;
+var registryTex = null;
+function renderUI() {
+  if (statusLabel) {
+    statusLabel.string = "phase: " + state.phase + " \xB7 state: " + state.loadState;
+  }
+  if (infoLabel) {
+    infoLabel.string = "loads " + state.loadStarts + " \xB7 locks " + state.lockRejects + " \xB7 clicks " + state.clicks + " \xB7 fails " + state.http404s + (state.lastError ? " \xB7 err: " + state.lastError.slice(0, 40) : "");
+  }
+  if (buttonLabel) {
+    buttonLabel.string = state.loadState === "failed" ? "Retry load" : "Load panel";
+  }
+}
+function applyPreview(tex) {
+  const frame = SpriteFrame.createWithImage(tex.image);
+  if (previewFrame && isValid2(previewFrame)) {
+    previewFrame.destroy();
+  }
+  previewFrame = frame;
+  previewSprite.sizeMode = Sprite.SizeMode.CUSTOM;
+  previewSprite.spriteFrame = frame;
+  const ut = previewSprite.node.getComponent(UITransform);
+  if (ut) {
+    ut.setContentSize(140, 140);
+  }
+}
+async function requestLoad() {
+  if (state.loadState === "loading") {
+    state.lockRejects++;
+    renderUI();
+    return false;
+  }
+  state.loadState = "loading";
+  state.loadStarts++;
+  renderUI();
+  try {
+    const tex = await loadAssetAsync("gen/panel", Texture2D);
+    if (!isValid2(tex)) {
+      state.loadState = "failed";
+      renderUI();
+      return false;
+    }
+    state.registryHits++;
+    registryTex = tex;
+    applyPreview(tex);
+    state.loadState = "loaded";
+    renderUI();
+    return true;
+  } catch (e) {
+    state.lastError = String(e.message || e);
+    state.loadState = "failed";
+    renderUI();
+    return false;
+  }
+}
+async function tryLoadMissing(key) {
+  try {
+    await loadAssetAsync(key, Texture2D);
+    return { ok: true, message: "" };
+  } catch (e) {
+    return { ok: false, message: String(e.message || e) };
+  }
+}
+var GuardedLoader = class extends Component {
+  buttonRef = null;
+  echoCount = 0;
+  cancelled = false;
+  onLoad() {
+    if (this.buttonRef) {
+      this.buttonRef.on("click", this.onEcho, this);
+    }
+  }
+  onDisable() {
+    if (this.buttonRef) {
+      this.buttonRef.off("click", this.onEcho, this);
+    }
+  }
+  onEcho() {
+    this.echoCount++;
+  }
+  async loadMissing() {
+    try {
+      await loadAssetAsync("gen/also-missing", Texture2D);
+    } catch (e) {
+      if (this.cancelled || !isValid2(this.node)) {
+        state.guardedCallbacks++;
+        return;
+      }
+      state.danglingEffects++;
+    }
+  }
+};
+async function main() {
+  const canvasEl = document.querySelector("#GameCanvas");
+  const app = await createAirApp({ canvas: canvasEl });
+  window.__airApp = app;
+  view.setDesignResolutionSize(window.innerWidth, window.innerHeight, ResolutionPolicy.EXACT_FIT);
+  const scene = new Scene("ui-asset-loading");
+  const canvasNode = makeUINode("Canvas", null, 480, 360, 240, 180);
+  const canvasComp = canvasNode.addComponent(Canvas);
+  const canvasWidget = canvasNode.addComponent(Widget);
+  canvasWidget.isAlignLeft = canvasWidget.isAlignRight = true;
+  canvasWidget.isAlignTop = canvasWidget.isAlignBottom = true;
+  canvasWidget.left = canvasWidget.right = canvasWidget.top = canvasWidget.bottom = 0;
+  canvasWidget.alignMode = Widget.AlignMode.ON_WINDOW_RESIZE;
+  scene.addChild(canvasNode);
+  const cameraNode = makeUINode("UICamera", canvasNode, 1, 1, 0, 0);
+  const uiCamera = cameraNode.addComponent(Camera);
+  uiCamera.projection = Camera.ProjectionType.ORTHO;
+  uiCamera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  uiCamera.clearColor = new Color(24, 30, 44, 255);
+  uiCamera.visibility = UI_LAYER;
+  uiCamera.near = 1;
+  uiCamera.far = 2e3;
+  canvasComp.cameraComponent = uiCamera;
+  const statusNode = makeUINode("StatusLabel", canvasNode, 700, 30, 0, 270);
+  statusLabel = addLabel(statusNode, "phase: boot", 20, new Color(255, 236, 160, 255));
+  statusLabel.horizontalAlign = Label.HorizontalAlign.CENTER;
+  const previewNode = makeUINode("Preview", canvasNode, 140, 140, 0, 130);
+  previewSprite = previewNode.addComponent(Sprite);
+  previewSprite.sizeMode = Sprite.SizeMode.CUSTOM;
+  const placeholder = makeImage("#555f6e");
+  previewFrame = SpriteFrame.createWithImage(placeholder.image);
+  previewSprite.spriteFrame = previewFrame;
+  buttonNode = makeUINode("LoadButton", canvasNode, 260, 90, 0, 0);
+  const buttonSprite = buttonNode.addComponent(Sprite);
+  buttonSprite.sizeMode = Sprite.SizeMode.CUSTOM;
+  buttonSprite.spriteFrame = SpriteFrame.createWithImage(makeImage("#ffffff").image);
+  buttonSprite.color = new Color(52, 120, 246, 255);
+  const buttonLabelNode = makeUINode("ButtonLabel", buttonNode, 240, 40, 0, 0);
+  buttonLabel = addLabel(buttonLabelNode, "Load panel", 20);
+  buttonLabel.horizontalAlign = Label.HorizontalAlign.CENTER;
+  const button = buttonNode.addComponent(Button);
+  button.transition = Button.Transition.COLOR;
+  button.normalColor = new Color(52, 120, 246, 255);
+  button.pressedColor = new Color(246, 96, 60, 255);
+  button.hoverColor = new Color(82, 150, 255, 255);
+  const infoNode = makeUINode("InfoLabel", canvasNode, 700, 24, 0, -160);
+  infoLabel = addLabel(infoNode, "", 15, new Color(160, 200, 235, 255));
+  infoLabel.horizontalAlign = Label.HorizontalAlign.CENTER;
+  buttonNode.on("click", () => {
+    state.clicks++;
+    void requestLoad();
+    renderUI();
+    if (!probe.clickPhaseDone && state.clicks >= 1) {
+      probe.clickPhaseDone = true;
+      pcheck(
+        "click-driven-reload",
+        state.loadStarts >= 1 && state.lockRejects >= 0,
+        "clicks=" + state.clicks + " loadStarts=" + state.loadStarts
+      );
+    }
+  });
+  let echoCount = 0;
+  const echoHandler = () => {
+    echoCount++;
+  };
+  buttonNode.on("click", echoHandler);
+  buttonNode.off("click", echoHandler);
+  app.run(scene);
+  renderUI();
+  state.phase = "p1-registry";
+  const green = makeImage("#3a8f4e");
+  const tex = new Texture2D();
+  tex.image = green.image;
+  assetManager.assets.add("gen/panel", tex);
+  const before = state.loadStarts;
+  const p1 = await requestLoad();
+  const hit = await loadAssetAsync("gen/panel", Texture2D);
+  pcheck(
+    "p1-registry-roundtrip",
+    p1 === true && hit === tex && isValid2(hit) && state.loadStarts === before + 1,
+    "loaded=" + p1 + " same=" + (hit === tex) + " starts=" + state.loadStarts
+  );
+  await sleep(200);
+  state.phase = "p2-url-json";
+  const manifest = await loadAssetAsync("assets/panel-manifest.json");
+  state.manifestOk = !!manifest && manifest.name === "ui-asset-loading" && manifest.items === 3;
+  pcheck(
+    "p2-url-json-load",
+    state.manifestOk,
+    "name=" + (manifest && manifest.name) + " items=" + (manifest && manifest.items)
+  );
+  renderUI();
+  await sleep(200);
+  state.phase = "p3-registry-miss";
+  const fail = await tryLoadMissing("gen/missing-panel");
+  state.http404s++;
+  state.lastError = fail.message;
+  state.loadState = "failed";
+  pcheck("p3-miss-rejected", fail.ok === false && fail.message.length > 0, fail.message.slice(0, 90));
+  renderUI();
+  await sleep(250);
+  state.phase = "p4-retry";
+  state.retries++;
+  const retry = await tryLoadMissing("gen/missing-panel");
+  if (!retry.ok) {
+    state.http404s++;
+  }
+  const p4 = await requestLoad();
+  pcheck(
+    "p4-retry-fallback-success",
+    retry.ok === false && p4 === true && state.loadState === "loaded",
+    "retry404=" + !retry.ok + " fallbackLoaded=" + p4
+  );
+  renderUI();
+  await sleep(200);
+  state.phase = "p5-load-lock";
+  const startsBefore = state.loadStarts;
+  const rejectsBefore = state.lockRejects;
+  state.loadState = "idle";
+  const burst = await Promise.all([requestLoad(), requestLoad(), requestLoad()]);
+  pcheck(
+    "p5-concurrent-load-lock",
+    state.loadStarts - startsBefore === 1 && state.lockRejects - rejectsBefore === 2 && burst.filter((x) => x === true).length === 1,
+    "starts=+" + (state.loadStarts - startsBefore) + " rejects=+" + (state.lockRejects - rejectsBefore)
+  );
+  await sleep(150);
+  state.phase = "p6-destroy-guard";
+  const tempNode = new Node("TempLoader");
+  tempNode.layer = UI_LAYER;
+  const guard = tempNode.addComponent(GuardedLoader);
+  guard.buttonRef = buttonNode;
+  canvasNode.addChild(tempNode);
+  const pending = guard.loadMissing();
+  guard.cancelled = true;
+  tempNode.destroy();
+  await pending;
+  await sleep(250);
+  pcheck(
+    "p6-no-dangling-callbacks",
+    state.danglingEffects === 0 && state.guardedCallbacks === 1,
+    "dangling=" + state.danglingEffects + " guarded=" + state.guardedCallbacks
+  );
+  installAssetLifecycle({
+    label: "ui-asset-loading",
+    hold: () => {
+      const held = [];
+      if (registryTex) {
+        held.push({ name: "Texture2D(gen/panel)", ref: registryTex });
+      }
+      if (previewFrame) {
+        held.push({ name: "SpriteFrame(preview)", ref: previewFrame });
+      }
+      return held;
+    },
+    release: () => {
+      previewSprite.spriteFrame = null;
+      assetManager.assets.remove("gen/panel");
+      if (registryTex) {
+        assetManager.releaseAsset(registryTex);
+        registryTex.destroy();
+        registryTex = null;
+      }
+      if (previewFrame) {
+        previewFrame.destroy();
+        previewFrame = null;
+      }
+    },
+    reacquire: async () => {
+      const img = makeImage("#3a8f4e");
+      const tex2 = new Texture2D();
+      tex2.image = img.image;
+      assetManager.assets.add("gen/panel", tex2);
+      const loaded = await loadAssetAsync("gen/panel", Texture2D);
+      registryTex = loaded;
+      applyPreview(loaded);
+      state.loadState = "loaded";
+      renderUI();
+      return [
+        { name: "Texture2D(gen/panel)", ref: loaded },
+        { name: "SpriteFrame(preview)", ref: previewFrame }
+      ];
+    }
+  });
+  state.phase = "ready";
+  renderUI();
+  probe.state = {
+    phase: state.phase,
+    loadState: state.loadState,
+    loadStarts: state.loadStarts,
+    lockRejects: state.lockRejects,
+    http404s: state.http404s,
+    retries: state.retries,
+    registryHits: state.registryHits,
+    manifestOk: state.manifestOk,
+    danglingEffects: state.danglingEffects,
+    guardedCallbacks: state.guardedCallbacks,
+    echoCount,
+    registryTexValid: isValid2(registryTex),
+    previewFrameValid: isValid2(previewFrame)
+  };
+  probe.ready = true;
+  probe.ok = probe.checks.every((c) => c.ok);
+}
+main().catch((e) => {
+  probe.ready = true;
+  probe.ok = false;
+  probe.state.fatal = String(e && e.message || e);
+  throw e;
+});

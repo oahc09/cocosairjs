@@ -1,0 +1,568 @@
+{
+  "schema": "cocos-air.example-evidence-worker/v1",
+  "measuredAt": "2027-01-01T14:10:50.596Z",
+  "runner": "tools/verify/example-spec-browser.cjs",
+  "browser": "chromium",
+  "mode": "spec-driven-v4-supervised-attempt",
+  "instrumentation": "per-api-execution-trace (cocosair.traced.js via importmap)",
+  "candidateFingerprint": "e274d2d6a0ff997a",
+  "apiProofTotals": {
+    "verified": 10,
+    "attested": 0,
+    "unproven": 0
+  },
+  "total": 1,
+  "pass": 1,
+  "fail": 0,
+  "partial": true,
+  "completed": false,
+  "scopePassed": true,
+  "subset": [
+    "shader-neon"
+  ],
+  "runPass": 1,
+  "runTotal": 1,
+  "results": [
+    {
+      "id": "shader-neon",
+      "result": "PASS",
+      "specFingerprint": "8f59f6314924",
+      "sourceFingerprint": "5e9447d56076c0f6",
+      "candidateFingerprint": "e274d2d6a0ff997a",
+      "instrumentation": {
+        "name": "cocosair.traced.js",
+        "exports": 747,
+        "unitCount": 10,
+        "bytes": 68911,
+        "hash": "13737d955e3e3096",
+        "notes": [
+          "Material.initialize: no own descriptor on static",
+          "Material.setProperty: no own descriptor on static"
+        ],
+        "observed": 10,
+        "total": 10
+      },
+      "apiProof": [
+        {
+          "api": "Camera",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 10,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "EffectAsset",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 4,
+          "reads": 3,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Material.initialize",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 29,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Material.setProperty",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1610,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "MeshRenderer",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 4,
+          "reads": 32,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Node",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 5,
+          "reads": 18,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "createAirApp",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "createAirRenderTarget",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "createStepClock",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "utils.createMesh",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 4,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "frozen-namespace-member",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "expectationGaps": {
+        "transform-equals": {
+          "compared": 0,
+          "graph": 2,
+          "missing": [
+            "native-camera",
+            "owned-neon-1"
+          ]
+        },
+        "material-property": {
+          "compared": 0,
+          "graph": 2,
+          "missing": [
+            "native-camera",
+            "owned-neon-1"
+          ]
+        },
+        "asset-loaded": {
+          "paths": 0,
+          "specAssets": 0,
+          "kinds": 0
+        }
+      },
+      "specDimensions": {
+        "ready": [
+          "scene-ready"
+        ],
+        "functional": [
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "interaction": [
+          "frame-diff"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "lifecycle": [
+          "resource-released"
+        ],
+        "capability": []
+      },
+      "validatorResults": [
+        {
+          "validatorId": "scene-ready",
+          "state": "PASS",
+          "detail": "sceneId=scene-1 nodeCount=3"
+        },
+        {
+          "validatorId": "node-exists",
+          "state": "PASS",
+          "detail": "2 expected nodes present"
+        },
+        {
+          "validatorId": "no-runtime-error",
+          "state": "PASS",
+          "detail": "clean"
+        },
+        {
+          "validatorId": "visible-frame",
+          "state": "PASS",
+          "detail": "litRatio=1.0000"
+        },
+        {
+          "validatorId": "interaction:probe",
+          "state": "PASS",
+          "detail": "执行「__neon.linearProbe」executed",
+          "stepIndex": 2
+        },
+        {
+          "validatorId": "interaction:probe",
+          "state": "PASS",
+          "detail": "执行「__neon.step」executed",
+          "stepIndex": 3
+        },
+        {
+          "validatorId": "interaction:probe",
+          "state": "PASS",
+          "detail": "执行「__neon.resumePacer」executed → undefined",
+          "stepIndex": 4
+        },
+        {
+          "validatorId": "interaction:frame-diff",
+          "state": "PASS",
+          "detail": "canvas state changed after real input"
+        },
+        {
+          "validatorId": "resource-released",
+          "state": "PASS",
+          "detail": "held=3 leaked=0 reloaded=true litRatio=1.0000 assetUnits=5"
+        },
+        {
+          "validatorId": "post-close-no-runtime-error",
+          "state": "PASS",
+          "detail": "0 runtime errors through physical close"
+        }
+      ],
+      "scenarioProbe": null,
+      "probeContracts": null,
+      "lifecycleReport": {
+        "schemaVersion": "example-asset-lifecycle/1",
+        "label": "shader-neon",
+        "held": 3,
+        "released": true,
+        "leaked": [],
+        "reloaded": true,
+        "errors": [],
+        "runs": 1,
+        "settlement": {
+          "release": {
+            "source": "director-update-then-draw",
+            "frames": [
+              420,
+              421
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 33.5
+          },
+          "reacquire": {
+            "source": "director-update-then-draw",
+            "frames": [
+              439,
+              440
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 32.5
+          }
+        },
+        "observations": {
+          "released": [
+            {
+              "name": "neon-mesh",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "neon-material",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "neon-effect",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            }
+          ],
+          "reacquired": [
+            {
+              "name": "neon-mesh",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": null
+            },
+            {
+              "name": "neon-material",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": 1
+            },
+            {
+              "name": "neon-effect",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": null
+            }
+          ]
+        },
+        "retirement": [
+          {
+            "name": "neon-mesh",
+            "before": 1,
+            "after": 0,
+            "validAfterSettle": false
+          },
+          {
+            "name": "neon-material",
+            "before": 1,
+            "after": 0,
+            "validAfterSettle": false
+          },
+          {
+            "name": "neon-effect",
+            "before": 1,
+            "after": 0,
+            "validAfterSettle": false
+          }
+        ]
+      },
+      "networkAssetsScope": "recorded-server-responses",
+      "networkAssets": [
+        {
+          "path": "/examples/shader-neon/index.html",
+          "status": 200,
+          "bytes": 1982,
+          "observation": "server-response",
+          "sha256": "7feda2c24a85c589175e2f964ab8d38bcf80bd6f58e76cf3005560a722417676",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": {
+              "path": "examples/shader-neon/index.html",
+              "sha256": "4537d043a9dbe72a1896376858e5c01bbcdf076407244b8ed8311599706eaa4e"
+            }
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/7feda2c24a85c589175e2f964ab8d38bcf80bd6f58e76cf3005560a722417676.body",
+            "bytes": 1982,
+            "sha256": "7feda2c24a85c589175e2f964ab8d38bcf80bd6f58e76cf3005560a722417676"
+          }
+        },
+        {
+          "path": "/examples/shader-neon/src/main.ts",
+          "status": 200,
+          "bytes": 53137,
+          "observation": "server-response",
+          "sha256": "2c154e80f4143aa90577be3fbc3ba95298c37e68a0efa814b0f670eac381ed0b",
+          "source": {
+            "path": "examples/shader-neon/src/main.ts",
+            "sha256": "6ce627173d19d8ff8336f4c12ce330e3cefe756087e422fe3fb7a12e500dd39d",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/2c154e80f4143aa90577be3fbc3ba95298c37e68a0efa814b0f670eac381ed0b.body",
+            "bytes": 53137,
+            "sha256": "2c154e80f4143aa90577be3fbc3ba95298c37e68a0efa814b0f670eac381ed0b"
+          }
+        },
+        {
+          "path": "/__bench-prelude.js",
+          "status": 200,
+          "bytes": 1930,
+          "observation": "server-response",
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+            "bytes": 1930,
+            "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+          }
+        },
+        {
+          "path": "/examples/shader-neon/cocosair.traced.js",
+          "status": 200,
+          "bytes": 69977,
+          "observation": "server-response",
+          "sha256": "13737d955e3e30965a0462eb858871bf0225bdb00689853a88216a26b2244276",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": null
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/13737d955e3e30965a0462eb858871bf0225bdb00689853a88216a26b2244276.body",
+            "bytes": 69977,
+            "sha256": "13737d955e3e30965a0462eb858871bf0225bdb00689853a88216a26b2244276"
+          }
+        },
+        {
+          "path": "/build/cocosair.module.js",
+          "status": 200,
+          "bytes": 9578780,
+          "observation": "server-response",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "source": {
+            "path": "build/cocosair.module.js",
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+            "kind": "repository-build"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+            "bytes": 9578780,
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+          }
+        },
+        {
+          "path": "/examples/shader-neon/parameters.json",
+          "status": 200,
+          "bytes": 5702,
+          "observation": "server-response",
+          "sha256": "20175f35189764077b51221a547b32f3895773176f8872d4f42fbd9da52fc280",
+          "source": {
+            "path": "examples/shader-neon/parameters.json",
+            "sha256": "20175f35189764077b51221a547b32f3895773176f8872d4f42fbd9da52fc280",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/20175f35189764077b51221a547b32f3895773176f8872d4f42fbd9da52fc280.body",
+            "bytes": 5702,
+            "sha256": "20175f35189764077b51221a547b32f3895773176f8872d4f42fbd9da52fc280"
+          }
+        },
+        {
+          "path": "/__debug/agent-session.js",
+          "status": 200,
+          "bytes": 178870,
+          "observation": "server-response",
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+            "bytes": 178870,
+            "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+          }
+        }
+      ],
+      "artifact": {
+        "path": "../gallery-main-1798807533369-run2/attempts/shader-neon/1/images/shader-neon.png",
+        "bytes": 55756,
+        "hash": "d9fbfd06bba6f294"
+      },
+      "assetDigests": [],
+      "nodeCount": 0,
+      "errors": [],
+      "closure": {
+        "schemaVersion": "example-close-result/2",
+        "result": "CLOSED"
+      },
+      "functionalResult": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/shader-neon/1/images/shader-neon-primary.functional.json",
+        "bytes": 14837,
+        "sha256": "85dc6d43122d895e4ebc7600641195dd47a23f538bcd1e559f62046cd497b262",
+        "completed": true,
+        "result": "PASS"
+      }
+    }
+  ]
+}

@@ -111,11 +111,13 @@ test('tampered ST asset and mismatched receipt are rejected before serving', (t)
 test('symlink outside selected runtime is rejected', (t) => {
     const { root, st } = fixture(t);
     const outside = path.join(path.dirname(root), path.basename(root) + '-outside');
-    fs.writeFileSync(outside, 'outside');
-    t.after(() => fs.rmSync(outside, { force: true }));
+    const junction = process.platform === 'win32';
+    if (junction) fs.mkdirSync(outside);
+    else fs.writeFileSync(outside, 'outside');
+    t.after(() => (junction ? fs.rmdirSync(outside) : fs.unlinkSync(outside)));
     const wasm = path.join(st, 'box3d-st.wasm');
     fs.unlinkSync(wasm);
-    fs.symlinkSync(outside, wasm);
+    fs.symlinkSync(outside, wasm, junction ? 'junction' : 'file');
     assert.throws(() => createRuntimeRoute({ runtime: root }), /Outside runtime mount/);
 });
 test('both entry points retain shared routing and scoped relative browser URLs', () => {
@@ -149,9 +151,12 @@ test('Gallery metadata remains draft and agrees with its manifest projection', (
     assert.equal(rows.length, 1);
     const row = rows[0];
     assert.equal(spec.status, 'draft');
-    assert.equal(spec.specStatus, 'draft');
+    assert.equal(spec.specStatus, 'frozen');
     assert.equal(row.status, 'draft');
-    assert.equal(row.specStatus, 'draft');
+    assert.equal(row.specStatus, 'frozen');
+    assert.deepEqual(spec.bench, { startupButtonText: '开始 / 全新重置' });
+    assert.deepEqual(row.bench, spec.bench);
+    assert.ok(spec.validation.functional.includes('node-exists'));
     assert.equal(spec.promotion, undefined);
     assert.equal(row.promotion, undefined);
     assert.equal(row.dir, 'box3d-compound-bowling');

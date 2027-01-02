@@ -1,0 +1,195 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// ../../../tmp/v11-example-2hkUfY/examples/math-mat3-basics/src/instance-contract.ts
+var instance_contract_exports = {};
+__export(instance_contract_exports, {
+  verifyMat3InstanceContract: () => verifyMat3InstanceContract
+});
+import { Mat3, Quat, Vec3 } from "cocosair";
+function verifyMat3InstanceContract() {
+  const probe2 = { ready: false, ok: false, checks: [] };
+  window.__trialProbe = probe2;
+  const near = (actual, expected) => Math.abs(actual - expected) < 1e-5;
+  const check = (name, ok, detail = "") => probe2.checks.push({ name, ok, detail });
+  const diagonal = (x, y, z) => new Mat3(x, 0, 0, 0, y, 0, 0, 0, z);
+  try {
+    const base = diagonal(2, 3, 4);
+    const clone = base.clone();
+    check("clone", clone !== base && clone.equals(base));
+    const setTarget = new Mat3();
+    check("set", setTarget.set(base) === setTarget && setTarget.equals(base));
+    check("equals", diagonal(2, 3, 4).equals(base));
+    check("strictEquals", diagonal(2, 3, 4).strictEquals(base) && !diagonal(2, 3, 5).strictEquals(base));
+    const identity = diagonal(2, 3, 4).identity();
+    check("identity", near(identity.m00, 1) && near(identity.m04, 1) && near(identity.m08, 1));
+    const nonsymmetric = new Mat3(1, 2, 3, 4, 5, 6, 7, 8, 10);
+    const transposed = nonsymmetric.clone().transpose();
+    check("transpose", !transposed.strictEquals(nonsymmetric) && transposed.transpose().strictEquals(nonsymmetric));
+    const inverse = base.clone().invert();
+    check("invert", near(inverse.m00, 0.5) && near(inverse.m04, 1 / 3) && near(inverse.m08, 0.25));
+    check("determinant", near(base.determinant(), 24));
+    const sum = new Mat3().add(new Mat3());
+    check("add", near(sum.m00, 2) && near(sum.m04, 2) && near(sum.m08, 2));
+    const difference = sum.subtract(new Mat3());
+    check("subtract", near(difference.m00, 1) && near(difference.m04, 1) && near(difference.m08, 1));
+    const product = new Mat3().multiply(base);
+    check("multiply", product.equals(base));
+    const scalarProduct = new Mat3().multiplyScalar(3);
+    check("multiplyScalar", near(scalarProduct.m00, 3) && near(scalarProduct.m04, 3));
+    const scaled = new Mat3().scale(new Vec3(2, 3, 4));
+    check(
+      "scale",
+      near(scaled.m00, 2) && near(scaled.m04, 3) && near(scaled.m08, 1),
+      `${scaled.m00},${scaled.m04},${scaled.m08}`
+    );
+    const rotated = new Mat3().rotate(Math.PI / 2);
+    check("rotate", near(rotated.determinant(), 1) && near(Math.abs(rotated.m01), 1));
+    const fromQuaternion = new Mat3().fromQuat(new Quat(0, 0, Math.SQRT1_2, Math.SQRT1_2));
+    check("fromQuat", near(Math.abs(fromQuaternion.m01), 1) && near(fromQuaternion.determinant(), 1));
+    probe2.ok = probe2.checks.every((entry) => entry.ok);
+  } catch (error) {
+    probe2.checks.push({ name: "unexpected-error", ok: false, detail: String(error) });
+  } finally {
+    probe2.ready = true;
+  }
+}
+var init_instance_contract = __esm({
+  "../../../tmp/v11-example-2hkUfY/examples/math-mat3-basics/src/instance-contract.ts"() {
+  }
+});
+
+// ../../../tmp/v11-example-2hkUfY/examples/math-mat3-basics/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  MeshRenderer,
+  Material,
+  Layers,
+  Color,
+  Vec3 as Vec32,
+  Vec2,
+  utils,
+  primitives,
+  Mat3 as Mat32,
+  Mat4
+} from "cocosair";
+import * as cocosairNS from "cocosair";
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("wave-math-mat3-basics");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec32(0, 2.2, 6.2));
+cameraNode.lookAt(new Vec32(0, 0.6, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(28, 36, 52, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec32(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var cube = new Node("Cube");
+cube.layer = Layers.Enum.DEFAULT;
+scene.addChild(cube);
+cube.setPosition(new Vec32(0, 0.6, 0));
+var cubeRenderer = cube.addComponent(MeshRenderer);
+cubeRenderer.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+var cubeMaterial = new Material();
+cubeMaterial.initialize({ effectName: "builtin-standard" });
+cubeMaterial.setProperty("mainColor", new Color(170, 150, 210));
+cubeRenderer.material = cubeMaterial;
+var probe = {};
+probe.ctorHook = Vec2.prototype.hasOwnProperty("constructor");
+function T(name, fn) {
+  try {
+    probe[name] = fn();
+  } catch (e) {
+    probe[name] = "threw";
+  }
+}
+var m = new Mat32();
+var a = new Mat32();
+var o = new Mat32();
+T("identity", () => Mat32.identity(m).m00);
+T("det", () => Mat32.determinant(m));
+T("inv", () => {
+  Mat32.invert(o, m);
+  return Math.round(o.m00 * 100) / 100;
+});
+T("transpose", () => {
+  Mat32.transpose(o, m);
+  return Math.round(o.m04 * 100) / 100;
+});
+T("add", () => {
+  Mat32.add(o, m, m);
+  return o.m00;
+});
+T("sub", () => {
+  Mat32.subtract(o, m, m);
+  return o.m08;
+});
+T("mul", () => {
+  Mat32.multiply(o, m, m);
+  return o.m00;
+});
+T("mulS", () => {
+  Mat32.multiplyScalar(o, m, 2);
+  return o.m00;
+});
+T("setRT", () => Mat32.set(o, 1, 0, 0, 0, 1, 0, 0, 0, 1).m08);
+T("equals", () => Mat32.equals(m, o));
+T("strictEq", () => Mat32.strictEquals(m, m.clone()));
+T("toString", () => typeof m.toString());
+var covMat3Array = new Float32Array(9);
+T("covMat3.IDENTITY", () => Mat32.IDENTITY.m00);
+T("covMat3.clone", () => Mat32.clone(m).m08);
+T("covMat3.copy", () => Mat32.copy(o, m).m08);
+T("covMat3.multiplyMat4", () => Mat32.multiplyMat4(o, m, new Mat4()).m08);
+T("covMat3.translate", () => Mat32.translate(o, m, new Vec32(2, 3, 0)).m06);
+T("covMat3.fromMat4", () => Mat32.fromMat4(o, new Mat4()).m08);
+T("covMat3.fromViewUp", () => Mat32.fromViewUp(o, new Vec32(0, 0, -1), new Vec32(0, 1, 0)).m00);
+T("covMat3.fromTranslation", () => Mat32.fromTranslation(o, new Vec2(2, 3)).m06);
+T("covMat3.fromScaling", () => Mat32.fromScaling(o, new Vec2(2, 3)).m00);
+T("covMat3.fromRotation", () => Mat32.fromRotation(o, 0.25).m00);
+T("covMat3.inverseTransposeMat4", () => {
+  var result = Mat32.inverseTransposeMat4(o, new Mat4());
+  if (!result) throw new Error("Mat3.inverseTransposeMat4 returned null");
+  return result.m00;
+});
+T("covMat3.toArray", () => Mat32.toArray(covMat3Array, o)[0]);
+T("covMat3.fromArray", () => Mat32.fromArray(o, covMat3Array).m00);
+T("covMat3.multiplyScalarAndAdd", () => Mat32.multiplyScalarAndAdd(o, m, m, 0.5).m00);
+T("covMat3.toEuler", () => Mat32.toEuler(o, new Vec32()));
+T("covMat3.constructor", () => new Mat32().m08);
+for (const [key, value] of Object.entries(probe)) {
+  if (key.startsWith("covMat3.") && value === "threw") throw new Error(`Mat3 coverage probe failed: ${key}`);
+}
+probe.topic = "math-mat3-basics";
+window.__probe = async () => probe;
+app.run(scene);
+void Promise.resolve().then(() => (init_instance_contract(), instance_contract_exports)).then(({ verifyMat3InstanceContract: verifyMat3InstanceContract2 }) => verifyMat3InstanceContract2());
+console.log("[math-mat3-basics] running");

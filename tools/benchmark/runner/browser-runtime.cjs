@@ -398,10 +398,12 @@ class BrowserRuntime {
                 const sourcePath = path.relative(serveRoot, file).split(path.sep).join('/');
                 const sourceHash = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
                 const original = path.join(this.REPO, sourcePath);
-                const originalHash =
-                    fs.existsSync(original) && fs.statSync(original).isFile()
-                        ? crypto.createHash('sha256').update(fs.readFileSync(original)).digest('hex')
-                        : null;
+                const mounted = workspace.mountedSources?.find((item) => item.resolved === sourcePath);
+                const originalHash = mounted
+                    ? mounted.sha256
+                    : fs.existsSync(original) && fs.statSync(original).isFile()
+                      ? crypto.createHash('sha256').update(fs.readFileSync(original)).digest('hex')
+                      : null;
                 res.evidenceSource =
                     originalHash === sourceHash
                         ? { path: sourcePath, sha256: sourceHash, kind: 'isolated-workspace' }

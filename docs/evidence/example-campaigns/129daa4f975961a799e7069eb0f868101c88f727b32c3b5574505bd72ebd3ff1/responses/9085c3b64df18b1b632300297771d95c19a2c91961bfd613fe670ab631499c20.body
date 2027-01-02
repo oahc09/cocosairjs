@@ -1,0 +1,880 @@
+// ../../../tmp/v11-example-BwwqSz/examples/dragonbones-basic/main.js
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  Canvas,
+  Director as Director2,
+  UITransform,
+  Layers,
+  Color,
+  Label,
+  Texture2D,
+  assetManager,
+  director as director2,
+  dragonBones,
+  view,
+  ResolutionPolicy
+} from "cocosair";
+
+// ../../../tmp/v11-example-BwwqSz/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list2) {
+  return (list2 || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list2, errors, phase) {
+  return ownedList(list2).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-BwwqSz/examples/dragonbones-basic/main.js
+var UI_LAYER = Layers.Enum.UI_3D;
+var r = (v, n = 3) => Math.round(v * 10 ** n) / 10 ** n;
+var safe = (fn) => {
+  try {
+    return fn();
+  } catch (e) {
+    return `ERR:${e.message}`;
+  }
+};
+var safeAsync = async (fn) => {
+  try {
+    return await fn();
+  } catch (e) {
+    return `ERR:${e.message}`;
+  }
+};
+var eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+var list = (v) => v == null ? null : Array.from(v);
+var enumName = (dict, value) => {
+  for (const k of Object.keys(dict)) {
+    if (dict[k] === value) {
+      return `${k}:${value}`;
+    }
+  }
+  return `UNKNOWN(${value})`;
+};
+function firstDefined(obj, names) {
+  for (const n of names) {
+    if (obj && obj[n] !== void 0) {
+      return { key: n, value: obj[n] };
+    }
+  }
+  return { key: null, value: void 0 };
+}
+var attr = (obj, name) => {
+  if (!obj) {
+    return null;
+  }
+  const v = obj[name];
+  return typeof v === "function" ? safe(() => v.call(obj)) : v === void 0 ? null : v;
+};
+function named(container) {
+  if (container == null) {
+    return null;
+  }
+  if (container instanceof Map) {
+    return [...container.values()];
+  }
+  if (Array.isArray(container)) {
+    return container;
+  }
+  if (typeof container === "object") {
+    return Object.keys(container).map((k) => {
+      const v = container[k];
+      return v && typeof v === "object" ? v : { name: k };
+    });
+  }
+  return null;
+}
+function protoNames(obj) {
+  const s = [];
+  for (let pr = obj && Object.getPrototypeOf(obj); pr && pr !== Object.prototype; pr = Object.getPrototypeOf(pr)) {
+    s.push(...Object.getOwnPropertyNames(pr));
+  }
+  return [...new Set(s)].sort();
+}
+function shapeOf(obj) {
+  if (obj == null) {
+    return "null";
+  }
+  return { ctor: obj.constructor ? obj.constructor.name : null, ownKeys: Object.keys(obj).slice(0, 40) };
+}
+function waitFrames(n) {
+  let chain = Promise.resolve();
+  for (let i = 0; i < n; i++) {
+    chain = chain.then(
+      () => new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          director2.off(Director2.EVENT_AFTER_DRAW, on);
+          reject(new Error("no rendered frame"));
+        }, 8e3);
+        function on() {
+          director2.off(Director2.EVENT_AFTER_DRAW, on);
+          clearTimeout(timer);
+          resolve();
+        }
+        director2.on(Director2.EVENT_AFTER_DRAW, on);
+      })
+    );
+  }
+  return chain;
+}
+var { DragonBonesAsset, DragonBonesAtlasAsset, ArmatureDisplay, CCFactory, AnimationCacheMode } = dragonBones;
+var NAME = "AirDragon";
+var ARMATURE_NAME = "airdragon";
+var SKELETON_URL = `./assets/${NAME}.json`;
+var ATLAS_URL = `./assets/${NAME}_atlas.json`;
+var PNG_URL = `./assets/${NAME}_atlas.png`;
+var COLOR_TARGETS = { plate: [0, 255, 0], wing: [0, 120, 255], tip: [255, 0, 0], background: [255, 0, 255] };
+var FRAME_PLAN = [0, 6, 12, 18, 23];
+function loadRemote(url, ext) {
+  return new Promise((resolve, reject) => {
+    assetManager.loadRemote(url, { ext }, (err, asset) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve(asset);
+      }
+    });
+  });
+}
+async function getText(url) {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`fetch ${url} -> ${res.status}`);
+  }
+  return res.text();
+}
+var canvasEl = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas: canvasEl });
+view.setDesignResolutionSize(window.innerWidth, window.innerHeight, ResolutionPolicy.EXACT_FIT);
+var scene = new Scene("v12-dragonbones-basic");
+var canvasNode = new Node("Canvas");
+canvasNode.layer = UI_LAYER;
+canvasNode.addComponent(UITransform).width = 480;
+canvasNode.getComponent(UITransform).height = 360;
+var canvas = canvasNode.addComponent(Canvas);
+scene.addChild(canvasNode);
+var cameraNode = new Node("UICamera");
+cameraNode.layer = UI_LAYER;
+cameraNode.setPosition(0, 0, 1e3);
+var cam = cameraNode.addComponent(Camera);
+cam.projection = Camera.ProjectionType.ORTHO;
+cam.clearColor = new Color(12, 16, 24, 255);
+cam.priority = 1073741824;
+cam.visibility = UI_LAYER;
+canvasNode.addChild(cameraNode);
+canvas.cameraComponent = cam;
+var statusNode = new Node("Status");
+statusNode.layer = UI_LAYER;
+statusNode.addComponent(UITransform).width = 460;
+statusNode.getComponent(UITransform).height = 24;
+statusNode.setPosition(0, 150, 0);
+canvasNode.addChild(statusNode);
+var status = statusNode.addComponent(Label);
+status.string = "dragonbones: loading";
+status.color = new Color(220, 228, 240, 255);
+status.fontSize = 15;
+status.lineHeight = 18;
+var factory = CCFactory.getInstance();
+var results = {};
+var render = { tipFrames: [], plateFrames: [], everTip: false, everPlate: false };
+var [skelText, atlasText, pngAsset, skelJsonAsset, atlasJsonAsset] = await Promise.all([
+  getText(SKELETON_URL),
+  getText(ATLAS_URL),
+  loadRemote(PNG_URL, ".png"),
+  loadRemote(SKELETON_URL, ".json"),
+  loadRemote(ATLAS_URL, ".json")
+]);
+function wrapTexture(asset) {
+  if (asset instanceof Texture2D) {
+    return asset;
+  }
+  const t = new Texture2D();
+  t.image = asset;
+  return t;
+}
+var texture = wrapTexture(pngAsset);
+var atlasAsset = null;
+var dragonAsset = null;
+function buildAssets() {
+  atlasAsset = new DragonBonesAtlasAsset(NAME);
+  atlasAsset.atlasJson = atlasText;
+  atlasAsset.texture = texture;
+  dragonAsset = new DragonBonesAsset(NAME);
+  dragonAsset.dragonBonesJson = skelText;
+}
+buildAssets();
+var displayNode = new Node("airdragon");
+displayNode.layer = UI_LAYER;
+displayNode.addComponent(UITransform);
+displayNode.setPosition(0, -10, 0);
+canvasNode.addChild(displayNode);
+var display = displayNode.addComponent(ArmatureDisplay);
+display.setAnimationCacheMode(AnimationCacheMode.REALTIME);
+function wireDisplay() {
+  display.dragonAsset = dragonAsset;
+  display.dragonAtlasAsset = atlasAsset;
+  display.armatureName = ARMATURE_NAME;
+}
+wireDisplay();
+var atlasUuid = atlasAsset.uuid;
+var dragonUuid = dragonAsset.uuid;
+var armatureKey = dragonAsset.init(factory, atlasUuid);
+results.p1Construction = {
+  atlasCtor: atlasAsset.constructor.name,
+  dragonCtor: dragonAsset.constructor.name,
+  displayCtor: display.constructor.name,
+  pngAssetType: pngAsset.constructor.name,
+  skelJsonAssetType: skelJsonAsset.constructor.name,
+  atlasJsonAssetType: atlasJsonAsset.constructor.name,
+  factoryType: factory.constructor.name,
+  // 手工构造时 uuid 由数据名派生（`DragonBonesAtlasAsset.init`：uuid 为空则取 atlasJson.name）。
+  atlasUuid,
+  dragonUuid,
+  armatureKey,
+  armatureKeyIsUuidHashAtlas: armatureKey === `${dragonUuid}#${atlasUuid}`,
+  setterRoundTrip: safe(
+    () => JSON.parse(dragonAsset.dragonBonesJson).name === NAME && JSON.parse(atlasAsset.atlasJson).name === NAME
+  ),
+  cacheMode: safe(() => {
+    const f = firstDefined(display, ["_cacheMode", "cacheMode"]);
+    return {
+      key: f.key,
+      value: f.value === void 0 ? enumName(AnimationCacheMode, f.value) : enumName(AnimationCacheMode, f.value),
+      isAnimationCached: safe(() => display.isAnimationCached ? display.isAnimationCached() : "no method"),
+      realtimeEnum: safe(() => AnimationCacheMode.REALTIME)
+    };
+  }),
+  sameDataFromFactory: safe(() => factory.getDragonBonesData(armatureKey) != null)
+};
+var atlasFactoryShape = safe(() => shapeOf(factory.getTextureAtlasData(atlasUuid)));
+var atlasData = safe(() => atlasAsset._textureAtlasData);
+function atlasRegions(d) {
+  if (!d) {
+    return null;
+  }
+  const cand = d.textures || d._textureDatas || d.regions || d._regions;
+  return named(cand);
+}
+var atlasTex = safe(() => atlasRegions(atlasData));
+results.p2Atlas = {
+  factoryReturnShape: atlasFactoryShape,
+  dataCtor: atlasData && atlasData.constructor ? atlasData.constructor.name : null,
+  dataOwnKeys: safe(() => Object.keys(atlasData)),
+  found: !!atlasData,
+  name: safe(() => atlasData.name),
+  width: safe(() => atlasData.width),
+  height: safe(() => atlasData.height),
+  imagePath: safe(() => atlasData.imagePath),
+  scale: safe(() => atlasData.scale),
+  regionCount: atlasTex && !Array.isArray(atlasTex) ? null : atlasTex ? atlasTex.length : null,
+  textureNames: atlasTex && atlasTex.map ? atlasTex.map((t) => t.name).sort() : atlasTex,
+  regions: atlasTex && atlasTex.map ? atlasTex.map((t) => ({
+    name: t.name,
+    rect: t.region ? [t.region.x, t.region.y, t.region.width, t.region.height] : null,
+    rotated: t.rotated,
+    hasFrame: !!t.frame,
+    frame: t.frame ? [t.frame.x, t.frame.y, t.frame.width, t.frame.height] : null
+  })) : atlasTex,
+  renderTextureAttached: safe(
+    () => !!(atlasData.renderTexture || atlasTex && atlasTex[0] && atlasTex[0].renderTexture)
+  )
+};
+var dbData = safe(() => factory.getDragonBonesDataByUUID(dragonUuid));
+var armData = dbData && dbData.getArmature ? dbData.getArmature(ARMATURE_NAME) : null;
+var defaultSkin = safe(() => armData ? armData.getSkin(armData.defaultSkin.name) : null);
+results.p3Skeleton = {
+  dataName: dbData && dbData.name,
+  dataVersion: dbData && dbData.version,
+  armatureNames: dbData ? list(dbData.armatureNames) : null,
+  armatureFound: !!armData,
+  armDataOwnKeys: safe(() => Object.keys(armData)),
+  boneNames: armData ? Object.keys(armData.bones) : null,
+  boneParents: armData ? Object.keys(armData.bones).map((n) => [n, armData.bones[n].parent ? armData.bones[n].parent.name : null]) : null,
+  boneLengths: armData ? Object.keys(armData.bones).map((n) => [n, armData.bones[n].length]) : null,
+  slotNames: armData ? Object.keys(armData.slots) : null,
+  slotParents: armData ? Object.keys(armData.slots).map((n) => [n, armData.slots[n].parent ? armData.slots[n].parent.name : null]) : null,
+  // 实测：SlotData 用 zOrder 表示层序，没有 z 字段。
+  slotZOrder: armData ? Object.keys(armData.slots).map((n) => [n, armData.slots[n].zOrder, armData.slots[n].displayIndex]) : null,
+  skinNames: armData ? Object.keys(armData.skins) : null,
+  defaultSkin: armData && armData.defaultSkin ? armData.defaultSkin.name : null,
+  defaultAnimation: armData && armData.defaultAnimation ? armData.defaultAnimation.name : null,
+  animationNames: armData ? Object.keys(armData.animations) : null,
+  // 默认 skin 下每个 slot 的候选 display（region 名）——换图取证的「应有集合」。
+  skinDisplays: safe(
+    () => Object.keys(armData.slots).map((n) => [n, defaultSkin.getDisplays(n).map((d) => [d.name, d.type])])
+  ),
+  // `AnimationData.parent` 为 null 会让 `TimelineState.init` 直接抛（读 `_animationData.parent.frameRate`）
+  // ⇒ 这一条既是结构事实也是崩溃前置条件。
+  animationsHaveParent: armData ? Object.keys(armData.animations).map((n) => [n, armData.animations[n].parent === armData]) : null,
+  animations: armData ? Object.keys(armData.animations).map((n) => {
+    const a = armData.animations[n];
+    const mapTypes = (m) => Object.keys(m).reduce((acc, k) => {
+      acc[k] = m[k].map((t) => [t.type, t.offset, t.frameIndicesOffset]);
+      return acc;
+    }, {});
+    return {
+      name: n,
+      duration: a.duration,
+      frameCount: a.frameCount,
+      playTimes: a.playTimes,
+      fadeInTime: a.fadeInTime,
+      cacheFrameRate: a.cacheFrameRate,
+      parentIsArmatureData: a.parent === armData,
+      // 实测：时间线按 bone/slot 名字索引的映射，值是 TimelineData[]。
+      boneTimelines: mapTypes(a.boneTimelines),
+      slotTimelines: mapTypes(a.slotTimelines),
+      cachedFramesLength: a.cachedFrames ? a.cachedFrames.length : null,
+      ownKeys: Object.keys(a)
+    };
+  }) : null,
+  armDataProto: safe(() => protoNames(armData).filter((n) => /^(get|add|has|sort|cache|set)/.test(n)))
+};
+async function samplePixels() {
+  const canvasDom = document.querySelector("#GameCanvas");
+  const gl = canvasDom.getContext("webgl2") || canvasDom.getContext("webgl");
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      director2.off(Director2.EVENT_AFTER_DRAW, onDraw);
+      reject(new Error("no rendered frame"));
+    }, 8e3);
+    function onDraw() {
+      director2.off(Director2.EVENT_AFTER_DRAW, onDraw);
+      clearTimeout(timer);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+      const buf = new Uint8Array(w * h * 4);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+      const counts = { total: 0, lit: 0, plate: 0, wing: 0, tip: 0, background: 0 };
+      for (let y = 0; y < h; y += 2) {
+        for (let x = 0; x < w; x += 2) {
+          const i = (y * w + x) * 4;
+          const cr = buf[i], cg = buf[i + 1], cb = buf[i + 2];
+          counts.total++;
+          if (Math.abs(cr - 12) > 8 || Math.abs(cg - 16) > 8 || Math.abs(cb - 24) > 8) {
+            counts.lit++;
+          }
+          for (const key of Object.keys(COLOR_TARGETS)) {
+            const t = COLOR_TARGETS[key];
+            if (Math.abs(cr - t[0]) <= 24 && Math.abs(cg - t[1]) <= 24 && Math.abs(cb - t[2]) <= 24) {
+              counts[key]++;
+            }
+          }
+        }
+      }
+      resolve({
+        viewport: [w, h],
+        litRatio: r(counts.lit / counts.total, 4),
+        platePresent: counts.plate > 0,
+        wingPresent: counts.wing > 0,
+        tipPresent: counts.tip > 0,
+        counts: { plate: counts.plate, wing: counts.wing, tip: counts.tip, background: counts.background }
+      });
+    }
+    director2.on(Director2.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+status.string = `dragonbones: armature=${ARMATURE_NAME} click=0`;
+window.__airApp = app;
+app.run(scene);
+await waitFrames(3);
+var armature = attr(display, "armature");
+var anim = attr(armature, "animation");
+var runtimeSlots = () => named(attr(armature, "getSlots") || armature.slots || armature._slots);
+var runtimeBones = () => named(attr(armature, "getBones") || armature.bones || armature._bones);
+var getSlot = (n) => {
+  const l = runtimeSlots();
+  return l ? l.find((x) => x && x.name === n) || null : null;
+};
+var getBone = (n) => {
+  const l = runtimeBones();
+  return l ? l.find((x) => x && x.name === n) || null : null;
+};
+function regionOf(slot) {
+  if (!slot) {
+    return { index: null, region: null, displayListLength: null, rawNames: null };
+  }
+  const index = safe(() => slot.displayIndex);
+  const datas = named(safe(() => slot.rawDisplayDatas)) || [];
+  const d = typeof index === "number" && index >= 0 ? datas[index] : null;
+  return {
+    index: typeof index === "number" ? index : null,
+    region: d && d.name ? d.name : null,
+    displayListLength: (named(safe(() => slot.displayList)) || []).length,
+    rawNames: datas.map((x) => x && x.name || null)
+  };
+}
+results.p4Runtime = {
+  armatureIsMethodOnDisplay: typeof display.armature === "function",
+  built: !!armature,
+  armatureName: armature && armature.name,
+  armatureCtor: armature && armature.constructor ? armature.constructor.name : null,
+  armatureOwnKeys: safe(() => Object.keys(armature).slice(0, 40)),
+  armatureMethods: safe(
+    () => protoNames(armature).filter((n) => /^(get|set|has|invalid|update|advance|replace|add)/.test(n))
+  ),
+  slotSource: safe(
+    () => typeof armature.getSlots === "function" ? "getSlots()" : armature.slots instanceof Map ? "slots:Map" : Array.isArray(armature.slots) ? "slots:Array" : armature.slots ? "slots:object" : "none"
+  ),
+  slotNames: safe(() => runtimeSlots().map((s) => s.name)),
+  slotProto: safe(() => protoNames(getSlot("tail")).filter((n) => /^(get|set|invalid|contains|dispose)/.test(n))),
+  slotDisplays: safe(
+    () => runtimeSlots().map((s) => {
+      const rg = regionOf(s);
+      return {
+        slot: s.name,
+        visible: safe(() => s.visible),
+        displayIndex: rg.index,
+        region: rg.region,
+        displayListLength: rg.displayListLength,
+        rawDisplayDataNames: rg.rawNames
+      };
+    })
+  ),
+  boneNames: safe(() => runtimeBones().map((b) => b.name)),
+  drawListLength: safe(() => display.drawList ? display.drawList.length : "no drawList"),
+  nodeParent: displayNode.parent ? displayNode.parent.name : null,
+  dataSlotCount: armData ? Object.keys(armData.slots).length : null
+};
+function numMap(o) {
+  if (!o) {
+    return null;
+  }
+  const out = {};
+  for (const k of Object.keys(o)) {
+    const v = o[k];
+    out[k] = typeof v === "number" ? r(v, 3) : v === null ? null : Array.isArray(v) ? `array:${v.length}` : typeof v;
+  }
+  return out;
+}
+function readPose(snapshotWing) {
+  const tail = getSlot("tail");
+  const wing = getBone("wing-left");
+  const root = getBone("root");
+  const rg = regionOf(tail);
+  const wingGlobal = wing ? wing.global : null;
+  const skew = firstDefined(wingGlobal, ["skewX", "skew", "rotation"]);
+  const state = safe(() => anim ? anim._lastAnimationState : null);
+  const t = firstDefined(state, ["currentTime", "_currentTime", "time"]);
+  return {
+    tailIndex: rg.index,
+    tailRegion: rg.region,
+    wingSkewKey: skew.key,
+    wingSkew: skew.value === void 0 || skew.value === null ? null : r(Number(skew.value), 2),
+    rootY: root && root.global ? r(Number(root.global.y), 2) : null,
+    stateTime: state && t.value !== void 0 ? r(Number(t.value), 2) : null,
+    // 只在 0 / 12 两帧带整块形状快照：两帧差集即「哪个字段真的随帧变化」。
+    wingGlobalShape: snapshotWing ? {
+      ctor: wingGlobal && wingGlobal.constructor ? wingGlobal.constructor.name : null,
+      keys: safe(() => Object.keys(wingGlobal))
+    } : null,
+    wingGlobal: snapshotWing ? safe(() => numMap(wingGlobal)) : null
+  };
+}
+async function frameFacts(frame) {
+  if (!anim || typeof anim.gotoAndStopByFrame !== "function") {
+    return {
+      frame,
+      first: {},
+      second: {},
+      pixels: null,
+      stable: false,
+      error: anim ? `no gotoAndStopByFrame ownKeys=${Object.keys(anim).slice(0, 12).join(",")}` : "no-animation"
+    };
+  }
+  anim.gotoAndStopByFrame("flap", frame);
+  armature.advanceTime(0);
+  const snap = frame === 0 || frame === 12;
+  const first = readPose(snap);
+  const pixels = await safeAsync(() => samplePixels());
+  const second = readPose(snap);
+  if (pixels && pixels.counts) {
+    if (pixels.counts.tip > 0) {
+      render.tipFrames.push(frame);
+    }
+    if (pixels.counts.plate > 0) {
+      render.plateFrames.push(frame);
+    }
+  }
+  return { frame, first, second, pixels, stable: eq(first, second) };
+}
+var goFrames = [];
+for (const f of FRAME_PLAN) {
+  goFrames.push(await frameFacts(f));
+}
+var stateNow = safe(() => anim ? anim._lastAnimationState : null);
+var stateShape = safe(() => shapeOf(stateNow));
+var timeKey = safe(() => firstDefined(stateNow, ["currentTime", "_currentTime", "time"]).key);
+results.p5Animation = {
+  animationObject: !!anim,
+  animationCtor: anim && anim.constructor ? anim.constructor.name : null,
+  animationOwnKeys: safe(() => Object.keys(anim).slice(0, 40)),
+  animationMethods: safe(() => protoNames(anim).filter((n) => /^(get|goto|play|stop|has|is)/.test(n))),
+  stateShape,
+  stateTimeKey: timeKey,
+  lastAnimationName: safe(() => {
+    const f = firstDefined(anim, ["lastAnimationName"]);
+    return f.value === void 0 ? null : f.value;
+  }),
+  animationStateNames: safe(() => list(anim._animationNames)),
+  tailDisplayCount: safe(() => regionOf(getSlot("tail")).displayListLength),
+  goToFrame: goFrames,
+  allFramesStable: goFrames.every((e) => e.stable),
+  // 换图序列 + 像素层：region 变了、而且变的像素也变了，才算「displayFrame 时间线真的出图」。
+  regionSequence: goFrames.map((e) => [e.frame, e.first.tailIndex, e.first.tailRegion]),
+  displayIndices: goFrames.map((e) => e.first.tailIndex),
+  displayIndexSwapped: safe(() => new Set(goFrames.map((e) => e.first.tailIndex)).size > 1),
+  tipRenderedAtFrames: render.tipFrames,
+  plateRenderedAtFrames: render.plateFrames,
+  render: { everTip: render.tipFrames.length > 0, everPlate: render.plateFrames.length > 0 }
+};
+display.playAnimation("idle", -1);
+await waitFrames(2);
+results.p5Animation.afterIdle = safe(() => ({
+  animationName: display.animationName,
+  playTimesProp: display.playTimes,
+  last: firstDefined(anim, ["lastAnimationName"]).value,
+  isPlaying: anim.isPlaying,
+  stateName: firstDefined(anim._lastAnimationState, ["name", "_name"]).value,
+  tailIndex: regionOf(getSlot("tail")).index
+}));
+display.playAnimation("flap", -1);
+await waitFrames(2);
+results.p5Animation.backToFlap = safe(() => ({
+  animationName: display.animationName,
+  isPlaying: anim.isPlaying,
+  stateName: firstDefined(anim._lastAnimationState, ["name", "_name"]).value
+}));
+var ADVANCED_ARMATURE_DISPLAY_API_UNITS = [
+  "dragonBones.ArmatureDisplay.AnimationCacheMode",
+  "dragonBones.ArmatureDisplay.dragonAsset",
+  "dragonBones.ArmatureDisplay.dragonAtlasAsset",
+  "dragonBones.ArmatureDisplay.armatureName",
+  "dragonBones.ArmatureDisplay.animationName",
+  "dragonBones.ArmatureDisplay.timeScale",
+  "dragonBones.ArmatureDisplay.playTimes",
+  "dragonBones.ArmatureDisplay.premultipliedAlpha",
+  "dragonBones.ArmatureDisplay.debugBones",
+  "dragonBones.ArmatureDisplay.enableBatch",
+  "dragonBones.ArmatureDisplay.sockets",
+  "dragonBones.ArmatureDisplay.socketNodes",
+  "dragonBones.ArmatureDisplay.attachUtil",
+  "dragonBones.ArmatureDisplay.drawList",
+  "dragonBones.ArmatureDisplay.customMaterial",
+  "dragonBones.ArmatureDisplay.getArmatureKey",
+  "dragonBones.ArmatureDisplay.querySockets",
+  "dragonBones.ArmatureDisplay.querySocketPathByName",
+  "dragonBones.ArmatureDisplay.getArmatureNames",
+  "dragonBones.ArmatureDisplay.getAnimationNames",
+  "dragonBones.ArmatureDisplay.on",
+  "dragonBones.ArmatureDisplay.off",
+  "dragonBones.ArmatureDisplay.once",
+  "dragonBones.ArmatureDisplay.addEventListener",
+  "dragonBones.ArmatureDisplay.removeEventListener",
+  "dragonBones.ArmatureDisplay.updateAnimation",
+  "dragonBones.ArmatureDisplay.markForUpdateRenderData",
+  "dragonBones.ArmatureDisplay.initFactory",
+  "dragonBones.ArmatureDisplay.updateAnimationCache",
+  "dragonBones.ArmatureDisplay.invalidAnimationCache",
+  "dragonBones.ArmatureDisplay.buildArmature",
+  "dragonBones.ArmatureDisplay.onEnable",
+  "dragonBones.ArmatureDisplay.onDisable"
+];
+var advancedArmatureSurface = {};
+for (const api of ADVANCED_ARMATURE_DISPLAY_API_UNITS) {
+  const member = api.slice("dragonBones.ArmatureDisplay.".length);
+  advancedArmatureSurface[member] = member === "AnimationCacheMode" ? ArmatureDisplay.AnimationCacheMode : display[member];
+}
+var queriedArmatureNames = display.getArmatureNames();
+var queriedAnimationNames = display.getAnimationNames(ARMATURE_NAME);
+var queriedSockets = display.querySockets();
+var queriedSocketPaths = display.querySocketPathByName("root");
+var queriedArmatureKey = display.getArmatureKey();
+var eventProbeListener = () => {
+};
+display.on("complete", eventProbeListener, display);
+display.off("complete", eventProbeListener, display);
+display.once("complete", eventProbeListener, display);
+display.off("complete", eventProbeListener, display);
+display.addEventListener("complete", eventProbeListener, display);
+display.removeEventListener("complete", eventProbeListener, display);
+display.updateAnimation(0);
+display.markForUpdateRenderData(false);
+display.enabled = false;
+display.enabled = true;
+display.initFactory();
+display.updateAnimationCache("flap");
+display.invalidAnimationCache();
+var detachedArmatureNode = new Node("Detached Armature Probe");
+detachedArmatureNode.addComponent(UITransform);
+var detachedArmatureDisplay = display.buildArmature(ARMATURE_NAME, detachedArmatureNode);
+detachedArmatureNode.destroy();
+var advancedArmatureChecks = {
+  assets: advancedArmatureSurface.dragonAsset === dragonAsset && advancedArmatureSurface.dragonAtlasAsset === atlasAsset,
+  armatureName: advancedArmatureSurface.armatureName === ARMATURE_NAME,
+  armatureKey: queriedArmatureKey === armatureKey,
+  armatureNames: queriedArmatureNames.includes(ARMATURE_NAME),
+  animationNames: queriedAnimationNames.includes("flap"),
+  sockets: Array.isArray(queriedSockets) && Array.isArray(queriedSocketPaths),
+  armatureBuilder: !!detachedArmatureDisplay && detachedArmatureDisplay.dragonAsset === dragonAsset
+};
+var failedArmatureChecks = Object.keys(advancedArmatureChecks).filter((key) => !advancedArmatureChecks[key]);
+if (failedArmatureChecks.length) {
+  throw new Error(`Advanced ArmatureDisplay API contract failed: ${failedArmatureChecks.join(",")}`);
+}
+var ADVANCED_ENGINE_CALLBACK_API_UNITS = [
+  "dragonBones.CCFactory.initUpdate",
+  "dragonBones.CCFactory.buildArmatureDisplay",
+  "dragonBones.ArmatureDisplay.constructor",
+  "dragonBones.ArmatureDisplay.onLoad"
+];
+var engineCallbackShapes = ADVANCED_ENGINE_CALLBACK_API_UNITS.map((api) => {
+  const [owner, member] = api.slice("dragonBones.".length).split(".");
+  const target = owner === "CCFactory" ? factory : owner === "ArmatureDisplay" ? display : null;
+  return !!target && typeof (member === "constructor" ? ArmatureDisplay.prototype.constructor : target[member]) === "function";
+});
+if (engineCallbackShapes.some((exists) => !exists)) throw new Error("DragonBones engine callback API is missing");
+var factoryIdentity = { id: factory.id, uuid: factory.uuid };
+var parsedRawData = factory.getDragonBonesDataByRawData(JSON.parse(skelText));
+factory.update(0);
+factory.removeDragonBonesDataByUUID("__air-unregistered-probe__", false);
+var detachedFactoryNode = new Node("Factory Armature Probe");
+detachedFactoryNode.addComponent(UITransform);
+factory.createArmatureNode(display, ARMATURE_NAME, detachedFactoryNode);
+detachedFactoryNode.destroy();
+var detachedAssetNodes = [];
+dragonAsset.createNode((error, node) => {
+  if (error) throw error;
+  detachedAssetNodes.push(node);
+});
+atlasAsset.createNode((error, node) => {
+  if (error) throw error;
+  detachedAssetNodes.push(node);
+});
+for (const node of detachedAssetNodes) node.destroy();
+var resetProbeAsset = new DragonBonesAsset("reset-probe");
+resetProbeAsset.reset();
+resetProbeAsset.destroy();
+if (factoryIdentity.id !== "CCFactory" || factoryIdentity.uuid !== "CCFactory" || !parsedRawData) {
+  throw new Error("DragonBones asset/factory API contract failed");
+}
+function heldAssets() {
+  return [
+    { name: "dragonAsset", ref: dragonAsset },
+    { name: "atlasAsset", ref: atlasAsset },
+    { name: "texture", ref: texture }
+  ];
+}
+installAssetLifecycle({
+  label: "dragonbones-basic",
+  hold: heldAssets,
+  release: () => {
+    display.dragonAtlasAsset = null;
+    display.dragonAsset = null;
+    for (const { ref } of heldAssets()) {
+      ref.destroy();
+    }
+  },
+  reacquire: async () => {
+    const png = await loadRemote(PNG_URL, ".png");
+    texture = wrapTexture(png);
+    buildAssets();
+    atlasAsset.init(factory);
+    wireDisplay();
+    dragonAsset.init(factory, atlasAsset.uuid);
+    display.playAnimation("flap", -1);
+    await waitFrames(2);
+    return heldAssets();
+  }
+});
+results.p6Lifecycle = {
+  // 事实由 `window.__lifecycle()`（V1.1 生命周期 validator 调）产出；这里只登记合同面。
+  releasePath: "display.dragonAtlasAsset=null \u2192 dragonAsset=null \u2192 \u4E09\u4E2A\u8D44\u4EA7 destroy()",
+  reacquirePath: "\u91CD\u65B0 new + \u586B setter \u2192 atlasAsset.init(factory) \u2192 wireDisplay \u2192 dragonAsset.init \u2192 playAnimation",
+  armatureAfterRelease: "\u7531 live.lifecycle \u5224\u5B9A\uFF08released/leaked/reloaded \u4E09\u9879\uFF09"
+};
+window.__probe = async () => {
+  const rg = regionOf(getSlot("tail"));
+  let pixels = null;
+  try {
+    pixels = await samplePixels();
+  } catch (e) {
+    pixels = `ERR:${e.message}`;
+  }
+  if (pixels && pixels.counts) {
+    if (pixels.counts.tip > 0) {
+      render.everTip = true;
+    }
+    if (pixels.counts.plate > 0) {
+      render.everPlate = true;
+    }
+  }
+  return {
+    results,
+    live: {
+      animationName: display.animationName,
+      armatureName: display.armatureName,
+      isPlaying: safe(() => anim.isPlaying),
+      tailIndex: rg.index,
+      tailRegion: rg.region,
+      tailDisplayListLength: rg.displayListLength,
+      tipSeenInPerFrameSampling: render.tipFrames.length > 0,
+      tipSeenInLiveSampling: render.everTip,
+      drawListLength: safe(() => display.drawList ? display.drawList.length : "no drawList"),
+      slotCount: (runtimeSlots() || []).length,
+      lifecycle: safe(
+        () => typeof window.__lifecycle === "function" ? "window.__lifecycle available (validator \u8D1F\u8D23\u8C03)" : "missing"
+      ),
+      pixels
+    },
+    summary: status.string,
+    phaseKeys: Object.keys(results).length
+  };
+};
+var clickCount = 0;
+canvasNode.on(Node.EventType.TOUCH_END, () => {
+  clickCount++;
+  const next = clickCount % 2 === 1 ? "idle" : "flap";
+  display.playAnimation(next, -1);
+  status.string = `dragonbones: armature=${ARMATURE_NAME} anim=${next} slots=${(runtimeSlots() || []).length} click=${clickCount}`;
+});

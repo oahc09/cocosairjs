@@ -1,0 +1,322 @@
+{
+  "schemaVersion": "example-functional-result/2",
+  "id": "box3d-compound-bowling",
+  "mode": "primary",
+  "completed": true,
+  "result": "PASS",
+  "measuredAt": "2027-01-01T13:36:08.656Z",
+  "output": {
+    "id": "box3d-compound-bowling",
+    "result": "PASS",
+    "specFingerprint": "3f7e8199ef7c",
+    "sourceFingerprint": "6a0063af062dbabc",
+    "candidateFingerprint": "e274d2d6a0ff997a",
+    "instrumentation": {
+      "name": "cocosair.traced.js",
+      "exports": 737,
+      "unitCount": 1,
+      "bytes": 67145,
+      "hash": "7c126e4c5c767f08",
+      "notes": [],
+      "observed": 1,
+      "total": 1
+    },
+    "apiProof": [
+      {
+        "api": "createAirApp",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "expectationGaps": {
+      "transform-equals": {
+        "compared": 0,
+        "graph": 1,
+        "missing": [
+          "Camera"
+        ]
+      },
+      "material-property": {
+        "compared": 0,
+        "graph": 1,
+        "missing": [
+          "Camera"
+        ]
+      },
+      "asset-loaded": {
+        "paths": 0,
+        "specAssets": 0,
+        "kinds": 0
+      }
+    },
+    "specDimensions": {
+      "ready": [
+        "scene-ready"
+      ],
+      "functional": [
+        "scene-ready",
+        "no-runtime-error",
+        "node-exists"
+      ],
+      "interaction": [],
+      "visual": [
+        "visible-frame"
+      ],
+      "lifecycle": [],
+      "capability": []
+    },
+    "validatorResults": [
+      {
+        "validatorId": "scene-ready",
+        "state": "PASS",
+        "detail": "sceneId=scene-1 nodeCount=85"
+      },
+      {
+        "validatorId": "node-exists",
+        "state": "PASS",
+        "detail": "1 expected nodes present"
+      },
+      {
+        "validatorId": "no-runtime-error",
+        "state": "PASS",
+        "detail": "clean"
+      },
+      {
+        "validatorId": "visible-frame",
+        "state": "PASS",
+        "detail": "litRatio=1.0000"
+      }
+    ],
+    "scenarioProbe": null,
+    "probeContracts": null,
+    "lifecycleReport": null,
+    "networkAssetsScope": "recorded-server-responses",
+    "networkAssets": [
+      {
+        "path": "/examples/box3d-compound-bowling/index.html",
+        "status": 200,
+        "bytes": 2900,
+        "observation": "server-response",
+        "sha256": "0d12c0ef66b9227fde67eaac8debe515d18b1491b1966b12af4f33bd81c14b73",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": {
+            "path": "examples/box3d-compound-bowling/index.html",
+            "sha256": "c08db3ad23d361a6f1fc7425a96b6e986cbd7397dda527b47e8be65f98c545f4"
+          }
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/0d12c0ef66b9227fde67eaac8debe515d18b1491b1966b12af4f33bd81c14b73.body",
+          "bytes": 2900,
+          "sha256": "0d12c0ef66b9227fde67eaac8debe515d18b1491b1966b12af4f33bd81c14b73"
+        }
+      },
+      {
+        "path": "/examples/box3d-compound-bowling/style.css",
+        "status": 200,
+        "bytes": 1611,
+        "observation": "server-response",
+        "sha256": "5465d7c30c597db445084213131011ec415a1bc3de1a51758feac5360e235817",
+        "source": {
+          "path": "examples/box3d-compound-bowling/style.css",
+          "sha256": "5465d7c30c597db445084213131011ec415a1bc3de1a51758feac5360e235817",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/5465d7c30c597db445084213131011ec415a1bc3de1a51758feac5360e235817.body",
+          "bytes": 1611,
+          "sha256": "5465d7c30c597db445084213131011ec415a1bc3de1a51758feac5360e235817"
+        }
+      },
+      {
+        "path": "/examples/box3d-compound-bowling/src/main.ts",
+        "status": 200,
+        "bytes": 24049,
+        "observation": "server-response",
+        "sha256": "141e14a4b8e6d3be267d3266494570351b7f8d954f062dd4d227b6ce14541f0e",
+        "source": {
+          "path": "examples/box3d-compound-bowling/src/main.ts",
+          "sha256": "634aec512a753ab6bd445f5c6e6bd3ba276ba0581760ea4f76cc2acd5b6039c0",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/141e14a4b8e6d3be267d3266494570351b7f8d954f062dd4d227b6ce14541f0e.body",
+          "bytes": 24049,
+          "sha256": "141e14a4b8e6d3be267d3266494570351b7f8d954f062dd4d227b6ce14541f0e"
+        }
+      },
+      {
+        "path": "/__bench-prelude.js",
+        "status": 200,
+        "bytes": 1930,
+        "observation": "server-response",
+        "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+          "bytes": 1930,
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+        }
+      },
+      {
+        "path": "/examples/box3d-compound-bowling/cocosair.traced.js",
+        "status": 200,
+        "bytes": 68211,
+        "observation": "server-response",
+        "sha256": "7c126e4c5c767f08c2f508f92551dc2b150b3b7191c3d8903afc7b1541de409a",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": null
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/7c126e4c5c767f08c2f508f92551dc2b150b3b7191c3d8903afc7b1541de409a.body",
+          "bytes": 68211,
+          "sha256": "7c126e4c5c767f08c2f508f92551dc2b150b3b7191c3d8903afc7b1541de409a"
+        }
+      },
+      {
+        "path": "/examples/box3d-compound-bowling/runtime/cocosair.module.js",
+        "status": 200,
+        "bytes": 10285259,
+        "observation": "server-response",
+        "sha256": "0648e4fe6c8a9afe0225cddaa52e1cd06004c4370fa388f44b8a7847a79065ae",
+        "source": {
+          "path": "examples/box3d-compound-bowling/runtime/cocosair.module.js",
+          "sha256": "0648e4fe6c8a9afe0225cddaa52e1cd06004c4370fa388f44b8a7847a79065ae",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/0648e4fe6c8a9afe0225cddaa52e1cd06004c4370fa388f44b8a7847a79065ae.body",
+          "bytes": 10285259,
+          "sha256": "0648e4fe6c8a9afe0225cddaa52e1cd06004c4370fa388f44b8a7847a79065ae"
+        }
+      },
+      {
+        "path": "/examples/box3d-compound-bowling/identity.json",
+        "status": 200,
+        "bytes": 1325,
+        "observation": "server-response",
+        "sha256": "bd99e108e22431cab2c01191e5d12f0b32ee88c6626d947cffb31db850a20ff1",
+        "source": {
+          "path": "examples/box3d-compound-bowling/identity.json",
+          "sha256": "bd99e108e22431cab2c01191e5d12f0b32ee88c6626d947cffb31db850a20ff1",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/bd99e108e22431cab2c01191e5d12f0b32ee88c6626d947cffb31db850a20ff1.body",
+          "bytes": 1325,
+          "sha256": "bd99e108e22431cab2c01191e5d12f0b32ee88c6626d947cffb31db850a20ff1"
+        }
+      },
+      {
+        "path": "/examples/box3d-compound-bowling/runtime/physics/box3d/st/manifest.json",
+        "status": 200,
+        "bytes": 7950,
+        "observation": "server-response",
+        "sha256": "6985117b63a44b34e21667a8e1f9c7c8bd225852385594fb77862baec61517db",
+        "source": {
+          "path": "examples/box3d-compound-bowling/runtime/physics/box3d/st/manifest.json",
+          "sha256": "6985117b63a44b34e21667a8e1f9c7c8bd225852385594fb77862baec61517db",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/6985117b63a44b34e21667a8e1f9c7c8bd225852385594fb77862baec61517db.body",
+          "bytes": 7950,
+          "sha256": "6985117b63a44b34e21667a8e1f9c7c8bd225852385594fb77862baec61517db"
+        }
+      },
+      {
+        "path": "/examples/box3d-compound-bowling/runtime/physics/box3d/st/box3d-st.wasm",
+        "status": 200,
+        "bytes": 711065,
+        "observation": "server-response",
+        "sha256": "5e8351362a8f27b97ec44ff743a162f4423bcf0af4f38085d27aa2f1ac31ef0e",
+        "source": {
+          "path": "examples/box3d-compound-bowling/runtime/physics/box3d/st/box3d-st.wasm",
+          "sha256": "5e8351362a8f27b97ec44ff743a162f4423bcf0af4f38085d27aa2f1ac31ef0e",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/5e8351362a8f27b97ec44ff743a162f4423bcf0af4f38085d27aa2f1ac31ef0e.body",
+          "bytes": 711065,
+          "sha256": "5e8351362a8f27b97ec44ff743a162f4423bcf0af4f38085d27aa2f1ac31ef0e"
+        }
+      },
+      {
+        "path": "/examples/box3d-compound-bowling/runtime/physics/box3d/st/box3d-st.mjs",
+        "status": 200,
+        "bytes": 56665,
+        "observation": "server-response",
+        "sha256": "c3387999fd5330ce4fcf7a87c523fb92996e1a8de80390a91f445f70088d2c9f",
+        "source": {
+          "path": "examples/box3d-compound-bowling/runtime/physics/box3d/st/box3d-st.mjs",
+          "sha256": "c3387999fd5330ce4fcf7a87c523fb92996e1a8de80390a91f445f70088d2c9f",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/c3387999fd5330ce4fcf7a87c523fb92996e1a8de80390a91f445f70088d2c9f.body",
+          "bytes": 56665,
+          "sha256": "c3387999fd5330ce4fcf7a87c523fb92996e1a8de80390a91f445f70088d2c9f"
+        }
+      },
+      {
+        "path": "/examples/box3d-compound-bowling/runtime/physics/box3d/st/box3d-st.mjs",
+        "status": 200,
+        "bytes": 56665,
+        "observation": "server-response",
+        "sha256": "c3387999fd5330ce4fcf7a87c523fb92996e1a8de80390a91f445f70088d2c9f",
+        "source": {
+          "path": "examples/box3d-compound-bowling/runtime/physics/box3d/st/box3d-st.mjs",
+          "sha256": "c3387999fd5330ce4fcf7a87c523fb92996e1a8de80390a91f445f70088d2c9f",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/c3387999fd5330ce4fcf7a87c523fb92996e1a8de80390a91f445f70088d2c9f.body",
+          "bytes": 56665,
+          "sha256": "c3387999fd5330ce4fcf7a87c523fb92996e1a8de80390a91f445f70088d2c9f"
+        }
+      },
+      {
+        "path": "/__debug/agent-session.js",
+        "status": 200,
+        "bytes": 178870,
+        "observation": "server-response",
+        "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+          "bytes": 178870,
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+        }
+      }
+    ],
+    "artifact": {
+      "path": "../gallery-main-1798807533369-run2/attempts/box3d-compound-bowling/1/images/box3d-compound-bowling.png",
+      "bytes": 16818,
+      "hash": "a3ed7a438929d54b"
+    },
+    "assetDigests": [],
+    "nodeCount": 0,
+    "errors": []
+  }
+}

@@ -1,0 +1,320 @@
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    color-scheme: dark;
+    font:
+        15px/1.45 'Segoe UI',
+        system-ui,
+        sans-serif;
+    color: #edf8f5;
+    background: #061419;
+    --ice: #aef8e8;
+    --muted: #adcbc8;
+}
+
+body {
+    margin: 0;
+    min-height: 100svh;
+}
+
+#GameDiv,
+#GameCanvas {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.hud {
+    width: 100%;
+    min-height: 100svh;
+    padding: clamp(24px, 5.1vw, 86px);
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(240px, 0.7fr) 1fr;
+    grid-template-rows: auto 1fr auto auto;
+    gap: clamp(14px, 2.2vh, 27px);
+}
+
+.masthead,
+.instruments {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.identity,
+.signal {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.identity {
+    font-size: 0.83rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 650;
+}
+
+.mark {
+    height: 1.45rem;
+    width: 1.45rem;
+    border: 1px solid var(--ice);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+}
+
+.mark::after {
+    content: '';
+    display: block;
+    width: 0.85rem;
+    height: 0.32rem;
+    border: 1px solid var(--ice);
+    border-radius: 50%;
+    transform: rotate(-45deg);
+}
+
+.signal {
+    font: 0.72rem/1.2 monospace;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.signal > span {
+    height: 0.44rem;
+    width: 0.44rem;
+    border-radius: 50%;
+    background: var(--ice);
+    box-shadow: 0 0 12px var(--ice);
+}
+
+body[data-paused='true'] .signal > span {
+    background: #e0b884;
+    box-shadow: none;
+}
+
+.headline {
+    align-self: center;
+    grid-column: 1;
+    padding-block: 1rem 0.4rem;
+}
+
+.headline p {
+    margin: 0 0 1.1rem;
+    color: var(--ice);
+    text-transform: uppercase;
+    font: 0.8rem/1.2 monospace;
+    letter-spacing: 0.22em;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(3.65rem, 8.3vw, 9.1rem);
+    line-height: 0.84;
+    letter-spacing: -0.095em;
+    font-weight: 550;
+    text-shadow: 0 2px 44px #06141970;
+}
+
+.observation {
+    align-self: end;
+    grid-column: 1;
+    width: min(100%, 350px);
+    border-radius: 25px;
+    padding: 20px 22px 19px;
+}
+
+.observation-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.observation h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    letter-spacing: -0.015em;
+    font-weight: 650;
+}
+
+#mode-band,
+.target {
+    font-family: monospace;
+    letter-spacing: 0.08em;
+    color: var(--ice);
+    font-size: 0.75rem;
+}
+
+.observation p {
+    margin: 0.5rem 0 0.95rem;
+    color: #d0e1e0;
+    min-height: 2.85em;
+}
+
+.target {
+    border-top: 1px solid #c9ffee3f;
+    padding-top: 0.85rem;
+}
+
+.instruments {
+    align-items: end;
+    gap: 16px;
+}
+
+.spectrum {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+}
+
+.spectrum legend {
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+    padding: 0;
+    font: 0.71rem/1.2 monospace;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.selector {
+    display: flex;
+    padding: 5px;
+    border-radius: 23px;
+}
+
+.selector label {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    position: relative;
+    border-radius: 19px;
+    min-height: 46px;
+    min-width: 94px;
+    padding-inline: 10px;
+    cursor: pointer;
+    color: #c2d9d6;
+}
+
+.selector input {
+    position: absolute;
+    margin: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.selector label:has(input:checked) {
+    color: #fff;
+    font-weight: 650;
+}
+
+.selector label:has(input:focus-visible),
+.transport:focus-visible {
+    outline: 2px solid var(--ice);
+    outline-offset: 2px;
+}
+
+.transport {
+    height: 56px;
+    min-width: 150px;
+    border-radius: 23px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    color: inherit;
+    font: inherit;
+    font-weight: 620;
+    cursor: pointer;
+    padding: 0 16px;
+    border: 0;
+}
+
+.transport-icon {
+    width: 10px;
+    height: 13px;
+    border-inline: 2px solid var(--ice);
+}
+
+.transport[aria-pressed='true'] .transport-icon {
+    width: 0;
+    height: 0;
+    border: solid transparent;
+    border-width: 6px 0 6px 10px;
+    border-left-color: var(--ice);
+}
+
+.glass {
+    background: transparent;
+    text-shadow: 0 1px 5px #0008;
+}
+
+html[data-renderer='fallback'] .glass,
+[data-air-glass-fallback] {
+    background: #153539;
+    box-shadow: inset 0 0 0 1px #9ef4e94a;
+    backdrop-filter: blur(14px);
+}
+
+html[data-renderer='fallback'] .selector label:has(input:checked),
+[data-air-glass-lens] {
+    background: #306b6c;
+}
+
+html[data-renderer='fallback'] .transport:active {
+    box-shadow: inset 0 0 0 2px var(--ice);
+}
+
+@media (max-width: 680px) {
+    .hud {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(220px, 1fr) auto auto;
+        padding: 23px clamp(15px, 5vw, 28px) 24px;
+    }
+
+    .identity {
+        letter-spacing: 0.07em;
+        font-size: 0.76rem;
+    }
+
+    .observation {
+        width: min(100%, 310px);
+    }
+
+    .instruments {
+        gap: 10px;
+    }
+
+    .selector label {
+        min-width: 0;
+        min-height: 44px;
+        padding-inline: 8px;
+        font-size: 0.82rem;
+    }
+
+    .transport {
+        min-width: 44px;
+        width: 49px;
+        height: 54px;
+        padding: 0;
+    }
+
+    #transport-label {
+        position: absolute;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}

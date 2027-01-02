@@ -1,0 +1,289 @@
+// ../../../tmp/v11-example-T16R6f/examples/material-transparent/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  MeshRenderer,
+  Camera,
+  DirectionalLight,
+  Layers,
+  Vec3,
+  Color,
+  Material,
+  utils,
+  primitives,
+  GLTFLoader
+} from "cocosair";
+
+// ../../../tmp/v11-example-T16R6f/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-T16R6f/examples/material-transparent/src/main.ts
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("material-transparent");
+function materialWith(color) {
+  var material = new Material();
+  material.initialize({ effectName: "builtin-standard" });
+  material.setProperty("mainColor", color);
+  return material;
+}
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 2, 6));
+cameraNode.lookAt(new Vec3(0, 0.7, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(30, 40, 60, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var solidMesh;
+var solidMaterial;
+var solid;
+var asset;
+var instance;
+function owned() {
+  return [
+    { name: "SolidReference", ref: solid },
+    { name: "Mesh", ref: solidMesh },
+    { name: "Material", ref: solidMaterial },
+    { name: "GLTFAsset(glass-panel)", ref: asset },
+    { name: "instance.root", ref: instance.root }
+  ];
+}
+async function acquireSolid() {
+  solid = new Node("SolidReference");
+  solid.layer = Layers.Enum.DEFAULT;
+  scene.addChild(solid);
+  solid.setPosition(new Vec3(0, 0.5, -0.8));
+  var solidRenderer = solid.addComponent(MeshRenderer);
+  solidMesh = utils.createMesh(primitives.box({ width: 1.6, height: 1.6, length: 1.6 }));
+  solidRenderer.mesh = solidMesh;
+  solidMaterial = materialWith(new Color(230, 90, 60, 255));
+  solidRenderer.material = solidMaterial;
+}
+await acquireSolid();
+function quadBytesUri() {
+  var positions = new Float32Array([-1.2, -1.2, 0, 1.2, -1.2, 0, -1.2, 1.2, 0, 1.2, 1.2, 0]);
+  var normals = new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]);
+  var indices = new Uint16Array([0, 1, 2, 2, 1, 3]);
+  var total = positions.byteLength + normals.byteLength + indices.byteLength;
+  var bytes = new Uint8Array(total);
+  bytes.set(new Uint8Array(positions.buffer), 0);
+  bytes.set(new Uint8Array(normals.buffer), positions.byteLength);
+  bytes.set(new Uint8Array(indices.buffer), positions.byteLength + normals.byteLength);
+  var s = "";
+  for (var v of bytes) {
+    s += String.fromCharCode(v);
+  }
+  return "data:application/octet-stream;base64," + btoa(s);
+}
+var gltf = {
+  asset: { version: "2.0" },
+  buffers: [{ byteLength: 108, uri: quadBytesUri() }],
+  bufferViews: [
+    { buffer: 0, byteOffset: 0, byteLength: 48 },
+    { buffer: 0, byteOffset: 48, byteLength: 48 },
+    { buffer: 0, byteOffset: 96, byteLength: 12 }
+  ],
+  accessors: [
+    { bufferView: 0, componentType: 5126, count: 4, type: "VEC3", min: [-1.2, -1.2, 0], max: [1.2, 1.2, 0] },
+    { bufferView: 1, componentType: 5126, count: 4, type: "VEC3" },
+    { bufferView: 2, componentType: 5123, count: 6, type: "SCALAR" }
+  ],
+  materials: [
+    {
+      name: "glass-panel",
+      alphaMode: "BLEND",
+      doubleSided: true,
+      pbrMetallicRoughness: { baseColorFactor: [0.3, 0.75, 0.95, 0.45], metallicFactor: 0, roughnessFactor: 0.2 }
+    }
+  ],
+  meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 1 }, indices: 2, material: 0 }] }],
+  nodes: [{ name: "BlendPanel", mesh: 0 }],
+  scenes: [{ nodes: [0] }],
+  scene: 0
+};
+var panel = document.createElement("div");
+panel.style.cssText = "position:fixed;left:10px;top:8px;color:#9cd;font:12px monospace;white-space:pre;background:rgba(0,0,0,.45);padding:6px 8px;border-radius:4px";
+document.body.appendChild(panel);
+async function acquirePanel() {
+  asset = await new GLTFLoader().parseAsync(JSON.stringify(gltf));
+  instance = asset.instantiate();
+  instance.root.setPosition(new Vec3(0, 0.9, 0.8));
+  scene.addChild(instance.root);
+  panel.textContent = "alphaMode BLEND\nbaseColorFactor alpha = 0.45\ndoubleSided = true";
+}
+await acquirePanel();
+installAssetLifecycle({
+  label: "material-transparent",
+  hold: owned,
+  release: () => {
+    solid.destroy();
+    solidMesh.destroy();
+    solidMaterial.destroy();
+    instance.dispose();
+    asset.destroy();
+  },
+  reacquire: async () => {
+    await acquireSolid();
+    await acquirePanel();
+    return owned();
+  }
+});
+app.run(scene);
+console.log("[material-transparent] running \u2014 alphaMode BLEND panel over solid cube");

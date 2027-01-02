@@ -1,0 +1,397 @@
+{
+  "schema": "cocos-air.example-evidence-worker/v1",
+  "measuredAt": "2027-01-01T13:48:41.301Z",
+  "runner": "tools/verify/example-spec-browser.cjs",
+  "browser": "chromium",
+  "mode": "spec-driven-v4-supervised-attempt",
+  "instrumentation": "per-api-execution-trace (cocosair.traced.js via importmap)",
+  "candidateFingerprint": "e274d2d6a0ff997a",
+  "apiProofTotals": {
+    "verified": 1,
+    "attested": 0,
+    "unproven": 0
+  },
+  "total": 1,
+  "pass": 1,
+  "fail": 0,
+  "partial": true,
+  "completed": false,
+  "scopePassed": true,
+  "subset": [
+    "interactive-timeline"
+  ],
+  "runPass": 1,
+  "runTotal": 1,
+  "results": [
+    {
+      "id": "interactive-timeline",
+      "result": "PASS",
+      "specFingerprint": "a927b1a35391",
+      "sourceFingerprint": "746e80e652ba8f1f",
+      "candidateFingerprint": "e274d2d6a0ff997a",
+      "instrumentation": {
+        "name": "cocosair.traced.js",
+        "exports": 747,
+        "unitCount": 1,
+        "bytes": 68086,
+        "hash": "469515f39d60a090",
+        "notes": [],
+        "observed": 1,
+        "total": 1
+      },
+      "apiProof": [
+        {
+          "api": "createSessionScope",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "expectationGaps": {
+        "transform-equals": {
+          "compared": 0,
+          "graph": 3,
+          "missing": [
+            "18-teaching-groups",
+            "12-audio-cues",
+            "camera"
+          ]
+        },
+        "material-property": {
+          "compared": 0,
+          "graph": 3,
+          "missing": [
+            "18-teaching-groups",
+            "12-audio-cues",
+            "camera"
+          ]
+        },
+        "asset-loaded": {
+          "paths": 0,
+          "specAssets": 0,
+          "kinds": 0
+        }
+      },
+      "specDimensions": {
+        "ready": [
+          "scene-ready"
+        ],
+        "functional": [
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "interaction": [
+          "frame-diff"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "lifecycle": [
+          "resource-released"
+        ],
+        "capability": []
+      },
+      "validatorResults": [
+        {
+          "validatorId": "scene-ready",
+          "state": "PASS",
+          "detail": "sceneId=scene-1 nodeCount=35"
+        },
+        {
+          "validatorId": "node-exists",
+          "state": "PASS",
+          "detail": "3 expected nodes present"
+        },
+        {
+          "validatorId": "no-runtime-error",
+          "state": "PASS",
+          "detail": "clean"
+        },
+        {
+          "validatorId": "visible-frame",
+          "state": "PASS",
+          "detail": "litRatio=1.0000"
+        },
+        {
+          "validatorId": "interaction:button-click",
+          "state": "PASS",
+          "detail": "点击「音频模式」已执行 lit=1.0000 differs=true",
+          "stepIndex": 0
+        },
+        {
+          "validatorId": "interaction:frame-diff",
+          "state": "PASS",
+          "detail": "canvas state changed after real input"
+        },
+        {
+          "validatorId": "resource-released",
+          "state": "PASS",
+          "detail": "held=3 leaked=0 reloaded=true litRatio=1.0000 assetUnits=38"
+        },
+        {
+          "validatorId": "post-close-no-runtime-error",
+          "state": "PASS",
+          "detail": "0 runtime errors through physical close"
+        }
+      ],
+      "scenarioProbe": null,
+      "probeContracts": null,
+      "lifecycleReport": {
+        "schemaVersion": "example-asset-lifecycle/1",
+        "label": "interactive-timeline",
+        "held": 3,
+        "released": true,
+        "leaked": [],
+        "reloaded": true,
+        "errors": [],
+        "runs": 1,
+        "settlement": {
+          "release": {
+            "source": "director-update-then-draw",
+            "frames": [
+              256,
+              257
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 26
+          },
+          "reacquire": {
+            "source": "director-update-then-draw",
+            "frames": [
+              258,
+              259
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 31.800000000046566
+          }
+        },
+        "observations": {
+          "released": [
+            {
+              "name": "timeline-mesh",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "timeline-material",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "timeline-green",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            }
+          ],
+          "reacquired": [
+            {
+              "name": "timeline-mesh",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": null
+            },
+            {
+              "name": "timeline-material",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": 3
+            },
+            {
+              "name": "timeline-green",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": 3
+            }
+          ]
+        }
+      },
+      "networkAssetsScope": "recorded-server-responses",
+      "networkAssets": [
+        {
+          "path": "/examples/interactive-timeline/index.html",
+          "status": 200,
+          "bytes": 3947,
+          "observation": "server-response",
+          "sha256": "408fd4283b4ee0dab8262dad8c8f0694eb065ff0b7ba319d111cb9fb85e5d16d",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": {
+              "path": "examples/interactive-timeline/index.html",
+              "sha256": "1bd27c17365fb976d5a97ca575f58d1a95b4e8f09e79d4a7aa1748b1b7e93d34"
+            }
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/408fd4283b4ee0dab8262dad8c8f0694eb065ff0b7ba319d111cb9fb85e5d16d.body",
+            "bytes": 3947,
+            "sha256": "408fd4283b4ee0dab8262dad8c8f0694eb065ff0b7ba319d111cb9fb85e5d16d"
+          }
+        },
+        {
+          "path": "/examples/interactive-timeline/src/main.ts",
+          "status": 200,
+          "bytes": 28801,
+          "observation": "server-response",
+          "sha256": "d493ebc6ad5bc47727ec887d619a604682d42a2151f85ea521a22a03ca1d80f8",
+          "source": {
+            "path": "examples/interactive-timeline/src/main.ts",
+            "sha256": "32a7e49fedce17120476534032f81f125f3570ceddab5f6e5d1e201dca2ddc8d",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/d493ebc6ad5bc47727ec887d619a604682d42a2151f85ea521a22a03ca1d80f8.body",
+            "bytes": 28801,
+            "sha256": "d493ebc6ad5bc47727ec887d619a604682d42a2151f85ea521a22a03ca1d80f8"
+          }
+        },
+        {
+          "path": "/__bench-prelude.js",
+          "status": 200,
+          "bytes": 1930,
+          "observation": "server-response",
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+            "bytes": 1930,
+            "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+          }
+        },
+        {
+          "path": "/examples/interactive-timeline/cocosair.traced.js",
+          "status": 200,
+          "bytes": 69152,
+          "observation": "server-response",
+          "sha256": "469515f39d60a0908c1cf79e3bfdca27336f4a59697b598d18fbfea86f37843f",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": null
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/469515f39d60a0908c1cf79e3bfdca27336f4a59697b598d18fbfea86f37843f.body",
+            "bytes": 69152,
+            "sha256": "469515f39d60a0908c1cf79e3bfdca27336f4a59697b598d18fbfea86f37843f"
+          }
+        },
+        {
+          "path": "/build/cocosair.module.js",
+          "status": 200,
+          "bytes": 9578780,
+          "observation": "server-response",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "source": {
+            "path": "build/cocosair.module.js",
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+            "kind": "repository-build"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+            "bytes": 9578780,
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+          }
+        },
+        {
+          "path": "/__debug/agent-session.js",
+          "status": 200,
+          "bytes": 178870,
+          "observation": "server-response",
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+            "bytes": 178870,
+            "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+          }
+        },
+        {
+          "path": "/examples/interactive-timeline/assets/original-16s.wav",
+          "status": 200,
+          "bytes": 259244,
+          "observation": "server-response",
+          "sha256": "bdd03f0eb535c30ec69c892e996788222585b3c386c7517cf7d4242304975b39",
+          "source": {
+            "path": "examples/interactive-timeline/assets/original-16s.wav",
+            "sha256": "bdd03f0eb535c30ec69c892e996788222585b3c386c7517cf7d4242304975b39",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/bdd03f0eb535c30ec69c892e996788222585b3c386c7517cf7d4242304975b39.body",
+            "bytes": 259244,
+            "sha256": "bdd03f0eb535c30ec69c892e996788222585b3c386c7517cf7d4242304975b39"
+          }
+        }
+      ],
+      "artifact": {
+        "path": "../gallery-main-1798807533369-run2/attempts/interactive-timeline/1/images/interactive-timeline.png",
+        "bytes": 4561,
+        "hash": "a77be2fbb3a86bd4"
+      },
+      "assetDigests": [
+        {
+          "path": "assets/LICENSE.md",
+          "declared": false,
+          "bytes": 309,
+          "hash": "047af8b1e49a044a",
+          "present": true
+        },
+        {
+          "path": "assets/original-16s.wav",
+          "declared": false,
+          "bytes": 259244,
+          "hash": "bdd03f0eb535c30e",
+          "present": true
+        }
+      ],
+      "nodeCount": 0,
+      "errors": [],
+      "closure": {
+        "schemaVersion": "example-close-result/2",
+        "result": "CLOSED"
+      },
+      "functionalResult": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/interactive-timeline/1/images/interactive-timeline-primary.functional.json",
+        "bytes": 11075,
+        "sha256": "69da6d9473a2e1e055c45220322d800f282512c054e9382ef5987940a7f38d51",
+        "completed": true,
+        "result": "PASS"
+      }
+    }
+  ]
+}

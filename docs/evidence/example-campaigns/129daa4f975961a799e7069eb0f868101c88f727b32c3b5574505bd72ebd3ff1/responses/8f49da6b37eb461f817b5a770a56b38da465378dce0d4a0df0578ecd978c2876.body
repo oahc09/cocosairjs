@@ -1,0 +1,367 @@
+// ../../../tmp/v11-example-dfckIK/examples/camera-viewport-props/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  MeshRenderer,
+  Material,
+  Layers,
+  Color,
+  Vec3,
+  Vec2,
+  utils,
+  primitives
+} from "cocosair";
+
+// ../../../tmp/v11-example-dfckIK/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-dfckIK/examples/camera-viewport-props/src/main.ts
+import * as cocosairNS from "cocosair";
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("wave-camera-viewport-props");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 2.2, 6.2));
+cameraNode.lookAt(new Vec3(0, 0.6, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(28, 36, 52, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var cube = new Node("Cube");
+cube.layer = Layers.Enum.DEFAULT;
+scene.addChild(cube);
+cube.setPosition(new Vec3(0, 0.6, 0));
+var cubeRenderer = cube.addComponent(MeshRenderer);
+var cubeMaterial = new Material();
+var cubeMesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+cubeMaterial.initialize({ effectName: "builtin-standard" });
+cubeMaterial.setProperty("mainColor", new Color(155, 215, 205));
+cubeRenderer.mesh = cubeMesh;
+cubeRenderer.material = cubeMaterial;
+var probe = {};
+probe.ctorHook = Vec2.prototype.hasOwnProperty("constructor");
+function T(name, fn) {
+  try {
+    probe[name] = fn();
+  } catch (e) {
+    probe[name] = "threw";
+  }
+}
+T("postProcess", () => {
+  try {
+    return String(camera.postProcess);
+  } catch (e) {
+    return "threw";
+  }
+});
+T("usePost", () => {
+  try {
+    return String(camera.usePostProcess);
+  } catch (e) {
+    return "threw";
+  }
+});
+T("screenScale", () => {
+  try {
+    var s = camera.screenScale;
+    return s ? "obj" : "null";
+  } catch (e) {
+    return "threw";
+  }
+});
+T("skyboxConst", () => {
+  try {
+    return typeof Camera.SKYBOX;
+  } catch (e) {
+    return "threw";
+  }
+});
+T("setViewportOriented", () => {
+  try {
+    camera.setViewportInOrientedSpace(0, 0, 1, 1);
+    return "ok";
+  } catch (e) {
+    return "threw";
+  }
+});
+probe.topic = "camera-viewport-props";
+window.__probe = async () => probe;
+app.run(scene);
+T("pipeline", () => {
+  const rendererCamera = camera.camera;
+  return typeof rendererCamera.pipeline === "string" ? rendererCamera.pipeline : "invalid-type";
+});
+var cameraProbe = { ready: false, ok: false, checks: [] };
+window.__trialProbe = cameraProbe;
+var cameraCheck = (name, ok, detail = "") => {
+  cameraProbe.checks.push({ name, ok, detail });
+  if (!ok) throw new Error(`${name}: ${detail}`);
+};
+var nextCameraFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+requestAnimationFrame(async () => {
+  camera.enabled = false;
+  camera.enabled = true;
+  const cameraValues = {
+    "Camera.constructor": typeof Camera.prototype.constructor,
+    "Camera.ProjectionType": Camera.ProjectionType,
+    "Camera.FOVAxis": Camera.FOVAxis,
+    "Camera.Aperture": Camera.Aperture,
+    "Camera.Shutter": Camera.Shutter,
+    "Camera.ISO": Camera.ISO,
+    "Camera.TARGET_TEXTURE_CHANGE": Camera.TARGET_TEXTURE_CHANGE,
+    "Camera.priority": camera.priority,
+    "Camera.visibility": camera.visibility,
+    "Camera.clearFlags": camera.clearFlags,
+    "Camera.clearColor": camera.clearColor,
+    "Camera.clearDepth": camera.clearDepth,
+    "Camera.clearStencil": camera.clearStencil,
+    "Camera.projection": camera.projection,
+    "Camera.fovAxis": camera.fovAxis,
+    "Camera.fov": camera.fov,
+    "Camera.orthoHeight": camera.orthoHeight,
+    "Camera.orthoWidth": camera.orthoWidth,
+    "Camera.near": camera.near,
+    "Camera.far": camera.far,
+    "Camera.aperture": camera.aperture,
+    "Camera.shutter": camera.shutter,
+    "Camera.iso": camera.iso,
+    "Camera.rect": camera.rect,
+    "Camera.targetTexture": camera.targetTexture,
+    "Camera.onLoad": typeof camera.onLoad,
+    "Camera.onEnable": typeof camera.onEnable,
+    "Camera.onDisable": typeof camera.onDisable,
+    "Camera.onDestroy": typeof camera.onDestroy
+  };
+  for (const [name, value] of Object.entries(cameraValues)) {
+    const type = typeof value;
+    cameraCheck(
+      name,
+      value === null || type === "string" || type === "boolean" || type === "function" || type === "number" && Number.isFinite(value) || type === "object",
+      `${type}:${String(value)}`
+    );
+  }
+  const renderCamera = camera.camera;
+  cameraCheck("Camera.orthoWidth.default", camera.orthoWidth === 0);
+  camera.orthoWidth = 1.75;
+  cameraCheck("Camera.orthoWidth.explicit", camera.orthoWidth === 1.75 && renderCamera.orthoWidth === 1.75);
+  for (const invalid of [-1, NaN, Infinity]) {
+    let rejected = false;
+    try {
+      camera.orthoWidth = invalid;
+    } catch {
+      rejected = true;
+    }
+    cameraCheck("Camera.orthoWidth.invalid:" + String(invalid), rejected && camera.orthoWidth === 1.75);
+  }
+  camera.orthoWidth = 0;
+  cameraCheck("Camera.orthoWidth.auto", camera.orthoWidth === 0 && renderCamera.orthoWidth === 0);
+  cameraCheck("Camera.camera", !!renderCamera);
+  cameraCheck(
+    "renderer.scene.Camera.pipeline",
+    typeof renderCamera.pipeline === "string",
+    String(renderCamera.pipeline)
+  );
+  const uiPoint = camera.convertToUINode(cameraNode.worldPosition, cameraNode, new Vec3());
+  cameraCheck(
+    "Camera.convertToUINode",
+    Number.isFinite(uiPoint.x) && Number.isFinite(uiPoint.y) && Number.isFinite(uiPoint.z)
+  );
+  const scratchCameraNode = new Node("CameraLifecycleProbe");
+  scratchCameraNode.active = false;
+  scene.addChild(scratchCameraNode);
+  const scratchCamera = scratchCameraNode.addComponent(Camera);
+  scratchCamera.enabled = false;
+  scratchCameraNode.active = true;
+  scratchCameraNode.destroy();
+  await nextCameraFrame();
+  await nextCameraFrame();
+  cameraProbe.ok = true;
+  cameraProbe.ready = true;
+});
+function ownedCubeResources() {
+  return [
+    { name: "CameraViewportMesh", ref: cubeMesh },
+    { name: "CameraViewportMaterial", ref: cubeMaterial }
+  ];
+}
+installAssetLifecycle({
+  label: "camera-viewport-props",
+  hold: ownedCubeResources,
+  release: () => {
+    cubeRenderer.mesh = null;
+    cubeRenderer.material = null;
+    cubeRenderer.destroy();
+    cubeMesh.destroy();
+    cubeMaterial.destroy();
+  },
+  reacquire: () => {
+    cubeMesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+    cubeMaterial = new Material();
+    cubeMaterial.initialize({ effectName: "builtin-standard" });
+    cubeMaterial.setProperty("mainColor", new Color(155, 215, 205));
+    cubeRenderer = cube.addComponent(MeshRenderer);
+    cubeRenderer.mesh = cubeMesh;
+    cubeRenderer.material = cubeMaterial;
+    return ownedCubeResources();
+  }
+});
+console.log("[camera-viewport-props] running");

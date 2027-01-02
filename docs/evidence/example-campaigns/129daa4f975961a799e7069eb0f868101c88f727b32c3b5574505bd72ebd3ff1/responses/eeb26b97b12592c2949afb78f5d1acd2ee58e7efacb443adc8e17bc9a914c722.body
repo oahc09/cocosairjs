@@ -1,0 +1,349 @@
+// ../../../tmp/v11-example-izQwpe/examples/meshrenderer-hooks/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  MeshRenderer,
+  Material,
+  Layers,
+  Color,
+  Vec3,
+  Vec2,
+  utils,
+  primitives
+} from "cocosair";
+
+// ../../../tmp/v11-example-izQwpe/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-izQwpe/examples/meshrenderer-hooks/src/main.ts
+import * as cocosairNS from "cocosair";
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("wave-meshrenderer-hooks");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 2.2, 6.2));
+cameraNode.lookAt(new Vec3(0, 0.6, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(28, 36, 52, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var cube = new Node("Cube");
+cube.layer = Layers.Enum.DEFAULT;
+scene.addChild(cube);
+cube.setPosition(new Vec3(0, 0.6, 0));
+var cubeMesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+var cubeMaterial = new Material();
+cubeMaterial.initialize({ effectName: "builtin-standard" });
+cubeMaterial.setProperty("mainColor", new Color(200, 220, 250));
+var cubeRenderer = cube.addComponent(MeshRenderer);
+cubeRenderer.mesh = cubeMesh;
+cubeRenderer.material = cubeMaterial;
+var probe = {};
+probe.ctorHook = Vec2.prototype.hasOwnProperty("constructor");
+function T(name, fn) {
+  try {
+    probe[name] = fn();
+  } catch (e) {
+    probe[name] = "threw";
+  }
+}
+T("onOff", () => MeshRenderer.ON + "," + MeshRenderer.OFF);
+T("bake", () => {
+  try {
+    return cubeRenderer.bakeSettings ? "obj" : "null";
+  } catch (e) {
+    return "threw";
+  }
+});
+T("getWeight", () => {
+  try {
+    var w = cubeRenderer.getWeight ? cubeRenderer.getWeight(0, 0) : void 0;
+    return w === void 0 ? "undefined" : "value";
+  } catch (e) {
+    return "threw";
+  }
+});
+T("setWeight", () => {
+  try {
+    cubeRenderer.setWeight(0, 1);
+    return "ok";
+  } catch (e) {
+    return "threw";
+  }
+});
+T("setWeights", () => {
+  try {
+    cubeRenderer.setWeights(new Float32Array(4), 1);
+    return "ok";
+  } catch (e) {
+    return "threw";
+  }
+});
+T("setInstanced", () => {
+  try {
+    cubeRenderer.setInstancedAttribute ? cubeRenderer.setInstancedAttribute("probeAttr", new Float32Array([1])) : 0;
+    return "ok";
+  } catch (e) {
+    return "threw";
+  }
+});
+probe.topic = "meshrenderer-hooks";
+window.__probe = async () => probe;
+app.run(scene);
+var rendererProbe = { ready: false, ok: false, checks: [] };
+window.__trialProbe = rendererProbe;
+var rendererCheck = (name, ok, detail = "") => {
+  rendererProbe.checks.push({ name, ok, detail });
+  if (!ok) throw new Error(`${name}: ${detail}`);
+};
+var nextRendererFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+requestAnimationFrame(async () => {
+  cubeRenderer.enabled = false;
+  cubeRenderer.enabled = true;
+  const rendererValues = {
+    "MeshRenderer.constructor": typeof MeshRenderer.prototype.constructor,
+    "MeshRenderer.ShadowCastingMode": MeshRenderer.ShadowCastingMode,
+    "MeshRenderer.ShadowReceivingMode": MeshRenderer.ShadowReceivingMode,
+    "MeshRenderer.shadowBias": cubeRenderer.shadowBias,
+    "MeshRenderer.shadowNormalBias": cubeRenderer.shadowNormalBias,
+    "MeshRenderer.shadowCastingMode": cubeRenderer.shadowCastingMode,
+    "MeshRenderer.shadowCastingModeForInspector": cubeRenderer.shadowCastingModeForInspector,
+    "MeshRenderer.receiveShadow": cubeRenderer.receiveShadow,
+    "MeshRenderer.receiveShadowForInspector": cubeRenderer.receiveShadowForInspector,
+    "MeshRenderer.mesh": cubeRenderer.mesh,
+    "MeshRenderer.model": cubeRenderer.model,
+    "MeshRenderer.enableMorph": cubeRenderer.enableMorph,
+    "MeshRenderer.isGlobalStandardSkinObject": cubeRenderer.isGlobalStandardSkinObject,
+    "MeshRenderer.onLoad": typeof cubeRenderer.onLoad,
+    "MeshRenderer.onRestore": typeof cubeRenderer.onRestore,
+    "MeshRenderer.onEnable": typeof cubeRenderer.onEnable,
+    "MeshRenderer.onDisable": typeof cubeRenderer.onDisable,
+    "MeshRenderer.onDestroy": typeof cubeRenderer.onDestroy,
+    "MeshRenderer.onGeometryChanged": typeof cubeRenderer.onGeometryChanged,
+    "MeshRenderer.onUpdateReceiveDirLight": typeof cubeRenderer.onUpdateReceiveDirLight,
+    "MeshRenderer.updateProbeCubemap": typeof cubeRenderer.updateProbeCubemap,
+    "MeshRenderer.updateProbeBlendCubemap": typeof cubeRenderer.updateProbeBlendCubemap,
+    "MeshRenderer.updateProbePlanarMap": typeof cubeRenderer.updateProbePlanarMap,
+    "MeshRenderer.updateReflectionProbeDataMap": typeof cubeRenderer.updateReflectionProbeDataMap,
+    "MeshRenderer.updateReflectionProbeId": typeof cubeRenderer.updateReflectionProbeId,
+    "MeshRenderer.updateReflectionProbeBlendId": typeof cubeRenderer.updateReflectionProbeBlendId,
+    "MeshRenderer.updateReflectionProbeBlendWeight": typeof cubeRenderer.updateReflectionProbeBlendWeight
+  };
+  for (const [name, value] of Object.entries(rendererValues)) {
+    const type = typeof value;
+    rendererCheck(
+      name,
+      value === null || type === "string" || type === "boolean" || type === "function" || typeof value === "number" && Number.isFinite(value) || type === "object",
+      `${type}:${String(value)}`
+    );
+  }
+  cubeRenderer.onUpdateReceiveDirLight(camera.visibility);
+  cubeRenderer.onGeometryChanged();
+  cubeRenderer.updateProbeCubemap(null);
+  cubeRenderer.updateProbeBlendCubemap(null);
+  cubeRenderer.updateProbePlanarMap(null);
+  cubeRenderer.updateReflectionProbeDataMap(null);
+  cubeRenderer.updateReflectionProbeId(0);
+  cubeRenderer.updateReflectionProbeBlendId(0);
+  cubeRenderer.updateReflectionProbeBlendWeight(0);
+  const scratchNode = new Node("MeshRendererLifecycleProbe");
+  scratchNode.active = false;
+  scene.addChild(scratchNode);
+  const scratchRenderer = scratchNode.addComponent(MeshRenderer);
+  scratchRenderer.mesh = cubeRenderer.mesh;
+  scratchRenderer.enabled = false;
+  scratchNode.active = true;
+  scratchRenderer.onRestore();
+  scratchNode.destroy();
+  await nextRendererFrame();
+  await nextRendererFrame();
+  rendererProbe.ok = true;
+  rendererProbe.ready = true;
+});
+function ownedCubeResources() {
+  return [
+    { name: "MeshRendererHooksMesh", ref: cubeMesh },
+    { name: "MeshRendererHooksMaterial", ref: cubeMaterial }
+  ];
+}
+installAssetLifecycle({
+  label: "meshrenderer-hooks",
+  hold: ownedCubeResources,
+  release: () => {
+    cubeRenderer.mesh = null;
+    cubeRenderer.material = null;
+    cubeRenderer.destroy();
+    cubeMesh.destroy();
+    cubeMaterial.destroy();
+  },
+  reacquire: () => {
+    cubeMesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+    cubeMaterial = new Material();
+    cubeMaterial.initialize({ effectName: "builtin-standard" });
+    cubeMaterial.setProperty("mainColor", new Color(200, 220, 250));
+    cubeRenderer = cube.addComponent(MeshRenderer);
+    cubeRenderer.mesh = cubeMesh;
+    cubeRenderer.material = cubeMaterial;
+    return ownedCubeResources();
+  }
+});
+console.log("[meshrenderer-hooks] running");

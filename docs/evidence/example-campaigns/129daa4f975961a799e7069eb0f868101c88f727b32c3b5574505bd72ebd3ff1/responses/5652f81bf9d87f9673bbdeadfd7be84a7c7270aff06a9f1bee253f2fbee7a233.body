@@ -1,0 +1,349 @@
+// ../../../tmp/v11-example-EI696s/examples/gltf-animation-contract/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  Color,
+  Vec3,
+  Vec4,
+  Component,
+  Animation,
+  GLTFLoader,
+  MeshRenderer,
+  createStepClock
+} from "cocosair";
+
+// ../../../tmp/v11-example-EI696s/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held2 = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held2.length;
+    if (held2.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held2, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held2 = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held2.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-EI696s/examples/gltf-animation-contract/src/main.ts
+var canvas = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas });
+window.__airApp = app;
+var scene = new Scene("gltf-animation-contract");
+scene.globals.ambient.skyColor = new Vec4(0.47, 0.55, 0.63, 1);
+var cameraNode = new Node("Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(0, 2.5, 10);
+cameraNode.lookAt(new Vec3(0, 1, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.near = 0.1;
+camera.far = 100;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(25, 33, 50, 255);
+var lightNode = new Node("Light");
+scene.addChild(lightNode);
+lightNode.setRotationFromEuler(-55, -35, 0);
+lightNode.addComponent(DirectionalLight).illuminance = 5e4;
+var morph = new URLSearchParams(location.search).get("model") === "morph";
+var modelURL = new URL(morph ? "assets/AnimatedMorphCube.glb" : "assets/Fox.glb", document.baseURI).href;
+var response = await fetch(modelURL);
+if (!response.ok) throw new Error(`model: HTTP ${response.status}`);
+var cachedBytes = await response.arrayBuffer();
+var loader = new GLTFLoader();
+var asset = await loader.parseAsync(cachedBytes, modelURL);
+var a;
+var b;
+var aa;
+var ba;
+var ar;
+var br;
+var variant;
+var running = true;
+var destroyedVariants = /* @__PURE__ */ new WeakSet();
+var selected = asset.animations[0].name;
+var finishedB = 0;
+var updates = 0;
+function instantiateInstances() {
+  a = asset.instantiate();
+  b = asset.instantiate();
+  a.root.setPosition(-2, 0, 0);
+  b.root.setPosition(2, 0, 0);
+  const scale = morph ? 1 : 0.025;
+  a.root.setScale(scale, scale, scale);
+  b.root.setScale(scale, scale, scale);
+  a.setAnimationLoop(true);
+  scene.addChild(a.root);
+  scene.addChild(b.root);
+  aa = a.root.getComponent(Animation);
+  ba = b.root.getComponent(Animation);
+  ar = a.root.getComponentsInChildren(MeshRenderer)[0];
+  br = b.root.getComponentsInChildren(MeshRenderer)[0];
+  variant = ar.getMaterialInstance(0);
+  variant.setProperty("albedo", new Vec4(0.3, 0.65, 1, 1));
+  ba.on(Animation.EventType.FINISHED, () => {
+    finishedB++;
+  });
+  running = true;
+}
+instantiateInstances();
+var clips = document.querySelector("#clips");
+for (const clip of asset.animations) {
+  const option = document.createElement("option");
+  option.value = option.textContent = clip.name;
+  clips.appendChild(option);
+}
+clips.onchange = () => {
+  selected = clips.value;
+  aa.play(selected);
+  ba.play(selected);
+};
+document.querySelector("#pause").addEventListener("click", () => aa.pause());
+document.querySelector("#resume").addEventListener("click", () => aa.resume());
+function pose(root) {
+  const values = [];
+  function visit(node) {
+    const p = node.position;
+    const r = node.rotation;
+    values.push(p.x, p.y, p.z, r.x, r.y, r.z, r.w);
+    node.children.forEach(visit);
+  }
+  root.children.forEach(visit);
+  return values;
+}
+function instanceState(animation, root, renderer) {
+  const state = animation.getState(selected);
+  return {
+    time: state.time,
+    wrapMode: state.wrapMode,
+    playing: state.isPlaying,
+    paused: state.isPaused,
+    pose: pose(root),
+    weights: renderer.mesh?.struct.morph ? renderer.getWeight(0, 0) : null
+  };
+}
+var Playback = class extends Component {
+  start() {
+    aa.play(selected);
+    ba.play(selected);
+  }
+  update() {
+    if (!running) return;
+    updates++;
+    document.querySelector("#status").textContent = `${selected} \xB7 left ${aa.getState(selected).time.toFixed(2)}s \xB7 right ${ba.getState(selected).time.toFixed(2)}s \xB7 right completed ${finishedB}`;
+  }
+};
+var driver = new Node("Playback");
+scene.addChild(driver);
+driver.addComponent(Playback);
+var clock = createStepClock();
+window.__gltfAnimationProbe = () => ({
+  ready: running && updates >= 2,
+  selected,
+  names: asset.animations.map((clip) => clip.name),
+  duration: asset.animations.find((clip) => clip.name === selected).duration,
+  a: running ? instanceState(aa, a.root, ar) : null,
+  b: running ? instanceState(ba, b.root, br) : null,
+  finishedB,
+  sharedMesh: ar.mesh === br.mesh,
+  privateMaterial: variant !== br.getSharedMaterial(0),
+  sharedClip: a.animations[0] === b.animations[0],
+  sourceWrap: asset.animations[0].wrapMode,
+  cameraVisibility: camera.visibility
+});
+window.__gltfAnimationStep = async (seconds, restart = false) => {
+  clock.begin();
+  if (restart) {
+    aa.play(selected);
+    ba.play(selected);
+    await clock.step(0);
+  }
+  return clock.step(seconds);
+};
+window.addEventListener("pagehide", () => releaseParsed(), { once: true });
+function held() {
+  const ownedVariant = variant;
+  const refs = /* @__PURE__ */ new Map([
+    [asset, "parsed glTF asset"],
+    [a.root, "instance A"],
+    [b.root, "instance B"]
+  ]);
+  for (const [kind, resources] of Object.entries({
+    meshes: asset.meshes,
+    materials: asset.materials,
+    textures: asset.textures,
+    images: asset.images,
+    skeletons: asset.skeletons,
+    clips: [...asset.animations, ...a.animations, ...b.animations]
+  })) {
+    resources.forEach((ref, index) => refs.set(ref, `${kind}${index}`));
+  }
+  return [
+    {
+      name: "private material variant",
+      ref: ownedVariant,
+      released: () => destroyedVariants.has(ownedVariant) && ownedVariant.passes.length === 0
+    },
+    ...[...refs].map(([ref, name]) => ({ ref, name }))
+  ];
+}
+function releaseParsed() {
+  running = false;
+  clock.end();
+  variant.destroy();
+  destroyedVariants.add(variant);
+  a.root.removeFromParent();
+  b.root.removeFromParent();
+  a.dispose();
+  b.dispose();
+  asset.destroy();
+}
+installAssetLifecycle({
+  label: "gltf-animation-contract",
+  hold: held,
+  release: releaseParsed,
+  reacquire: async () => {
+    asset = await loader.parseAsync(cachedBytes, modelURL);
+    instantiateInstances();
+    aa.play(selected);
+    ba.play(selected);
+    return held();
+  }
+});
+app.run(scene);

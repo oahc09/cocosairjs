@@ -1,0 +1,618 @@
+// ../../../tmp/v11-example-hBQKdQ/examples/webview-basic/main.js
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  Canvas,
+  Component,
+  EventHandler,
+  UITransform,
+  Layers,
+  Color,
+  Label,
+  GraphicsComponent,
+  WebView,
+  game,
+  isValid as isValid2,
+  js,
+  view,
+  ResolutionPolicy
+} from "cocosair";
+
+// ../../../tmp/v11-example-hBQKdQ/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-hBQKdQ/examples/webview-basic/main.js
+var PAGE_URL = "./assets/page.html";
+var ERROR_LIKE_URL = "./assets/page-error-like.html";
+var UI_LAYER = Layers.Enum.UI_3D;
+var FINAL_POS = [0, 14];
+var FINAL_SIZE = [200, 150];
+var LIFECYCLE_HOOKS = ["__preload", "onEnable", "onDisable", "onDestroy", "update"];
+var hasUpdateHook = (comp) => typeof comp.update === "function";
+var T0 = performance.now();
+var r = (v, n = 3) => Math.round(v * 10 ** n) / 10 ** n;
+var sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+var nextFrames = (n = 2) => new Promise((resolve) => {
+  let left = n;
+  const tick = () => --left > 0 ? requestAnimationFrame(tick) : resolve();
+  requestAnimationFrame(tick);
+});
+async function waitFor(fn, timeoutMs = 4e3, stepMs = 20) {
+  const t0 = performance.now();
+  for (; ; ) {
+    let hit = false;
+    try {
+      hit = !!fn();
+    } catch (e) {
+      hit = false;
+    }
+    if (hit) {
+      return Math.round(performance.now() - t0);
+    }
+    if (performance.now() - t0 > timeoutMs) {
+      return -1;
+    }
+    await sleep(stepMs);
+  }
+}
+var wrappers = () => document.querySelectorAll("#webview-wrapper");
+var iframes = () => document.querySelectorAll("#webview");
+function hitTagAt(x, y) {
+  const el = document.elementFromPoint(x, y);
+  return el ? el.tagName : "NULL";
+}
+var canvasEl = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas: canvasEl });
+view.setDesignResolutionSize(window.innerWidth, window.innerHeight, ResolutionPolicy.EXACT_FIT);
+var scene = new Scene("v12-webview-basic");
+var canvasNode = new Node("Canvas");
+canvasNode.layer = UI_LAYER;
+canvasNode.addComponent(UITransform).width = 480;
+canvasNode.getComponent(UITransform).height = 360;
+var canvas = canvasNode.addComponent(Canvas);
+scene.addChild(canvasNode);
+var cameraNode = new Node("UICamera");
+cameraNode.layer = UI_LAYER;
+cameraNode.setPosition(0, 0, 1e3);
+var cam = cameraNode.addComponent(Camera);
+cam.projection = Camera.ProjectionType.ORTHO;
+cam.clearColor = new Color(10, 14, 22, 255);
+cam.priority = 1073741824;
+cam.visibility = UI_LAYER;
+canvasNode.addChild(cameraNode);
+canvas.cameraComponent = cam;
+var statusNode = new Node("Status");
+statusNode.layer = UI_LAYER;
+statusNode.addComponent(UITransform).width = 460;
+statusNode.getComponent(UITransform).height = 40;
+statusNode.setPosition(0, 160, 0);
+canvasNode.addChild(statusNode);
+var status = statusNode.addComponent(Label);
+status.string = "webview: loading";
+status.color = new Color(220, 228, 240, 255);
+status.fontSize = 14;
+status.lineHeight = 17;
+var hintNode = new Node("Hint");
+hintNode.layer = UI_LAYER;
+hintNode.addComponent(UITransform).width = 460;
+hintNode.getComponent(UITransform).height = 30;
+hintNode.setPosition(0, -162, 0);
+canvasNode.addChild(hintNode);
+var hint = hintNode.addComponent(Label);
+hint.string = "iframe overlay: clicks inside the box never reach the engine";
+hint.color = new Color(140, 150, 168, 255);
+hint.fontSize = 12;
+hint.lineHeight = 15;
+var guideNode = new Node("FrameGuide");
+guideNode.layer = UI_LAYER;
+guideNode.addComponent(UITransform).width = 480;
+guideNode.getComponent(UITransform).height = 360;
+canvasNode.addChild(guideNode);
+var guide = guideNode.addComponent(GraphicsComponent);
+var clockNode = new Node("Clock");
+clockNode.layer = UI_LAYER;
+clockNode.addComponent(UITransform).width = 420;
+clockNode.getComponent(UITransform).height = 12;
+clockNode.setPosition(0, -132, 0);
+canvasNode.addChild(clockNode);
+var clockGfx = clockNode.addComponent(GraphicsComponent);
+var FrameClock = class extends Component {
+  update() {
+    const phase = performance.now() % 2400 / 2400;
+    clockGfx.clear();
+    clockGfx.fillColor = new Color(28, 200, 120, 255);
+    clockGfx.rect(-210 + phase * 400, -6, 20, 12);
+    clockGfx.fill();
+    clockGfx.strokeColor = new Color(90, 100, 120, 255);
+    clockGfx.lineWidth = 1;
+    clockGfx.rect(-210, -6, 420, 12);
+    clockGfx.stroke();
+  }
+};
+var clockHost = new Node("ClockHost");
+clockHost.layer = UI_LAYER;
+canvasNode.addChild(clockHost);
+clockHost.addComponent(FrameClock);
+guide.lineWidth = 2;
+guide.strokeColor = new Color(255, 209, 102, 255);
+guide.rect(-102, -63, 204, 154);
+guide.stroke();
+var WebViewEventLog = class extends Component {
+  onWebViewEvent(viewArg, evtType, customData) {
+    eventLog.push("cb:" + evtType);
+    handlerHits++;
+    lastHandlerArgs = { hasView: !!viewArg, type: evtType, custom: customData };
+  }
+};
+js.setClassName("V12WebViewEventLog", WebViewEventLog);
+var hostNode = null;
+var webView = null;
+var eventLogEpoch = 0;
+var eventLog = [];
+var stateLog = [];
+var handlerHits = 0;
+var lastHandlerArgs = null;
+var lastErrorArg = null;
+var errorEvents = 0;
+var engineTouchEvents = 0;
+var canvasDomClicks = 0;
+var lastMount = { stateBeforeActivate: null, wrappersAtMount: 0 };
+var results = { phase: "init", startedAtMs: 0 };
+function mountWebView(pos, size) {
+  hostNode = new Node("WebViewHost");
+  hostNode.layer = UI_LAYER;
+  hostNode.active = false;
+  hostNode.addComponent(UITransform).setContentSize(size[0], size[1]);
+  hostNode.setPosition(pos[0], pos[1], 0);
+  webView = hostNode.addComponent(WebView);
+  webView.url = PAGE_URL;
+  const eh = new EventHandler();
+  eh.target = hostNode;
+  eh.component = "V12WebViewEventLog";
+  eh.handler = "onWebViewEvent";
+  eh.customEventData = "viaWebViewEvents";
+  webView.webviewEvents = [eh];
+  hostNode.addComponent(WebViewEventLog);
+  for (const name of ["loading", "loaded", "error"]) {
+    hostNode.on(name, (viewArg, args) => {
+      eventLog.push(name);
+      stateLog.push(webView.state);
+      if (name === "error") {
+        errorEvents++;
+        lastErrorArg = args;
+      }
+    });
+  }
+  hostNode.on(Node.EventType.TOUCH_START, () => {
+    engineTouchEvents++;
+  });
+  hostNode.on(Node.EventType.TOUCH_END, () => {
+    engineTouchEvents++;
+  });
+  canvasNode.addChild(hostNode);
+  lastMount.stateBeforeActivate = webView.state;
+  lastMount.wrappersAtMount = wrappers().length;
+  eventLogEpoch = eventLog.filter((e) => e === "loaded").length;
+  hostNode.active = true;
+  return webView;
+}
+function frameStats() {
+  const iframe = webView ? webView.nativeWebView : null;
+  const domRect = iframe ? iframe.getBoundingClientRect() : null;
+  return {
+    wrapperCount: wrappers().length,
+    iframeCount: iframes().length,
+    iframeCenter: domRect ? [Math.round(domRect.left + domRect.width / 2), Math.round(domRect.top + domRect.height / 2)] : null
+  };
+}
+async function waitLoaded() {
+  return waitFor(
+    () => webView && webView.state === WebView.EventType.LOADED && eventLog.filter((e) => e === "loaded").length > eventLogEpoch
+  );
+}
+async function waitError(epoch) {
+  return waitFor(() => errorEvents > epoch, 4e3);
+}
+async function waitMatrixSize(size) {
+  const want = size[0] + "px";
+  return waitFor(() => {
+    const w = wrappers()[0];
+    return !!w && w.style.width === want;
+  }, 3e3);
+}
+async function runSequence() {
+  results.startedAtMs = Math.round(T0);
+  results.p1Mount = {
+    wrappersBefore: wrappers().length,
+    iframesBefore: iframes().length
+  };
+  mountWebView(FINAL_POS, FINAL_SIZE);
+  results.p1Mount.stateBeforeActivate = lastMount.stateBeforeActivate;
+  results.p1Mount.wrappersAtMount = lastMount.wrappersAtMount;
+  const wrapper = wrappers()[0];
+  const iframe = webView.nativeWebView;
+  results.p1Mount.loadingWithinMs = await waitFor(() => eventLog.includes("loading"), 1e3);
+  results.p1Mount.loadedWithinMs = await waitLoaded();
+  results.p1Mount.matrixSizeWithinMs = await waitMatrixSize(FINAL_SIZE);
+  await nextFrames(2);
+  results.p1Mount.mountedWrapperCount = wrappers().length;
+  results.p1Mount.mountedIframeCount = iframes().length;
+  results.p1Mount.wrapperId = wrapper ? wrapper.id : null;
+  results.p1Mount.iframeTag = iframe ? iframe.tagName : null;
+  results.p1Mount.iframeId = iframe ? iframe.id : null;
+  results.p1Mount.nativeIsSameNode = iframe === document.getElementById("webview");
+  results.p1Mount.parentId = wrapper && wrapper.parentElement ? wrapper.parentElement.id : null;
+  results.p1Mount.gameContainerId = game.container ? game.container.id : null;
+  results.p1Mount.stylePosition = wrapper ? wrapper.style.position : null;
+  results.p1Mount.styleBottom = wrapper ? wrapper.style.bottom : null;
+  results.p1Mount.styleLeft = wrapper ? wrapper.style.left : null;
+  results.p1Mount.styleOrigin = wrapper ? wrapper.style.transformOrigin : null;
+  results.p1Mount.iframeStyleBorder = iframe ? iframe.style.border : null;
+  results.p1Mount.iframeStyleWH = iframe ? [iframe.style.width, iframe.style.height].join("/") : null;
+  results.p1Mount.urlGetter = webView.url;
+  results.p1Mount.iframePathname = iframe ? new URL(iframe.src).pathname : null;
+  results.p1Mount.iframeSrcHasNoExternalHost = iframe ? !/cocos\.com/.test(iframe.src) : null;
+  for (let i = 0; i < 30 && !(webView && webView.node && webView.node.getComponent(UITransform)); i++) {
+    await nextFrames(1);
+  }
+  const p1Node = webView && webView.node && webView.node.getComponent(UITransform);
+  results.p1Mount.contentSize = p1Node ? [p1Node.width, p1Node.height].join("x") : "node-not-ready";
+  results.p1Mount.stateAfterLoad = webView.state;
+  results.p1Mount.wrapperOffsetWH = wrapper ? [wrapper.offsetWidth, wrapper.offsetHeight].join("x") : null;
+  results.p2Events = {
+    rawEventLogHead: eventLog.slice(0, 4).join(","),
+    businessSequence: eventLog.filter((e) => !e.startsWith("cb:")).join(","),
+    handlerHits,
+    handlerTypes: eventLog.filter((e) => e.startsWith("cb:")).join(","),
+    lastHandlerArgsType: lastHandlerArgs ? lastHandlerArgs.type : null,
+    lastHandlerArgsCustom: lastHandlerArgs ? lastHandlerArgs.custom : null,
+    lastHandlerHasView: lastHandlerArgs ? lastHandlerArgs.hasView : null,
+    stateSequence: stateLog.join(","),
+    eventListKeys: eventLog.length > 0 ? "has-events" : "none",
+    // 生命周期钩子确实是 WebView 自己定义的（不是继承来的同名物）：见 `LIFECYCLE_HOOKS` 的逐项回读。
+    lifecycleSurface: LIFECYCLE_HOOKS.map(
+      (k) => k + "=" + (Object.prototype.hasOwnProperty.call(WebView.prototype, k) ? "own" : "inherited:" + typeof webView[k])
+    ).join(","),
+    updateHookCallable: hasUpdateHook(webView)
+  };
+  await nextFrames(3);
+  const before = frameStats();
+  const styleBefore = {
+    w: wrappers()[0].style.width,
+    h: wrappers()[0].style.height,
+    t: wrappers()[0].style.transform
+  };
+  hostNode.setPosition(-70, -30, 0);
+  hostNode.getComponent(UITransform).setContentSize(160, 120);
+  await nextFrames(4);
+  const after = frameStats();
+  const styleAfter = {
+    w: wrappers()[0].style.width,
+    h: wrappers()[0].style.height,
+    t: wrappers()[0].style.transform
+  };
+  results.p3Geometry = {
+    styleBeforeWH: [styleBefore.w, styleBefore.h].join("/"),
+    styleAfterWH: [styleAfter.w, styleAfter.h].join("/"),
+    transformChanged: styleBefore.t !== styleAfter.t,
+    transformAfterPrefix: String(styleAfter.t).slice(0, 24),
+    centerBefore: before.iframeCenter ? before.iframeCenter.join(",") : null,
+    centerAfter: after.iframeCenter ? after.iframeCenter.join(",") : null,
+    centerMoved: !!before.iframeCenter && !!after.iframeCenter && before.iframeCenter.join() !== after.iframeCenter.join()
+  };
+  hostNode.setPosition(FINAL_POS[0], FINAL_POS[1], 0);
+  hostNode.getComponent(UITransform).setContentSize(FINAL_SIZE[0], FINAL_SIZE[1]);
+  await nextFrames(3);
+  results.p3Geometry.restoredWH = [wrappers()[0].style.width, wrappers()[0].style.height].join("/");
+  results.p3Geometry.finalCenter = frameStats().iframeCenter ? frameStats().iframeCenter.join(",") : null;
+  results.p3Geometry.finalWrapperWH = [wrappers()[0].offsetWidth, wrappers()[0].offsetHeight].join("x");
+  const doc0 = webView.nativeWebView.contentDocument;
+  results.p4EvalJS = {
+    sameOriginDoc: !!doc0,
+    pageDatasetReady: doc0 ? String(doc0.body.dataset.ready) : null,
+    pageName: doc0 ? String(doc0.body.dataset.page) : null,
+    titleBefore: webView.nativeWebView.contentDocument.title,
+    clicksBefore: webView.nativeWebView.contentWindow.__clicks
+  };
+  webView.evaluateJS(
+    "document.title = 'AIR-EVAL-' + (6 * 7); window.__engineStamp = 99; document.body.dataset.fromEngine = 'injected';"
+  );
+  const doc1 = webView.nativeWebView.contentDocument;
+  results.p4EvalJS.titleAfter = doc1.title;
+  results.p4EvalJS.stampAfter = String(doc1.defaultView.__engineStamp);
+  results.p4EvalJS.datasetAfter = String(doc1.body.dataset.fromEngine);
+  results.p4EvalJS.stateAfterEval = webView.state;
+  const c = frameStats().iframeCenter;
+  results.p5HitTest = {
+    centerPoint: c ? c.join(",") : null,
+    hitWhenEnabled: c ? hitTagAt(c[0], c[1]) : null,
+    hitOutsideIframe: hitTagAt(6, 6),
+    wrapperVisibilityBeforeDisable: wrappers()[0].style.visibility || "visible-default"
+  };
+  const transformBeforeDisable = wrappers()[0].style.transform;
+  webView.enabled = false;
+  await nextFrames(2);
+  results.p5HitTest.visibilityAfterDisable = wrappers()[0].style.visibility;
+  results.p5HitTest.hitWhenDisabled = c ? hitTagAt(c[0], c[1]) : null;
+  hostNode.setPosition(20, 40, 0);
+  await nextFrames(3);
+  results.p5HitTest.transformFrozenWhileHidden = wrappers()[0].style.transform === transformBeforeDisable;
+  webView.enabled = true;
+  await nextFrames(4);
+  results.p5HitTest.hitAtNewCenter = hitTagAt(260, 140);
+  results.p5HitTest.hitAtOldOnlyPoint = hitTagAt(150, 230);
+  results.p5HitTest.transformCaughtUpAfterEnable = wrappers()[0].style.transform !== transformBeforeDisable;
+  hostNode.setPosition(0, 14, 0);
+  await nextFrames(4);
+  results.p5HitTest.hitBackAtFinalCenter = (() => {
+    const p = frameStats().iframeCenter;
+    return p ? hitTagAt(p[0], p[1]) : null;
+  })();
+  const errEventsBefore = errorEvents;
+  webView.url = ERROR_LIKE_URL;
+  results.p6ErrorBranch = {
+    errorWithinMs: await waitError(errEventsBefore),
+    errorEvents,
+    stateAfterError: webView.state,
+    urlAfterError: webView.url,
+    errorArgIsArray: Array.isArray(lastErrorArg),
+    errorArgMentions404: lastErrorArg ? String(JSON.stringify(lastErrorArg)).includes("404") : null,
+    errorArgLen: lastErrorArg ? String(JSON.stringify(lastErrorArg)).length : null,
+    loadedStillReportedOnce: eventLog.filter((e) => e === "loaded").length
+  };
+  webView.url = PAGE_URL;
+  results.p6ErrorBranch.recoveredState = await waitLoaded() >= 0 ? webView.state : "timeout";
+  results.p6ErrorBranch.businessSequenceAfterRecover = eventLog.filter((e) => !e.startsWith("cb:")).join(",");
+  const stateBeforeNoop = webView.state;
+  const jsCallbackHits = { n: 0 };
+  results.p7WebNoopApis = {
+    setJavascriptInterfaceSchemeReturn: String(webView.setJavascriptInterfaceScheme("js://air")),
+    setOnJSCallbackReturn: String(
+      webView.setOnJSCallback(() => {
+        jsCallbackHits.n++;
+      })
+    ),
+    stateUnchangedAfterNoop: webView.state === stateBeforeNoop,
+    jsCallbackFired: jsCallbackHits.n,
+    stateAfterNoop: webView.state
+  };
+  const componentRef = webView;
+  hostNode.destroy();
+  await nextFrames(3);
+  results.p9Unload = {
+    wrappersAfterDestroy: wrappers().length,
+    iframesAfterDestroy: iframes().length,
+    nativeWebViewAfterDestroy: String(componentRef.nativeWebView),
+    stateAfterDestroy: componentRef.state,
+    hitAfterDestroy: hitTagAt(240, 166),
+    isValidAfterDestroy: isValid2(componentRef)
+  };
+  mountWebView(FINAL_POS, FINAL_SIZE);
+  results.p9Unload.reloadedWithinMs = await waitLoaded();
+  for (let i = 0; i < 30 && !(webView && webView.node && webView.node.getComponent(UITransform)); i++) {
+    await nextFrames(1);
+  }
+  results.p9Unload.matrixSizeWithinMs = await waitMatrixSize(FINAL_SIZE);
+  await nextFrames(2);
+  results.p9Unload.wrappersAfterRebuild = wrappers().length;
+  results.p9Unload.iframesAfterRebuild = iframes().length;
+  results.p9Unload.stateAfterRebuild = webView.state;
+  results.p9Unload.hitAfterRebuild = hitTagAt(240, 166);
+  results.p9Unload.wrapperCountIsExactlyOne = wrappers().length === 1;
+  results.p9Unload.finalCenter = frameStats().iframeCenter ? frameStats().iframeCenter.join(",") : null;
+  const p9Node = webView && webView.node && webView.node.getComponent(UITransform);
+  results.p9Unload.contentSizeAfterRebuild = p9Node ? [p9Node.width, p9Node.height].join("x") : "node-not-ready";
+  results.phase = "done";
+  results.sequenceComplete = true;
+  results.sequenceMs = Math.round(performance.now() - T0);
+  status.string = "webview mounted \u2014 clicks land in iframe";
+}
+function heldAssets() {
+  return webView ? [{ name: "webViewComponent", ref: webView }] : [];
+}
+installAssetLifecycle({
+  label: "webview-basic",
+  hold: heldAssets,
+  release: async () => {
+    hostNode.destroy();
+    hostNode = null;
+    await nextFrames(3);
+  },
+  reacquire: async () => {
+    mountWebView(FINAL_POS, FINAL_SIZE);
+    await waitLoaded();
+    return heldAssets();
+  }
+});
+window.__airApp = app;
+window.__runSequence = runSequence;
+window.__webView = () => webView;
+window.__assets = () => ({
+  wrapperCount: wrappers().length,
+  iframeCount: iframes().length,
+  state: webView ? webView.state : null,
+  url: webView ? webView.url : null,
+  held: heldAssets().map((e) => e.name)
+});
+app.run(scene);
+window.__probe = async () => {
+  const iframe = webView ? webView.nativeWebView : null;
+  const doc = iframe ? iframe.contentDocument : null;
+  const domRect = iframe ? iframe.getBoundingClientRect() : null;
+  const cx = domRect ? Math.round(domRect.left + domRect.width / 2) : 0;
+  const cy = domRect ? Math.round(domRect.top + domRect.height / 2) : 0;
+  return {
+    summary: status.string,
+    phaseKeys: Object.keys(results).filter((k) => k.startsWith("p")).length,
+    results,
+    eventLog: eventLog.slice(),
+    live: {
+      state: webView ? webView.state : null,
+      wrapperCount: wrappers().length,
+      iframeCount: iframes().length,
+      hitAtIframeCenter: hitTagAt(cx, cy),
+      centerPoint: [cx, cy].join(","),
+      domRect: domRect ? [r(domRect.width, 1), r(domRect.height, 1)].join("x") : null,
+      wrapperStyleWH: wrappers()[0] ? [wrappers()[0].style.width, wrappers()[0].style.height].join("/") : null,
+      iframeClicks: doc ? String(doc.defaultView.__clicks) : null,
+      iframeClicksDataset: doc ? String(doc.body.dataset.clicks || "0") : null,
+      engineTouchEvents,
+      canvasDomClicks,
+      url: webView ? webView.url : null,
+      iframePathname: iframe ? new URL(iframe.src).pathname : null,
+      titleNow: doc ? doc.title : null,
+      engineStampNow: doc ? String(doc.defaultView.__engineStamp) : null,
+      elapsedMs: Math.round(performance.now() - T0)
+    }
+  };
+};
+canvasEl.addEventListener("click", () => {
+  canvasDomClicks++;
+});
+await runSequence();

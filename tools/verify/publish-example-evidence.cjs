@@ -252,7 +252,13 @@ function preparePublication({ repo = REPO, campaign, sourceDir } = {}) {
     try {
         // No symlink overlay: all byte-bound source and SDK inputs are real copies.
         for (const relative of protocol.INPUT_TREES) fs.mkdirSync(path.join(stage, relative), { recursive: true });
-        copyFiles(repo, stage, data.freeze.inputs);
+        // The staged route regenerates dynamic responses from the selected runtime.
+        // validateCampaign below rechecks the complete input inventory including those bytes.
+        copyFiles(
+            repo,
+            stage,
+            data.freeze.inputs.filter((entry) => !entry.mounted),
+        );
         const packageDirectory = path.join(stage, packageRelative);
         copyFiles(sourceDir, packageDirectory, sourceFiles);
         invariant(

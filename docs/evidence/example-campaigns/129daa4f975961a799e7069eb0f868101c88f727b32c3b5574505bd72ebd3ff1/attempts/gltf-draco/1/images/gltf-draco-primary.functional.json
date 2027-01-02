@@ -1,0 +1,492 @@
+{
+  "schemaVersion": "example-functional-result/2",
+  "id": "gltf-draco",
+  "mode": "primary",
+  "completed": true,
+  "result": "PASS",
+  "measuredAt": "2027-01-01T13:45:12.609Z",
+  "output": {
+    "id": "gltf-draco",
+    "result": "PASS",
+    "specFingerprint": "c40482afd5b5",
+    "sourceFingerprint": "c749b9f0e1fe819b",
+    "candidateFingerprint": "e274d2d6a0ff997a",
+    "instrumentation": {
+      "name": "cocosair.traced.js",
+      "exports": 747,
+      "unitCount": 14,
+      "bytes": 69261,
+      "hash": "29a098e3882fbd15",
+      "notes": [
+        "GLTFLoader.getExtensionSupport: no own descriptor on static",
+        "GLTFLoader.parseAsync: no own descriptor on static",
+        "Node.addChild: no own descriptor on static",
+        "Node.setPosition: no own descriptor on static",
+        "Node.setRotationFromEuler: no own descriptor on static"
+      ],
+      "observed": 14,
+      "total": 14
+    },
+    "apiProof": [
+      {
+        "api": "Camera",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 8,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "DirectionalLight",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 6,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "GLTFLoader",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "GLTFLoader.getExtensionSupport",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "capability-status",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "GLTFLoader.parseAsync",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "asset-loaded",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Layers",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 1,
+        "via": "read",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 18,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.addChild",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "transform-equals",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.setPosition",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "transform-equals",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.setRotationFromEuler",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "transform-equals",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Scene",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "createAirApp",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "math.Color",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "alias:Color",
+        "observedVia": "Color",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "math.Vec3",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "alias:Vec3",
+        "observedVia": "Vec3",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "expectationGaps": {
+      "transform-equals": {
+        "compared": 2,
+        "graph": 2,
+        "missing": []
+      },
+      "material-property": {
+        "compared": 0,
+        "graph": 2,
+        "missing": [
+          "Main Camera",
+          "Main Light"
+        ]
+      },
+      "asset-loaded": {
+        "paths": 1,
+        "specAssets": 1,
+        "kinds": 0
+      }
+    },
+    "specDimensions": {
+      "ready": [
+        "scene-ready"
+      ],
+      "functional": [
+        "node-exists",
+        "capability-status",
+        "no-runtime-error",
+        "asset-loaded",
+        "transform-equals"
+      ],
+      "interaction": [],
+      "visual": [],
+      "lifecycle": [],
+      "capability": [
+        "capability-status"
+      ]
+    },
+    "validatorResults": [
+      {
+        "validatorId": "scene-ready",
+        "state": "PASS",
+        "detail": "sceneId=scene-1 nodeCount=3"
+      },
+      {
+        "validatorId": "node-exists",
+        "state": "PASS",
+        "detail": "2 expected nodes present"
+      },
+      {
+        "validatorId": "asset-loaded",
+        "state": "PASS",
+        "detail": "assets/draco.glb=1292B counts=3 | 1 asset paths proven fetched"
+      },
+      {
+        "validatorId": "transform-equals",
+        "state": "PASS",
+        "detail": "4 declared components matched (nodes 2/2 in graph) | coverage 2/2 nodes authored"
+      },
+      {
+        "validatorId": "no-runtime-error",
+        "state": "PASS",
+        "detail": "clean"
+      },
+      {
+        "validatorId": "capability-status",
+        "state": "PASS",
+        "detail": "KHR_draco_mesh_compression=decoder-required"
+      }
+    ],
+    "scenarioProbe": null,
+    "probeContracts": null,
+    "lifecycleReport": null,
+    "networkAssetsScope": "recorded-server-responses",
+    "networkAssets": [
+      {
+        "path": "/examples/gltf-draco/index.html",
+        "status": 200,
+        "bytes": 463,
+        "observation": "server-response",
+        "sha256": "00b729a04832b332cc494be6cd49dff6a57ef7ca7dfe50e95182986fc968c4e1",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": {
+            "path": "examples/gltf-draco/index.html",
+            "sha256": "195d258533be770e2f6070fdbf3f4027a79c78dfb21db530d0890fa9dae996d9"
+          }
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/00b729a04832b332cc494be6cd49dff6a57ef7ca7dfe50e95182986fc968c4e1.body",
+          "bytes": 463,
+          "sha256": "00b729a04832b332cc494be6cd49dff6a57ef7ca7dfe50e95182986fc968c4e1"
+        }
+      },
+      {
+        "path": "/examples/gltf-draco/src/main.ts",
+        "status": 200,
+        "bytes": 2587,
+        "observation": "server-response",
+        "sha256": "cba58dc9d3ce208835a3dfafe0b466b16bcb45f72d72208b7aa4efb3cbe84f17",
+        "source": {
+          "path": "examples/gltf-draco/src/main.ts",
+          "sha256": "c67b1f0b6c13e9dc646cbe8d79e817c358bf17bc844843010640e886bfd2d3d3",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/cba58dc9d3ce208835a3dfafe0b466b16bcb45f72d72208b7aa4efb3cbe84f17.body",
+          "bytes": 2587,
+          "sha256": "cba58dc9d3ce208835a3dfafe0b466b16bcb45f72d72208b7aa4efb3cbe84f17"
+        }
+      },
+      {
+        "path": "/__bench-prelude.js",
+        "status": 200,
+        "bytes": 1930,
+        "observation": "server-response",
+        "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+          "bytes": 1930,
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+        }
+      },
+      {
+        "path": "/examples/gltf-draco/cocosair.traced.js",
+        "status": 200,
+        "bytes": 70327,
+        "observation": "server-response",
+        "sha256": "29a098e3882fbd1594eede60d51ca73509785b19deade98902ec3508cbf2cdb0",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": null
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/29a098e3882fbd1594eede60d51ca73509785b19deade98902ec3508cbf2cdb0.body",
+          "bytes": 70327,
+          "sha256": "29a098e3882fbd1594eede60d51ca73509785b19deade98902ec3508cbf2cdb0"
+        }
+      },
+      {
+        "path": "/build/cocosair.module.js",
+        "status": 200,
+        "bytes": 9578780,
+        "observation": "server-response",
+        "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+        "source": {
+          "path": "build/cocosair.module.js",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "kind": "repository-build"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+          "bytes": 9578780,
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+        }
+      },
+      {
+        "path": "/examples/gltf-draco/assets/draco.glb",
+        "status": 200,
+        "bytes": 992,
+        "observation": "server-response",
+        "sha256": "010bf1c7436242b51fbf59b458f950fdaa30f7b358898afde7cb97f0ff58ab50",
+        "source": {
+          "path": "examples/gltf-draco/assets/draco.glb",
+          "sha256": "010bf1c7436242b51fbf59b458f950fdaa30f7b358898afde7cb97f0ff58ab50",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/010bf1c7436242b51fbf59b458f950fdaa30f7b358898afde7cb97f0ff58ab50.body",
+          "bytes": 992,
+          "sha256": "010bf1c7436242b51fbf59b458f950fdaa30f7b358898afde7cb97f0ff58ab50"
+        }
+      },
+      {
+        "path": "/__debug/agent-session.js",
+        "status": 200,
+        "bytes": 178870,
+        "observation": "server-response",
+        "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+          "bytes": 178870,
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+        }
+      }
+    ],
+    "artifact": {
+      "path": "../gallery-main-1798807533369-run2/attempts/gltf-draco/1/images/gltf-draco.png",
+      "bytes": 4786,
+      "hash": "3d0e06e097af4994"
+    },
+    "assetDigests": [
+      {
+        "path": "assets/draco.LICENSE.md",
+        "declared": false,
+        "bytes": 369,
+        "hash": "88e9ddc0b43ac10b",
+        "present": true
+      },
+      {
+        "path": "assets/draco.glb",
+        "declared": true,
+        "bytes": 992,
+        "hash": "010bf1c7436242b5",
+        "present": true
+      }
+    ],
+    "nodeCount": 0,
+    "errors": []
+  }
+}

@@ -1,0 +1,908 @@
+{
+  "schemaVersion": "example-functional-result/2",
+  "id": "water-multipass",
+  "mode": "primary",
+  "completed": true,
+  "result": "PASS",
+  "measuredAt": "2027-01-01T14:15:42.673Z",
+  "output": {
+    "id": "water-multipass",
+    "result": "PASS",
+    "specFingerprint": "a4aad142f1b9",
+    "sourceFingerprint": "557a2bb5a5aced08",
+    "candidateFingerprint": "e274d2d6a0ff997a",
+    "instrumentation": {
+      "name": "cocosair.traced.js",
+      "exports": 747,
+      "unitCount": 4,
+      "bytes": 68380,
+      "hash": "909819669bdedd8e",
+      "notes": [
+        "Material.initialize: no own descriptor on static"
+      ],
+      "observed": 4,
+      "total": 4
+    },
+    "apiProof": [
+      {
+        "api": "Camera",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 10,
+        "reads": 664,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material.initialize",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 47,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "createAirApp",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "utils.createMesh",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 12,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "frozen-namespace-member",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "expectationGaps": {
+      "transform-equals": {
+        "compared": 0,
+        "graph": 7,
+        "missing": [
+          "Main Camera",
+          "Reflection Camera",
+          "Refraction Camera",
+          "Caustic Camera",
+          "Water Surface",
+          "Sand Receiver",
+          "Transparent Fish Fin"
+        ]
+      },
+      "material-property": {
+        "compared": 0,
+        "graph": 7,
+        "missing": [
+          "Main Camera",
+          "Reflection Camera",
+          "Refraction Camera",
+          "Caustic Camera",
+          "Water Surface",
+          "Sand Receiver",
+          "Transparent Fish Fin"
+        ]
+      },
+      "asset-loaded": {
+        "paths": 0,
+        "specAssets": 0,
+        "kinds": 0
+      }
+    },
+    "specDimensions": {
+      "ready": [
+        "scene-ready"
+      ],
+      "functional": [
+        "node-exists",
+        "no-runtime-error"
+      ],
+      "interaction": [
+        "frame-diff"
+      ],
+      "visual": [
+        "visible-frame"
+      ],
+      "lifecycle": [
+        "resource-released"
+      ],
+      "capability": []
+    },
+    "validatorResults": [
+      {
+        "validatorId": "scene-ready",
+        "state": "PASS",
+        "detail": "sceneId=scene-1 nodeCount=62"
+      },
+      {
+        "validatorId": "node-exists",
+        "state": "PASS",
+        "detail": "7 expected nodes present"
+      },
+      {
+        "validatorId": "no-runtime-error",
+        "state": "PASS",
+        "detail": "clean"
+      },
+      {
+        "validatorId": "visible-frame",
+        "state": "PASS",
+        "detail": "litRatio=1.0000"
+      },
+      {
+        "validatorId": "interaction:button-click",
+        "state": "PASS",
+        "detail": "点击「Rain off」已执行 lit=1.0000 differs=true",
+        "stepIndex": 0
+      },
+      {
+        "validatorId": "interaction:frame-diff",
+        "state": "PASS",
+        "detail": "canvas state changed after real input"
+      },
+      {
+        "validatorId": "resource-released",
+        "state": "PASS",
+        "detail": "held=30 leaked=0 reloaded=true litRatio=1.0000 assetUnits=78"
+      }
+    ],
+    "scenarioProbe": null,
+    "probeContracts": null,
+    "lifecycleReport": {
+      "schemaVersion": "example-asset-lifecycle/1",
+      "label": "water-multipass",
+      "held": 30,
+      "released": true,
+      "leaked": [],
+      "reloaded": true,
+      "errors": [],
+      "runs": 1,
+      "settlement": {
+        "release": {
+          "source": "director-update-then-draw",
+          "frames": [
+            251,
+            252
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 19.799999999813735
+        },
+        "reacquire": {
+          "source": "director-update-then-draw",
+          "frames": [
+            253,
+            254
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 13.700000000186265
+        }
+      },
+      "observations": {
+        "released": [
+          {
+            "name": "effect-0",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "effect-1",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "effect-2",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "effect-3",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "effect-4",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "mesh-0",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "mesh-1",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "mesh-2",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "mesh-3",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "mesh-4",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "mesh-5",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "material-0",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "material-1",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "material-2",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "material-3",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "material-4",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "material-5",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "material-6",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "material-7",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "material-8",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "material-9",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "material-10",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "reflection",
+            "valid": false,
+            "predicate": true,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "refraction",
+            "valid": false,
+            "predicate": true,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "caustics",
+            "valid": false,
+            "predicate": true,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "reflection-color-view",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "reflection-depth-view",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "refraction-color-view",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "refraction-depth-view",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "caustics-color-view",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          }
+        ],
+        "reacquired": [
+          {
+            "name": "effect-0",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "effect-1",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "effect-2",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "effect-3",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "effect-4",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "mesh-0",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "mesh-1",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "mesh-2",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "mesh-3",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "mesh-4",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "mesh-5",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "material-0",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 1
+          },
+          {
+            "name": "material-1",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 1
+          },
+          {
+            "name": "material-2",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 1
+          },
+          {
+            "name": "material-3",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 1
+          },
+          {
+            "name": "material-4",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 1
+          },
+          {
+            "name": "material-5",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 1
+          },
+          {
+            "name": "material-6",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 1
+          },
+          {
+            "name": "material-7",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 1
+          },
+          {
+            "name": "material-8",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 1
+          },
+          {
+            "name": "material-9",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 1
+          },
+          {
+            "name": "material-10",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 1
+          },
+          {
+            "name": "reflection",
+            "valid": true,
+            "predicate": true,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "refraction",
+            "valid": true,
+            "predicate": true,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "caustics",
+            "valid": true,
+            "predicate": true,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "reflection-color-view",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "reflection-depth-view",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "refraction-color-view",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "refraction-depth-view",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "caustics-color-view",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": null
+          }
+        ]
+      }
+    },
+    "networkAssetsScope": "recorded-server-responses",
+    "networkAssets": [
+      {
+        "path": "/examples/water-multipass/index.html",
+        "status": 200,
+        "bytes": 3054,
+        "observation": "server-response",
+        "sha256": "ff259110db1dbb54f47953003f330f926a2152a690c547a42f1132d06a3dd0eb",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": {
+            "path": "examples/water-multipass/index.html",
+            "sha256": "fab2955a846c755be1a64083bcdebea53e5c0428dde7129e9c5687d0ad3e4040"
+          }
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/ff259110db1dbb54f47953003f330f926a2152a690c547a42f1132d06a3dd0eb.body",
+          "bytes": 3054,
+          "sha256": "ff259110db1dbb54f47953003f330f926a2152a690c547a42f1132d06a3dd0eb"
+        }
+      },
+      {
+        "path": "/examples/water-multipass/src/main.ts",
+        "status": 200,
+        "bytes": 26584,
+        "observation": "server-response",
+        "sha256": "67650e04317c9616021797b9631bb83725741abef7f3a1df7b91872c4efe2974",
+        "source": {
+          "path": "examples/water-multipass/src/main.ts",
+          "sha256": "dcca27a41321fd442a0c22984f7f8503060d93d7de03b2232c178a2ca2e287eb",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/67650e04317c9616021797b9631bb83725741abef7f3a1df7b91872c4efe2974.body",
+          "bytes": 26584,
+          "sha256": "67650e04317c9616021797b9631bb83725741abef7f3a1df7b91872c4efe2974"
+        }
+      },
+      {
+        "path": "/__bench-prelude.js",
+        "status": 200,
+        "bytes": 1930,
+        "observation": "server-response",
+        "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+          "bytes": 1930,
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+        }
+      },
+      {
+        "path": "/examples/water-multipass/cocosair.traced.js",
+        "status": 200,
+        "bytes": 69446,
+        "observation": "server-response",
+        "sha256": "909819669bdedd8ebc2a53979a891174c433e08072ec3142aaf49c2bd8cb287c",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": null
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/909819669bdedd8ebc2a53979a891174c433e08072ec3142aaf49c2bd8cb287c.body",
+          "bytes": 69446,
+          "sha256": "909819669bdedd8ebc2a53979a891174c433e08072ec3142aaf49c2bd8cb287c"
+        }
+      },
+      {
+        "path": "/build/cocosair.module.js",
+        "status": 200,
+        "bytes": 9578780,
+        "observation": "server-response",
+        "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+        "source": {
+          "path": "build/cocosair.module.js",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "kind": "repository-build"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+          "bytes": 9578780,
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+        }
+      },
+      {
+        "path": "/examples/water-multipass/scene.effect.json",
+        "status": 200,
+        "bytes": 6987,
+        "observation": "server-response",
+        "sha256": "66fb116f476d2c960d3b59d64585bbb29dfbc8400f362e3fed8c950df54150b3",
+        "source": {
+          "path": "examples/water-multipass/scene.effect.json",
+          "sha256": "66fb116f476d2c960d3b59d64585bbb29dfbc8400f362e3fed8c950df54150b3",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/66fb116f476d2c960d3b59d64585bbb29dfbc8400f362e3fed8c950df54150b3.body",
+          "bytes": 6987,
+          "sha256": "66fb116f476d2c960d3b59d64585bbb29dfbc8400f362e3fed8c950df54150b3"
+        }
+      },
+      {
+        "path": "/__debug/agent-session.js",
+        "status": 200,
+        "bytes": 178870,
+        "observation": "server-response",
+        "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+          "bytes": 178870,
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+        }
+      },
+      {
+        "path": "/examples/water-multipass/water.effect.json",
+        "status": 200,
+        "bytes": 14493,
+        "observation": "server-response",
+        "sha256": "c2cdb872e4dd0d6ba64d95c68495cdcaf626f486f368dbf1a24876f151403e9b",
+        "source": {
+          "path": "examples/water-multipass/water.effect.json",
+          "sha256": "c2cdb872e4dd0d6ba64d95c68495cdcaf626f486f368dbf1a24876f151403e9b",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/c2cdb872e4dd0d6ba64d95c68495cdcaf626f486f368dbf1a24876f151403e9b.body",
+          "bytes": 14493,
+          "sha256": "c2cdb872e4dd0d6ba64d95c68495cdcaf626f486f368dbf1a24876f151403e9b"
+        }
+      },
+      {
+        "path": "/examples/water-multipass/caustic.effect.json",
+        "status": 200,
+        "bytes": 9610,
+        "observation": "server-response",
+        "sha256": "63e226bc336f996e95e5feb4d29d10848de0795a1c01ff9600fe0d44c93bffba",
+        "source": {
+          "path": "examples/water-multipass/caustic.effect.json",
+          "sha256": "63e226bc336f996e95e5feb4d29d10848de0795a1c01ff9600fe0d44c93bffba",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/63e226bc336f996e95e5feb4d29d10848de0795a1c01ff9600fe0d44c93bffba.body",
+          "bytes": 9610,
+          "sha256": "63e226bc336f996e95e5feb4d29d10848de0795a1c01ff9600fe0d44c93bffba"
+        }
+      },
+      {
+        "path": "/examples/water-multipass/debug.effect.json",
+        "status": 200,
+        "bytes": 6567,
+        "observation": "server-response",
+        "sha256": "423e52fc681e7cab7375a169d0f06dbba29ef7416f11f9c33f5cfd3b230ff0a0",
+        "source": {
+          "path": "examples/water-multipass/debug.effect.json",
+          "sha256": "423e52fc681e7cab7375a169d0f06dbba29ef7416f11f9c33f5cfd3b230ff0a0",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/423e52fc681e7cab7375a169d0f06dbba29ef7416f11f9c33f5cfd3b230ff0a0.body",
+          "bytes": 6567,
+          "sha256": "423e52fc681e7cab7375a169d0f06dbba29ef7416f11f9c33f5cfd3b230ff0a0"
+        }
+      },
+      {
+        "path": "/examples/water-multipass/overlay.effect.json",
+        "status": 200,
+        "bytes": 5279,
+        "observation": "server-response",
+        "sha256": "8fc04d2af9e441d80543cd7cb883a4f36fca70d21ec45cdbeb8924391c5d1643",
+        "source": {
+          "path": "examples/water-multipass/overlay.effect.json",
+          "sha256": "8fc04d2af9e441d80543cd7cb883a4f36fca70d21ec45cdbeb8924391c5d1643",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/8fc04d2af9e441d80543cd7cb883a4f36fca70d21ec45cdbeb8924391c5d1643.body",
+          "bytes": 5279,
+          "sha256": "8fc04d2af9e441d80543cd7cb883a4f36fca70d21ec45cdbeb8924391c5d1643"
+        }
+      }
+    ],
+    "artifact": {
+      "path": "../gallery-main-1798807533369-run2/attempts/water-multipass/1/images/water-multipass.png",
+      "bytes": 163420,
+      "hash": "d0ef36555b7e0cf3"
+    },
+    "assetDigests": [],
+    "nodeCount": 0,
+    "errors": []
+  }
+}

@@ -538,18 +538,15 @@ export class Repeat extends ActionInterval {
                 this._total++;
             }
 
-            // don't set a instant action back or update it, it has no use because it has no duration
-            if (!this._actionInstant) {
-                if (this._total === locTimes) {
-                    locInnerAction.stop();
-                } else {
-                    // issue #390 prevent jerk, use right update
-                    locInnerAction.update(dt - (locNextDt - locInnerAction.getDurationScaled() / locDuration));
-                }
+            if (this._actionInstant) return;
+            if (this._total === locTimes) {
+                locInnerAction.stop();
+                return;
             }
-        } else {
-            locInnerAction.update((dt * locTimes) % 1.0);
         }
+        // dt spans all repetitions. Keep an exact endpoint until the next tick
+        // crosses it; modulo could wrap to zero just before _nextDt.
+        locInnerAction.update(Math.min(1, Math.max(0, dt * locTimes - this._total)));
     }
 
     override isDone (): boolean {

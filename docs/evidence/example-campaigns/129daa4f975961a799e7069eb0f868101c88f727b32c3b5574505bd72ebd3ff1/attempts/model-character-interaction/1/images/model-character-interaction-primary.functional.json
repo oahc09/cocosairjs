@@ -1,0 +1,1416 @@
+{
+  "schemaVersion": "example-functional-result/2",
+  "id": "model-character-interaction",
+  "mode": "primary",
+  "completed": true,
+  "result": "PASS",
+  "measuredAt": "2027-01-01T14:01:52.669Z",
+  "output": {
+    "id": "model-character-interaction",
+    "result": "PASS",
+    "specFingerprint": "1e712e56bb86",
+    "sourceFingerprint": "32b3409124678f98",
+    "candidateFingerprint": "e274d2d6a0ff997a",
+    "instrumentation": {
+      "name": "cocosair.traced.js",
+      "exports": 747,
+      "unitCount": 45,
+      "bytes": 72427,
+      "hash": "0329cf5a19189563",
+      "notes": [
+        "Animation.getState: no own descriptor on static",
+        "Animation.pause: no own descriptor on static",
+        "Animation.play: no own descriptor on static",
+        "Animation.resume: no own descriptor on static",
+        "AnimationClip.wrapMode: no own descriptor on static",
+        "AnimationClip.wrapMode: no own descriptor on prototype",
+        "Camera.screenPointToRay: no own descriptor on static",
+        "EventTouch.getLocation: no own descriptor on static",
+        "GLTFAsset.animations: no own descriptor on static",
+        "GLTFAsset.destroy: no own descriptor on static",
+        "GLTFAsset.images: no own descriptor on static",
+        "GLTFAsset.images: no own descriptor on prototype",
+        "GLTFAsset.instantiate: no own descriptor on static",
+        "GLTFAsset.materials: no own descriptor on static",
+        "GLTFAsset.meshes: no own descriptor on static",
+        "GLTFAsset.owned: no own descriptor on static",
+        "GLTFAsset.owned: no own descriptor on prototype",
+        "GLTFAsset.sceneNames: no own descriptor on static",
+        "GLTFAsset.sceneNames: no own descriptor on prototype",
+        "GLTFAsset.skeletons: no own descriptor on static",
+        "GLTFAsset.textures: no own descriptor on static",
+        "GLTFLoader.parseAsync: no own descriptor on static",
+        "Material.initialize: no own descriptor on static",
+        "Material.setProperty: no own descriptor on static",
+        "Node.addChild: no own descriptor on static",
+        "Node.getComponent: no own descriptor on static",
+        "Node.getComponentInChildren: no own descriptor on static",
+        "Node.setPosition: no own descriptor on static",
+        "Node.walk: no own descriptor on static",
+        "Renderer.setSharedMaterial: no own descriptor on static"
+      ],
+      "observed": 45,
+      "total": 45
+    },
+    "apiProof": [
+      {
+        "api": "Animation",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 73,
+        "via": "read",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "animation-playing",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Animation.getState",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 10,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "animation-playing",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Animation.pause",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "animation-playing",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Animation.play",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "animation-playing",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Animation.resume",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "animation-playing",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "AnimationClip",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 9,
+        "via": "read",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "animation-playing",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "AnimationClip.wrapMode",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 3,
+        "via": "read",
+        "mechanism": "instance-data-property",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "animation-playing",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Camera",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 16,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Camera.screenPointToRay",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "frame-diff",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "DirectionalLight",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 14,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "EventTouch.getLocation",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "frame-diff",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "GLTFAsset.animations",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 4,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "asset-loaded",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "GLTFAsset.destroy",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "resource-released",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "GLTFAsset.images",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 3,
+        "via": "read",
+        "mechanism": "instance-data-property",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "asset-loaded",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "GLTFAsset.instantiate",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "asset-loaded",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "GLTFAsset.materials",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "asset-loaded",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "GLTFAsset.meshes",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 7,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "asset-loaded",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "GLTFAsset.owned",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 20,
+        "via": "read",
+        "mechanism": "instance-data-property",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "asset-loaded",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "GLTFAsset.sceneNames",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 8,
+        "via": "read",
+        "mechanism": "instance-data-property",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "asset-loaded",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "GLTFAsset.skeletons",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 7,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "asset-loaded",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "GLTFAsset.textures",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 4,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "asset-loaded",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "GLTFLoader",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "asset-loaded",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "GLTFLoader.parseAsync",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "asset-loaded",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Input",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 3,
+        "via": "read",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "frame-diff",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Layers",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 1,
+        "via": "read",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 6,
+        "reads": 12,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material.initialize",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 33,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Material.setProperty",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 94,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 64,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.addChild",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 14,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.getComponent",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 102,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "harnessCalls": 12,
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.getComponentInChildren",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 3,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.setPosition",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 5,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "transform-equals",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Node.walk",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 23,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Renderer.setSharedMaterial",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 8,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "prototype",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "frame-diff",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "Scene",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "SkinnedMeshRenderer",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 54,
+        "via": "read",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "node-exists",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "createAirApp",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 1,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "scene-ready",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "geometry.AABB",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 2,
+        "via": "call",
+        "mechanism": "frozen-namespace-class",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "frame-diff",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "geometry.Ray",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 2,
+        "reads": 2,
+        "via": "call",
+        "mechanism": "frozen-namespace-class",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "frame-diff",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "geometry.intersect",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 2,
+        "via": "read",
+        "mechanism": "data-property",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "frame-diff",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "input",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 0,
+        "reads": 3,
+        "via": "read",
+        "mechanism": "export-object",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "frame-diff",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "isValid",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 58,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "export-wrapper",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "resource-released",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "math.Color",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 7,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "alias:Color",
+        "observedVia": "Color",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "visible-frame",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "api": "math.Vec3",
+        "proof": "verified",
+        "state": "executed",
+        "calls": 6,
+        "reads": 0,
+        "via": "call",
+        "mechanism": "alias:Vec3",
+        "observedVia": "Vec3",
+        "bound": true,
+        "bindings": [
+          {
+            "validator": "transform-equals",
+            "passed": true,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "expectationGaps": {
+      "transform-equals": {
+        "compared": 3,
+        "graph": 3,
+        "missing": []
+      },
+      "material-property": {
+        "compared": 0,
+        "graph": 3,
+        "missing": [
+          "Main Camera",
+          "Main Light",
+          "CharA"
+        ]
+      },
+      "asset-loaded": {
+        "paths": 5,
+        "specAssets": 5,
+        "kinds": 0
+      }
+    },
+    "specDimensions": {
+      "ready": [
+        "scene-ready"
+      ],
+      "functional": [
+        "node-exists",
+        "transform-equals",
+        "asset-loaded",
+        "animation-playing",
+        "no-runtime-error"
+      ],
+      "interaction": [
+        "frame-diff"
+      ],
+      "visual": [
+        "visible-frame",
+        "frame-diff"
+      ],
+      "lifecycle": [
+        "resource-released"
+      ],
+      "capability": []
+    },
+    "validatorResults": [
+      {
+        "validatorId": "scene-ready",
+        "state": "PASS",
+        "detail": "sceneId=scene-1 nodeCount=7"
+      },
+      {
+        "validatorId": "node-exists",
+        "state": "PASS",
+        "detail": "3 expected nodes present"
+      },
+      {
+        "validatorId": "asset-loaded",
+        "state": "PASS",
+        "detail": "assets/SimpleSkin.gltf=3820B,assets/SimpleSkin_animation.bin=540B,assets/SimpleSkin_geometry.bin=468B,assets/SimpleSkin_inverseBindMatrices.bin=428B,assets/SimpleSkin_skinningData.bin=620B counts=11 |"
+      },
+      {
+        "validatorId": "transform-equals",
+        "state": "PASS",
+        "detail": "4 declared components matched (nodes 3/3 in graph) | coverage 3/3 nodes authored + 1 grounded exclusions"
+      },
+      {
+        "validatorId": "no-runtime-error",
+        "state": "PASS",
+        "detail": "clean"
+      },
+      {
+        "validatorId": "animation-playing",
+        "state": "PASS",
+        "detail": "animated frames differ"
+      },
+      {
+        "validatorId": "frame-diff",
+        "state": "PASS",
+        "detail": "frame pixels change over time"
+      },
+      {
+        "validatorId": "visible-frame",
+        "state": "PASS",
+        "detail": "litRatio=0.0568"
+      },
+      {
+        "validatorId": "interaction:frame-diff",
+        "state": "PASS",
+        "detail": "canvas state changed after real input"
+      },
+      {
+        "validatorId": "resource-released",
+        "state": "PASS",
+        "detail": "held=4 leaked=0 reloaded=true litRatio=0.0580 assetUnits=11"
+      }
+    ],
+    "scenarioProbe": {
+      "id": "model-character-interaction",
+      "ready": true,
+      "ok": true,
+      "clickPhaseDone": false,
+      "checks": [
+        {
+          "name": "two-instances-animated",
+          "ok": true,
+          "detail": "animA=true animB=true"
+        },
+        {
+          "name": "clip-wrap-mode-readback",
+          "ok": true,
+          "detail": "both instances use Loop wrap mode"
+        },
+        {
+          "name": "animation-clock-started",
+          "ok": true,
+          "detail": "tA=0.139（8s 内动画时钟未起步）"
+        },
+        {
+          "name": "independent-animation-clocks",
+          "ok": true,
+          "detail": "tA=0.600 tB=1.479 ratio=2.46"
+        },
+        {
+          "name": "pause-freezes-time",
+          "ok": true,
+          "detail": "paused=1.479 after320ms=1.479"
+        },
+        {
+          "name": "resume-advances-time",
+          "ok": true,
+          "detail": "still=1.479 resumed=2.113"
+        },
+        {
+          "name": "instanceB-disposed",
+          "ok": true,
+          "detail": "isValid(CharB root)=false"
+        },
+        {
+          "name": "charA-unaffected-by-B-release",
+          "ok": true,
+          "detail": "tA 1.373 → 1.773"
+        }
+      ],
+      "state": {
+        "assetFace": {
+          "animations": 1,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 0,
+          "skeletons": 1,
+          "images": 0,
+          "sceneNames": [
+            "scene_0"
+          ],
+          "owned": "object"
+        },
+        "timeline": {
+          "clipName": "animation_0",
+          "tA": 1.772699999999954,
+          "tB": 2.1130000000004645,
+          "charBValid": false,
+          "charAValid": true,
+          "clicks": 0
+        }
+      }
+    },
+    "probeContracts": null,
+    "lifecycleReport": {
+      "schemaVersion": "example-asset-lifecycle/1",
+      "label": "model-character-interaction",
+      "held": 4,
+      "released": true,
+      "leaked": [],
+      "reloaded": true,
+      "errors": [],
+      "runs": 1,
+      "settlement": {
+        "release": {
+          "source": "director-update-then-draw",
+          "frames": [
+            298,
+            299
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 25
+        },
+        "reacquire": {
+          "source": "director-update-then-draw",
+          "frames": [
+            301,
+            302
+          ],
+          "cycles": 2,
+          "completed": true,
+          "deadlineMs": 8000,
+          "elapsedMs": 29.300000000046566
+        }
+      },
+      "observations": {
+        "released": [
+          {
+            "name": "GLTFAsset(SimpleSkin)",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "instanceA.root",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": null,
+            "passCount": null
+          },
+          {
+            "name": "Material(normal)",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          },
+          {
+            "name": "Material(highlight)",
+            "valid": false,
+            "predicate": false,
+            "released": true,
+            "refCount": 0,
+            "passCount": null
+          }
+        ],
+        "reacquired": [
+          {
+            "name": "GLTFAsset(SimpleSkin)",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 1,
+            "passCount": null
+          },
+          {
+            "name": "instanceA.root",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": null,
+            "passCount": null
+          },
+          {
+            "name": "Material(normal)",
+            "valid": true,
+            "predicate": false,
+            "released": false,
+            "refCount": 0,
+            "passCount": 6
+          }
+        ]
+      }
+    },
+    "networkAssetsScope": "recorded-server-responses",
+    "networkAssets": [
+      {
+        "path": "/examples/model-character-interaction/index.html",
+        "status": 200,
+        "bytes": 1355,
+        "observation": "server-response",
+        "sha256": "87d96799c5b04a1d4547c50af4a8c151a454b92505e0cf3cb7e3aba1440c82ec",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": {
+            "path": "examples/model-character-interaction/index.html",
+            "sha256": "6e078bc6cff93708459721ed5a5239a4ab16b70c5553f60761414ddec97172bb"
+          }
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/87d96799c5b04a1d4547c50af4a8c151a454b92505e0cf3cb7e3aba1440c82ec.body",
+          "bytes": 1355,
+          "sha256": "87d96799c5b04a1d4547c50af4a8c151a454b92505e0cf3cb7e3aba1440c82ec"
+        }
+      },
+      {
+        "path": "/examples/model-character-interaction/src/main.ts",
+        "status": 200,
+        "bytes": 16057,
+        "observation": "server-response",
+        "sha256": "d7234ef56356183e2cb812bbf0d2c9e19ae3477fb1d06c5a67ed630eb15471cb",
+        "source": {
+          "path": "examples/model-character-interaction/src/main.ts",
+          "sha256": "386c8047c0aa6368b10c90308fc333d8e3fd7a40b5f7cd3cd9d8933502c4251e",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/d7234ef56356183e2cb812bbf0d2c9e19ae3477fb1d06c5a67ed630eb15471cb.body",
+          "bytes": 16057,
+          "sha256": "d7234ef56356183e2cb812bbf0d2c9e19ae3477fb1d06c5a67ed630eb15471cb"
+        }
+      },
+      {
+        "path": "/__bench-prelude.js",
+        "status": 200,
+        "bytes": 1930,
+        "observation": "server-response",
+        "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+          "bytes": 1930,
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+        }
+      },
+      {
+        "path": "/examples/model-character-interaction/cocosair.traced.js",
+        "status": 200,
+        "bytes": 73493,
+        "observation": "server-response",
+        "sha256": "0329cf5a1918956333f7ddef85104553972db639ec9741bfa0d4b9b0733b3ff5",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/verify/example-spec-browser.cjs",
+          "original": null
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/0329cf5a1918956333f7ddef85104553972db639ec9741bfa0d4b9b0733b3ff5.body",
+          "bytes": 73493,
+          "sha256": "0329cf5a1918956333f7ddef85104553972db639ec9741bfa0d4b9b0733b3ff5"
+        }
+      },
+      {
+        "path": "/build/cocosair.module.js",
+        "status": 200,
+        "bytes": 9578780,
+        "observation": "server-response",
+        "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+        "source": {
+          "path": "build/cocosair.module.js",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "kind": "repository-build"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+          "bytes": 9578780,
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+        }
+      },
+      {
+        "path": "/__debug/agent-session.js",
+        "status": 200,
+        "bytes": 178870,
+        "observation": "server-response",
+        "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+        "source": {
+          "kind": "generated",
+          "generator": "tools/benchmark/runner/browser-runtime.cjs"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+          "bytes": 178870,
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+        }
+      },
+      {
+        "path": "/examples/model-character-interaction/assets/SimpleSkin.gltf",
+        "status": 200,
+        "bytes": 3520,
+        "observation": "server-response",
+        "sha256": "22157038326bb2b0fe24c1ac985dd5eb2c1acab3cf23bb3a54e094baef91d1b9",
+        "source": {
+          "path": "examples/model-character-interaction/assets/SimpleSkin.gltf",
+          "sha256": "22157038326bb2b0fe24c1ac985dd5eb2c1acab3cf23bb3a54e094baef91d1b9",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/22157038326bb2b0fe24c1ac985dd5eb2c1acab3cf23bb3a54e094baef91d1b9.body",
+          "bytes": 3520,
+          "sha256": "22157038326bb2b0fe24c1ac985dd5eb2c1acab3cf23bb3a54e094baef91d1b9"
+        }
+      },
+      {
+        "path": "/examples/model-character-interaction/assets/SimpleSkin_geometry.bin",
+        "status": 200,
+        "bytes": 168,
+        "observation": "server-response",
+        "sha256": "35f0ca6bc07976c0aadc163d4737758989cfcc9870a99800004c4478fe698b63",
+        "source": {
+          "path": "examples/model-character-interaction/assets/SimpleSkin_geometry.bin",
+          "sha256": "35f0ca6bc07976c0aadc163d4737758989cfcc9870a99800004c4478fe698b63",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/35f0ca6bc07976c0aadc163d4737758989cfcc9870a99800004c4478fe698b63.body",
+          "bytes": 168,
+          "sha256": "35f0ca6bc07976c0aadc163d4737758989cfcc9870a99800004c4478fe698b63"
+        }
+      },
+      {
+        "path": "/examples/model-character-interaction/assets/SimpleSkin_skinningData.bin",
+        "status": 200,
+        "bytes": 320,
+        "observation": "server-response",
+        "sha256": "413bc8a8c0da673df767874e6f05f0b00c9261756a08586b9d555bd5535414b5",
+        "source": {
+          "path": "examples/model-character-interaction/assets/SimpleSkin_skinningData.bin",
+          "sha256": "413bc8a8c0da673df767874e6f05f0b00c9261756a08586b9d555bd5535414b5",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/413bc8a8c0da673df767874e6f05f0b00c9261756a08586b9d555bd5535414b5.body",
+          "bytes": 320,
+          "sha256": "413bc8a8c0da673df767874e6f05f0b00c9261756a08586b9d555bd5535414b5"
+        }
+      },
+      {
+        "path": "/examples/model-character-interaction/assets/SimpleSkin_inverseBindMatrices.bin",
+        "status": 200,
+        "bytes": 128,
+        "observation": "server-response",
+        "sha256": "5844ab221cd2ad367420a248f6387b46e5f8498604427730a37ee96b4d4ec599",
+        "source": {
+          "path": "examples/model-character-interaction/assets/SimpleSkin_inverseBindMatrices.bin",
+          "sha256": "5844ab221cd2ad367420a248f6387b46e5f8498604427730a37ee96b4d4ec599",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/5844ab221cd2ad367420a248f6387b46e5f8498604427730a37ee96b4d4ec599.body",
+          "bytes": 128,
+          "sha256": "5844ab221cd2ad367420a248f6387b46e5f8498604427730a37ee96b4d4ec599"
+        }
+      },
+      {
+        "path": "/examples/model-character-interaction/assets/SimpleSkin_animation.bin",
+        "status": 200,
+        "bytes": 240,
+        "observation": "server-response",
+        "sha256": "ff21b1bc3d0abbe53f7665060ec6c22d873b6e85a7669171a2b6b8ae01c39347",
+        "source": {
+          "path": "examples/model-character-interaction/assets/SimpleSkin_animation.bin",
+          "sha256": "ff21b1bc3d0abbe53f7665060ec6c22d873b6e85a7669171a2b6b8ae01c39347",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/ff21b1bc3d0abbe53f7665060ec6c22d873b6e85a7669171a2b6b8ae01c39347.body",
+          "bytes": 240,
+          "sha256": "ff21b1bc3d0abbe53f7665060ec6c22d873b6e85a7669171a2b6b8ae01c39347"
+        }
+      },
+      {
+        "path": "/examples/model-character-interaction/assets/SimpleSkin.gltf",
+        "status": 200,
+        "bytes": 3520,
+        "observation": "server-response",
+        "sha256": "22157038326bb2b0fe24c1ac985dd5eb2c1acab3cf23bb3a54e094baef91d1b9",
+        "source": {
+          "path": "examples/model-character-interaction/assets/SimpleSkin.gltf",
+          "sha256": "22157038326bb2b0fe24c1ac985dd5eb2c1acab3cf23bb3a54e094baef91d1b9",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/22157038326bb2b0fe24c1ac985dd5eb2c1acab3cf23bb3a54e094baef91d1b9.body",
+          "bytes": 3520,
+          "sha256": "22157038326bb2b0fe24c1ac985dd5eb2c1acab3cf23bb3a54e094baef91d1b9"
+        }
+      },
+      {
+        "path": "/examples/model-character-interaction/assets/SimpleSkin_geometry.bin",
+        "status": 200,
+        "bytes": 168,
+        "observation": "server-response",
+        "sha256": "35f0ca6bc07976c0aadc163d4737758989cfcc9870a99800004c4478fe698b63",
+        "source": {
+          "path": "examples/model-character-interaction/assets/SimpleSkin_geometry.bin",
+          "sha256": "35f0ca6bc07976c0aadc163d4737758989cfcc9870a99800004c4478fe698b63",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/35f0ca6bc07976c0aadc163d4737758989cfcc9870a99800004c4478fe698b63.body",
+          "bytes": 168,
+          "sha256": "35f0ca6bc07976c0aadc163d4737758989cfcc9870a99800004c4478fe698b63"
+        }
+      },
+      {
+        "path": "/examples/model-character-interaction/assets/SimpleSkin_skinningData.bin",
+        "status": 200,
+        "bytes": 320,
+        "observation": "server-response",
+        "sha256": "413bc8a8c0da673df767874e6f05f0b00c9261756a08586b9d555bd5535414b5",
+        "source": {
+          "path": "examples/model-character-interaction/assets/SimpleSkin_skinningData.bin",
+          "sha256": "413bc8a8c0da673df767874e6f05f0b00c9261756a08586b9d555bd5535414b5",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/413bc8a8c0da673df767874e6f05f0b00c9261756a08586b9d555bd5535414b5.body",
+          "bytes": 320,
+          "sha256": "413bc8a8c0da673df767874e6f05f0b00c9261756a08586b9d555bd5535414b5"
+        }
+      },
+      {
+        "path": "/examples/model-character-interaction/assets/SimpleSkin_inverseBindMatrices.bin",
+        "status": 200,
+        "bytes": 128,
+        "observation": "server-response",
+        "sha256": "5844ab221cd2ad367420a248f6387b46e5f8498604427730a37ee96b4d4ec599",
+        "source": {
+          "path": "examples/model-character-interaction/assets/SimpleSkin_inverseBindMatrices.bin",
+          "sha256": "5844ab221cd2ad367420a248f6387b46e5f8498604427730a37ee96b4d4ec599",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/5844ab221cd2ad367420a248f6387b46e5f8498604427730a37ee96b4d4ec599.body",
+          "bytes": 128,
+          "sha256": "5844ab221cd2ad367420a248f6387b46e5f8498604427730a37ee96b4d4ec599"
+        }
+      },
+      {
+        "path": "/examples/model-character-interaction/assets/SimpleSkin_animation.bin",
+        "status": 200,
+        "bytes": 240,
+        "observation": "server-response",
+        "sha256": "ff21b1bc3d0abbe53f7665060ec6c22d873b6e85a7669171a2b6b8ae01c39347",
+        "source": {
+          "path": "examples/model-character-interaction/assets/SimpleSkin_animation.bin",
+          "sha256": "ff21b1bc3d0abbe53f7665060ec6c22d873b6e85a7669171a2b6b8ae01c39347",
+          "kind": "isolated-workspace"
+        },
+        "bodyArtifact": {
+          "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/ff21b1bc3d0abbe53f7665060ec6c22d873b6e85a7669171a2b6b8ae01c39347.body",
+          "bytes": 240,
+          "sha256": "ff21b1bc3d0abbe53f7665060ec6c22d873b6e85a7669171a2b6b8ae01c39347"
+        }
+      }
+    ],
+    "artifact": {
+      "path": "../gallery-main-1798807533369-run2/attempts/model-character-interaction/1/images/model-character-interaction.png",
+      "bytes": 6534,
+      "hash": "f99a60b9cb96888b"
+    },
+    "assetDigests": [
+      {
+        "path": "assets/SimpleSkin.LICENSE.md",
+        "declared": false,
+        "bytes": 316,
+        "hash": "2f6560ab0c37fad1",
+        "present": true
+      },
+      {
+        "path": "assets/SimpleSkin.gltf",
+        "declared": true,
+        "bytes": 3520,
+        "hash": "22157038326bb2b0",
+        "present": true
+      },
+      {
+        "path": "assets/SimpleSkin_animation.bin",
+        "declared": true,
+        "bytes": 240,
+        "hash": "ff21b1bc3d0abbe5",
+        "present": true
+      },
+      {
+        "path": "assets/SimpleSkin_geometry.bin",
+        "declared": true,
+        "bytes": 168,
+        "hash": "35f0ca6bc07976c0",
+        "present": true
+      },
+      {
+        "path": "assets/SimpleSkin_inverseBindMatrices.bin",
+        "declared": true,
+        "bytes": 128,
+        "hash": "5844ab221cd2ad36",
+        "present": true
+      },
+      {
+        "path": "assets/SimpleSkin_skinningData.bin",
+        "declared": true,
+        "bytes": 320,
+        "hash": "413bc8a8c0da673d",
+        "present": true
+      }
+    ],
+    "nodeCount": 0,
+    "errors": []
+  }
+}

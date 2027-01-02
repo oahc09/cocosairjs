@@ -1,0 +1,237 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// ../../../tmp/v11-example-1DCgnT/examples/math-vec4-arithmetic/src/instance-contract.ts
+var instance_contract_exports = {};
+__export(instance_contract_exports, {
+  verifyVec4InstanceContract: () => verifyVec4InstanceContract
+});
+import { Mat4, Vec4 } from "cocosair";
+function verifyVec4InstanceContract() {
+  const probe2 = { ready: false, ok: false, checks: [] };
+  window.__trialProbe = probe2;
+  const near = (actual, expected) => Math.abs(actual - expected) < 1e-5;
+  const check = (name, ok, detail = "") => probe2.checks.push({ name, ok, detail });
+  try {
+    const original = new Vec4(2, 3, 4, 5);
+    const clone = original.clone();
+    check(
+      "clone",
+      clone !== original && near(clone.x, 2) && near(clone.y, 3) && near(clone.z, 4) && near(clone.w, 5)
+    );
+    const setTarget = new Vec4();
+    check(
+      "set",
+      setTarget.set(2, 3, 4, 5) === setTarget && near(setTarget.x, 2) && near(setTarget.y, 3) && near(setTarget.z, 4) && near(setTarget.w, 5)
+    );
+    check("equals", new Vec4(1, 2, 3, 4).equals(new Vec4(1, 2, 3, 4)));
+    check(
+      "strictEquals",
+      new Vec4(1, 2, 3, 4).strictEquals(new Vec4(1, 2, 3, 4)) && !new Vec4(1, 2, 3, 4).strictEquals(new Vec4(1, 2, 3, 5))
+    );
+    const lerped = new Vec4(0, 0, 0, 0).lerp(new Vec4(10, 20, 30, 40), 0.5);
+    check("lerp", near(lerped.x, 5) && near(lerped.y, 10) && near(lerped.z, 15) && near(lerped.w, 20));
+    const added = new Vec4(1, 2, 3, 4).add(new Vec4(5, 6, 7, 8));
+    check("add", near(added.x, 6) && near(added.y, 8) && near(added.z, 10) && near(added.w, 12));
+    const subtracted = new Vec4(6, 8, 10, 12).subtract(new Vec4(5, 6, 7, 8));
+    check(
+      "subtract",
+      near(subtracted.x, 1) && near(subtracted.y, 2) && near(subtracted.z, 3) && near(subtracted.w, 4)
+    );
+    const scaled = new Vec4(2, 3, 4, 5).multiplyScalar(2);
+    check("multiplyScalar", near(scaled.x, 4) && near(scaled.y, 6) && near(scaled.z, 8) && near(scaled.w, 10));
+    const multiplied = new Vec4(2, 3, 4, 5).multiply(new Vec4(6, 7, 8, 9));
+    check(
+      "multiply",
+      near(multiplied.x, 12) && near(multiplied.y, 21) && near(multiplied.z, 32) && near(multiplied.w, 45)
+    );
+    const divided = new Vec4(12, 21, 32, 45).divide(new Vec4(6, 7, 8, 9));
+    check("divide", near(divided.x, 2) && near(divided.y, 3) && near(divided.z, 4) && near(divided.w, 5));
+    check("dot", near(new Vec4(1, 2, 3, 4).dot(new Vec4(5, 6, 7, 8)), 70));
+    check("lengthSqr", near(new Vec4(1, 2, 2, 4).lengthSqr(), 25));
+    const normalized = new Vec4(0, 0, 3, 4).normalize();
+    check(
+      "normalize",
+      near(normalized.x, 0) && near(normalized.y, 0) && near(normalized.z, 0.6) && near(normalized.w, 0.8)
+    );
+    const scaledAgain = new Vec4(2, 3, 4, 5).scale(3);
+    check(
+      "scale",
+      near(scaledAgain.x, 6) && near(scaledAgain.y, 9) && near(scaledAgain.z, 12) && near(scaledAgain.w, 15)
+    );
+    const matrix = new Mat4();
+    matrix.m12 = 5;
+    matrix.m13 = 6;
+    matrix.m14 = 7;
+    const transformed = new Vec4(1, 2, 3, 1).transformMat4(matrix);
+    check(
+      "transformMat4",
+      near(transformed.x, 6) && near(transformed.y, 8) && near(transformed.z, 10) && near(transformed.w, 1),
+      `${transformed.x},${transformed.y},${transformed.z},${transformed.w}`
+    );
+    probe2.ok = probe2.checks.every((entry) => entry.ok);
+  } catch (error) {
+    probe2.checks.push({ name: "unexpected-error", ok: false, detail: String(error) });
+  } finally {
+    probe2.ready = true;
+  }
+}
+var init_instance_contract = __esm({
+  "../../../tmp/v11-example-1DCgnT/examples/math-vec4-arithmetic/src/instance-contract.ts"() {
+  }
+});
+
+// ../../../tmp/v11-example-1DCgnT/examples/math-vec4-arithmetic/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  MeshRenderer,
+  Material,
+  Layers,
+  Color,
+  Vec3,
+  Vec2,
+  Quat,
+  Mat4 as Mat42,
+  utils,
+  primitives,
+  Vec4 as Vec42
+} from "cocosair";
+import * as cocosairNS from "cocosair";
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("wave-math-vec4-arithmetic");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 2.2, 6.2));
+cameraNode.lookAt(new Vec3(0, 0.6, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(28, 36, 52, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var cube = new Node("Cube");
+cube.layer = Layers.Enum.DEFAULT;
+scene.addChild(cube);
+cube.setPosition(new Vec3(0, 0.6, 0));
+var cubeRenderer = cube.addComponent(MeshRenderer);
+cubeRenderer.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+var cubeMaterial = new Material();
+cubeMaterial.initialize({ effectName: "builtin-standard" });
+cubeMaterial.setProperty("mainColor", new Color(140, 190, 160));
+cubeRenderer.material = cubeMaterial;
+var probe = {};
+probe.ctorHook = Vec2.prototype.hasOwnProperty("constructor");
+function T(name, fn) {
+  try {
+    probe[name] = fn();
+  } catch (e) {
+    probe[name] = "threw";
+  }
+}
+var a = new Vec42(1, 2, 3, 4);
+var b = new Vec42(5, 6, 7, 8);
+var o = new Vec42();
+T("add", () => {
+  Vec42.add(o, a, b);
+  return o.w;
+});
+T("sub", () => {
+  Vec42.subtract(o, b, a);
+  return o.z;
+});
+T("mul", () => {
+  Vec42.multiply(o, a, b);
+  return o.x + "," + o.w;
+});
+T("mulS", () => {
+  Vec42.multiplyScalar(o, a, 3);
+  return o.y;
+});
+T("scale", () => {
+  Vec42.scale(o, a, 2);
+  return o.x + "," + o.w;
+});
+T("div", () => {
+  Vec42.divide(o, b, a);
+  return Math.round(o.w * 100) / 100;
+});
+T("neg", () => {
+  o.set(a.x, a.y, a.z, a.w).negative();
+  return o.x;
+});
+T("setRT", () => Vec42.set(o, 1, 2, 3, 9).w);
+T("covVec4.ZERO", () => Vec42.ZERO.w);
+T("covVec4.ONE", () => Vec42.ONE.w);
+T("covVec4.NEG_ONE", () => Vec42.NEG_ONE.w);
+T("covVec4.UNIT_X", () => Vec42.UNIT_X.x);
+T("covVec4.UNIT_Y", () => Vec42.UNIT_Y.y);
+T("covVec4.UNIT_Z", () => Vec42.UNIT_Z.z);
+T("covVec4.UNIT_W", () => Vec42.UNIT_W.w);
+T("covVec4.clone", () => Vec42.clone(a).w);
+T("covVec4.copy", () => Vec42.copy(o, a).w);
+T("covVec4.fromColor", () => Vec42.fromColor(o, new Color(10, 20, 30, 40)).w);
+T("covVec4.angle", () => Vec42.angle(a, b));
+T("covVec4.ceil", () => Vec42.ceil(o, new Vec42(1.2, 2.2, 3.2, 4.2)).w);
+T("covVec4.floor", () => Vec42.floor(o, new Vec42(1.8, 2.8, 3.8, 4.8)).w);
+T("covVec4.min", () => Vec42.min(o, a, b).x);
+T("covVec4.max", () => Vec42.max(o, a, b).w);
+T("covVec4.round", () => Vec42.round(o, new Vec42(1.2, 2.8, 3.2, 4.8)).w);
+T("covVec4.scaleAndAdd", () => Vec42.scaleAndAdd(o, a, b, 0.5).w);
+T("covVec4.distance", () => Vec42.distance(a, b));
+T("covVec4.squaredDistance", () => Vec42.squaredDistance(a, b));
+T("covVec4.len", () => Vec42.len(a));
+T("covVec4.negate", () => Vec42.negate(o, a).x);
+T("covVec4.inverse", () => Vec42.inverse(o, a).w);
+T("covVec4.inverseSafe", () => Vec42.inverseSafe(o, new Vec42(1, 2, 3, 4)).w);
+T("covVec4.random", () => Vec42.random(o, 1).w);
+T("covVec4.transformAffine", () => Vec42.transformAffine(o, a, new Mat42()).w);
+T("covVec4.transformQuat", () => Vec42.transformQuat(o, a, new Quat()).w);
+var covVec4Array = new Float32Array(4);
+T("covVec4.toArray", () => Vec42.toArray(covVec4Array, a)[3]);
+T("covVec4.fromArray", () => Vec42.fromArray(o, covVec4Array).w);
+T("covVec4.add4f", () => o.add4f(1, 2, 3, 4).w);
+T("covVec4.subtract4f", () => o.subtract4f(1, 2, 3, 4).x);
+T("covVec4.multiply4f", () => o.multiply4f(2, 3, 4, 5).w);
+T("covVec4.divide4f", () => o.divide4f(2, 3, 4, 5).w);
+var mathNS = cocosairNS.math;
+T("covMathBase.class", () => typeof mathNS.MathBase);
+T("covMathBase.createFloatArray", () => mathNS.MathBase.createFloatArray(4).length);
+T("covMathBase.array", () => {
+  var mathBase = new mathNS.MathBase();
+  mathBase._array = mathNS.MathBase.createFloatArray(4);
+  return mathBase.array.length;
+});
+var covMathFailures = Object.entries(probe).filter(([key, value]) => (key.startsWith("covVec4.") || key.startsWith("covMathBase.")) && value === "threw").map(([key]) => key);
+probe.coverageFailures = covMathFailures;
+probe.topic = "math-vec4-arithmetic";
+window.__probe = async () => probe;
+if (covMathFailures.length) console.error(`[coverage] Vec4/MathBase probes failed: ${covMathFailures.join(", ")}`);
+app.run(scene);
+void Promise.resolve().then(() => (init_instance_contract(), instance_contract_exports)).then(({ verifyVec4InstanceContract: verifyVec4InstanceContract2 }) => verifyVec4InstanceContract2());
+console.log("[math-vec4-arithmetic] running");

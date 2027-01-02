@@ -1,0 +1,493 @@
+// ../../../tmp/v11-example-c6Vbyl/examples/k0-r2-porting-contracts/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  MeshRenderer,
+  Material,
+  gfx,
+  utils,
+  Texture2D,
+  Color,
+  Billboard,
+  director as director2,
+  Director as Director2
+} from "cocosair";
+
+// ../../../tmp/v11-example-c6Vbyl/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors2, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released2 = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released2 = entry.released();
+        if (typeof released2 !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors2.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released2 = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released: released2,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-c6Vbyl/examples/k0-r2-porting-contracts/src/main.ts
+var canvas = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas, pixelRatioCap: 1 });
+window.__airApp = app;
+var scene = new Scene("k0-r2-porting-contracts");
+var cameraNode = new Node("Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(0, 0, 5);
+var cam = cameraNode.addComponent(Camera);
+cam.projection = Camera.ProjectionType.ORTHO;
+cam.orthoHeight = 2;
+cam.near = 0.1;
+cam.far = 30;
+cam.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+cam.clearColor = new Color(14, 17, 22, 255);
+await app.run(scene);
+var currentMode = "vertex-color";
+var paused = false;
+var released = false;
+var dynamicUpdateCount = 0;
+var ownedAssets = [];
+var ownedNodes = [];
+var releaseHistory = [];
+var subscribed = false;
+var errors = [];
+window.addEventListener("error", (e) => {
+  errors.push(String(e.message));
+});
+function track(name, ref) {
+  ref.addRef();
+  ownedAssets.push({ name, beforeRefCount: ref.refCount, afterRefCount: null, ref });
+  return ref;
+}
+function releaseAll() {
+  if (released) return;
+  released = true;
+  director2.off(Director2.EVENT_BEFORE_UPDATE, onBeforeUpdate);
+  subscribed = false;
+  for (const n of ownedNodes) {
+    if (!n.isValid) continue;
+    const mr = n.getComponent(MeshRenderer);
+    if (mr) {
+      mr.mesh = null;
+      mr.setSharedMaterial(null, 0);
+    }
+    const bb = n.getComponent(Billboard);
+    if (bb) bb.texture = null;
+  }
+  for (const n of ownedNodes) {
+    if (n.isValid) {
+      n.removeFromParent();
+      n.destroy();
+    }
+  }
+  ownedNodes.length = 0;
+  for (const lease of ownedAssets) {
+    lease.ref.decRef();
+    lease.afterRefCount = lease.ref.refCount;
+    releaseHistory.push({
+      name: lease.name,
+      beforeRefCount: lease.beforeRefCount,
+      afterRefCount: lease.afterRefCount
+    });
+    lease.ref.destroy();
+  }
+  ownedAssets.length = 0;
+  dynamicMesh = null;
+  dynamicRenderer = null;
+}
+function buildVertexColor() {
+  const node = makeNode("vertex");
+  const renderer = node.addComponent(MeshRenderer);
+  const mesh = track(
+    "mesh",
+    utils.MeshUtils.createDynamicMesh(
+      0,
+      {
+        positions: new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]),
+        colors: new Float32Array([1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1]),
+        indices16: new Uint16Array([0, 1, 2, 1, 3, 2])
+      },
+      void 0,
+      { maxSubMeshes: 1, maxSubMeshVertices: 4, maxSubMeshIndices: 6 }
+    )
+  );
+  renderer.mesh = mesh;
+  const material = track("material", new Material());
+  material.initialize({ effectName: "builtin-unlit", defines: { USE_VERTEX_COLOR: true } });
+  renderer.setSharedMaterial(material, 0);
+}
+function buildBlend() {
+  const bgNode = makeNode("bg");
+  const bgR = bgNode.addComponent(MeshRenderer);
+  bgR.mesh = track(
+    "bgMesh",
+    utils.createMesh({ positions: [-1.5, -1, 0, 1.5, -1, 0, -1.5, 1, 0, 1.5, 1, 0], indices: [0, 1, 2, 1, 3, 2] })
+  );
+  const bgM = track("bgMaterial", new Material());
+  bgM.initialize({ effectName: "builtin-unlit" });
+  bgM.setProperty("mainColor", new Color(0, 200, 0, 255));
+  bgR.setSharedMaterial(bgM, 0);
+  const aNode = makeNode("alpha");
+  const aR = aNode.addComponent(MeshRenderer);
+  aR.mesh = track(
+    "alphaMesh",
+    utils.createMesh({
+      positions: [-0.8, -0.8, 0.1, 0.2, -0.8, 0.1, -0.8, 0.8, 0.1, 0.2, 0.8, 0.1],
+      indices: [0, 1, 2, 1, 3, 2]
+    })
+  );
+  const aM = track("alphaMaterial", new Material());
+  aM.initialize({
+    effectName: "builtin-unlit",
+    states: {
+      blendState: {
+        targets: [
+          { blend: true, blendSrc: gfx.BlendFactor.SRC_ALPHA, blendDst: gfx.BlendFactor.ONE_MINUS_SRC_ALPHA }
+        ]
+      },
+      depthStencilState: { depthWrite: false }
+    }
+  });
+  aM.setProperty("mainColor", new Color(255, 0, 0, 128));
+  aR.setSharedMaterial(aM, 0);
+  const adNode = makeNode("add");
+  const adR = adNode.addComponent(MeshRenderer);
+  adR.mesh = track(
+    "addMesh",
+    utils.createMesh({
+      positions: [-0.2, -0.8, 0.2, 0.8, -0.8, 0.2, -0.2, 0.8, 0.2, 0.8, 0.8, 0.2],
+      indices: [0, 1, 2, 1, 3, 2]
+    })
+  );
+  const adM = track("addMaterial", new Material());
+  adM.initialize({
+    effectName: "builtin-unlit",
+    states: {
+      blendState: {
+        targets: [{ blend: true, blendSrc: gfx.BlendFactor.SRC_ALPHA, blendDst: gfx.BlendFactor.ONE }]
+      },
+      depthStencilState: { depthWrite: false }
+    }
+  });
+  adM.setProperty("mainColor", new Color(0, 0, 255, 128));
+  adR.setSharedMaterial(adM, 0);
+}
+var dynamicMesh = null;
+var dynamicRenderer = null;
+var dynamicBase = null;
+var DYN_CAPS = { maxSubMeshes: 1, maxSubMeshVertices: 4, maxSubMeshIndices: 6 };
+function buildDynamicMesh() {
+  const node = makeNode("dyn");
+  dynamicRenderer = node.addComponent(MeshRenderer);
+  dynamicBase = new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]);
+  dynamicMesh = track(
+    "dynMesh",
+    utils.MeshUtils.createDynamicMesh(
+      0,
+      {
+        positions: dynamicBase.slice(),
+        indices16: new Uint16Array([0, 1, 2, 1, 3, 2])
+      },
+      void 0,
+      DYN_CAPS
+    )
+  );
+  dynamicRenderer.mesh = dynamicMesh;
+  const material = track("dynMaterial", new Material());
+  material.initialize({ effectName: "builtin-unlit" });
+  material.setProperty("mainColor", new Color(0, 200, 255, 255));
+  dynamicRenderer.setSharedMaterial(material, 0);
+  dynamicUpdateCount = 0;
+}
+var wave = 0;
+function updateDynamic() {
+  if (!dynamicMesh || !dynamicBase || !dynamicRenderer || released) return;
+  wave += 0.02;
+  const positions = dynamicBase.slice();
+  for (let i = 0; i < 4; i++) positions[i * 3 + 1] += Math.sin(wave + i * 1.2) * 0.15;
+  dynamicMesh.updateSubMesh(0, { positions });
+  dynamicRenderer.onGeometryChanged();
+  dynamicUpdateCount++;
+}
+function makeBillboardTexture() {
+  const data = new Uint8Array([255, 100, 40, 255, 40, 200, 255, 255, 255, 255, 40, 255, 100, 255, 40, 255]);
+  const tex = track("billboardTexture", new Texture2D());
+  tex.reset({ width: 2, height: 2, format: Texture2D.PixelFormat.RGBA8888 });
+  tex.uploadData(data);
+  return tex;
+}
+function buildBillboard() {
+  const node = makeNode("billboard");
+  const billboard = node.addComponent(Billboard);
+  billboard.width = 2;
+  billboard.height = 1.5;
+  billboard.texture = makeBillboardTexture();
+}
+function makeNode(name) {
+  const n = new Node(name);
+  scene.addChild(n);
+  ownedNodes.push(n);
+  return n;
+}
+function switchMode(mode) {
+  releaseAll();
+  released = false;
+  wave = 0;
+  dynamicUpdateCount = 0;
+  currentMode = mode;
+  switch (mode) {
+    case "vertex-color":
+      buildVertexColor();
+      break;
+    case "blend":
+      buildBlend();
+      break;
+    case "dynamic-mesh":
+      buildDynamicMesh();
+      break;
+    case "billboard":
+      buildBillboard();
+      break;
+  }
+  if (!subscribed) {
+    director2.on(Director2.EVENT_BEFORE_UPDATE, onBeforeUpdate);
+    subscribed = true;
+  }
+  updateButtons();
+  updateStatus();
+}
+function onBeforeUpdate() {
+  if (!paused && !released) updateDynamic();
+  updateStatus();
+}
+var uiAbort = new AbortController();
+var buttons = document.querySelectorAll("#controls button[data-mode]");
+buttons.forEach((btn) => {
+  btn.addEventListener("click", () => switchMode(btn.dataset.mode), { signal: uiAbort.signal });
+});
+var btnPause = document.querySelector("#btn-pause");
+var btnReset = document.querySelector("#btn-reset");
+var btnRelease = document.querySelector("#btn-release");
+btnPause.addEventListener(
+  "click",
+  () => {
+    paused = !paused;
+    btnPause.textContent = paused ? "\u6062\u590D" : "\u6682\u505C";
+    updateStatus();
+  },
+  { signal: uiAbort.signal }
+);
+btnReset.addEventListener("click", () => switchMode(currentMode), { signal: uiAbort.signal });
+btnRelease.addEventListener(
+  "click",
+  () => {
+    releaseAll();
+    updateStatus();
+  },
+  { signal: uiAbort.signal }
+);
+function updateButtons() {
+  buttons.forEach((btn) => btn.classList.toggle("active", btn.dataset.mode === currentMode));
+}
+function updateStatus() {
+  const el = document.querySelector("#status");
+  if (!el) return;
+  const assetInfo = ownedAssets.map((a) => `${a.name}:${a.ref.refCount}${a.afterRefCount !== null ? `\u2192${a.afterRefCount}` : ""}`).join(" ");
+  el.textContent = `\u6A21\u5F0F: ${currentMode} | \u6682\u505C\u52A8\u753B: ${paused} | \u5DF2\u91CA\u653E: ${released} | \u66F4\u65B0: ${dynamicUpdateCount} | \u8D44\u4EA7: ${assetInfo || "\uFF08\u5DF2\u91CA\u653E\uFF09"}`;
+}
+function onPageHide() {
+  director2.off(Director2.EVENT_BEFORE_UPDATE, onBeforeUpdate);
+  uiAbort.abort();
+  releaseAll();
+  app.close?.();
+}
+window.addEventListener("pagehide", onPageHide, { once: true });
+window.__k0Example = {
+  get mode() {
+    return currentMode;
+  },
+  get paused() {
+    return paused;
+  },
+  get released() {
+    return released;
+  },
+  get subscribed() {
+    return subscribed;
+  },
+  get ownedNodeCount() {
+    return ownedNodes.length;
+  },
+  get dynamicUpdateCount() {
+    return dynamicUpdateCount;
+  },
+  get ownedAssetCount() {
+    return ownedAssets.length;
+  },
+  get ownedAssets() {
+    return ownedAssets.map(
+      (a) => Object.freeze({
+        name: a.name,
+        beforeRefCount: a.beforeRefCount,
+        afterRefCount: a.afterRefCount,
+        isValid: a.ref.isValid
+      })
+    );
+  },
+  get releasedAssets() {
+    return releaseHistory.map((a) => Object.freeze({ ...a }));
+  },
+  get errors() {
+    return Object.freeze([...errors]);
+  }
+};
+switchMode("vertex-color");
+console.log("[k0-r2] ready");
+installAssetLifecycle({
+  label: "k0-r2-porting-contracts",
+  hold: () => [
+    ...ownedAssets.map((a) => ({ name: a.name, ref: a.ref })),
+    ...ownedNodes.map((n) => ({ name: n.name, ref: n }))
+  ],
+  release: releaseAll,
+  reacquire: async () => {
+    switchMode(currentMode);
+    return ownedAssets.map((a) => ({ name: a.name, ref: a.ref }));
+  }
+});

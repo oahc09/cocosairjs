@@ -1,0 +1,504 @@
+// ../../../tmp/v11-example-prCy6u/examples/skinned-animation/main.js
+import {
+  createAirApp,
+  Scene,
+  Node as Node2,
+  SkinnedMeshRenderer,
+  SkeletalAnimation,
+  SkinnedMeshUnit,
+  Skeleton,
+  Mesh,
+  Material,
+  Component,
+  Vec2,
+  gfx,
+  Color as Color2,
+  buildSkeletonTree,
+  restoreBindPose,
+  frameObject
+} from "cocosair";
+
+// ../../../tmp/v11-example-prCy6u/examples/shared/scene-kit.js
+import { Node, Camera, DirectionalLight, Layers, Vec3, Color } from "cocosair";
+function setupCamera(scene2, {
+  position = [0, 2.4, 6.5],
+  rotationEuler = [-20, 0, 0],
+  lookAt = null,
+  fov = 45,
+  near = 0.1,
+  far = 1e3,
+  clearColor = [30, 40, 60, 255]
+} = {}) {
+  const cameraNode = new Node("Main Camera");
+  scene2.addChild(cameraNode);
+  cameraNode.setPosition(new Vec3(position[0], position[1], position[2]));
+  if (lookAt) {
+    cameraNode.lookAt(new Vec3(lookAt[0], lookAt[1], lookAt[2]));
+  } else {
+    cameraNode.setRotationFromEuler(rotationEuler[0], rotationEuler[1], rotationEuler[2]);
+  }
+  const camera2 = cameraNode.addComponent(Camera);
+  camera2.projection = Camera.ProjectionType.PERSPECTIVE;
+  camera2.fov = fov;
+  camera2.near = near;
+  camera2.far = far;
+  camera2.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  camera2.clearColor = new Color(clearColor[0], clearColor[1], clearColor[2], clearColor[3]);
+  camera2.visibility = Layers.Enum.DEFAULT;
+  return camera2;
+}
+function setupDirectionalLight(scene2, { position = [0, 8, 0], rotationEuler = [-45, -30, 0], illuminance = 5e4 } = {}) {
+  const lightNode = new Node("Main Light");
+  scene2.addChild(lightNode);
+  lightNode.setPosition(new Vec3(position[0], position[1], position[2]));
+  lightNode.setRotationFromEuler(rotationEuler[0], rotationEuler[1], rotationEuler[2]);
+  const light = lightNode.addComponent(DirectionalLight);
+  light.illuminance = illuminance;
+  return light;
+}
+
+// ../../../tmp/v11-example-prCy6u/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-prCy6u/examples/skinned-animation/main.js
+var canvas = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas });
+window.__airApp = app;
+var ROWS = 9;
+var COLS = 4;
+var SEG_H = 0.5;
+var corners = [
+  [-0.25, -0.25],
+  [0.25, -0.25],
+  [0.25, 0.25],
+  [-0.25, 0.25]
+];
+var positions = [];
+var normals = [];
+var joints = [];
+var weights = [];
+for (let r = 0; r < ROWS; r++) {
+  const y = r * SEG_H;
+  for (let c = 0; c < COLS; c++) {
+    positions.push(corners[c][0], y, corners[c][1]);
+    normals.push(0, 0, 0);
+    let joint;
+    if (y < 1.5) joint = 0;
+    else if (y < 3) joint = 1;
+    else joint = 2;
+    joints.push(joint, 0, 0, 0);
+    weights.push(1, 0, 0, 0);
+  }
+}
+var indices = [];
+for (let r = 0; r < ROWS - 1; r++) {
+  for (let c = 0; c < COLS; c++) {
+    const c2 = (c + 1) % COLS;
+    const a = r * COLS + c;
+    const b = r * COLS + c2;
+    const d = (r + 1) * COLS + c;
+    const e = (r + 1) * COLS + c2;
+    indices.push(a, d, e, a, e, b);
+  }
+}
+var topCenter = positions.length / 3;
+positions.push(0, (ROWS - 1) * SEG_H, 0);
+normals.push(0, 1, 0);
+joints.push(2, 0, 0, 0);
+weights.push(1, 0, 0, 0);
+for (let c = 0; c < COLS; c++) {
+  const a = (ROWS - 1) * COLS + c;
+  const b = (ROWS - 1) * COLS + (c + 1) % COLS;
+  indices.push(topCenter, b, a);
+}
+var FLOAT3 = gfx.Format.RGB32F;
+var FLOAT4 = gfx.Format.RGBA32F;
+var TRIANGLE_LIST = 0;
+var stride = (3 + 3 + 4 + 4) * 4;
+var vertexData = new Float32Array(positions.length / 3 * 14);
+for (let v = 0; v < positions.length / 3; v++) {
+  const o = v * 14;
+  vertexData[o + 0] = positions[v * 3 + 0];
+  vertexData[o + 1] = positions[v * 3 + 1];
+  vertexData[o + 2] = positions[v * 3 + 2];
+  vertexData[o + 3] = normals[v * 3 + 0];
+  vertexData[o + 4] = normals[v * 3 + 1];
+  vertexData[o + 5] = normals[v * 3 + 2];
+  vertexData[o + 6] = joints[v * 4 + 0];
+  vertexData[o + 7] = joints[v * 4 + 1];
+  vertexData[o + 8] = joints[v * 4 + 2];
+  vertexData[o + 9] = joints[v * 4 + 3];
+  vertexData[o + 10] = weights[v * 4 + 0];
+  vertexData[o + 11] = weights[v * 4 + 1];
+  vertexData[o + 12] = weights[v * 4 + 2];
+  vertexData[o + 13] = weights[v * 4 + 3];
+}
+var indexData = new Uint16Array(indices);
+var vertexBundle = {
+  view: { offset: 0, length: vertexData.byteLength, count: positions.length / 3, stride },
+  attributes: [
+    { name: "a_position", format: FLOAT3, isInstanced: false },
+    { name: "a_normal", format: FLOAT3, isInstanced: false },
+    { name: "a_joints", format: FLOAT4, isInstanced: false },
+    { name: "a_weights", format: FLOAT4, isInstanced: false }
+  ]
+};
+function createMesh() {
+  const value = new Mesh();
+  value.reset({
+    struct: {
+      vertexBundles: [vertexBundle],
+      primitives: [
+        {
+          primitiveMode: TRIANGLE_LIST,
+          vertexBundelIndices: [0],
+          indexView: {
+            offset: vertexData.byteLength,
+            length: indexData.byteLength,
+            count: indices.length,
+            stride: 2
+          }
+        }
+      ],
+      minPosition: { x: -0.25, y: 0, z: -0.25 },
+      maxPosition: { x: 0.25, y: (ROWS - 1) * SEG_H, z: 0.25 }
+    },
+    data: new Uint8Array(joinBuffers(vertexData.buffer, indexData.buffer))
+  });
+  return value;
+}
+var mesh = createMesh();
+function joinBuffers(a, b) {
+  const out = new Uint8Array(a.byteLength + b.byteLength);
+  out.set(new Uint8Array(a), 0);
+  out.set(new Uint8Array(b), a.byteLength);
+  return out.buffer;
+}
+var armature = new Node2("Armature");
+var bone0 = new Node2("bone0");
+armature.addChild(bone0);
+bone0.setPosition(0, 0, 0);
+var bone1 = new Node2("bone1");
+bone0.addChild(bone1);
+bone1.setPosition(0, 1.5, 0);
+var bone2 = new Node2("bone2");
+bone1.addChild(bone2);
+bone2.setPosition(0, 1.5, 0);
+var TentacleDriver = class extends Component {
+  _t = 0;
+  update(dt) {
+    this._t = (this._t || 0) + dt;
+    bone1.setRotationFromEuler(0, 0, Math.sin(this._t * 1.6) * 40);
+    bone2.setRotationFromEuler(0, 0, Math.sin(this._t * 1.6 + 0.9) * 50);
+  }
+};
+var SkinnedRendererLifecycleProbe = class extends SkinnedMeshRenderer {
+  onLoad() {
+    super.onLoad();
+  }
+  onDestroy() {
+    super.onDestroy();
+  }
+};
+var skeleton = buildSkeletonTree(armature, ["bone0", "bone0/bone1", "bone0/bone1/bone2"]);
+var skeletonProbe = new Skeleton("ImportantSkeletonProbe");
+skeletonProbe.joints = skeleton.joints.slice();
+skeletonProbe.bindposes = skeleton.bindposes.slice();
+var skeletonProbeState = {
+  constructorName: skeletonProbe.constructor.name,
+  joints: skeleton.joints.length,
+  bindposes: skeleton.bindposes.length,
+  inverseBindposes: skeletonProbe.inverseBindposes.length,
+  hash: skeletonProbe.hash,
+  valid: skeletonProbe.validate()
+};
+skeletonProbe.destroy();
+var smr = armature.addComponent(SkinnedMeshRenderer);
+smr.mesh = mesh;
+smr.skeleton = skeleton;
+smr.skinningRoot = armature;
+var skinnedModel = smr.model;
+var skinMaterial = new Material();
+skinMaterial.initialize({ effectName: "builtin-standard" });
+skinMaterial.setProperty("mainColor", new Color2(240, 160, 40, 255));
+smr.material = skinMaterial;
+smr.uploadAnimation(null);
+var skinUnit = new SkinnedMeshUnit();
+skinUnit.offset = new Vec2(0.1, 0.2);
+skinUnit.size = new Vec2(0.8, 0.9);
+skinUnit.copyFrom = smr;
+var skinUnitState = {
+  constructorName: skinUnit.constructor.name,
+  mesh: skinUnit.mesh === mesh,
+  skeleton: skinUnit.skeleton === skeleton,
+  material: skinUnit.material === skinMaterial,
+  offset: `${skinUnit.offset.x},${skinUnit.offset.y}`,
+  size: `${skinUnit.size.x},${skinUnit.size.y}`
+};
+var scene = new Scene("skinned-animation");
+var SkeletalLifecycleProbe = class extends SkeletalAnimation {
+  onLoad() {
+    super.onLoad();
+  }
+  start() {
+    super.start();
+  }
+  onEnable() {
+    super.onEnable();
+  }
+  onDisable() {
+    super.onDisable();
+  }
+  onDestroy() {
+    super.onDestroy();
+  }
+};
+var skeletalProbeRoot = new Node2("SkeletalAnimationProbe");
+var probeBone0 = new Node2("bone0");
+var probeBone1 = new Node2("bone1");
+skeletalProbeRoot.addChild(probeBone0);
+probeBone0.addChild(probeBone1);
+scene.addChild(skeletalProbeRoot);
+var skeletalProbe = skeletalProbeRoot.addComponent(SkeletalLifecycleProbe);
+var rendererProbeNode = new Node2("SkinnedRendererLifecycleProbe");
+scene.addChild(rendererProbeNode);
+var rendererProbe = rendererProbeNode.addComponent(SkinnedRendererLifecycleProbe);
+rendererProbe.setSharedMaterial(skinMaterial, 0);
+armature.addComponent(TentacleDriver);
+var camera = setupCamera(scene, { position: [0, 2.4, 6.5] });
+setupDirectionalLight(scene, { position: [0, 8, 0], illuminance: 55e3 });
+scene.addChild(armature);
+restoreBindPose(armature, skeleton);
+frameObject(camera, armature);
+function heldResources() {
+  return [
+    { name: "SkinnedMesh", ref: mesh },
+    { name: "Skeleton", ref: skeleton },
+    { name: "SkinnedMaterial", ref: skinMaterial },
+    { name: "SkinnedMeshRenderer", ref: smr }
+  ];
+}
+async function releaseResources() {
+  smr.destroy();
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  skinUnit.mesh = null;
+  skinUnit.skeleton = null;
+  skinUnit.material = null;
+  mesh.destroy();
+  skeleton.destroy();
+  skinMaterial.destroy();
+}
+async function reacquireResources() {
+  let step = "mesh";
+  try {
+    mesh = createMesh();
+    step = "skeleton";
+    skeleton = buildSkeletonTree(armature, ["bone0", "bone0/bone1", "bone0/bone1/bone2"]);
+    step = "material";
+    skinMaterial = new Material();
+    skinMaterial.initialize({ effectName: "builtin-standard" });
+    skinMaterial.setProperty("mainColor", new Color2(240, 160, 40, 255));
+    smr = armature.addComponent(SkinnedMeshRenderer);
+    step = "renderer mesh";
+    smr.mesh = mesh;
+    step = "renderer skeleton";
+    smr.skeleton = skeleton;
+    step = "renderer root";
+    smr.skinningRoot = armature;
+    step = "renderer material";
+    smr.material = skinMaterial;
+    step = "renderer animation";
+    smr.uploadAnimation(null);
+    step = "skinned unit";
+    skinUnit.copyFrom = smr;
+    step = "restore bind pose";
+    restoreBindPose(armature, skeleton);
+    return heldResources();
+  } catch (error) {
+    throw new Error(`reacquire step ${step}: ${String(error && error.message || error)}`);
+  }
+}
+installAssetLifecycle({
+  label: "skinned-animation",
+  hold: heldResources,
+  release: releaseResources,
+  reacquire: reacquireResources
+});
+app.run(scene);
+skeletalProbe.start();
+skeletalProbe.useBakedAnimation = false;
+var socketTarget = new Node2("SocketTarget");
+skeletalProbe.sockets = [new SkeletalAnimation.Socket("bone0/bone1", socketTarget)];
+var socketPaths = skeletalProbe.querySockets();
+var createdSocket = skeletalProbe.createSocket("bone0/bone1");
+skeletalProbe.rebuildSocketAnimations();
+skeletalProbe.pause();
+skeletalProbe.resume();
+skeletalProbe.stop();
+skeletalProbe.enabled = false;
+skeletalProbe.enabled = true;
+var skeletalProbeState = {
+  useBakedAnimation: skeletalProbe.useBakedAnimation,
+  sockets: skeletalProbe.sockets.length,
+  querySockets: socketPaths.length > 0,
+  createSocket: createdSocket === socketTarget,
+  rendererModel: !!skinnedModel
+};
+var skinnedRendererState = {
+  constructorName: smr.constructor.name,
+  skeleton: smr.skeleton === skeleton,
+  skinningRoot: smr.skinningRoot === armature,
+  model: !!smr.model
+};
+requestAnimationFrame(
+  () => requestAnimationFrame(() => {
+    skeletalProbeRoot.destroy();
+    rendererProbeNode.destroy();
+  })
+);
+window.__probe = () => ({ skeletonProbeState, skinUnitState, skeletalProbeState, skinnedRendererState });
+console.log("[skinned-animation] running \u2014 buildSkeletonTree/restoreBindPose/frameObject + 3-bone skinned ribbon");

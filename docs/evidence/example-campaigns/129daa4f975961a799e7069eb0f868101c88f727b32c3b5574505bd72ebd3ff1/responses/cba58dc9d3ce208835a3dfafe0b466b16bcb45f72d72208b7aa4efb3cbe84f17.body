@@ -1,0 +1,71 @@
+// ../../../tmp/v11-example-2RVIyQ/examples/gltf-draco/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  Layers,
+  Vec3,
+  Color,
+  GLTFLoader
+} from "cocosair";
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("gltf-draco");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 1.8, 5.5));
+cameraNode.setRotationFromEuler(-15, 0, 0);
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(30, 40, 60, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var panel = document.createElement("div");
+panel.style.cssText = "position:fixed;left:10px;top:8px;color:#9cd;font:12px monospace;white-space:pre;background:rgba(0,0,0,.45);padding:6px 8px;border-radius:4px";
+document.body.appendChild(panel);
+var loader = new GLTFLoader();
+var dracoSupport = loader.getExtensionSupport().filter(function(s) {
+  return /draco/i.test(s.name);
+});
+var lines = [];
+dracoSupport.forEach(function(s) {
+  lines.push(s.name + ": " + s.status + (s.reason ? " (" + s.reason + ")" : ""));
+});
+lines.push("---");
+var decoderState = "pending";
+try {
+  bytes = await (await fetch("./assets/draco.glb")).arrayBuffer();
+  asset = await loader.parseAsync(bytes, "./assets/");
+  lines.push("UNEXPECTED: loaded without decoder");
+  decoderState = "loaded";
+} catch (error) {
+  code = error && error.code ? error.code : String(error);
+  lines.push("load \u2192 stable error code: " + code);
+  lines.push("expect     : GLTF_DECODER_MISSING");
+  decoderState = code === "GLTF_DECODER_MISSING" ? "decoder-missing-observed" : "unexpected-" + code;
+}
+var bytes;
+var asset;
+var code;
+lines.push("---");
+lines.push("host integration (browser):");
+lines.push("  load draco_decoder_nodejs.js as a classic script;");
+lines.push("  fetch draco_decoder.wasm as wasmBinary, then:");
+lines.push("  loader.setDRACODecoder(");
+lines.push("    createDracoDecoder(() => window.DracoDecoderModule({ wasmBinary })))");
+panel.textContent = lines.join("\n");
+window.__decoderState = decoderState;
+console.log("[gltf-draco] decoderState =", decoderState);
+app.run(scene);

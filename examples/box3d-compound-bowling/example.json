@@ -4,7 +4,7 @@
   "title": "Box3D Compound Bowling · EX02 (draft / NOT_RUN)",
   "category": "physics",
   "status": "draft",
-  "specStatus": "draft",
+  "specStatus": "frozen",
   "requiresDevTools": false,
   "learning": {
     "goal": "使用显式 Box3D ST runtime 观察同 Node 复合体、原生 COM 与释放/重建生命周期；验收 NOT_RUN。",
@@ -48,7 +48,7 @@
     "validators": ["scene-ready"]
   },
   "validation": {
-    "functional": ["scene-ready", "no-runtime-error"],
+    "functional": ["scene-ready", "no-runtime-error", "node-exists"],
     "interaction": [],
     "visual": ["visible-frame"],
     "lifecycle": [],
@@ -62,5 +62,8 @@
   "license": {
     "assets": "程序化场景；随仓库 MIT 授权。"
   },
-  "assets": []
+  "assets": [],
+  "bench": {
+    "startupButtonText": "开始 / 全新重置"
+  }
 }

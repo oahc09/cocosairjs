@@ -2,6 +2,8 @@ import * as cc from 'cocosair';
 
 const app = await cc.createAirApp({ canvas: '#GameCanvas', pixelRatioCap: 2 });
 const scene = new cc.Scene('upstream-state');
+// The RGBA8 blend oracle compares unmodified source colors.
+scene.globals.postSettings.toneMappingType = cc.renderer.scene.ToneMappingType.LINEAR;
 const owned = [];
 const cameras = ['A', 'B'].map((name) => {
     const node = new cc.Node(name);

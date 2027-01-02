@@ -57,10 +57,10 @@
  *     触发/碰撞配对里消失**，且没有任何警告。本示例先复现这一静默失效（`trigEnterFiltered=0`），
  *     再给两侧都 `setMask(0xffffffff)`（过滤是双向与运算，只补一侧仍为 0），才得到
  *     enter/stay/exit 各 1 次。
- * 11) `CapsuleCollider` 的 `height`（等价 `cylinderHeight`）在 `onLoad` 之前设置不会传到
- *     builtin 形状：`BuiltinCapsuleShape.onLoad` 只回读 `radius` 与 `direction`
- *     （`builtin-capsule-shape.ts:75-79`），`halfHeight` 仍是构造默认 0.5。于是组件记账
- *     `height=1.6`，世界形状实高 `2×(0.5+0.4)=1.8`，`worldBounds.halfExtents.y=0.9`。
+ * 11) builtin 在 onLoad 同步胶囊半径、方向和圆柱段高度。
+ *     总高 1.6 减去两端半球的直径 0.8，得到 cylinderHeight=0.8。
+ *     圆柱段 halfHeight=0.4，加上半径 0.4 得到整个胶囊的半高。
+ *     本例采用单位缩放，沿 Y 轴放置，worldBounds.halfExtents.y=0.8。
  * 12) `raycast()` 的结果顺序是刚体注册顺序，不按距离排序；要最近命中只能用 `raycastClosest()`。
  *     另外 `PhysicsRayResult.segmentIndex` 在 builtin 分支从不赋值（读回 undefined）。
  *     `raycastClosestResult` 是复用的池对象：命中与否它都是导出类 `PhysicsRayResult` 的实例
@@ -70,7 +70,7 @@
  *     收三个位置参数，`height` 是含两端球的总高（`capsule.ts:52-53`）。按 `sphere` 的习惯写
  *     `capsule(0.4, 1.6)` 会得到 `radiusTop=0.4, radiusBottom=1.6, height=2` 的退化碗状体
  *     （`torsoHeight=0`），且不会报错——所以这里写 `capsule(0.4, 0.4, 1.6)`。
- *     注意它与 11) 叠加后仍不完全重合：碰撞体世界实高 1.8，网格高 1.6。
+ *     本例网格和碰撞体总高均为 1.6。
  * 14) 四个框架层「类」本身也是本例的取证对象（`proveFrameworkClasses`）：
  *     · `Collider` 的构造签名是 `(type: EColliderType)`（`collider.ts:237-240`），子类靠
  *       `static readonly Type = EColliderType` 暴露那张枚举表；脱离节点构造出来的裸实例

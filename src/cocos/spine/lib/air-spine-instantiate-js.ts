@@ -59,6 +59,7 @@ export function waitForSpineWasmInstantiation (): Promise<void> {
         const v = (globalThis as any)._CC_SPINE_VERSION === '4.2' ? '4.2' : '3.8';
         setter(v);
     }
-    reportNotDeployed();
+    // The shared startup hook also runs for applications without Spine assets.
+    // The wasmUtil stubs report the missing runtime when an operation actually needs it.
     return Promise.resolve();
 }

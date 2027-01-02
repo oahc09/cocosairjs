@@ -496,7 +496,9 @@ function generateTraceModule(exportNames, units, realUrl) {
             memberLeaves.add(parts[parts.length - 2]);
         }
     }
-    const tracedTop = new Set([...topNames, ...memberLeaves]);
+    // The session prelude observes the real app even when startup is not a claimed API.
+    // normalizeTrace still reports only the specification's units.
+    const tracedTop = new Set(['createAirApp', ...topNames, ...memberLeaves]);
     // 命名空间宿主（`primitives.box` / `utils.createMesh` / `math.bits.sign`）：
     // 冻结对象及其嵌套命名空间不能就地替换，按导出根生成递归浅拷贝树。
     const nsTrees = {};
@@ -667,8 +669,8 @@ function normalizeTrace(raw, units) {
     };
 }
 
-function writeTraceWorkspace(workspaceDir, units, realUrl) {
-    const names = bundleExportNames();
+function writeTraceWorkspace(workspaceDir, units, realUrl, bundlePath) {
+    const names = bundleExportNames(bundlePath);
     const code = generateTraceModule(names, units, realUrl);
     const file = path.join(workspaceDir, TRACE_FILE_NAME);
     fs.writeFileSync(file, code);

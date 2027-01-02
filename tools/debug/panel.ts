@@ -55,7 +55,7 @@ const BTN_CSS = `
   padding:2px 8px; font:inherit; cursor:pointer;
 `;
 
-function el (tag: string, css?: string, text?: string): HTMLElement {
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, css?: string, text?: string) {
     const node = document.createElement(tag);
     if (css) { node.style.cssText = css; }
     if (text !== undefined) { node.textContent = text; }
@@ -71,15 +71,15 @@ export function createDebugPanel (options: { app?: AirApp; writableScenes?: neve
     // ---- 头部 ----
     const header = el('div', 'display:flex;gap:6px;align-items:center;padding:6px 8px;flex:none');
     header.appendChild(el('b', 'color:#fff', 'cocosair debug'));
-    const refreshBtn = el('button', BTN_CSS, '刷新') as HTMLButtonElement;
-    const captureBtn = el('button', BTN_CSS, '截图') as HTMLButtonElement;
-    const closeBtn = el('button', BTN_CSS, '关闭') as HTMLButtonElement;
+    const refreshBtn = el('button', BTN_CSS, '刷新');
+    const captureBtn = el('button', BTN_CSS, '截图');
+    const closeBtn = el('button', BTN_CSS, '关闭');
     header.append(refreshBtn, captureBtn, closeBtn);
     const statusEl = el('div', 'flex:none;padding:0 8px 4px;color:#89a');
     root.append(header, statusEl);
 
     // ---- 分区 ----
-    const section = (title: string): { wrap: HTMLElement; body: HTMLElement } => {
+    const section = (title: string) => {
         const wrap = el('div', SECTION_CSS);
         wrap.appendChild(el('div', 'color:#7eb8ff;margin-bottom:3px;flex:none', title));
         const body = el('div');
@@ -248,7 +248,7 @@ export function createDebugPanel (options: { app?: AirApp; writableScenes?: neve
             img.style.cssText = 'width:100%;border:1px solid #345;border-radius:4px;background:#000';
             captureEl.appendChild(img);
             captureEl.appendChild(el('div', 'color:#677', `frame#${frame.frameIndex} ${frame.width}x${frame.height} @ ${frame.sampledAt}`));
-            const link = el('a', 'color:#9cf', '下载 PNG') as HTMLAnchorElement;
+            const link = el('a', 'color:#9cf', '下载 PNG');
             link.href = frame.png;
             link.download = `cocosair-frame-${frame.frameIndex}.png`;
             captureEl.appendChild(link);

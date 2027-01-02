@@ -22,7 +22,8 @@ For an evidence-only refresh, run `node tools/verify/devtools-examples.cjs --pre
 
 5. This bounded evidence collector requires Linux with `/proc` and Python 3 standard-library support for the process-local child-subreaper and private inherited-pipe custody protocol. This requirement applies to the collector, not to the browser runtime SDK. Preflight must identify the real interpreter and helper bytes and reject unsupported custody; there is no polling-only fallback.
 
-6. Check browser tooling before consuming a browser budget: Playwright must resolve in the authorized tooling environment, its selected browser binary must exist, and the browser executable/version must match the identity recorded by the freeze. Installing project npm dependencies alone does not install that browser. Check local references with the collector's workspace preflight; cross-example imports, shared modules, recipe dependencies, assets, and served build inputs must resolve without rewriting source imports or flattening their layout.
+6. Set `BOX3D_RUNTIME` to the absolute directory of a [qualified EX02 build](../../examples/box3d-compound-bowling/README.md). Keep the same runtime bytes available for collection, validation, publication and Jest. The Gallery route supplies the identity document, SDK and five ST assets. Each receives a logical path and SHA-256 in the freeze. The staged page, native frame observer and API tracer all use this SDK. The consumer checks the served module, identity, manifest, loader and WASM against the frozen bytes.
+7. Check browser tooling before consuming a browser budget: Playwright must resolve in the authorized tooling environment, its selected browser binary must exist, and the browser executable/version must match the identity recorded by the freeze. Installing project npm dependencies alone does not install that browser. Check local references with the collector's workspace preflight; cross-example imports, shared modules, recipe dependencies, assets, and served build inputs must resolve without rewriting source imports or flattening their layout.
 
    This CPU-only preflight validates every non-DevTools workspace without launching a browser or writing canonical evidence:
 
@@ -35,7 +36,7 @@ For an evidence-only refresh, run `node tools/verify/devtools-examples.cjs --pre
    const inputs = workspace.listWorkspaceInputs(root);
    const manifest = JSON.parse(fs.readFileSync('examples/files.json', 'utf8'));
    for (const example of manifest.examples.filter((entry) => !entry.requiresDevTools)) {
-       workspace.validateReferences(root, example, inputs);
+       workspace.validateReferences(root, example, inputs, workspace.mountedInputs(root, example));
    }
    for (const name of ['cocosair.module.js', 'cocosair.module.js.map', 'cocosair.module.min.js', 'cocosair.module.min.js.map', 'cocosair.module.d.ts', 'spark.module.js', 'spark.module.js.map', 'spark.module.d.ts']) {
        const file = path.join(root, 'build', name);

@@ -1,0 +1,427 @@
+// ../../../tmp/v11-example-mnEXPY/examples/shared/capability-lab.ts
+import { createAirApp } from "cocosair";
+async function bootCapabilityLab(name) {
+  const canvas = document.getElementById("GameCanvas");
+  const app = await createAirApp({
+    canvas,
+    screenMode: "container",
+    container: "#stage",
+    pixelRatioCap: 1,
+    designResolution: { width: 256, height: 256, policy: 0 }
+  });
+  const cc = await import("cocosair");
+  const scene = new cc.Scene(name), ui = cc.createUICanvas(scene, "Lab UI", { designWidth: 256, designHeight: 256 });
+  const camera = ui.getComponentInChildren(cc.Camera);
+  camera.clearColor = new cc.Color(0, 0, 0, 255);
+  app.run(scene);
+  const clock = cc.createStepClock();
+  clock.begin();
+  const gl = canvas.getContext("webgl2");
+  const rows = [];
+  const status = document.getElementById("status"), details = document.getElementById("results");
+  function check(condition, name2, actual = condition) {
+    rows.push({ name: name2, actual });
+    if (!condition) throw new Error(`${name2}: ${JSON.stringify(actual)}`);
+  }
+  function pixel(x, y = 0.5) {
+    const value = new Uint8Array(4);
+    gl.readPixels(
+      Math.floor(x * gl.drawingBufferWidth),
+      Math.floor(y * gl.drawingBufferHeight),
+      1,
+      1,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      value
+    );
+    return [...value];
+  }
+  function texture(width, height, bytes) {
+    const value = new cc.Texture2D();
+    value.reset({ width, height, mipmapLevel: 1 });
+    value.setFilters(cc.Texture2D.Filter.NEAREST, cc.Texture2D.Filter.NEAREST);
+    value.uploadData(new Uint8Array(bytes));
+    return value;
+  }
+  function node(name2) {
+    const value = new cc.Node(name2);
+    value.layer = ui.layer;
+    value.addComponent(cc.UITransform).setContentSize(256, 256);
+    ui.addChild(value);
+    return value;
+  }
+  let queue = Promise.resolve();
+  let activeProbe = null;
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (!activeProbe) return;
+      queue = queue.then(async () => {
+        if (activeProbe?.redraw) await activeProbe.redraw();
+        else await clock.step();
+      });
+    }, 350);
+  });
+  function button(id, action) {
+    document.getElementById(id).addEventListener("click", () => {
+      queue = queue.then(async () => {
+        clock.begin();
+        try {
+          await action();
+        } finally {
+          if (id !== "dispose") clock.end();
+        }
+        if (id !== "verify" && id !== "dispose") status.textContent = "READY \xB7 updated";
+      }).catch((error) => {
+        status.textContent = "FAIL";
+        details.textContent = String(error.stack || error);
+        throw error;
+      });
+    });
+  }
+  function expose(probe) {
+    const redraw = async () => {
+      clock.begin();
+      try {
+        return typeof probe.redraw === "function" ? await probe.redraw() : await clock.step();
+      } finally {
+        if (activeProbe) clock.end();
+      }
+    };
+    activeProbe = { redraw };
+    const run = async () => {
+      rows.length = 0;
+      clock.begin();
+      try {
+        const result = await probe.test();
+        check(gl.getError() === gl.NO_ERROR, "WebGL error free");
+        status.textContent = `PASS \xB7 ${rows.length} assertions`;
+        details.textContent = rows.map((r) => `\u2713 ${r.name}`).join("\n");
+        return { rows: rows.slice(), result };
+      } catch (error) {
+        status.textContent = "FAIL";
+        details.textContent = String(error);
+        throw error;
+      } finally {
+        if (activeProbe) clock.end();
+      }
+    };
+    Object.assign(window, {
+      __airApp: app,
+      __exampleProbe: {
+        ...probe,
+        redraw,
+        interaction: async () => {
+          clock.begin();
+          try {
+            return typeof probe.interaction === "function" ? await probe.interaction() : null;
+          } finally {
+            if (activeProbe) clock.end();
+          }
+        },
+        test: run,
+        ready: true,
+        idle: () => queue,
+        rows
+      }
+    });
+    button("verify", run);
+    button("dispose", async () => {
+      const result = await probe.dispose();
+      activeProbe = null;
+      clearTimeout(resizeTimer);
+      status.textContent = "RELEASED";
+      details.textContent = JSON.stringify(result, null, 2);
+      document.querySelectorAll("button").forEach((button2) => {
+        button2.disabled = true;
+      });
+    });
+    status.textContent = "READY";
+    clock.end();
+  }
+  return { cc, app, scene, ui, camera, canvas, clock, gl, check, pixel, texture, node, button, expose };
+}
+
+// ../../../tmp/v11-example-mnEXPY/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-mnEXPY/examples/sprite-mask-blend/src/main.ts
+var lab = await bootCapabilityLab("Sprite mask and blend");
+var { createAirTextureSprite, attachAirSpriteMask, createAirUIBlendScope, Color, ParticleSystem2D } = lab.cc;
+var white = lab.texture(1, 1, [255, 255, 255, 255]);
+var maskTexture = lab.texture(4, 1, [255, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 128, 255, 0, 0, 0]);
+var display = createAirTextureSprite(lab.ui, white, { name: "Masked sprite", size: [256, 256] });
+var binding = null;
+async function mask(channel, mode = "soft", inverted = false) {
+  binding?.dispose();
+  binding = attachAirSpriteMask(display.sprite, maskTexture, { channel, mode, inverted, threshold: 0.6 });
+  await lab.clock.step();
+}
+lab.button("alpha", () => mask("alpha"));
+lab.button("red", () => mask("red"));
+lab.button("threshold", () => mask("alpha", "threshold"));
+lab.button("invert", () => mask("alpha", "soft", true));
+var particleNode = lab.node("Particles");
+var particles = particleNode.addComponent(ParticleSystem2D);
+particles.spriteFrame = display.frame;
+particles.totalParticles = 1;
+particles.emissionRate = 60;
+particles.life = 10;
+particles.lifeVar = 0;
+particles.startSize = particles.endSize = 160;
+particles.startSizeVar = particles.endSizeVar = 0;
+particles.speed = particles.speedVar = 0;
+particles.gravity.set(0, 0);
+particles.posVar.set(0, 0);
+particles.tangentialAccel = particles.tangentialAccelVar = particles.radialAccel = particles.radialAccelVar = 0;
+particles.startColor = particles.endColor = new Color(200, 0, 0, 128);
+particles.startColorVar = particles.endColorVar = new Color(0, 0, 0, 0);
+particleNode.active = false;
+var blend = createAirUIBlendScope(particleNode, "normal");
+async function particleView(mode) {
+  display.node.active = false;
+  particleNode.active = true;
+  lab.camera.clearColor = new Color(0, 0, 80, 255);
+  particles.resetSystem();
+  await lab.clock.step();
+  blend.set(particleNode, mode);
+  for (let i = 0; i < 3; i++) await lab.clock.step();
+}
+lab.button("normal", () => particleView("normal"));
+lab.button("add", () => particleView("add"));
+async function maskView() {
+  particleNode.active = false;
+  display.node.active = true;
+  lab.camera.clearColor = new Color(0, 0, 0, 255);
+  await mask("alpha");
+}
+for (const id of ["alpha", "red", "threshold", "invert"])
+  document.getElementById(id).addEventListener("click", () => {
+    particleNode.active = false;
+    display.node.active = true;
+    lab.camera.clearColor = new Color(0, 0, 0, 255);
+  });
+await maskView();
+var disposed = false;
+var settleFrames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+installAssetLifecycle({
+  label: "sprite-mask-blend",
+  hold: () => disposed ? [] : [
+    { name: "white-texture", ref: white },
+    { name: "mask-texture", ref: maskTexture },
+    { name: "masked-sprite-node", ref: display.node }
+  ],
+  release: async () => {
+    binding?.dispose();
+    display.dispose();
+    maskTexture.destroy();
+    white.destroy();
+    await settleFrames();
+  },
+  reacquire: async () => {
+    white = lab.texture(1, 1, [255, 255, 255, 255]);
+    maskTexture = lab.texture(4, 1, [255, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 128, 255, 0, 0, 0]);
+    display = createAirTextureSprite(lab.ui, white, { name: "Masked sprite", size: [256, 256] });
+    particles.spriteFrame = display.frame;
+    particleNode.active = false;
+    display.node.active = true;
+    lab.camera.clearColor = new Color(0, 0, 0, 255);
+    binding = attachAirSpriteMask(display.sprite, maskTexture, {
+      channel: "alpha",
+      mode: "soft",
+      inverted: false,
+      threshold: 0.6
+    });
+    await settleFrames();
+    return [
+      { name: "white-texture", ref: white },
+      { name: "mask-texture", ref: maskTexture },
+      { name: "masked-sprite-node", ref: display.node }
+    ];
+  }
+});
+lab.expose({
+  async test() {
+    if (disposed) throw new Error("example disposed");
+    await maskView();
+    lab.check(
+      lab.pixel(0.125)[0] > 245 && Math.abs(lab.pixel(0.625)[0] - 128) < 6 && lab.pixel(0.875)[0] < 5,
+      "alpha soft visibility"
+    );
+    await mask("red");
+    lab.check(lab.pixel(0.375)[0] < 5 && lab.pixel(0.875)[0] > 245, "red channel selects different region");
+    await mask("alpha", "threshold");
+    lab.check(lab.pixel(0.625)[0] < 5, "alpha threshold is binary");
+    await mask("alpha", "soft", true);
+    lab.check(lab.pixel(0.125)[0] < 5 && lab.pixel(0.875)[0] > 245, "inverted soft mask");
+    await particleView("add");
+    const add = lab.pixel(0.5);
+    await particleView("normal");
+    const normal = lab.pixel(0.5);
+    lab.check(
+      add[0] > 80 && Math.abs(add[2] - 80) < 6 && Math.abs(normal[2] - 40) < 6,
+      "particle blend changes actual pixels",
+      { add, normal }
+    );
+    await maskView();
+    return { add, normal };
+  },
+  async dispose() {
+    if (!disposed) {
+      disposed = true;
+      binding?.dispose();
+      blend.dispose();
+      particleNode.destroy();
+      display.dispose();
+      maskTexture.destroy();
+      white.destroy();
+      await lab.clock.step();
+    }
+    return { maskReleased: !maskTexture.isValid, textureReleased: !white.isValid };
+  }
+});

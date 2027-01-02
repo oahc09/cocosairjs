@@ -1,0 +1,934 @@
+// ../../../tmp/v11-example-gCrAja/examples/video-basic/main.js
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  Canvas,
+  Component,
+  EventHandler,
+  UITransform,
+  Layers,
+  Color,
+  Label,
+  GraphicsComponent,
+  VideoPlayer,
+  VideoClip,
+  assetManager,
+  macro,
+  screen,
+  js,
+  view,
+  ResolutionPolicy,
+  director as director2,
+  Director as Director2
+} from "cocosair";
+
+// ../../../tmp/v11-example-gCrAja/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-gCrAja/examples/video-basic/main.js
+var screenApiProbe = { supportsFullScreen: screen.supportsFullScreen, isFullScreen: screen.isFullScreen };
+macro.ENABLE_TRANSPARENT_CANVAS = true;
+var CLIP_URL = "./assets/clip.mp4";
+var UI_LAYER = Layers.Enum.UI_3D;
+var CLICK_X = 240;
+var CLICK_Y = 190;
+var T0 = performance.now();
+var r = (v, n = 3) => Math.round(v * 10 ** n) / 10 ** n;
+var sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+var safe = (fn) => {
+  try {
+    return fn();
+  } catch (e) {
+    return "ERR:" + (e && (e.name || e.message) || String(e));
+  }
+};
+var num = (v) => Number.isFinite(v) ? r(v) : String(v);
+async function waitFor(fn, timeoutMs = 3e3, stepMs = 20) {
+  const t0 = performance.now();
+  for (; ; ) {
+    let hit = false;
+    try {
+      hit = !!fn();
+    } catch (e) {
+      hit = false;
+    }
+    if (hit) {
+      return Math.round(performance.now() - t0);
+    }
+    if (performance.now() - t0 > timeoutMs) {
+      return -1;
+    }
+    await sleep(stepMs);
+  }
+}
+function loadRemote(url) {
+  return new Promise((resolve, reject) => {
+    assetManager.loadRemote(url, (err, asset) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve(asset);
+      }
+    });
+  });
+}
+var canvasEl = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas: canvasEl });
+view.setDesignResolutionSize(window.innerWidth, window.innerHeight, ResolutionPolicy.EXACT_FIT);
+var scene = new Scene("v12-video-basic");
+var canvasNode = new Node("Canvas");
+canvasNode.layer = UI_LAYER;
+canvasNode.addComponent(UITransform).width = 480;
+canvasNode.getComponent(UITransform).height = 360;
+var canvas = canvasNode.addComponent(Canvas);
+scene.addChild(canvasNode);
+var cameraNode = new Node("UICamera");
+cameraNode.layer = UI_LAYER;
+cameraNode.setPosition(0, 0, 1e3);
+var cam = cameraNode.addComponent(Camera);
+cam.projection = Camera.ProjectionType.ORTHO;
+cam.clearColor = new Color(10, 14, 22, 255);
+cam.priority = 1073741824;
+cam.visibility = UI_LAYER;
+canvasNode.addChild(cameraNode);
+canvas.cameraComponent = cam;
+var statusNode = new Node("Status");
+statusNode.layer = UI_LAYER;
+statusNode.addComponent(UITransform).width = 460;
+statusNode.getComponent(UITransform).height = 40;
+statusNode.setPosition(0, 148, 0);
+canvasNode.addChild(statusNode);
+var status = statusNode.addComponent(Label);
+status.string = "video: loading";
+status.color = new Color(220, 228, 240, 255);
+status.fontSize = 14;
+status.lineHeight = 17;
+var hintNode = new Node("Hint");
+hintNode.layer = UI_LAYER;
+hintNode.addComponent(UITransform).width = 460;
+hintNode.getComponent(UITransform).height = 30;
+hintNode.setPosition(0, -150, 0);
+canvasNode.addChild(hintNode);
+var hint = hintNode.addComponent(Label);
+hint.string = "click the video to toggle fullscreen";
+hint.color = new Color(140, 150, 168, 255);
+hint.fontSize = 12;
+hint.lineHeight = 15;
+var guideNode = new Node("FrameGuide");
+guideNode.layer = UI_LAYER;
+guideNode.addComponent(UITransform).width = 480;
+guideNode.getComponent(UITransform).height = 360;
+canvasNode.addChild(guideNode);
+var guide = guideNode.addComponent(GraphicsComponent);
+var clockNode = new Node("Clock");
+clockNode.layer = UI_LAYER;
+clockNode.addComponent(UITransform).width = 420;
+clockNode.getComponent(UITransform).height = 12;
+clockNode.setPosition(0, -124, 0);
+canvasNode.addChild(clockNode);
+var clockGfx = clockNode.addComponent(GraphicsComponent);
+var FrameClock = class extends Component {
+  update() {
+    const phase = performance.now() % 2400 / 2400;
+    clockGfx.clear();
+    clockGfx.fillColor = new Color(28, 200, 120, 255);
+    clockGfx.rect(-210 + phase * 400, -6, 20, 12);
+    clockGfx.fill();
+    clockGfx.strokeColor = new Color(90, 100, 120, 255);
+    clockGfx.lineWidth = 1;
+    clockGfx.rect(-210, -6, 420, 12);
+    clockGfx.stroke();
+    if (player && player.nativeVideo) {
+      guide.clear();
+      guide.strokeColor = new Color(250, 190, 80, 255);
+      guide.lineWidth = 2;
+      guide.rect(-80, -10, 160, 120);
+      guide.stroke();
+    }
+  }
+};
+var clockHost = new Node("ClockHost");
+clockHost.layer = UI_LAYER;
+canvasNode.addChild(clockHost);
+clockHost.addComponent(FrameClock);
+var VideoEventLog = class extends Component {
+  onVideoEvent(playerArg, evtType, customData) {
+    eventLog.push("handler:" + evtType);
+    handlerHits++;
+    lastHandlerArgs = { hasPlayer: !!playerArg, type: evtType, custom: customData };
+  }
+};
+js.setClassName("V12VideoEventLog", VideoEventLog);
+var hostNode = null;
+var player = null;
+var clip = null;
+var eventLog = [];
+var handlerHits = 0;
+var lastHandlerArgs = null;
+var clickedEvents = 0;
+var completedEvents = 0;
+var results = { phase: "init", startedAtMs: 0 };
+var domVideos = () => document.querySelectorAll("video");
+var sampleCanvas = document.createElement("canvas");
+sampleCanvas.width = 160;
+sampleCanvas.height = 120;
+var sampleCtx = sampleCanvas.getContext("2d");
+function videoFrameStats(v) {
+  if (!v) {
+    return null;
+  }
+  try {
+    sampleCtx.drawImage(v, 0, 0, 160, 120);
+    const d = sampleCtx.getImageData(0, 0, 160, 120).data;
+    let sum = 0;
+    let nonBlack = 0;
+    const bins = /* @__PURE__ */ new Set();
+    for (let i = 0; i < d.length; i += 4) {
+      const px = (d[i] + d[i + 1] + d[i + 2]) / 3;
+      sum += px;
+      if (px > 8) {
+        nonBlack++;
+      }
+      bins.add(d[i] >> 5 << 10 | d[i + 1] >> 5 << 5 | d[i + 2] >> 5);
+    }
+    return {
+      mean: r(sum / (d.length / 4), 2),
+      nonBlackRatio: r(nonBlack / (d.length / 4), 3),
+      colorBins: bins.size
+    };
+  } catch (e) {
+    return { err: String(e && e.name || e) };
+  }
+}
+function mountPlayer() {
+  hostNode = new Node("VideoHost");
+  hostNode.layer = UI_LAYER;
+  hostNode.addComponent(UITransform).setContentSize(160, 120);
+  hostNode.setPosition(0, -10, 0);
+  canvasNode.addChild(hostNode);
+  player = hostNode.addComponent(VideoPlayer);
+  player.resourceType = VideoPlayer.ResourceType.LOCAL;
+  player.playOnAwake = false;
+  player.mute = true;
+  player.loop = false;
+  player.keepAspectRatio = true;
+  player.volume = 0.4;
+  player.playbackRate = 1;
+  const log = hostNode.addComponent(VideoEventLog);
+  const eh = new EventHandler();
+  eh.target = hostNode;
+  eh.component = "V12VideoEventLog";
+  eh.handler = "onVideoEvent";
+  eh.customEventData = "via-videoPlayerEvent";
+  player.videoPlayerEvent = [eh];
+  for (const name of [
+    "meta-loaded",
+    "ready-to-play",
+    "playing",
+    "paused",
+    "stopped",
+    "completed",
+    "error",
+    "clicked"
+  ]) {
+    hostNode.on(name, (p) => {
+      eventLog.push(name);
+      if (name === "clicked") {
+        clickedEvents++;
+      }
+      if (name === "completed") {
+        completedEvents++;
+      }
+    });
+  }
+  return log;
+}
+function heldAssets() {
+  const out = [];
+  if (clip) {
+    out.push({ name: "videoClip", ref: clip });
+  }
+  if (player) {
+    out.push({ name: "videoPlayer", ref: player });
+  }
+  return out;
+}
+async function p0Asset() {
+  const c = await loadRemote(CLIP_URL);
+  const native = c._nativeAsset;
+  const sourceChild = native ? native.querySelector("source") : null;
+  results.p0Asset = {
+    clipCtor: c.constructor.name,
+    isVideoClip: c instanceof VideoClip,
+    nativeTag: native ? native.tagName : null,
+    // downloader 把 blob URL 挂在 <video> 的**子 <source>** 上（video-downloader.ts:36-46），
+    // 所以 `video.currentSrc` 在这一刻还是空串，不是「没拿到数据」。
+    videoCurrentSrcEmpty: native ? String(native.currentSrc) === "" : null,
+    sourceChildSrcScheme: sourceChild ? String(sourceChild.src).slice(0, 5) : null,
+    nativeUrlIsRequestUrl: c.nativeUrl === CLIP_URL,
+    clipDurationField: num(c._duration),
+    nativeElDurationAtLoad: num(native && native.duration),
+    cacheHasUrl: assetManager.assets.has(CLIP_URL)
+  };
+  return c;
+}
+async function p1Mount(c) {
+  player.clip = c;
+  const metaMs = await waitFor(() => eventLog.includes("meta-loaded"), 6e3);
+  const readyMs = await waitFor(() => eventLog.includes("ready-to-play"), 3e3);
+  await waitFor(() => player.state === VideoPlayer.EventType.READY_TO_PLAY, 1e3);
+  await new Promise((resolve, reject) => {
+    const afterDraw = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(() => {
+      director2.off(Director2.EVENT_AFTER_DRAW, afterDraw);
+      reject(new Error("Video mount did not reach a committed native frame"));
+    }, 8e3);
+    director2.once(Director2.EVENT_AFTER_DRAW, afterDraw);
+  });
+  const v = player.nativeVideo;
+  const rect = v ? v.getBoundingClientRect() : null;
+  results.p1Mount = {
+    metaLoadedWithinMs: metaMs,
+    readyToPlayWithinMs: readyMs,
+    videoCount: domVideos().length,
+    className: v ? v.className : null,
+    inGameContainer: v ? !!(v.parentElement && v.parentElement.id === "Cocos3dGameContainer") : false,
+    visibility: v ? v.style.visibility : null,
+    playsinlineAttrs: v ? [
+      v.getAttribute("playsinline"),
+      v.getAttribute("webkit-playsinline"),
+      v.getAttribute("x5-playsinline")
+    ].join(",") : null,
+    videoWidth: v ? v.videoWidth : null,
+    videoHeight: v ? v.videoHeight : null,
+    duration: v ? num(v.duration) : null,
+    readyState: v ? v.readyState : null,
+    stateAfterMeta: player.state,
+    contentSize: [
+      r(hostNode.getComponent(UITransform).width, 1),
+      r(hostNode.getComponent(UITransform).height, 1)
+    ].join("x"),
+    domRect: rect ? [r(rect.left, 1), r(rect.top, 1), r(rect.width, 1), r(rect.height, 1)].join(",") : null,
+    clipFieldEqualsLoaded: player.clip === c,
+    resourceTypeName: player.resourceType === VideoPlayer.ResourceType.LOCAL ? "LOCAL" : "REMOTE"
+  };
+  status.string = "video meta ok";
+}
+function p2Events() {
+  const first = (n) => eventLog.indexOf(n);
+  results.p2Events = {
+    firstMetaLoaded: first("meta-loaded"),
+    firstReadyToPlay: first("ready-to-play"),
+    metaBeforeReady: first("meta-loaded") >= 0 && first("ready-to-play") > first("meta-loaded"),
+    handlerHitsAtMeta: handlerHits,
+    handlerHitsPositive: handlerHits > 0,
+    lastHandlerArgs,
+    classByNameMatches: js.getClassByName("V12VideoEventLog") === VideoEventLog,
+    stateIsEventTypeEnum: Object.values(VideoPlayer.EventType).includes(player.state),
+    logPrefix: eventLog.slice(0, 3).join(">")
+  };
+}
+async function p3Controls() {
+  player.play();
+  const playingMs = await waitFor(() => player.state === VideoPlayer.EventType.PLAYING && player.isPlaying, 3e3);
+  const t0 = player.currentTime;
+  await sleep(400);
+  const t1 = player.currentTime;
+  player.pause();
+  const pausedMs = await waitFor(() => player.state === VideoPlayer.EventType.PAUSED, 1500);
+  const frozenA = player.currentTime;
+  await sleep(300);
+  const frozenB = player.currentTime;
+  player.resume();
+  await waitFor(() => player.currentTime > frozenA + 0.05, 2e3);
+  const resumed = player.currentTime;
+  player.currentTime = 1.2;
+  await sleep(120);
+  const seeked = player.currentTime;
+  const v = player.nativeVideo;
+  player.playbackRate = 2;
+  const rateReadback = [player.playbackRate, r(v.playbackRate, 2)];
+  player.playbackRate = 1;
+  const volOk = [num(player.volume), num(v.volume)];
+  const volThrowOutOfRange = safe(() => {
+    player.volume = 5;
+    return "assigned";
+  });
+  const volFieldAfterThrow = num(player.volume);
+  const volDomAfterThrow = num(v.volume);
+  player.volume = 0.4;
+  const volThrowNaN = safe(() => {
+    player.volume = Number.NaN;
+    return "assigned";
+  });
+  const volFieldAfterNaN = num(player.volume);
+  const volDomAfterNaN = num(v.volume);
+  player.volume = 0.4;
+  player.loop = true;
+  const loopOn = v.loop;
+  player.loop = false;
+  const loopOff = v.loop;
+  player.mute = false;
+  const domMutedOff = v.muted;
+  player.mute = true;
+  results.p3Controls = {
+    playingWithinMs: playingMs,
+    startedAt: num(t0),
+    advancedWhilePlaying: t1 > t0 + 0.05,
+    tAfter400ms: num(t1),
+    pausedWithinMs: pausedMs,
+    frozenWhilePaused: Math.abs(frozenB - frozenA) < 0.02,
+    resumedFromOffset: resumed > frozenA + 0.02,
+    seekLandedNear12: Math.abs(seeked - 1.2) < 0.35,
+    seekedTo: num(seeked),
+    rateReadback,
+    volOk,
+    volThrowOutOfRange,
+    volFieldAfterThrow,
+    volDomAfterThrow,
+    volThrowNaN,
+    volFieldAfterNaN,
+    volDomAfterNaN,
+    loopReadback: [loopOn, loopOff],
+    muteReadback: [domMutedOff, v.muted],
+    stateNow: player.state
+  };
+  status.string = "video controls ok";
+}
+async function p4Transparency() {
+  const v = player.nativeVideo;
+  const gl = (() => {
+    try {
+      return canvasEl.getContext("webgl2") || canvasEl.getContext("webgl");
+    } catch (e) {
+      return null;
+    }
+  })();
+  const zIndexBefore = getComputedStyle(v).zIndex;
+  const hitBefore = document.elementFromPoint(CLICK_X, CLICK_Y);
+  const clearBefore = r(cam.clearColor.w, 3);
+  const flagBefore = cam.clearFlag;
+  const implCam = player._impl ? player._impl.UICamera : null;
+  const sceneClearAlphaBefore = implCam ? r(implCam.clearColor.w, 3) : null;
+  const sceneFlagBefore = implCam ? implCam.clearFlag : null;
+  player.stayOnBottom = true;
+  await sleep(200);
+  const hitAfter = document.elementFromPoint(CLICK_X, CLICK_Y);
+  results.p4Transparency = {
+    macroTransparentCanvas: macro.ENABLE_TRANSPARENT_CANVAS === true,
+    glContextAlpha: gl && gl.getContextAttributes ? gl.getContextAttributes().alpha : null,
+    zIndexBefore,
+    zIndexAfterBottom: getComputedStyle(v).zIndex,
+    clearColorAlphaBefore: clearBefore,
+    clearColorAlphaAfterBottom: r(cam.clearColor.w, 3),
+    clearFlagBefore: flagBefore,
+    clearFlagAfterBottom: cam.clearFlag,
+    // ⚠️ `syncMatrix` 写的是 `impl.UICamera`，那是**渲染层 scene camera**，不是组件上的 `cam`：
+    //   实测 `uiCameraIsComponentCamera false`（同名 'UICamera' 的两个对象）。
+    //   只读组件侧 `cam.clearColor.w` 会永远看到 1，从而把「引擎没做透明」误判出来——
+    //   所以引擎真正改的那个对象也必须单独回读。
+    uiCameraIsComponentCamera: implCam === cam,
+    uiCameraName: implCam ? String(implCam.name) : null,
+    sceneClearAlphaBefore,
+    sceneClearAlphaAfterBottom: implCam ? r(implCam.clearColor.w, 3) : null,
+    sceneClearFlagChanged: !!implCam && implCam.clearFlag !== sceneFlagBefore,
+    hitBeforeTag: hitBefore ? hitBefore.tagName : null,
+    hitAfterBottomTag: hitAfter ? hitAfter.tagName : null,
+    hitTestFlipped: !!hitBefore && !!hitAfter && hitBefore.tagName !== hitAfter.tagName
+  };
+  player.stayOnBottom = false;
+  await sleep(200);
+  results.p4Transparency.clearColorAlphaRestored = r(cam.clearColor.w, 3);
+  results.p4Transparency.sceneClearAlphaRestored = implCam ? r(implCam.clearColor.w, 3) : null;
+  results.p4Transparency.zIndexRestored = getComputedStyle(v).zIndex;
+  status.string = "video transparency ok";
+}
+async function p5Geometry() {
+  const v = player.nativeVideo;
+  const ui = hostNode.getComponent(UITransform);
+  const fitKeep = v.style.objectFit;
+  const sizeKeep = [r(ui.width, 1), r(ui.height, 1)].join("x");
+  player.keepAspectRatio = false;
+  await sleep(120);
+  const fitFill = v.style.objectFit;
+  player.keepAspectRatio = true;
+  await sleep(120);
+  const playingBeforeSample = player.isPlaying;
+  if (!playingBeforeSample) {
+    player.play();
+    await waitFor(() => player.isPlaying, 2e3);
+  }
+  const f0 = videoFrameStats(v);
+  await sleep(420);
+  const f1 = videoFrameStats(v);
+  results.p5Geometry = {
+    objectFitKeepAspectRatio: fitKeep,
+    objectFitAfterFalse: fitFill,
+    objectFitRestored: v.style.objectFit,
+    contentSizeFromVideo: sizeKeep,
+    contentSizeUnchangedByToggle: [r(ui.width, 1), r(ui.height, 1)].join("x") === sizeKeep,
+    playingBeforeSample,
+    frameA: f0,
+    frameB: f1,
+    decodedFramesAdvance: !!(f0 && f1 && f0.mean !== void 0 && f1.mean !== void 0 && (f0.mean !== f1.mean || f0.colorBins !== f1.colorBins)),
+    frameNotBlank: !!(f1 && f1.mean > 20 && f1.nonBlackRatio > 0.5)
+  };
+  status.string = "video geometry ok";
+}
+async function p6SourceSwitch() {
+  const before = player.nativeVideo;
+  const logBefore = eventLog.length;
+  player.resourceType = VideoPlayer.ResourceType.REMOTE;
+  const countAfterEnum = domVideos().length;
+  player.remoteURL = CLIP_URL;
+  const waitRemote = await waitFor(
+    () => eventLog.length > logBefore && eventLog.slice(logBefore).includes("meta-loaded"),
+    6e3
+  );
+  const remoteVideo = player.nativeVideo;
+  const logBeforeLocal = eventLog.length;
+  player.resourceType = VideoPlayer.ResourceType.LOCAL;
+  player.clip = clip;
+  const after = player.nativeVideo;
+  const waitBack = await waitFor(
+    () => after && after.readyState >= 1 && eventLog.slice(logBeforeLocal).includes("meta-loaded"),
+    6e3
+  );
+  if (waitBack < 0) {
+    throw new Error("Replacement LOCAL video did not load metadata");
+  }
+  results.p6SourceSwitch = {
+    videoCountAfterEnumOnly: countAfterEnum,
+    remoteMetaWithinMs: waitRemote,
+    backToLocalWithinMs: waitBack,
+    elementRecreated: before !== remoteVideo && remoteVideo !== after,
+    videoCountAfterSwitch: domVideos().length,
+    oldElementDetached: !document.contains(before),
+    resourceTypeName: player.resourceType === VideoPlayer.ResourceType.LOCAL ? "LOCAL" : "REMOTE",
+    sameUrlBothPaths: player.remoteURL === clip.nativeUrl
+  };
+  status.string = "video source switch ok";
+}
+async function p7Completed() {
+  const before = completedEvents;
+  const v = player.nativeVideo;
+  player.pause();
+  player.loop = false;
+  player.currentTime = 2.9;
+  const endSeekMs = await waitFor(() => v && !v.seeking && v.currentTime >= 2.8, 2e3);
+  if (endSeekMs < 0) throw new Error("Natural-completion seek did not settle");
+  player.play();
+  const doneMs = await waitFor(() => completedEvents > before, 2500);
+  await sleep(200);
+  results.p7Completed = {
+    endSeekWithinMs: endSeekMs,
+    completedWithinMs: doneMs,
+    endedDelta: completedEvents - before,
+    stateAfterEnd: player.state,
+    isPlayingAfterEnd: player.isPlaying,
+    currentTimeAfterEnd: num(player.currentTime),
+    clampedBeyondDuration: (() => {
+      player.currentTime = 99;
+      return [num(player.currentTime), num(player.duration)];
+    })()
+  };
+  const clampSeekMs = await waitFor(() => v && !v.seeking && v.currentTime >= 2.9, 2e3);
+  results.p7Completed.clampSeekWithinMs = clampSeekMs;
+  if (clampSeekMs < 0) throw new Error("Clamped end seek did not settle");
+  player.pause();
+  const beforeLoop = completedEvents;
+  player.currentTime = 2;
+  const seekSettledMs = await waitFor(() => v && !v.seeking && v.currentTime >= 1.9 && v.currentTime <= 2.3, 2e3);
+  let playingMs = -1;
+  let wrapMs = -1;
+  let continuedMs = -1;
+  if (seekSettledMs >= 0) {
+    const seekTime = v.currentTime;
+    player.loop = true;
+    player.play();
+    playingMs = await waitFor(
+      () => player.isPlaying && !v.paused && !v.seeking && (v.currentTime > seekTime + 0.05 || v.currentTime < 1),
+      2e3
+    );
+    if (playingMs >= 0) {
+      wrapMs = await waitFor(() => player.isPlaying && !v.paused && !v.seeking && v.currentTime < 1, 3e3);
+      if (wrapMs >= 0) {
+        const atWrap = v.currentTime;
+        continuedMs = await waitFor(
+          () => player.isPlaying && !v.paused && !v.seeking && v.currentTime > Math.max(0.15, atWrap + 0.1),
+          2e3
+        );
+      }
+    }
+  }
+  results.p8Loop = {
+    wrappedBelowSeekTarget: seekSettledMs >= 0 && playingMs >= 0 && wrapMs >= 0 && continuedMs >= 0,
+    seekSettledWithinMs: seekSettledMs,
+    playingWithinMs: playingMs,
+    wrapWithinMs: wrapMs,
+    continuedAfterWrapWithinMs: continuedMs,
+    completedDeltaDuringLoop: completedEvents - beforeLoop,
+    stateNow: player.state,
+    currentTimeNow: num(player.currentTime),
+    nativePausedNow: v ? v.paused : null,
+    nativeSeekingNow: v ? v.seeking : null,
+    nativeLoopNow: v ? v.loop : null,
+    nativeMutedNow: v ? v.muted : null,
+    nativePlaybackRateNow: v ? v.playbackRate : null
+  };
+  status.string = results.p8Loop.wrappedBelowSeekTarget ? "video loop ok" : "video loop failed";
+}
+var tagOf = (el) => el ? `${el.tagName}${el.id ? `#${el.id}` : ""}` : "null";
+var errStr = (e) => String(e && (e.name || e.message) || e).slice(0, 120);
+var rectOf = (el) => {
+  const b = el.getBoundingClientRect();
+  return `${r(b.width, 1)}x${r(b.height, 1)}`;
+};
+var clickPhaseStarted = false;
+async function onUserClick() {
+  if (clickPhaseStarted) {
+    return;
+  }
+  clickPhaseStarted = true;
+  const v = player.nativeVideo;
+  const out = {
+    clickedEventsAtGesture: clickedEvents,
+    supportsFullScreen: screen.supportsFullScreen,
+    before: { fsEl: tagOf(document.fullscreenElement), videoRect: rectOf(v), videoCount: domVideos().length }
+  };
+  try {
+    await screen.requestFullScreen();
+    out.enterResolved = true;
+  } catch (e) {
+    out.enterError = errStr(e);
+  }
+  await sleep(400);
+  out.during = {
+    fsEl: tagOf(document.fullscreenElement),
+    isFullScreen: screen.isFullScreen,
+    videoRect: rectOf(v),
+    videoCount: domVideos().length
+  };
+  try {
+    await screen.exitFullScreen();
+    out.exitResolved = true;
+  } catch (e) {
+    out.exitError = errStr(e);
+  }
+  out.exitSettledWithinMs = await waitFor(() => !document.fullscreenElement, 2e3);
+  out.after = { fsEl: tagOf(document.fullscreenElement), isFullScreen: screen.isFullScreen, videoRect: rectOf(v) };
+  const fsNode = new Node("FSHost");
+  fsNode.layer = UI_LAYER;
+  fsNode.addComponent(UITransform).setContentSize(160, 120);
+  fsNode.setPosition(0, -10, 0);
+  canvasNode.addChild(fsNode);
+  const fsPlayer = fsNode.addComponent(VideoPlayer);
+  fsPlayer.resourceType = VideoPlayer.ResourceType.LOCAL;
+  fsPlayer.playOnAwake = false;
+  fsPlayer.mute = true;
+  fsPlayer.fullScreenOnAwake = true;
+  out.awakeVideoCountBeforeClip = domVideos().length;
+  fsPlayer.clip = clip;
+  const fsMetaMs = await waitFor(() => fsPlayer.nativeVideo && fsPlayer.nativeVideo.readyState >= 1, 6e3);
+  await sleep(320);
+  const fv = fsPlayer.nativeVideo;
+  out.awake = {
+    metaWithinMs: fsMetaMs,
+    fullScreenOnAwakeReadback: fsPlayer.fullScreenOnAwake,
+    videoCount: domVideos().length,
+    fsEl: tagOf(document.fullscreenElement),
+    // 期望 null：awake 路不碰 DOM 全屏 API
+    rect: fv ? rectOf(fv) : null,
+    styleWH: fv ? `${fv.style.width}x${fv.style.height}` : null,
+    viewport: `${window.innerWidth}x${window.innerHeight}`,
+    grewToViewport: !!fv && r(fv.getBoundingClientRect().width, 0) === r(window.innerWidth, 0),
+    mainPlayerUnaffected: rectOf(v)
+  };
+  fsPlayer.pause();
+  fsNode.destroy();
+  await sleep(320);
+  out.awakeAfterDestroy = { videoCount: domVideos().length, mainPlayerRect: rectOf(v) };
+  player.stayOnBottom = true;
+  await sleep(260);
+  const hit = document.elementFromPoint(CLICK_X, CLICK_Y);
+  out.endState = {
+    stayOnBottomZIndex: getComputedStyle(v).zIndex,
+    hitTag: hit ? hit.tagName : null,
+    clearColorAlpha: r(cam.clearColor.w, 3)
+  };
+  results.p9Fullscreen = out;
+  status.string = "video fullscreen ok";
+}
+async function runSequence() {
+  results.startedAtMs = Math.round(performance.now() - T0);
+  const c = await p0Asset();
+  clip = c;
+  mountPlayer();
+  await p1Mount(c);
+  p2Events();
+  await p3Controls();
+  await p4Transparency();
+  await p5Geometry();
+  await p6SourceSwitch();
+  const startButton = document.querySelector("#start-demo");
+  startButton.hidden = false;
+  status.string = "click Play video to continue";
+  await new Promise((resolve, reject) => {
+    startButton.addEventListener(
+      "click",
+      async () => {
+        const before = player.currentTime;
+        player.play();
+        const started = await waitFor(
+          () => player.isPlaying && !player.nativeVideo.paused && player.currentTime > before + 0.05,
+          3e3
+        );
+        if (started < 0) {
+          reject(new Error("Video did not advance after the playback gesture"));
+          return;
+        }
+        startButton.hidden = true;
+        resolve();
+      },
+      { once: true }
+    );
+  });
+  await p7Completed();
+  const checks = [
+    {
+      name: "natural-completion",
+      ok: results.p7Completed.endedDelta === 1,
+      detail: JSON.stringify(results.p7Completed)
+    },
+    { name: "native-loop-wrap", ok: results.p8Loop.wrappedBelowSeekTarget, detail: JSON.stringify(results.p8Loop) },
+    { name: "no-completed-during-loop", ok: results.p8Loop.completedDeltaDuringLoop === 0 }
+  ];
+  window.__trialProbe = { ready: true, ok: checks.every((check) => check.ok), checks };
+  if (!results.p8Loop.wrappedBelowSeekTarget) {
+    return;
+  }
+  hostNode.on("clicked", onUserClick);
+  results.sequenceComplete = true;
+  installVideoLifecycle();
+  results.sequenceMs = Math.round(performance.now() - T0);
+  status.string = "video ready \u2014 click to fullscreen";
+}
+function installVideoLifecycle() {
+  installAssetLifecycle({
+    label: "video-basic",
+    hold: heldAssets,
+    release: () => {
+      if (player) {
+        player.pause();
+      }
+      hostNode.destroy();
+      hostNode = null;
+      player = null;
+      assetManager.releaseAsset(clip);
+      clip = null;
+    },
+    reacquire: async () => {
+      clip = await loadRemote(CLIP_URL);
+      mountPlayer();
+      player.clip = clip;
+      player.mute = true;
+      player.loop = true;
+      await sleep(400);
+      player.play();
+      await sleep(400);
+      return heldAssets();
+    }
+  });
+}
+window.__airApp = app;
+window.__runSequence = runSequence;
+window.__assets = () => ({
+  clip: clip ? clip.constructor.name : null,
+  clipNativeUrl: clip ? clip.nativeUrl : null,
+  held: heldAssets().map((e) => e.name),
+  domVideos: domVideos().length
+});
+app.run(scene);
+window.__probe = async () => {
+  const v = player ? player.nativeVideo : null;
+  const timeBeforeSample = player ? player.currentTime : 0;
+  const f0 = videoFrameStats(v);
+  await sleep(420);
+  const f1 = videoFrameStats(v);
+  const timeAfterSample = player ? player.currentTime : 0;
+  const rect = v ? v.getBoundingClientRect() : null;
+  return {
+    summary: status.string,
+    phaseKeys: Object.keys(results).filter((k) => k.startsWith("p")).length,
+    results,
+    eventLog: eventLog.slice(),
+    live: {
+      screenApi: screenApiProbe,
+      state: player ? player.state : null,
+      isPlaying: player ? player.isPlaying : null,
+      duration: player ? num(player.duration) : null,
+      currentTimeAdvanced: player ? Math.abs(timeAfterSample - timeBeforeSample) > 0.01 : false,
+      loop: player ? player.loop : null,
+      volume: player ? num(player.volume) : null,
+      playbackRate: player ? num(player.playbackRate) : null,
+      videoCountInDom: domVideos().length,
+      fullscreenElementIsNull: document.fullscreenElement === null,
+      stayOnBottom: player ? player.stayOnBottom : null,
+      domRect: rect ? [r(rect.width, 1), r(rect.height, 1)].join("x") : null,
+      frameMeanNow: f1 ? num(f1.mean, 2) : null,
+      liveFramesAdvance: !!(f0 && f1 && f0.mean !== void 0 && f1.mean !== void 0 && f0.mean !== f1.mean),
+      statusString: status.string,
+      elapsedMs: Math.round(performance.now() - T0)
+    }
+  };
+};
+await runSequence();

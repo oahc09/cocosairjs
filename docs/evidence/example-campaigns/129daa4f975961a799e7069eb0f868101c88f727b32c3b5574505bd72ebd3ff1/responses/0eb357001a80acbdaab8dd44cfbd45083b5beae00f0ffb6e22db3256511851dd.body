@@ -1,0 +1,264 @@
+// ../../../tmp/v11-example-QmXGNU/examples/runtime-asset-release/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  Layers,
+  Vec3,
+  Color,
+  isValid as isValid2,
+  GLTFLoader
+} from "cocosair";
+
+// ../../../tmp/v11-example-QmXGNU/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held2 = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held2.length;
+    if (held2.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held2, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held2 = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held2.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-QmXGNU/examples/runtime-asset-release/src/main.ts
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("runtime-asset-release");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec3(0, 1.8, 5));
+cameraNode.lookAt(new Vec3(0, 0, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(30, 40, 60, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec3(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var panel = document.createElement("div");
+panel.style.cssText = "position:fixed;left:10px;top:8px;color:#9cd;font:12px monospace;white-space:pre;background:rgba(0,0,0,.45);padding:6px 8px;border-radius:4px";
+document.body.appendChild(panel);
+var log = [];
+function render() {
+  panel.textContent = log.join("\n");
+}
+function note(line) {
+  log.push(line);
+  render();
+}
+var gltfBytes;
+var cycles = 0;
+var release = { disposed: false, assetsAfter: 0, nodesAfter: 0, reloaded: false };
+var displayed = null;
+async function loadOnce() {
+  var asset = await new GLTFLoader().parseAsync(gltfBytes.slice(0), "./assets/");
+  var instance = asset.instantiate();
+  scene.addChild(instance.root);
+  return { asset, instance };
+}
+function held() {
+  return displayed ? [
+    { name: "GLTFAsset(BoxTextured)", ref: displayed.asset },
+    { name: "instance.root", ref: displayed.instance.root }
+  ] : [];
+}
+async function cycle() {
+  cycles++;
+  note("cycle " + cycles + ": load\u2026");
+  var owned = await loadOnce();
+  displayed = owned;
+  note("  instance attached, valid=" + isValid2(owned.instance.root));
+  await new Promise(function(r) {
+    setTimeout(r, 600);
+  });
+  note("  dispose\u2026");
+  owned.instance.dispose();
+  owned.asset.destroy();
+  await new Promise(function(r) {
+    setTimeout(r, 300);
+  });
+  var rootValid = isValid2(owned.instance.root);
+  var assetValid = isValid2(owned.asset);
+  release.disposed = !rootValid && !assetValid;
+  release.assetsAfter = assetValid ? 1 : 0;
+  release.nodesAfter = rootValid ? 1 : 0;
+  note("  after dispose: rootValid=" + rootValid + " assetValid=" + assetValid);
+  note("  reload\u2026");
+  var reloaded = await loadOnce();
+  displayed = reloaded;
+  release.reloaded = isValid2(reloaded.instance.root);
+  note("  reloaded, valid=" + release.reloaded);
+  render();
+  window.__releaseState = Object.assign({ cycles }, release);
+}
+installAssetLifecycle({
+  label: "runtime-asset-release",
+  hold: held,
+  release: () => {
+    var owned = displayed;
+    displayed = null;
+    owned.instance.dispose();
+    owned.asset.destroy();
+  },
+  reacquire: async () => {
+    var reloaded = await loadOnce();
+    displayed = reloaded;
+    cycles++;
+    note("verifier cycle: released \u2192 reloaded, valid=" + isValid2(reloaded.instance.root));
+    return held();
+  }
+});
+(async function main() {
+  gltfBytes = await (await fetch("./assets/BoxTextured.glb")).arrayBuffer();
+  await cycle();
+  await cycle();
+  note("all cycles done \u2014 no stale nodes, no leaked assets");
+})();
+app.run(scene);

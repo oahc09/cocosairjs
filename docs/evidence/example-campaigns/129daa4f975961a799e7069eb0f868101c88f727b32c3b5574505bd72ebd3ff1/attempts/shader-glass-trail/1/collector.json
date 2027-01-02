@@ -1,0 +1,638 @@
+{
+  "schema": "cocos-air.example-evidence-worker/v1",
+  "measuredAt": "2027-01-01T14:09:20.628Z",
+  "runner": "tools/verify/example-spec-browser.cjs",
+  "browser": "chromium",
+  "mode": "spec-driven-v4-supervised-attempt",
+  "instrumentation": "per-api-execution-trace (cocosair.traced.js via importmap)",
+  "candidateFingerprint": "e274d2d6a0ff997a",
+  "apiProofTotals": {
+    "verified": 10,
+    "attested": 0,
+    "unproven": 0
+  },
+  "total": 1,
+  "pass": 1,
+  "fail": 0,
+  "partial": true,
+  "completed": false,
+  "scopePassed": true,
+  "subset": [
+    "shader-glass-trail"
+  ],
+  "runPass": 1,
+  "runTotal": 1,
+  "results": [
+    {
+      "id": "shader-glass-trail",
+      "result": "PASS",
+      "specFingerprint": "e6368aa5f054",
+      "sourceFingerprint": "99914ea1f7562a49",
+      "candidateFingerprint": "e274d2d6a0ff997a",
+      "instrumentation": {
+        "name": "cocosair.traced.js",
+        "exports": 747,
+        "unitCount": 10,
+        "bytes": 68911,
+        "hash": "13737d955e3e3096",
+        "notes": [
+          "Material.initialize: no own descriptor on static",
+          "Material.setProperty: no own descriptor on static"
+        ],
+        "observed": 10,
+        "total": 10
+      },
+      "apiProof": [
+        {
+          "api": "Camera",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 18,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "EffectAsset",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 4,
+          "reads": 2,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Material.initialize",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 29,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Material.setProperty",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2075,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "MeshRenderer",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 4,
+          "reads": 48,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Node",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 6,
+          "reads": 30,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "createAirApp",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "createAirRenderTarget",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "createStepClock",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "utils.createMesh",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "frozen-namespace-member",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "expectationGaps": {
+        "transform-equals": {
+          "compared": 0,
+          "graph": 4,
+          "missing": [
+            "trail-camera",
+            "main-camera",
+            "c03-trail-1",
+            "c03-glass-1"
+          ]
+        },
+        "material-property": {
+          "compared": 0,
+          "graph": 4,
+          "missing": [
+            "trail-camera",
+            "main-camera",
+            "c03-trail-1",
+            "c03-glass-1"
+          ]
+        },
+        "asset-loaded": {
+          "paths": 0,
+          "specAssets": 0,
+          "kinds": 0
+        }
+      },
+      "specDimensions": {
+        "ready": [
+          "scene-ready"
+        ],
+        "functional": [
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "interaction": [
+          "frame-diff"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "lifecycle": [
+          "resource-released"
+        ],
+        "capability": []
+      },
+      "validatorResults": [
+        {
+          "validatorId": "scene-ready",
+          "state": "PASS",
+          "detail": "sceneId=scene-1 nodeCount=5"
+        },
+        {
+          "validatorId": "node-exists",
+          "state": "PASS",
+          "detail": "4 expected nodes present"
+        },
+        {
+          "validatorId": "no-runtime-error",
+          "state": "PASS",
+          "detail": "clean"
+        },
+        {
+          "validatorId": "visible-frame",
+          "state": "PASS",
+          "detail": "litRatio=1.0000"
+        },
+        {
+          "validatorId": "interaction:button-click",
+          "state": "PASS",
+          "detail": "点击「重置」已执行 lit=1.0000 differs=true",
+          "stepIndex": 0
+        },
+        {
+          "validatorId": "interaction:probe",
+          "state": "PASS",
+          "detail": "执行「__glasstrail.step」executed",
+          "stepIndex": 1
+        },
+        {
+          "validatorId": "interaction:probe",
+          "state": "PASS",
+          "detail": "执行「__glasstrail.resumePacer」executed → undefined",
+          "stepIndex": 2
+        },
+        {
+          "validatorId": "interaction:frame-diff",
+          "state": "PASS",
+          "detail": "canvas state changed after real input"
+        },
+        {
+          "validatorId": "resource-released",
+          "state": "PASS",
+          "detail": "held=6 leaked=0 reloaded=true litRatio=1.0000 assetUnits=8"
+        },
+        {
+          "validatorId": "post-close-no-runtime-error",
+          "state": "PASS",
+          "detail": "0 runtime errors through physical close"
+        }
+      ],
+      "scenarioProbe": null,
+      "probeContracts": null,
+      "lifecycleReport": {
+        "schemaVersion": "example-asset-lifecycle/1",
+        "label": "shader-glass-trail",
+        "held": 6,
+        "released": true,
+        "leaked": [],
+        "reloaded": true,
+        "errors": [],
+        "runs": 1,
+        "settlement": {
+          "release": {
+            "source": "director-update-then-draw",
+            "frames": [
+              294,
+              295
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 34.39999999990687
+          },
+          "reacquire": {
+            "source": "director-update-then-draw",
+            "frames": [
+              307,
+              308
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 56.60000000009313
+          }
+        },
+        "observations": {
+          "released": [
+            {
+              "name": "gt-mesh",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "gt-trail-material",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "gt-glass-material",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "gt-trail-effect",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "gt-glass-effect",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "gt-points-texture",
+              "valid": false,
+              "predicate": true,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            }
+          ],
+          "reacquired": [
+            {
+              "name": "gt-mesh",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": null
+            },
+            {
+              "name": "gt-trail-material",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": 1
+            },
+            {
+              "name": "gt-glass-material",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": 1
+            },
+            {
+              "name": "gt-trail-effect",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": null
+            },
+            {
+              "name": "gt-glass-effect",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": null
+            },
+            {
+              "name": "gt-points-texture",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 1,
+              "passCount": null
+            }
+          ]
+        },
+        "retirement": [
+          {
+            "name": "gt-mesh",
+            "before": 1,
+            "after": 0,
+            "validAfterSettle": false
+          },
+          {
+            "name": "gt-trail-material",
+            "before": 1,
+            "after": 0,
+            "validAfterSettle": false
+          },
+          {
+            "name": "gt-glass-material",
+            "before": 1,
+            "after": 0,
+            "validAfterSettle": false
+          },
+          {
+            "name": "gt-trail-effect",
+            "before": 1,
+            "after": 0,
+            "validAfterSettle": false
+          },
+          {
+            "name": "gt-glass-effect",
+            "before": 1,
+            "after": 0,
+            "validAfterSettle": false
+          },
+          {
+            "name": "gt-points-texture",
+            "before": 1,
+            "after": 0,
+            "validAfterSettle": false
+          }
+        ]
+      },
+      "networkAssetsScope": "recorded-server-responses",
+      "networkAssets": [
+        {
+          "path": "/examples/shader-glass-trail/index.html",
+          "status": 200,
+          "bytes": 2008,
+          "observation": "server-response",
+          "sha256": "b1965313bc220df70bf0f456b28e6b3c28ffb1e1914489bcc4ded717248c1d41",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": {
+              "path": "examples/shader-glass-trail/index.html",
+              "sha256": "6e9abf293289afe6fd2f55d9cbca062657ec4e060bd71dc5df031fb984bfe214"
+            }
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/b1965313bc220df70bf0f456b28e6b3c28ffb1e1914489bcc4ded717248c1d41.body",
+            "bytes": 2008,
+            "sha256": "b1965313bc220df70bf0f456b28e6b3c28ffb1e1914489bcc4ded717248c1d41"
+          }
+        },
+        {
+          "path": "/examples/shader-glass-trail/src/main.ts",
+          "status": 200,
+          "bytes": 87869,
+          "observation": "server-response",
+          "sha256": "12465b83c10a2a56171296fa17940f5d7956985fbc8df1a1e7fec44f023efaf8",
+          "source": {
+            "path": "examples/shader-glass-trail/src/main.ts",
+            "sha256": "f86f1972f032040771e1289110f43e49b2dce0c84da2883f41de218983816555",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/12465b83c10a2a56171296fa17940f5d7956985fbc8df1a1e7fec44f023efaf8.body",
+            "bytes": 87869,
+            "sha256": "12465b83c10a2a56171296fa17940f5d7956985fbc8df1a1e7fec44f023efaf8"
+          }
+        },
+        {
+          "path": "/__bench-prelude.js",
+          "status": 200,
+          "bytes": 1930,
+          "observation": "server-response",
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+            "bytes": 1930,
+            "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+          }
+        },
+        {
+          "path": "/examples/shader-glass-trail/cocosair.traced.js",
+          "status": 200,
+          "bytes": 69977,
+          "observation": "server-response",
+          "sha256": "13737d955e3e30965a0462eb858871bf0225bdb00689853a88216a26b2244276",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": null
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/13737d955e3e30965a0462eb858871bf0225bdb00689853a88216a26b2244276.body",
+            "bytes": 69977,
+            "sha256": "13737d955e3e30965a0462eb858871bf0225bdb00689853a88216a26b2244276"
+          }
+        },
+        {
+          "path": "/build/cocosair.module.js",
+          "status": 200,
+          "bytes": 9578780,
+          "observation": "server-response",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "source": {
+            "path": "build/cocosair.module.js",
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+            "kind": "repository-build"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+            "bytes": 9578780,
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+          }
+        },
+        {
+          "path": "/examples/shader-glass-trail/parameters.json",
+          "status": 200,
+          "bytes": 4640,
+          "observation": "server-response",
+          "sha256": "ee52773c9ab41514131640ab47a189ea0d9009607073755362d2bb859b6b17ad",
+          "source": {
+            "path": "examples/shader-glass-trail/parameters.json",
+            "sha256": "ee52773c9ab41514131640ab47a189ea0d9009607073755362d2bb859b6b17ad",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/ee52773c9ab41514131640ab47a189ea0d9009607073755362d2bb859b6b17ad.body",
+            "bytes": 4640,
+            "sha256": "ee52773c9ab41514131640ab47a189ea0d9009607073755362d2bb859b6b17ad"
+          }
+        },
+        {
+          "path": "/__debug/agent-session.js",
+          "status": 200,
+          "bytes": 178870,
+          "observation": "server-response",
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+            "bytes": 178870,
+            "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+          }
+        }
+      ],
+      "artifact": {
+        "path": "../gallery-main-1798807533369-run2/attempts/shader-glass-trail/1/images/shader-glass-trail.png",
+        "bytes": 5809,
+        "hash": "a3e742ea35eb03d3"
+      },
+      "assetDigests": [],
+      "nodeCount": 0,
+      "errors": [],
+      "closure": {
+        "schemaVersion": "example-close-result/2",
+        "result": "CLOSED"
+      },
+      "functionalResult": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/shader-glass-trail/1/images/shader-glass-trail-primary.functional.json",
+        "bytes": 16781,
+        "sha256": "3fcc1172fbaeb10a2b7c3c40b5ac5dd5ea79e404b5c3a25e5c9ad5d7e9522f2d",
+        "completed": true,
+        "result": "PASS"
+      }
+    }
+  ]
+}

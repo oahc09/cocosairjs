@@ -1,0 +1,461 @@
+// ../../../tmp/v11-example-1ILETI/examples/scene-switch-reentry/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  MeshRenderer,
+  Camera,
+  DirectionalLight,
+  Layers,
+  Vec3,
+  Color,
+  Material,
+  utils,
+  primitives,
+  director as director2,
+  isValid as isValid2
+} from "cocosair";
+
+// ../../../tmp/v11-example-1ILETI/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-1ILETI/examples/scene-switch-reentry/src/components/Ticker.ts
+import { Component, input, Input } from "cocosair";
+var Ticker = class extends Component {
+  records = [];
+  onToggle = () => {
+  };
+  rec;
+  gen = 0;
+  variant = "A";
+  onLoad() {
+    this.rec = {
+      generation: this.gen,
+      variant: this.variant,
+      updates: 0,
+      clicks: 0,
+      onLoad: 1,
+      onEnable: 0,
+      start: 0,
+      onDisable: 0,
+      onDestroy: 0
+    };
+    this.records.push(this.rec);
+  }
+  onEnable() {
+    this.rec.onEnable++;
+    input.on(Input.EventType.TOUCH_START, this.onClick, this);
+  }
+  start() {
+    this.rec.start++;
+  }
+  update() {
+    this.rec.updates++;
+  }
+  onDisable() {
+    this.rec.onDisable++;
+    input.off(Input.EventType.TOUCH_START, this.onClick, this);
+  }
+  onDestroy() {
+    this.rec.onDestroy++;
+  }
+  onClick() {
+    this.onToggle(this);
+  }
+};
+
+// ../../../tmp/v11-example-1ILETI/examples/scene-switch-reentry/src/main.ts
+var registry = [];
+var generation = 0;
+var toggled = false;
+var residualChecked = false;
+var probe = {
+  id: "scene-switch-reentry",
+  ready: false,
+  ok: false,
+  clickPhaseDone: false,
+  checks: [],
+  state: {}
+};
+window.__trialProbe = probe;
+function pcheck(name, ok, detail) {
+  probe.checks.push({ name, ok: !!ok, detail });
+  if (!ok) {
+    throw new Error("[scene-switch-reentry] assertion failed: " + name + " \u2014 " + detail);
+  }
+}
+var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function materialWith(r, g, b) {
+  const material = new Material();
+  material.initialize({ effectName: "builtin-standard" });
+  material.setProperty("mainColor", new Color(r, g, b, 255));
+  return material;
+}
+var matGreen;
+var matOrange;
+function handleTickerClick(ticker) {
+  ticker.rec.clicks++;
+  toggled = !toggled;
+  const renderer = ticker.getComponent(MeshRenderer);
+  if (renderer) {
+    renderer.setSharedMaterial(toggled ? matOrange : matGreen, 0);
+  }
+  if (!residualChecked) {
+    residualChecked = true;
+    const stale = registry.filter((r) => r.generation !== ticker.rec.generation && r.clicks !== 0);
+    probe.clickPhaseDone = true;
+    pcheck(
+      "no-residual-listeners",
+      stale.length === 0,
+      "stale generations with clicks: " + stale.map((r) => "gen" + r.generation + "=" + r.clicks).join(",")
+    );
+  }
+  renderPanel();
+}
+function scratchTreeDemo() {
+  const scratch = new Scene("Scratch");
+  const root = new Node("ScratchRoot");
+  scratch.addChild(root);
+  const a = new Node("A");
+  const b = new Node("B");
+  const c = new Node("C");
+  root.addChild(a);
+  root.addChild(b);
+  root.insertChild(c, 0);
+  pcheck(
+    "tree-insertChild",
+    root.getChildByName("C") === c && root.children.length === 3,
+    "children=" + root.children.length
+  );
+  a.setParent(b);
+  pcheck("tree-setParent", a.getParent() === b, "a.parent=" + (a.getParent() && a.getParent().name));
+  a.removeFromParent();
+  pcheck("tree-removeFromParent", a.getParent() === null, "parent not null after remove");
+  let walked = 0;
+  root.walk(() => {
+    walked++;
+  });
+  pcheck("tree-walk", walked === 3, "walked=" + walked + " (expect root+b+c=3)");
+  root.removeAllChildren();
+  pcheck("tree-removeAllChildren", root.children.length === 0, "children=" + root.children.length);
+  a.destroy();
+  b.destroy();
+  c.destroy();
+  root.destroy();
+  scratch.destroy();
+  return scratch;
+}
+function addCameraAndLight(scene) {
+  const cameraNode = new Node("Main Camera");
+  scene.addChild(cameraNode);
+  cameraNode.setPosition(new Vec3(0, 1.6, 6));
+  cameraNode.lookAt(new Vec3(0, 0.8, 0));
+  const camera = cameraNode.addComponent(Camera);
+  camera.projection = Camera.ProjectionType.PERSPECTIVE;
+  camera.fov = 45;
+  camera.near = 0.1;
+  camera.far = 1e3;
+  camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  camera.clearColor = new Color(30, 40, 60, 255);
+  camera.visibility = Layers.Enum.DEFAULT;
+  camera.priority = 0;
+  const lightNode = new Node("Main Light");
+  scene.addChild(lightNode);
+  lightNode.setPosition(new Vec3(0, 8, 0));
+  lightNode.setRotationFromEuler(-45, -30, 0);
+  const light = lightNode.addComponent(DirectionalLight);
+  light.illuminance = 5e4;
+}
+function buildSceneA() {
+  const scene = new Scene("SceneA");
+  addCameraAndLight(scene);
+  const ticker = new Node("Ticker");
+  ticker.layer = Layers.Enum.DEFAULT;
+  scene.addChild(ticker);
+  ticker.setPosition(new Vec3(0, 0.8, 0));
+  const renderer = ticker.addComponent(MeshRenderer);
+  renderer.mesh = utils.createMesh(primitives.box({ width: 1.6, height: 1.6, length: 1.6 }));
+  renderer.setSharedMaterial(matGreen, 0);
+  const comp = ticker.addComponent(Ticker);
+  comp.records = registry;
+  comp.onToggle = handleTickerClick;
+  generation++;
+  comp.gen = generation;
+  comp.variant = "A";
+  return { scene, node: ticker };
+}
+function buildSceneB() {
+  const scene = new Scene("SceneB");
+  scene.autoReleaseAssets = true;
+  addCameraAndLight(scene);
+  const ticker = new Node("Ticker");
+  ticker.layer = Layers.Enum.DEFAULT;
+  scene.addChild(ticker);
+  ticker.setPosition(new Vec3(0, 0.8, 0));
+  const renderer = ticker.addComponent(MeshRenderer);
+  renderer.mesh = utils.createMesh(primitives.sphere(0.9));
+  renderer.setSharedMaterial(matGreen, 0);
+  const comp = ticker.addComponent(Ticker);
+  comp.records = registry;
+  comp.onToggle = handleTickerClick;
+  generation++;
+  comp.gen = generation;
+  comp.variant = "B";
+  return { scene, node: ticker };
+}
+var panel = document.createElement("div");
+panel.style.cssText = "position:fixed;left:10px;top:8px;color:#9cd;font:13px monospace;z-index:10";
+document.body.appendChild(panel);
+function renderPanel() {
+  const live = registry[registry.length - 1];
+  const sceneName = director2.getScene() ? director2.getScene().name : "-";
+  panel.textContent = "scene: " + sceneName + " \xB7 gen " + generation + " \xB7 updates " + (live ? live.updates : 0) + " \xB7 clicks " + (live ? live.clicks : 0) + " \u2014 click canvas toggles color";
+}
+var current = null;
+async function main() {
+  const app = await createAirApp({ canvas: "#GameCanvas" });
+  window.__airApp = app;
+  matGreen = materialWith(95, 205, 120);
+  matOrange = materialWith(255, 170, 60);
+  const scratch = scratchTreeDemo();
+  const a1 = buildSceneA();
+  current = a1;
+  app.run(a1.scene);
+  await sleep(500);
+  pcheck("scene-destroy-invalidates", !isValid2(scratch), "scratch scene still valid after engine frames ran");
+  const rec1 = registry[registry.length - 1];
+  pcheck("gen1-running", rec1.updates > 0 && rec1.generation === 1, "updates=" + rec1.updates);
+  pcheck(
+    "gen1-lifecycle-once",
+    rec1.onLoad === 1 && rec1.start === 1 && rec1.onEnable === 1,
+    "onLoad=" + rec1.onLoad + " start=" + rec1.start + " onEnable=" + rec1.onEnable
+  );
+  const b = buildSceneB();
+  const autoReleaseB = b.scene.autoReleaseAssets;
+  app.run(b.scene);
+  current = b;
+  await sleep(450);
+  const rec2 = registry[registry.length - 1];
+  pcheck("gen2-running", rec2.updates > 0 && rec2.generation === 2, "updates=" + rec2.updates);
+  pcheck("autoReleaseAssets-recorded", autoReleaseB === true, "SceneB.autoReleaseAssets=" + autoReleaseB);
+  const u1 = rec1.updates;
+  await sleep(300);
+  pcheck("gen1-frozen", rec1.updates === u1, "gen1 updates " + u1 + " \u2192 " + rec1.updates + " after switch");
+  pcheck("gen1-scene-destroyed", !isValid2(a1.scene), "isValid(SceneA gen1)=" + isValid2(a1.scene));
+  pcheck(
+    "gen1-lifecycle-closure",
+    rec1.onDisable === rec1.onEnable && rec1.onDestroy === 1,
+    "onDisable=" + rec1.onDisable + " onDestroy=" + rec1.onDestroy
+  );
+  const a2 = buildSceneA();
+  app.run(a2.scene);
+  current = a2;
+  await sleep(450);
+  const rec3 = registry[registry.length - 1];
+  pcheck("gen3-running", rec3.updates > 0 && rec3.generation === 3, "updates=" + rec3.updates);
+  const u2 = rec2.updates;
+  await sleep(250);
+  pcheck("gen2-frozen", rec2.updates === u2, "gen2 updates " + u2 + " \u2192 " + rec2.updates);
+  pcheck("gen2-scene-destroyed", !isValid2(b.scene), "isValid(SceneB)=" + isValid2(b.scene));
+  pcheck(
+    "reentry-fresh-state",
+    rec3.onLoad === 1 && rec3.start === 1 && rec3.clicks === 0,
+    "onLoad=" + rec3.onLoad + " start=" + rec3.start + " clicks=" + rec3.clicks
+  );
+  pcheck(
+    "scene-live-is-a2",
+    director2.getScene() === a2.scene,
+    "director.getScene()=" + (director2.getScene() ? director2.getScene().name : "null")
+  );
+  installAssetLifecycle({
+    label: "scene-switch-reentry",
+    hold: () => current ? [
+      { name: "Scene(" + current.scene.name + ")", ref: current.scene },
+      { name: "Ticker", ref: current.node }
+    ] : [],
+    release: () => {
+      const b2 = buildSceneB();
+      app.run(b2.scene);
+      current = b2;
+    },
+    reacquire: async () => {
+      const a3 = buildSceneA();
+      app.run(a3.scene);
+      current = a3;
+      await sleep(200);
+      return [
+        { name: "Scene(SceneA gen" + a3.scene.name + ")", ref: a3.scene },
+        { name: "Ticker", ref: a3.node }
+      ];
+    }
+  });
+  probe.state = {
+    generation,
+    liveScene: director2.getScene() ? director2.getScene().name : null,
+    autoReleaseB,
+    registry: registry.map((r) => ({
+      gen: r.generation,
+      variant: r.variant,
+      updates: r.updates,
+      clicks: r.clicks,
+      onDisable: r.onDisable,
+      onDestroy: r.onDestroy
+    })),
+    sceneA1Valid: isValid2(a1.scene),
+    sceneBValid: isValid2(b.scene)
+  };
+  probe.ready = true;
+  probe.ok = probe.checks.every((c) => c.ok);
+  renderPanel();
+  setInterval(renderPanel, 500);
+}
+main().catch((e) => {
+  probe.ready = true;
+  probe.ok = false;
+  probe.state.fatal = String(e && e.message || e);
+  throw e;
+});

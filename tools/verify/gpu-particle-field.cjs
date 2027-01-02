@@ -6,7 +6,10 @@ const { createHash } = require('node:crypto');
 const { verifySourceBinding } = require('../build/source-binding.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const bundle = path.join(root, 'build/cocosair.module.js');
+const bundle = path.resolve(
+    root,
+    process.argv.find((arg) => arg.startsWith('--bundle='))?.slice(9) ?? 'build/cocosair.module.js',
+);
 assert(verifySourceBinding(root, bundle).matches, 'Rebuild the source-bound SDK first');
 const origin = 'http://127.0.0.1:4173/';
 const fixture = 'test/fixtures/gpu-particle-field/';
@@ -80,7 +83,13 @@ const flags = offscreen
                 '.html': 'text/html; charset=utf-8',
                 '.json': 'application/json',
             };
-            return route.fulfill({ path: path.join(root, name), contentType: types[path.extname(name)] });
+            const file =
+                name === 'build/cocosair.module.js'
+                    ? bundle
+                    : name.startsWith('build/')
+                      ? path.join(path.dirname(bundle), name.slice(6))
+                      : path.join(root, name);
+            return route.fulfill({ path: file, contentType: types[path.extname(name)] });
         });
         return page;
     };

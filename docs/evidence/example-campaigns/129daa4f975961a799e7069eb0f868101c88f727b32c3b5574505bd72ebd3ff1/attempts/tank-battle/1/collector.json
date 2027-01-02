@@ -1,0 +1,969 @@
+{
+  "schema": "cocos-air.example-evidence-worker/v1",
+  "measuredAt": "2027-01-01T14:12:55.436Z",
+  "runner": "tools/verify/example-spec-browser.cjs",
+  "browser": "chromium",
+  "mode": "spec-driven-v4-supervised-attempt",
+  "instrumentation": "per-api-execution-trace (cocosair.traced.js via importmap)",
+  "candidateFingerprint": "e274d2d6a0ff997a",
+  "apiProofTotals": {
+    "verified": 27,
+    "attested": 0,
+    "unproven": 0
+  },
+  "total": 1,
+  "pass": 1,
+  "fail": 0,
+  "partial": true,
+  "completed": false,
+  "scopePassed": true,
+  "subset": [
+    "tank-battle"
+  ],
+  "runPass": 1,
+  "runTotal": 1,
+  "results": [
+    {
+      "id": "tank-battle",
+      "result": "PASS",
+      "specFingerprint": "b73eafe44754",
+      "sourceFingerprint": "73bf09bb0bb32dc9",
+      "candidateFingerprint": "e274d2d6a0ff997a",
+      "instrumentation": {
+        "name": "cocosair.traced.js",
+        "exports": 747,
+        "unitCount": 27,
+        "bytes": 70456,
+        "hash": "e618c1e60169fb67",
+        "notes": [
+          "AudioClip.getDuration: no own descriptor on static",
+          "AudioSource.play: no own descriptor on static",
+          "AudioSource.stop: no own descriptor on static",
+          "Material.initialize: no own descriptor on static",
+          "Material.setProperty: no own descriptor on static",
+          "Node.addChild: no own descriptor on static",
+          "Node.setPosition: no own descriptor on static",
+          "Node.setRotationFromEuler: no own descriptor on static",
+          "Texture2D.reset: no own descriptor on static"
+        ],
+        "observed": 27,
+        "total": 27
+      },
+      "apiProof": [
+        {
+          "api": "AudioClip.getDuration",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 3,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "asset-loaded",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "AudioSource",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 2,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "AudioSource.play",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "frame-diff",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "AudioSource.stop",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 3,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "resource-released",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Camera",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 12,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Component",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 3,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Input",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 0,
+          "reads": 9,
+          "via": "read",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "frame-diff",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Layers",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 0,
+          "reads": 3,
+          "via": "read",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Material",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 12,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "material-property",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Material.initialize",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 27,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "material-property",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Material.setProperty",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 6,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "material-property",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "MeshRenderer",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 48,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Node",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 5,
+          "reads": 40,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Node.addChild",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 5,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "node-exists",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Node.setPosition",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 5,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "transform-equals",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Node.setRotationFromEuler",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "transform-equals",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Scene",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Texture2D",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 14,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "material-property",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Texture2D.reset",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 10,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "material-property",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "assetManager",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 0,
+          "reads": 3,
+          "via": "read",
+          "mechanism": "export-object",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "asset-loaded",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "createAirApp",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "input",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 0,
+          "reads": 9,
+          "via": "read",
+          "mechanism": "export-object",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "frame-diff",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "isValid",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 41,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "resource-released",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "math.Color",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 3,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "alias:Color",
+          "observedVia": "Color",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "material-property",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "math.Vec3",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 5,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "alias:Vec3",
+          "observedVia": "Vec3",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "transform-equals",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "primitives.plane",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "frozen-namespace-member",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "utils.createMesh",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "frozen-namespace-member",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "visible-frame",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "expectationGaps": {
+        "transform-equals": {
+          "compared": 4,
+          "graph": 4,
+          "missing": []
+        },
+        "material-property": {
+          "compared": 1,
+          "graph": 4,
+          "missing": [
+            "Main Camera",
+            "Driver",
+            "Audio"
+          ]
+        },
+        "asset-loaded": {
+          "paths": 1,
+          "specAssets": 1,
+          "kinds": 0
+        }
+      },
+      "specDimensions": {
+        "ready": [
+          "scene-ready"
+        ],
+        "functional": [
+          "node-exists",
+          "transform-equals",
+          "material-property",
+          "asset-loaded",
+          "no-runtime-error"
+        ],
+        "interaction": [
+          "frame-diff"
+        ],
+        "visual": [
+          "visible-frame",
+          "frame-diff"
+        ],
+        "lifecycle": [
+          "resource-released"
+        ],
+        "capability": []
+      },
+      "validatorResults": [
+        {
+          "validatorId": "scene-ready",
+          "state": "PASS",
+          "detail": "sceneId=scene-1 nodeCount=5"
+        },
+        {
+          "validatorId": "node-exists",
+          "state": "PASS",
+          "detail": "4 expected nodes present"
+        },
+        {
+          "validatorId": "asset-loaded",
+          "state": "PASS",
+          "detail": "assets/tone.wav=25944B counts=8 | 1 asset paths proven fetched"
+        },
+        {
+          "validatorId": "material-property",
+          "state": "PASS",
+          "detail": "Board=builtin-unlit{mainColor,mainTexture:object} | coverage 1/1 nodes authored"
+        },
+        {
+          "validatorId": "transform-equals",
+          "state": "PASS",
+          "detail": "5 declared components matched (nodes 4/4 in graph) | coverage 4/4 nodes authored"
+        },
+        {
+          "validatorId": "no-runtime-error",
+          "state": "PASS",
+          "detail": "clean"
+        },
+        {
+          "validatorId": "frame-diff",
+          "state": "PASS",
+          "detail": "frame pixels change over time"
+        },
+        {
+          "validatorId": "visible-frame",
+          "state": "PASS",
+          "detail": "litRatio=1.0000"
+        },
+        {
+          "validatorId": "interaction:frame-diff",
+          "state": "PASS",
+          "detail": "canvas state changed after real input"
+        },
+        {
+          "validatorId": "resource-released",
+          "state": "PASS",
+          "detail": "held=4 leaked=0 reloaded=true litRatio=1.0000 assetUnits=8"
+        },
+        {
+          "validatorId": "post-close-no-runtime-error",
+          "state": "PASS",
+          "detail": "0 runtime errors through physical close"
+        }
+      ],
+      "scenarioProbe": {
+        "id": "tank-battle",
+        "ready": true,
+        "ok": true,
+        "clickPhaseDone": false,
+        "checks": [
+          {
+            "name": "audio-clip-loaded",
+            "ok": true,
+            "detail": "clip=true duration=1.6"
+          },
+          {
+            "name": "d1-pool-idle-initial",
+            "ok": true,
+            "detail": "active=0"
+          },
+          {
+            "name": "d1-shot-acquired-from-pool",
+            "ok": true,
+            "detail": "fired=true active=1"
+          },
+          {
+            "name": "d1-brick-destroyed-bullet-recycled",
+            "ok": true,
+            "detail": "bricks=1 active=0 spent=1 cell=."
+          },
+          {
+            "name": "d2-steel-blocks-bullet",
+            "ok": true,
+            "detail": "steelBlocks=1 cell=S active=0"
+          },
+          {
+            "name": "d3-two-bullets-in-flight",
+            "ok": true,
+            "detail": "active=2"
+          },
+          {
+            "name": "d3-simultaneous-double-hit",
+            "ok": true,
+            "detail": "doubleHits=1 victimAlive=false kills=1 active=0"
+          },
+          {
+            "name": "d4-player-hit-by-enemy",
+            "ok": true,
+            "detail": "hitsByEnemy=3 steps=120"
+          },
+          {
+            "name": "d4-lose-state",
+            "ok": true,
+            "detail": "state=over hp=0"
+          },
+          {
+            "name": "d4-restart-fresh",
+            "ok": true,
+            "detail": "hp=3 kills=0 brick-restored=true"
+          },
+          {
+            "name": "d5-win-state",
+            "ok": true,
+            "detail": "state=won kills=2 hp=1"
+          }
+        ],
+        "state": {
+          "game": {
+            "state": "playing",
+            "steps": 0,
+            "shotsFired": 0,
+            "bricksDestroyed": 0,
+            "blockedBySteel": 0,
+            "bulletsSpent": 0,
+            "simultaneousDoubleHit": 0,
+            "playerHitsByEnemy": 0,
+            "enemyKills": 0,
+            "audioState": "",
+            "audioDuration": 1.6
+          },
+          "boardValid": true
+        }
+      },
+      "probeContracts": null,
+      "lifecycleReport": {
+        "schemaVersion": "example-asset-lifecycle/1",
+        "label": "tank-battle",
+        "held": 4,
+        "released": true,
+        "leaked": [],
+        "reloaded": true,
+        "errors": [],
+        "runs": 1,
+        "settlement": {
+          "release": {
+            "source": "director-update-then-draw",
+            "frames": [
+              240,
+              241
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 19.799999999813735
+          },
+          "reacquire": {
+            "source": "director-update-then-draw",
+            "frames": [
+              260,
+              261
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 33.5
+          }
+        },
+        "observations": {
+          "released": [
+            {
+              "name": "Texture2D(board)",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "Material(board)",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "BoardNode",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "AudioClip(tone)",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": 0,
+              "passCount": null
+            }
+          ],
+          "reacquired": [
+            {
+              "name": "Texture2D(board)",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            },
+            {
+              "name": "Material(board)",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": 3
+            },
+            {
+              "name": "BoardNode",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            },
+            {
+              "name": "AudioClip(tone)",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": 0,
+              "passCount": null
+            }
+          ]
+        }
+      },
+      "networkAssetsScope": "recorded-server-responses",
+      "networkAssets": [
+        {
+          "path": "/examples/tank-battle/index.html",
+          "status": 200,
+          "bytes": 1339,
+          "observation": "server-response",
+          "sha256": "83f9c1810c70004a7b303ac2d88debc7407ca560c96066fcc1e2fa9504b620c8",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": {
+              "path": "examples/tank-battle/index.html",
+              "sha256": "1b57155ff5788b3488e8b3e049a67c15cae6b362cd1e68546430e2e6af605bf9"
+            }
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/83f9c1810c70004a7b303ac2d88debc7407ca560c96066fcc1e2fa9504b620c8.body",
+            "bytes": 1339,
+            "sha256": "83f9c1810c70004a7b303ac2d88debc7407ca560c96066fcc1e2fa9504b620c8"
+          }
+        },
+        {
+          "path": "/examples/tank-battle/src/main.ts",
+          "status": 200,
+          "bytes": 27785,
+          "observation": "server-response",
+          "sha256": "08d49025d4a17470ed994f022f9685fb88d7e7c254c6ce820147c55c7e8751d4",
+          "source": {
+            "path": "examples/tank-battle/src/main.ts",
+            "sha256": "7cc7b3cb27309b16e6411a15b2700ba1525164d4c5638cee581ddad0bf90ccb1",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/08d49025d4a17470ed994f022f9685fb88d7e7c254c6ce820147c55c7e8751d4.body",
+            "bytes": 27785,
+            "sha256": "08d49025d4a17470ed994f022f9685fb88d7e7c254c6ce820147c55c7e8751d4"
+          }
+        },
+        {
+          "path": "/__bench-prelude.js",
+          "status": 200,
+          "bytes": 1930,
+          "observation": "server-response",
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+            "bytes": 1930,
+            "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+          }
+        },
+        {
+          "path": "/examples/tank-battle/cocosair.traced.js",
+          "status": 200,
+          "bytes": 71522,
+          "observation": "server-response",
+          "sha256": "e618c1e60169fb67c83356604201788b6936d430e441863901911fc19567496d",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": null
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/e618c1e60169fb67c83356604201788b6936d430e441863901911fc19567496d.body",
+            "bytes": 71522,
+            "sha256": "e618c1e60169fb67c83356604201788b6936d430e441863901911fc19567496d"
+          }
+        },
+        {
+          "path": "/build/cocosair.module.js",
+          "status": 200,
+          "bytes": 9578780,
+          "observation": "server-response",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "source": {
+            "path": "build/cocosair.module.js",
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+            "kind": "repository-build"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+            "bytes": 9578780,
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+          }
+        },
+        {
+          "path": "/__debug/agent-session.js",
+          "status": 200,
+          "bytes": 178870,
+          "observation": "server-response",
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+            "bytes": 178870,
+            "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+          }
+        },
+        {
+          "path": "/examples/tank-battle/assets/tone.wav",
+          "status": 200,
+          "bytes": 25644,
+          "observation": "server-response",
+          "sha256": "744d7e437a5235ac9aa85b2ce7b97f1d7395e86fb3cf981b32b4eb97644c717d",
+          "source": {
+            "path": "examples/tank-battle/assets/tone.wav",
+            "sha256": "744d7e437a5235ac9aa85b2ce7b97f1d7395e86fb3cf981b32b4eb97644c717d",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/744d7e437a5235ac9aa85b2ce7b97f1d7395e86fb3cf981b32b4eb97644c717d.body",
+            "bytes": 25644,
+            "sha256": "744d7e437a5235ac9aa85b2ce7b97f1d7395e86fb3cf981b32b4eb97644c717d"
+          }
+        },
+        {
+          "path": "/examples/tank-battle/assets/tone.wav",
+          "status": 200,
+          "bytes": 25644,
+          "observation": "server-response",
+          "sha256": "744d7e437a5235ac9aa85b2ce7b97f1d7395e86fb3cf981b32b4eb97644c717d",
+          "source": {
+            "path": "examples/tank-battle/assets/tone.wav",
+            "sha256": "744d7e437a5235ac9aa85b2ce7b97f1d7395e86fb3cf981b32b4eb97644c717d",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/744d7e437a5235ac9aa85b2ce7b97f1d7395e86fb3cf981b32b4eb97644c717d.body",
+            "bytes": 25644,
+            "sha256": "744d7e437a5235ac9aa85b2ce7b97f1d7395e86fb3cf981b32b4eb97644c717d"
+          }
+        }
+      ],
+      "artifact": {
+        "path": "../gallery-main-1798807533369-run2/attempts/tank-battle/1/images/tank-battle.png",
+        "bytes": 9707,
+        "hash": "04dd9c5599607945"
+      },
+      "assetDigests": [
+        {
+          "path": "assets/tone.wav",
+          "declared": true,
+          "bytes": 25644,
+          "hash": "744d7e437a5235ac",
+          "present": true
+        }
+      ],
+      "nodeCount": 0,
+      "errors": [],
+      "closure": {
+        "schemaVersion": "example-close-result/2",
+        "result": "CLOSED"
+      },
+      "functionalResult": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/tank-battle/1/images/tank-battle-primary.functional.json",
+        "bytes": 24893,
+        "sha256": "79e28a7286a9a650b00dd9974d51b919e01ceba51762b3814fd4c975d9199128",
+        "completed": true,
+        "result": "PASS"
+      }
+    }
+  ]
+}

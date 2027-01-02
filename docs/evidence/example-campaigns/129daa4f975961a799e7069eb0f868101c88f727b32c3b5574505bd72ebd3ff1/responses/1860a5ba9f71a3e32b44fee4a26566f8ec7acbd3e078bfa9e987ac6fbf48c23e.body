@@ -1,0 +1,461 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// ../../../tmp/v11-example-qVLoYL/examples/shared/asset-lifecycle.js
+var asset_lifecycle_exports = {};
+__export(asset_lifecycle_exports, {
+  installAssetLifecycle: () => installAssetLifecycle
+});
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+var init_asset_lifecycle = __esm({
+  "../../../tmp/v11-example-qVLoYL/examples/shared/asset-lifecycle.js"() {
+  }
+});
+
+// ../../../tmp/v11-example-qVLoYL/examples/interactive-container/src/main.ts
+var host = document.querySelector("#host");
+var parent = document.querySelector("#parent");
+var canvas = document.querySelector("#GameCanvas");
+var dom = new AbortController();
+var events = [];
+var receipts = [];
+var app = null;
+var cc = null;
+var mesh = null;
+var material = null;
+var renderer = null;
+var actor = null;
+var camera = null;
+var state = null;
+var input = null;
+var gate = null;
+var navigationGeneration = 0;
+var appliedNavigationGeneration = 0;
+var generation = 0;
+var selected = "Report";
+var sequence = 0;
+var submitted = 0;
+var frames = 0;
+var hits = 0;
+var disposed = false;
+var lastLayout = "";
+var layoutEpoch = 0;
+var appliedGeneration = 0;
+var loading = null;
+var releasePromise = null;
+var record = (type, e, detail = {}) => events.push({
+  type,
+  sequence: ++sequence,
+  generation,
+  isTrusted: e?.isTrusted ?? false,
+  timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+  ...detail
+});
+function retire(reason, e) {
+  generation++;
+  gate?.deactivate(reason);
+  gate?.activate();
+  record(reason, e);
+}
+var observer = new ResizeObserver(() => {
+  const r = host.getBoundingClientRect(), key = `${r.width}/${r.height}`;
+  if (key !== lastLayout) {
+    lastLayout = key;
+    layoutEpoch++;
+    retire("layout-observed");
+    receipts.push({
+      epoch: layoutEpoch,
+      generation,
+      css: [r.width, r.height],
+      buffer: [canvas.width, canvas.height],
+      timestamp: (/* @__PURE__ */ new Date()).toISOString()
+    });
+  }
+});
+observer.observe(host);
+function update() {
+  frames++;
+  if (state) {
+    for (const edge of state.consumeTick().transitions) if (edge.kind === "press") hits++;
+  }
+  actor?.setPosition(hits % 2 ? 0.35 : 0, 0, 0);
+}
+function afterDraw() {
+  submitted = sequence;
+}
+async function boot() {
+  const r = host.getBoundingClientRect();
+  if (r.width <= 0 || r.height <= 0) throw Error("STARTUP_CONTAINER_NOT_READY");
+  const bootstrapSpecifier = "cocosair";
+  const safe = await import(bootstrapSpecifier);
+  app = await safe.createAirApp({ canvas, screenMode: "container", container: host });
+  window.__airApp = app;
+  if (disposed) throw Error("CONTAINER_DISPOSED");
+  cc = await import("cocosair");
+  if (disposed) throw Error("CONTAINER_DISPOSED");
+  const scene = new cc.Scene("container-ready"), cameraNode = new cc.Node("camera");
+  scene.addChild(cameraNode);
+  cameraNode.setPosition(0, 0, 5);
+  cameraNode.lookAt(new cc.Vec3());
+  camera = cameraNode.addComponent(cc.Camera);
+  camera.projection = cc.Camera.ProjectionType.ORTHO;
+  camera.orthoHeight = 2;
+  camera.clearFlags = cc.Camera.ClearFlag.SOLID_COLOR;
+  camera.clearColor = new cc.Color(15, 25, 40, 255);
+  actor = new cc.Node("container-marker");
+  scene.addChild(actor);
+  mesh = cc.utils.createMesh({
+    positions: [-0.3, -0.3, 0, 0.3, -0.3, 0, -0.3, 0.3, 0, 0.3, 0.3, 0],
+    indices: [0, 1, 2, 1, 3, 2]
+  });
+  mesh.addRef();
+  material = new cc.Material();
+  material.initialize({ effectName: "builtin-unlit" });
+  material.setProperty("mainColor", new cc.Color(240, 65, 65, 255));
+  material.addRef();
+  renderer = actor.addComponent(cc.MeshRenderer);
+  renderer.mesh = mesh;
+  renderer.setSharedMaterial(material, 0);
+  gate = cc.createSessionGate();
+  gate.activate();
+  state = cc.createActionState({ actions: { hit: { sources: [{ backend: "dom", pointerId: "*" }] } } });
+  input = cc.createActionInput({ state, backend: "dom", canvas, session: gate });
+  input.attach();
+  cc.director.on(cc.Director.EVENT_BEFORE_UPDATE, update);
+  cc.director.on(cc.Director.EVENT_AFTER_DRAW, afterDraw);
+  await app.run(scene);
+  {
+    const { installAssetLifecycle: installAssetLifecycle2 } = await Promise.resolve().then(() => (init_asset_lifecycle(), asset_lifecycle_exports));
+    const ccNS = cc;
+    const holdList = () => disposed || !mesh || !material ? [] : [
+      { name: "container-mesh", ref: mesh },
+      { name: "container-material", ref: material }
+    ];
+    installAssetLifecycle2({
+      label: "interactive-container",
+      hold: holdList,
+      release: () => {
+        const ownedMesh = mesh, ownedMaterial = material, bound = renderer;
+        if (!ownedMesh || !ownedMaterial || !bound) return;
+        mesh = null;
+        material = null;
+        bound.mesh = null;
+        bound.setSharedMaterial(null, 0);
+        ownedMesh.decRef();
+        ownedMaterial.decRef();
+        ownedMesh.destroy();
+        ownedMaterial.destroy();
+      },
+      reacquire: async () => {
+        const nextMesh = ccNS.utils.createMesh({
+          positions: [-0.3, -0.3, 0, 0.3, -0.3, 0, -0.3, 0.3, 0, 0.3, 0.3, 0],
+          indices: [0, 1, 2, 1, 3, 2]
+        });
+        nextMesh.addRef();
+        const nextMaterial = new ccNS.Material();
+        nextMaterial.initialize({ effectName: "builtin-unlit" });
+        nextMaterial.setProperty("mainColor", new ccNS.Color(240, 65, 65, 255));
+        nextMaterial.addRef();
+        mesh = nextMesh;
+        material = nextMaterial;
+        if (renderer) {
+          renderer.mesh = nextMesh;
+          renderer.setSharedMaterial(nextMaterial, 0);
+        }
+        return [
+          { name: "container-mesh", ref: nextMesh },
+          { name: "container-material", ref: nextMaterial }
+        ];
+      }
+    });
+  }
+}
+async function select(tab, e) {
+  if (disposed) throw Error("CONTAINER_DISPOSED");
+  retire("tab", e);
+  const token = ++navigationGeneration;
+  selected = tab;
+  host.classList.toggle("hidden", tab !== "Run" && (!loading || !!app));
+  host.classList.toggle("loading-hidden", tab !== "Run" && !!loading && !app);
+  document.querySelector("#report").style.display = tab === "Report" ? "block" : "none";
+  document.querySelector("#compare").style.display = tab === "Compare" ? "block" : "none";
+  if (tab === "Run") {
+    await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+    if (token !== navigationGeneration || selected !== "Run") {
+      record("late-tab-ignored", void 0, { token });
+      return;
+    }
+    if (!loading)
+      loading = boot().finally(() => {
+        host.classList.remove("loading-hidden");
+        host.classList.toggle("hidden", selected !== "Run");
+      });
+    await loading;
+    if (disposed || selected !== "Run" || token !== navigationGeneration) {
+      record("late-load-ignored", void 0, { token });
+      return;
+    }
+    appliedGeneration = generation;
+    appliedNavigationGeneration = token;
+  }
+  document.querySelector("#state").textContent = `${selected} \xB7 generation ${generation} \xB7 applied ${appliedGeneration}`;
+}
+for (const [id, tab] of [
+  ["run", "Run"],
+  ["report-tab", "Report"],
+  ["compare-tab", "Compare"]
+])
+  document.querySelector("#" + id).addEventListener(
+    "click",
+    (e) => void select(tab, e).catch((error) => record("error", void 0, { message: String(error) })),
+    { signal: dom.signal }
+  );
+for (const kind of ["narrow", "wide"])
+  document.querySelector("#" + kind).addEventListener(
+    "click",
+    (e) => {
+      parent.className = kind;
+      record("parent-class", e, { kind });
+    },
+    { signal: dom.signal }
+  );
+document.querySelector("#hide").addEventListener(
+  "click",
+  (e) => {
+    host.classList.add("hidden");
+    retire("hide", e);
+  },
+  { signal: dom.signal }
+);
+document.querySelector("#show").addEventListener(
+  "click",
+  (e) => {
+    host.classList.remove("hidden");
+    retire("show", e);
+  },
+  { signal: dom.signal }
+);
+window.addEventListener("resize", (e) => retire("window-resize", e), { signal: dom.signal });
+function snapshot() {
+  const r = host.getBoundingClientRect(), cr = canvas.getBoundingClientRect();
+  return {
+    selected,
+    generation,
+    appliedGeneration,
+    navigationGeneration,
+    appliedNavigationGeneration,
+    loading: !!loading,
+    layoutEpoch,
+    receipts: receipts.map((r2) => ({ ...r2 })),
+    events: events.map((e) => ({ ...e })),
+    hits,
+    held: state?.held("hit") ?? false,
+    ready: !!app,
+    disposed,
+    frames,
+    submitted,
+    sequence,
+    css: { width: r.width, height: r.height },
+    canvasRect: { x: cr.x, y: cr.y, width: cr.width, height: cr.height },
+    buffer: { width: canvas.width, height: canvas.height },
+    dpr: devicePixelRatio,
+    inlineStyle: parent.getAttribute("style"),
+    parentClass: parent.className,
+    camera: camera && !disposed ? { width: camera.camera.width, height: camera.camera.height } : null,
+    ownedRefs: [mesh?.refCount, material?.refCount].filter((x) => x !== void 0),
+    originalPuzzle50: "NOT_RUN"
+  };
+}
+function release() {
+  if (releasePromise) return releasePromise;
+  disposed = true;
+  dom.abort();
+  observer.disconnect();
+  gate?.deactivate("dispose");
+  input?.dispose();
+  document.querySelectorAll("button").forEach((b) => b.disabled = true);
+  releasePromise = (async () => {
+    if (loading) await Promise.allSettled([loading]);
+    if (cc) {
+      cc.director.off(cc.Director.EVENT_BEFORE_UPDATE, update);
+      cc.director.off(cc.Director.EVENT_AFTER_DRAW, afterDraw);
+    }
+    renderer && (renderer.mesh = null);
+    renderer?.setSharedMaterial(null, 0);
+    const refs = [mesh, material].filter((a) => a !== null).map((a) => {
+      const before = a.refCount;
+      a.decRef();
+      return { before, after: a.refCount };
+    });
+    actor?.removeFromParent();
+    actor?.destroy();
+    await app?.close?.();
+    return {
+      refs,
+      observerDisconnected: true,
+      domAborted: dom.signal.aborted,
+      inputDetached: !input?.attached,
+      disposed
+    };
+  })();
+  return releasePromise;
+}
+document.querySelector("#release").addEventListener("click", () => void release(), { signal: dom.signal });
+window.addEventListener("pagehide", () => void release(), { signal: dom.signal });
+window.__containerReady = { snapshot, release };

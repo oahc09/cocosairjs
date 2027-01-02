@@ -54,6 +54,7 @@ function main() {
 
     const fingerprintFiles = [
         sdk,
+        'build/spark.module.js',
         'build/cocosair.module.min.js',
         'src/cocos/gfx/webgl2/webgl2-device.ts',
         'src/cocos/gfx/webgl2/webgl2-commands.ts',
@@ -222,9 +223,9 @@ async function run() {
             fingerprints,
             drift,
             subset: engines.length !== 3 || !!cases,
-            fullyVerified: passed && !anyBlockedIntegration,
+            fullyVerified: passed && !cases && !anyBlockedIntegration,
             note: anyBlockedIntegration
-                ? 'SPK-INT is BLOCKED: the AIR Spark integration layer is not yet wired into the build export surface (SPK-07/08/12). The native-gfx contract cases do not depend on it.'
+                ? 'SPK-INT requires the default SDK linked by the standalone Spark module.'
                 : 'All observed cases exercised (no BLOCKED integration case).',
             results,
             passed,

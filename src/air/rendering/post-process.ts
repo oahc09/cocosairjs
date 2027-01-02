@@ -115,11 +115,14 @@ export interface AirPostProcessInfo {
     readonly settings: Readonly<AirPostProcessState>;
 }
 export interface AirPostProcess {
+    readonly resolutionScale: number;
     /** Owned linear HDR capture. Readback is diagnostic; do not dispose it separately. */
     readonly source: AirRenderTarget;
     readonly enabled: boolean;
     readonly info: Readonly<AirPostProcessInfo>;
     setOptions(options: AirPostProcessSettings): void;
+    /** Applied at the next capture, leaving the presentation canvas at full density. */
+    setResolutionScale(scale: number): void;
     setEnabled(enabled: boolean): void;
     dispose(): void;
 }
@@ -135,8 +138,11 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
     const { levels = 5, resolutionScale = 1, samples = 1, ...runtime } = options;
     let settings = normalizePostSettings(runtime);
     if (!Number.isInteger(levels) || levels < 1 || levels > 8) postProcessError('levels must be an integer in [1,8]');
-    if (!Number.isFinite(resolutionScale) || resolutionScale <= 0 || resolutionScale > 1)
-        postProcessError('resolutionScale must be in (0,1]');
+    const checkScale = (scale: number) => {
+        if (!Number.isFinite(scale) || scale <= 0 || scale > 1) postProcessError('resolutionScale must be in (0,1]');
+        return scale;
+    };
+    let captureScale = checkScale(resolutionScale);
     if (![1, 2, 4, 8].includes(samples)) postProcessError('samples must be 1,2,4 or 8');
     if (!(camera instanceof Camera) || !camera.isValid || !camera.node)
         postProcessError('camera must be a valid camera component');
@@ -253,7 +259,7 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
     const sync = () => {
         const window = outputWindow();
         if (!window || !window.width || !window.height) postProcessError('output window is unavailable');
-        source!.resize(window.width, window.height);
+        source!.resize(window.width, window.height, captureScale);
         if (source!.info.width !== chainWidth || source!.info.height !== chainHeight) rebuild();
     };
     const beforeRender = () => {
@@ -419,6 +425,9 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
     }
     const handle: AirPostProcess = {
         source,
+        get resolutionScale() {
+            return captureScale;
+        },
         get enabled() {
             return enabled;
         },
@@ -435,6 +444,10 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
                 ownedMaterials: stages.length,
                 settings: Object.freeze({ ...settings, bloom: Object.freeze({ ...settings.bloom }), lensFlare: Object.freeze({ ...settings.lensFlare }) }),
             });
+        },
+        setResolutionScale(scale) {
+            assertAlive();
+            captureScale = checkScale(scale);
         },
         setOptions(next) {
             assertAlive();

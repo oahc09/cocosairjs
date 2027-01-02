@@ -1,8 +1,16 @@
 # UPSTREAM
 
+Tween repeat boundaries. `Repeat.update` converts total progress into the active cycle's progress using completed repetitions. This prevents an exact boundary from rewinding a chained relative tween and preserves fractional progress after crossing a boundary. See `test/smoke/tween-repeat-boundary.test.ts`.
+
 2026-12-30 static mesh batching: `Mesh.merge` repacks each indexed primitive using its largest actual post-merge vertex reference (not the combined index count), avoids WebGL2 fixed-restart values, uses only uint16/uint32 on WebGPU, and records the aligned buffer offset. Regression: `test/smoke/static-mesh-batch-indices.test.ts`; WebGL2/WebGPU fixture: `test/fixtures/static-mesh-batch/index.html?vertices=257&backend=webgl2` (or `backend=webgpu`). No changes to `createMesh` input handling.
 
+Reflection probes use `packRGBE` in `core/math/color.ts` to quantize the three channels independently while preserving the input vector. See `test/smoke/reflection-probe-rgbe.test.ts`.
+
 2026-12-27 tapered primitive normals: cylinder side normals now use the radial change per unit height, including cones generated through the same path. End caps and equal-radius cylinders are unchanged. See `test/smoke/tapered-cylinder-normals.test.ts`.
+
+Spine availability diagnostics run when an application calls the missing wasmUtil backend. The shared startup hook only selects the Spine version, so unrelated glTF scenes can enable warning capture without receiving a false deployment warning.
+
+2026-12-27 DOM audio: Windows WebKit can report the duration as the position of a paused element before its first play. The PAL readiness generator preserves the requested initial position, restores it on native playback after preload drift and resets it at natural end. Playing and paused sources continue to read the native media clock.
 
 2026-12-23 普通 Web Gamepad：冻结 PAL 生成器以独立数值快照比较按钮与轴长度，并轮询校正漏掉的连接/断开通知；重复事件不重发连接状态，已断开的旧手柄对象不能读取同槽位新手柄。冻结 vendor 不变，XR 扫描逻辑不变。验证仅含浏览器模拟控制器，不代表实体手柄验收。
 
@@ -19,6 +27,8 @@
 2026-12-06 AIR WebGL2 TAA: balance the stock horizontal jitter in two nonzero strata ordered by Thue–Morse parity. This reduces phase lock between regular camera motion and subpixel vertical edges. The vertical sequence, application effect phases and WebGPU path retain their existing behavior.
 
 2026-12-05 WebGPU first-frame lifecycle: a partial color clear on the swapchain now follows the scissored draw path already used for offscreen textures, so the current canvas texture keeps its surrounding pixels. Native buffers detached by resize/destruction use the existing deferred-use retirement scope: already recorded draws can submit with their original bindings and subsequent draws can bind the replacement. The frozen source baseline, copyright headers, default WebGL2 and depth/stencil clear semantics are unchanged. Focused software browser evidence does not establish physical-GPU parity or support for every indirect buffer/view lifetime. See the opt-in `tools/verify/webgpu-first-frame-lifecycle.cjs` probe.
+
+2026-11-29 A06 particle trails: `particle/renderer/trail.ts` now grows vertex and index buffers from active trail segments. The native CPU simulation still generates the trail geometry. Capable devices use 32-bit indices and the upload covers only the active ranges. This addresses the excessive startup allocation exposed by long-lived burst emitters.
 
 2026-11-07 Cocos4 TypeScript integration: port all Web-applicable changes from the 15 TS-bearing commits in `fffd9a514a..a56706c`, including UIMesh, Worker/WorkerPool, wasm exports, DPR startup, fonts, particles, buffer growth and skinning. Preserve the frozen extraction baseline, PR15 WebGL2 byte-range/subview/UBO contract, AIR morph/ownership/trail fixes and PR17 explicit mipmaps. New Worker PAL code is AIR-owned; frozen MIT PAL is only adapted through its reproducible generator. The complete per-PR disposition, intentional Web adaptations and validation limits are in [the integration record](notes/cocos4-ts-integration.md).
 

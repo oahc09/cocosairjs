@@ -43,16 +43,9 @@ const server = http.createServer((req, res) => {
     if (url === '/favicon.ico') return res.writeHead(204).end();
     if (url === '/') {
         const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
-        return res
-            .writeHead(200, { 'Content-Type': 'text/html' })
-            .end(
-                html.replace(
-                    '</head>',
-                    '<script type="importmap">{"imports":{"cocosair":"/engine.js"}}</script></head>',
-                ),
-            );
+        return res.writeHead(200, { 'Content-Type': 'text/html' }).end(html);
     }
-    if (url === '/engine.js') return serveStaticFile(req, res, bundle, 'text/javascript');
+    if (url === '/build/cocosair.module.js') return serveStaticFile(req, res, bundle, 'text/javascript');
     const file = routes.get(url);
     if (!file) return res.writeHead(404).end();
     if (file.endsWith('.css')) return serveStaticFile(req, res, file, 'text/css');

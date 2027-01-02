@@ -1,0 +1,1053 @@
+{
+  "schema": "cocos-air.example-evidence-worker/v1",
+  "measuredAt": "2027-01-01T14:15:54.751Z",
+  "runner": "tools/verify/example-spec-browser.cjs",
+  "browser": "chromium",
+  "mode": "spec-driven-v4-supervised-attempt",
+  "instrumentation": "per-api-execution-trace (cocosair.traced.js via importmap)",
+  "candidateFingerprint": "e274d2d6a0ff997a",
+  "apiProofTotals": {
+    "verified": 31,
+    "attested": 5,
+    "unproven": 0
+  },
+  "total": 1,
+  "pass": 1,
+  "fail": 0,
+  "partial": true,
+  "completed": false,
+  "scopePassed": true,
+  "subset": [
+    "webview-basic"
+  ],
+  "runPass": 1,
+  "runTotal": 1,
+  "results": [
+    {
+      "id": "webview-basic",
+      "result": "PASS",
+      "specFingerprint": "293bf690ec0f",
+      "sourceFingerprint": "dba2e31f1d56561a",
+      "candidateFingerprint": "e274d2d6a0ff997a",
+      "instrumentation": {
+        "name": "cocosair.traced.js",
+        "exports": 747,
+        "unitCount": 36,
+        "bytes": 71317,
+        "hash": "ae2fbcf374a6c336",
+        "notes": [
+          "EventHandler.component: no own descriptor on static",
+          "EventHandler.component: no own descriptor on prototype",
+          "EventHandler.customEventData: no own descriptor on static",
+          "EventHandler.customEventData: no own descriptor on prototype",
+          "EventHandler.handler: no own descriptor on static",
+          "EventHandler.handler: no own descriptor on prototype",
+          "EventHandler.target: no own descriptor on static",
+          "EventHandler.target: no own descriptor on prototype",
+          "GraphicsComponent.clear: no own descriptor on static",
+          "GraphicsComponent.fill: no own descriptor on static",
+          "GraphicsComponent.rect: no own descriptor on static",
+          "GraphicsComponent.stroke: no own descriptor on static",
+          "Node.on: no own descriptor on static",
+          "WebView.__preload: no own descriptor on static",
+          "WebView.evaluateJS: no own descriptor on static",
+          "WebView.onDestroy: no own descriptor on static",
+          "WebView.onDisable: no own descriptor on static",
+          "WebView.onEnable: no own descriptor on static",
+          "WebView.setJavascriptInterfaceScheme: no own descriptor on static",
+          "WebView.setOnJSCallback: no own descriptor on static",
+          "WebView.update: no own descriptor on static",
+          "WebView.webviewEvents: no own descriptor on static",
+          "WebView.webviewEvents: no own descriptor on prototype"
+        ],
+        "observed": 31,
+        "total": 36
+      },
+      "apiProof": [
+        {
+          "api": "Camera",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 33,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Canvas",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 2,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Color",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 452,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Component",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 4,
+          "reads": 20,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "EventHandler",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 3,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "EventHandler.component",
+          "proof": "attested",
+          "state": "unresolved",
+          "calls": 0,
+          "reads": 0,
+          "via": null,
+          "mechanism": "unresolved",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "EventHandler.customEventData",
+          "proof": "attested",
+          "state": "unresolved",
+          "calls": 0,
+          "reads": 0,
+          "via": null,
+          "mechanism": "unresolved",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "EventHandler.handler",
+          "proof": "attested",
+          "state": "unresolved",
+          "calls": 0,
+          "reads": 0,
+          "via": null,
+          "mechanism": "unresolved",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "EventHandler.target",
+          "proof": "attested",
+          "state": "unresolved",
+          "calls": 0,
+          "reads": 0,
+          "via": null,
+          "mechanism": "unresolved",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "GraphicsComponent",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 4,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "GraphicsComponent.clear",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 224,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "GraphicsComponent.fill",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 224,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "GraphicsComponent.rect",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 449,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "GraphicsComponent.stroke",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 225,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Label",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 4,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Layers",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 0,
+          "reads": 1,
+          "via": "read",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Node",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 10,
+          "reads": 60,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Node.on",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 37,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "ResolutionPolicy",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 0,
+          "reads": 1,
+          "via": "read",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "Scene",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "UITransform",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 8,
+          "reads": 38,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "WebView",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 3,
+          "reads": 20,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "WebView.__preload",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 3,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "WebView.evaluateJS",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "WebView.onDestroy",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 2,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "WebView.onDisable",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 3,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "WebView.onEnable",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 4,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "WebView.setJavascriptInterfaceScheme",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "WebView.setOnJSCallback",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "WebView.update",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 212,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "prototype",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "WebView.webviewEvents",
+          "proof": "attested",
+          "state": "unresolved",
+          "calls": 0,
+          "reads": 0,
+          "via": null,
+          "mechanism": "unresolved",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "createAirApp",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "game",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 0,
+          "reads": 2,
+          "via": "read",
+          "mechanism": "export-object",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "isValid",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 30,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "export-wrapper",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "js.setClassName",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 1,
+          "reads": 0,
+          "via": "call",
+          "mechanism": "frozen-namespace-member",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "api": "view",
+          "proof": "verified",
+          "state": "executed",
+          "calls": 0,
+          "reads": 1,
+          "via": "read",
+          "mechanism": "export-object",
+          "bound": true,
+          "bindings": [
+            {
+              "validator": "scene-ready",
+              "passed": true,
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "expectationGaps": {
+        "transform-equals": {
+          "compared": 8,
+          "graph": 8,
+          "missing": []
+        },
+        "material-property": {
+          "compared": 0,
+          "graph": 8,
+          "missing": [
+            "Canvas",
+            "UICamera",
+            "Status",
+            "Hint",
+            "FrameGuide",
+            "Clock",
+            "ClockHost",
+            "WebViewHost"
+          ]
+        },
+        "asset-loaded": {
+          "paths": 0,
+          "specAssets": 2,
+          "kinds": 0
+        }
+      },
+      "specDimensions": {
+        "ready": [
+          "scene-ready"
+        ],
+        "functional": [
+          "node-exists",
+          "transform-equals",
+          "no-runtime-error"
+        ],
+        "interaction": [
+          "frame-diff"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "lifecycle": [
+          "resource-released"
+        ],
+        "capability": []
+      },
+      "validatorResults": [
+        {
+          "validatorId": "scene-ready",
+          "state": "PASS",
+          "detail": "sceneId=scene-1 nodeCount=9"
+        },
+        {
+          "validatorId": "node-exists",
+          "state": "PASS",
+          "detail": "8 expected nodes present"
+        },
+        {
+          "validatorId": "transform-equals",
+          "state": "PASS",
+          "detail": "14 declared components matched (nodes 8/8 in graph) | coverage 8/8 nodes authored"
+        },
+        {
+          "validatorId": "no-runtime-error",
+          "state": "PASS",
+          "detail": "clean"
+        },
+        {
+          "validatorId": "visible-frame",
+          "state": "PASS",
+          "detail": "litRatio=1.0000"
+        },
+        {
+          "validatorId": "interaction:frame-diff",
+          "state": "PASS",
+          "detail": "canvas state changed after real input"
+        },
+        {
+          "validatorId": "resource-released",
+          "state": "PASS",
+          "detail": "held=1 leaked=0 reloaded=true litRatio=1.0000 assetUnits=9"
+        },
+        {
+          "validatorId": "post-close-no-runtime-error",
+          "state": "PASS",
+          "detail": "0 runtime errors through physical close"
+        }
+      ],
+      "scenarioProbe": null,
+      "probeContracts": null,
+      "lifecycleReport": {
+        "schemaVersion": "example-asset-lifecycle/1",
+        "label": "webview-basic",
+        "held": 1,
+        "released": true,
+        "leaked": [],
+        "reloaded": true,
+        "errors": [],
+        "runs": 1,
+        "settlement": {
+          "release": {
+            "source": "director-update-then-draw",
+            "frames": [
+              218,
+              219
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 33
+          },
+          "reacquire": {
+            "source": "director-update-then-draw",
+            "frames": [
+              221,
+              222
+            ],
+            "cycles": 2,
+            "completed": true,
+            "deadlineMs": 8000,
+            "elapsedMs": 43.59999999962747
+          }
+        },
+        "observations": {
+          "released": [
+            {
+              "name": "webViewComponent",
+              "valid": false,
+              "predicate": false,
+              "released": true,
+              "refCount": null,
+              "passCount": null
+            }
+          ],
+          "reacquired": [
+            {
+              "name": "webViewComponent",
+              "valid": true,
+              "predicate": false,
+              "released": false,
+              "refCount": null,
+              "passCount": null
+            }
+          ]
+        }
+      },
+      "networkAssetsScope": "recorded-server-responses",
+      "networkAssets": [
+        {
+          "path": "/examples/webview-basic/index.html",
+          "status": 200,
+          "bytes": 1196,
+          "observation": "server-response",
+          "sha256": "d10dd988e721d39fea6e4be34b58a989b2fd2d91fa2e31a0d78f4a2bccbe9a9c",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": {
+              "path": "examples/webview-basic/index.html",
+              "sha256": "02642289ea1ec78cdfae08fc8ba3dddc61c4f774e2631f641f7a3b32259d0292"
+            }
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/d10dd988e721d39fea6e4be34b58a989b2fd2d91fa2e31a0d78f4a2bccbe9a9c.body",
+            "bytes": 1196,
+            "sha256": "d10dd988e721d39fea6e4be34b58a989b2fd2d91fa2e31a0d78f4a2bccbe9a9c"
+          }
+        },
+        {
+          "path": "/examples/webview-basic/main.js",
+          "status": 200,
+          "bytes": 24309,
+          "observation": "server-response",
+          "sha256": "213b9b44a9b2b0218fcddbb189276818ee5c2b25205f7b16babcab40d3fc2126",
+          "source": {
+            "path": "examples/webview-basic/main.js",
+            "sha256": "e781b11f907bcb7256e1deca77f0ff75dadf676c1f052bab39575152c88837e0",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/213b9b44a9b2b0218fcddbb189276818ee5c2b25205f7b16babcab40d3fc2126.body",
+            "bytes": 24309,
+            "sha256": "213b9b44a9b2b0218fcddbb189276818ee5c2b25205f7b16babcab40d3fc2126"
+          }
+        },
+        {
+          "path": "/__bench-prelude.js",
+          "status": 200,
+          "bytes": 1930,
+          "observation": "server-response",
+          "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e.body",
+            "bytes": 1930,
+            "sha256": "f05c5834a29dc620ebf6536077d8356777008e2be8f01fcfd7951cce6b99ef5e"
+          }
+        },
+        {
+          "path": "/examples/webview-basic/cocosair.traced.js",
+          "status": 200,
+          "bytes": 72383,
+          "observation": "server-response",
+          "sha256": "ae2fbcf374a6c33640c9a7adbaa59dc2434834e4bccf275e5dd01c90c0730530",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/verify/example-spec-browser.cjs",
+            "original": null
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/ae2fbcf374a6c33640c9a7adbaa59dc2434834e4bccf275e5dd01c90c0730530.body",
+            "bytes": 72383,
+            "sha256": "ae2fbcf374a6c33640c9a7adbaa59dc2434834e4bccf275e5dd01c90c0730530"
+          }
+        },
+        {
+          "path": "/build/cocosair.module.js",
+          "status": 200,
+          "bytes": 9578780,
+          "observation": "server-response",
+          "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+          "source": {
+            "path": "build/cocosair.module.js",
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36",
+            "kind": "repository-build"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36.body",
+            "bytes": 9578780,
+            "sha256": "77d010f334f9602a6470874533b1c1d7d9f243d74681d7a571494be051c74f36"
+          }
+        },
+        {
+          "path": "/examples/webview-basic/assets/page.html",
+          "status": 200,
+          "bytes": 2423,
+          "observation": "server-response",
+          "sha256": "5ec64da4fe2fdcdf83d911f44157aff3ee8d75ab0995e89f2ccfcaa52094ef36",
+          "source": {
+            "path": "examples/webview-basic/assets/page.html",
+            "sha256": "5ec64da4fe2fdcdf83d911f44157aff3ee8d75ab0995e89f2ccfcaa52094ef36",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/5ec64da4fe2fdcdf83d911f44157aff3ee8d75ab0995e89f2ccfcaa52094ef36.body",
+            "bytes": 2423,
+            "sha256": "5ec64da4fe2fdcdf83d911f44157aff3ee8d75ab0995e89f2ccfcaa52094ef36"
+          }
+        },
+        {
+          "path": "/__debug/agent-session.js",
+          "status": 200,
+          "bytes": 178870,
+          "observation": "server-response",
+          "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455",
+          "source": {
+            "kind": "generated",
+            "generator": "tools/benchmark/runner/browser-runtime.cjs"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455.body",
+            "bytes": 178870,
+            "sha256": "fda8e834f79298af689b822bba7c27fb59c8c743d97ea4dd1df00e2c6c380455"
+          }
+        },
+        {
+          "path": "/examples/webview-basic/assets/page-error-like.html",
+          "status": 200,
+          "bytes": 1001,
+          "observation": "server-response",
+          "sha256": "0188c0694c4c01384e9f0cd8203a486ef37948d22d9b6a7cbe330d2adb9f76c7",
+          "source": {
+            "path": "examples/webview-basic/assets/page-error-like.html",
+            "sha256": "0188c0694c4c01384e9f0cd8203a486ef37948d22d9b6a7cbe330d2adb9f76c7",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/0188c0694c4c01384e9f0cd8203a486ef37948d22d9b6a7cbe330d2adb9f76c7.body",
+            "bytes": 1001,
+            "sha256": "0188c0694c4c01384e9f0cd8203a486ef37948d22d9b6a7cbe330d2adb9f76c7"
+          }
+        },
+        {
+          "path": "/examples/webview-basic/assets/page.html",
+          "status": 200,
+          "bytes": 2423,
+          "observation": "server-response",
+          "sha256": "5ec64da4fe2fdcdf83d911f44157aff3ee8d75ab0995e89f2ccfcaa52094ef36",
+          "source": {
+            "path": "examples/webview-basic/assets/page.html",
+            "sha256": "5ec64da4fe2fdcdf83d911f44157aff3ee8d75ab0995e89f2ccfcaa52094ef36",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/5ec64da4fe2fdcdf83d911f44157aff3ee8d75ab0995e89f2ccfcaa52094ef36.body",
+            "bytes": 2423,
+            "sha256": "5ec64da4fe2fdcdf83d911f44157aff3ee8d75ab0995e89f2ccfcaa52094ef36"
+          }
+        },
+        {
+          "path": "/examples/webview-basic/assets/page.html",
+          "status": 200,
+          "bytes": 2423,
+          "observation": "server-response",
+          "sha256": "5ec64da4fe2fdcdf83d911f44157aff3ee8d75ab0995e89f2ccfcaa52094ef36",
+          "source": {
+            "path": "examples/webview-basic/assets/page.html",
+            "sha256": "5ec64da4fe2fdcdf83d911f44157aff3ee8d75ab0995e89f2ccfcaa52094ef36",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/5ec64da4fe2fdcdf83d911f44157aff3ee8d75ab0995e89f2ccfcaa52094ef36.body",
+            "bytes": 2423,
+            "sha256": "5ec64da4fe2fdcdf83d911f44157aff3ee8d75ab0995e89f2ccfcaa52094ef36"
+          }
+        },
+        {
+          "path": "/examples/webview-basic/assets/page.html",
+          "status": 200,
+          "bytes": 2423,
+          "observation": "server-response",
+          "sha256": "5ec64da4fe2fdcdf83d911f44157aff3ee8d75ab0995e89f2ccfcaa52094ef36",
+          "source": {
+            "path": "examples/webview-basic/assets/page.html",
+            "sha256": "5ec64da4fe2fdcdf83d911f44157aff3ee8d75ab0995e89f2ccfcaa52094ef36",
+            "kind": "isolated-workspace"
+          },
+          "bodyArtifact": {
+            "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/responses/5ec64da4fe2fdcdf83d911f44157aff3ee8d75ab0995e89f2ccfcaa52094ef36.body",
+            "bytes": 2423,
+            "sha256": "5ec64da4fe2fdcdf83d911f44157aff3ee8d75ab0995e89f2ccfcaa52094ef36"
+          }
+        }
+      ],
+      "artifact": {
+        "path": "../gallery-main-1798807533369-run2/attempts/webview-basic/1/images/webview-basic.png",
+        "bytes": 14871,
+        "hash": "fa82dacb07e3e7a8"
+      },
+      "assetDigests": [
+        {
+          "path": "assets/page-error-like.html",
+          "declared": true,
+          "bytes": 1001,
+          "hash": "0188c0694c4c0138",
+          "present": true
+        },
+        {
+          "path": "assets/page.html",
+          "declared": true,
+          "bytes": 2423,
+          "hash": "5ec64da4fe2fdcdf",
+          "present": true
+        }
+      ],
+      "nodeCount": 0,
+      "errors": [],
+      "closure": {
+        "schemaVersion": "example-close-result/2",
+        "result": "CLOSED"
+      },
+      "functionalResult": {
+        "path": "/root/air-1798339240765/gallery-main-1798807533369-run2/attempts/webview-basic/1/images/webview-basic-primary.functional.json",
+        "bytes": 27974,
+        "sha256": "26669056a7abe83621231d603e1cc7e5c8f32338d39ede46b7e1bcacc499fa48",
+        "completed": true,
+        "result": "PASS"
+      }
+    }
+  ]
+}

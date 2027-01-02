@@ -1,0 +1,819 @@
+// ../../../tmp/v11-example-KH9FKd/examples/match3-classic/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  MeshRenderer,
+  Camera,
+  Component,
+  Layers,
+  Vec3,
+  Color,
+  Material,
+  utils,
+  primitives,
+  Texture2D,
+  input,
+  Input,
+  isValid as isValid2
+} from "cocosair";
+
+// ../../../tmp/v11-example-KH9FKd/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-KH9FKd/examples/shared/canvas-texture.js
+function copyCanvasRows(image, target) {
+  const stride = image.width * 4;
+  if (target.length !== image.data.length) throw new Error("canvas texture buffer size mismatch");
+  for (let y = 0; y < image.height; y++) {
+    target.set(image.data.subarray(y * stride, (y + 1) * stride), (image.height - 1 - y) * stride);
+  }
+}
+
+// ../../../tmp/v11-example-KH9FKd/examples/match3-classic/src/main.ts
+var probe = {
+  id: "match3-classic",
+  ready: false,
+  ok: false,
+  clickPhaseDone: false,
+  checks: [],
+  state: {}
+};
+window.__trialProbe = probe;
+function pcheck(name, ok, detail) {
+  probe.checks.push({ name, ok: !!ok, detail });
+  if (!ok) {
+    throw new Error("[match3-classic] assertion failed: " + name + " \u2014 " + detail);
+  }
+}
+var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+var N = 8;
+var NCOLORS = 6;
+var TARGET_SCORE = 250;
+var MOVES_LIMIT = 8;
+var COLOR_HEX = ["#e2574c", "#4c9ae2", "#5cc25c", "#e2c34c", "#a35ce2", "#e2834c"];
+var Match3Game = class {
+  grid = [];
+  score = 0;
+  movesLeft = MOVES_LIMIT;
+  state = "idle";
+  lockRejects = 0;
+  invalidRollbacks = 0;
+  lastChain = 0;
+  lastCleared = 0;
+  rngState = 42;
+  onChange = null;
+  /** 动画队列（渲染插值消费；逻辑已即时结算——「动画中重复输入」由 locked 拒绝） */
+  animQueue = [];
+  locked = false;
+  rng() {
+    this.rngState = this.rngState * 1664525 + 1013904223 >>> 0;
+    return this.rngState / 4294967296;
+  }
+  reset(seed = 42) {
+    this.rngState = seed >>> 0;
+    this.score = 0;
+    this.movesLeft = MOVES_LIMIT;
+    this.lockRejects = 0;
+    this.invalidRollbacks = 0;
+    this.lastChain = 0;
+    this.lastCleared = 0;
+    this.animQueue = [];
+    this.locked = false;
+    this.grid = [];
+    for (let r = 0; r < N; r++) {
+      this.grid.push(new Array(N).fill(0));
+    }
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        let v = 0;
+        let guard = 0;
+        do {
+          v = 1 + Math.floor(this.rng() * NCOLORS);
+          guard++;
+        } while (guard < 50 && this.makesMatchAt(r, c, v));
+        this.grid[r][c] = v;
+      }
+    }
+    this.state = "playing";
+    this.emit();
+  }
+  makesMatchAt(r, c, v) {
+    const at = (rr, cc) => rr >= 0 && rr < N && cc >= 0 && cc < N ? this.grid[rr][cc] : -1;
+    if (at(r, c - 1) === v && at(r, c - 2) === v) {
+      return true;
+    }
+    if (at(r, c - 1) === v && at(r, c + 1) === v) {
+      return true;
+    }
+    if (at(r, c + 1) === v && at(r, c + 2) === v) {
+      return true;
+    }
+    if (at(r - 1, c) === v && at(r - 2, c) === v) {
+      return true;
+    }
+    if (at(r - 1, c) === v && at(r + 1, c) === v) {
+      return true;
+    }
+    if (at(r + 1, c) === v && at(r + 2, c) === v) {
+      return true;
+    }
+    return false;
+  }
+  findMatches() {
+    const hit = /* @__PURE__ */ new Set();
+    for (let r = 0; r < N; r++) {
+      let run = 1;
+      for (let c = 1; c <= N; c++) {
+        if (c < N && this.grid[r][c] !== 0 && this.grid[r][c] === this.grid[r][c - 1]) {
+          run++;
+        } else {
+          if (run >= 3) {
+            for (let k = c - run; k < c; k++) {
+              hit.add(r + "," + k);
+            }
+          }
+          run = 1;
+        }
+      }
+    }
+    for (let c = 0; c < N; c++) {
+      let run = 1;
+      for (let r = 1; r <= N; r++) {
+        if (r < N && this.grid[r][c] !== 0 && this.grid[r][c] === this.grid[r - 1][c]) {
+          run++;
+        } else {
+          if (run >= 3) {
+            for (let k = r - run; k < r; k++) {
+              hit.add(k + "," + c);
+            }
+          }
+          run = 1;
+        }
+      }
+    }
+    return hit;
+  }
+  adjacent(a, b) {
+    return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1;
+  }
+  /** 交换尝试：无效则回滚且不消耗步数；有效则消除+重力+补牌+连锁结算。 */
+  trySwap(a, b) {
+    if (this.locked || this.animQueue.length > 0) {
+      this.lockRejects++;
+      return { accepted: false, matched: false, chain: 0, cleared: 0 };
+    }
+    if (this.state !== "playing") {
+      return { accepted: false, matched: false, chain: 0, cleared: 0 };
+    }
+    if (!this.adjacent(a, b)) {
+      return { accepted: false, matched: false, chain: 0, cleared: 0 };
+    }
+    const ga = this.grid[a[0]][a[1]];
+    const gb = this.grid[b[0]][b[1]];
+    this.grid[a[0]][a[1]] = gb;
+    this.grid[b[0]][b[1]] = ga;
+    const first = this.findMatches();
+    if (first.size === 0) {
+      this.grid[a[0]][a[1]] = ga;
+      this.grid[b[0]][b[1]] = gb;
+      this.invalidRollbacks++;
+      this.pushAnim("swap", [a, b], 160);
+      this.pushAnim("swapback", [a, b], 160);
+      this.emit();
+      return { accepted: true, matched: false, chain: 0, cleared: 0 };
+    }
+    this.movesLeft--;
+    this.pushAnim("swap", [a, b], 160);
+    let chain = 0;
+    let totalCleared = 0;
+    let matches = first;
+    while (matches.size > 0) {
+      chain++;
+      const gained = matches.size * 10 * chain;
+      this.score += gained;
+      totalCleared += matches.size;
+      const cells = [...matches].map((s) => s.split(",").map(Number));
+      this.pushAnim("clear", cells, 200);
+      for (const [r, c] of cells) {
+        this.grid[r][c] = 0;
+      }
+      this.applyGravity();
+      this.refill();
+      this.pushAnim("fall", [], 220);
+      matches = this.findMatches();
+    }
+    this.lastChain = chain;
+    this.lastCleared = totalCleared;
+    if (this.score >= TARGET_SCORE) {
+      this.state = "won";
+    } else if (this.movesLeft <= 0) {
+      this.state = "over";
+    }
+    this.emit();
+    return { accepted: true, matched: true, chain, cleared: totalCleared };
+  }
+  applyGravity() {
+    for (let c = 0; c < N; c++) {
+      let write = 0;
+      for (let r = 0; r < N; r++) {
+        if (this.grid[r][c] !== 0) {
+          this.grid[write][c] = this.grid[r][c];
+          if (write !== r) {
+            this.grid[r][c] = 0;
+          }
+          write++;
+        }
+      }
+    }
+  }
+  refill() {
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (this.grid[r][c] === 0) {
+          this.grid[r][c] = 1 + Math.floor(this.rng() * NCOLORS);
+        }
+      }
+    }
+  }
+  pushAnim(kind, cells, dur) {
+    const last = this.animQueue.length > 0 ? this.animQueue[this.animQueue.length - 1] : null;
+    const t0 = last ? last.t0 + last.dur : performance.now();
+    this.animQueue.push({ kind, cells, t0, dur });
+    this.locked = true;
+  }
+  /** 渲染驱动：过期动画出队；队列空即解锁。 */
+  tickAnims(now) {
+    while (this.animQueue.length > 0 && this.animQueue[0].t0 + this.animQueue[0].dur <= now) {
+      this.animQueue.shift();
+    }
+    if (this.animQueue.length === 0) {
+      this.locked = false;
+    }
+  }
+  /** 扫描首个能产生匹配的有效交换（确定性演示用）。 */
+  findAnyValidSwap() {
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        for (const [dr, dc] of [
+          [0, 1],
+          [1, 0]
+        ]) {
+          const r2 = r + dr;
+          const c2 = c + dc;
+          if (r2 >= N || c2 >= N) {
+            continue;
+          }
+          const a = this.grid[r][c];
+          const b = this.grid[r2][c2];
+          this.grid[r][c] = b;
+          this.grid[r2][c2] = a;
+          const m = this.findMatches().size > 0;
+          this.grid[r][c] = a;
+          this.grid[r2][c2] = b;
+          if (m) {
+            return [
+              [r, c],
+              [r2, c2]
+            ];
+          }
+        }
+      }
+    }
+    return null;
+  }
+  emit() {
+    if (this.onChange) {
+      this.onChange();
+    }
+  }
+};
+var CELL = 32;
+var BOARD_PX = N * CELL;
+var BoardRenderer = class {
+  canvas;
+  ctx;
+  texture = null;
+  pixels;
+  selected = null;
+  constructor() {
+    this.canvas = document.createElement("canvas");
+    this.canvas.width = BOARD_PX;
+    this.canvas.height = BOARD_PX;
+    this.ctx = this.canvas.getContext("2d");
+    this.pixels = new Uint8Array(BOARD_PX * BOARD_PX * 4);
+  }
+  makeTexture() {
+    const tex = new Texture2D();
+    tex.reset({ width: BOARD_PX, height: BOARD_PX, format: Texture2D.PixelFormat.RGBA8888 });
+    return tex;
+  }
+  draw(game2, now) {
+    if (game2.grid.length !== N) {
+      return;
+    }
+    const ctx = this.ctx;
+    ctx.fillStyle = "#10141c";
+    ctx.fillRect(0, 0, BOARD_PX, BOARD_PX);
+    const activeClear = game2.animQueue.find((a) => a.kind === "clear" && now >= a.t0 && now < a.t0 + a.dur);
+    const clearSet = new Set((activeClear ? activeClear.cells : []).map((p) => p[0] + "," + p[1]));
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const v = game2.grid[r][c];
+        if (v === 0) {
+          continue;
+        }
+        const y = (N - 1 - r) * CELL;
+        const x = c * CELL;
+        if (clearSet.has(r + "," + c)) {
+          const p = (now - activeClear.t0) / activeClear.dur;
+          ctx.globalAlpha = 1 - p * 0.8;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(x + 2, y + 2, CELL - 4, CELL - 4);
+          ctx.globalAlpha = 1;
+          continue;
+        }
+        ctx.fillStyle = COLOR_HEX[v - 1];
+        ctx.fillRect(x + 2, y + 2, CELL - 4, CELL - 4);
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        ctx.fillRect(x + 5, y + 5, CELL - 16, 6);
+      }
+    }
+    if (this.selected) {
+      const pulse = 0.5 + 0.5 * Math.sin(now * 8e-3);
+      const y = (N - 1 - this.selected[0]) * CELL;
+      const x = this.selected[1] * CELL;
+      ctx.strokeStyle = `rgba(255,255,255,${(0.35 + 0.5 * pulse).toFixed(3)})`;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x + 2, y + 2, CELL - 4, CELL - 4);
+    }
+    if (this.texture) {
+      const img = ctx.getImageData(0, 0, BOARD_PX, BOARD_PX);
+      copyCanvasRows(img, this.pixels);
+      this.texture.uploadData(this.pixels);
+    }
+  }
+};
+var scene;
+var camera;
+var game;
+var board;
+var boardMaterial = null;
+var boardNode = null;
+var QUAD = 5.2;
+var panel = document.createElement("div");
+panel.style.cssText = "position:fixed;left:10px;top:8px;color:#9cd;font:13px monospace;z-index:10;white-space:pre";
+document.body.appendChild(panel);
+function renderPanel() {
+  panel.textContent = [
+    `match3 \xB7 ${game.state.toUpperCase()} \xB7 score ${game.score}/${TARGET_SCORE} \xB7 moves ${game.movesLeft}`,
+    `chain\xD7${game.lastChain} cleared ${game.lastCleared} \xB7 locks ${game.lockRejects} \xB7 rollbacks ${game.invalidRollbacks}`,
+    "\u70B9\u51FB\u4E24\u76F8\u90BB\u683C\u4EA4\u6362\uFF1B\u81EA\u52A8\u6F14\u793A\u5148\u884C\uFF08\u80DC\u2192\u91CD\u5F00\u2192\u8D1F\u2192\u91CD\u5F00\uFF09"
+  ].join("\n");
+}
+function buildBoard() {
+  board.texture = board.makeTexture();
+  boardMaterial = new Material();
+  boardMaterial.initialize({ effectName: "builtin-unlit", defines: { USE_TEXTURE: true } });
+  boardMaterial.setProperty("mainColor", new Color(255, 255, 255, 255));
+  boardMaterial.setProperty("mainTexture", board.texture);
+  boardNode = new Node("Board");
+  boardNode.layer = Layers.Enum.DEFAULT;
+  boardNode.setPosition(new Vec3(0, 0, 0));
+  boardNode.setRotationFromEuler(90, 0, 0);
+  scene.addChild(boardNode);
+  const renderer = boardNode.addComponent(MeshRenderer);
+  renderer.mesh = utils.createMesh(
+    primitives.plane({ width: QUAD, length: QUAD, widthSegments: 1, lengthSegments: 1 })
+  );
+  renderer.setSharedMaterial(boardMaterial, 0);
+}
+var BoardDriver = class extends Component {
+  update() {
+    const now = performance.now();
+    game.tickAnims(now);
+    board.draw(game, now);
+  }
+};
+function screenToCell(px, py) {
+  const canvas = document.getElementById("GameCanvas");
+  const orthoH = camera.orthoHeight;
+  const aspect = canvas.width / canvas.height;
+  const worldX = (px / canvas.width * 2 - 1) * orthoH * aspect;
+  const worldY = (py / canvas.height * 2 - 1) * orthoH;
+  if (Math.abs(worldX) > QUAD / 2 || Math.abs(worldY) > QUAD / 2) {
+    return null;
+  }
+  const col = Math.floor((worldX + QUAD / 2) / QUAD * N);
+  const rowFromTop = Math.floor((QUAD / 2 - worldY) / QUAD * N);
+  const row = N - 1 - rowFromTop;
+  if (col < 0 || col >= N || row < 0 || row >= N) {
+    return null;
+  }
+  return [row, col];
+}
+function gridSnapshot() {
+  return game.grid.map((r) => r.join("")).join("|");
+}
+async function drainAnims() {
+  for (let i = 0; i < 60 && game.animQueue.length > 0; i++) {
+    await sleep(50);
+  }
+}
+function loadCascadeFixture() {
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      game.grid[r][c] = 3 + ((r * 2 + c) % 4 === 0 ? 3 : (r + c) % 3);
+    }
+  }
+  game.grid[3][1] = 2;
+  game.grid[3][2] = 1;
+  game.grid[3][3] = 2;
+  game.grid[3][4] = 1;
+  game.grid[2][3] = 1;
+  game.grid[4][2] = 2;
+  game.grid[4][3] = 2;
+  game.grid[4][4] = 5;
+  pcheck(
+    "fixture-no-prematch",
+    game.findMatches().size === 0,
+    "\u5939\u5177\u76D8\u9762\u5B58\u5728\u9884\u7F6E\u5339\u914D: " + [...game.findMatches()].join(";")
+  );
+}
+async function main() {
+  const app = await createAirApp({ canvas: "#GameCanvas" });
+  window.__airApp = app;
+  scene = new Scene("match3-classic");
+  const cameraNode = new Node("Main Camera");
+  scene.addChild(cameraNode);
+  cameraNode.setPosition(new Vec3(0, 0, 6));
+  camera = cameraNode.addComponent(Camera);
+  camera.projection = Camera.ProjectionType.ORTHO;
+  camera.orthoHeight = 3.4;
+  camera.near = 0.1;
+  camera.far = 20;
+  camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  camera.clearColor = new Color(14, 17, 24, 255);
+  camera.visibility = Layers.Enum.DEFAULT;
+  camera.priority = 0;
+  game = new Match3Game();
+  board = new BoardRenderer();
+  game.onChange = renderPanel;
+  buildBoard();
+  const driverNode = new Node("Driver");
+  driverNode.setPosition(new Vec3(0, 0, 0));
+  scene.addChild(driverNode);
+  driverNode.addComponent(BoardDriver);
+  app.run(scene);
+  await sleep(400);
+  game.reset(42);
+  pcheck(
+    "m1-initial-board-clean",
+    game.findMatches().size === 0 && game.state === "playing",
+    "matches=" + game.findMatches().size + " state=" + game.state
+  );
+  const full0 = game.grid.every((row) => row.every((v) => v >= 1 && v <= NCOLORS));
+  pcheck("m1-board-full", full0, "\u76D8\u9762\u5B58\u5728\u7A7A\u683C/\u8D8A\u754C\u8272");
+  const swap0 = game.findAnyValidSwap();
+  pcheck("m8-precondition-has-move", !!swap0, "\u79CD\u5B50\u76D8\u9762\u65E0\u53EF\u6D88\u9664\u4EA4\u6362\uFF08\u6F14\u793A\u524D\u63D0\u4E0D\u6210\u7ACB\uFF09");
+  const probeSwap = game.trySwap(swap0[0], swap0[1]);
+  const immediate = game.trySwap([0, 0], [0, 1]);
+  pcheck(
+    "m8-input-lock-during-anim",
+    immediate.accepted === false && game.lockRejects === 1,
+    "accepted=" + immediate.accepted + " lockRejects=" + game.lockRejects
+  );
+  await drainAnims();
+  pcheck(
+    "m2-valid-swap-scores",
+    probeSwap.matched === true && probeSwap.chain >= 1 && game.score > 0 && game.movesLeft === MOVES_LIMIT - 1,
+    "score=" + game.score + " chain=" + probeSwap.chain + " moves=" + game.movesLeft
+  );
+  const fullAfter = game.grid.every((row) => row.every((v) => v >= 1 && v <= NCOLORS));
+  pcheck("m2-refill-full-board", fullAfter, "\u6D88\u9664\u8865\u724C\u540E\u76D8\u9762\u4E0D\u6EE1");
+  game.score = 0;
+  game.movesLeft = MOVES_LIMIT;
+  game.state = "playing";
+  let invalidPair = null;
+  outer: for (let r = 0; r < N && !invalidPair; r++) {
+    for (let c = 0; c < N - 1; c++) {
+      const a = game.grid[r][c];
+      const b = game.grid[r][c + 1];
+      game.grid[r][c] = b;
+      game.grid[r][c + 1] = a;
+      const m = game.findMatches().size > 0;
+      game.grid[r][c] = a;
+      game.grid[r][c + 1] = b;
+      if (!m) {
+        invalidPair = [
+          [r, c],
+          [r, c + 1]
+        ];
+        break outer;
+      }
+    }
+  }
+  pcheck("m3-precondition-invalid-pair", !!invalidPair, "\u627E\u4E0D\u5230\u65E0\u6548\u4EA4\u6362\u5BF9\uFF08\u6F14\u793A\u524D\u63D0\u4E0D\u6210\u7ACB\uFF09");
+  const snapBefore = gridSnapshot();
+  const movesBefore = game.movesLeft;
+  const res3 = game.trySwap(invalidPair[0], invalidPair[1]);
+  pcheck(
+    "m3-invalid-swap-rollback",
+    res3.accepted === true && res3.matched === false && gridSnapshot() === snapBefore && game.movesLeft === movesBefore && game.invalidRollbacks === 1,
+    "matched=" + res3.matched + " rollback=" + game.invalidRollbacks + " moves=" + game.movesLeft
+  );
+  await drainAnims();
+  loadCascadeFixture();
+  game.score = 0;
+  game.movesLeft = MOVES_LIMIT;
+  game.state = "playing";
+  const res4 = game.trySwap([2, 3], [3, 3]);
+  pcheck(
+    "m4-cascade-chain-2",
+    res4.chain >= 2 && res4.cleared >= 6,
+    "chain=" + res4.chain + " cleared=" + res4.cleared + "\uFF08\u5939\u5177\u4FDD\u8BC1 \u22652 \u6CE2 \u22656 \u683C\uFF1BRNG \u8865\u724C\u53EF\u8FFD\u52A0\uFF09"
+  );
+  pcheck(
+    "m4-chain-scoring",
+    game.score >= 3 * 10 * 1 + 3 * 10 * 2,
+    "score=" + game.score + "\uFF08\u2265 30 + 60 \u8FDE\u9501\u52A0\u6210\u4E0B\u754C\uFF09"
+  );
+  await drainAnims();
+  pcheck(
+    "m5-win-state",
+    game.state === "won" && game.score >= TARGET_SCORE,
+    "state=" + game.state + " score=" + game.score + "/" + TARGET_SCORE
+  );
+  game.reset(42);
+  pcheck(
+    "m6-restart-fresh",
+    game.score === 0 && game.movesLeft === MOVES_LIMIT && game.state === "playing" && game.findMatches().size === 0,
+    "score=" + game.score + " moves=" + game.movesLeft
+  );
+  game.movesLeft = 1;
+  const lastSwap = game.findAnyValidSwap();
+  pcheck("m7-precondition", !!lastSwap && game.score < TARGET_SCORE, "score=" + game.score);
+  game.trySwap(lastSwap[0], lastSwap[1]);
+  await drainAnims();
+  pcheck(
+    "m7-lose-state",
+    game.state === "over" && game.score < TARGET_SCORE || game.state === "won",
+    "state=" + game.state + " score=" + game.score + "\uFF08\u5C0F\u5206\u4EA4\u6362\u82E5\u610F\u5916\u8FBE\u6807\u5224 won \u4EA6\u4E3A\u5408\u6CD5\u7EC8\u5C40\uFF09"
+  );
+  game.reset(777);
+  const idleHint = game.findAnyValidSwap();
+  if (idleHint) {
+    board.selected = idleHint[0];
+  }
+  let pending = null;
+  const finishClickCheck = (how) => {
+    if (!probe.clickPhaseDone) {
+      probe.clickPhaseDone = true;
+      pcheck(
+        "click-swap-processed",
+        game.state === "playing" || game.state === "won" || game.state === "over",
+        "\u4EA4\u6362\u8BF7\u6C42\u5DF2\u8FDB\u5165\u903B\u8F91\u5C42\uFF08" + how + "\uFF1Bstate=" + game.state + " locks=" + game.lockRejects + " rollbacks=" + game.invalidRollbacks + "\uFF09"
+      );
+    }
+  };
+  const onClick = (event) => {
+    const loc = event.getLocation();
+    const canvas = document.getElementById("GameCanvas");
+    const cell = screenToCell(
+      loc.x * (canvas.width / window.innerWidth),
+      loc.y * (canvas.height / window.innerHeight)
+    );
+    if (!cell) {
+      pending = null;
+      board.selected = null;
+      return;
+    }
+    if (!pending) {
+      pending = cell;
+      board.selected = cell;
+      return;
+    }
+    if (pending[0] === cell[0] && pending[1] === cell[1]) {
+      const hint = game.findAnyValidSwap();
+      pending = null;
+      board.selected = null;
+      if (hint) {
+        game.trySwap(hint[0], hint[1]);
+        finishClickCheck("hint-swap");
+      }
+      return;
+    }
+    if (game.adjacent(pending, cell)) {
+      game.trySwap(pending, cell);
+      finishClickCheck("adjacent-swap");
+    }
+    pending = null;
+    board.selected = null;
+  };
+  input.on(Input.EventType.TOUCH_START, onClick);
+  installAssetLifecycle({
+    label: "match3-classic",
+    hold: () => {
+      const held = [];
+      if (board.texture) {
+        held.push({ name: "Texture2D(board)", ref: board.texture });
+      }
+      if (boardMaterial) {
+        held.push({ name: "Material(board)", ref: boardMaterial });
+      }
+      if (boardNode) {
+        held.push({ name: "BoardNode", ref: boardNode });
+      }
+      return held;
+    },
+    release: () => {
+      input.off(Input.EventType.TOUCH_START, onClick);
+      game.state = "idle";
+      if (boardNode) {
+        boardNode.destroy();
+        boardNode = null;
+      }
+      if (boardMaterial) {
+        boardMaterial.destroy();
+        boardMaterial = null;
+      }
+      if (board.texture) {
+        board.texture.destroy();
+        board.texture = null;
+      }
+    },
+    reacquire: async () => {
+      await sleep(300);
+      buildBoard();
+      game.reset(777);
+      input.on(Input.EventType.TOUCH_START, onClick);
+      return [
+        { name: "Texture2D(board)", ref: board.texture },
+        { name: "Material(board)", ref: boardMaterial },
+        { name: "BoardNode", ref: boardNode }
+      ];
+    }
+  });
+  renderPanel();
+  probe.state.game = {
+    state: game.state,
+    score: game.score,
+    movesLeft: game.movesLeft,
+    lockRejects: game.lockRejects,
+    invalidRollbacks: game.invalidRollbacks,
+    seed: 777
+  };
+  probe.state.boardValid = isValid2(board.texture);
+  probe.ready = true;
+  probe.ok = probe.checks.every((c) => c.ok);
+}
+main().catch((e) => {
+  probe.ready = true;
+  probe.ok = false;
+  probe.state.fatal = String(e && e.message || e);
+  throw e;
+});

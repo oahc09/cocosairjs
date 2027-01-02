@@ -1,0 +1,642 @@
+// ../../../tmp/v11-example-SegccM/examples/physics-2d-collision/main.js
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  Canvas,
+  Component,
+  UITransform,
+  Layers,
+  Color,
+  Sprite,
+  Label,
+  SpriteFrame,
+  Texture2D,
+  ImageAsset,
+  Size,
+  Vec2,
+  PhysicsSystem2D,
+  PHYSICS_2D_PTM_RATIO,
+  RigidBody2D,
+  Collider2D,
+  BoxCollider2D,
+  CircleCollider2D,
+  ERigidBody2DType,
+  Contact2DType,
+  PhysicsGroup,
+  view,
+  ResolutionPolicy
+} from "cocosair";
+
+// ../../../tmp/v11-example-SegccM/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-SegccM/examples/physics-2d-collision/main.js
+var UI_LAYER = Layers.Enum.UI_3D;
+var r2 = (v) => Math.round(v * 100) / 100;
+var safe = (fn) => {
+  try {
+    const v = fn();
+    return v === void 0 ? "undefined" : v;
+  } catch (e) {
+    return "ERR:" + e.message;
+  }
+};
+var frameCache = /* @__PURE__ */ new Map();
+var spriteSlots = [];
+function createFrame(key, cssColor, w, h, radius) {
+  if (frameCache.has(key)) {
+    return frameCache.get(key).spriteFrame;
+  }
+  const cvs = document.createElement("canvas");
+  cvs.width = w;
+  cvs.height = h;
+  const ctx = cvs.getContext("2d");
+  ctx.fillStyle = cssColor;
+  if (radius > 0) {
+    ctx.beginPath();
+    ctx.roundRect(0, 0, w, h, radius);
+    ctx.fill();
+  } else {
+    ctx.fillRect(0, 0, w, h);
+  }
+  const image = new ImageAsset(cvs);
+  const texture = new Texture2D();
+  texture.image = image;
+  const spriteFrame = new SpriteFrame();
+  spriteFrame.texture = texture;
+  frameCache.set(key, { spriteFrame, texture, image });
+  return spriteFrame;
+}
+function assignFrame(slot) {
+  slot.sprite.spriteFrame = createFrame(slot.key, slot.color, slot.w, slot.h, slot.radius);
+}
+function makeBody(spec) {
+  const node = new Node(spec.name);
+  node.layer = UI_LAYER;
+  const t = node.addComponent(UITransform);
+  t.width = spec.w;
+  t.height = spec.h;
+  node.setPosition(spec.x, spec.y, 0);
+  node.parent = canvasNode;
+  const sprite = node.addComponent(Sprite);
+  sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+  const slot = {
+    name: spec.name,
+    key: spec.name,
+    color: spec.color,
+    w: spec.w,
+    h: spec.h,
+    radius: spec.shape === "circle" ? spec.w / 2 : 6,
+    sprite
+  };
+  spriteSlots.push(slot);
+  assignFrame(slot);
+  const body = node.addComponent(RigidBody2D);
+  body.type = spec.static ? ERigidBody2DType.Static : ERigidBody2DType.Dynamic;
+  body.enabledContactListener = spec.listener !== false;
+  const collider = spec.shape === "circle" ? node.addComponent(CircleCollider2D) : node.addComponent(BoxCollider2D);
+  if (spec.shape === "circle") {
+    collider.radius = spec.w / 2;
+  } else {
+    collider.size = new Size(spec.w, spec.h);
+  }
+  collider.density = spec.density === void 0 ? 1 : spec.density;
+  collider.friction = spec.friction === void 0 ? 0.2 : spec.friction;
+  collider.restitution = spec.restitution === void 0 ? 0 : spec.restitution;
+  collider.group = spec.group === void 0 ? PhysicsGroup.DEFAULT : spec.group;
+  if (spec.sensor) {
+    collider.sensor = true;
+  }
+  return { name: spec.name, node, body, collider, start: [spec.x, spec.y], slot };
+}
+var canvasEl = document.querySelector("#GameCanvas");
+var app = await createAirApp({ canvas: canvasEl });
+view.setDesignResolutionSize(window.innerWidth, window.innerHeight, ResolutionPolicy.EXACT_FIT);
+var physics = PhysicsSystem2D.instance;
+physics.enable = true;
+physics.autoSimulation = false;
+var scene = new Scene("v12-physics-2d-collision");
+var canvasNode = new Node("Canvas");
+canvasNode.layer = UI_LAYER;
+canvasNode.addComponent(UITransform).width = 480;
+canvasNode.getComponent(UITransform).height = 360;
+var canvas = canvasNode.addComponent(Canvas);
+scene.addChild(canvasNode);
+var cameraNode = new Node("UICamera");
+cameraNode.layer = UI_LAYER;
+cameraNode.addComponent(UITransform).width = 1;
+var cam = cameraNode.addComponent(Camera);
+cam.projection = Camera.ProjectionType.ORTHO;
+cam.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+cam.clearColor = new Color(22, 28, 40, 255);
+cam.visibility = UI_LAYER;
+canvasNode.addChild(cameraNode);
+canvas.cameraComponent = cam;
+var ground = makeBody({
+  name: "Ground",
+  static: true,
+  x: 0,
+  y: -130,
+  w: 440,
+  h: 20,
+  color: "#465064",
+  listener: true
+});
+var band = makeBody({
+  name: "SensorBand",
+  static: true,
+  x: 0,
+  y: -36,
+  w: 440,
+  h: 36,
+  color: "#2f6f7a",
+  sensor: true,
+  listener: true
+});
+var FALL_Y = 130;
+var box = makeBody({ name: "Box", x: -160, y: FALL_Y, w: 40, h: 40, color: "#c88c46", friction: 0.3 });
+var ball = makeBody({
+  name: "Ball",
+  x: -80,
+  y: FALL_Y,
+  w: 40,
+  h: 40,
+  shape: "circle",
+  color: "#5ac878",
+  restitution: 0.6,
+  friction: 0.1
+});
+var mute = makeBody({
+  name: "Mute",
+  x: 0,
+  y: FALL_Y,
+  w: 40,
+  h: 40,
+  color: "#b0b6c0",
+  friction: 0.3,
+  listener: false
+});
+var p = makeBody({ name: "P", x: 70, y: FALL_Y, w: 30, h: 30, color: "#5aa0f0", group: 2 });
+var q = makeBody({ name: "Q", x: 95, y: FALL_Y, w: 30, h: 30, color: "#f0c04a", group: 4 });
+var fallers = [box, ball, mute, p, q];
+var pqPair = [p, q];
+var tracked = [ground, band].concat(fallers);
+var statusLabel = (() => {
+  const node = new Node("Status");
+  node.layer = UI_LAYER;
+  const t = node.addComponent(UITransform);
+  t.width = 460;
+  t.height = 22;
+  node.setPosition(-10, 158, 0);
+  node.parent = canvasNode;
+  const label = node.addComponent(Label);
+  label.string = "physics-2d collision (box2d) \u2014 click to run the deterministic sequence";
+  label.fontSize = 15;
+  label.lineHeight = 19;
+  label.color = Color.WHITE;
+  return label;
+})();
+var EVENTS = [
+  Contact2DType.BEGIN_CONTACT,
+  Contact2DType.END_CONTACT,
+  Contact2DType.PRE_SOLVE,
+  Contact2DType.POST_SOLVE
+];
+var tally = {};
+var stepIndex = 0;
+function sampleContact(contact) {
+  const wm = safe(() => contact.getWorldManifold());
+  const md = safe(() => contact.getManifold());
+  const imp = safe(() => contact.getImpulse());
+  const ok = (o) => !!o && typeof o === "object";
+  return {
+    step: stepIndex,
+    touching: safe(() => contact.isTouching()),
+    pts: ok(wm) ? wm.points.map((pt) => [r2(pt.x), r2(pt.y)]) : [],
+    sep: ok(wm) ? wm.separations.map(r2) : [],
+    n: ok(wm) ? [r2(wm.normal.x), r2(wm.normal.y)] : [],
+    mType: ok(md) ? md.type : -1,
+    fr: safe(() => contact.getFriction()),
+    re: safe(() => contact.getRestitution()),
+    impN: ok(imp) ? imp.normalImpulses.map(r2) : "impulse-null",
+    impT: ok(imp) ? imp.tangentImpulses.map(r2) : "impulse-null"
+  };
+}
+function onContact(type) {
+  return (self, other, contact) => {
+    const key = `${type}|${self.node.name}<->${other.node.name}`;
+    let entry = tally[key];
+    if (!entry) {
+      entry = tally[key] = { count: 0, firstStep: stepIndex, lastStep: stepIndex, samples: [] };
+    }
+    entry.count += 1;
+    entry.lastStep = stepIndex;
+    if (entry.samples.length < 2) {
+      entry.samples.push(sampleContact(contact));
+    }
+  };
+}
+for (const item of tracked) {
+  for (const type of EVENTS) {
+    item.collider.on(type, onContact(type));
+  }
+}
+var world = physics.physicsWorld;
+var dt = physics.fixedTimeStep;
+function drive(n) {
+  world.syncSceneToPhysics();
+  for (let i = 0; i < n; i++) {
+    stepIndex += 1;
+    physics.step(dt);
+  }
+  world.syncPhysicsToScene();
+}
+function velocityOf(item) {
+  const v = safe(() => item.body.linearVelocity);
+  return v && typeof v === "object" && v.x !== void 0 ? [r2(v.x), r2(v.y)] : String(v);
+}
+function positions() {
+  const out = {};
+  for (const item of tracked) {
+    out[item.name] = [r2(item.node.position.x), r2(item.node.position.y)];
+  }
+  return out;
+}
+function velocities() {
+  const out = {};
+  for (const item of tracked) {
+    out[item.name] = velocityOf(item);
+  }
+  return out;
+}
+function applyFilter(...items) {
+  for (const item of items) {
+    item.collider.apply();
+  }
+}
+function resetBodies(items) {
+  for (const item of items) {
+    item.node.setPosition(item.start[0], item.start[1], 0);
+    item.body.linearVelocity = new Vec2(0, 0);
+    item.body.angularVelocity = 0;
+    item.body.wakeUp();
+  }
+}
+var matrix = physics.collisionMatrix;
+var defaultMatrix = Object.assign({}, matrix);
+var phases = [];
+function snapshot(index, name, note) {
+  phases[index] = {
+    index,
+    name,
+    note,
+    stepIndex,
+    positions: positions(),
+    velocities: velocities(),
+    tally: JSON.parse(JSON.stringify(tally))
+  };
+}
+function at(phaseIdx, type, self, other) {
+  const t = phases[phaseIdx] ? phases[phaseIdx].tally[`${type}|${self}<->${other}`] : null;
+  return t || { count: 0, firstStep: -1, lastStep: -1, samples: [{}] };
+}
+function cnt(phaseIdx, type, self, other) {
+  return at(phaseIdx, type, self, other).count;
+}
+function fst(phaseIdx, type, self, other) {
+  return at(phaseIdx, type, self, other).firstStep;
+}
+function smp(phaseIdx, type, self, other) {
+  return at(phaseIdx, type, self, other).samples[0];
+}
+function posY(phaseIdx, name) {
+  return phases[phaseIdx] ? phases[phaseIdx].positions[name][1] : 0;
+}
+function posX(phaseIdx, name) {
+  return phases[phaseIdx] ? phases[phaseIdx].positions[name][0] : 0;
+}
+function gap(phaseIdx) {
+  return r2(posX(phaseIdx, "Q") - posX(phaseIdx, "P"));
+}
+function runSequence() {
+  if (phases.length) {
+    return;
+  }
+  snapshot(0, "initial", "\u672A\u6A21\u62DF\uFF1A\u5168\u90E8\u5728\u8D77\u59CB\u9AD8\u5EA6 y=130");
+  drive(90);
+  snapshot(1, "fall-and-sensor", "\u843D\u5730 + sensor \u7A7F\u8FC7\uFF1BMute \u4FA7\u5168\u7A0B\u6536\u4E0D\u5230\u4E8B\u4EF6");
+  mute.body.enabledContactListener = true;
+  drive(30);
+  snapshot(2, "listener-late-on", "\u95E8\u63A7\u5728 emit \u65F6\uFF1AMute \u4FA7\u65E0 begin \u5374\u6709 pre/post");
+  resetBodies(pqPair);
+  matrix[2] = 1;
+  applyFilter(p);
+  drive(90);
+  snapshot(3, "filter-asymmetric", "matrix[2]=1 \u5355\u5411 \u21D2 \u65E0\u63A5\u89E6\uFF0CP/Q \u76F4\u7A7F\u5730\u9762");
+  resetBodies(pqPair);
+  matrix[1] = 1 | 2;
+  applyFilter(ground, p);
+  drive(90);
+  snapshot(4, "filter-symmetric-p", "P \u843D\u5730\uFF0C\u4E0E Q \u91CD\u53E0\u5374\u65E0 P|Q \u63A5\u89E6");
+  resetBodies(pqPair);
+  matrix[1] = 1 | 2 | 4;
+  matrix[2] = 1 | 4;
+  matrix[4] = 1 | 2;
+  applyFilter(ground, p, q);
+  drive(90);
+  snapshot(5, "filter-pq-open", "P<->Q \u63A5\u89E6 \u21D2 \u4F4D\u7F6E\u6CBF x \u5206\u79BB\uFF0C\u4E24\u8005\u90FD\u843D\u5730");
+  matrix[1] = 1;
+  matrix[2] = 0;
+  matrix[4] = 0;
+  drive(40);
+  snapshot(6, "filter-clear-no-apply", "\u6539 matrix \u4E0D apply \u21D2 \u652F\u6491\u4E0D\u53D8");
+  applyFilter(ground, p, q);
+  drive(30);
+  snapshot(7, "filter-clear-applied", "apply() \u540E filter \u751F\u6548 \u21D2 P/Q \u7A7F\u5730");
+  drive(30);
+  snapshot(8, "settle", "\u7EC8\u6001");
+  const s = summary();
+  statusLabel.string = `collision step=${s.stepIndex} keys=${s.tallyKeys} P\u2194Q gap ${s.pqGapFiltered}px\u2192${s.pqGapOpen}px`;
+}
+var preClickPositions = positions();
+function summary() {
+  const pos = phases.length ? phases[phases.length - 1].positions : preClickPositions;
+  const boxSensor = smp(1, Contact2DType.BEGIN_CONTACT, "Box", "SensorBand");
+  const boxBegin = smp(1, Contact2DType.BEGIN_CONTACT, "Box", "Ground");
+  const boxPost = smp(1, Contact2DType.POST_SOLVE, "Box", "Ground");
+  const ballPost = smp(1, Contact2DType.POST_SOLVE, "Ball", "Ground");
+  return {
+    backend: PhysicsSystem2D.PHYSICS_BOX2D ? "box2d" : PhysicsSystem2D.PHYSICS_BUILTIN ? "builtin" : PhysicsSystem2D.PHYSICS_BOX2D_WASM ? "box2d-wasm" : "none",
+    worldCtor: physics.physicsWorld.constructor.name,
+    ptmRatio: PHYSICS_2D_PTM_RATIO,
+    autoSimulation: !!physics.autoSimulation,
+    fixedTimeStepR2: r2(dt),
+    gravityY: physics.gravity.y,
+    stepIndex,
+    tallyKeys: Object.keys(tally).length,
+    colliderIsBase: box.collider instanceof Collider2D,
+    sensorFlag: !!band.collider.sensor,
+    groupDefault: PhysicsGroup.DEFAULT,
+    muteListenerNow: !!mute.body.enabledContactListener,
+    // ---- sensor：only 触发事件，不参与碰撞求解 ----
+    sensorBeginStep: fst(1, Contact2DType.BEGIN_CONTACT, "Box", "SensorBand"),
+    sensorEndStep: fst(1, Contact2DType.END_CONTACT, "Box", "SensorBand"),
+    sensorCount: cnt(1, Contact2DType.BEGIN_CONTACT, "Box", "SensorBand"),
+    sensorPts: (boxSensor.pts || []).length,
+    sensorSep: (boxSensor.sep || []).length,
+    sensorNormal: JSON.stringify(boxSensor.n || []),
+    sensorManifoldType: boxSensor.mType,
+    sensorImpulse: String(boxSensor.impN),
+    sensorTouching: boxSensor.touching,
+    // ---- 实体接触：四事件时序 + manifold + impulse 只在 POST_SOLVE 存活 ----
+    boxBeginStep: fst(1, Contact2DType.BEGIN_CONTACT, "Box", "Ground"),
+    boxPreStep: fst(1, Contact2DType.PRE_SOLVE, "Box", "Ground"),
+    boxPostStep: fst(1, Contact2DType.POST_SOLVE, "Box", "Ground"),
+    boxEndStep: fst(2, Contact2DType.END_CONTACT, "Box", "Ground"),
+    boxBeginPts: JSON.stringify(boxBegin.pts || []),
+    boxBeginNormal: JSON.stringify(boxBegin.n || []),
+    boxManifoldType: boxBegin.mType,
+    boxBeginImpulse: String(boxBegin.impN),
+    boxPostPts: JSON.stringify(boxPost.pts || []),
+    boxPostImpN: JSON.stringify(boxPost.impN || []),
+    boxPostImpT: JSON.stringify(boxPost.impT || []),
+    boxFrictionCombine: r2(boxPost.fr),
+    boxRestitutionCombine: r2(boxPost.re),
+    ballRestitutionCombine: r2(ballPost.re),
+    ballPostImpN: JSON.stringify(ballPost.impN || []),
+    ballBounces: cnt(1, Contact2DType.BEGIN_CONTACT, "Ball", "Ground"),
+    ballEndStep: fst(1, Contact2DType.END_CONTACT, "Ball", "Ground"),
+    ballEndCount: cnt(1, Contact2DType.END_CONTACT, "Ball", "Ground"),
+    // ---- listener 门控：同一接触，Ground 侧收到、Mute 侧收不到；晚开后 pre/post 立刻有、begin 仍为 0 ----
+    muteSideBeginBeforeFlip: cnt(1, Contact2DType.BEGIN_CONTACT, "Mute", "Ground"),
+    groundSideBeginAtFlip: cnt(1, Contact2DType.BEGIN_CONTACT, "Ground", "Mute"),
+    muteSideBeginAfterFlip: cnt(2, Contact2DType.BEGIN_CONTACT, "Mute", "Ground"),
+    muteSidePreAfterFlip: cnt(2, Contact2DType.PRE_SOLVE, "Mute", "Ground"),
+    muteSidePostAfterFlip: cnt(2, Contact2DType.POST_SOLVE, "Mute", "Ground"),
+    muteSidePreFirstStep: fst(2, Contact2DType.PRE_SOLVE, "Mute", "Ground"),
+    // ---- 过滤：默认矩阵 / 单向 / 双向 / P↔Q ----
+    pDefaultFellTo: posY(1, "P"),
+    pAsymFellTo: posY(3, "P"),
+    pAsymBegin: cnt(3, Contact2DType.BEGIN_CONTACT, "P", "Ground"),
+    pSymRestY: posY(4, "P"),
+    qSymFellTo: posY(4, "Q"),
+    pqBeginSymmetric: cnt(4, Contact2DType.BEGIN_CONTACT, "P", "Q"),
+    pqGapFiltered: gap(4),
+    pqBeginOpen: cnt(5, Contact2DType.BEGIN_CONTACT, "P", "Q"),
+    pqGapOpen: gap(5),
+    pNoApplyRestY: posY(6, "P"),
+    qNoApplyRestY: posY(6, "Q"),
+    pqGapNoApply: gap(6),
+    pAfterApplyFellTo: posY(7, "P"),
+    qAfterApplyFellTo: posY(7, "Q"),
+    matrixFinal: JSON.stringify([matrix[1], matrix[2], matrix[4]]),
+    // ---- 终态 ----
+    boxRestY: pos.Box[1],
+    ballRestY: pos.Ball[1],
+    muteRestY: pos.Mute[1],
+    pRestY: pos.P[1],
+    qRestY: pos.Q[1],
+    positions: pos
+  };
+}
+canvasNode.on(Node.EventType.TOUCH_START, runSequence);
+var CollisionReadout = class extends Component {
+  update() {
+    window.__geom = readback();
+  }
+};
+canvasNode.addComponent(CollisionReadout);
+function readback() {
+  return {
+    summary: summary(),
+    before: preClickPositions,
+    contactTypes: EVENTS.slice(),
+    defaultMatrix: Object.assign({}, defaultMatrix),
+    matrix: Object.assign({}, matrix),
+    masses: {
+      Ground: safe(() => ground.body.getMass()),
+      Box: safe(() => box.body.getMass()),
+      Ball: safe(() => ball.body.getMass())
+    },
+    positions: positions(),
+    velocities: velocities(),
+    tally,
+    phases
+  };
+}
+function ownedAssets() {
+  return [...frameCache.entries()].flatMap(([name, entry]) => [
+    { name: `SpriteFrame:${name}`, ref: entry.spriteFrame },
+    { name: `Texture2D:${name}`, ref: entry.texture },
+    { name: `ImageAsset:${name}`, ref: entry.image }
+  ]);
+}
+installAssetLifecycle({
+  label: "physics-2d-collision",
+  hold: ownedAssets,
+  release: () => {
+    for (const slot of spriteSlots) {
+      slot.sprite.spriteFrame = null;
+    }
+    for (const asset of ownedAssets()) {
+      asset.ref.destroy();
+    }
+    frameCache.clear();
+  },
+  reacquire: () => {
+    for (const slot of spriteSlots) {
+      assignFrame(slot);
+    }
+    return ownedAssets();
+  }
+});
+window.__airApp = app;
+window.__runSequence = runSequence;
+app.run(scene);
+window.__probe = async () => readback();

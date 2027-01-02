@@ -77,7 +77,7 @@
                 尺寸 workaround。
             </p>
             <div>
-                <button id="run">Run</button><button id="report-tab">Report</button
+                <button id="run" disabled>Run</button><button id="report-tab">Report</button
                 ><button id="compare-tab">Compare</button><button id="narrow">窄布局</button
                 ><button id="wide">宽布局</button><button id="hide">隐藏</button><button id="show">显示</button
                 ><button id="release">Release</button>
@@ -96,6 +96,7 @@
         <script type="module">
             if (new URLSearchParams(location.search).get('control') === 'webgl') await import('./src/control.ts');
             else await import('./src/main.ts');
+            document.querySelector('#run').disabled = false;
         </script>
     </body>
 </html>

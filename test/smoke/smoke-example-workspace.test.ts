@@ -278,6 +278,11 @@ describe('Example browser workspace dependency and byte closure', () => {
                 mounted.set(`examples${prefix}${relative}`, bytes);
             }
             const references = workspaceTools.validateReferences(REPO, example, inputs, mounted);
+            const captured = workspaceTools.mountedInputs(REPO, example);
+            expect(captured.size).toBe(mounted.size);
+            for (const [file, bytes] of mounted) {
+                expect(captured.get(file)?.equals(bytes)).toBe(true);
+            }
             expect(
                 new Set(references.filter((r: any) => r.kind === 'mounted-runtime').map((r: any) => r.resolved)),
             ).toEqual(new Set(mounted.keys()));

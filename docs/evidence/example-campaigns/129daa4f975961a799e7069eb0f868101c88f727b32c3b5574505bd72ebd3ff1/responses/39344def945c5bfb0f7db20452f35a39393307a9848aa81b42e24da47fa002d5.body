@@ -1,0 +1,312 @@
+// ../../../tmp/v11-example-Z1BDJ7/examples/static-model/main.js
+import {
+  createAirApp,
+  Scene,
+  Node as Node2,
+  MeshRenderer,
+  Material,
+  Texture2D,
+  ImageAsset,
+  Mesh,
+  utils,
+  primitives,
+  assetManager,
+  loadAssetAsync,
+  frameObject,
+  Vec3 as Vec32,
+  Color as Color2
+} from "cocosair";
+
+// ../../../tmp/v11-example-Z1BDJ7/examples/shared/scene-kit.js
+import { Node, Camera, DirectionalLight, Layers, Vec3, Color } from "cocosair";
+function setupCamera(scene2, {
+  position = [0, 2.4, 6.5],
+  rotationEuler = [-20, 0, 0],
+  lookAt = null,
+  fov = 45,
+  near = 0.1,
+  far = 1e3,
+  clearColor = [30, 40, 60, 255]
+} = {}) {
+  const cameraNode = new Node("Main Camera");
+  scene2.addChild(cameraNode);
+  cameraNode.setPosition(new Vec3(position[0], position[1], position[2]));
+  if (lookAt) {
+    cameraNode.lookAt(new Vec3(lookAt[0], lookAt[1], lookAt[2]));
+  } else {
+    cameraNode.setRotationFromEuler(rotationEuler[0], rotationEuler[1], rotationEuler[2]);
+  }
+  const camera2 = cameraNode.addComponent(Camera);
+  camera2.projection = Camera.ProjectionType.PERSPECTIVE;
+  camera2.fov = fov;
+  camera2.near = near;
+  camera2.far = far;
+  camera2.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+  camera2.clearColor = new Color(clearColor[0], clearColor[1], clearColor[2], clearColor[3]);
+  camera2.visibility = Layers.Enum.DEFAULT;
+  return camera2;
+}
+function setupDirectionalLight(scene2, { position = [0, 8, 0], rotationEuler = [-45, -30, 0], illuminance = 5e4 } = {}) {
+  const lightNode = new Node("Main Light");
+  scene2.addChild(lightNode);
+  lightNode.setPosition(new Vec3(position[0], position[1], position[2]));
+  lightNode.setRotationFromEuler(rotationEuler[0], rotationEuler[1], rotationEuler[2]);
+  const light = lightNode.addComponent(DirectionalLight);
+  light.illuminance = illuminance;
+  return light;
+}
+
+// ../../../tmp/v11-example-Z1BDJ7/examples/shared/asset-lifecycle.js
+import { isValid, director, Director } from "cocosair";
+function messageOf(error) {
+  return String(error && error.message || error || "unknown error");
+}
+function settle() {
+  return new Promise((resolve) => {
+    const proof = {
+      source: "director-update-then-draw",
+      frames: [],
+      cycles: 0,
+      completed: false,
+      deadlineMs: 8e3
+    };
+    const startedAt = performance.now();
+    let armed = true;
+    let updatedFrame = null;
+    let done = false;
+    const finish = (completed) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      director.off(Director.EVENT_AFTER_UPDATE, onUpdate);
+      director.off(Director.EVENT_AFTER_DRAW, onDraw);
+      proof.completed = completed;
+      proof.elapsedMs = performance.now() - startedAt;
+      resolve(proof);
+    };
+    const withinDeadline = () => {
+      if (performance.now() - startedAt >= proof.deadlineMs) finish(false);
+      return !done;
+    };
+    const onUpdate = () => {
+      if (!withinDeadline() || !armed) return;
+      const frame = director.getTotalFrames();
+      updatedFrame = Number.isSafeInteger(frame) && frame >= 0 ? frame : null;
+    };
+    const onDraw = () => {
+      if (!withinDeadline() || !armed || updatedFrame === null) return;
+      const frame = director.getTotalFrames();
+      if (frame !== updatedFrame || proof.frames.length && frame <= proof.frames.at(-1)) return;
+      armed = false;
+      updatedFrame = null;
+      proof.frames.push(frame);
+      proof.cycles++;
+      queueMicrotask(() => {
+        if (!withinDeadline()) return;
+        if (proof.cycles === 2) finish(true);
+        else armed = true;
+      });
+    };
+    const timer = setTimeout(() => finish(false), proof.deadlineMs);
+    director.on(Director.EVENT_AFTER_UPDATE, onUpdate);
+    director.on(Director.EVENT_AFTER_DRAW, onDraw);
+  });
+}
+function ownedList(list) {
+  return (list || []).filter((entry) => entry && entry.ref);
+}
+function observeOwned(list, errors, phase) {
+  return ownedList(list).map((entry) => {
+    const name = entry.name || "unnamed";
+    const valid = isValid(entry.ref);
+    const predicate = entry.released !== void 0;
+    let released = !valid;
+    if (predicate) {
+      try {
+        if (typeof entry.released !== "function") throw new Error("released must be a function");
+        released = entry.released();
+        if (typeof released !== "boolean") throw new Error("released must return a boolean");
+      } catch (error) {
+        errors.push(`${phase} check ${name}: ${messageOf(error)}`);
+        released = phase === "release" ? false : true;
+      }
+    }
+    return {
+      name,
+      valid,
+      predicate,
+      released,
+      refCount: typeof entry.ref.refCount === "number" ? entry.ref.refCount : null,
+      passCount: Array.isArray(entry.ref.passes) ? entry.ref.passes.length : null
+    };
+  });
+}
+function installAssetLifecycle(contract) {
+  const report = {
+    schemaVersion: "example-asset-lifecycle/1",
+    label: contract.label || "asset-lifecycle",
+    held: 0,
+    released: false,
+    leaked: [],
+    reloaded: false,
+    errors: [],
+    runs: 0,
+    settlement: { release: null, reacquire: null },
+    observations: { released: [], reacquired: [] }
+  };
+  window.__lifecycle = async () => {
+    report.runs++;
+    if (report.runs > 1) {
+      return report;
+    }
+    const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+    report.held = held.length;
+    if (held.length === 0) {
+      report.errors.push("hold() reported no owned resources");
+      return report;
+    }
+    try {
+      await contract.release();
+    } catch (error) {
+      report.errors.push("release: " + messageOf(error));
+    }
+    report.settlement.release = await settle();
+    if (!report.settlement.release.completed) report.errors.push("release: engine settlement deadline");
+    report.observations.released = observeOwned(held, report.errors, "release");
+    report.leaked = report.observations.released.filter((entry) => !entry.released).map((entry) => entry.name);
+    report.released = report.leaked.length === 0;
+    try {
+      const reacquired = ownedList(await contract.reacquire());
+      report.settlement.reacquire = await settle();
+      if (!report.settlement.reacquire.completed) report.errors.push("reacquire: engine settlement deadline");
+      report.observations.reacquired = observeOwned(reacquired, report.errors, "reacquire");
+      const invalid = report.observations.reacquired.filter((entry) => !entry.valid || entry.predicate && entry.released).map((entry) => entry.name);
+      report.reloaded = reacquired.length > 0 && invalid.length === 0;
+      if (!report.reloaded) {
+        report.errors.push(
+          "reacquire: " + (reacquired.length === 0 ? "returned no resources" : invalid.join(",") + " invalid after reacquire")
+        );
+      }
+    } catch (error) {
+      report.errors.push("reacquire: " + messageOf(error));
+    }
+    return report;
+  };
+  window.__lifecycleHold = function() {
+    try {
+      const held = ownedList(typeof contract.hold === "function" ? contract.hold() : contract.held);
+      return held.length;
+    } catch (error) {
+      return 0;
+    }
+  };
+  return report;
+}
+
+// ../../../tmp/v11-example-Z1BDJ7/examples/static-model/main.js
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("static-model");
+var camera = setupCamera(scene, { position: [0, 3, 6], lookAt: [0, -0.2, 0] });
+setupDirectionalLight(scene, { position: [0, 10, 0], illuminance: 2e4 });
+var SIZE = 64;
+function checkerboardPixels() {
+  const pixelData = new Uint8Array(SIZE * SIZE * 4);
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) {
+      const i = (SIZE * y + x) * 4;
+      const check = ((x >> 3) + (y >> 3)) % 2 === 0;
+      const v = check ? 230 : 40;
+      pixelData[i] = v;
+      pixelData[i + 1] = v;
+      pixelData[i + 2] = v;
+      pixelData[i + 3] = 255;
+    }
+  }
+  return pixelData;
+}
+var imgAsset;
+var checkerTexture;
+var sourceMesh;
+var material;
+var boxNode;
+var groundMesh;
+var groundMat;
+var groundNode;
+function owned() {
+  return [
+    { name: "ImageAsset", ref: imgAsset },
+    { name: "Texture2D", ref: checkerTexture },
+    { name: "Material(albedo)", ref: material },
+    { name: "Mesh(pyramid)", ref: sourceMesh },
+    { name: "StaticBox", ref: boxNode },
+    { name: "Material(ground)", ref: groundMat },
+    { name: "Mesh(ground)", ref: groundMesh },
+    { name: "Ground", ref: groundNode }
+  ];
+}
+async function acquire() {
+  imgAsset = new ImageAsset({
+    width: SIZE,
+    height: SIZE,
+    _data: checkerboardPixels(),
+    _compressed: false,
+    format: Texture2D.PixelFormat.RGBA8888
+  });
+  checkerTexture = new Texture2D();
+  checkerTexture.image = imgAsset;
+  const assetResp = await fetch("./assets/model.json");
+  const modelAsset = await assetResp.json();
+  sourceMesh = utils.createMesh(
+    {
+      positions: modelAsset.positions,
+      normals: modelAsset.normals,
+      uvs: modelAsset.uvs
+    },
+    void 0,
+    { calculateBounds: true }
+  );
+  assetManager.assets.add("models/pyramid", sourceMesh);
+  const restoredMesh = await loadAssetAsync("models/pyramid", Mesh);
+  console.assert(restoredMesh === sourceMesh, "[static-model] loadAssetAsync round-trip OK");
+  material = new Material();
+  material.initialize({ effectName: "builtin-standard", defines: { USE_ALBEDO_MAP: true } });
+  material.setProperty("mainTexture", checkerTexture);
+  boxNode = new Node2("StaticBox");
+  scene.addChild(boxNode);
+  boxNode.setPosition(new Vec32(0, -0.8, 0));
+  const boxRenderer = boxNode.addComponent(MeshRenderer);
+  boxRenderer.mesh = restoredMesh;
+  boxRenderer.material = material;
+  groundNode = new Node2("Ground");
+  scene.addChild(groundNode);
+  groundNode.setPosition(new Vec32(0, -2, 0));
+  const groundRenderer = groundNode.addComponent(MeshRenderer);
+  groundMesh = utils.createMesh(primitives.plane({ width: 10, length: 10 }));
+  groundRenderer.mesh = groundMesh;
+  groundMat = new Material();
+  groundMat.initialize({ effectName: "builtin-standard" });
+  groundMat.setProperty("mainColor", new Color2(90, 110, 90, 255));
+  groundRenderer.material = groundMat;
+  frameObject(camera, boxNode);
+  return owned();
+}
+await acquire();
+installAssetLifecycle({
+  label: "static-model",
+  hold: owned,
+  release: () => {
+    boxNode.destroy();
+    groundNode.destroy();
+    assetManager.assets.remove("models/pyramid");
+    sourceMesh.destroy();
+    groundMesh.destroy();
+    material.destroy();
+    groundMat.destroy();
+    checkerTexture.destroy();
+    imgAsset.destroy();
+  },
+  reacquire: acquire
+});
+app.run(scene);
+console.log("[static-model] running \u2014 loadAssetAsync round-trip mesh + checkerboard texture + frameObject");

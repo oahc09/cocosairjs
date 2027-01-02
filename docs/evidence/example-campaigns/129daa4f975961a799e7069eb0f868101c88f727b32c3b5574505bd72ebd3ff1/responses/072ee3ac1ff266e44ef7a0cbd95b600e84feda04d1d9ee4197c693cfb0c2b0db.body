@@ -1,0 +1,243 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// ../../../tmp/v11-example-teJqDN/examples/math-mat4-basics/src/instance-contract.ts
+var instance_contract_exports = {};
+__export(instance_contract_exports, {
+  verifyMat4InstanceContract: () => verifyMat4InstanceContract
+});
+import { Mat4, Quat, Vec3 } from "cocosair";
+function verifyMat4InstanceContract() {
+  const probe2 = { ready: false, ok: false, checks: [] };
+  window.__trialProbe = probe2;
+  const near = (actual, expected) => Math.abs(actual - expected) < 1e-5;
+  const check = (name, ok, detail = "") => probe2.checks.push({ name, ok, detail });
+  const scaledMatrix = () => new Mat4().scale(new Vec3(2, 3, 4));
+  try {
+    const base = scaledMatrix();
+    const clone = base.clone();
+    check("clone", clone !== base && clone.equals(base));
+    const setTarget = new Mat4();
+    check("set", setTarget.set(base) === setTarget && setTarget.equals(base));
+    check("equals", scaledMatrix().equals(base));
+    check("strictEquals", scaledMatrix().strictEquals(base) && !new Mat4().strictEquals(base));
+    const identity = scaledMatrix().identity();
+    check(
+      "identity",
+      near(identity.m00, 1) && near(identity.m05, 1) && near(identity.m10, 1) && near(identity.m15, 1)
+    );
+    const zero = new Mat4().zero();
+    check("zero", near(zero.m00, 0) && near(zero.m05, 0) && near(zero.m15, 0));
+    const nonsymmetric = new Mat4().transform(new Vec3(5, 6, 7));
+    const transposed = nonsymmetric.clone().transpose();
+    check("transpose", !transposed.strictEquals(nonsymmetric) && transposed.transpose().strictEquals(nonsymmetric));
+    const inverse = base.clone().invert();
+    check("invert", near(inverse.m00, 0.5) && near(inverse.m05, 1 / 3) && near(inverse.m10, 0.25));
+    check("determinant", near(base.determinant(), 24));
+    const sum = new Mat4().add(new Mat4());
+    check("add", near(sum.m00, 2) && near(sum.m05, 2) && near(sum.m15, 2));
+    const difference = sum.subtract(new Mat4());
+    check("subtract", near(difference.m00, 1) && near(difference.m05, 1) && near(difference.m15, 1));
+    const product = new Mat4().multiply(base);
+    check("multiply", product.equals(base));
+    const scalarProduct = new Mat4().multiplyScalar(3);
+    check("multiplyScalar", near(scalarProduct.m00, 3) && near(scalarProduct.m05, 3));
+    const translated = new Mat4().transform(new Vec3(5, 6, 7));
+    check("transform", near(translated.m12, 5) && near(translated.m13, 6) && near(translated.m14, 7));
+    check("scale", near(base.m00, 2) && near(base.m05, 3) && near(base.m10, 4));
+    const rotated = new Mat4().rotate(Math.PI / 2, new Vec3(0, 0, 1));
+    check("rotate", !!rotated && near(Math.abs(rotated.m01), 1) && near(rotated.determinant(), 1));
+    const translation = new Vec3();
+    translated.getTranslation(translation);
+    check("getTranslation", near(translation.x, 5) && near(translation.y, 6) && near(translation.z, 7));
+    const rotation = new Quat();
+    rotated?.getRotation(rotation);
+    check(
+      "getRotation",
+      near(Math.abs(rotation.z), Math.SQRT1_2) && near(Math.abs(rotation.w), Math.SQRT1_2),
+      `${rotation.z},${rotation.w}`
+    );
+    const composed = new Mat4().fromSRT(new Quat(), new Vec3(5, 6, 7), new Vec3(2, 3, 4));
+    check(
+      "fromSRT",
+      near(composed.m12, 5) && near(composed.m13, 6) && near(composed.m14, 7) && near(composed.m00, 2)
+    );
+    const fromQuaternion = new Mat4().fromQuat(new Quat(0, 0, Math.SQRT1_2, Math.SQRT1_2));
+    check("fromQuat", near(Math.abs(fromQuaternion.m01), 1) && near(fromQuaternion.determinant(), 1));
+    probe2.ok = probe2.checks.every((entry) => entry.ok);
+  } catch (error) {
+    probe2.checks.push({ name: "unexpected-error", ok: false, detail: String(error) });
+  } finally {
+    probe2.ready = true;
+  }
+}
+var init_instance_contract = __esm({
+  "../../../tmp/v11-example-teJqDN/examples/math-mat4-basics/src/instance-contract.ts"() {
+  }
+});
+
+// ../../../tmp/v11-example-teJqDN/examples/math-mat4-basics/src/main.ts
+import {
+  createAirApp,
+  Scene,
+  Node,
+  Camera,
+  DirectionalLight,
+  MeshRenderer,
+  Material,
+  Layers,
+  Color,
+  Vec3 as Vec32,
+  Vec2,
+  Quat as Quat2,
+  utils,
+  primitives,
+  Mat4 as Mat42
+} from "cocosair";
+import * as cocosairNS from "cocosair";
+var app = await createAirApp({ canvas: "#GameCanvas" });
+window.__airApp = app;
+var scene = new Scene("wave-math-mat4-basics");
+var cameraNode = new Node("Main Camera");
+scene.addChild(cameraNode);
+cameraNode.setPosition(new Vec32(0, 2.2, 6.2));
+cameraNode.lookAt(new Vec32(0, 0.6, 0));
+var camera = cameraNode.addComponent(Camera);
+camera.projection = Camera.ProjectionType.PERSPECTIVE;
+camera.fov = 45;
+camera.near = 0.1;
+camera.far = 1e3;
+camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
+camera.clearColor = new Color(28, 36, 52, 255);
+camera.visibility = Layers.Enum.DEFAULT;
+camera.priority = 0;
+var lightNode = new Node("Main Light");
+scene.addChild(lightNode);
+lightNode.setPosition(new Vec32(0, 8, 0));
+lightNode.setRotationFromEuler(-45, -30, 0);
+var light = lightNode.addComponent(DirectionalLight);
+light.illuminance = 5e4;
+var cube = new Node("Cube");
+cube.layer = Layers.Enum.DEFAULT;
+scene.addChild(cube);
+cube.setPosition(new Vec32(0, 0.6, 0));
+var cubeRenderer = cube.addComponent(MeshRenderer);
+cubeRenderer.mesh = utils.createMesh(primitives.box({ width: 1, height: 1, length: 1 }));
+var cubeMaterial = new Material();
+cubeMaterial.initialize({ effectName: "builtin-standard" });
+cubeMaterial.setProperty("mainColor", new Color(190, 170, 230));
+cubeRenderer.material = cubeMaterial;
+var probe = {};
+probe.ctorHook = Vec2.prototype.hasOwnProperty("constructor");
+function T(name, fn) {
+  try {
+    probe[name] = fn();
+  } catch (e) {
+    probe[name] = "threw";
+  }
+}
+var m = new Mat42();
+var o = new Mat42();
+T("identity", () => Mat42.identity(m).m00);
+T("zeroDet", () => {
+  var z = new Mat42();
+  Mat42.zero(z);
+  return Mat42.determinant(z);
+});
+T("detI", () => Math.round(Mat42.determinant(m) * 100) / 100);
+T("inv", () => {
+  Mat42.invert(o, m);
+  return Math.round(o.m00 * 100) / 100;
+});
+T("transpose", () => {
+  Mat42.transpose(o, m);
+  return Math.round(o.m00 * 100) / 100;
+});
+T("add", () => {
+  Mat42.add(o, m, m);
+  return o.m00;
+});
+T("sub", () => {
+  Mat42.subtract(o, m, m);
+  return o.m15;
+});
+T("mul", () => {
+  Mat42.multiply(o, m, m);
+  return Math.round(o.m00 * 100) / 100;
+});
+T("mulS", () => {
+  Mat42.multiplyScalar(o, m, 5);
+  return o.m00;
+});
+T("setRT", () => Mat42.set(o, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1).m15);
+T("equals", () => Mat42.equals(m, o));
+T("strictEq", () => Mat42.strictEquals(m, m.clone()));
+T("toString", () => typeof m.toString());
+var covMat4Vec = new Vec32(1, 2, 3);
+var covMat4Axis = new Vec32(0, 1, 0);
+var covMat4Quat = new Quat2();
+var covMat4Scale = new Vec32();
+var covMat4Euler = new Vec32();
+var covMat4Origin = new Vec32(0.5, 0.5, 0.5);
+var covMat4Array = new Float32Array(16);
+T("covMat4.IDENTITY", () => Mat42.IDENTITY.m00);
+T("covMat4.clone", () => Mat42.clone(m).m15);
+T("covMat4.copy", () => Mat42.copy(o, m).m15);
+T("covMat4.rotateX", () => Mat42.rotateX(o, m, 0.25).m05);
+T("covMat4.rotateY", () => Mat42.rotateY(o, m, 0.25).m00);
+T("covMat4.rotateZ", () => Mat42.rotateZ(o, m, 0.25).m00);
+T("covMat4.fromTranslation", () => Mat42.fromTranslation(o, covMat4Vec).m12);
+T("covMat4.fromScaling", () => Mat42.fromScaling(o, covMat4Vec).m00);
+T("covMat4.fromRotation", () => {
+  var result = Mat42.fromRotation(o, 0.25, covMat4Axis);
+  if (!result) throw new Error("Mat4.fromRotation returned null");
+  return result.m00;
+});
+T("covMat4.fromXRotation", () => Mat42.fromXRotation(o, 0.25).m05);
+T("covMat4.fromYRotation", () => Mat42.fromYRotation(o, 0.25).m00);
+T("covMat4.fromZRotation", () => Mat42.fromZRotation(o, 0.25).m00);
+T("covMat4.fromRT", () => Mat42.fromRT(o, covMat4Quat, covMat4Vec).m12);
+T("covMat4.getScaling", () => Mat42.getScaling(covMat4Scale, o).x);
+T("covMat4.toSRT", () => {
+  Mat42.toSRT(o, covMat4Quat, covMat4Vec, covMat4Scale);
+  return covMat4Scale.x;
+});
+T("covMat4.toEuler", () => Mat42.toEuler(o, covMat4Euler));
+T("covMat4.fromSRTOrigin", () => Mat42.fromSRTOrigin(o, covMat4Quat, covMat4Vec, covMat4Scale, covMat4Origin).m12);
+T("covMat4.frustum", () => Mat42.frustum(o, -1, 1, -1, 1, 0.1, 10).m00);
+T("covMat4.perspective", () => Mat42.perspective(o, Math.PI / 3, 1, 0.1, 10).m00);
+T("covMat4.ortho", () => Mat42.ortho(o, -1, 1, -1, 1, 0.1, 10).m15);
+T("covMat4.lookAt", () => Mat42.lookAt(o, new Vec32(0, 0, 3), new Vec32(), new Vec32(0, 1, 0)).m12);
+T("covMat4.toArray", () => Mat42.toArray(covMat4Array, o)[0]);
+T("covMat4.fromArray", () => Mat42.fromArray(o, covMat4Array).m00);
+T("covMat4.multiplyScalarAndAdd", () => Mat42.multiplyScalarAndAdd(o, m, m, 0.25).m15);
+T("covMat4.m01", () => o.m01);
+T("covMat4.m02", () => o.m02);
+T("covMat4.m04", () => o.m04);
+T("covMat4.m06", () => o.m06);
+T("covMat4.m08", () => o.m08);
+T("covMat4.m09", () => o.m09);
+T("covMat4.m12", () => o.m12);
+T("covMat4.m13", () => o.m13);
+T("covMat4.m14", () => o.m14);
+T("covMat4.constructor", () => new Mat42().m15);
+for (const [key, value] of Object.entries(probe)) {
+  if (key.startsWith("covMat4.") && value === "threw") throw new Error(`Mat4 coverage probe failed: ${key}`);
+}
+probe.topic = "math-mat4-basics";
+window.__probe = async () => probe;
+app.run(scene);
+void Promise.resolve().then(() => (init_instance_contract(), instance_contract_exports)).then(({ verifyMat4InstanceContract: verifyMat4InstanceContract2 }) => verifyMat4InstanceContract2());
+console.log("[math-mat4-basics] running");

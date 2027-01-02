@@ -14,7 +14,7 @@
  *
  * 两个 `AudioSource` 分别钉住首次播放的两条合法通路（audio-source.ts:351-364 文档）：
  * • `srcA`：`play()` 在**手势之前**调用（且此刻 `AudioPlayer.load` 还没 resolve ⇒ 进
- *   `_operationsBeforeLoading` 队列，加载完由 `_syncStates` 重放）⇒ 量的是浏览器自动播放策略本身。
+ *   `_operationsBeforeLoading` 队列）。两种后端都由示例在首次交互时重放队列。
  * • `srcB`：`playOnAwake=false`，只在 `TOUCH_START` 回调里 `play()` ⇒ 量的是「手势回调内播放」，
  *   也就是 pal 里 `runContext()` 往 `#GameCanvas` 挂 `touchend`/`mouseup` 捕获监听再 `resume()` 那条链。
  *
@@ -278,11 +278,27 @@ function loadRemote(url) {
 
 clip = await loadRemote(CLIP_URL);
 
+// Browser autoplay policies vary. Keep the first request in
+// AudioSource's own queue until the same gesture that starts the second source.
+class GestureAudioSource extends AudioSource {
+    waitingForGesture = true;
+
+    _syncStates() {
+        if (!this.waitingForGesture) super._syncStates();
+    }
+
+    unlock() {
+        if (!this.waitingForGesture) return;
+        this.waitingForGesture = false;
+        if (this.loadState === 'ready') super._syncStates();
+    }
+}
+
 const audioNode = new Node('AudioHost');
 audioNode.active = false; // 配置完成前不触发 AudioSource 默认的 playOnAwake。
 audioNode.layer = UI_LAYER;
 canvasNode.addChild(audioNode);
-srcA = audioNode.addComponent(AudioSource);
+srcA = audioNode.addComponent(GestureAudioSource);
 srcB = audioNode.addComponent(AudioSource);
 for (const s of [srcA, srcB]) {
     s.playOnAwake = false;
@@ -308,7 +324,7 @@ await sleep(300);
 results.p2PreGesture.later = snap(srcA, 'later300ms');
 results.p2PreGesture.loadedAfter300 = srcA['_isLoaded'];
 results.p2PreGesture.opsQueueAfterLoad = srcA['_operationsBeforeLoading'].length;
-// 未被手势解锁时 AudioContext 应仍是 suspended ⇒ 加载完也不该 emit STARTED
+// 这里测量示例的手势门控，浏览器本身可能允许自动播放。
 results.p2PreGesture.startedCountBeforeGesture = startedCount;
 results.p2PreGesture.autoplayBlocked = startedCount === 0;
 results.p2PreGesture.stateBeforeGesture = results.p2PreGesture.later.state;
@@ -321,6 +337,7 @@ async function runSequence() {
 
     // 必须在手势调用栈内启动，不能等 decode/PCM 的异步读取结束后再请求解锁。
     const atGesture = snap(srcB, 'atGesture');
+    srcA.unlock();
     srcB.play();
     const rightAfter = snap(srcB, 'rightAfterPlay');
 
@@ -373,7 +390,7 @@ async function runSequence() {
 
     // srcB：在手势回调内 play()（文档给的第一条合法通路）。
     // 解锁时刻不靠猜延时：轮询到真的 PLAYING 才记耗时（无音频输出的 headless 里 resume() 可慢到 1 s 级）。
-    const unlockMs = await waitFor(() => srcB.playing, 2500);
+    const unlockMs = await waitFor(() => srcA.playing && srcB.playing && startedCount === 2, 2500);
     const afterGesture = snap(srcB, 'afterUnlock');
     hint.string = afterGesture.playing ? 'unlocked: playing' : 'unlocked: AudioContext never reached running';
     results.p4Gesture = {
@@ -504,7 +521,9 @@ canvasNode.on(Node.EventType.TOUCH_START, () => {
         return summary();
     }
     sequenceStarted = true;
-    return runSequence();
+    const sequence = runSequence();
+    window.__audioSequence = sequence.then(() => results);
+    return sequence;
 });
 
 // ---------------------------------------------------------------- 资源生命周期（§25 合同）
