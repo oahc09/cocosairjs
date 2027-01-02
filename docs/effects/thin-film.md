@@ -22,9 +22,9 @@
 
 ## 5. Tests
 
-[聚焦 Jest](../../test/smoke/shaders-thin-film.test.ts) 为 tmpdir 合成合同夹具，不称浏览器实证；本轮 `npx jest --runInBand test/smoke/shaders-thin-film.test.ts` 实际 31/31、exit 0。覆盖参数整体拒绝、56 descriptor 边界、SDF 符号/gradient、phase 周期、OETF、像素 oracle、资源全零伪基线/引用泄漏/重复 owner、性能 NaN/缺帧/DPR/预热/GPU timeout、查询 steady 完整覆盖及 operation 集合。
+[聚焦 Jest](../../test/evidence/shaders-thin-film.test.ts) 为 tmpdir 合成合同夹具，不称浏览器实证；本轮 `npx jest --runInBand test/evidence/shaders-thin-film.test.ts` 实际 31/31、exit 0。覆盖参数整体拒绝、56 descriptor 边界、SDF 符号/gradient、phase 周期、OETF、像素 oracle、资源全零伪基线/引用泄漏/重复 owner、性能 NaN/缺帧/DPR/预热/GPU timeout、查询 steady 完整覆盖及 operation 集合。
 
-严格 TypeScript：`node node_modules/typescript/bin/tsc -p tools/verify/shaders-thin-film.tsconfig.json`，exit 0。collector 用 esbuild 内存编译并保存字节数，真实 WebGL2 compileShader 的源码/状态/日志单独记录。
+严格 TypeScript：`node node_modules/typescript/bin/tsc -p tools/verify/shaders/shaders-thin-film.tsconfig.json`，exit 0。collector 用 esbuild 内存编译并保存字节数，真实 WebGL2 compileShader 的源码/状态/日志单独记录。
 
 ## 6. Screenshots / visual evidence
 
@@ -82,7 +82,7 @@ EXAMPLE_GAP：本例尚未提供 legacy Gallery `__lifecycle` hook，已从 Gall
 
 ```powershell
 $env:NODE_PATH='output/playwright/tooling/node_modules'
-node tools/verify/shaders-thin-film-summary.cjs --verify=docs/evidence/shaders-absorption/e02-thin-film-summary.json
+node tools/verify/shaders/shaders-thin-film-summary.cjs --verify=docs/evidence/shaders-absorption/e02-thin-film-summary.json
 ```
 
 该只读校验实际 exit 0、`effectStatus=BLOCKED`、`Agent Gate=NOT_RUN`；schema 合法不等于全部通过。Engine 六维完整 Gate 尚未 PASS，不能推进 Wave2。首次大规范化文件仅为本轮新建，已按 Lead 方针逐字节迁入 `output/shaders-absorption/e02-normalization-history/`，before/after path+SHA 见 `migration.json`，没有删除其他历史或用户文件。

@@ -7,7 +7,7 @@ function relevant(file) {
     return (
         /^(src|vendor|build)\//.test(file) ||
         /^tools\/(build|dev)\//.test(file) ||
-        /^tools\/verify\/(box2d3[^/]*|browser-engines\.cjs|published-artifacts\.cjs)$/.test(file) ||
+        /^tools\/verify\/(box2d3\/[^/]*|browser-engines\.cjs|published-artifacts\.cjs)$/.test(file) ||
         /^tools\/ci\/box2d-scope(?:\.test)?\.cjs$/.test(file) ||
         /^examples\/(box2d3-lab|starter)\//.test(file) ||
         file === '.github/workflows/box2d3.yml' ||

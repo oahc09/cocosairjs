@@ -63,8 +63,8 @@ const panel = createDebugPanel({ app });
 ## 编程前检查签名
 
 ```powershell
-node tools/verify/air-signature-usage.cjs --types path/to/main.ts
-node tools/verify/air-signature-usage.test.cjs
+node tools/verify/air/air-signature-usage.cjs --types path/to/main.ts
+node tools/verify/air/air-signature-usage.test.cjs
 ```
 
 检查器只读取指定JS/TS文件，解析真实原生类型，同时输出TypeScript诊断与三种语义误用：Scene.addComponent兼容stub、消费addChild的void返回、IGeometry直接赋给Mesh。使用 `node.addComponent(Camera)`、保留child引用、`utils.createMesh(primitives.box(...))`。

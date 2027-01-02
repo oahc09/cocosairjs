@@ -87,7 +87,7 @@ node tools/examples/spec-validate.cjs --out=output/upstream-update/m3-gallery/sp
 
 仅在新增八份规格的静态结构校验通过后，将原版 generator 在临时目录生成的八个 draft 条目增量并入 manifest。保留原 188 个对象及其 status/promotion，不借目录更新改写历史证据；Gallery 数量增为 196 个，原五个 DevTools 示例的边界不变。计数增长不是覆盖增长，完整规格门禁仍保留上述既有失败。
 
-候选浏览器采集器 [`tools/verify/upstream-showroom.cjs`](../../tools/verify/upstream-showroom.cjs) 通过显式 --browser=chromium|firefox|webkit 选择浏览器，面向共享展台准备了 desktop DPR1/DPR2 与 mobile-viewport DPR2 的真实交互、uniform/截图、实例操作、容器缩放、依赖取消和生命周期观察。它不等于八个入口的全 campaign，不把 mobile viewport 当成真实移动 GPU；当前环境尚未得到该采集器的真实浏览器结果。启用前仍须审核当前源码、全体指纹、场景状态、采集和关闭边界，使用新的输出目录并保留失败。
+候选浏览器采集器 [`tools/verify/upstream/upstream-showroom.cjs`](../../tools/verify/upstream/upstream-showroom.cjs) 通过显式 --browser=chromium|firefox|webkit 选择浏览器，面向共享展台准备了 desktop DPR1/DPR2 与 mobile-viewport DPR2 的真实交互、uniform/截图、实例操作、容器缩放、依赖取消和生命周期观察。它不等于八个入口的全 campaign，不把 mobile viewport 当成真实移动 GPU；当前环境尚未得到该采集器的真实浏览器结果。启用前仍须审核当前源码、全体指纹、场景状态、采集和关闭边界，使用新的输出目录并保留失败。
 
 完整 U09 仍需要：
 

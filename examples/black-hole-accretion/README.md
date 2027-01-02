@@ -18,7 +18,7 @@ The generator uses temporary JSON outputs and emits only `src/effects.generated.
 The focused GPU acceptance requires the current SDK bundle, Playwright, pngjs and a matching browser:
 
 ```bash
-node tools/verify/competitive-black-hole-browser.cjs --engine=chromium --channel=chrome --screenshots=output/playwright/competitive-black-hole
+node tools/verify/competitive/competitive-black-hole-browser.cjs --engine=chromium --channel=chrome --screenshots=output/playwright/competitive-black-hole
 ```
 
 It checks public P1–P6 through state plus independent PNG observations: center/corner density with DOM hidden, dark core, continuous pixel motion, ray/plane ring color samples, smooth physical zoom and reset. It also checks default-view native frame-callback rate >=30 and full release/rebuild of nodes, meshes, materials and effect assets via `window.__lifecycle()`. Frame callbacks, GPU rendering and display-present timing are distinct measurements; the tool does not claim a GPU headroom result. Reports bind the SDK bundle SHA-256 and fail if a concurrent build replaces it.

@@ -11,7 +11,7 @@ The adapter now returns the skybox's exposure-scaled linear color when `CC_AIR_L
 Build the runtime normally, then run:
 
 ```
-npm test -- --runInBand test/smoke/hdr-post-process.test.ts test/smoke/effect-json-contract.test.ts
+npm test -- --runInBand test/unit/hdr-post-process.test.ts test/contract/effect-json-contract.test.ts
 node tools/verify/hdr-skybox.cjs --out=output/hdr-skybox-attempt
 ```
 

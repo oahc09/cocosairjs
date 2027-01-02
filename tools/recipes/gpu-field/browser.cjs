@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const sha = (b) => require('node:crypto').createHash('sha256').update(b).digest('hex');
 const { chromium } = require('playwright');
 const { PNG } = require('pngjs');
-const { startExampleServer } = require('../../verify/competitive-example-server.cjs');
+const { startExampleServer } = require('../../verify/competitive/competitive-example-server.cjs');
 const root = path.resolve(__dirname, '../../..');
 const option = (key) => process.argv.find((a) => a.startsWith('--' + key + '='))?.slice(key.length + 3);
 const out = option('out');

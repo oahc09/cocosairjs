@@ -30,7 +30,7 @@
 | 合同 | 覆盖方 |
 |---|---|
 | glTF 蒙皮 / 动画循环 | `gltf-skin` 示例（`instance.setAnimationLoop(true)`） |
-| 大容量 / 空索引 / 错键拒绝 | K0 R2 探针（`tools/verify/k0-r2-rendering.cjs`） |
+| 大容量 / 空索引 / 错键拒绝 | K0 R2 探针（`tools/verify/k0-r2/k0-r2-rendering.cjs`） |
 | 剔除/绕序/负缩放 | K0 R2 探针 |
 | 多方向光主光选择 | K0 R2 探针 |
 | Fog on/off/restore | K0 R2 探针 |

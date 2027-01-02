@@ -34,13 +34,13 @@ https://github.com/user-attachments/assets/fb91e5d7-f39a-4182-a49c-5047bf190f1b
 
 ## Choose how to use AIR
 
-| Your goal                                                      | Approach                                                                                                       | Engine source required?                                                  |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Build an application in your own TypeScript/JavaScript project | Install a local SDK tarball, or an officially published npm package                                            | No `src/`, `tools/`, or engine `node_modules/` needed by the application |
-| Run directly in a web page without a bundler                   | Copy the main JS bundle and load it through an import map                                                      | No                                                                       |
-| Modify the engine or run repository examples                   | Install development dependencies, build, and start the repository dev server                                   | Yes                                                                      |
-| Use math only, including in Node or a Worker                   | Import from `cocosair.js/math`                                                                                 | No browser or main-engine startup required                               |
-| Use Gaussian Splatting                                         | Build the separate Spark module and share the same main engine, subject to its distribution authorization gate | Required to build locally; not required to run the application           |
+| Your goal                                                      | Approach                                                                     | Engine source required?                                                  |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Build an application in your own TypeScript/JavaScript project | Install a local SDK tarball, or an officially published npm package          | No `src/`, `tools/`, or engine `node_modules/` needed by the application |
+| Run directly in a web page without a bundler                   | Copy the main JS bundle and load it through an import map                    | No                                                                       |
+| Modify the engine or run repository examples                   | Install development dependencies, build, and start the repository dev server | Yes                                                                      |
+| Use math only, including in Node or a Worker                   | Import from `cocosair.js/math`                                               | No browser or main-engine startup required                               |
+| Use Gaussian Splatting                                         | Build the separate Spark module and share the same main engine               | Required to build locally; not required to run the application           |
 
 ## Option 1: use the SDK in your own project (recommended)
 
@@ -233,7 +233,7 @@ The repository dev server compiles example TypeScript and serves the engine, exa
 | TypeScript development                                   | SDK declarations, resolved automatically by npm or configured as above for copied files                                                                                |
 | Your images, audio, glTF/GLB                             | Models and external resources deployed at application URLs; these are separate from engine development dependencies                                                    |
 | Draco / Meshopt / KTX2 assets                            | Matching decoder/transcoder resources and loader configuration; see [decoder deployment](docs/gltf/gltf-decoder-deployment.md), including browser factory requirements |
-| Spark Gaussian Splatting                                 | Separate Spark module, subject to its authorization gate; absent from the default main engine                                                                          |
+| Spark Gaussian Splatting                                 | Separate Spark module; absent from the default main engine                                                                                                             |
 | DevTools                                                 | Optional development tools; not needed for normal application execution                                                                                                |
 
 Applications do not need separate `bootstrap.js` or `html-source.js` entries. Those entries have been removed; their APIs remain in the main engine.
@@ -258,9 +258,9 @@ Use `createAirInstanceBatch` for dynamic batches: one native Node/Model shares i
 
 ## Optional: the separate Spark module
 
-Spark WASM distribution authorization remains pending. The build authorization gate currently refuses `npm run build:spark`. The deployment instructions below apply only after that gate is cleared; see [distribution authorization status](docs/reference/distribution-authorization.md).
+The frozen Spark WASM has passed license review, so `npm run build:spark` is available. Deployments must include `build/spark-notices/`. Changed WASM bytes require a new review; see [distribution authorization status](docs/reference/distribution-authorization.md).
 
-Once authorized, run `npm run build:spark` from the engine repository and deploy `spark.module.js` beside the main engine JS:
+Run `npm run build:spark` from the engine repository and deploy `spark.module.js` beside the main engine JS:
 
 ```js
 import * as cc from './vendor/cocosair.module.js';
@@ -269,7 +269,7 @@ import { CocosSparkLayer, sparkRuntime, sparkMath } from './vendor/spark.module.
 
 Spark shares that main engine rather than bundling a second copy of Cocos. The application and Spark must resolve to the same main JS URL. TypeScript projects also need `spark.module.d.ts` and the complete `spark-types/` directory. See [the Spark module guide](docs/reference/spark-optional-entry.md) for layouts and type paths.
 
-After authorization, run the local example with `npm run build:spark` followed by `npm run dev -- --example spark-splats`. Spark is not included in npm `files` or `exports`; there is no directly installable `cocosair.js/spark` entry. Exclusion from npm does not resolve the authorization issues affecting existing public Git files or history.
+Run the local example with `npm run build:spark` followed by `npm run dev -- --example spark-splats`. Spark is not included in npm `files` or `exports`; there is no directly installable `cocosair.js/spark` entry.
 
 ## Repository layout
 
@@ -301,14 +301,14 @@ cocosair.js/
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `npm run dev`                   | Watches engine (`src/cocos\|pal\|exports`), AIR (`src/air`), and examples; engine/AIR changes rebuild, example changes reload; example TypeScript compiles on request with import maps                                   |
 | `npm run build`                 | Development ESM bundle and source map → `build/cocosair.module.js`                                                                                                                                                       |
-| `npm run build:spark`           | Separate Spark module, declarations, and map; authorization-gated, shares the main engine, excluded from `build:all`, does not advance the main build counter                                                            |
+| `npm run build:spark`           | Separate Spark module, declarations, map, and license notices; checks license materials first, shares the main engine, excluded from `build:all`, does not advance the main build counter                                |
 | `npm run build:min`             | Minified local ESM build and source map → `build/cocosair.module.min.js`                                                                                                                                                 |
 | `npm run build:dts`             | Declarations → `build/cocosair.module.d.ts` for editor completion and navigation                                                                                                                                         |
 | `npm run build:all`             | Builds main development/minified JS and declarations, prepares math and map-free npm copies, checks built-in resources; does not build Spark or collect browser evidence                                                 |
 | `npm run typecheck`             | Standalone TypeScript check without Creator                                                                                                                                                                              |
 | `npm run verify:web-only`       | Dependency-reachability guard against native/minigame code entering the Web graph                                                                                                                                        |
 | `npm run verify:file-map`       | Checks upstream mappings, byte identity, intentional modifications, and `moduleOverrides` replacements                                                                                                                   |
-| `npm run verify:licenses`       | Checks distribution authorization and license material integrity; defaults to the repository scope, including known PAL history and Spark blockers                                                                       |
+| `npm run verify:licenses`       | Checks distribution authorization and license material integrity; defaults to the repository scope, which blocks if the historical PAL grant is missing                                                                  |
 | `npm run verify:browser-matrix` | Per-example screenshots and probe assertions across Chromium/Firefox/WebKit; see `docs/reference/verification.md` for artifact locations; evidence directories are not shipped in npm                                    |
 | `npm run verify:wasm-backends`  | Read-only A1–A7 guards for extracted closure completeness, counts, registered byte differences, dynamic Emscripten imports, feature declarations, type-waiver reopening conditions, and registered missing physics files |
 | `npm run verify:custom-exports` | Read-only C1–C5 guards for post-processing/custom pipeline entry wiring, subtree bytes, mappings, feature declarations, and default distribution boundaries                                                              |
@@ -375,11 +375,11 @@ The canvas may be a selector or element. Configure `pixelRatioCap`, `screenMode`
 
 ### Build features and aggregate exports
 
-Capability names, feature units, and public exports are separate inventories. `src/cc.config.json` currently declares **35** features, of which **27** are selected by default. That configuration and `tools/build/build.cjs` are authoritative.
+Capability names, feature units, and public exports are separate inventories. `src/cc.config.json` currently declares **40** features, of which **30** are selected by default. That configuration and `tools/build/default-features.cjs` are authoritative.
 
 - Although `audio` is not in the default feature selection, `src/exports/air.ts` statically aggregates it, so audio is included in the default bundle.
 - Aggregate exports expose capabilities such as `mask`, `graphics`, `sorting`, `intersection-2d`, `geometry-renderer`, `spine`, and `physics-framework`. A feature switch with the same name is not sufficient to determine inclusion.
-- Declared but unselected features are `audio`, `physics-2d-builtin`, `physics-ammo`, `physics-physx`, `physics-2d-box2d-wasm`, `physics-box3d`, `marionette`, `procedural-animation`, and `spark`. Spark uses the separate build entry described above. Other variants use `AIR_FEATURES` and still require validation of the complete dependency graph and runtime assets.
+- Declared but unselected features are `audio`, `physics-2d-builtin`, `physics-ammo`, `physics-physx`, `physics-2d-box2d-wasm`, `physics-box3d`, `marionette`, `procedural-animation`, `air-viewer`, and `spark`. Spark uses the separate build entry described above. Other variants use `AIR_FEATURES` and still require validation of the complete dependency graph and runtime assets.
 
 Use `npm run verify:feature-exports` to check declarations, aggregate entry points, and default artifact composition. See [Web feature scope](docs/reference/web-features.md). Source or declaration presence establishes that code has been extracted; it does not replace runtime validation.
 
@@ -391,7 +391,7 @@ Use `npm run verify:feature-exports` to check declarations, aggregate entry poin
 - **Draco in browsers:** the adapter supports an injected provider. The shipped entry is Node/CommonJS; applications must supply the browser factory separately. See [decoder deployment](docs/gltf/gltf-decoder-deployment.md).
 - **Terrain, XR, Light Probes, and related scope items:** outside the current default support surface; see [scope decisions](docs/reference/scope-decisions.md). 3D particles are integrated through `createAirParticleSystem`; current coverage is described separately from historical scope records.
 - **MiniGame, Native/JSB, and Creator Editor:** excluded from the Web runtime dependency graph.
-- **Spark Gaussian Splatting:** the separate `build/spark.module.js` shares the main engine; `examples/spark-splats/` is its repository example. Spark is excluded from the default bundle. WASM remains inlined from upstream distribution bytes, and the XR/hand-family exclusions remain unchanged. Crate-level distribution authorization is pending, so new Spark builds are currently blocked. It is not included in the default npm package. See [the optional Spark entry](docs/reference/spark-optional-entry.md) and [authorization status](docs/reference/distribution-authorization.md).
+- **Spark Gaussian Splatting:** the separate `build/spark.module.js` shares the main engine; `examples/spark-splats/` is its repository example. Spark is excluded from the default bundle. WASM remains inlined from upstream distribution bytes, and the XR/hand-family exclusions remain unchanged. The current frozen bytes have passed license review. Spark is not included in the default npm package. See [the optional Spark entry](docs/reference/spark-optional-entry.md) and [authorization status](docs/reference/distribution-authorization.md).
 
 ## Code First notes
 
@@ -403,7 +403,7 @@ Use `npm run verify:feature-exports` to check declarations, aggregate entry poin
 
 ## Verification scope
 
-`Code quality / quality` selects formatting, types, CPU regressions, builds, and package checks according to the change scope. Its code path also validates five Chromium examples: `shader-driver-pilot`, `glass-refraction`, `gltf-viewer`, `input`, and `spark-splats`. Box2D has separate path-selection regression coverage. The complete example campaign is run manually through `example-evidence.yml`. Current workflows use manual/reusable entry points; see [CI scopes](docs/reference/ci-scopes.md) for retained coverage.
+`Code quality / quality` selects formatting, types, CPU regressions, builds, and package checks according to the change scope. Its code path also validates five Chromium examples: `shader-driver-pilot`, `glass-refraction`, `gltf-viewer`, `input`, and `spark-splats`. Box2D has separate path-selection regression coverage. The complete example campaign is run manually through `example-evidence.yml`. This workflow runs on pull requests, pushes to main, and `v*` tags; the others are started manually. See [CI scopes](docs/reference/ci-scopes.md) for retained coverage.
 
 Focused checks, source exports, or historical PASS results do not establish current acceptance of all examples, browsers, or a release. Releases require current candidate fingerprints and complete evidence; see [verification and release checks](docs/reference/verification.md).
 
@@ -417,7 +417,7 @@ AIR-owned code uses MIT; see `LICENSE`. Embedded third-party code follows its ow
 
 The default bundle includes Spine-related code. Use and redistribution must satisfy the supplied Spine Runtimes License Agreement and its referenced Spine Editor license conditions; the complete bundle cannot be treated as MIT-only.
 
-Current PAL code is generated from a fixed, public MIT-licensed cocos4 source snapshot; the old `@cocos/engine-pal` package is no longer used. Licenses and copyright notices are supplied with the package. This replacement does not close the authorization question for old bytes in public Git history. PAL history authorization and Spark WASM distribution authorization remain pending. See [third-party licenses](docs/THIRD_PARTY_LICENSES.md) and [distribution authorization status](docs/reference/distribution-authorization.md).
+Current PAL code is generated from a fixed, public MIT-licensed cocos4 source snapshot; the old `@cocos/engine-pal` package is no longer used. Licenses and copyright notices are supplied with the package. This replacement does not close the authorization question for old bytes in public Git history. Historical PAL authorization is still pending; the default SDK and Spark are evaluated separately. See [third-party licenses](docs/THIRD_PARTY_LICENSES.md) and [distribution authorization status](docs/reference/distribution-authorization.md).
 
 ## AIR skills routing and maintenance
 

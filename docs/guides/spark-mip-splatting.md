@@ -44,7 +44,7 @@ NaN、负数、非数字的 `blurAmount/preBlurAmount` 经 `CocosSparkLayer` 构
 
 ## 量化证据（CPU 模型，headless）
 
-`test/smoke/spark-mip-splatting.test.ts` 以像素中心点采样模拟单个各向同性泼溅在
+`test/unit/spark-mip-splatting.test.ts` 以像素中心点采样模拟单个各向同性泼溅在
 相机慢移（16 个亚像素偏移）下的 ROI 亮度：
 
 | 投影 σ       | 低通      | 时域相对标准差 | ROI 平均亮度                 |

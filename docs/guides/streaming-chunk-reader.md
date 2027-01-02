@@ -88,7 +88,7 @@ CLOSED | SOURCE_FAILED | LIMIT_EXCEEDED | INVALID_ARGUMENT`。
 
 ## 实测（headless/jsdom，非真机）
 
-`test/smoke/chunk-reader.test.ts`（R18–R20）：合成流由确定性 LCG 在主机
+`test/unit/chunk-reader.test.ts`（R18–R20）：合成流由确定性 LCG 在主机
 进程内生成、不落盘，增量 FNV-1a 哈希校验；小流是大流的精确前缀，期望哈希
 一遍算出。
 

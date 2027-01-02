@@ -41,4 +41,4 @@ synthetic.dispose();
 
 ## 当前证据
 
-`test/smoke/port-gap-test-input.test.ts` 验证实际DOM事件、无效批次不污染、会话/终态及配对释放；`port-gap-action-multi-touch.test.ts` 验证真实PAL→Input→适配器并以受控UI边界检查部分吞噬。真实UITransform命中、同批多指取消、单步更新和独立可信协议键盘/tap由 `tools/verify/air-test-input-browser.cjs` 在三浏览器采集。报告分别标明合成与可信协议来源；可信协议不是实体硬件认证，完整混合设备/后台切换与最终候选状态见[台账](../../ai/ledgers/port-gap-remediation.md)。
+`test/unit/port-gap-test-input.test.ts` 验证实际DOM事件、无效批次不污染、会话/终态及配对释放；`port-gap-action-multi-touch.test.ts` 验证真实PAL→Input→适配器并以受控UI边界检查部分吞噬。真实UITransform命中、同批多指取消、单步更新和独立可信协议键盘/tap由 `tools/verify/air/air-test-input-browser.cjs` 在三浏览器采集。报告分别标明合成与可信协议来源；可信协议不是实体硬件认证，完整混合设备/后台切换与最终候选状态见[台账](../../ai/ledgers/port-gap-remediation.md)。

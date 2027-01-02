@@ -13,7 +13,7 @@
 ## 可复跑入口
 
 ```sh
-node --test tools/verify/upstream-lighting-1216.test.cjs
+node --test tools/verify/upstream/upstream-lighting-1216.test.cjs
 ```
 
 D12-02：单位体素、x-major occupancy、每个不透明体素的调用方提供线性 RGB 入射辐射，空射线采常量天空。DDA 在交叉面、轴平行、负向边界和角点有明确规则；以确定性球面方向采样 128 条射线，累计 canonical L2 SH，并复用 U08-C 生成 7 vec4 的 Cocos 布局。每轮按射线预算渐进计算，完成前拒绝输出，保存输入副本；路径验证环境光、遮挡和分片一致。不是 GPU DDA，不包含三角网格 voxelization、真实光源/材质辐射求解、间接多反弹、探针空间插值、GPU 纹理上传及实际 PBR 消费端。

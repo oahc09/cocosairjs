@@ -17,7 +17,7 @@ node output/shaders-absorption/lead-wave1-resize-layer-diagnostic.cjs --out=outp
 
 两次收集均 exit 0，仅表示诊断流程完成，不表示 resize 验证通过。报告保存启动/结束时间、命令、SDK/脚本前后 SHA、真实浏览器版本、错误、截图和自有资源释放。CLI 输出使用新路径；复跑需换新的 `--out`，不得覆写原尝试。
 
-第二次实际执行脚本的逐字节相同副本现保存在 [shaders-resize-diagnostic.cjs](../../tools/verify/shaders-resize-diagnostic.cjs)，供后续环境复测：`node tools/verify/shaders-resize-diagnostic.cjs --out=<new.json>`。原采集命令和脚本身份不改写；新入口仍只采诊断，不推效果 Gate。它也保留下述不适用于裁定的最后一步，报告使用方必须明确排除该步骤。
+第二次实际执行脚本的逐字节相同副本现保存在 [shaders-resize-diagnostic.cjs](../../tools/verify/shaders/shaders-resize-diagnostic.cjs)，供后续环境复测：`node tools/verify/shaders/shaders-resize-diagnostic.cjs --out=<new.json>`。原采集命令和脚本身份不改写；新入口仍只采诊断，不推效果 Gate。它也保留下述不适用于裁定的最后一步，报告使用方必须明确排除该步骤。
 
 ## 同坐标观测
 

@@ -278,7 +278,7 @@ async function listen(server) {
     return `http://127.0.0.1:${server.address().port}`;
 }
 async function startPolicyServers(root, onEvent) {
-    const { startExampleServer } = require('../../../tools/verify/competitive-example-server.cjs');
+    const { startExampleServer } = require('../../../tools/verify/competitive/competitive-example-server.cjs');
     const state = createState(onEvent);
     let staticServer, primary, cross;
     const close = async () => {

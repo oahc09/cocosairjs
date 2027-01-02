@@ -27,10 +27,10 @@ Regression commands (configured Playwright environment required):
 
 ```bash
 npm run build:all
-node tools/verify/webgl2-only.cjs
+node tools/verify/webgl2/webgl2-only.cjs
 node tools/verify/context-loss.cjs
 node tools/verify/capture.cjs
-node tools/verify/shader-probe.cjs
+node tools/verify/shaders/shader-probe.cjs
 ```
 
 The WebGL 2-only probe verifies both the development and minified npm bundles, actual

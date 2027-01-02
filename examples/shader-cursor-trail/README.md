@@ -6,7 +6,7 @@
 
 来源、算法边界和差异见 [UPSTREAM.md](UPSTREAM.md)；MIT 通知见 [LICENSE.reference.txt](LICENSE.reference.txt)。只支持两个线性颜色端点，不支持上游多色 stops/其它颜色空间。轨迹不是流体模拟，也不宣称精确圆锥 SDF 或最新线段硬覆盖。
 
-验证：[采集器](../../tools/verify/shaders-cursor-trail-browser.cjs)、[独立 oracle](../../tools/verify/shaders-cursor-trail-oracle.cjs)、[性能合同](../../tools/verify/shaders-cursor-trail-performance.cjs)。`--phase=functional --browser=all --out=<新.json>` 收集真实截图、透明 RT、输入、边界、活 resize 与 100 轮资源退役；`--verify=<report>` 只读重算。性能需 `--phase=performance --authorization=<token>` 串行静默窗口，记录真实帧中的 64 活 texel、512 字节上传；诊断路径不冒称用户真实移动。
+验证：[采集器](../../tools/verify/shaders/shaders-cursor-trail-browser.cjs)、[独立 oracle](../../tools/verify/shaders/shaders-cursor-trail-oracle.cjs)、[性能合同](../../tools/verify/shaders/shaders-cursor-trail-performance.cjs)。`--phase=functional --browser=all --out=<新.json>` 收集真实截图、透明 RT、输入、边界、活 resize 与 100 轮资源退役；`--verify=<report>` 只读重算。性能需 `--phase=performance --authorization=<token>` 串行静默窗口，记录真实帧中的 64 活 texel、512 字节上传；诊断路径不冒称用户真实移动。
 
 每实例 mesh/material/effect/pointsTexture 四份自有引用归还；renderer 与 sampler 解绑后销毁；终态 `TRAIL_DISPOSED`、释放 Promise 幂等。Gallery `__lifecycle` 接线已实现，独立 Gallery 验收仍 `NOT_RUN`。实体触屏、多标签页、长时运行和 GPU 物理显存尚未验证。Engine/Agent Gate 分离，Agent Gate `NOT_RUN`。
 

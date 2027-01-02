@@ -18,8 +18,8 @@ SDK CI 保存原 exitCode 并严格验证它仅对应完整有效收据中的 NO
 
 ```powershell
 $env:NODE_PATH='output/playwright/tooling/node_modules'
-node tools/verify/interactive-input-browser.cjs --out=<new.json>
-node tools/verify/interactive-input-browser.cjs --verify=<recorded.json>
+node tools/verify/interactive/interactive-input-browser.cjs --out=<new.json>
+node tools/verify/interactive/interactive-input-browser.cjs --verify=<recorded.json>
 ```
 
 首次命令启动三个浏览器、只读服务现有 bundle，写显式报告与相邻 `-artifacts/` PNG；已有报告路径拒绝覆盖。第二条只重算当前输入 SHA、原始事件、模型/pose、提交、PNG/质心及取消/滚动/释放，不启动浏览器或改报告。范围仍有 NOT_RUN 时 exit=1，不将合同合规转换成完整 PASS。

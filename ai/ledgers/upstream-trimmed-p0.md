@@ -24,11 +24,11 @@ jest + jsdom + HEADLESS。无真实 GPU，相关项标 BLOCKED。
 
 | 任务 | 测试文件 | 用例数 | 证据 | 状态 |
 | --- | --- | --- | --- | --- |
-| D10-01 | `test/smoke/attachment-lifecycle.test.ts` | 9 | 录制式 GL stub 断言 invalidate 调用/顺序/跳过条件 | PASS（headless） |
-| D10-07 | `test/smoke/picking-coordinates.test.ts` | 16 | DPR 1/2/3、非全屏 viewport、Y 只翻转一次、hitTest 镜像不命中 | PASS（headless） |
-| D10-08 | `test/smoke/pixel-snap-small-screen.test.ts` | 14 | 364×384 分数吸附 ≤0.5px、letterbox、嵌套、60 帧无漂移 | PASS（headless） |
-| D10-09 | `test/smoke/frame-reentry-lifecycle.test.ts` | 15 | 嵌套拒绝、销毁后零回调、宿主监听保留、循环回基线 | PASS（headless） |
-| D10-10 | `test/smoke/api-contracts-farm-surface.test.ts` | 12 契约 / 69 expect | 每契约一正一负；清单 `docs/reference/api-contracts-farm-surface.md` | PASS（headless） |
+| D10-01 | `test/unit/attachment-lifecycle.test.ts` | 9 | 录制式 GL stub 断言 invalidate 调用/顺序/跳过条件 | PASS（headless） |
+| D10-07 | `test/unit/picking-coordinates.test.ts` | 16 | DPR 1/2/3、非全屏 viewport、Y 只翻转一次、hitTest 镜像不命中 | PASS（headless） |
+| D10-08 | `test/unit/pixel-snap-small-screen.test.ts` | 14 | 364×384 分数吸附 ≤0.5px、letterbox、嵌套、60 帧无漂移 | PASS（headless） |
+| D10-09 | `test/unit/frame-reentry-lifecycle.test.ts` | 15 | 嵌套拒绝、销毁后零回调、宿主监听保留、循环回基线 | PASS（headless） |
+| D10-10 | `test/contract/api-contracts-farm-surface.test.ts` | 12 契约 / 69 expect | 每契约一正一负；清单 `docs/reference/api-contracts-farm-surface.md` | PASS（headless） |
 | 集成 | 上述 5 文件 + `air-agent-pain-points.test.ts` | 69 tests | `npx jest <6 files>` 6 suites 全过；`npm run typecheck` exit 0 | PASS |
 
 focused 回归（各路自跑）：附件相关 4 suites/28 tests、pixel/session/input 相关 5 suites/46 tests、
@@ -50,7 +50,7 @@ focused 回归（各路自跑）：附件相关 4 suites/28 tests、pixel/sessio
 
 - 代码：`src/cocos/gfx/webgl2/webgl2-commands.ts`、
   `src/cocos/gfx/webgl2/webgl2-primary-command-buffer.ts`、`src/air/step-clock.ts`
-- 测试：`test/smoke/attachment-lifecycle.test.ts`、`picking-coordinates.test.ts`、
+- 测试：`test/unit/attachment-lifecycle.test.ts`、`picking-coordinates.test.ts`、
   `pixel-snap-small-screen.test.ts`、`frame-reentry-lifecycle.test.ts`、
   `api-contracts-farm-surface.test.ts`
 - 文档：`docs/UPSTREAM.md`、`docs/upstream-file-map.json`、

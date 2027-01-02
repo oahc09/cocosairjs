@@ -41,7 +41,7 @@ async function run() {
         'examples/shared/asset-lifecycle.js',
         'tools/verify/browser-engines.cjs',
         'tools/verify/loopback-browser-env.cjs',
-        'tools/verify/competitive-example-server.cjs',
+        'tools/verify/competitive/competitive-example-server.cjs',
         'tools/build/source-binding.cjs',
     ];
     const sharedInputs = Object.fromEntries(
@@ -50,7 +50,7 @@ async function run() {
     const candidateStart = fs.existsSync(bundle) ? hash(fs.readFileSync(bundle)) : null;
     let server;
     if (args.includes('--serve')) {
-        server = await require('../../tools/verify/competitive-example-server.cjs').startExampleServer(root);
+        server = await require('../../tools/verify/competitive/competitive-example-server.cjs').startExampleServer(root);
         url = server.origin + '/examples/water-multipass/';
     }
     const sourceBinding = url

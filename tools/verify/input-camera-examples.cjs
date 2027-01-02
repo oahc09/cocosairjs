@@ -5,7 +5,7 @@ const path = require('path');
 const crypto = require('crypto');
 const assert = require('assert/strict');
 const pw = require('playwright');
-const { startExampleServer } = require('./competitive-example-server.cjs');
+const { startExampleServer } = require('./competitive/competitive-example-server.cjs');
 const { launchOptions } = require('./browser-engines.cjs');
 const { loopbackBrowserEnv } = require('./loopback-browser-env.cjs');
 

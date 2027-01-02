@@ -7,15 +7,15 @@
 
 ## 执行方式与边界
 
-- 测试文件：`test/smoke/api-contracts-farm-surface.test.ts`（12 个用例、69 处 `expect(`）。
-- 运行：`npx jest test/smoke/api-contracts-farm-surface.test.ts`，复用既有
+- 测试文件：`test/contract/api-contracts-farm-surface.test.ts`（12 个用例、69 处 `expect(`）。
+- 运行：`npx jest test/contract/api-contracts-farm-surface.test.ts`，复用既有
   jest + jsdom + HEADLESS（`renderMode: 3`、EmptyDevice，见 `test/setup-engine.js`）
   设施，真实导入公共入口 `../../src` 并执行引擎 API，断言返回值 / 状态 / 交互效果。
 - CPU/headless 边界：不证明真实 WebGL2 像素呈现、GPU 上传、浏览器指针命中测试
   或真机帧率。`tools/examples/coverage-report.cjs` 的 claimed / attested / verified
   语义不变，本清单的 PASS 不冒充 example 浏览器证据的 verified。
 - Button 私有触摸入口（`_onTouchBegan` / `_onTouchEnded`）仅用于 headless 驱动，
-  与既有 `test/smoke/upstream-ui-font.test.ts` 的已登记路径相同。
+  与既有 `test/unit/upstream-ui-font.test.ts` 的已登记路径相同。
 
 ## 复用的现有结构
 

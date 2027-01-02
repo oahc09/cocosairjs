@@ -2,7 +2,7 @@
  * SPK-04 验收回路：`tests/math-parity` 的等价在位复跑。
  *
  * Oracle：真实 Three.js r180（隔离安装 output/spark-math-parity/node_modules/three，
- * 由 tools/verify/spark-math-parity.cjs 以 `npm install --prefix` 取得；仓库根 node_modules 与
+ * 由 tools/verify/spark/spark-math-parity.cjs 以 `npm install --prefix` 取得；仓库根 node_modules 与
  * 依赖清单不变，目标运行时代码不引用 three —— 见计划 §1.3「Three.js 只存在于独立参考页」）。
  * Air 侧：`src/air/spark/spark-math.ts`（SPK-04 的 CPU 数学层）。
  * 参照原型（只读）：`E:/AIProMax/github/spark-cocosairjs/tests/math-parity.mjs`。

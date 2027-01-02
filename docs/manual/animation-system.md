@@ -88,7 +88,7 @@ glTF 载入的原生 `AnimationClip` 默认 `WrapMode.Normal`：播放一次，�
 
 两次 `asset.instantiate()` 共享 mesh、texture、material 和剪辑资源，各自的节点、原生 state、骨骼姿态与 Morph 权重独立。修改 `instance.animations[0].wrapMode` 等共享资源会影响其他实例，应使用实例循环入口或原生 `AnimationState` 配置。要只给一份实例换色，取得该实例 renderer 的 `getMaterialInstance(slot)` 后再 `setProperty()`；不要修改 `asset.materials` 或另一份实例仍在使用的 shared material。业务持有的材质变体在释放时显式 `destroy()`，验证其原生 pass 已清空；不能仅由节点消失或 `isValid` 字段推断其 GPU 缓冲已释放。共享资源仍按 glTF 引用计数释放。
 
-行为回归同时验证 Normal 完成事件、单剪辑循环、两实例骨骼/Morph 中途数值、暂停/恢复/切换、mesh/clip 共享与私有材质变体。见 `test/smoke/competitive-gltf-animation-contract.test.ts`；这组数值测试不代替浏览器显示验收。
+行为回归同时验证 Normal 完成事件、单剪辑循环、两实例骨骼/Morph 中途数值、暂停/恢复/切换、mesh/clip 共享与私有材质变体。见 `test/contract/competitive-gltf-animation-contract.test.ts`；这组数值测试不代替浏览器显示验收。
 
 三条已验证的剪辑来源：
 

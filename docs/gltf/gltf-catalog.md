@@ -5,7 +5,7 @@
 ## 启动与使用
 
 ```bash
-node tools/verify/serve-gltf.cjs
+node tools/verify/gltf/serve-gltf.cjs
 ```
 
 也可使用已有开发服务器的 `/gltf-catalog/` 路径。原 [glTF 查看器](../../examples/gltf-viewer/index.html) 保留本地验证模型与原有测试入口，新增了目录链接。
@@ -35,7 +35,7 @@ http://127.0.0.1:7462/gltf-catalog/?model=InterpolationTest&variant=glTF-Binary
 更新快照：
 
 ```bash
-node tools/verify/update-gltf-catalog.cjs
+node tools/verify/gltf/update-gltf-catalog.cjs
 ```
 
 脚本读取官方提交与索引，并逐字节核对已有本地副本的 Git blob hash；多文件 glTF 同时核对外部依赖。当前有 6 个模型格式与该版本完全匹配，AIR 可用本地副本预览；官方 Viewer 使用同一固定版本的上游 URL。未匹配的本地文件不会标记为「本地已核验」。
@@ -44,10 +44,10 @@ node tools/verify/update-gltf-catalog.cjs
 
 ## 验证记录
 
-浏览器验证脚本：[gltf-catalog-browser.js](../../tools/verify/gltf-catalog-browser.js)。使用已打开的 Playwright CLI 会话运行：
+浏览器验证脚本：[gltf-catalog-browser.js](../../tools/verify/gltf/gltf-catalog-browser.js)。使用已打开的 Playwright CLI 会话运行：
 
 ```bash
-npx --yes --package @playwright/cli playwright-cli -s=gltf run-code --filename=tools/verify/gltf-catalog-browser.js --raw
+npx --yes --package @playwright/cli playwright-cli -s=gltf run-code --filename=tools/verify/gltf/gltf-catalog-browser.js --raw
 ```
 
 检查应覆盖目录搜索、格式切换、AIR 模型加载、动画、官方对照地址及手机布局。脚本报错或浏览器控制台错误需要独立处理；旧版的开发机截图与报告已经清理，不作为当前通过证明。完整发布检查见 [验证指南](../reference/verification.md)。

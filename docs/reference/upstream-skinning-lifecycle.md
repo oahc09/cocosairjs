@@ -83,7 +83,7 @@ model benchmark, performance acceptance gate, GPU measurement or evidence of no 
 ## Executable browser collector, execution currently INFRA_BLOCKED
 
 `test/fixtures/upstream-skinning/index.html` and `main.ts` prepare a real WebGL2 fixture. The dedicated
-`tools/verify/upstream-skinning-browser.cjs` collector compiles only the fixture and independent scalar
+`tools/verify/upstream/upstream-skinning-browser.cjs` collector compiles only the fixture and independent scalar
 oracle in memory, resolves `cocosair` to the existing fresh `build/cocosair.module.js`, and serves a
 four-resource allowlist on loopback. It never builds the runtime. The page exposes
 `window.__upstreamSkinning.run(checkpoint?)` and `close()`.
@@ -92,7 +92,7 @@ completion. It loads the same local glTF with real image decoding, isolates RGB 
 records three independent instances, crosses a fixed camera's frustum and returns GPU readbacks plus
 30-cycle lifecycle observations for each color mode.
 
-The read-only validator `tools/verify/upstream-skinning-observations.cjs` accepts retained observations
+The read-only validator `tools/verify/upstream/upstream-skinning-observations.cjs` accepts retained observations
 with `--input=<file.json>`. It rejects missing modes/cycles, blank expected-visible frames, unexpected
 outside pixels, AABB escapes, shared-state contamination and retained material passes. Its synthetic
 unit tests prove validator behavior only. Pixel counts are visibility smoke checks, not a full
@@ -150,28 +150,28 @@ Run the focused suites without a bundle rebuild:
 
 ```sh
 NODE_OPTIONS=--max-old-space-size=3072 node node_modules/jest/bin/jest.js --runInBand \
-  test/smoke/upstream-skinning-instance-lifecycle.test.ts \
-  test/smoke/upstream-skinning-oracle.test.ts \
-  test/smoke/upstream-lifecycle-settlement-protocol.test.ts \
-  test/smoke/competitive-asset-lifecycle-contract.test.ts
-node --test tools/verify/upstream-skinning-observations.test.cjs \
-  tools/verify/upstream-skinning-browser.test.cjs
+  test/unit/upstream-skinning-instance-lifecycle.test.ts \
+  test/evidence/upstream-skinning-oracle.test.ts \
+  test/unit/upstream-lifecycle-settlement-protocol.test.ts \
+  test/contract/competitive-asset-lifecycle-contract.test.ts
+node --test tools/verify/upstream/upstream-skinning-observations.test.cjs \
+  tools/verify/upstream/upstream-skinning-browser.test.cjs
 ```
 
 In an authorized environment with a fresh runtime build and matching installed Playwright binaries,
 collect each browser into a distinct, nonexistent attempt directory:
 
 ```sh
-node tools/verify/upstream-skinning-browser.cjs --browser=chromium --out=output/u05-chromium-new
-node tools/verify/upstream-skinning-browser.cjs --browser=firefox --out=output/u05-firefox-new
-node tools/verify/upstream-skinning-browser.cjs --browser=webkit --out=output/u05-webkit-new
+node tools/verify/upstream/upstream-skinning-browser.cjs --browser=chromium --out=output/u05-chromium-new
+node tools/verify/upstream/upstream-skinning-browser.cjs --browser=firefox --out=output/u05-firefox-new
+node tools/verify/upstream/upstream-skinning-browser.cjs --browser=webkit --out=output/u05-webkit-new
 ```
 
 For a previously verified infrastructure blocker, record an explicitly unexecuted attempt instead of
 retrying a denied browser or socket operation:
 
 ```sh
-node tools/verify/upstream-skinning-browser.cjs --browser=chromium --out=output/u05-not-run-new \
+node tools/verify/upstream/upstream-skinning-browser.cjs --browser=chromium --out=output/u05-not-run-new \
   --record-not-run="Verified browser/socket access denied; no further launch authorized"
 ```
 

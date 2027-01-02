@@ -47,8 +47,8 @@ WebKit 26.6 的活 resize 呈现限制有独立无 SDK 对照：纯 WebGL2 连�
 
 ## 验证入口
 
-`node tools/verify/interactive-geometry-browser.cjs --browser=all --out=<new.json>` 写新 JSON 和相邻 PNG，关闭自有浏览器/服务器；`--verify=<report.json>` 只读重验当前身份、PNG、原始输入与范围。三引擎各 37 行：透视/正交 × DPR1/1.25/2 × 默认/低角/斜视 × baseline/live resize，加一个容器偏移。
+`node tools/verify/interactive/interactive-geometry-browser.cjs --browser=all --out=<new.json>` 写新 JSON 和相邻 PNG，关闭自有浏览器/服务器；`--verify=<report.json>` 只读重验当前身份、PNG、原始输入与范围。三引擎各 37 行：透视/正交 × DPR1/1.25/2 × 默认/低角/斜视 × baseline/live resize，加一个容器偏移。
 
-`node tools/verify/interactive-geometry-audit.cjs --report=<actual.json> [--out=<new.json>]` 只读实际报告，在内存植入篡改；显式 out 用 wx 写新文件，不运行浏览器。仅预期受限 FAIL 的报告可以是结构合规，完整 scope 仍不通过。PNG、失败尝试和执行渠道见[证据目录](../evidence/examples/interactive-engine-improvements/README.md)。GPU 物理内存/时间不可用，`inspectAirGeometry` 抽样不等于完整拓扑认证。
+`node tools/verify/interactive/interactive-geometry-audit.cjs --report=<actual.json> [--out=<new.json>]` 只读实际报告，在内存植入篡改；显式 out 用 wx 写新文件，不运行浏览器。仅预期受限 FAIL 的报告可以是结构合规，完整 scope 仍不通过。PNG、失败尝试和执行渠道见[证据目录](../evidence/examples/interactive-engine-improvements/README.md)。GPU 物理内存/时间不可用，`inspectAirGeometry` 抽样不等于完整拓扑认证。
 
 本包消费者副本及安装说明见[interactive-kit](examples/interactive-kit/README.md)；上面的examples路径和dev命令适用于仓库检出，不假设npm包带开发服务器。

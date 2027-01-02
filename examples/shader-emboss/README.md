@@ -10,7 +10,7 @@
 - Child 采样预乘→alpha>0.001 安全 unpremultiply→straight 数学→straight RGBA 输出；预览一次 OETF+SRC_ALPHA 混合，透明底 rgba8 RT 直读线性值。半透明区不 double-premultiply、alpha0 无 NaN 由 oracle 数值证明。
 - shape（circle/rounded-box）切换重建变体；其余参数仅同步 uniform。未知键/NaN/Infinity/越界/非法枚举整批拒绝。
 
-验证工具：[六门采集器](../../tools/verify/shaders-emboss-browser.cjs)、[CPU oracle](../../tools/verify/shaders-emboss-oracle.cjs)、[两遍性能校验](../../tools/verify/shaders-emboss-performance.cjs)。`--out` 必须新路径，`--verify` 只读。性能窗口须 Lead 串行授权且要求 `--authorization`。
+验证工具：[六门采集器](../../tools/verify/shaders/shaders-emboss-browser.cjs)、[CPU oracle](../../tools/verify/shaders/shaders-emboss-oracle.cjs)、[两遍性能校验](../../tools/verify/shaders/shaders-emboss-performance.cjs)。`--out` 必须新路径，`--verify` 只读。性能窗口须 Lead 串行授权且要求 `--authorization`。
 
 生命周期：每实例自有 mesh/material/effect×2 + childMesh/childMaterial/childEffect + child RT（共 6 份显式引用 + RT detach/dispose）；renderer/childRenderer 先解绑；100 轮同 app 分配/释放预热后固定基线；释放 Promise 幂等、终态抛 `EMBOSS_DISPOSED`。Gallery 桥接 `window.__lifecycle`/`__lifecycleHold`，浏览器证据 RESOLVED_NOT_RUN。
 

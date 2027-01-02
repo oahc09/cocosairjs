@@ -43,7 +43,7 @@
 
 | 命令 | 结果 |
 | --- | --- |
-| `NODE_PATH=output/playwright/tooling/node_modules node tools/verify/k0-r2-rendering.cjs --browser=all --out=docs/evidence/examples/k0-r2/workspace.json` | exit0；CH/FF/WK各36状态、56断言、35PNG、27资产引用归还 |
+| `NODE_PATH=output/playwright/tooling/node_modules node tools/verify/k0-r2/k0-r2-rendering.cjs --browser=all --out=docs/evidence/examples/k0-r2/workspace.json` | exit0；CH/FF/WK各36状态、56断言、35PNG、27资产引用归还 |
 | 同上加`--installed --out=docs/evidence/examples/k0-r2/installed.json` | exit0；同范围；tarball离线安装+TS4.9实际声明；三引擎/build请求0 |
 | `node node_modules/jest/bin/jest.js --runInBand --runTestsByPath`指定五套+`--json --outputFile=output/playwright/k0-r2-lead-focused-tests.json` | exit0，5套/27项，新suite8项 |
 | `npm run typecheck` | exit0 |
@@ -78,8 +78,8 @@
 
 | Lead 实际命令 | 结果 |
 | --- | --- |
-| `node node_modules/typescript/bin/tsc -p tools/verify/k0-r2-examples.tsconfig.json` | exit0；四份示例对当前SDK声明，JS helper不启用checkJs |
-| `NODE_PATH=output/playwright/tooling/node_modules node tools/verify/k0-r2-examples.cjs --browser=all --out=docs/evidence/examples/k0-r2/examples-verified.json` | exit0；CH/FF/WK全部通过，30张native PNG+3张移动页面截图；17份输入指纹 |
+| `node node_modules/typescript/bin/tsc -p tools/verify/k0-r2/k0-r2-examples.tsconfig.json` | exit0；四份示例对当前SDK声明，JS helper不启用checkJs |
+| `NODE_PATH=output/playwright/tooling/node_modules node tools/verify/k0-r2/k0-r2-examples.cjs --browser=all --out=docs/evidence/examples/k0-r2/examples-verified.json` | exit0；CH/FF/WK全部通过，30张native PNG+3张移动页面截图；17份输入指纹 |
 | Jest指定6套，输出 `output/playwright/k0-r2-examples-focused-verified.json` | exit0；36/36，含新9项实际记录接受/篡改拒绝回归 |
 | `node tools/verify/test-inventory.cjs --update -- --runInBand` | exit1；106套 / 846项 / 842通过 / 4失败；库存写真实计数与全部测试名 |
 | `npm run typecheck` / `npm run verify:doc-refs` / `git diff --check` | exit0；docrefs 153 docs / 1251 refs / unresolved0 |

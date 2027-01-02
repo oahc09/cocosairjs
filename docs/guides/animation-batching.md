@@ -52,7 +52,7 @@ app.session!.own(() => batch.dispose(), 'fish-batch');
 距离按当前相机与实例世界原点计算。省略 `lod` 时全程插值。小于 `stepDistance` 时混合两帧，中间档只采样当前帧，达到 `freezeDistance` 后直接使用静态顶点，VAT 为首帧，骨骼模式为绑定姿态。距离分档减少顶点纹理读取，保留原三角形数量。
 
 ```bash
-npm test -- --runInBand --runTestsByPath test/smoke/animation-batching.test.ts
+npm test -- --runInBand --runTestsByPath test/unit/animation-batching.test.ts
 node tools/verify/animation-batching.cjs --out=output/animation-check --bundle=build/cocosair.module.js
 ```
 

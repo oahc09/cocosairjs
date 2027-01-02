@@ -64,7 +64,7 @@ attempt1真实FAIL来自相机detach回调未消费、明背景污染resize orac
 
 E05六维PASS；Wave2/Agent Gate未通过，不进入Wave3。attempt1及日志/OS回执/冻结输入保留FAIL，attempt2为真实补偿。
 
-只读复核：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders-wave2-gate.cjs --verify=docs/evidence/shaders-absorption/e05-emboss-current-gate.json`。叶级collector的`--verify=<raw.json>`复算输入和全部PNG；汇总门禁增加独立日志/OS/六维检查。重复三个`--verify`检查完整Wave2，缺E03则拒绝。
+只读复核：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders/shaders-wave2-gate.cjs --verify=docs/evidence/shaders-absorption/e05-emboss-current-gate.json`。叶级collector的`--verify=<raw.json>`复算输入和全部PNG；汇总门禁增加独立日志/OS/六维检查。重复三个`--verify`检查完整Wave2，缺E03则拒绝。
 
 ## 13. Known limitations
 

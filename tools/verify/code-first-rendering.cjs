@@ -4,7 +4,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { PNG } = require('pngjs');
-const { startExampleServer } = require('./competitive-example-server.cjs');
+const { startExampleServer } = require('./competitive/competitive-example-server.cjs');
 const { verifySourceBinding } = require('../build/source-binding.cjs');
 const root = path.resolve(__dirname, '../..');
 const option = (name) => process.argv.find((s) => s.startsWith('--' + name + '='))?.slice(name.length + 3);

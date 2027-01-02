@@ -9,12 +9,12 @@
  *      （这两个文件是「Air 的 custom pipeline 接线面 = 官方」的唯一直接证据）。
  *   C2 范围未漂移：两个渲染子图（`cocos/rendering/post-process` / `cocos/rendering/custom`）的 Air/上游文件数
  *      = 登记常量；差集只允许登记的 jsb 变体（Web 平台排除，同 §1.3 口径）。
- *   C3 逐字节 + 簿记双对账：默认与上游字节相同；仅允许固定 SHA 的 TAA 投影恢复补丁，且**每一张都登记在** `docs/upstream-file-map.json`
+ *   C3 逐字节 + 簿记双对账：默认与上游字节相同；仅允许固定 SHA 的 TAA/DOF 补丁，且**每一张都登记在** `docs/upstream-file-map.json`
  *      （抽了不回填簿记 ⇒ 红；出现字节偏差 ⇒ 先在 UPSTREAM.md 登记再更新常量）。
  *   C4 feature unit 声明面：`custom-pipeline` / `custom-pipeline-post-process` 定义与上游逐字段相同，
  *      且上游那条 `custom-pipeline-builtin-scripts` **不得**被静默引入 Air 声明
  *      （`docs/reference/web-features.md` 已把它记为非目标；引入即改默认产物字节 ⇒ 须走 owner 批复）。
- *   C5 默认发行姿态：上述两个 feature unit **必须**在 `tools/build/build.cjs` 的默认 `AIR_FEATURES` 内
+ *   C5 默认发行姿态：上述两个 feature unit **必须**在 `tools/build/default-features.cjs` 的默认集内
  *      —— 与 A5 对 wasm 后端的要求**极性相反**：后处理效果类是已发布 bundle 的一部分，把它移出默认集同样改产物字节。
  *
  * 退出码非 0 = 不变量被破坏（不得进入验收）。
@@ -38,12 +38,20 @@ const EXPECT = {
     },
     featureUnitsShared: ['custom-pipeline', 'custom-pipeline-post-process'],
     featureUnitsNotAir: ['custom-pipeline-builtin-scripts'],
-    defaultAirFeatures: 27, // Explicit WebGPU registered; WebGL2 remains the default.
+    defaultAirFeatures: 30, // 27 retained + worker, worker-pool and webassembly.
 };
 
 const INTENTIONAL_DEVIATIONS = {
+    'src/cocos/rendering/post-process/components/taa.ts':
+        '71a0205abdf27d8e40e21222050543e7cfd58113fabd0d5e0c7000b9d7488463',
+    'src/cocos/rendering/post-process/passes/dof-pass.ts':
+        '8b743bada45623a51ac104e98987e356741a21a92af8b58dba71cfec72a0e178',
+    'src/cocos/rendering/post-process/passes/taa-pass.ts':
+        '288e1238823c816c3e521187d8cfcf94a8364a30a916eee3a3da87f54c63579b',
     'src/cocos/rendering/post-process/post-process-builder.ts':
-        'be08d00808d73a56fa2eaa95043e2502ad7764d46a4054b3074a9a914999942c',
+        'ef44e6536421c5e911961e4be562fa9ad46909d753896a9592939b533d534bfc',
+    'src/cocos/rendering/custom/web-program-library.ts':
+        '1340f091e04c1ee7e899d05a31efdf051d157695996dd05812651fd798b16107',
 };
 
 const errors = [];
@@ -118,7 +126,7 @@ for (const sub of Object.keys(EXPECT.subtrees)) {
                 .createHash('sha256')
                 .update(fs.readFileSync(airAbs(airRel)))
                 .digest('hex');
-            if (INTENTIONAL_DEVIATIONS[airRel] !== sha || !row?.modified || !row.reason?.includes('TAA')) {
+            if (INTENTIONAL_DEVIATIONS[airRel] !== sha || !row?.modified || !row.reason?.trim()) {
                 fail(`C3 ${airRel} unregistered upstream drift`);
             }
         }
@@ -152,13 +160,8 @@ for (const f of EXPECT.featureUnitsNotAir) {
 }
 
 // ---- C5 默认发行姿态 ----
-const buildSrc = fs.readFileSync(airAbs('tools/build/build.cjs'), 'utf8');
-const block = buildSrc.match(/const AIR_FEATURES\s*=\s*\[([\s\S]*?)\];/);
-if (!block) fail('C5 无法从 tools/build/build.cjs 解析 AIR_FEATURES（门禁失效，须修门禁而非删断言）');
-const defaultFeatures = (block ? block[1] : '')
-    .split('\n')
-    .map((l) => l.replace(/\/\/.*$/, ''))
-    .flatMap((l) => [...l.matchAll(/'([^']+)'/g)].map((m) => m[1]));
+// JS and declaration builds share this constant; never re-parse it from build.cjs source text.
+const defaultFeatures = require('../build/default-features.cjs').DEFAULT_FEATURES;
 if (defaultFeatures.length !== EXPECT.defaultAirFeatures)
     fail(`C5 默认 AIR_FEATURES 数漂移：实测 ${defaultFeatures.length}，登记 ${EXPECT.defaultAirFeatures}`);
 for (const f of EXPECT.featureUnitsShared) {

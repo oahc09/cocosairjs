@@ -199,7 +199,7 @@ Spark 报告实际有七个变体，不是六个逐项撤销。原版的 `asyncR
 下列是拟新增交付路径，不是已经可执行的工具：
 
 - `tools/debug/probes/webgl2-gfx-contracts/`：自包含 HTML/TS 与生成纹理、几何；状态和 draw 均通过 public gfx。raw GL 仅作明确标记的只读诊断，不直接补状态让夹具通过。
-- `tools/verify/webgl2-gfx-contracts.cjs`：独立启动同一服务与浏览器，支持九项分组、浏览器子集和显式新输出；不隐式构建、下载或发布。
+- `tools/verify/webgl2/webgl2-gfx-contracts.cjs`：独立启动同一服务与浏览器，支持九项分组、浏览器子集和显式新输出；不隐式构建、下载或发布。
 - `test/smoke/webgl2-gfx-contracts.test.ts`：参数、布局、状态恢复及错误边界的源级测试；mock 调用不替代真实 GPU 输出。
 - `docs/evidence/examples/webgl2-gfx-contracts/`：最终报告、raw 数值/状态与截图；失败/中间尝试写显式新路径，不能覆盖或改名为 PASS。
 - `ai/ledgers/webgl2-gfx-contract-remediation.md`：实施时建立的逐项台账，与本计划同名主题。当前尚未创建。

@@ -4,7 +4,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { PNG } = require('pngjs');
-const { startExampleServer } = require('./competitive-example-server.cjs');
+const { startExampleServer } = require('./competitive/competitive-example-server.cjs');
 const { launchOptions } = require('./browser-engines.cjs');
 const { loopbackBrowserEnv } = require('./loopback-browser-env.cjs');
 const { verifySourceBinding } = require('../build/source-binding.cjs');
@@ -25,7 +25,7 @@ const inputs = [
     'tools/debug/probes/mrt-attachments/main.js',
     'tools/debug/probes/mrt-attachments/index.html',
     'tools/verify/browser-engines.cjs',
-    'tools/verify/competitive-example-server.cjs',
+    'tools/verify/competitive/competitive-example-server.cjs',
 ].map((file) => path.resolve(root, file));
 const report = {
     completed: false,

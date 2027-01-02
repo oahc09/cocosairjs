@@ -8,7 +8,7 @@
 - **Lead**：补1项真实renderer通知回归，当前新suite为8项；与mesh/state/inspection及glTF animation五套共27/27通过，typecheck通过。原始Jest输出`output/playwright/k0-r2-lead-focused-tests.json`；每项名称和状态登记在[限定审计](../evidence/examples/k0-r2/audit.json)。
 - **Lead**：最终[工作区](../evidence/examples/k0-r2/workspace.json)与[实际安装包](../evidence/examples/k0-r2/installed.json)各三浏览器通过，每引擎36状态、56独立断言、35PNG、27项自有引用归还。两mode共216状态、336断言、210PNG。安装包零仓库/build请求。
 
-`tools/verify/k0-r2-native-contracts.cjs`现在是 `k0-r2-rendering.cjs` 的兼容CLI；旧collector已退役，旧probe入口导入同一最终实现。
+`tools/verify/k0-r2/k0-r2-native-contracts.cjs`现在是 `k0-r2-rendering.cjs` 的兼容CLI；旧collector已退役，旧probe入口导入同一最终实现。
 
 ## 当前原生合同
 

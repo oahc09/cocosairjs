@@ -55,4 +55,4 @@ Spine 的类型/导出存在不代表 wasm/asm 已部署。当前默认启动路
 
 ## 定向验证入口
 
-已有 `tools/verify/webgl2-gfx-regressions.cjs --browser=all --out=<新报告.json>` 覆盖原生蒙皮与 RGBA8 MSAA resolve、resize、读回及继续绘制。它使用现有 bundle，不构建；报告是定向子集。Shader 输入正负例见 `test/smoke/webgl2-shader-input.test.ts`，它们不替代 GPU 编译/采样验证。
+已有 `tools/verify/webgl2/webgl2-gfx-regressions.cjs --browser=all --out=<新报告.json>` 覆盖原生蒙皮与 RGBA8 MSAA resolve、resize、读回及继续绘制。它使用现有 bundle，不构建；报告是定向子集。Shader 输入正负例见 `test/unit/webgl2-shader-input.test.ts`，它们不替代 GPU 编译/采样验证。

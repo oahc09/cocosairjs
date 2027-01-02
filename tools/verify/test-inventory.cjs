@@ -4,7 +4,7 @@
  * testPathIgnorePatterns/testRegex change, or skipped) leaves `npm test` green,
  * so "29 files / 207 tests" was an unverified claim. This gate runs the real
  * project-locked jest with --json and FAILS unless:
- *   1. every suite file on disk under test/smoke appears in the jest report,
+ *   1. every suite file on disk under test/{unit,contract,evidence,smoke} appears in the jest report,
  *   2. the on-disk suite set matches docs/test-inventory.json exactly,
  *   3. every manifest suite/test title is present (no silent drop or rename),
  *   4. every reported test status is "passed" (no only/skip/todo/pending),
@@ -23,7 +23,7 @@ const { constants } = require('os');
 
 const root = path.resolve(__dirname, '../..');
 const MANIFEST_PATH = path.join(root, 'docs', 'test-inventory.json');
-const SUITE_DIR = path.join(root, 'test', 'smoke');
+const SUITE_GROUPS = ['unit', 'contract', 'evidence', 'smoke'];
 const argv = process.argv.slice(2);
 const options = argv.includes('--') ? argv.slice(0, argv.indexOf('--')) : argv;
 const UPDATE = options.includes('--update');
@@ -38,9 +38,6 @@ function rel(p) {
 }
 
 function suitesOnDisk() {
-    if (!fs.existsSync(SUITE_DIR)) {
-        return [];
-    }
     const files = [];
     function walk(dir) {
         for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -49,7 +46,10 @@ function suitesOnDisk() {
             else if (entry.isFile() && /\.test\.(ts|tsx|js)$/.test(entry.name)) files.push(rel(file));
         }
     }
-    walk(SUITE_DIR);
+    for (const group of SUITE_GROUPS) {
+        const dir = path.join(root, 'test', group);
+        if (fs.existsSync(dir)) walk(dir);
+    }
     return files.sort();
 }
 
@@ -79,7 +79,7 @@ function readManifest() {
         if (
             !entry ||
             typeof entry.file !== 'string' ||
-            !/^test\/smoke\/(?:[^/\\]+\/)*[^/\\]+\.test\.(?:ts|tsx|js)$/.test(entry.file) ||
+            !/^test\/(?:unit|contract|evidence|smoke)\/(?:[^/\\]+\/)*[^/\\]+\.test\.(?:ts|tsx|js)$/.test(entry.file) ||
             entry.file.split('/').some((part) => part === '.' || part === '..') ||
             files.has(entry.file) ||
             !Array.isArray(entry.tests) ||
@@ -135,9 +135,9 @@ function discover() {
     const unexpected = difference(discovered, disk);
     const added = difference(disk, frozen);
     const removed = difference(frozen, disk);
-    if (!disk.length) failures.push('no test/smoke suites on disk');
+    if (!disk.length) failures.push('no test suites on disk');
     if (!manifest) failures.push('frozen inventory missing');
-    if (notDiscovered.length || unexpected.length) failures.push('Jest discovery does not match test/smoke files');
+    if (notDiscovered.length || unexpected.length) failures.push('Jest discovery does not match test suite files');
     if (removed.length) failures.push('frozen suites missing from disk; review intentional removal separately');
     console.log(
         JSON.stringify(
@@ -315,7 +315,7 @@ async function main() {
     if (DISCOVER) return discover();
     const failures = [];
     const disk = suitesOnDisk();
-    if (!disk.length) failures.push('no test/smoke suites on disk');
+    if (!disk.length) failures.push('no test suites on disk');
     const { report, error, exitCode, signal } = await runJest();
     if (error) {
         console.log(JSON.stringify({ ok: false, failures: [error], jestExitCode: exitCode, signal }, null, 2));
@@ -343,7 +343,7 @@ async function main() {
     }
     for (const [file, tests] of observed) {
         if (!disk.includes(file)) {
-            failures.push(`suite executed but absent from test/smoke inventory: ${file}`);
+            failures.push(`suite executed but absent from test inventory: ${file}`);
         }
         for (const t of tests) {
             if (t.status !== 'passed') {
@@ -435,7 +435,8 @@ async function main() {
     return ok ? 0 : 1;
 }
 
-module.exports = { runJest, validateReport };
+module.exports = {
+    suitesOnDisk, runJest, validateReport };
 if (require.main === module) {
     main()
         .then((code) => {

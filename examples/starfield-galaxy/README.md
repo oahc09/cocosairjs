@@ -20,7 +20,7 @@ node tools/build/effect-json.mjs examples/starfield-galaxy/galaxy.effect-spec.js
 
 ```powershell
 # NODE_PATH 指向已有 Playwright/pngjs 工具环境。
-node tools/verify/competitive-scenes-browser.cjs --scene=starfield-galaxy --browser=chromium
+node tools/verify/competitive/competitive-scenes-browser.cjs --scene=starfield-galaxy --browser=chromium
 ```
 
 输出在 `output/playwright/`，不自动构建、不写 canonical evidence。视觉运动通过画布中心区域帧差验证，不以 phase 字段代替画面；性能通过实测 render-loop 和独立 rAF 窗口交叉报告，但不声称 GPU/present 已测。
@@ -33,4 +33,4 @@ node tools/verify/competitive-scenes-browser.cjs --scene=starfield-galaxy --brow
 
 Chromium、Firefox、WebKit 各 15/15；每份报告包含无全程录像的行为/性能执行和独立 P1/P2 录像重放。当前共同候选 SHA-256 为 `572f0a41fc0ac115e566f9596957d81137e26015d2838017624e8dfdbfd2b3f4`，代码/规范/验证器指纹匹配，零 console error。
 
-自包含嵌套静态产物在 Chromium 同样 15/15。使用 `node tools/verify/competitive-scenes-browser.cjs --static` 仅在 `output/playwright/competitive-static/` 生成产物，不改默认 `build/`；生产入口位于例根 `main.boot.js`，effect URL 基于 HTML 的 `document.baseURI`，不依赖源文件的 `src/` 深度。
+自包含嵌套静态产物在 Chromium 同样 15/15。使用 `node tools/verify/competitive/competitive-scenes-browser.cjs --static` 仅在 `output/playwright/competitive-static/` 生成产物，不改默认 `build/`；生产入口位于例根 `main.boot.js`，effect URL 基于 HTML 的 `document.baseURI`，不依赖源文件的 `src/` 深度。

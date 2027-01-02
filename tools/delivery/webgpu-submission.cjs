@@ -163,7 +163,7 @@ function verify(root, manifest, evidenceOnly = false) {
             manifest.workspace.fingerprint,
         );
         assert.equal(
-            require(path.join(root, 'tools/verify/webgpu-candidate.cjs')).sourceFingerprint(root),
+            require(path.join(root, 'tools/verify/webgpu/webgpu-candidate.cjs')).sourceFingerprint(root),
             manifest.workspace.sourceSha256,
         );
         assert.equal(JSON.parse(regular(root, 'package.json')).version, manifest.version);

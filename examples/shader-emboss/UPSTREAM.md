@@ -23,4 +23,4 @@ MIT Copyright (c) 2026 Shader Effects Inc.，完整通知束见 [LICENSE.referen
 4. Parallax warp 是 UV 缩放，不声称真实几何位移。
 5. center 固定画布中心；无编辑器 UI 元数据/origin 参数面。
 
-独立 CPU oracle（`tools/verify/shaders-emboss-oracle.cjs`）逐级复算图案纹素（预乘 rgba8 量化）、最近邻采样+安全 unpremultiply、高度/法线/阴影/warp 与 straight RGBA——不解析或执行 GLSL。
+独立 CPU oracle（`tools/verify/shaders/shaders-emboss-oracle.cjs`）逐级复算图案纹素（预乘 rgba8 量化）、最近邻采样+安全 unpremultiply、高度/法线/阴影/warp 与 straight RGBA——不解析或执行 GLSL。

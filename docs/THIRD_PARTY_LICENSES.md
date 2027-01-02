@@ -140,7 +140,7 @@ Box2D、Cannon 和 DragonBones 为源码构建及类型检查保留在 devDepend
   `docs/UPSTREAM.md` Deviation-07）。
 - 许可与审计：与 Spark 项目同源（MIT，© 2025 WORLD LABS TECHNOLOGIES, INC.），资产目录自带 `vendor/spark-rs/LICENSE`（1 088 B，
   SHA-256 `51829693e5dccd…`，与 `licenses/LICENSE_spark.txt`、`vendor/spark/LICENSE` 逐字节相同，三门禁均做原文比对）。
-  审计门禁为 `npm run verify:spark-assets`（`tools/verify/spark-assets.cjs`，decoder-audit 同族，2026-10-12 交付）：
+  审计门禁为 `npm run verify:spark-assets`（`tools/verify/spark/spark-assets.cjs`，decoder-audit 同族，2026-10-12 交付）：
   清单双向对账、许可原文一致、`build/fflate/package.json` 的 `type` 声明、默认产物隔离（无 WASM magic `00 61 73 6d`、
   无 `spark_rs_bg.wasm`/`SparkRenderer`/`sparkjsdev`/`fflate`/`SplatMesh` 字样）、以及内嵌反漂移
   （从生成运行时提取最长 base64 字面量解码后，sha256/长度/字节必须等于清单值）。实测 `passed=true artifacts=12 failures=0`，exit 0。
@@ -149,7 +149,7 @@ Box2D、Cannon 和 DragonBones 为源码构建及类型检查保留在 devDepend
   故 `cocosair.module.spark.js（旧整合产物，已退役）` 从不被它拦截；该门禁只扫目录名，`vendor/` 不在其扫描面。首版预写的「必须扩展 `build/` 白名单否则变红」
   在实态路径下不成立；本轮实际需要的只是把新增目录 `build/fflate/` 加入白名单（已加，`license-audit` 的 issues 从 6 回到既存 5 项，均与本任务无关）。
 - **许可补核仍未闭环**：已保留同一 WASM 哈希、相同冻结 Cargo.lock 对应的 84 节点候选闭包材料、82 个 registry crate 的许可及 Rust 标准库 NOTICE，见 [材料清单](licenses/spark-materials.json) 和 [分发授权状态](reference/distribution-authorization.md)。本次按已有文件清单复核原文字节和锁表 checksum，未重新下载 crate 原包；候选清单不等于实际链接 SBOM。
-  `npm run verify:licenses` 默认包含公开 Git 当前树及已知历史，PAL 历史与 Spark 未决项均为 FAIL；`-- --scope=default` 只证明默认 SDK 范围。Spark 构建在授权证据闭环前拒绝生成新变体。
+  `npm run verify:licenses` 默认包含公开 Git 当前树及已知历史，PAL 历史仍为 FAIL，Spark 按自己的材料单独核验；`-- --scope=default` 只证明默认 SDK 范围。Spark 授权材料不完整时拒绝生成新变体。
 
 ## 10. Three.js r180 抄写主体（SPK-04 数学层）—— **已撤销（2026-10-13，复用纪律恢复）**
 
@@ -167,7 +167,7 @@ Box2D、Cannon 和 DragonBones 为源码构建及类型检查保留在 devDepend
     它只服务于那份已撤销的派生登记；three 从未是 `package.json` 依赖，也不被任何运行时代码 `import`。
   - `tools/verify/verify-licenses.cjs` 的对应 REGISTRY 条目（原 `Three.js r180 抄写主体`）**随之删除**；该清单要求 `licenses/` 下每份
     `*.txt` 都被登记，因此删除条目必须与删除文件同步，否则 `npm run verify:licenses` 会因孤儿许可文件判红。
-  - 隔离参考安装 `output/spark-math-parity/node_modules/three`（`tools/verify/spark-math-parity.cjs` 用它当 oracle）**保留**：
+  - 隔离参考安装 `output/spark-math-parity/node_modules/three`（`tools/verify/spark/spark-math-parity.cjs` 用它当 oracle）**保留**：
     它是 `output/` 下的临时参考件，不是发运物，也不进任何 bundle。
 
 

@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 const protocol = require('./example-evidence-campaign.cjs');
 const common = require('./example-spec-common.cjs');
 const directorySync = require('./publication-directory-sync.cjs');
@@ -64,6 +65,16 @@ function readJson(file) {
 }
 function jsonBytes(value) {
     return Buffer.from(JSON.stringify(value, null, 2) + '\n');
+}
+/** example.json is covered by format:check, so refreshed specs keep the repository style. */
+function formatSpecs(stage, files) {
+    if (!files.length) return;
+    const prettier = path.join(path.dirname(require.resolve('prettier/package.json')), 'bin/prettier.cjs');
+    const config = path.join(REPO, '.prettierrc.json');
+    execFileSync(process.execPath, [prettier, '--config', config, '--no-editorconfig', '--write', ...files], {
+        cwd: stage,
+        stdio: ['ignore', 'ignore', 'pipe'],
+    });
 }
 function digest(file) {
     regularFile(file);
@@ -222,6 +233,7 @@ function refreshPromotions(stage, freeze, results) {
         }
         entry.promotion = promotion;
     }
+    formatSpecs(stage, changes);
     if (!same(manifest, beforeManifest)) {
         fs.writeFileSync(manifestFile, jsonBytes(manifest));
         changes.push('examples/files.json');

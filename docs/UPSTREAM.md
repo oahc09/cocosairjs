@@ -1,20 +1,20 @@
 # UPSTREAM
 
-Tween repeat boundaries. `Repeat.update` converts total progress into the active cycle's progress using completed repetitions. This prevents an exact boundary from rewinding a chained relative tween and preserves fractional progress after crossing a boundary. See `test/smoke/tween-repeat-boundary.test.ts`.
+Tween repeat boundaries. `Repeat.update` converts total progress into the active cycle's progress using completed repetitions. This prevents an exact boundary from rewinding a chained relative tween and preserves fractional progress after crossing a boundary. See `test/unit/tween-repeat-boundary.test.ts`.
 
-2027-01-02 plane projection: `Vec3.projectOnPlane` retains the tangent component when its output aliases the input, as used by Spark `Vector3.projectOnPlane`. The existing near-zero-normal fallback is unchanged. Regression: `test/smoke/vec3-plane-projection-alias.test.ts`.
+2027-01-02 plane projection: `Vec3.projectOnPlane` retains the tangent component when its output aliases the input, as used by Spark `Vector3.projectOnPlane`. The existing near-zero-normal fallback is unchanged. Regression: `test/unit/vec3-plane-projection-alias.test.ts`.
 
-2027-01-02 UI bounds: `UITransform.getBoundingBoxTo` now maps each source rectangle into the target coordinate system as `inverse(targetWorld) * sourceWorld`, including active direct children. Regression: `test/smoke/ui-target-bounds.test.ts`.
+2027-01-02 UI bounds: `UITransform.getBoundingBoxTo` now maps each source rectangle into the target coordinate system as `inverse(targetWorld) * sourceWorld`, including active direct children. Regression: `test/unit/ui-target-bounds.test.ts`.
 
-2027-01-02 legacy particle curves: sample each Hermite segment with the left key’s outgoing tangent and the right key’s incoming tangent, matching the authored envelope and the public particle `CurveRange.evaluate` result. Symmetric ramps and keyframe insertion behavior are unchanged. Regression: `test/smoke/animation-curve-asymmetric-tangents.test.ts`.
+2027-01-02 legacy particle curves: sample each Hermite segment with the left key’s outgoing tangent and the right key’s incoming tangent, matching the authored envelope and the public particle `CurveRange.evaluate` result. Symmetric ramps and keyframe insertion behavior are unchanged. Regression: `test/unit/animation-curve-asymmetric-tangents.test.ts`.
 
-2027-01-01 frustum plane reconstruction: preserve matrix-created and shape-created vertex ring order while rebuilding inward-facing planes in left/right/bottom/top/near/far order. This fixes CPU culling after transforming a matrix-created frustum or reflecting a shape-created one. Regression: `test/smoke/frustum-plane-rebuild.test.ts`.
+2027-01-01 frustum plane reconstruction: preserve matrix-created and shape-created vertex ring order while rebuilding inward-facing planes in left/right/bottom/top/near/far order. This fixes CPU culling after transforming a matrix-created frustum or reflecting a shape-created one. Regression: `test/unit/frustum-plane-rebuild.test.ts`.
 
-2026-12-30 static mesh batching: `Mesh.merge` repacks each indexed primitive using its largest actual post-merge vertex reference (not the combined index count), avoids WebGL2 fixed-restart values, uses only uint16/uint32 on WebGPU, and records the aligned buffer offset. Regression: `test/smoke/static-mesh-batch-indices.test.ts`; WebGL2/WebGPU fixture: `test/fixtures/static-mesh-batch/index.html?vertices=257&backend=webgl2` (or `backend=webgpu`). No changes to `createMesh` input handling.
+2026-12-30 static mesh batching: `Mesh.merge` repacks each indexed primitive using its largest actual post-merge vertex reference (not the combined index count), avoids WebGL2 fixed-restart values, uses only uint16/uint32 on WebGPU, and records the aligned buffer offset. Regression: `test/unit/static-mesh-batch-indices.test.ts`; WebGL2/WebGPU fixture: `test/fixtures/static-mesh-batch/index.html?vertices=257&backend=webgl2` (or `backend=webgpu`). No changes to `createMesh` input handling.
 
-Reflection probes use `packRGBE` in `core/math/color.ts` to quantize the three channels independently while preserving the input vector. See `test/smoke/reflection-probe-rgbe.test.ts`.
+Reflection probes use `packRGBE` in `core/math/color.ts` to quantize the three channels independently while preserving the input vector. See `test/unit/reflection-probe-rgbe.test.ts`.
 
-2026-12-27 tapered primitive normals: cylinder side normals now use the radial change per unit height, including cones generated through the same path. End caps and equal-radius cylinders are unchanged. See `test/smoke/tapered-cylinder-normals.test.ts`.
+2026-12-27 tapered primitive normals: cylinder side normals now use the radial change per unit height, including cones generated through the same path. End caps and equal-radius cylinders are unchanged. See `test/unit/tapered-cylinder-normals.test.ts`.
 
 Spine availability diagnostics run when an application calls the missing wasmUtil backend. The shared startup hook only selects the Spine version, so unrelated glTF scenes can enable warning capture without receiving a false deployment warning.
 
@@ -26,15 +26,15 @@ Spine availability diagnostics run when an application calls the missing wasmUti
 
 2026-12-19 Web PAL touch ownership: register the existing orphaned-continuation and expired-slot fixes in the reproducible PAL generator. Generated touch-manager and touch-input bytes match the committed implementations.
 
-2026-12-12 D10-02 dynamic buffer update ranges: `Buffer.update(buffer, size, offset)` gains an optional destination byte offset (default 0, original semantics unchanged) across the base class and the WebGL/WebGL2/WebGPU/empty backends. The GFX command layer always accepted an offset, but `Buffer.update` hard-coded 0, so partial uploads re-uploaded whole buffers or bypassed the public API (AIR instance-batch called `WebGL2CmdFuncUpdateBuffer` directly; it now uses `buffer.update`). AIR adds `AirBufferUpdateBatch`/`mergeAirBufferUpdateRanges` (`src/air/rendering/buffer-update-ranges.ts`): an explicit queue/flush boundary that merges overlapping/adjacent ranges, bridges sparse gaps only with a complete CPU shadow within a byte threshold, snapshots queued data, and rejects batches queued before a resize. Regression: `test/smoke/buffer-update-ranges.test.ts` (R05-R07). GPU/physical-device upload timing is BLOCKED on real hardware and is not claimed here; see `docs/guides/buffer-updates.md`.
+2026-12-12 D10-02 dynamic buffer update ranges: `Buffer.update(buffer, size, offset)` gains an optional destination byte offset (default 0, original semantics unchanged) across the base class and the WebGL/WebGL2/WebGPU/empty backends. The GFX command layer always accepted an offset, but `Buffer.update` hard-coded 0, so partial uploads re-uploaded whole buffers or bypassed the public API (AIR instance-batch called `WebGL2CmdFuncUpdateBuffer` directly; it now uses `buffer.update`). AIR adds `AirBufferUpdateBatch`/`mergeAirBufferUpdateRanges` (`src/air/rendering/buffer-update-ranges.ts`): an explicit queue/flush boundary that merges overlapping/adjacent ranges, bridges sparse gaps only with a complete CPU shadow within a byte threshold, snapshots queued data, and rejects batches queued before a resize. Regression: `test/unit/buffer-update-ranges.test.ts` (R05-R07). GPU/physical-device upload timing is BLOCKED on real hardware and is not claimed here; see `docs/guides/buffer-updates.md`.
 
-2026-12-10 D10-01 attachment lifecycle: the WebGL2 backend now honours `StoreOp.DISCARD`. Previously it only invalidated `LoadOp.DISCARD` attachments at `beginRenderPass` and never read any store op, so depth/stencil DISCARD declared by the shadow, custom-pipeline, deferred and render-pipeline passes — and colour DISCARD opted into through the AIR MRT helper — was silently stored on the default backend while WebGPU already mapped it to `storeOp: 'discard'`. `WebGL2CmdFuncEndRenderPass` (`webgl2-commands.ts`) invalidates DISCARD colour/depth/stencil attachments of offscreen framebuffers, and `WebGL2PrimaryCommandBuffer.endRenderPass` invokes it after the MSAA resolve blits so a resolve source is read before it is discarded. The default (swapchain) framebuffer is deliberately skipped — its attachment enums differ and the browser owns presentation/drawing-buffer lifetime — so the main-window depth/stencil DISCARD in `root.ts` stays conservative. AIR post-process/render-target/screen-pass helpers keep conservative `CLEAR`/`STORE` defaults: Bloom intermediates are sampled by the next stage and the output pass loads depth, so no helper attachment was proven discardable. Regression: `test/smoke/attachment-lifecycle.test.ts` (recording GL stub). Mobile TBDR bandwidth benefit is BLOCKED on physical-device measurement and is not claimed here.
+2026-12-10 D10-01 attachment lifecycle: the WebGL2 backend now honours `StoreOp.DISCARD`. Previously it only invalidated `LoadOp.DISCARD` attachments at `beginRenderPass` and never read any store op, so depth/stencil DISCARD declared by the shadow, custom-pipeline, deferred and render-pipeline passes — and colour DISCARD opted into through the AIR MRT helper — was silently stored on the default backend while WebGPU already mapped it to `storeOp: 'discard'`. `WebGL2CmdFuncEndRenderPass` (`webgl2-commands.ts`) invalidates DISCARD colour/depth/stencil attachments of offscreen framebuffers, and `WebGL2PrimaryCommandBuffer.endRenderPass` invokes it after the MSAA resolve blits so a resolve source is read before it is discarded. The default (swapchain) framebuffer is deliberately skipped — its attachment enums differ and the browser owns presentation/drawing-buffer lifetime — so the main-window depth/stencil DISCARD in `root.ts` stays conservative. AIR post-process/render-target/screen-pass helpers keep conservative `CLEAR`/`STORE` defaults: Bloom intermediates are sampled by the next stage and the output pass loads depth, so no helper attachment was proven discardable. Regression: `test/unit/attachment-lifecycle.test.ts` (recording GL stub). Mobile TBDR bandwidth benefit is BLOCKED on physical-device measurement and is not claimed here.
 
 2026-12-10 AIR agent pain points: PAL web mouse/touch input now scales CSS offsets by the canvas buffer/CSS ratio instead of bare DPR (patch lives in `tools/build/pal-source.cjs`, `src/pal` regenerated; standard full-window layout is unchanged because buffer/CSS == DPR there, CSS-shrunk/embedded canvases regain hit tests aligned with visible pixels). `MeshRenderer` warns once when placed under a Canvas, where the 3D pass draws before the UI batch and UI silently covers it. `createAirApp` failures now carry a structured `airDiagnostic` (stage/code/environment/hint), log via console.error, set `canvas.dataset.airStartupError`, and dispatch `cocosair:startup-error`. See `docs/guides/bundle-size.md` for the default bundle composition and slim-variant recipe.
 
 2026-12-06 AIR WebGL2 TAA: balance the stock horizontal jitter in two nonzero strata ordered by Thue–Morse parity. This reduces phase lock between regular camera motion and subpixel vertical edges. The vertical sequence, application effect phases and WebGPU path retain their existing behavior.
 
-2026-12-05 WebGPU first-frame lifecycle: a partial color clear on the swapchain now follows the scissored draw path already used for offscreen textures, so the current canvas texture keeps its surrounding pixels. Native buffers detached by resize/destruction use the existing deferred-use retirement scope: already recorded draws can submit with their original bindings and subsequent draws can bind the replacement. The frozen source baseline, copyright headers, default WebGL2 and depth/stencil clear semantics are unchanged. Focused software browser evidence does not establish physical-GPU parity or support for every indirect buffer/view lifetime. See the opt-in `tools/verify/webgpu-first-frame-lifecycle.cjs` probe.
+2026-12-05 WebGPU first-frame lifecycle: a partial color clear on the swapchain now follows the scissored draw path already used for offscreen textures, so the current canvas texture keeps its surrounding pixels. Native buffers detached by resize/destruction use the existing deferred-use retirement scope: already recorded draws can submit with their original bindings and subsequent draws can bind the replacement. The frozen source baseline, copyright headers, default WebGL2 and depth/stencil clear semantics are unchanged. Focused software browser evidence does not establish physical-GPU parity or support for every indirect buffer/view lifetime. See the opt-in `tools/verify/webgpu/webgpu-first-frame-lifecycle.cjs` probe.
 
 2026-11-29 A06 particle trails: `particle/renderer/trail.ts` now grows vertex and index buffers from active trail segments. The native CPU simulation still generates the trail geometry. Capable devices use 32-bit indices and the upload covers only the active ranges. This addresses the excessive startup allocation exposed by long-lived burst emitters.
 
@@ -331,7 +331,7 @@ Owner 批复「按照建议执行，确保最优」，`docs/reference/scope-deci
   `src/air/spark/` 适配层（`spark-api-adapter.ts`/`spark-math.ts`）**刻意**不出现在 `cocosair` 根导出面——这是计划 §SPK-05a
   **硬约束 1**（构建正确性而非风格）：`cocosair` 根已由 `src/exports/base.ts` 导出引擎 `Scene`，`src/exports/air.ts` 又把
   `src/air/index.ts` 并入同一模块，适配层再导出即出现第二个 `Scene` 并在构建期冲突。该「不泄漏」由
-  `node tools/verify/spark-adapter-elements.cjs`（`npm run verify:spark-adapter`）以源码级 leak 检查断言，而不是仅靠本文字的声明
+  `node tools/verify/spark/spark-adapter-elements.cjs`（`npm run verify:spark-adapter`）以源码级 leak 检查断言，而不是仅靠本文字的声明
   （SPK-14 复跑实测：退出码 **0**、`passed: true`、`exportedMembers=150 / annotatedMembers=150`、`findings: []`、`rootExportLeakage: []`，
   见 §Spark 发运边界与接线状态）。硬约束 1 的**实测代价**已取证（不是理论风险）：SPK-13 曾在 `src/exports/spark.ts` 平铺
   `export * from '../air/spark/spark-api-adapter'`，ccbuild 把入口原文合成进同一 `cc` 模块后，rollup 报
@@ -409,7 +409,7 @@ HEADLESS remains supported. Both extracted files are recorded as modified in
 `docs/upstream-file-map.json`. The legacy backend source remains in the extraction
 tree but is not exported or shipped in the runtime. AIR builtin registration no longer
 generates WebGL 1 shaders. Current positive W01/W03/G4 probes are WebGL 2-only, with
-startup rejection and HEADLESS verified by `tools/verify/webgl2-only.cjs`.
+startup rejection and HEADLESS verified by `tools/verify/webgl2/webgl2-only.cjs`.
 
 Current feature counts: 33 declared AIR units, 55 upstream units, 23 upstream-only
 units, one AIR-only unit, 26 default features. Historical counts in earlier sections
@@ -581,7 +581,7 @@ Realtime skinning additionally validates the weighted palette slots before chang
   `cc.Mat4.invert` / `cc.Mat4.lookAt`（+ `cc.Mat4.transpose` 转置映射与齐次列置零）/ `cc.Mat4.fromSRT` / `cc.Mat4.multiply` /
   `cc.Mat4.fromQuat` / `cc.Quat.fromMat3`（经 `cc.Mat3.fromMat4` 降阶），并删除 `Matrix4.makeRotationFromQuaternion` 的
   `compose(单位平移, q, 单位缩放)` 转发与两个模块级单位向量常量。
-- **回退后的实测**（门禁 `tools/verify/spark-math-parity.cjs`，同种子 `0x5a17c0c0`、1000 迭代、当前 `spark-math.ts`）：
+- **回退后的实测**（门禁 `tools/verify/spark/spark-math-parity.cjs`，同种子 `0x5a17c0c0`、1000 迭代、当前 `spark-math.ts`）：
   `totalChecks 22001 / float32Components 152003 / toleranceViolations 0 / maxAbsoluteError 1.53e-11`，
   `float32BitMismatches 2110`（真实位差 605 + 仅 ±0 符号零 1505），**与 2026-10-12 首版逐项一致**，verdict `PARTIAL`（退出码 1）——
   即回到 deviation 原始状态，未伪造通过。`npm run verify:spark-adapter` 中 `spark-math.ts` 分类恢复 `cc 11 / none 8`、
@@ -630,7 +630,7 @@ Spark 是本项目除 `cocos4` 之外的**第二个上游**，按只读冻结源
 | 构建方式        | **源等价发行件：未在本环境用 Rust 重建。**本仓未执行 `vendor/spark/rust/build_rust_wasm.sh`，也未对重建产物做过任何取证（`cargo` 本身在 PATH 中存在，但「工具链可用」不等于「本仓已重建」），产物字节直接取自上游发行件，与冻结 `rust/` 源码树同源                                                                                                                                                                                                                      |
 | 落位与发运形态  | **审计资产在 `vendor/spark-rs/`**（`MANIFEST.md` 逐文件 bytes + sha256 + 来源/版本行），构建期由 `tools/build/spark-runtime-tree.cjs` 把冻结 `vendor/spark/src/wasm.ts` 的 `spark_rs_bg.wasm?arraybuffer&base64` 说明符解析到该目录并**以 base64 内联进可选 `spark` 变体产物**；**不引入运行时 fetch**，`build/spark-rs/` 独立资产目录**不存在**（2026-10-12 实测订正；与 `build/gltf-decoders/` 先例的这条差异已登记为 Deviation-07 的 WASM 边界，原因与复议条件同节） |
 | 默认产物边界    | **默认**产物（`build/cocosair.module.js`、`.min.js` 及两者 `.map`）内不得出现 WASM magic `00 61 73 6d`，也不得出现 `spark_rs_bg.wasm` / `SparkRenderer` / `SplatMesh` / `sparkjsdev` / `fflate` 字样                                                                                                                                                                                                                                                                    |
-| 审计            | `npm run verify:spark-assets`（`tools/verify/spark-assets.cjs`，SPK-11 交付，decoder-audit 同族）：`vendor/spark-rs` 与 `build/fflate` 清单双向对账（bytes+sha256）、许可原文与来源逐字节一致、默认产物隔离、以及内嵌反漂移——从变体生成运行时 `src/air/spark/generated/spark-runtime.js` 提取最长 base64 字面量解码后，其 sha256/长度/字节必须等于清单里的 `spark_rs_bg.wasm`。实测 `passed=true artifacts=12 failures=0`                                               |
+| 审计            | `npm run verify:spark-assets`（`tools/verify/spark/spark-assets.cjs`，SPK-11 交付，decoder-audit 同族）：`vendor/spark-rs` 与 `build/fflate` 清单双向对账（bytes+sha256）、许可原文与来源逐字节一致、默认产物隔离、以及内嵌反漂移——从变体生成运行时 `src/air/spark/generated/spark-runtime.js` 提取最长 base64 字面量解码后，其 sha256/长度/字节必须等于清单里的 `spark_rs_bg.wasm`。实测 `passed=true artifacts=12 failures=0`                                               |
 | 发布面          | 变体产物**未**列入 `package.json` `files[]`，即不随 npm 包发布；许可链闭合前（`docs/license-decisions.json` 的 spark-rs 条目 = `pending`）不得作为 release 交付物                                                                                                                                                                                                                                                                                                       |
 | 部署责任        | 当前形态下应用无需托管 WASM（字节已在 spark 变体 bundle 内）；若将来改为 decoder 式托管，须同步改写本节并重采全部证据                                                                                                                                                                                                                                                                                                                                                   |
 
@@ -693,7 +693,7 @@ AIR adds `createAirPostProcess` in `src/air/rendering/`, using the existing forw
 
 ### WebGPU unsubmitted texture lifetime (2026-11-15)
 
-`gfx/webgpu/webgpu-command-buffer.ts` defers native render/compute encoding. Replacing a texture between GFX draw/dispatch and native submission previously destroyed an allocation still captured by queued callbacks. The AIR-owned internal `src/air/rendering/webgpu-resource-lifetime.ts` retains detached native texture/resolve allocations until every pre-existing unsubmitted pass submits or is abandoned. `webgpu-commands.ts` detaches retired handles, while `webgpu-device.ts` drains them on loss/destruction. Already submitted work follows native WebGPU resource lifetime; this does not insert queue-wide waits, change the public API, or promise transparent device restoration. The pinned upstream baseline is unchanged. Focused browser regression: `tools/verify/webgpu-texture-retirement.cjs`, with new output directories for pre-fix and candidate attempts.
+`gfx/webgpu/webgpu-command-buffer.ts` defers native render/compute encoding. Replacing a texture between GFX draw/dispatch and native submission previously destroyed an allocation still captured by queued callbacks. The AIR-owned internal `src/air/rendering/webgpu-resource-lifetime.ts` retains detached native texture/resolve allocations until every pre-existing unsubmitted pass submits or is abandoned. `webgpu-commands.ts` detaches retired handles, while `webgpu-device.ts` drains them on loss/destruction. Already submitted work follows native WebGPU resource lifetime; this does not insert queue-wide waits, change the public API, or promise transparent device restoration. The pinned upstream baseline is unchanged. Focused browser regression: `tools/verify/webgpu/webgpu-texture-retirement.cjs`, with new output directories for pre-fix and candidate attempts.
 
 The same device adapter rechecks the native device identity and loss state after asynchronous translator initialization, before creating default resources or reporting success. Loss during WASM fetch rejects with `WEBGPU_DEVICE_LOST`; the existing initialization catch performs cleanup. `--init-loss=1` on the focused probe injects real native device destruction while the translator fetch is pending and rejects late GPU allocation or a falsely successful startup.
 
@@ -768,11 +768,11 @@ The AIR PAL transformation adds a canvas-bound render-scale multiplier to the al
 
 ### Mesh picking on AABB faces
 
-The core intersection and the mesh/submesh broad phase share a closed-slab test. A parallel ray on either face no longer produces NaN or suppresses a valid triangle edge hit. A stationary ray has no positive hit; moving rays from inside still return the exit distance. Regression: `test/smoke/parallel-ray-picking.test.ts`. The OBB algorithm is unchanged.
+The core intersection and the mesh/submesh broad phase share a closed-slab test. A parallel ray on either face no longer produces NaN or suppresses a valid triangle edge hit. A stationary ray has no positive hit; moving rays from inside still return the exit distance. Regression: `test/unit/parallel-ray-picking.test.ts`. The OBB algorithm is unchanged.
 
 ### Closest point on a transformed plane
 
-AIR projects using the squared normal length, since transforming a plane can change the length of its normal without changing its geometric meaning. `geometry.distance.pt_point_plane` supports snapping a point in place; its zero-normal fallback leaves the point unchanged. The plane-equation numerator used by ray/line intersection is unchanged. Regression: `test/smoke/closest-point-on-plane.test.ts`.
+AIR projects using the squared normal length, since transforming a plane can change the length of its normal without changing its geometric meaning. `geometry.distance.pt_point_plane` supports snapping a point in place; its zero-normal fallback leaves the point unchanged. The plane-equation numerator used by ray/line intersection is unchanged. Regression: `test/unit/closest-point-on-plane.test.ts`.
 
 ### Mirrored sphere bounds
 
@@ -780,35 +780,35 @@ AIR uses the largest absolute scale component for a transformed geometry sphere.
 
 ### Initial builtin capsule collider dimensions
 
-The builtin physics backend applies the configured cylinder height when a capsule collider first loads, including a height set while its node was inactive. Initialization and subsequent height changes use the same setter. Regression: `test/smoke/builtin-capsule-initial-height.test.ts`.
+The builtin physics backend applies the configured cylinder height when a capsule collider first loads, including a height set while its node was inactive. Initialization and subsequent height changes use the same setter. Regression: `test/unit/builtin-capsule-initial-height.test.ts`.
 
-For the three registered builtin collider shapes, `Collider.boundingSphere` returns the last synchronized world center and shape radius: the sphere radius, the oriented box half diagonal, or capsule half-height plus cap radius. Reading the cached result does not force a physics step or mutate the shape. Unsupported shapes and other backends are unchanged. Regression: `test/smoke/builtin-collider-bounding-sphere.test.ts`.
+For the three registered builtin collider shapes, `Collider.boundingSphere` returns the last synchronized world center and shape radius: the sphere radius, the oriented box half diagonal, or capsule half-height plus cap radius. Reading the cached result does not force a physics step or mutate the shape. Unsupported shapes and other backends are unchanged. Regression: `test/unit/builtin-collider-bounding-sphere.test.ts`.
 
 ### Capsule transform axis
 
-AIR scales the capsule’s total height along its declared local X, Y or Z axis, including reflected scales, and reads source dimensions before updating an aliased output. The existing maximum-component radius and zero-length clamp are unchanged. Regression: `test/smoke/capsule-axis-transform.test.ts` (geometry queries and builtin collider AABBs).
+AIR scales the capsule’s total height along its declared local X, Y or Z axis, including reflected scales, and reads source dimensions before updating an aliased output. The existing maximum-component radius and zero-length clamp are unchanged. Regression: `test/unit/capsule-axis-transform.test.ts` (geometry queries and builtin collider AABBs).
 
 ### Mirrored box bounds
 
-AIR uses absolute scale components for OBB half extents in both transforms and builtin box collider size updates. Centers still follow the signed transform; the supplied rotation still determines the box axes. This preserves valid closest-point, sphere intersection, and AABB queries on reflected boxes; it does not add shear support. Regression: `test/smoke/mirrored-obb-bounds.test.ts`.
+AIR uses absolute scale components for OBB half extents in both transforms and builtin box collider size updates. Centers still follow the signed transform; the supplied rotation still determines the box axes. This preserves valid closest-point, sphere intersection, and AABB queries on reflected boxes; it does not add shear support. Regression: `test/unit/mirrored-obb-bounds.test.ts`.
 
-2026-12-27 Geometry: `geometry.distance.pt_point_line` projects onto the finite segment using B − A. The upstream extraction reversed this direction, so interior points could snap to the wrong endpoint. Endpoint clamping and the zero-length fallback are retained. Regression: `test/smoke/closest-point-on-segment.test.ts`.
+2026-12-27 Geometry: `geometry.distance.pt_point_line` projects onto the finite segment using B − A. The upstream extraction reversed this direction, so interior points could snap to the wrong endpoint. Endpoint clamping and the zero-length fallback are retained. Regression: `test/unit/closest-point-on-segment.test.ts`.
 
 2026-12-27 animation key insertion: `KeyframeCurve.addKeyFrame()` and `updateTime()` use the binary-search insertion position for intermediate keys. This keeps times sorted and preserves sampling for real, quaternion and legacy animation curves; duplicate-time policy is unchanged.
 
-2026-12-29 primitives: `wireframed()` and its legacy index-array helper now deduplicate triangle edges without truncating 32-bit vertex indices. First-visit orientation and order are unchanged. Regression: `test/smoke/wide-wireframe-indices.test.ts`.
+2026-12-29 primitives: `wireframed()` and its legacy index-array helper now deduplicate triangle edges without truncating 32-bit vertex indices. First-visit orientation and order are unchanged. Regression: `test/unit/wide-wireframe-indices.test.ts`.
 
 ### Ray intersections with a capsule
 
-AIR checks the finite cylinder wall and the outward hemispheres. A ray starting inside can hit the forward exit; a sphere surface buried inside the capsule is not a hit. The builtin physics queries use this distance for picking and maximum-distance filtering. Regression: `test/smoke/ray-capsule-surface.test.ts`.
+AIR checks the finite cylinder wall and the outward hemispheres. A ray starting inside can hit the forward exit; a sphere surface buried inside the capsule is not a hit. The builtin physics queries use this distance for picking and maximum-distance filtering. Regression: `test/unit/ray-capsule-surface.test.ts`.
 
 ### Capsule overlap with a zero-length center segment
 
-AIR routes a collapsed capsule center segment through the existing sphere-capsule test, regardless of operand order. Strict contact exclusion is preserved, and ordinary nonzero segments retain the original closest-line algorithm. Regression: `test/smoke/capsule-zero-height-overlap.test.ts`.
+AIR routes a collapsed capsule center segment through the existing sphere-capsule test, regardless of operand order. Strict contact exclusion is preserved, and ordinary nonzero segments retain the original closest-line algorithm. Regression: `test/unit/capsule-zero-height-overlap.test.ts`.
 
 ### Ray intersections on oriented box faces
 
-For a ray parallel to an OBB slab, the origin must lie between its two faces, inclusive. A parallel slab does not shorten the hit interval; a stationary ray has no forward hit. Regression: `test/smoke/ray-obb-parallel.test.ts`.
+For a ray parallel to an OBB slab, the origin must lie between its two faces, inclusive. A parallel slab does not shorten the hit interval; a stationary ray has no forward hit. Regression: `test/unit/ray-obb-parallel.test.ts`.
 
 ### Static mesh index at the 16-bit restart boundary
 
@@ -820,4 +820,4 @@ remain 16-bit; dynamic geometry with explicit index widths is unchanged.
 
 ## Accurate sphere / frustum intersections
 
-The fast plane-only predicate is unchanged. For a finite convex frustum, the accurate query tests face projections and finite edge segments (including endpoints); it counts tangency as contact. Testing one point offset from the sphere center for each plane could reject a sphere that actually crossed a frustum edge. Regression: `test/smoke/sphere-frustum-accurate.test.ts`.
+The fast plane-only predicate is unchanged. For a finite convex frustum, the accurate query tests face projections and finite edge segments (including endpoints); it counts tangency as contact. Testing one point offset from the sphere center for each plane could reject a sphere that actually crossed a frustum edge. Regression: `test/unit/sphere-frustum-accurate.test.ts`.

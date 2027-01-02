@@ -57,4 +57,4 @@ async function loadSceneModel(url: string): Promise<GLTFInstance | undefined> {
 
 ## 定向复验
 
-`tools/verify/webgpu-texture-retirement.cjs` 使用真实 Chromium、隔离 SDK 与新输出目录。它覆盖 native submit 前资源替换、MSAA resolve、读回等待中的 resize/源释放/设备丢失、初始化中丢失及 glTF 图片的取消/晚到。具体参数见 [工具入口](../../tools/README.md)。结果是定向 GPU 资源证据，不等于全量视觉或发布验收；逻辑字节与 destroy 调用也不等于物理显存测量。
+`tools/verify/webgpu/webgpu-texture-retirement.cjs` 使用真实 Chromium、隔离 SDK 与新输出目录。它覆盖 native submit 前资源替换、MSAA resolve、读回等待中的 resize/源释放/设备丢失、初始化中丢失及 glTF 图片的取消/晚到。具体参数见 [工具入口](../../tools/README.md)。结果是定向 GPU 资源证据，不等于全量视觉或发布验收；逻辑字节与 destroy 调用也不等于物理显存测量。

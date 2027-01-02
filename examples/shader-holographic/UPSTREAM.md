@@ -22,4 +22,4 @@ MIT Copyright (c) 2026 Shader Effects Inc.，完整通知束见 [LICENSE.referen
 4. 皱褶/bling/grain 的宏/微域分离保留（pattern 域 vs suv 屏稳域）；volumetric 壁面衰减（steepAtten）在平面路径恒为 1。
 5. 无逆边 smoothstep（上游本例未用），但 guard/轮廓的 clamp/比较均按显式有序语义实现。
 
-独立 CPU oracle（`tools/verify/shaders-holographic-oracle.cjs`）逐级复算 mx 噪声（u32 语义）、法线、hue 链、光照、flake/grain 与 straight RGBA——不解析或执行 GLSL。
+独立 CPU oracle（`tools/verify/shaders/shaders-holographic-oracle.cjs`）逐级复算 mx 噪声（u32 语义）、法线、hue 链、光照、flake/grain 与 straight RGBA——不解析或执行 GLSL。

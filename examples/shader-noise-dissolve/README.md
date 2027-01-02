@@ -8,10 +8,10 @@
 
 ```powershell
 node examples/shader-noise-dissolve/generate-effects.mjs
-node node_modules/typescript/bin/tsc -p tools/verify/shaders-noise-dissolve.tsconfig.json
+node node_modules/typescript/bin/tsc -p tools/verify/shaders/shaders-noise-dissolve.tsconfig.json
 $env:NODE_PATH='output/playwright/tooling/node_modules'
-npx jest --runInBand test/smoke/shaders-noise-dissolve.test.ts
-node tools/verify/shaders-noise-dissolve.cjs --browser=all --functional --out=output/shaders-absorption/e01-new-functional.json
+npx jest --runInBand test/evidence/shaders-noise-dissolve.test.ts
+node tools/verify/shaders/shaders-noise-dissolve.cjs --browser=all --functional --out=output/shaders-absorption/e01-new-functional.json
 ```
 
 所有输出路径必须新建（wx）。`--verify=<report>` 只读复验完整六维 Engine Gate；功能子集有 Performance NOT_RUN 时不返回完整 PASS。性能采集只能在 Lead 授权的独占窗口追加 `--performance-authorized`，不可和其他浏览器收集器并行。

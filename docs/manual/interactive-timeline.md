@@ -15,9 +15,9 @@ Chromium、Firefox的idle与本地CPU干扰两负载共48个cue截图通过；�
 采集命令（新输出路径，需已配置Playwright/pngjs）：
 
 ```powershell
-node tools/verify/interactive-timeline-browser.cjs --browser=all --out=<new.json>
-node tools/verify/interactive-timeline-browser.cjs --verify=<report.json>
-node tools/verify/interactive-timeline-audit.cjs --report=<report.json> --out=<new-audit.json>
+node tools/verify/interactive/interactive-timeline-browser.cjs --browser=all --out=<new.json>
+node tools/verify/interactive/interactive-timeline-browser.cjs --verify=<report.json>
+node tools/verify/interactive/interactive-timeline-audit.cjs --report=<report.json> --out=<new-audit.json>
 ```
 
 首命令写JSON和相邻artifacts，verify只读重算指纹、PNG、事件与pose；audit写新文件。示例strict tsconfig独立覆盖，根typecheck不覆盖全部示例。安装消费见 [consumer kit](examples/interactive-kit/README.md)。
@@ -31,9 +31,9 @@ node tools/verify/interactive-timeline-audit.cjs --report=<report.json> --out=<n
 2026-10-19 本地 Cloud WebKit 26.5 的新诊断已执行原生/定步形变、短/长滚动及 idle/CPU 干扰音频六行；48 张截图含 22 张形变、24 张 cue 和 2 张 cue 前基线。该诊断使用 34bc 的 CI runtime 和修改后的 collector 工作树，身份分开记录；PR7 新 head 的正式 CI 仍待运行，不将这次本地诊断当同 head 验收。原 1188 部件/155 阶段与约 59 秒音乐的限制见 [材料核查](../evidence/sdk-backlog/proposal-original-materials-20261019.json)。实体扬声器、物理首显示时刻、完整原作品及真实设备预算仍不在教学夹具验收范围。
 
 ```sh
-node tools/verify/interactive-timeline-browser.cjs --browser=chromium --out=<new.json>
-node tools/verify/interactive-timeline-browser.cjs --browser=chromium --verify=<report.json>
-node tools/verify/interactive-timeline-audit.cjs --report=<report.json> --out=<new-audit.json>
+node tools/verify/interactive/interactive-timeline-browser.cjs --browser=chromium --out=<new.json>
+node tools/verify/interactive/interactive-timeline-browser.cjs --browser=chromium --verify=<report.json>
+node tools/verify/interactive/interactive-timeline-audit.cjs --report=<report.json> --out=<new-audit.json>
 ```
 
 另一份 [当前 main 自然 EOS 传输对照](../evidence/sdk-backlog/audio-eos-main-20261019.json) 使用原有 `AudioSource.loadAsync({ transport: 'buffered' })`，在流式 WAV 上连续 8 次自然重播并通过 Stop/release。原生 HTMLAudio 与旧/新 SDK 的 direct 路径均出现过卡住，因此不能据一次旧版本通过认定引擎回归。该独立控制不是本例 WebAudio 时钟或原约 59 秒音轨的替代验收。

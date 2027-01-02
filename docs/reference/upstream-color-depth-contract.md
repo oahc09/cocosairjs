@@ -58,9 +58,9 @@ CPU/source regressions, without launching a browser:
 
 ```bash
 NODE_OPTIONS=--max-old-space-size=3072 node node_modules/jest/bin/jest.js --runInBand \
-  test/smoke/upstream-color-contract.test.ts \
-  test/smoke/upstream-depth-precision.test.ts \
-  test/smoke/upstream-color-evidence.test.ts
+  test/contract/upstream-color-contract.test.ts \
+  test/evidence/upstream-depth-precision.test.ts \
+  test/evidence/upstream-color-evidence.test.ts
 NODE_OPTIONS=--max-old-space-size=3072 node node_modules/typescript/bin/tsc \
   --noEmit
 ```
@@ -70,9 +70,9 @@ To retain CPU-intercepted final GLSL, set `UPSTREAM_COLOR_SOURCE_OUT` to a fresh
 After a fresh main bundle and in an environment authorized and able to start real browsers:
 
 ```bash
-node tools/verify/upstream-color-gpu.cjs --browser=chromium --out=output/upstream-color/chromium-01
-node tools/verify/upstream-color-gpu.cjs --browser=firefox --out=output/upstream-color/firefox-01
-node tools/verify/upstream-color-gpu.cjs --browser=webkit --out=output/upstream-color/webkit-01
+node tools/verify/upstream/upstream-color-gpu.cjs --browser=chromium --out=output/upstream-color/chromium-01
+node tools/verify/upstream/upstream-color-gpu.cjs --browser=firefox --out=output/upstream-color/firefox-01
+node tools/verify/upstream/upstream-color-gpu.cjs --browser=webkit --out=output/upstream-color/webkit-01
 ```
 
 The fixture is `/test/fixtures/upstream-color-contract/`; its control is `window.__upstreamColorProbe.run()`. `--url=<fixture-url>` can use an already authorized server instead of starting the read-only local server. `--out` accepts a new directory or a new JSON path with a new sibling artifact directory and refuses overwrite. `--help` does not launch or listen.

@@ -5,7 +5,7 @@ const { performance } = require('node:perf_hooks');
 const { PNG } = require('pngjs');
 const playwright = require('playwright');
 const { launchOptions } = require('./browser-engines.cjs');
-const { startExampleServer } = require('./competitive-example-server.cjs');
+const { startExampleServer } = require('./competitive/competitive-example-server.cjs');
 const root = path.resolve(__dirname, '../..');
 const arg = (name) => process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3);
 const out = arg('out');

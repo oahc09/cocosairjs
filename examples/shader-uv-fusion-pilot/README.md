@@ -9,7 +9,7 @@
 
 运行 `node examples/shader-uv-fusion-pilot/generate-effect.cjs` 同源生成两个母效果的 reference/fused/pattern 变体和原生性能插桩；生成器使用仓库 Prettier。原十三例及 SDK 不改动。
 
-验证入口：`node tools/verify/shaders-uv-fusion-browser.cjs --phase=functional --out=<new.json>`；性能必须显式 `--phase=performance --authorization=<Lead quiet-window token>`，36 窗口串行。`--verify=<report.json>` 只读重算源身份、母 CPU oracle、PNG、原始帧/命令/GL draw、资源与环境回执。运行时状态以正式 Gate 为准；文件和 Node 测试不证明浏览器通过。Agent 与独立 Gallery 验收另行进行。
+验证入口：`node tools/verify/shaders/shaders-uv-fusion-browser.cjs --phase=functional --out=<new.json>`；性能必须显式 `--phase=performance --authorization=<Lead quiet-window token>`，36 窗口串行。`--verify=<report.json>` 只读重算源身份、母 CPU oracle、PNG、原始帧/命令/GL draw、资源与环境回执。运行时状态以正式 Gate 为准；文件和 Node 测试不证明浏览器通过。Agent 与独立 Gallery 验收另行进行。
 
 性能是同一 Cocos 上下文的插桩测量：CPU update、原生 gfx 方法墙钟包络、实际 GL draw、AFTER_DRAW 间隔；GPU 时间仅在 native timer query 可用且非 disjoint 时记录。不能把减少一遍直接解释为更快。
 

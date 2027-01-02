@@ -6,7 +6,7 @@ Related: [probe/SH research](upstream-probe-sh-research.md), [U03 final-sampler 
 
 ## Traced conventions
 
-`node tools/verify/upstream-experiments.cjs --out=<new-report.json>` emits exact source paths, line anchors, SHA-256s and source-only diagnostics for the current checkout. It never builds, starts a server/browser, publishes evidence or updates the acceptance manifest.
+`node tools/verify/upstream/upstream-experiments.cjs --out=<new-report.json>` emits exact source paths, line anchors, SHA-256s and source-only diagnostics for the current checkout. It never builds, starts a server/browser, publishes evidence or updates the acceptance manifest.
 
 - `Camera.update` calls `Mat4.perspective`/`Mat4.ortho` using the device's clip-space minimum, then recomputes inverse projection/view-projection matrices. World/view coordinates are right handed; view forward is −Z. Normal perspective maps the near plane to minimum clip Z and the far plane to 1. WebGL2 inherits minimum −1; WebGPU uses 0. The depth buffer is [0,1]. The CPU tests exercise **actual** perspective and orthographic functions against independent endpoint/matrix expectations for both clip conventions.
 - Camera clear depth initializes and resets to 1. The default `DepthStencilState` and tested built-in opaque-unlit pass use LESS with depth writes. Ordinary `AirRenderTarget` and `RenderTexture` default to depth/stencil, not float depth. An explicit experimental option never changes those defaults.
@@ -37,12 +37,12 @@ A bounded source scan of `src/cocos/rendering` and `src/air/rendering` covers 11
 
 ## Executable browser collection protocol
 
-`tools/verify/upstream-experiment-browser.cjs` is a browser collector, unlike the source-only `upstream-experiments.cjs` report writer. After the browser restriction is resolved and the authorized candidate bundle is freshly built, run each required browser into a distinct **new** directory:
+`tools/verify/upstream/upstream-experiment-browser.cjs` is a browser collector, unlike the source-only `upstream-experiments.cjs` report writer. After the browser restriction is resolved and the authorized candidate bundle is freshly built, run each required browser into a distinct **new** directory:
 
 ```sh
-node tools/verify/upstream-experiment-browser.cjs --browser=chromium --out=output/upstream-update/m3-experiments/new-chromium
-node tools/verify/upstream-experiment-browser.cjs --browser=firefox --out=output/upstream-update/m3-experiments/new-firefox
-node tools/verify/upstream-experiment-browser.cjs --browser=webkit --out=output/upstream-update/m3-experiments/new-webkit
+node tools/verify/upstream/upstream-experiment-browser.cjs --browser=chromium --out=output/upstream-update/m3-experiments/new-chromium
+node tools/verify/upstream/upstream-experiment-browser.cjs --browser=firefox --out=output/upstream-update/m3-experiments/new-firefox
+node tools/verify/upstream/upstream-experiment-browser.cjs --browser=webkit --out=output/upstream-update/m3-experiments/new-webkit
 ```
 
 Each invocation uses the existing `browser-engines.cjs` launcher options and the shared read-only `competitive-example-server.cjs`. The shared server serves `.mjs` with JavaScript MIME and transforms the native fixture's `effect-layout.js` import from TypeScript in memory. It now rejects denied `listen` operations rather than raising an unhandled server error. The collector does not build, deploy, retry a failed launch, accept remote URLs, switch executables after failure, or publish/update any manifest or ledger. Existing attempt directories are rejected atomically; all failure artifacts remain in that attempt.
@@ -70,7 +70,7 @@ Only run browser work after the verified environment restriction is resolved. No
 
 1. Serve the repository through the normal authorized development server. Open `test/fixtures/upstream-depth-experiments/index.html`. This standalone diagnostic needs no SDK bundle. Choose one explicit mode and format, then click **Run isolated diagnostic** and **Save raw report**. Collect all eight normal/reverse × depth16/depth24/depth32f/depth24-stencil8 configurations in fresh output attempts for each required browser. Incomplete framebuffer/allocation or unsupported choices fail explicitly rather than downgrading a format.
 2. After M4 has rebuilt the current candidate, open `test/fixtures/upstream-experiments-transparency/index.html`. This uses actual `createAirApp` → native Camera/MeshRenderer → `AirRenderTarget` depth attachment → `bindDepth` → production highp sampler template → independent output target. Click **Run native depth experiment once**, save the report, then use a fresh page for any retry. A source build from before M2 changes is not current evidence. The existing read-only development fixture server must transpile `tools/debug/effect-layout.ts` for its `.js` module URL, as other toolkit fixtures already require.
-3. Validate each retained raw report with `node tools/verify/upstream-experiments-observations.cjs <report.json>`. Its PASS means only complete diagnostic row integrity and the declared mathematical comparisons. It always leaves the overall acceptance conclusion **BLOCKED**: row validation alone cannot satisfy default-scene, shadow, full-device or performance contracts.
+3. Validate each retained raw report with `node tools/verify/upstream/upstream-experiments-observations.cjs <report.json>`. Its PASS means only complete diagnostic row integrity and the declared mathematical comparisons. It always leaves the overall acceptance conclusion **BLOCKED**: row validation alone cannot satisfy default-scene, shadow, full-device or performance contracts.
 
 Both fixtures capture the exact strings supplied to `shaderSource`, requested format and actual framebuffer depth/stencil bit sizes/component type, renderer/vendor/version information where exposed, and all raw outputs. WebGL2 cannot query a texture's native internal format with desktop `getTexLevelParameter`; the standalone report records the successful immutable-storage sized-format argument plus actual attachment observations. The native report adds the backend texture's chosen internal format. Driver revision remains explicitly unknown when the API does not expose it, not guessed from the renderer string.
 
@@ -83,9 +83,9 @@ For provenance, retain before/after source, fixture, compiler, dependency, SDK a
 ## CPU checks and evidence
 
 ```sh
-node --test tools/verify/upstream-depth-experiments.test.cjs tools/verify/upstream-experiments-observations.test.cjs tools/verify/upstream-experiment-browser.test.cjs
-NODE_OPTIONS=--max-old-space-size=2048 node node_modules/jest/bin/jest.js --runInBand test/smoke/upstream-experiments-contract.test.ts
-node tools/verify/upstream-experiments.cjs --out=output/upstream-update/m3-experiments/<new-source-report>.json
+node --test tools/verify/upstream/upstream-depth-experiments.test.cjs tools/verify/upstream/upstream-experiments-observations.test.cjs tools/verify/upstream/upstream-experiment-browser.test.cjs
+NODE_OPTIONS=--max-old-space-size=2048 node node_modules/jest/bin/jest.js --runInBand test/contract/upstream-experiments-contract.test.ts
+node tools/verify/upstream/upstream-experiments.cjs --out=output/upstream-update/m3-experiments/<new-source-report>.json
 ```
 
 The Jest tests compare actual engine math/default state and the actual sorted comparator, and exercise the native effect through real ProgramLib/WebGL2 source lowering with a recording GL stub. They do not claim real driver compilation or pixels. Node validator tests use explicitly synthetic unit-test records; those are never persisted or represented as real observations. Missing/duplicate rows, modified projection/clear/format, blank pixels, malformed comparisons and degraded sampler/int precision fail closed. Collector CPU tests additionally cover the fixed ten-run inventory, atomic fresh output, exact rejection classification, full probe raw-face validation, shader/query binding, readback byte preservation, cleanup accounting, bounded close, mocked server MIME/listen denial, and a no-browser/no-socket blocked receipt. These mock/synthetic records are unit-test inputs only, not persisted browser evidence.

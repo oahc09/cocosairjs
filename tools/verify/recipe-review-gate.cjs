@@ -1,7 +1,7 @@
 const scopeArg=process.argv.slice(2).find(arg=>arg.startsWith("--scope="));
 const requestedScope=scopeArg?scopeArg.slice(8):"legacy30";
 if(requestedScope==="competitive-batching"){
-    require("./competitive-batching-gate.cjs").run();
+    require("./competitive/competitive-batching-gate.cjs").run();
 }else if(requestedScope!=="legacy30"){
     console.error("Unknown recipe gate scope: "+requestedScope);process.exitCode=2;
 }else{

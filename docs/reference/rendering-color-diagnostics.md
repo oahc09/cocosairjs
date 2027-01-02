@@ -87,7 +87,7 @@ console.log(locateAirEffectBinding(effectJson, 'water', 'sceneDepth'));
 ## 定向验证
 
 ```powershell
-node node_modules/jest/bin/jest.js --runInBand test/smoke/render-dx-color-contract.test.ts test/smoke/render-dx-material-diagnostics.test.ts test/smoke/render-dx-depth-layout.test.ts test/smoke/port-gap-effect-layout.test.ts
+node node_modules/jest/bin/jest.js --runInBand test/contract/render-dx-color-contract.test.ts test/unit/render-dx-material-diagnostics.test.ts test/unit/render-dx-depth-layout.test.ts test/unit/port-gap-effect-layout.test.ts
 ```
 
 这些测试覆盖原生 cube 数据与绑定失败原子性、颜色参数正负控、descriptor 重绑和深度模板布局。它们不是画面验收；多 pass、采样、颜色与深度 GPU 行为由本轮统一构建后的浏览器探针另行验证，不能沿用旧 bundle 的截图作本轮证据。

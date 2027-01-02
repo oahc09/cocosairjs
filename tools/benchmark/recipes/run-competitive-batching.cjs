@@ -12,7 +12,7 @@ const {
     fingerprints,
     validateEvidence,
     fullHash,
-} = require('../../verify/competitive-batching-evidence.cjs');
+} = require('../../verify/competitive/competitive-batching-evidence.cjs');
 const { launchOptions } = require('../../verify/browser-engines.cjs');
 const { loopbackBrowserEnv } = require('../../verify/loopback-browser-env.cjs');
 const { resolveScript } = require('../../dev/resolve-script.cjs');

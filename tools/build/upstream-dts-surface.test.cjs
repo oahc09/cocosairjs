@@ -23,7 +23,7 @@ const {
     runDeclarationBuild,
     isCleanupOnlyError,
 } = require('./upstream-dts-surface.cjs');
-const { declaredValueExports } = require('../verify/upstream-sdk-contracts.cjs');
+const { declaredValueExports } = require('../verify/upstream/upstream-sdk-contracts.cjs');
 
 function generate() {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'air-dts-surface-test-'));

@@ -25,9 +25,9 @@
 ```powershell
 node tools/examples/interactive-kit.cjs --write
 node tools/examples/interactive-kit.cjs --check
-node tools/verify/interactive-kit-consumer.cjs --out=<new.json>
-node tools/verify/interactive-kit-consumer.cjs --verify=<report.json>
-node tools/verify/interactive-kit-audit.cjs --report=<report.json> --out=<new-audit.json>
+node tools/verify/interactive/interactive-kit-consumer.cjs --out=<new.json>
+node tools/verify/interactive/interactive-kit-consumer.cjs --verify=<report.json>
+node tools/verify/interactive/interactive-kit-audit.cjs --report=<report.json> --out=<new-audit.json>
 ```
 
 write刷新生成副本，check只读比较。consumer执行本地pack（prepack会刷新npm release副本）、临时offline install和浏览器采集；不下载依赖、不发布，显式写新报告/artifacts，关闭服务并清理自己创建的临时目录。verify只读；audit只写新JSON。原始工程、实体设备与发布验收不在这份受限结果中。

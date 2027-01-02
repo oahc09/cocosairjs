@@ -4,19 +4,19 @@ Auto-generated from the 13 frozen EffectDefinitions. Source of truth: each examp
 
 | Example | Name                  | Version | Parameters | Structure Key                                                    |
 | ------- | --------------------- | ------- | ---------- | ---------------------------------------------------------------- |
-| E01     | shader-noise-dissolve | 1.0.0   | 5          | e3ced862ff9c9d3b84c67dd77265db00f77e1b8bcd8309eb8d00ac6935084198 |
-| E02     | shader-thin-film      | 1       | 10         | 67b7e9a1ce8767ba87b0467c087df2c1c10c23165e59799086f525dcf64c8ba5 |
-| E03     | holographic           | 1.0.0   | 13         | 8750d84c195187247eaadbff7b57ba93f7e67b015b2138a68a7fbd0d435aec2c |
-| E04     | neon                  | 1.0.0   | 20         | 9cba64b446b10fddefdba2e6fdc1519e40c28daa81a5af58d1f3266c18eb0a9b |
-| E05     | emboss                | 1.0.0   | 8          | 0e99d72ac646f9b7e1f9b703af0041f3d497b8575c1c8103324430df1f8f27f6 |
-| E06     | sparkle               | 1.0.0   | 8          | df162d8d5c8f0b574a085e0fcf168b9c77993ad34cca64ff473710072886f261 |
-| E07     | liquidMetal           | 1.0.0   | 17         | 1c46e0f120d65a1ffc0b0dafc20d281559e830ecb29e98d81fe42a3eda0b34d5 |
-| E08     | cursorTrail           | 1.0.0   | 6          | dbbd57b778033fda7d2504bb87a54c95f59205395700c7bffad9dc662bf8bda0 |
-| E09     | Glass                 | 1.0.0   | 19         | 4dc420df714af5930ed772c85eb4b78ebb31b5e2d261d92a44823579ea953c57 |
-| C01     | laserCard             | 1.0.0   | 20         | 88ca7acf8aa949498951f5f5ca2a4fabf51008b96a3fb996c8b06d0e42895203 |
-| C02     | filmNeon              | 1.0.0   | 23         | 13e07e45a277a308ec168c6a38e6402628e93ae95d9da7f1144f4db08dfe9cf2 |
-| C03     | glassTrail            | 1.0.0   | 19         | ccc64e93c12e2a96ce0d38a18c06ab832914e800937fe5f7a3e3aa52c771573a |
-| C04     | inputDissolve         | 1.0.0   | 8          | b7f6cbd1b568e950b73df7fcea9e91c6c0d258b80187b53a92a240654a32c573 |
+| E01     | shader-noise-dissolve | 1.0.0   | 5          | 0daa568292376690b82b6850c17946bb56284563f11da672a3ca8a4c24c7205c |
+| E02     | shader-thin-film      | 1       | 10         | e65499cc15980c6319fa56fc6ed3c9720c734ae01741882727be361239ccac66 |
+| E03     | holographic           | 1.0.0   | 13         | 1995caacf1f3655afbeddd3514a93382ebf342a6755ed3abb90ce427568e9186 |
+| E04     | neon                  | 1.0.0   | 20         | 7529407f6da94394e1c8ddb65dea2f384bc14f0e14920820adacd8c556f20a82 |
+| E05     | emboss                | 1.0.0   | 8          | 8268941f7a26df402bf82c280cc2e56e75865fc1fcbb96d067d7f15444be3be3 |
+| E06     | sparkle               | 1.0.0   | 8          | 1b75a2d79a965c5207a95da2de60bced718f10b7b9282369858967839d8ebbf3 |
+| E07     | liquidMetal           | 1.0.0   | 17         | 2c44f4dabeb73f13005e1183036b271ea6122b6445bcdef78d67fc532726c3ab |
+| E08     | cursorTrail           | 1.0.0   | 6          | 0751adaf4defeaee25ed077013f148fe94132c884a8e1ebcaca3fc3aa5bc5b86 |
+| E09     | Glass                 | 1.0.0   | 19         | c0d359088fa369824b40662c5b74a75f5b93f16fb4594df3b478d6d78422ae80 |
+| C01     | laserCard             | 1.0.0   | 20         | 63eb61d49f9550e42b7310b0e3ac2a52e7efe9abe1f42f9d16607fe194965f9f |
+| C02     | filmNeon              | 1.0.0   | 23         | 87c6fce0eee0daeea59b76dd9610bd6b4c9934840ad53a42972d6850c44970db |
+| C03     | glassTrail            | 1.0.0   | 19         | d53ed878dfd340251c2ab54d8a9e8d9a6e3015935edc728db9196ba58d0c74dd |
+| C04     | inputDissolve         | 1.0.0   | 8          | 5209c9cdc380d812e1ffb9825abde5ea5ef62b863be4cbfde439380fd2d8329b |
 
 ## E01 — shader-noise-dissolve
 

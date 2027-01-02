@@ -54,7 +54,7 @@ Spark 的 GPU 排序/解码算法本体是 **Rust → WebAssembly** 产物（`sp
    **不是**本文首版预写的 `build/spark-rs/`，也**没有**加入 `package.json` `files[]`。差异原因见下条与
    [上游差异](../UPSTREAM.md) Deviation-07 的 WASM 边界：冻结源码的静态 base64 import 使运行时 URL 注入不可行，
    于是资产以受审计形式留在 `vendor/`，由构建期内联消费。
-2. 资产审计：**已交付** `npm run verify:spark-assets`（`tools/verify/spark-assets.cjs`，decoder-audit 同族）——清单双向对账、
+2. 资产审计：**已交付** `npm run verify:spark-assets`（`tools/verify/spark/spark-assets.cjs`，decoder-audit 同族）——清单双向对账、
    许可原文一致、`build/fflate/package.json` 的 `type` 声明、默认产物隔离（JS 与两份 map 内均无 WASM magic `00 61 73 6d`，
    也无 spark/fflate 字样），并把「生成运行时内嵌 base64 解码后必须逐字节等于清单资产」做成反漂移断言。实测 exit 0。
 3. 运行时接线：`spark` 可选 feature unit 与 §3 的四个耦合点已全部处置——`three` 与 `three/addons/postprocessing/Pass.js`
@@ -64,8 +64,8 @@ Spark 的 GPU 排序/解码算法本体是 **Rust → WebAssembly** 产物（`sp
    dep-graph 两条断言复跑通过（`docs/evidence/spark/spk12-bundle-boundary-wired-20261012.json`）：默认 26 项闭包 1152 可达内
    **spark 节点 0**；点名 `,spark` 的 27 项闭包内 spark 子图可达（+7），且 `SparkXr`/`hands` 在生成运行时与变体产物里命中均为 **0**。
    注意 `AIR_FEATURES` 是**覆盖**语义：单写 `air,spark` 会裁掉默认集，须带满默认 26 项再追加 `spark`。
-4. 运行验证：SPK-13 已用真实浏览器采证——`tools/verify/spark-native-gfx-probe.cjs` 全用例集三引擎 PASS
-   （`docs/evidence/spark/spk13-native-gfx-probe-full-20261012.json`），`tools/verify/spark-pixel-parity.cjs` 逐 RGBA8 通道字节差为 0
+4. 运行验证：SPK-13 已用真实浏览器采证——`tools/verify/spark/spark-native-gfx-probe.cjs` 全用例集三引擎 PASS
+   （`docs/evidence/spark/spk13-native-gfx-probe-full-20261012.json`），`tools/verify/spark/spark-pixel-parity.cjs` 逐 RGBA8 通道字节差为 0
    的像素对账（`docs/evidence/spark/spk13-pixel-parity-20261012.json`）。本节不构成跨 GPU/设备泛化。
 
 ## 5. 许可提醒

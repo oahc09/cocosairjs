@@ -19,8 +19,8 @@ AFTER_DRAW间隔是帧回调间隔；BEFORE/AFTER_UPDATE及BEFORE/AFTER_DRAW分�
 [独立审计](../evidence/examples/interactive-engine-improvements/performance-pilot-s1-audit.json)从raw重算统计、验证窗口组合/帧序列、PNG身份/解码和释放；篡改拒绝不新增浏览器。设备与预算到位后应预先冻结长窗口、质量条件、工具隔离与接受阈值，再运行正式测试。
 
 ```powershell
-node tools/verify/interactive-performance.cjs --out=<new-pilot.json>
-node tools/verify/interactive-performance-audit.cjs --report=<pilot.json> --out=<new-audit.json>
+node tools/verify/interactive/interactive-performance.cjs --out=<new-pilot.json>
+node tools/verify/interactive/interactive-performance-audit.cjs --report=<pilot.json> --out=<new-audit.json>
 ```
 
 两命令只写显式新输出。collector使用当前已构建SDK与[时间轴](interactive-timeline.md)，不安装、不构建或发布。报告exit0只表示短试跑采集完整，result仍LIMITED。

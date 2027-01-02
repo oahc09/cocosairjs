@@ -50,7 +50,7 @@ jobs:
           set -euo pipefail
           npm run build:all
           npm run build:spark
-          node node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/smoke/generated-source-maps.test.ts
+          node node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/evidence/generated-source-maps.test.ts
       - name: Validate the full Jest inventory once
         id: inventory
         if: success() && steps.build.outcome == 'success'

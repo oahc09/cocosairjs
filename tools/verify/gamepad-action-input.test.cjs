@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, '../..');
 const compiled = new Map();
 function load(file) {
     if (compiled.has(file)) return compiled.get(file);
-    const filename = path.join(root, 'src/air', file + '.ts');
+    const filename = path.join(root, 'src/air/input', file + '.ts');
     const result = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
         compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
     });

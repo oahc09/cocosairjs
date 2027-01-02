@@ -111,6 +111,19 @@ function exactReplacement(bytes, change) {
     return text.replace(change.from, change.to);
 }
 
+// The archived report is immutable. Re-score its frozen source with the updated
+// parser, not the candidate, and reject any change beyond this exact parser pair.
+function verifyParserReplay(archived, replay) {
+    assert.equal(archived.mode, 'baseline-capture');
+    assert.equal(archived.metadata.yaml_version, '3.14.1');
+    assert.equal(replay.metadata.yaml_version, '3.15.2');
+    const comparable = { ...replay, metadata: { ...replay.metadata, yaml_version: archived.metadata.yaml_version } };
+    assert(
+        require('node:util').isDeepStrictEqual(comparable, archived),
+        'Original routing replay changed beyond parser version',
+    );
+}
+
 function validateB1Log(filename) {
     const records = readFile(filename)
         .toString('utf8')
@@ -324,6 +337,32 @@ async function run(options, repoRoot = REPO_ROOT) {
             '--phase',
             'P1',
         ]);
+        let routeBaseline = input('ai/plans/skills-route-baseline.json');
+        const frozenRouteBytes = readFile(routeBaseline);
+        assert.equal(
+            sha256(frozenRouteBytes),
+            'ed39434540635c959b6cc8ca0f3d380091726e092f53f45a79a44210a026f924',
+            'Frozen routing baseline bytes changed',
+        );
+        const frozenRoute = JSON.parse(frozenRouteBytes);
+        const parserVersion = require('js-yaml/package.json').version;
+        if (parserVersion !== frozenRoute.metadata.yaml_version) {
+            const replay = gate(
+                'original-route-parser-replay',
+                'tools/skills/route-regression.cjs',
+                [
+                    '--snapshot',
+                    roots.original,
+                    '--prompts',
+                    input('tools/skills/fixtures/route-prompts.json'),
+                    '--view',
+                    'both',
+                ],
+                { expected: 'BASELINE_CAPTURED' },
+            );
+            verifyParserReplay(frozenRoute, replay);
+            routeBaseline = path.join(out, 'reports/original-route-parser-replay.stdout');
+        }
         gate('candidate-route', 'tools/skills/route-regression.cjs', [
             '--snapshot',
             roots.original,
@@ -332,7 +371,7 @@ async function run(options, repoRoot = REPO_ROOT) {
             '--prompts',
             input('tools/skills/fixtures/route-prompts.json'),
             '--baseline',
-            input('ai/plans/skills-route-baseline.json'),
+            routeBaseline,
             '--tier',
             'T1',
             '--view',
@@ -413,6 +452,7 @@ module.exports = {
     validateManifestIdentity,
     exactReplacement,
     validateB1Log,
+    verifyParserReplay,
     changedFormatFiles,
     writeNew,
     verifyDisk,

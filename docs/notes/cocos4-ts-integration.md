@@ -68,46 +68,46 @@ node tools/build/prepare-package.cjs
 node tools/verify/published-artifacts.cjs
 node tools/verify/consumer-acceptance.cjs --modern-ts="$MODERN_TSC"
 node --test tools/verify/worker-web-adapter.test.cjs
-node --test tools/verify/ci-scope.test.cjs tools/verify/upstream-sdk-contracts.test.cjs
+node --test tools/verify/ci-scope.test.cjs tools/verify/upstream/upstream-sdk-contracts.test.cjs
 ```
 
 The 35 Jest suites are enumerated here so the reported subset can be reproduced independently of full Jest discovery:
 
 ```sh
 npx jest --runInBand --runTestsByPath \
-  test/smoke/upstream-emission-input.test.ts \
-  test/smoke/upstream-skinning-rebind.test.ts \
-  test/smoke/upstream-ui-font.test.ts \
-  test/smoke/upstream-buffer-resize.test.ts \
-  test/smoke/worker-timeout-recheck.test.ts \
-  test/smoke/upstream-particle-alignment.test.ts \
-  test/smoke/webgl2-gfx-buffer-contracts.test.ts \
-  test/smoke/worker-lifecycle.test.ts \
-  test/smoke/upstream-startup-dpr.test.ts \
-  test/smoke/worker-web.test.ts \
-  test/smoke/upstream-render-texture-limits.test.ts \
-  test/smoke/worker-air-adapter.test.ts \
-  test/smoke/worker-degradation.test.ts \
-  test/smoke/worker-bootstrap-source.test.ts \
-  test/smoke/upstream-skinning-instance-lifecycle.test.ts \
-  test/smoke/texture2d-explicit-mipmaps.test.ts \
-  test/smoke/smoke-example-evidence-integration.test.ts \
-  test/smoke/audio-cancellation.test.ts \
-  test/smoke/smoke-example-specialized-probes.test.ts \
-  test/smoke/webgl2-gfx-command-contracts.test.ts \
+  test/unit/upstream-emission-input.test.ts \
+  test/unit/upstream-skinning-rebind.test.ts \
+  test/unit/upstream-ui-font.test.ts \
+  test/unit/upstream-buffer-resize.test.ts \
+  test/unit/worker-timeout-recheck.test.ts \
+  test/unit/upstream-particle-alignment.test.ts \
+  test/contract/webgl2-gfx-buffer-contracts.test.ts \
+  test/unit/worker-lifecycle.test.ts \
+  test/unit/upstream-startup-dpr.test.ts \
+  test/unit/worker-web.test.ts \
+  test/unit/upstream-render-texture-limits.test.ts \
+  test/unit/worker-air-adapter.test.ts \
+  test/unit/worker-degradation.test.ts \
+  test/unit/worker-bootstrap-source.test.ts \
+  test/unit/upstream-skinning-instance-lifecycle.test.ts \
+  test/unit/texture2d-explicit-mipmaps.test.ts \
+  test/evidence/smoke-example-evidence-integration.test.ts \
+  test/unit/audio-cancellation.test.ts \
+  test/evidence/smoke-example-specialized-probes.test.ts \
+  test/contract/webgl2-gfx-command-contracts.test.ts \
   test/smoke/smoke-14-gltf-ktx2.test.ts \
-  test/smoke/audio-readiness.test.ts \
-  test/smoke/webgl2-state-audit.test.ts \
-  test/smoke/hdr-post-process.test.ts \
-  test/smoke/dynamic-atlas-ownership.test.ts \
-  test/smoke/air-html-source.test.ts \
-  test/smoke/effect-json-contract.test.ts \
-  test/smoke/point-shapes.test.ts \
-  test/smoke/dynamic-mesh-renderer-sync.test.ts \
+  test/unit/audio-readiness.test.ts \
+  test/evidence/webgl2-state-audit.test.ts \
+  test/unit/hdr-post-process.test.ts \
+  test/unit/dynamic-atlas-ownership.test.ts \
+  test/unit/air-html-source.test.ts \
+  test/contract/effect-json-contract.test.ts \
+  test/unit/point-shapes.test.ts \
+  test/unit/dynamic-mesh-renderer-sync.test.ts \
   test/smoke/smoke-01-bootstrap.test.ts \
-  test/smoke/shader-driver-diagnostics.test.ts \
-  test/smoke/audio-cancellation-harness.test.ts \
-  test/smoke/instance-batch-data.test.ts \
+  test/unit/shader-driver-diagnostics.test.ts \
+  test/evidence/audio-cancellation-harness.test.ts \
+  test/unit/instance-batch-data.test.ts \
   test/smoke/smoke-03-runtime-asset.test.ts \
   test/smoke/smoke-02-scene.test.ts
 ```
@@ -115,10 +115,10 @@ npx jest --runInBand --runTestsByPath \
 For browser reproduction, install Playwright 1.62.1 with matching Chromium/WebKit binaries in your tooling setup and make its module resolvable (for example, through `NODE_PATH`). Use the existing `AIR_EVIDENCE_BROWSER_EXECUTABLE` override if required by that setup. On software-only Chromium hosts, set `AIR_CI_SOFTWARE_GL=1`. Run sequentially with exclusive browser/GPU use and a fresh output directory per attempt:
 
 ```sh
-node tools/verify/cocos4-ts-update-browser.cjs --browser=chromium --out=output/cocos4-chromium-dev
-node tools/verify/cocos4-ts-update-browser.cjs --browser=chromium --min --out=output/cocos4-chromium-min
-node tools/verify/cocos4-ts-update-browser.cjs --browser=webkit --out=output/cocos4-webkit-dev
-node tools/verify/cocos4-ts-update-browser.cjs --browser=webkit --min --out=output/cocos4-webkit-min
+node tools/verify/upstream/cocos4-ts-update-browser.cjs --browser=chromium --out=output/cocos4-chromium-dev
+node tools/verify/upstream/cocos4-ts-update-browser.cjs --browser=chromium --min --out=output/cocos4-chromium-min
+node tools/verify/upstream/cocos4-ts-update-browser.cjs --browser=webkit --out=output/cocos4-webkit-dev
+node tools/verify/upstream/cocos4-ts-update-browser.cjs --browser=webkit --min --out=output/cocos4-webkit-min
 ```
 
-To inspect the separately disclosed baseline failures, run `npm run format:check`, `node --test tools/verify/upstream-ci-contract.test.cjs`, and `npm run verify:licenses`. These were not reported as passing.
+To inspect the separately disclosed baseline failures, run `npm run format:check`, `node --test tools/verify/upstream/upstream-ci-contract.test.cjs`, and `npm run verify:licenses`. These were not reported as passing.

@@ -1,6 +1,6 @@
 # 纹理源方向合同（Texture Source Orientation）
 
-PG-24：五类纹理源（HTMLImageElement / HTMLCanvasElement / ImageBitmap / ImageData / 原始 TypedArray）经公开 `ImageAsset`/`Texture2D`/原生渲染链的方向合同与实证结果。验证 runner：`tools/verify/air-texture-orientation-browser.cjs`（三浏览器，报告 `--out` 显式）；图样与判定单源：`test/fixtures/texture-orientation/contract.ts`；回归：`test/smoke/port-gap-texture-orientation.test.ts`。
+PG-24：五类纹理源（HTMLImageElement / HTMLCanvasElement / ImageBitmap / ImageData / 原始 TypedArray）经公开 `ImageAsset`/`Texture2D`/原生渲染链的方向合同与实证结果。验证 runner：`tools/verify/air/air-texture-orientation-browser.cjs`（三浏览器，报告 `--out` 显式）；图样与判定单源：`test/fixtures/texture-orientation/contract.ts`；回归：`test/evidence/port-gap-texture-orientation.test.ts`。
 
 > 证据口径：2026-10-04 Chromium/Firefox/WebKit（playwright 1.63.0）三引擎**结果零分歧**（报告 `docs/evidence/texture-orientation/pg24-texture-orientation-run1.json`，subset=true/completed=false）。本页描述 upload+UV 渲染层的实测行为；物理 GPU 内存量不可测（GPU_MEMORY: unavailable）。
 

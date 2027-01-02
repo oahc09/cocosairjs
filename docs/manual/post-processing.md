@@ -33,6 +33,6 @@ post.dispose();
 
 ## 定向验证
 
-CPU 数值及宏作用域回归：`test/smoke/hdr-post-process.test.ts`。真实 Chromium 像素、MSAA、viewport、资源释放与霓虹控件回归：`tools/verify/hdr-post-process.cjs`，写入新的本地尝试目录。它不更新规范示例证据，也不等于全浏览器发布验收。
+CPU 数值及宏作用域回归：`test/unit/hdr-post-process.test.ts`。真实 Chromium 像素、MSAA、viewport、资源释放与霓虹控件回归：`tools/verify/hdr-post-process.cjs`，写入新的本地尝试目录。它不更新规范示例证据，也不等于全浏览器发布验收。
 
 上一篇：[鼠标拾取](picking.md) ｜ 下一篇：[Shadertoy](shadertoy.md)

@@ -273,3 +273,19 @@ test('missing current tools or future inputs produce FAIL, never a placeholder P
         assert.deepEqual(fs.readdirSync(source), []);
         assert.deepEqual(fs.readdirSync(repo), []);
     }));
+
+test('frozen route replay permits only a recorded parser version change on an otherwise identical full report', () => {
+    const old = {
+        mode: 'baseline-capture',
+        metadata: { yaml_version: '3.14.1' },
+        views: { both: [{ rank: 1, score: 4 }] },
+    };
+    const replay = { ...old, metadata: { yaml_version: '3.15.2' } };
+    assert.doesNotThrow(() => gate.verifyParserReplay(old, replay));
+    for (const altered of [
+        { ...replay, mode: 'candidate-gate' },
+        { ...replay, metadata: { yaml_version: '3.15.3' } },
+        { ...replay, views: { both: [{ rank: 1, score: 3.99 }] } },
+    ])
+        assert.throws(() => gate.verifyParserReplay(old, altered));
+});

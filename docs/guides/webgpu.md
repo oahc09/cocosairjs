@@ -58,8 +58,8 @@ WebGPU 不允许用旧同步读回入口伪装完成：它会抛出 `WEBGPU_ASYN
 
 ```bash
 node tools/build/webgpu-assets.cjs --check
-node tools/verify/webgpu-backend.cjs
-node tools/verify/webgpu-backend.cjs --examples --custom
+node tools/verify/webgpu/webgpu-backend.cjs
+node tools/verify/webgpu/webgpu-backend.cjs --examples --custom
 ```
 
 浏览器命令需要已配置的 Playwright 和匹配浏览器，写 `output/webgpu-backend/`。探针暂停原生时钟并单步采样，保存截图、真实 backend、GPU validation errors 和资源结果；完整 Windows 矩阵及默认只读的验收入口见 [环境与复跑](../reference/webgpu-environment.md)。

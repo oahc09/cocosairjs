@@ -31,11 +31,11 @@ straight sRGB RGBA8 输入先 inverse OETF，alpha 不做 gamma。两层 jittere
 
 ## 六维证据与测量方法
 
-功能命令 `NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders-sparkle-browser.cjs --phase=functional --out=<new-e06.json>`：严格 TS、esbuild、真实 native GPU shader、明暗/alpha/阈值/射线/seed/time/expand/identity/DPR 的 CPU→原生 linear RT 与 compositor 双链、可信普通控制、同页 resize、同 app 100 原生实例循环。每个 PNG 按实际 pixel centre / backing / CSS 尺度重新计算 CPU 独立 oracle，不接受页面自报 pass。
+功能命令 `NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders/shaders-sparkle-browser.cjs --phase=functional --out=<new-e06.json>`：严格 TS、esbuild、真实 native GPU shader、明暗/alpha/阈值/射线/seed/time/expand/identity/DPR 的 CPU→原生 linear RT 与 compositor 双链、可信普通控制、同页 resize、同 app 100 原生实例循环。每个 PNG 按实际 pixel centre / backing / CSS 尺度重新计算 CPU 独立 oracle，不接受页面自报 pass。
 
 资源需要正分配、固定 owned-count 基线、texture/buffer 逻辑 bytes 回基线、每一 native mesh/material/texture ref 1→0、解绑/延迟 node destroy 后实际 validity false。100 effect instances 不是 100 app init。正常引擎 scheduler、builtin/program/PSO 缓存借用保留。两份自创建 EffectAsset 在实例间共享，但 app.release 核验注册表 identity 后 remove，并各自 refs 1→0/destroy；不把自有模板混同借用缓存。物理 GPU residency/memory unavailable。
 
-性能另用 [串行工具](../../tools/verify/shaders-sparkle-performance.cjs)：CH/FF/WK × 1280×720、1920×1080、390×844 DPR2；原生 pacer 30 帧 warmup + 60 帧稳态，不重放读回。独立数组分别包围 `Component.update`、原生 `CommandBuffer` 方法 envelope（含即时 GL dispatch，非纯编码）、实际 `gl.draw*` 原调用 CPU dispatch；`Queue.submit` 只累加统计，作为单独 bookkeeping，不冒称实际 GPU 提交。AFTER_DRAW interval 是 CPU frame 回执，不是显示器 present。支持时同一 Cocos GL context EXT timer 包围实际 native draw，标记 TOOL_DIAGNOSTIC；逐 query frame/result/disjoint/timeout/delete 留痕，稳态只选择对应 frame。无第二 canvas、自行 draw 或 SDK 补丁。
+性能另用 [串行工具](../../tools/verify/shaders/shaders-sparkle-performance.cjs)：CH/FF/WK × 1280×720、1920×1080、390×844 DPR2；原生 pacer 30 帧 warmup + 60 帧稳态，不重放读回。独立数组分别包围 `Component.update`、原生 `CommandBuffer` 方法 envelope（含即时 GL dispatch，非纯编码）、实际 `gl.draw*` 原调用 CPU dispatch；`Queue.submit` 只累加统计，作为单独 bookkeeping，不冒称实际 GPU 提交。AFTER_DRAW interval 是 CPU frame 回执，不是显示器 present。支持时同一 Cocos GL context EXT timer 包围实际 native draw，标记 TOOL_DIAGNOSTIC；逐 query frame/result/disjoint/timeout/delete 留痕，稳态只选择对应 frame。无第二 canvas、自行 draw 或 SDK 补丁。
 
 计数 draw/pass 为实际预览全帧路径，pass 由 beginRenderPass 原始记录重算（materialPassCount 另列单材质 pass）；texture/buffer 数量仅是自身 gfx 分配，bytes 单独列出；VRAM 仅解析估算 `128²×4 + 4×5×4 + 6×2 + 3×16`，不包含借用缓存、swapchain 或驱动。viewport 模拟不是实体移动设备。此轮 performance scope 验完整测量，不声称普适 FPS SLA。
 
@@ -47,7 +47,7 @@ WebKit 同页 640×400 → 480×320：第一轮 PNG 显示黑色 body 背景而�
 
 ## 当前终态（2026-10-09）
 
-[轻量最终摘要](../evidence/shaders-absorption/e06-final-summary.json)保存 SHA+bytes bindings；完整 numeric/PNG/ref/query 链在 output，不重复嵌入大 raw。[最终验证工具](../../tools/verify/shaders-sparkle-final.cjs)从当前源码/SDK身份、外部冻结 scope、真实 PNG、CPU 数学 oracle、原采集/独立验证日志重新核验。`ok:true`表示证据合同一致，不等于本效果全浏览器 PASS。
+[轻量最终摘要](../evidence/shaders-absorption/e06-final-summary.json)保存 SHA+bytes bindings；完整 numeric/PNG/ref/query 链在 output，不重复嵌入大 raw。[最终验证工具](../../tools/verify/shaders/shaders-sparkle-final.cjs)从当前源码/SDK身份、外部冻结 scope、真实 PNG、CPU 数学 oracle、原采集/独立验证日志重新核验。`ok:true`表示证据合同一致，不等于本效果全浏览器 PASS。
 
 | 引擎 | Build | Runtime | Visual | Boundary | Resource | Performance |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ CH 三 profile 各60个稳态 GPU query 对应真实原生 frame、非 disjoint�
 
 ```powershell
 $env:NODE_PATH='output/playwright/tooling/node_modules'
-node tools/verify/shaders-sparkle-final.cjs --verify=docs/evidence/shaders-absorption/e06-final-summary.json
+node tools/verify/shaders/shaders-sparkle-final.cjs --verify=docs/evidence/shaders-absorption/e06-final-summary.json
 ```
 
 

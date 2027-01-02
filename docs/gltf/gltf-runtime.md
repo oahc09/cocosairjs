@@ -178,7 +178,7 @@ npm run build
 npm run build:dts
 node node_modules/typescript/bin/tsc --noEmit --strict --skipLibCheck --target ES2017 --moduleResolution node test/types/gltf.ts
 npm run verify:web-only
-node tools/verify/serve-gltf.cjs
+node tools/verify/gltf/serve-gltf.cjs
 ```
 
 打开 `http://127.0.0.1:7462/gltf-viewer/`。模型和许可说明随仓库提供，见 [来源清单](../../examples/gltf-viewer/assets/SOURCES.md)。示例支持模型/动画选择、播放、暂停和确定时间采样。
@@ -187,7 +187,7 @@ node tools/verify/serve-gltf.cjs
 
 ```bash
 npx --yes --package @playwright/cli playwright-cli -s=gltf open http://127.0.0.1:7462/gltf-viewer/ --browser chrome
-npx --yes --package @playwright/cli playwright-cli -s=gltf run-code --filename=tools/verify/gltf-browser.js
+npx --yes --package @playwright/cli playwright-cli -s=gltf run-code --filename=tools/verify/gltf/gltf-browser.js
 ```
 
 先创建 `output/playwright/` 截图目录。脚本检查实际 canvas 像素、动画前后变化、UV 方向、透明混合、镜像绕序以及浏览器错误。HEADLESS 单测不替代这些画面检查。

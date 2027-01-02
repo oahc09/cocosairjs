@@ -1,24 +1,24 @@
 # 端口缺口证据分层：候选快照与报告 schema（PG-27 / PG-34 S0）
 
-> 本文是 [统一计划](../../ai/plans/port-gap-remediation.md) §12 S0 批次（PG-27 候选身份 + PG-34 schema/环境预检）的工具合同。schema 的唯一执行定义在 [port-gap-evidence-schema.cjs](../../tools/verify/port-gap-evidence-schema.cjs)；本文是人读摘要，冲突时以校验器为准。2026-10-03 记录，基于 HEAD `cac42f6e897fa184cd486d4e38f07ec7c8768c0a` 的当时工作区（含并发未提交改动，见快照脏清单）。
+> 本文是 [统一计划](../../ai/plans/port-gap-remediation.md) §12 S0 批次（PG-27 候选身份 + PG-34 schema/环境预检）的工具合同。schema 的唯一执行定义在 [port-gap-evidence-schema.cjs](../../tools/verify/port-gap/port-gap-evidence-schema.cjs)；本文是人读摘要，冲突时以校验器为准。2026-10-03 记录，基于 HEAD `cac42f6e897fa184cd486d4e38f07ec7c8768c0a` 的当时工作区（含并发未提交改动，见快照脏清单）。
 
 ## 工具与职责
 
 | 工具                                                                                  | 模式                          | 写行为                                                                                |
 | ------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------- |
-| [port-gap-candidate-snapshot.cjs](../../tools/verify/port-gap-candidate-snapshot.cjs) | `snapshot` / `check`          | 只写显式 `--out`（已存在须 `--force`）；`check` 默认不写盘（`--report-out` 显式才写） |
-| [port-gap-evidence-schema.cjs](../../tools/verify/port-gap-evidence-schema.cjs)       | `--report` / `--selftest`     | 只读；`--verify-paths` 时额外检查原始输出文件存在                                     |
-| [port-gap-env-preflight.cjs](../../tools/verify/port-gap-env-preflight.cjs)           | `--out` / `--launch-browsers` | 只写显式 `--out`；不安装、不下载、不代启动                                            |
+| [port-gap-candidate-snapshot.cjs](../../tools/verify/port-gap/port-gap-candidate-snapshot.cjs) | `snapshot` / `check`          | 只写显式 `--out`（已存在须 `--force`）；`check` 默认不写盘（`--report-out` 显式才写） |
+| [port-gap-evidence-schema.cjs](../../tools/verify/port-gap/port-gap-evidence-schema.cjs)       | `--report` / `--selftest`     | 只读；`--verify-paths` 时额外检查原始输出文件存在                                     |
+| [port-gap-env-preflight.cjs](../../tools/verify/port-gap/port-gap-env-preflight.cjs)           | `--out` / `--launch-browsers` | 只写显式 `--out`；不安装、不下载、不代启动                                            |
 
-三者均未接入 `package.json`（不占 npm script 名），调用方式一律 `node tools/verify/port-gap-*.cjs …`；由统一集成流程决定是否注册。
+三者均未接入 `package.json`（不占 npm script 名），调用方式一律 `node tools/verify/port-gap/port-gap-*.cjs …`；由统一集成流程决定是否注册。
 
 ## PG-27 候选快照
 
 ```bash
 # 采集（必须显式选输出路径；实际加载 URL 必须显式传入才被记录）
-node tools/verify/port-gap-candidate-snapshot.cjs snapshot --out=<file.json> --load-url=http://127.0.0.1:7454/starter/
+node tools/verify/port-gap/port-gap-candidate-snapshot.cjs snapshot --out=<file.json> --load-url=http://127.0.0.1:7454/starter/
 # 复核（同候选无漂移 exit 0；检出漂移 exit 1 并逐文件列出 before/after sha256）
-node tools/verify/port-gap-candidate-snapshot.cjs check --snapshot=<file.json> [--load-url=<url>]
+node tools/verify/port-gap/port-gap-candidate-snapshot.cjs check --snapshot=<file.json> [--load-url=<url>]
 ```
 
 快照覆盖（schema `port-gap-candidate-snapshot/1`）：
@@ -35,7 +35,7 @@ node tools/verify/port-gap-candidate-snapshot.cjs check --snapshot=<file.json> [
 
 ## PG-34 证据报告 schema v1
 
-校验入口：`node tools/verify/port-gap-evidence-schema.cjs --report=<file.json> [--verify-paths]`；通过 exit 0，拒绝 exit 1 并逐条给出稳定 rule id。报告 schema `port-gap-evidence/1` 必备字段：
+校验入口：`node tools/verify/port-gap/port-gap-evidence-schema.cjs --report=<file.json> [--verify-paths]`；通过 exit 0，拒绝 exit 1 并逐条给出稳定 rule id。报告 schema `port-gap-evidence/1` 必备字段：
 
 | 字段                | 要求                                                                                                                                                                                                                                                          |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -64,7 +64,7 @@ node tools/verify/port-gap-candidate-snapshot.cjs check --snapshot=<file.json> [
 
 ## 已执行浏览器报告的规范化
 
-`node tools/verify/port-gap-browser-evidence.cjs --input=<原始.json> --log=<原始.log> --gate=EG3 --type=BROWSER_RENDER_PASS --exit-code=0 --out=<新.json>` 将已有实际执行的浏览器子集转换为本schema。`--exit-code`须是已观察到的采集器退出码；工具不会启动浏览器或推断执行时间。命令、cwd和起止时间取原报告，所有记录的文件指纹须与当前字节相同，原始日志须存在。退出码与scope verdict不一致、缺版本或漂移均拒绝；输出已存在也拒绝覆写。
+`node tools/verify/port-gap/port-gap-browser-evidence.cjs --input=<原始.json> --log=<原始.log> --gate=EG3 --type=BROWSER_RENDER_PASS --exit-code=0 --out=<新.json>` 将已有实际执行的浏览器子集转换为本schema。`--exit-code`须是已观察到的采集器退出码；工具不会启动浏览器或推断执行时间。命令、cwd和起止时间取原报告，所有记录的文件指纹须与当前字节相同，原始日志须存在。退出码与scope verdict不一致、缺版本或漂移均拒绝；输出已存在也拒绝覆写。
 
 计数单位为浏览器场景行，嵌套断言不重复计数；原始FAIL/NOT_RUN行不会被丢弃，始终subset=true/completed=false。混合输入仍明确披露合成触点，不能据此认证物理设备或真实后台hidden；GPU分配量保持unavailable。规范化只是保留原证据及其范围，不能替代完整EG验收。当前规范化子集和完整gate未完成状态见[报告索引](../evidence/port-gap/README.md)。
 
@@ -92,7 +92,7 @@ node tools/verify/port-gap-candidate-snapshot.cjs check --snapshot=<file.json> [
 
 ## 回归验证
 
-[port-gap-evidence-tooling.test.ts](../../test/smoke/port-gap-evidence-tooling.test.ts)（Jest，临时目录夹具，不触碰仓库）：快照工具覆盖同版本源码漂移、产物字节漂移、产物删除、loadUrl 与 AIR 身份输入变化、非 git 环境退化；schema 覆盖 14 类虚假/缺披露报告的逐规则拒绝与诚实 NOT_RUN 放行。`port-gap-evidence-schema.cjs --selftest` 提供无 Jest 的等价自检。
+[port-gap-evidence-tooling.test.ts](../../test/evidence/port-gap-evidence-tooling.test.ts)（Jest，临时目录夹具，不触碰仓库）：快照工具覆盖同版本源码漂移、产物字节漂移、产物删除、loadUrl 与 AIR 身份输入变化、非 git 环境退化；schema 覆盖 14 类虚假/缺披露报告的逐规则拒绝与诚实 NOT_RUN 放行。`port-gap-evidence-schema.cjs --selftest` 提供无 Jest 的等价自检。
 
 ## S0历史批次边界
 

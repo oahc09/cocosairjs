@@ -11,7 +11,7 @@ The source container is fetched once and retained as raw GLB bytes. `window.__li
 The focused browser regression uses the existing bundle and a read-only temporary example server:
 
 ```bash
-node tools/verify/competitive-animation-browser.cjs --engine=all --screenshots=output/playwright/competitive-animation
+node tools/verify/competitive/competitive-animation-browser.cjs --engine=all --screenshots=output/playwright/competitive-animation
 ```
 
 Run from the repository root with Playwright and its matching browser binaries available. The verifier covers both local models, native completion/looping, pause/resume, Fox clip switching, pose/Morph differences, shared resources, private material variants and rendered canvas changes. It binds the bundle SHA-256 and rejects a concurrent rebuild; it never builds or writes canonical evidence. Screenshots are optional.

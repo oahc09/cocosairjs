@@ -1,0 +1,137 @@
+{
+  "task_id": "pr131-cold-B1-20270102",
+  "scenario_id": "B1",
+  "metric_version": "air-document-input-1",
+  "started_at": "2027-01-02T14:36:00.827Z",
+  "snapshot_hash": "0fe055a7e3ee739903b82a443525bb1a147e7af20dc357e6f62c52f98e9a6bbe",
+  "source_snapshot_hash": "1e9c6637a512b819e822d8d06ea64d444c1e5640f35c48134f70fe80a5363e19",
+  "scenario_fixture_hash": "37604a27b0a77e634dbfac285bdbaa8c84a10c2c84229b9fd7fe1e23a76c3a85",
+  "question_hash": "56e885d6561733e853ec6a075cfb7824c3fe15a55f4745b1a354ce37d0f26796",
+  "read_protocol_hash": "15cb41ae79f3c5e9ac24b3812f0f89713e282803479c9f1e4f1f7f74fb6edb0b",
+  "notes": [
+    "Fresh original-cloud Profile A cold read on the frozen PR candidate, not an engine or hardware acceptance. The first init returned read-only filesystem and no question or material and is retained as a failed call below."
+  ],
+  "reads": [
+    {
+      "path": "skills/cocosair/SKILL.md",
+      "content_hash": "c8fe00387e77e1da67891d4cb46ac5a7958fb5a739c437bf9661489d44d45f65",
+      "read_chars": 4087,
+      "read_bytes": 4189,
+      "whole_file": true,
+      "fragments": [],
+      "payload": "payloads/01.txt",
+      "observed_at": "2027-01-02T14:36:17.891Z",
+      "received_complete": true,
+      "received_untruncated": true,
+      "tool_chunk_id": "3e6d59"
+    },
+    {
+      "path": "skills/cocosair-rendering/SKILL.md",
+      "content_hash": "98126cf5af3023c296f4face985df3f3b2e8416718675ca1364248c0f0e45eed",
+      "read_chars": 3857,
+      "read_bytes": 3951,
+      "whole_file": true,
+      "fragments": [],
+      "payload": "payloads/02.txt",
+      "observed_at": "2027-01-02T14:36:24.454Z",
+      "received_complete": true,
+      "received_untruncated": true,
+      "tool_chunk_id": "b18265"
+    },
+    {
+      "path": "skills/cocosair-rendering/references/lighting-units.md",
+      "content_hash": "4008359e0472e965874a8a164b5d0bc4709c1bca24d08f6b68ae92ecd20132c1",
+      "read_chars": 14228,
+      "read_bytes": 14228,
+      "whole_file": true,
+      "fragments": [],
+      "payload": "payloads/03.txt",
+      "observed_at": "2027-01-02T14:36:35.188Z",
+      "received_complete": true,
+      "received_untruncated": true,
+      "tool_chunk_id": "3a86ec"
+    },
+    {
+      "path": "skills/cocosair-rendering/references/shadow-matrix.md",
+      "content_hash": "9257147cb7f00db9d946ec38b58742f545eb3f414f12789469f4709e40f71d7c",
+      "read_chars": 14073,
+      "read_bytes": 14073,
+      "whole_file": true,
+      "fragments": [],
+      "payload": "payloads/04.txt",
+      "observed_at": "2027-01-02T14:36:42.072Z",
+      "received_complete": true,
+      "received_untruncated": true,
+      "tool_chunk_id": "386bb6"
+    },
+    {
+      "path": "skills/cocosair-rendering/references/quick-start.md",
+      "content_hash": "74e68ed95da14fb2504c79fe21b765f05330e21d2e3035151db84a2e43b10214",
+      "read_chars": 3686,
+      "read_bytes": 3686,
+      "whole_file": true,
+      "fragments": [],
+      "payload": "payloads/05.txt",
+      "observed_at": "2027-01-02T14:36:53.686Z",
+      "received_complete": true,
+      "received_untruncated": true,
+      "tool_chunk_id": "2d2a33"
+    }
+  ],
+  "l0_hash": "76aa6a1614bfd5c92fba443d217065c4a3f1777799ff2abf76d2054a82cb6137",
+  "answer_artifact": "answer.md",
+  "answer_hash": "8d117628e44548c4bfdc8c108ceab22e1f954330a7d46569e02652c1c6557470",
+  "answer_sealed_at": "2027-01-02T14:37:39.447Z",
+  "l0_received_complete": true,
+  "l0_received_untruncated": true,
+  "l0_tool_chunk_id": "a4f25a",
+  "complete": true,
+  "outcome": "success",
+  "ended_at": "2027-01-02T14:38:24.424817Z",
+  "operator": "Independent cold native assistant reader, fresh context, same deployment with no override; exact model build not exposed.",
+  "answer_checks": [
+    {
+      "id": "lighting-units",
+      "passed": true,
+      "evidence": "- `DirectionalLight.illuminance` 是照度，HDR 单位 Lux（lx），默认 65000；HDR 写入 UBO 时乘 `camera.exposure`，LDR 使用 `illuminanceLDR` 直接值，不再次乘曝光。`Ambient.skyIllum` 同样在 HDR 乘曝光，LDR 直接取 `skyIllumLDR`。先确认实际 `pipelineSceneData.isHDR`，因为 `illuminance` getter 根据 HDR/LDR 选不同的存储槽；切换模式时不要把相同数字当成同等视觉亮度。标准曝光 `1.0 / 38400.0`，方向光的组件 LDR 默认 `65000 * standardExposureValue`。\n- Point / Sphere / Spot 局部光使用 `luminousFlux`（光通量，lm）或 `luminance`（亮度，cd/m²/nit），默认 `PhotometricTerm.LUMINOUS_FLUX`；不要把方向光 lx 直接当作局部光 lm 或 nit。HDR `luminousFlux` setter 除以 `nt2lm(size) = 4 * PI * PI * size * size` 转换为 luminance；Point 使用 size=1.0，Sphere/Spot 使用自身 `_size`（默认 0.15）。HDR 局部光 UBO 为 `luminance * camera.exposure * standardLightMeterScale`，标准计量缩放 10000.0 对三类局部光都适用；LDR setter 直接储存 LDR scalar，UBO 取 `luminanceLDR`，不重复乘曝光或 10000。另检查 range、Spot 的 angle/attenuation、颜色温度和材质。`Light.color` 必须是 `Color` 对象且 RGB 为 0..255，内部才除以 255；传错类型会报 `AIR_E_LIGHT_TYPE`。"
+    },
+    {
+      "id": "exposure-slots",
+      "passed": true,
+      "evidence": "- `DirectionalLight.illuminance` 是照度，HDR 单位 Lux（lx），默认 65000；HDR 写入 UBO 时乘 `camera.exposure`，LDR 使用 `illuminanceLDR` 直接值，不再次乘曝光。`Ambient.skyIllum` 同样在 HDR 乘曝光，LDR 直接取 `skyIllumLDR`。先确认实际 `pipelineSceneData.isHDR`，因为 `illuminance` getter 根据 HDR/LDR 选不同的存储槽；切换模式时不要把相同数字当成同等视觉亮度。标准曝光 `1.0 / 38400.0`，方向光的组件 LDR 默认 `65000 * standardExposureValue`。\n- Point / Sphere / Spot 局部光使用 `luminousFlux`（光通量，lm）或 `luminance`（亮度，cd/m²/nit），默认 `PhotometricTerm.LUMINOUS_FLUX`；不要把方向光 lx 直接当作局部光 lm 或 nit。HDR `luminousFlux` setter 除以 `nt2lm(size) = 4 * PI * PI * size * size` 转换为 luminance；Point 使用 size=1.0，Sphere/Spot 使用自身 `_size`（默认 0.15）。HDR 局部光 UBO 为 `luminance * camera.exposure * standardLightMeterScale`，标准计量缩放 10000.0 对三类局部光都适用；LDR setter 直接储存 LDR scalar，UBO 取 `luminanceLDR`，不重复乘曝光或 10000。另检查 range、Spot 的 angle/attenuation、颜色温度和材质。`Light.color` 必须是 `Color` 对象且 RGB 为 0..255，内部才除以 255；传错类型会报 `AIR_E_LIGHT_TYPE`。"
+    },
+    {
+      "id": "main-light",
+      "passed": true,
+      "evidence": "- legacy forward 普通方向光只有一个 `renderScene.mainLight` 真正参与照明及方向光阴影。第二盏普通方向光不是叠加填充光，可能出现 `[AIR_W_DIRECTIONAL_LIGHT_LIMIT]`。使用 `inspectAirDirectionalLights(scene)`，确认 `status: 'available'`、`mainLight`、`lights[].effective` 和 `ordinaryDirectionalCapacity: 1`；最后激活的普通方向光成为实际 mainLight（见 `quick-start.md`）。检查目标灯是否真正有效以及光照方向。需要独立补光可考虑 Point/Sphere/Spot 的合适单位与范围；custom pipeline/ranged directional 不属于该 ordinary mainLight 合同。"
+    },
+    {
+      "id": "shadow-support",
+      "passed": true,
+      "evidence": "| 灯光 | Planar | ShadowMap |\n| --- | --- | --- |\n| main DirectionalLight | 按主灯方向投影到单一平面 | 支持，fixed-area 或 CSM（需 CSM supported） |\n| SpotLight | 不支持 | `shadowEnabled` 时有支持路径，但历史该轮没有单独采样验证 |\n| PointLight | 不支持 | 不支持（`AIR_SHADOW_POINT_UNSUPPORTED`），不能拿 Spot 运行结果替代 |\n| SphereLight | 不支持 | 默认无 sphere shadow 路径 |\n| RangedDirectionalLight | 非主灯投影源 | 无默认主灯阴影合同 |\n| Ambient | 无 | 无 |\n\nPlanar 原生路径存在，但历史 ROI 未得到可判定像素变化（`AIR_SHADOW_PLANAR_ROI_NOT_VERIFIED`），并非已验证通过；检查投影平面 normal、distance、planeBias、投影范围和主灯方向。Spot 有 ShadowFlow 收集路径，但 `AIR_SHADOW_SPOT_RUNTIME_NOT_SAMPLED`。ShadowFlow 的 Spot 数量受 `shadowInfo.maxReceived` 限制（默认4）。"
+    },
+    {
+      "id": "switches-and-bounds",
+      "passed": true,
+      "evidence": "1. `scene.globals.shadows.enabled = true`（全局默认 false）。\n2. `scene.globals.shadows.type = 1`，即 `ShadowType.ShadowMap`；Planar=0，内部 none=2，勿假设默认值或将内部状态当公开枚举；`ShadowType` 不属于此文档观察的 bundle 顶层 export。ShadowFlow 如果全局 disabled 或 type 不是 ShadowMap 就提前返回。\n3. 真正的主方向光 `light.shadowEnabled = true`（默认 false）。只打开非 mainLight 不会产生主方向光 ShadowMap。\n4. 投射者 `caster.shadowCastingMode = MeshRenderer.ShadowCastingMode.ON`（默认 OFF）；接收者 `receiver.receiveShadow = true`。投射物和接收物应当有真实几何、有效 bounds、激活并处于可见层，方向阴影剔除会跳过无有效 bounds 的模型。核对接收材质的实际光照/阴影表现，例如使用文档 Quick Start 的 `builtin-standard`。"
+    },
+    {
+      "id": "evidence-limits",
+      "passed": true,
+      "evidence": "用同一相机和曝光构造主方向光、悬空 box 和可接收的地面，记录 HDR/LDR、`inspectAirDirectionalLights(scene)`、全部开关和 shadowDistance；逐一切换全局 enabled、主灯 shadowEnabled、caster casting mode、receiver receiveShadow，对比相同 ROI 的亮度/阴影像素，检查灯光方向与 bounds。只应在当前候选、实际 WebGL2 运行并有可辨别像素差之后才报告 PASS。文档给出的主光 ShadowMap 浏览器像素依据仅限历史 `examples/campfire-night/` 固定场景及当时 fingerprint；Planar、Spot 上述历史证据不完整。源代码导出、bundle 可达、配置成功不是当前场景运行证明（`skills/cocosair/SKILL.md`）。本次仅阅读冻结文档，未执行源码或实际场景，不宣称运行已验证。"
+    }
+  ],
+  "failed_calls": [
+    {
+      "operation": "init",
+      "tool_chunk_id": "274cc9",
+      "exit_code": 1,
+      "error": "EROFS creating local trial directory",
+      "question_received": false,
+      "document_payload_received": false
+    }
+  ],
+  "init_tool_chunk_id": "3478d0",
+  "answer_write_tool_chunk_id": "fcc1f1",
+  "seal_tool_chunk_id": "575c8d"
+}

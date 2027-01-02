@@ -2,7 +2,7 @@
 
 独立可选原型，**不改变默认渲染、不导出到 `src/air/index.ts`、不是正式公共 API**。
 实现位于 `src/air/rendering/ssgi-prototype.ts`（纯 CPU 参考 + GLSL 片段字符串），
-回归在 `test/smoke/ssgi-prototype.test.ts`（R11–R14）。正式公共 API / 默认启用须另行批准。
+回归在 `test/unit/ssgi-prototype.test.ts`（R11–R14）。正式公共 API / 默认启用须另行批准。
 
 屏幕空间 GI 只能看到屏幕内辐射：离屏与被遮挡的发光体不贡献，圆盘内薄遮挡物
 无可见性射线会漏光。它不是完整 GI，不得包装成完整全局光照。
@@ -60,7 +60,7 @@ ssgi.setMode('off'); // 无 GI；切换模式自动清历史
 
 ## 量化证据（CPU 参考，48×36 合成 G-buffer，确定性 seed）
 
-`npx jest test/smoke/ssgi-prototype.test.ts`，7/7 通过。
+`npx jest test/unit/ssgi-prototype.test.ts`，7/7 通过。
 
 | 项                           | 实测                                                                                                                                            | 目标/判据            |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |

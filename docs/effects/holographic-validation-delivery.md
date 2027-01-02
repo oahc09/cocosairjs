@@ -80,7 +80,7 @@ CPU更新中位数约0.06–0.10ms；mobile实际DPR2/backing780×1688/COI=true�
 
 E03解析子集六维PASS，Agent Gate NOT_RUN。独立完整Wave2采用三个叶级Gate及当前Wave1前置，不用本例PASS替代其他效果。
 
-只读复核：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders-wave2-gate.cjs --verify=docs/evidence/shaders-absorption/e03-holographic-current-gate.json`。原始collector `--verify=<raw.json>` 重算来源、PNG和数值。所有旧报告、日志、OS回执和获取失败记录保留。
+只读复核：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders/shaders-wave2-gate.cjs --verify=docs/evidence/shaders-absorption/e03-holographic-current-gate.json`。原始collector `--verify=<raw.json>` 重算来源、PNG和数值。所有旧报告、日志、OS回执和获取失败记录保留。
 
 ## 13. Known limitations
 

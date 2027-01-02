@@ -4,7 +4,7 @@ Decision: **BLOCKED** for T33. The independent CPU reference and native storage 
 
 ## Actual source/data path
 
-The source anchors and SHA-256s for the inspected checkout are emitted by `tools/verify/upstream-probe-research.cjs`:
+The source anchors and SHA-256s for the inspected checkout are emitted by `tools/verify/upstream/upstream-probe-research.cjs`:
 
 1. [`Vertex`](../../src/cocos/gi/light-probe/delaunay.ts) serializes position, normal and `Vec3[] coefficients`. [`LightProbesData`](../../src/cocos/gi/light-probe/light-probe.ts) owns probe vertices and tetrahedra, initializes nine coefficient slots and barycentrically interpolates them. This is not a cubemap/mipmap asset.
 2. [`LightProbeInfo.data`](../../src/cocos/scene-graph/scene-globals.ts) stores that data in scene globals and forwards it to the render-scene resource. Bake-finished notifications and data consumers do not establish a runtime capture/baking producer.
@@ -56,9 +56,9 @@ This conversion compensates the rounded consumer basis; it does not reproduce a 
 From the repository root, with the existing installed dependencies:
 
 ```sh
-node --test tools/verify/upstream-probe-sh-reference.test.cjs tools/verify/upstream-experiment-browser.test.cjs
-node node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/smoke/upstream-probe-sh-storage.test.ts
-node tools/verify/upstream-probe-research.cjs
+node --test tools/verify/upstream/upstream-probe-sh-reference.test.cjs tools/verify/upstream/upstream-experiment-browser.test.cjs
+node node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/evidence/upstream-probe-sh-storage.test.ts
+node tools/verify/upstream/upstream-probe-research.cjs
 ```
 
 The first command covers 4π area sums across resolutions, constant HDR RGB/DC and higher-order zeros, all nine basis Gram-matrix entries, a directional linear/quadratic environment under an arbitrary proper rotation, Cocos storage round-trip, finite-resolution counterexample and invalid input rejection. The second checks the actual native SH basis/convolution/packing/evaluation and source-bound camera orientations. These do not initialize a real browser/device. The final command emits read-only source fingerprints and numerical observations to stdout; it deliberately retains decision BLOCKED even when its CPU checks succeed. Preserve the output and logs under `output/upstream-update/m3-experiments/` without overwriting prior failed attempts.
@@ -78,7 +78,7 @@ Serve the repository with an authorized local static HTTP server and open [`upst
 The shared U08 collector executes this existing fixture, rather than substituting its CPU reference for GPU capture:
 
 ```sh
-node tools/verify/upstream-experiment-browser.cjs --browser=chromium --out=output/upstream-update/m3-experiments/new-chromium
+node tools/verify/upstream/upstream-experiment-browser.cjs --browser=chromium --out=output/upstream-update/m3-experiments/new-chromium
 ```
 
 Repeat with explicit `--browser=firefox` and `--browser=webkit`, each with a new directory, after the environment is authorized and ready. The invocation also runs the nine depth configurations described in [the depth protocol](upstream-depth-experiments.md#executable-browser-collection-protocol); there is no hidden subset that can be called a complete collection. It uses the shared example server and established browser launcher, a fresh page/context for this fixture, clicks its actual Run button, and waits for the real terminal report. Neither a CPU report writer nor the CLI's `--help`/`--record-not-run` path initializes a browser.

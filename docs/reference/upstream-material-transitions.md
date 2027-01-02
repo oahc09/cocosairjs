@@ -5,7 +5,7 @@ This is prepared, **not-run browser verification** for U02/T09 and U04/T16. It s
 Run each supported browser explicitly with a fresh output directory:
 
 ```bash
-node tools/verify/upstream-material-transitions.cjs --browser=chromium --out=output/new-material-transition-attempt
+node tools/verify/upstream/upstream-material-transitions.cjs --browser=chromium --out=output/new-material-transition-attempt
 ```
 
 The fixture uses native material instances, the real glTF material builder, a fixed RGBA8 96 × 96 single-sample target, the original local checker and crystal assets, fixed light/camera parameters and controlled zero-time native frames. It does not modify the default tone mapper or runtime. There is no animation or physics in this fixture; zero-time stepping is not a general guarantee that application callbacks are side-effect free.

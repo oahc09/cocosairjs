@@ -39,6 +39,6 @@ app.run(scene);
 
 示例：`npm run dev -- --example instance-batch` 后打开 `http://127.0.0.1:7454/instance-batch/`。可操作扩容、范围更新、零实例、恢复和点击选择。
 
-CPU：`npx jest --runInBand --runTestsByPath test/smoke/instance-batch-data.test.ts`。
+CPU：`npx jest --runInBand --runTestsByPath test/unit/instance-batch-data.test.ts`。
 
 浏览器：`node tools/verify/instance-batch.cjs --out=output/new-instance-attempt`，可用 `--bundle=<candidate.js>` 选择候选。需要 Playwright、浏览器和 pngjs；示例转译还需 esbuild。脚本记录实际 `drawElementsInstanced` 的索引/实例数量、颜色像素、范围更新、包围盒/拾取、扩容、零实例、HDR 和借用资源复用，写新目录并保留失败，不发布 Gallery 规范证据。

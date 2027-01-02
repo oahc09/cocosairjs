@@ -31,6 +31,25 @@ try {
 } catch (error) {
     failures.push('coverage --check failed: report, specs and runtime evidence must agree');
 }
+// Evidence freshness is a release requirement; everyday Jest only keeps the audit's structural rules.
+const auditDir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'air-release-audit-'));
+try {
+    const auditOut = path.join(auditDir, 'audit.json');
+    execFileSync(
+        process.execPath,
+        [path.join(root, 'tools/examples/spec-compliance-audit.cjs'), '--warn-ok', '--out=' + auditOut],
+        { cwd: root, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 },
+    );
+    const { examples, fail, byRule } = JSON.parse(fs.readFileSync(auditOut, 'utf8')).summary;
+    requireCheck(
+        examples > 0 && fail === 0,
+        `example evidence audit: ${fail} fail in ${examples} examples ${JSON.stringify(byRule)}`,
+    );
+} catch (error) {
+    failures.push('example evidence audit did not complete: ' + error.message);
+} finally {
+    fs.rmSync(auditDir, { recursive: true, force: true });
+}
 const licenseAudit = require('./verify-licenses.cjs').check();
 for (const failure of licenseAudit.failures) failures.push(`license: ${failure}`);
 const requiredEvidence = [

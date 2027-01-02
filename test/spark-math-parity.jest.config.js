@@ -1,6 +1,6 @@
 // SPK-04 math-parity 专用 jest 配置。
-// 独立于根 jest.config.js：默认 testMatch（test/smoke/*.test.ts）不受影响，
-// `npm test` 不会跑到本用例；仅由 tools/verify/spark-math-parity.cjs 显式调用。
+// 独立于根 jest.config.js：默认 testMatch（test/{unit,contract,evidence,smoke}/*.test.ts）不受影响，
+// `npm test` 不会跑到本用例；仅由 tools/verify/spark/spark-math-parity.cjs 显式调用。
 //
 // 唯一新增的解析规则是把 `three` 指向「隔离参考安装」
 // output/spark-math-parity/node_modules/three（npm install --prefix，不进仓库根 node_modules）。
@@ -20,7 +20,7 @@ if (!fs.existsSync(threeEntry)) {
     throw new Error(
         `[spark-math-parity] 未找到隔离的 Three.js 参考安装：${threeEntry}\n` +
             `请先执行： npm install three@0.180.0 --prefix output/spark-math-parity --no-save --no-package-lock\n` +
-            `或直接运行： node tools/verify/spark-math-parity.cjs（该工具会自动补装）`,
+            `或直接运行： node tools/verify/spark/spark-math-parity.cjs（该工具会自动补装）`,
     );
 }
 

@@ -29,7 +29,7 @@ for a visually accepted effect.
    viewport/DPR, frame identifiers, immutable captures and actual differences.
    Keep cloud software, hardware and full art approval distinct.
 
-The repository [original halo and rain pilots](../../../tools/verify/vfx-review/README.md)
+The repository [original halo and rain pilots](https://github.com/oahc09/cocosairjs/blob/main/tools/verify/vfx-review/README.md)
 use only AIR and procedural geometry. A local package workflow can implement
 the same checks without the source-tree fixture. For exact-clock precedent,
 see [Evolution Loop C0](https://github.com/oahc09/cocosairjs-evolution-loop/blob/main/pilots/controls/capture-clock/README.md).

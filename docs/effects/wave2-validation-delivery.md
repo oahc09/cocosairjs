@@ -80,7 +80,7 @@ mobile为CSS390×844、DPR2、backing780×1688，真实HTTP隔离COI=true；不�
 Wave2冻结Engine范围PASS，nextWaveEligible=true，projectCompleted=false，Agent Gate NOT_RUN。
 E03前四个attempt、E04/E05旧失败和获取失败记录没有删除或重写；Holographic旧collector exit0不被冒称为完整Gate。
 
-只读复核：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders-wave2-gate.cjs --verify-wave=docs/evidence/shaders-absorption/wave2-current-gate.json`。
+只读复核：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders/shaders-wave2-gate.cjs --verify-wave=docs/evidence/shaders-absorption/wave2-current-gate.json`。
 该入口重新检查Wave1前置、三个叶级Gate、当前源码/参考/PNG、OS退出/命令、范围计数和状态；不启动浏览器、构建、安装或写报告。
 
 ## 13. Known limitations

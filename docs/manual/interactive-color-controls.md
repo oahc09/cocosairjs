@@ -21,9 +21,9 @@
 负例复用已有当前HDR/颜色合同（undefined枚举、重复解码、数据纹理sRGB）与[误用诊断](interactive-diagnostics.md)（base override、函数型EffectAsset、绑定冲突）。函数工厂必须置于纯JSON之外；当前增量只修可选effect-layout，不给运行时新增替身框架。
 
 ```powershell
-node tools/verify/interactive-water-browser.cjs --out=<new.json>
-node tools/verify/interactive-color-compare-browser.cjs --out=<new.json>
-node tools/verify/interactive-color-compare-audit.cjs --report=<report.json> --out=<new-audit.json>
+node tools/verify/interactive/interactive-water-browser.cjs --out=<new.json>
+node tools/verify/interactive/interactive-color-compare-browser.cjs --out=<new.json>
+node tools/verify/interactive/interactive-color-compare-audit.cjs --report=<report.json> --out=<new-audit.json>
 ```
 
 归档的 S2 报告使用 `.json.gz` 无损压缩，审计命令的 `--report` 也接受该路径；完整 RGBA 数组与 PNG 仍可独立复核。压缩记录见[证据目录说明](../evidence/examples/interactive-engine-improvements/README.md)。

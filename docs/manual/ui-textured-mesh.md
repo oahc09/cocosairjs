@@ -26,4 +26,4 @@ mesh.setGeometry({
 
 组件持有SpriteFrame、原始页及用到的动态图集纹理的独立引用，绑定替换或 `dispose()` 只释放这些引用，不强制销毁共享资源。动态图集保留原始页便于恢复，手动重设同一帧的纹理会保留已用纹理直到解绑；需要立即释放旧纹理时解绑再设置。`dispose()` 幂等，清空几何/渲染数据并使组件终止；后续赋帧或几何抛 `AIR_E_UI_MESH_DISPOSED`。原生节点销毁自动执行；业务仍须维护其他共享资产所有者，不能强制销毁正在被组件使用的帧。
 
-运行验证入口：`node tools/verify/air-ui-mesh-browser.cjs --out=<新.json>`。结果与范围见[实施台账](../../ai/ledgers/port-gap-remediation.md)；声明或headless通过不替代Mask/混排像素。
+运行验证入口：`node tools/verify/air/air-ui-mesh-browser.cjs --out=<新.json>`。结果与范围见[实施台账](../../ai/ledgers/port-gap-remediation.md)；声明或headless通过不替代Mask/混排像素。

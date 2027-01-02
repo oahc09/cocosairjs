@@ -56,7 +56,7 @@ Chromium GPU timestamp 中位数 0.425984/1.564672/0.923648ms；FF/WK 不可用�
 
 2026-10-11 Lead 对当前 SDK 69127f39/5b67a560/b7771393 重新采集：lead-w4-current-sdk-c02-functional-attempt1 UTC08:10:36.349–08:11:16.375；performance-attempt1 UTC08:12:52.703–08:14:25.051。两个 OS 自然 exit0/signal=null/error=null/inputsUnchanged=true，34+6 同闭包；39视觉/48PNG/342边界/18非法/300资源/3resize/九性能窗口，2901稳态帧，44类实际报告篡改全部拒收。未修改效果算法、母 oracle、SDK 或旧报告。当前只读入口改用 `shaders-film-neon-gate.cjs --verify=docs/evidence/shaders-absorption/c02-film-neon-current-sdk-gate.json`。
 
-只读复核：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders-film-neon-gate.cjs --verify=docs/evidence/shaders-absorption/c02-film-neon-current-gate.json`。冻结 example.json/README 的采证前 NOT_RUN 说明保留；当前裁定以此 Gate 为准，Gallery metadata 保持 draft，不能当公开资料 Agent 或独立 Gallery 验收。
+只读复核：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders/shaders-film-neon-gate.cjs --verify=docs/evidence/shaders-absorption/c02-film-neon-current-gate.json`。冻结 example.json/README 的采证前 NOT_RUN 说明保留；当前裁定以此 Gate 为准，Gallery metadata 保持 draft，不能当公开资料 Agent 或独立 Gallery 验收。
 
 ## 13. Known limitations
 

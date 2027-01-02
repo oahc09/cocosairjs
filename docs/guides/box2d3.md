@@ -68,11 +68,11 @@ npm run build:dts
 官方清单固定为 147 个注册案例，包含 Replay Viewer；原始案例与模拟逻辑直接编译，桌面宿主由浏览器替代。
 
 ```powershell
-node tools/verify/box2d3-native.mjs
+node tools/verify/box2d3/box2d3-native.mjs
 # 使用配置好的 Playwright 依赖与浏览器；按需设置 NODE_PATH 和 PLAYWRIGHT_BROWSERS_PATH
-node tools/verify/box2d3.cjs --engine=chromium --scope=all
-node tools/verify/box2d3.cjs --engine=firefox --scope=all
-node tools/verify/box2d3.cjs --engine=webkit --scope=all
+node tools/verify/box2d3/box2d3.cjs --engine=chromium --scope=all
+node tools/verify/box2d3/box2d3.cjs --engine=firefox --scope=all
+node tools/verify/box2d3/box2d3.cjs --engine=webkit --scope=all
 ```
 
 专项工具只写 `output/box2d/acceptance/` 的新目录，保存每个官方案例的原始观察、截图、结果和原生资源释放值，

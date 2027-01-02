@@ -13,7 +13,7 @@ The separate `window.__lifecycle()` acceptance path destroys both instances and 
 Focused public-brief acceptance uses the current bundle without rebuilding:
 
 ```bash
-node tools/verify/competitive-character-browser.cjs --engine=chromium --channel=chrome --soak=120 --screenshots=output/playwright/competitive-character
+node tools/verify/competitive/competitive-character-browser.cjs --engine=chromium --channel=chrome --soak=120 --screenshots=output/playwright/competitive-character
 ```
 
 Run from the repository root with Playwright resolvable and the selected browser installed. The public benchmark uses system Chrome with hardware WebGL2; a software headless-shell renderer is a different performance environment and can fail the 30fps gate. The verifier records the actual renderer, tests both directions of clip isolation, checks one successful asset request through reset, compares character regions with the HUD hidden, and reads native skin poses.

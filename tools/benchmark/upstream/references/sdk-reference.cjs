@@ -749,8 +749,8 @@ function prepareSDKConsumer(config) {
         fixtureSource: {
             path: config.engine === 'cocosair' ? fixturePath : 'sdk-reference.cjs#threeTypeFixture',
             sha256: config.engine === 'cocosair' ? sha(original) : sha(threeTypeFixture.toString()),
-            verifierPath: 'tools/verify/upstream-sdk-contracts.cjs',
-            verifierSha256: sha(fs.readFileSync(path.join(repoRoot, 'tools/verify/upstream-sdk-contracts.cjs'))),
+            verifierPath: 'tools/verify/upstream/upstream-sdk-contracts.cjs',
+            verifierSha256: sha(fs.readFileSync(path.join(repoRoot, 'tools/verify/upstream/upstream-sdk-contracts.cjs'))),
             originalNegativeCases:
                 config.engine === 'cocosair'
                     ? (original.match(/@ts-expect-error/g) || []).length

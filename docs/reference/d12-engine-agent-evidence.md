@@ -14,9 +14,9 @@
 MRT 像素标记全部匹配，才接受。记录逐阶段 SHA-256、源及 readback。
 `cold/prewarm` 各自保留证据，不把页面重建当作物理驱动冷缓存。
 
-- CPU 负例：`node --test tools/verify/shader-preflight-evidence.test.cjs`。
+- CPU 负例：`node --test tools/verify/shaders/shader-preflight-evidence.test.cjs`。
 - 浏览器：使用同一次构建的 SDK、shader-preflight 与 source-binding，
-  运行 `node tools/verify/shader-preflight-browser.cjs --out=output/d12-shader-native --browser=chromium --compare-first-frame=1`。
+  运行 `node tools/verify/shaders/shader-preflight-browser.cjs --out=output/d12-shader-native --browser=chromium --compare-first-frame=1`。
 - 候选 helper 的 3 组 Node 断言通过（包含多种篡改、遗漏、错误阶段/链接/绘制/读回拒绝）；真实改后浏览器入口尚未复跑。
   WebGPU/WGSL 实际转译和物理 GPU 性能不在该 WebGL2 证据的声明范围。
 

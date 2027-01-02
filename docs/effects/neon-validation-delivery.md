@@ -68,7 +68,7 @@ Gallery 已登记 Neon，175 个已有条目逐项保持不变。桥接代码存
 
 E04 六维范围 PASS，Agent Gate NOT_RUN，Wave 2 整体未通过。E03/E05 继续实施，不进入 Wave 3。旧 attempt1/2 均原样保留为 FAIL，Gate 指向补偿它们的当前功能实测；原始日志、OS 回执及冻结输入可独立核对。
 
-只读复核：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders-neon-browser.cjs --verify=<功能或性能报告>`。生成报告的 `--out` 写新文件；性能必须持 Lead 授权并串行运行。小型正式 Gate 和审计可由 `output/shaders-absorption/lead-w2-e04-finalize.cjs` 重建到新输出路径，现有路径使用 wx，不覆盖历史。
+只读复核：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders/shaders-neon-browser.cjs --verify=<功能或性能报告>`。生成报告的 `--out` 写新文件；性能必须持 Lead 授权并串行运行。小型正式 Gate 和审计可由 `output/shaders-absorption/lead-w2-e04-finalize.cjs` 重建到新输出路径，现有路径使用 wx，不覆盖历史。
 
 ## 13. Known limitations
 

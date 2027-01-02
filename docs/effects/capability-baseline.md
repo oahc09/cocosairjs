@@ -54,7 +54,7 @@ E01 seed是浮点域位移且没有time；不得把泛用sin hash称为上游噪
 | target | `createAirRenderTarget(options: AirRenderTargetOptions): AirRenderTarget` | [src/air/rendering/render-target.ts](../../src/air/rendering/render-target.ts) | SOURCE_AND_SDK_DECLARED |
 | clock | `createStepClock(options?: {frameRate?:number` | [src/air/step-clock.ts](../../src/air/step-clock.ts) | SOURCE_AND_SDK_DECLARED |
 | session | `createSessionScope(): AirSessionScope` | [src/air/session-scope.ts](../../src/air/session-scope.ts) | SOURCE_AND_SDK_DECLARED |
-| input | `input.on/off(Input.EventType, callback, target?)` | [src/air/action-input.ts](../../src/air/action-input.ts) | SOURCE_AND_SDK_DECLARED |
+| input | `input.on/off(Input.EventType, callback, target?)` | [src/air/input/action-input.ts](../../src/air/input/action-input.ts) | SOURCE_AND_SDK_DECLARED |
 | resize | `AirAppOptions.pixelRatioCap?:number` | [src/air/bootstrap.ts](../../src/air/bootstrap.ts) | SOURCE_AND_SDK_DECLARED |
 | color-alpha | `validateAirTextureColorContract(input:{format?:Format|PixelFormat` | [src/air/rendering/color-contract.ts](../../src/air/rendering/color-contract.ts) | SOURCE_AND_SDK_DECLARED |
 | shader-math | `Engine-native self-contained GLSL3 fragment: dFdx/dFdy/fwidth, texture/textureLod/texelFetch` | [tools/build/effect-json.mjs](../../tools/build/effect-json.mjs) | SOURCE_AND_SDK_DECLARED |
@@ -196,7 +196,7 @@ input.on/off(Input.EventType, callback, target?); createActionInput(options:{sta
 - Native TOUCH may include mouse emulation; report actual event method/isTrusted/pointer protocol, do not equate synthetic injection with physical touch.
 - DOM PointerEvent high-rate/coalesced collection optional and must feature-detect; listener attach/off balanced even pause/reset/destroy.
 
-来源：[src/air/action-input.ts](../../src/air/action-input.ts)；已有说明：[docs/manual/interactive-input.md](../../docs/manual/interactive-input.md)。本轮仅源码/SDK映射，当前效果EG仍NOT_RUN。
+来源：[src/air/input/action-input.ts](../../src/air/input/action-input.ts)；已有说明：[docs/manual/interactive-input.md](../../docs/manual/interactive-input.md)。本轮仅源码/SDK映射，当前效果EG仍NOT_RUN。
 
 ### resize
 
@@ -303,13 +303,13 @@ WebGL2扩展`EXT_disjoint_timer_query_webgl2`是否设备可用由实际预检�
 | --- | --- | --- | --- |
 | authoring | [tools/build/effect-json.mjs](../../tools/build/effect-json.mjs) | [docs/manual/custom-shaders.md](../../docs/manual/custom-shaders.md) | 不继承PASS |
 | layout-preflight | [tools/debug/effect-layout.ts](../../tools/debug/effect-layout.ts) | [docs/manual/custom-shaders.md](../../docs/manual/custom-shaders.md) | 不继承PASS |
-| multi-pass | [tools/verify/interactive-multipass-browser.cjs](../../tools/verify/interactive-multipass-browser.cjs) | [docs/manual/interactive-multipass.md](../../docs/manual/interactive-multipass.md) | 不继承PASS |
-| geometry | [tools/verify/interactive-geometry-browser.cjs](../../tools/verify/interactive-geometry-browser.cjs) | [docs/manual/interactive-geometry.md](../../docs/manual/interactive-geometry.md) | 不继承PASS |
-| input | [tools/verify/interactive-input-browser.cjs](../../tools/verify/interactive-input-browser.cjs) | [docs/manual/interactive-input.md](../../docs/manual/interactive-input.md) | 不继承PASS |
-| resize | [tools/verify/interactive-container-browser.cjs](../../tools/verify/interactive-container-browser.cjs) | [docs/manual/interactive-container.md](../../docs/manual/interactive-container.md) | 不继承PASS |
-| color | [tools/verify/interactive-color-compare-browser.cjs](../../tools/verify/interactive-color-compare-browser.cjs) | [docs/manual/interactive-color-controls.md](../../docs/manual/interactive-color-controls.md) | 不继承PASS |
-| perf | [tools/verify/interactive-performance.cjs](../../tools/verify/interactive-performance.cjs) | [docs/manual/interactive-performance.md](../../docs/manual/interactive-performance.md) | 不继承PASS |
-| native-target consumer | [tools/verify/interactive-water-browser.cjs](../../tools/verify/interactive-water-browser.cjs) | [docs/manual/interactive-consumer-kit.md](../../docs/manual/interactive-consumer-kit.md) | 不继承PASS |
+| multi-pass | [tools/verify/interactive/interactive-multipass-browser.cjs](../../tools/verify/interactive/interactive-multipass-browser.cjs) | [docs/manual/interactive-multipass.md](../../docs/manual/interactive-multipass.md) | 不继承PASS |
+| geometry | [tools/verify/interactive/interactive-geometry-browser.cjs](../../tools/verify/interactive/interactive-geometry-browser.cjs) | [docs/manual/interactive-geometry.md](../../docs/manual/interactive-geometry.md) | 不继承PASS |
+| input | [tools/verify/interactive/interactive-input-browser.cjs](../../tools/verify/interactive/interactive-input-browser.cjs) | [docs/manual/interactive-input.md](../../docs/manual/interactive-input.md) | 不继承PASS |
+| resize | [tools/verify/interactive/interactive-container-browser.cjs](../../tools/verify/interactive/interactive-container-browser.cjs) | [docs/manual/interactive-container.md](../../docs/manual/interactive-container.md) | 不继承PASS |
+| color | [tools/verify/interactive/interactive-color-compare-browser.cjs](../../tools/verify/interactive/interactive-color-compare-browser.cjs) | [docs/manual/interactive-color-controls.md](../../docs/manual/interactive-color-controls.md) | 不继承PASS |
+| perf | [tools/verify/interactive/interactive-performance.cjs](../../tools/verify/interactive/interactive-performance.cjs) | [docs/manual/interactive-performance.md](../../docs/manual/interactive-performance.md) | 不继承PASS |
+| native-target consumer | [tools/verify/interactive/interactive-water-browser.cjs](../../tools/verify/interactive/interactive-water-browser.cjs) | [docs/manual/interactive-consumer-kit.md](../../docs/manual/interactive-consumer-kit.md) | 不继承PASS |
 
 旧interactive记录仅方法/限制参考；本轮没有解析旧PASS提升新effect。特别是历史WebKit活resize/compositor差异只当复查case，不预判ENGINE_BUG或通用浏览器失败；需当前SDK+控制arm+错误/像素证据再分类。只有Device等源码确认的接口缺口标API_GAP；环境/启动工具故障进INFRA_FAILURE且不影响Engine/Agent成功率分母。
 

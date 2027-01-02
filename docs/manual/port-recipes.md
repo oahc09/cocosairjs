@@ -39,7 +39,7 @@ WebKit 在最小无 SDK 页面和当前配方仍拒绝 pointer lock，当前完�
 
 ```powershell
 $env:NODE_PATH='output/playwright/tooling/node_modules'
-node tools/verify/air-port-recipes-browser.cjs --browser=all --out=output/playwright/new-six-recipes.json
+node tools/verify/air/air-port-recipes-browser.cjs --browser=all --out=output/playwright/new-six-recipes.json
 ```
 
 `--installed` 先本地npm pack，再在自有临时目录离线安装；读取并编译实际包内的这份文档源码，真实TS4.9检查只使用安装包SDK声明。浏览器importmap切到该包编译的runtime，任何仓库/build请求均拒绝。prepack仅从既有构建刷新npm副本；不重建、不发布。退出后清理自有临时消费者，报告保留tarball/source/chunk SHA和原始类型文件清单。

@@ -1,8 +1,8 @@
 'use strict';
 // A bounded ordinary-collector adapter for existing example-owned test controls.
 // This primary-session proof is not the dedicated three-engine Driver Pilot gate.
-const driver = require('./shaders-driver-pilot-browser.cjs');
-const oracle = require('./shaders-driver-pilot-oracle.cjs');
+const driver = require('./shaders/shaders-driver-pilot-browser.cjs');
+const oracle = require('./shaders/shaders-driver-pilot-oracle.cjs');
 const pixelDiagnostics = require('./driver-pixel-diagnostics.cjs');
 const ID = 'shader-driver-pilot';
 const SCHEMA = 'example-driver-primary-probe/1';

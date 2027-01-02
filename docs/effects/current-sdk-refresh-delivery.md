@@ -18,9 +18,9 @@
 
 普通模式 reset 的页面 handler 同步归零后，原生 pacer 可能在 Playwright 下一次 evaluate 前推进时间。新增一次性 click listener 在真实页面 handler 后立即记录 snapshot，严格 `time === 0` 的合同保持不变。随后 E03/E04/E05 三种浏览器的真实功能采集均通过；后续元数据变化另行使这些报告的身份失效。
 
-[当前 SDK 链校验器](../../tools/verify/shaders-current-sdk-wave-chain.cjs) 重新调用叶级生产 validator，核对真实 OS 回执、冻结身份、源码与参考指纹、截图、原始报告篡改审计，以及前置 Wave 的当前路径。Wave3 递归验证当前 Wave2，Wave2 验证当前 Wave1。
+[当前 SDK 链校验器](../../tools/verify/shaders/shaders-current-sdk-wave-chain.cjs) 重新调用叶级生产 validator，核对真实 OS 回执、冻结身份、源码与参考指纹、截图、原始报告篡改审计，以及前置 Wave 的当前路径。Wave3 递归验证当前 Wave2，Wave2 验证当前 Wave1。
 
-[Wave4 当前 SDK 校验器](../../tools/verify/shaders-current-sdk-wave4-gate.cjs) 将四个组合的真实叶级验证与当前 Wave3 链关联。历史 BLOCKED 汇总保留，新的 Gate 使用独立路径。
+[Wave4 当前 SDK 校验器](../../tools/verify/shaders/shaders-current-sdk-wave4-gate.cjs) 将四个组合的真实叶级验证与当前 Wave3 链关联。历史 BLOCKED 汇总保留，新的 Gate 使用独立路径。
 
 ## 5. Tests performed
 

@@ -68,7 +68,7 @@ shader-scoped WebKit launcher、真实 HTTP 隔离和导航后 DPR 修复均记�
 
 Wave 1 Engine Gate PASS，允许 Wave 2 E03/E04/E05 开始。固定来源、Build/Runtime/Visual/Boundary/Resource/Performance 六维均在三浏览器通过。Agent Gate NOT_RUN；全项目、release、实体设备验收均未由本 Gate 宣称完成。
 
-复核命令：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders-wave1-gate.cjs --verify=docs/evidence/shaders-absorption/wave1-r21-current-gate.json`。只读检查当前输入和原始证据；SHA 漂移拒绝。生成模式要求显式 `--bindings=<paths.json> --out=<new.json>`，写新报告，不启动浏览器、不构建、不覆盖历史。
+复核命令：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders/shaders-wave1-gate.cjs --verify=docs/evidence/shaders-absorption/wave1-r21-current-gate.json`。只读检查当前输入和原始证据；SHA 漂移拒绝。生成模式要求显式 `--bindings=<paths.json> --out=<new.json>`，写新报告，不启动浏览器、不构建、不覆盖历史。
 
 ## 13. Known limitations
 

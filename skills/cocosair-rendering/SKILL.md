@@ -1,12 +1,11 @@
 ---
 name: cocosair-rendering
-description: "Configure lighting, shadows, render targets, MSAA and sRGB. Use for offscreen pixels, timed VFX visual review, AirVfxSpec, post-processing, AIR_E_RENDER_TARGET_SAMPLES or AIR_E_TEXTURE_COLOR."
+description: "Lighting, shadows, render targets, MSAA/sRGB, post-FX and timed AirVfxSpec review; AIR_E_RENDER_TARGET_SAMPLES or AIR_E_TEXTURE_COLOR."
 license: MIT
 compatibility: "Cocos AIR source checkout or installed cocosair.js package. Browser rendering requires WebGL 2; source tooling requires Node.js >=18. Use the host-provided tools and user-authorized workspace."
 allowed-tools: Read Edit Write Bash
 when_to_use:
-  - scene brightness looks wrong
-  - no shadows from lights
+  - wrong brightness or missing light shadows
   - render mirror or refraction into a texture
   - texture looks washed out after load
   - can bloom or post-processing run
@@ -26,17 +25,15 @@ metadata:
 
 # Cocos AIR rendering contracts
 
-Stop once you can answer the task. Do not read another same-topic reference for the same question.
+Stop when you have enough evidence; avoid redundant references.
 
-Scope: legacy forward lighting, shadows, offscreen targets, color contracts, pipeline reachability and timed VFX visual review.
-
-Environment: use package imports in apps; source paths require an AIR checkout. See [context](references/context.md).
+Use package imports in apps; source paths need an [AIR checkout](references/context.md).
 
 ## Quick Start
 
-For complete setup and teardown, read [Quick Start](references/quick-start.md).
+[Setup and teardown](references/quick-start.md).
 
-For Code First HDR, multiscale Bloom, ACES/Reinhard and exposure, use [the HDR output recipe](references/pipeline-reachability.md#code-first-hdr-output). It also covers cinematic light studies and mirrored-camera capture.
+[HDR recipe](references/pipeline-reachability.md#code-first-hdr-output): Bloom, ACES/Reinhard, exposure, cinematic lights and mirrored cameras.
 
 Siblings: [direct dependencies](references/context.md#related-skills); reuse loaded skills.
 
@@ -79,5 +76,5 @@ Read relevant [wrong/right examples](references/common-mistakes.md) before imple
 - [Offscreen pixels?](references/render-target.md) - Targets, MSAA and capture
 - [Washed-out textures?](references/color-contract.md) - Format and decode
 - [Can bloom run?](references/pipeline-reachability.md) - Pipeline reachability
-- [VFX timing and visual review](references/vfx-visual-review.md) - Beats, layer roles, deterministic capture and negative controls
-- For repeated layer structures, use the [AirVfxSpec field handbook](references/air-vfx-spec-fields.md) and [source authoring examples](../../tools/vfx-spec/README.md). This is not an Effect JSON replacement.
+- [VFX timing and visual review](references/vfx-visual-review.md) - Beats, layers and capture controls
+- [AirVfxSpec layer fields](references/air-vfx-spec-fields.md), not Effect JSON. See its source examples.

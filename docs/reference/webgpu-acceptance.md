@@ -52,8 +52,8 @@ Firefox 默认无头不能取得 adapter。正式采集使用有窗口模式，�
 ```powershell
 $env:AIR_CHROMIUM_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 $webgpuRun = 'output/webgpu-completion/run-' + (Get-Date -Format yyyyMMdd-HHmmss)
-node tools/verify/webgpu-completion-runner.cjs --out=$webgpuRun
-node tools/verify/webgpu-acceptance.cjs --reports=$webgpuRun
+node tools/verify/webgpu/webgpu-completion-runner.cjs --out=$webgpuRun
+node tools/verify/webgpu/webgpu-acceptance.cjs --reports=$webgpuRun
 ```
 
 前置是可解析的 Playwright 及匹配 Firefox/WebKit。runner 不构建、不安装/升级项目依赖、不提交或发布；consumer 会写 build/npm，在独立临时目录打包安装，结束清理。验收器默认只读；仅显式 --archive=<新目录> 时复制通过的证据，归档不能位于输入目录内。

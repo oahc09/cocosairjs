@@ -36,7 +36,7 @@ UV、滤波、wrap 和显式 `uploadData()` 的约定不随颜色格式改变。
 
 ```powershell
 # 前提：当前 bundle 已构建，NODE_PATH 指向已有 Playwright node_modules。
-node tools/verify/competitive-uniform-browser.cjs --probe=texture --browser=chromium
+node tools/verify/competitive/competitive-uniform-browser.cjs --probe=texture --browser=chromium
 ```
 
 运行器仅写 `output/playwright/competitive-texture-chromium.json`，记录 bundle、相关源码、浏览器版本和 44 项检查；不会自动构建、下载浏览器或刷新发布证据。Firefox/WebKit 可通过 `--browser=` 单独运行，未运行不能声称已验证。

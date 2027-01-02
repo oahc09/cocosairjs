@@ -56,7 +56,7 @@ Lead审计脚本两次读错raw字段（phases/stages及build.files/raw）均在
 
 功能attempt7和性能attempt3当前PASS；前6次功能/前2次性能报告、日志、OS、冻结身份保留，历史通过但闭包变化的报告不标为当前。首轮resize失败、第五轮strict/TouchEvent合同失败均如实记录。
 
-只读复核：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders-cursor-trail-gate.cjs --verify=docs/evidence/shaders-absorption/e08-cursor-trail-current-gate-r2.json`；不启动浏览器或写报告。Engine Gate与Agent Gate隔离。
+只读复核：`NODE_PATH=output/playwright/tooling/node_modules node tools/verify/shaders/shaders-cursor-trail-gate.cjs --verify=docs/evidence/shaders-absorption/e08-cursor-trail-current-gate-r2.json`；不启动浏览器或写报告。Engine Gate与Agent Gate隔离。
 
 ## 13. Known limitations
 
