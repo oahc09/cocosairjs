@@ -4677,7 +4677,12 @@ var Vec3 = class _Vec3 extends ValueType {
    * @param n the normal line of specified plane
    */
   static projectOnPlane(out, a, n) {
-    return _Vec3.subtract(out, a, _Vec3.project(out, a, n));
+    const sqrLen = _Vec3.lengthSqr(n);
+    if (sqrLen < 1e-6) {
+      return _Vec3.copy(out, a);
+    }
+    const scale = _Vec3.dot(a, n) / sqrLen;
+    return _Vec3.set(out, a.x - n.x * scale, a.y - n.y * scale, a.z - n.z * scale);
   }
   /**
    * @en Calculates the projection on the specified vector

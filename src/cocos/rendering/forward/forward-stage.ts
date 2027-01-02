@@ -39,6 +39,7 @@ import { PlanarShadowQueue } from '../planar-shadow-queue';
 import { UIPhase } from '../ui-phase';
 import { Camera } from '../../render-scene/scene';
 import { renderProfiler } from '../pipeline-funcs';
+import { beginAirTransmissionMainView, isAirTransmissionCaptureCamera, excludeAirTransmissionCaptureSubModel } from '../../../air/rendering/transmission-pass-filter';
 
 const colors: Color[] = [new Color(0, 0, 0, 1)];
 
@@ -124,12 +125,18 @@ export class ForwardStage extends RenderStage {
     }
 
     public render (camera: Camera): void {
+        const restore = beginAirTransmissionMainView(camera);
+        try { this._renderView(camera); } finally { restore?.(); }
+    }
+
+    private _renderView (camera: Camera): void {
         const pipeline = this._pipeline as ForwardPipeline;
         const device = pipeline.device;
         this._instancedQueue.clear();
 
         this._renderQueues.forEach(renderQueueClearFunc);
 
+        const capture = isAirTransmissionCaptureCamera(camera);
         const renderObjects = pipeline.pipelineSceneData.renderObjects;
         let m = 0; let p = 0; let k = 0;
         for (let i = 0; i < renderObjects.length; ++i) {
@@ -137,6 +144,7 @@ export class ForwardStage extends RenderStage {
             const subModels = ro.model.subModels;
             for (m = 0; m < subModels.length; ++m) {
                 const subModel = subModels[m];
+                if (capture && excludeAirTransmissionCaptureSubModel(subModel)) continue;
                 const passes = subModel.passes;
                 for (p = 0; p < passes.length; ++p) {
                     const pass = passes[p];

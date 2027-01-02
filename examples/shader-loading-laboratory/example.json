@@ -1,0 +1,113 @@
+{
+  "id": "shader-loading-laboratory",
+  "version": "1.0.0",
+  "status": "draft",
+  "specStatus": "draft",
+  "benchmarkRefs": [],
+  "recipeRefs": [],
+  "requiresDevTools": false,
+  "title": "Shader Loading Laboratory",
+  "category": "shader",
+  "apiClaims": [
+    "AssetBank",
+    "AssetBank.load",
+    "createAirScreenEffect",
+    "Material.initialize",
+    "createStepClock",
+    "createAirGpuParticleField"
+  ],
+  "capabilities": ["shader", "rendering"],
+  "learning": {
+    "goal": "Distinguish network asset completion, actual shader and native pipeline compilation, first submission, and independent screenshot evidence.",
+    "points": [
+      "Exercise 20/100/200 true WebGL2 macro combinations with a shared texture and an extra same-key material.",
+      "Independently cancel one subscription during a real slow resource, or terminate the caller on a finite deadline.",
+      "Observe native WebGPU asynchronous particle pipelines, same-key reuse, changed output format, invalid-entrypoint rejection, retry and deterministic first draw."
+    ]
+  },
+  "effect": {
+    "functional": "A resettable variant-grid recipe and a separate native WebGPU particle pipeline recipe share the readiness laboratory UI. Explicit failure and finite timeout do not make a scene ready.",
+    "visual": "A native 20/100/200 tile mosaic sampled from an original texture, and a distinct native GPU particle readback preview. The independent browser runner matches actual first-frame pixel evidence."
+  },
+  "api": {
+    "primary": ["AssetBank.load", "createAirScreenEffect", "createAirGpuParticleField"],
+    "supporting": ["AssetBank", "Material.initialize", "createStepClock"],
+    "claims": [
+      "AssetBank",
+      "AssetBank.load",
+      "createAirScreenEffect",
+      "Material.initialize",
+      "createStepClock",
+      "createAirGpuParticleField"
+    ],
+    "forbiddenShortcut": [
+      "No static tile image, fabricated compilation count, simulated native readiness flag or later-frame screenshot substituted for first submission.",
+      "No claim that this controlled single-effect variant grid covers every material or that SwiftShader establishes production hardware latency."
+    ],
+    "evidence": [
+      {
+        "api": "AssetBank",
+        "source": "src/variants.js",
+        "sourceLocation": "L9",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "AssetBank.load",
+        "source": "src/variants.js",
+        "sourceLocation": "L198",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "createAirScreenEffect",
+        "source": "src/variants.js",
+        "sourceLocation": "L125",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "Material.initialize",
+        "source": "src/variants.js",
+        "sourceLocation": "L140",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "createStepClock",
+        "source": "src/variants.js",
+        "sourceLocation": "L67",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "createAirGpuParticleField",
+        "source": "src/particles.js",
+        "sourceLocation": "L107",
+        "validator": "scene-ready"
+      }
+    ]
+  },
+  "validation": {
+    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
+    "visual": ["visible-frame"],
+    "interaction": [],
+    "lifecycle": ["resource-released"],
+    "capability": []
+  },
+  "ready": {
+    "validators": ["scene-ready"]
+  },
+  "assets": ["assets/probe.png", "assets/particles.json"],
+  "scene": {
+    "expectedGraph": {
+      "nodes": ["Variant camera", "Variant 0", "Same key"]
+    }
+  },
+  "interaction": {
+    "steps": []
+  },
+  "coverage": {
+    "benchmarkRefs": [],
+    "recipeRefs": []
+  },
+  "screenshot": {},
+  "license": {
+    "assets": "Original generated texture, deterministic authored particle positions and GLSL; no third-party artwork."
+  }
+}

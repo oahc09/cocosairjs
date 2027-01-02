@@ -71,6 +71,26 @@ describe('glTF T5.1 physical materials', () => {
         CCObject._deferredDestroy();
     });
 
+    test('ordinary global cube IBL quality is independently opt-in, and unlit remains single pass', () => {
+        const source = physicalFeatures({ pbrMetallicRoughness: { metallicFactor: 1, roughnessFactor: 0.8 } });
+        const plain = createGLTFMaterial(source, [], false);
+        const direct = createGLTFMaterial(source, [], false, true);
+        const ibl = createGLTFMaterial(source, [], false, false, true);
+        const both = createGLTFMaterial(source, [], false, true, true);
+        const unlit = createGLTFMaterial(physicalFeatures({ extensions: { KHR_materials_unlit: {} } }), [], false, true, true);
+        expect(plain.effectAsset!.name).toBe('air-gltf-standard');
+        expect(direct.effectAsset!.name).toBe('air-gltf-physical');
+        expect(ibl.effectAsset!.name).toBe('air-gltf-physical');
+        expect(both.effectAsset!.name).toBe('air-gltf-physical');
+        expect(unlit.effectAsset!.name).toBe('air-gltf-standard-single-pass');
+        for (const [material, directExpected, iblExpected] of [[plain, false, false], [direct, true, false],
+            [ibl, false, true], [both, true, true], [unlit, false, false]] as const) {
+            expect(!!material.passes[0].defines.USE_AIR_DIRECT_MULTISCATTER).toBe(directExpected);
+            expect(!!material.passes[0].defines.USE_AIR_IBL_MULTISCATTER).toBe(iblExpected);
+            material.destroy();
+        }
+    });
+
     test('opaque and masked glTF materials preserve additive-light pass depth and blend states', () => {
         for (const alphaMode of ['OPAQUE', 'MASK'] as const) {
             const material = createGLTFMaterial(physicalFeatures({ alphaMode }), [], false);

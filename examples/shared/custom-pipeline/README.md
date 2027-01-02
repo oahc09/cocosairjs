@@ -1,0 +1,3 @@
+# Shared Custom pipeline staging assets
+
+These exact generated engine assets are used by the multi-camera, sunlit-water and shared-transmission original laboratories. The Gallery workspace deliberately only mounts examples/tools/recipes plus scoped SDK build inputs; it cannot read arbitrary vendor paths. The shared copies keep a single authorized byte-identical asset pair inside examples rather than expanding staging access. Original vendor generation/manifest/license remain authoritative and unchanged. See manifest.json for source paths, producer, pinned revision and SHA-256; when the producer changes, update this pair together from genuine generated output and re-run the native staging gates.

@@ -1,0 +1,78 @@
+diff --git a/docs/example-api-inventory.json b/docs/example-api-inventory.json
+index cb610fa..29ac82a 100644
+--- a/docs/example-api-inventory.json
++++ b/docs/example-api-inventory.json
+@@ -1,7 +1,7 @@
+ {
+   "source": "build/cocosair.module.d.ts",
+-  "sourceFingerprint": "18063c1c722bd123",
+-  "apiInventoryRevision": "0766b219872f7d21",
++  "sourceFingerprint": "94856d381db43205",
++  "apiInventoryRevision": "7a707bb9ef96ea1b",
+   "units": {
+     "createAirApp": {
+       "kind": "function",
+@@ -54177,6 +54177,24 @@
+       "coverageRequired": false,
+       "parent": "postProcess.TAA"
+     },
++    "postProcess.TAA.temporalUpscale": {
++      "kind": "property",
++      "tier": "supporting",
++      "coverageRequired": false,
++      "parent": "postProcess.TAA"
++    },
++    "postProcess.TAA.reconstructionFilter": {
++      "kind": "property",
++      "tier": "supporting",
++      "coverageRequired": false,
++      "parent": "postProcess.TAA"
++    },
++    "postProcess.TAA.motionVectorTexture": {
++      "kind": "property",
++      "tier": "supporting",
++      "coverageRequired": false,
++      "parent": "postProcess.TAA"
++    },
+     "postProcess.TAA.trackRigidMotion": {
+       "kind": "method",
+       "tier": "supporting",
+@@ -54591,6 +54609,12 @@
+       "coverageRequired": false,
+       "parent": "postProcess.TAAPass"
+     },
++    "postProcess.TAAPass.getTemporalUpscaleStatus": {
++      "kind": "method",
++      "tier": "internal",
++      "coverageRequired": false,
++      "parent": "postProcess.TAAPass"
++    },
+     "postProcess.TAAPass.prepareCamera": {
+       "kind": "method",
+       "tier": "supporting",
+@@ -59097,6 +59121,12 @@
+       "coverageRequired": false,
+       "parent": null
+     },
++    "createAirVoxelProbeBaker": {
++      "kind": "function",
++      "tier": "supporting",
++      "coverageRequired": false,
++      "parent": null
++    },
+     "createAirVolumetricParticleFallback": {
+       "kind": "function",
+       "tier": "supporting",
+@@ -69968,9 +69998,9 @@
+     "core": 773,
+     "important": 293,
+     "advanced": 202,
+-    "supporting": 9259,
+-    "internal": 969
++    "supporting": 9263,
++    "internal": 970
+   },
+-  "totalUnits": 11496,
++  "totalUnits": 11501,
+   "coverageRequiredUnits": 1268
+ }

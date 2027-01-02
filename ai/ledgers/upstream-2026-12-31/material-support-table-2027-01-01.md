@@ -1,0 +1,12 @@
+# U11 material environment/cloth/coat/alpha support scope | 2027-01-01
+All rows refer to the user-authorized native software-GPU test only. Formal G11 remains unaccepted. Exact DEV bd28eea90cdfff2048f2599827e29ab441f41db6535f69d580acc53b327b0650, compiler-map 1093/1093 receipt 3aae6103dfd97591e6d745e3faac30f078105742dc13f7b91c965f1e914b2dd7, Chromium158 SwiftShader. Original six first-control failures retained in `panorama-support-initial.json`: the directional difference assertion used post-alpha stored values, contrary to its source-color threshold; every failing row was BLEND alpha0.5, its independent matching OPAQUE row produced twice the difference. Final verification retains the original source-color threshold .02 and additionally tests actual alpha composition independently under both uniform and directional environments; no engine/source/matrix/input changes.
+
+|Actual feature|Ordinary cube|2:1 Float32 linear input converted via existing prefilterAirEnvironment/createAirPrefilteredEnvironment|Direct sampler2D environment|
+|---|---|---|---|
+|Default glTF sheen/clearcoat variants|actual compiled/rendered|actual compiled/rendered RGBE GGX 4 mips|not supported by this material path|
+|Opt-in indirect GGX + Charlie shade and clearcoat layer partition|actual compiled/rendered|actual compiled/rendered RGBE GGX 4 mips|not implemented|
+|Same with OPAQUE/raster MASK / ordinary alpha BLEND|actual compiled/rendered|actual compiled/rendered|not implemented|
+|Independent universal OpenPBR fuzz / full directional Charlie-prefiltered cubemap / probe+lightmap+voxel layering|not claimed|not claimed|not claimed|
+|KHR transmission/volume/dispersion|separate U12 actual captured single-view/cube/native optical receipts; no claim combined every layered extension|no additional combined transmission claim|not implemented|
+
+Actual 72 rows per backend, 144 total. 24 each backend panorama-white/cube-white exact stored RGB; min directional source-color response .02880859375 (original threshold .02). MASK .75 and BLEND .5 match independently measured opaque image after expected alpha composition exactly in both uniform and directional controls (zero RGB discrepancy); actual blend state checked. All row values and six original PNG hashes exactly match across the native software GL2 and WebGPU backends. Two representative cube-white/panorama-white full image pairs exactly match. Public 2D conversion uses authored 32x16 linear RGB, faceSize8 and actual 4-mip six-face native cubemap; not a direct 2D shader sampler or physical GPU acceptance.

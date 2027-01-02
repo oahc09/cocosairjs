@@ -2283,6 +2283,8 @@ export function FormatSize (format: Format, width: number, height: number, depth
         return (width * height * depth * FormatInfos[format].size);
     } else {
         switch (format) {
+        case Format.BC4:
+        case Format.BC4_SNORM:
         case Format.BC1:
         case Format.BC1_ALPHA:
         case Format.BC1_SRGB:
@@ -2292,26 +2294,24 @@ export function FormatSize (format: Format, width: number, height: number, depth
         case Format.BC2_SRGB:
         case Format.BC3:
         case Format.BC3_SRGB:
-        case Format.BC4:
-        case Format.BC4_SNORM:
+        case Format.BC5:
+        case Format.BC5_SNORM:
         case Format.BC6H_SF16:
         case Format.BC6H_UF16:
         case Format.BC7:
         case Format.BC7_SRGB:
             return ceil(width / 4) * ceil(height / 4) * 16 * depth;
-        case Format.BC5:
-        case Format.BC5_SNORM:
-            return ceil(width / 4) * ceil(height / 4) * 32 * depth;
 
         case Format.ETC_RGB8:
         case Format.ETC2_RGB8:
         case Format.ETC2_SRGB8:
         case Format.ETC2_RGB8_A1:
+        case Format.ETC2_SRGB8_A1:
         case Format.EAC_R11:
         case Format.EAC_R11SN:
             return ceil(width / 4) * ceil(height / 4) * 8 * depth;
         case Format.ETC2_RGBA8:
-        case Format.ETC2_SRGB8_A1:
+        case Format.ETC2_SRGB8_A8:
         case Format.EAC_RG11:
         case Format.EAC_RG11SN:
             return ceil(width / 4) * ceil(height / 4) * 16 * depth;
@@ -2517,6 +2517,7 @@ export function formatAlignment (format: Format): FormatAlignment {
     case Format.EAC_R11SN:
     case Format.ETC2_RGBA8:
     case Format.ETC2_SRGB8_A1:
+    case Format.ETC2_SRGB8_A8:
     case Format.EAC_RG11:
     case Format.EAC_RG11SN:
         return { width: 4, height: 4 };

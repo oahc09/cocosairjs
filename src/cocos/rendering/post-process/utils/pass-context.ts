@@ -25,6 +25,7 @@ export class PassContext {
     layoutName = '';
 
     shadingScale = 1;
+    temporalUpscaled = false;
     viewport = new Rect();
     passViewport = new Rect();
 
@@ -155,8 +156,12 @@ export class PassContext {
             return;
         }
 
+        this.temporalUpscaled = false;
         let shadingScale = 1;
-        if (this.postProcess && (!EDITOR || this.postProcess.enableShadingScaleInEditor)) {
+        // Match the builder's explicit pipeline precedence. A default UI camera does
+        // not execute post-processing: global scene scale must not blur its native raster.
+        const scenePostProcess = camera.pipeline ? camera.pipeline !== 'default' : camera.usePostProcess;
+        if (scenePostProcess && this.postProcess && (!EDITOR || this.postProcess.enableShadingScaleInEditor)) {
             shadingScale *= this.postProcess.shadingScale;
         }
         this.shadingScale = shadingScale;
@@ -166,8 +171,12 @@ export class PassContext {
         area.height = Math.floor(area.height);
     }
     updatePassViewPort (shadingScale = 1, offsetScale = 0): PassContext {
-        this.passViewport.width = this.viewport.width * shadingScale;
-        this.passViewport.height = this.viewport.height * shadingScale;
+        // Graph resource descriptors and raster extents must agree on integer pixels.
+        // On an odd-sized camera the Bloom pyramid otherwise stores fractional sizes and
+        // later resize sends them directly to the WebGPU texture validator. Keep the
+        // existing floor convention used by updateViewPort, and do not shrink below 1 texel.
+        this.passViewport.width = Math.max(1, Math.floor(this.viewport.width * shadingScale));
+        this.passViewport.height = Math.max(1, Math.floor(this.viewport.height * shadingScale));
 
         this.passViewport.x = this.viewport.x * offsetScale;
         this.passViewport.y = this.viewport.y * offsetScale;

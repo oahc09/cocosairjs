@@ -1,0 +1,35 @@
+page.evaluate: RangeError: WebGPU texture dimensions must be positive integers.
+    at WebGPUTexture.resize (http://127.0.0.1:35107/build/cocosair.module.js:150741:13)
+    at DeviceRenderPass.resetResource (http://127.0.0.1:35107/build/cocosair.module.js:135037:16)
+    at PreRenderVisitor.rasterPass (http://127.0.0.1:35107/build/cocosair.module.js:135693:21)
+    at RenderGraph.visitVertex (http://127.0.0.1:35107/build/cocosair.module.js:130233:24)
+    at RenderVisitor.discoverVertex (http://127.0.0.1:35107/build/cocosair.module.js:135839:7)
+    at depthFirstVisitImpl (http://127.0.0.1:35107/build/cocosair.module.js:129194:11)
+    at depthFirstSearch (http://127.0.0.1:35107/build/cocosair.module.js:129257:7)
+    at Executor.execute (http://127.0.0.1:35107/build/cocosair.module.js:135619:5)
+    at WebPipeline.execute (http://127.0.0.1:35107/build/cocosair.module.js:137427:20)
+    at WebPipeline.render (http://127.0.0.1:35107/build/cocosair.module.js:137460:10)
+    at step (/workspace/scratch/62d43a81bbde/upstream-u15-active/tools/verify/upstream-sunlit-water-laboratory.cjs:169:28)
+    at main (/workspace/scratch/62d43a81bbde/upstream-u15-active/tools/verify/upstream-sunlit-water-laboratory.cjs:275:31)
+AssertionError [ERR_ASSERTION]: page.evaluate: RangeError: WebGPU texture dimensions must be positive integers.
+    at WebGPUTexture.resize (http://127.0.0.1:35107/build/cocosair.module.js:150741:13)
+    at DeviceRenderPass.resetResource (http://127.0.0.1:35107/build/cocosair.module.js:135037:16)
+    at PreRenderVisitor.rasterPass (http://127.0.0.1:35107/build/cocosair.module.js:135693:21)
+    at RenderGraph.visitVertex (http://127.0.0.1:35107/build/cocosair.module.js:130233:24)
+    at RenderVisitor.discoverVertex (http://127.0.0.1:35107/build/cocosair.module.js:135839:7)
+    at depthFirstVisitImpl (http://127.0.0.1:35107/build/cocosair.module.js:129194:11)
+    at depthFirstSearch (http://127.0.0.1:35107/build/cocosair.module.js:129257:7)
+    at Executor.execute (http://127.0.0.1:35107/build/cocosair.module.js:135619:5)
+    at WebPipeline.execute (http://127.0.0.1:35107/build/cocosair.module.js:137427:20)
+    at WebPipeline.render (http://127.0.0.1:35107/build/cocosair.module.js:137460:10)
+    at step (/workspace/scratch/62d43a81bbde/upstream-u15-active/tools/verify/upstream-sunlit-water-laboratory.cjs:169:28)
+    at main (/workspace/scratch/62d43a81bbde/upstream-u15-active/tools/verify/upstream-sunlit-water-laboratory.cjs:275:31)
+    at main (/workspace/scratch/62d43a81bbde/upstream-u15-active/tools/verify/upstream-sunlit-water-laboratory.cjs:307:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

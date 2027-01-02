@@ -47,6 +47,49 @@ describe('competitive effect generator', () => {
         expect(b.shaders[0].hash).not.toEqual(a.shaders[0].hash);
         expect(b.shaders[0].name).not.toEqual(a.shaders[0].name);
     });
+    test('opt-in Custom metadata matches engine UBO rates, typed samplers and explicit varying locations', () => {
+        const value: any = spec();
+        value.primitive = 'TRIANGLE_LIST';
+        value.varyings = [{ name: 'localUV', type: 'vec2' }];
+        value.samplers = [{ name: 'map', type: 'sampler2D', value: 'white' }];
+        value.vertex =
+            'void main(){localUV=a_position.xy;gl_Position=cc_matViewProj*cc_matWorld*vec4(a_position,1.0);}';
+        value.fragment = 'void main(){cc_FragColor=texture(map,localUV)*tint;}';
+        const legacy = generate(value);
+        expect(generate({ ...value, customPipeline: false })).toEqual(legacy);
+        expect(legacy.shaders[0].descriptors).toBeUndefined();
+        const custom = generate({ ...value, customPipeline: true }).shaders[0];
+        expect(custom.descriptors.map((d: any) => d.rate)).toEqual([0, 1, 2, 3]);
+        expect(custom.descriptors[0].blocks[0].members.map((m: any) => m.name)).toEqual([
+            'cc_matWorld',
+            'cc_matWorldIT',
+            'cc_lightingMapUVParam',
+            'cc_localShadowBias',
+            'cc_reflectionProbeData1',
+            'cc_reflectionProbeData2',
+            'cc_reflectionProbeBlendData1',
+            'cc_reflectionProbeBlendData2',
+        ]);
+        expect(custom.descriptors[1].blocks).toEqual(custom.blocks);
+        expect(custom.descriptors[1].samplerTextures[0]).toMatchObject({
+            name: 'map',
+            binding: 1,
+            sampleType: gfx.SampleType.FLOAT,
+            type: gfx.Type.SAMPLER2D,
+        });
+        expect(custom.descriptors[3].blocks[0].members.map((m: any) => m.name)).toEqual([
+            'cc_time',
+            'cc_screenSize',
+            'cc_nativeSize',
+            'cc_probeInfo',
+            'cc_debug_view_mode',
+        ]);
+        expect(custom.glsl4.vert).toContain('layout(location = 0) out highp vec2 localUV;');
+        expect(custom.glsl4.frag).toContain('layout(location = 0) in highp vec2 localUV;');
+        expect(custom.glsl3.frag).not.toContain('layout(');
+        expect(custom.hash).not.toBe(legacy.shaders[0].hash);
+        expect(() => generate({ ...value, customPipeline: 'yes' })).toThrow();
+    });
     test('matrix defaults and sampler bindings use actual engine enums', () => {
         const value: any = spec();
         value.primitive = 'TRIANGLE_LIST';

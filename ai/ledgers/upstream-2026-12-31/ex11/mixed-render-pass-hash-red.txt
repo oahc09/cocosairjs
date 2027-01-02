@@ -1,0 +1,80 @@
+  console.log
+    Cannot access game frame or container.
+
+      at warnID (src/cocos/core/platform/debug.ts:314:5)
+
+  console.log
+    glCheckFramebufferStatus() - FRAMEBUFFER_INCOMPLETE_ATTACHMENT
+
+      at warnID (src/cocos/core/platform/debug.ts:320:5)
+
+FAIL test/smoke/attachment-lifecycle.test.ts
+  attachment lifecycle (D10-01)
+    ✓ GFX defaults are conservative: CLEAR load, STORE store (2 ms)
+    ✓ MRT helper defaults to STORE and preserves an explicit DISCARD opt-in (1 ms)
+    ✓ WebGPU maps DISCARD store ops to discard (the parity reference) (1 ms)
+    ✓ WebGL2 end of pass invalidates only DISCARD attachments of an offscreen FBO (1 ms)
+    ✓ WebGL2 end of pass rebinds the FBO before invalidating when another target is bound (1 ms)
+    ✓ all-STORE passes and the default framebuffer are never invalidated
+    ✓ UNKNOWN formats and stencil on a depth-only format are skipped
+    ✓ WebGL2 begin of pass still invalidates LoadOp.DISCARD colour and depth/stencil
+    ✓ primary command buffer discards after the MSAA resolve blit, exactly once (25 ms)
+  WebGPU render-pass PSO compatibility identity
+    ✕ different real color formats cannot reuse a cached graphics PSO
+    ✕ sample count and depth format are pipeline compatibility attributes (1 ms)
+    ✕ MRT attachment positions remain part of identity
+    ✓ same compatible formats ignore only per-pass load and store controls (1 ms)
+
+  ● WebGPU render-pass PSO compatibility identity › different real color formats cannot reuse a cached graphics PSO
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not 0
+
+      283 |         const rgba8 = hash([color(StoreOp.STORE, Format.RGBA8)]);
+      284 |         const rgba16 = hash([color(StoreOp.STORE, Format.RGBA16F)]);
+    > 285 |         expect(rgba8).not.toBe(rgba16);
+          |                           ^
+      286 |         expect(rgba8).not.toBe(0);
+      287 |         expect(rgba16).not.toBe(0);
+      288 |     });
+
+      at Object.<anonymous> (test/smoke/attachment-lifecycle.test.ts:285:27)
+
+  ● WebGPU render-pass PSO compatibility identity › sample count and depth format are pipeline compatibility attributes
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not 0
+
+      289 |     test('sample count and depth format are pipeline compatibility attributes', () => {
+      290 |         const rgba8 = color(StoreOp.STORE);
+    > 291 |         expect(hash([rgba8])).not.toBe(hash([new ColorAttachment(Format.RGBA8, SampleCount.X4)]));
+          |                                   ^
+      292 |         expect(hash([rgba8])).not.toBe(hash([rgba8], depthStencil(StoreOp.STORE, StoreOp.STORE)));
+      293 |     });
+      294 |     test('MRT attachment positions remain part of identity', () => {
+
+      at Object.<anonymous> (test/smoke/attachment-lifecycle.test.ts:291:35)
+
+  ● WebGPU render-pass PSO compatibility identity › MRT attachment positions remain part of identity
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not 0
+
+      295 |         const a = color(StoreOp.STORE, Format.RGBA8),
+      296 |             b = color(StoreOp.STORE, Format.RGBA16F);
+    > 297 |         expect(hash([a, b])).not.toBe(hash([b, a]));
+          |                                  ^
+      298 |     });
+      299 |     test('same compatible formats ignore only per-pass load and store controls', () => {
+      300 |         const a = new ColorAttachment(Format.RGBA8, SampleCount.X1, LoadOp.CLEAR, StoreOp.STORE);
+
+      at Object.<anonymous> (test/smoke/attachment-lifecycle.test.ts:297:34)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 10 passed, 13 total
+Snapshots:   0 total
+Time:        1.383 s
+Ran all test suites matching /test\/smoke\/attachment-lifecycle.test.ts/i.

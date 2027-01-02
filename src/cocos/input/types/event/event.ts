@@ -236,22 +236,20 @@ export class Event {
         this.bubbles = bubbles || false;
     }
 
-    // /**
-    //  * @en Stops propagation for current event.
-    //  * @zh 停止传递当前事件。
-    //  */
-    // public stopPropagation () {
-    //     this.propagationStopped = true;
-    // }
+    /** Stop before entering another Node; remaining listeners on this Node still run. */
+    public stopPropagation (): void {
+        this.propagationStopped = true;
+    }
 
-    // /**
-    //  * @en Stops propagation for current event immediately,
-    //  * the event won't even be dispatched to the listeners attached in the current target.
-    //  * @zh 立即停止当前事件的传递，事件甚至不会被分派到所连接的当前目标。
-    //  */
-    // public stopPropagationImmediate () {
-    //     this.propagationImmediateStopped = true;
-    // }
+    /** Stop remaining listeners on this Node and any further propagation. */
+    public stopImmediatePropagation (): void {
+        this.propagationImmediateStopped = this.propagationStopped = true;
+    }
+
+    /** Historical name in Node.dispatchEvent documentation. */
+    public stopPropagationImmediate (): void {
+        this.stopImmediatePropagation();
+    }
 
     /**
      * @en

@@ -1,0 +1,833 @@
+{
+  "id": "suite-01",
+  "paths": [
+    "test/smoke/audio-cancellation.test.ts",
+    "test/smoke/audio-readiness.test.ts",
+    "test/smoke/buffer-update-ranges.test.ts",
+    "test/smoke/builtin-capsule-initial-height.test.ts",
+    "test/smoke/builtin-collider-bounding-sphere.test.ts",
+    "test/smoke/builtin-webgl2-vertex-index.test.ts",
+    "test/smoke/camera-depth-ownership.test.ts",
+    "test/smoke/canvas-tab-navigation.test.ts",
+    "test/smoke/capsule-axis-transform.test.ts",
+    "test/smoke/chunk-reader.test.ts",
+    "test/smoke/closest-point-on-plane.test.ts",
+    "test/smoke/closest-point-on-segment.test.ts",
+    "test/smoke/competitive-api-tail.test.ts",
+    "test/smoke/competitive-asset-lifecycle-contract.test.ts",
+    "test/smoke/competitive-batching-gate.test.ts",
+    "test/smoke/competitive-black-hole-state.test.ts",
+    "test/smoke/competitive-bootstrap-contract.test.ts",
+    "test/smoke/competitive-capability-evidence.test.ts",
+    "test/smoke/competitive-early-effect.test.ts",
+    "test/smoke/competitive-effect-generator.test.ts"
+  ],
+  "status": 0,
+  "signal": null,
+  "elapsedMs": 27099,
+  "frozen": "b6f0d3d1217de49b8d8d06e8060e87624bcd5db2",
+  "argv": [
+    "--rootDir",
+    "/workspace/scratch/62d43a81bbde/upstream-u15-frozen",
+    "--json",
+    "--outputFile=/tmp/u15-frozen-batches/suite-01/report.json",
+    "--runInBand",
+    "--logHeapUsage",
+    "--reporters=default",
+    "--reporters=/workspace/scratch/62d43a81bbde/upstream-u15-active/ai/ledgers/upstream-2026-12-31/ex12/current-frozen/inventory-suite-observer.cjs",
+    "--runTestsByPath",
+    "test/smoke/audio-cancellation.test.ts",
+    "test/smoke/audio-readiness.test.ts",
+    "test/smoke/buffer-update-ranges.test.ts",
+    "test/smoke/builtin-capsule-initial-height.test.ts",
+    "test/smoke/builtin-collider-bounding-sphere.test.ts",
+    "test/smoke/builtin-webgl2-vertex-index.test.ts",
+    "test/smoke/camera-depth-ownership.test.ts",
+    "test/smoke/canvas-tab-navigation.test.ts",
+    "test/smoke/capsule-axis-transform.test.ts",
+    "test/smoke/chunk-reader.test.ts",
+    "test/smoke/closest-point-on-plane.test.ts",
+    "test/smoke/closest-point-on-segment.test.ts",
+    "test/smoke/competitive-api-tail.test.ts",
+    "test/smoke/competitive-asset-lifecycle-contract.test.ts",
+    "test/smoke/competitive-batching-gate.test.ts",
+    "test/smoke/competitive-black-hole-state.test.ts",
+    "test/smoke/competitive-bootstrap-contract.test.ts",
+    "test/smoke/competitive-capability-evidence.test.ts",
+    "test/smoke/competitive-early-effect.test.ts",
+    "test/smoke/competitive-effect-generator.test.ts"
+  ],
+  "reportSha256": "ba697d48ab2f6a1328b5cfb804f12c7a3047c9df9e450c1b2490f5684af2d62a",
+  "numTotalTests": 186,
+  "numPassedTests": 186,
+  "numFailedTests": 0,
+  "ran": [
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) pause promptly cancels pending play and physically stops native media before native settlement",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) stop promptly cancels pending play and physically stops native media before native settlement",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) destroy promptly cancels pending play and physically stops native media before native settlement",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) late native resolve cannot revive a canceled player",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) late native reject cannot revive a canceled player",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) play-stop-play does not wait for the old native play, and its late completion leaves the new intent live",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) repeated plays settle superseded promises and ignore their late failure/success",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) AbortError rejects without installing gesture retry",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) NotSupportedError rejects without installing gesture retry",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) NotAllowedError retries remain pending through a rejected gesture, then settle only on native success",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) pause removes denied-play gesture retry listeners",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) stop removes denied-play gesture retry listeners",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) destroy removes denied-play gesture retry listeners",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) canceling an in-flight gesture retry observes its late rejection without installing another retry",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) native void-returning play remains supported, and synchronous native failures are observed",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) destroy detaches media, gesture, and game interruption listeners",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) stop preserves the native source for replay, while repeated destroy is harmless",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) natural ended before native fulfilment cancels play, keeps INIT, and permits replay",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) a stale ended event with native ended=false cannot end a newer play",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) one-shot stop prevents onPlay after a late native resolve",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) one-shot stop prevents onPlay after a late native reject",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) one-shot ignores old queued ended after stop/replay but still completes the new natural EOS once",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) one-shot natural EOS before native fulfilment cancels late onPlay and allows a subsequent replay",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) queued ended cannot change STOPPED to INIT or end a newer live DOM play",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) one-shot stop removes a pending autoplay gesture retry",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) game pause cancels pending play, and an intervening stop prevents game resume replay",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) AudioSource stop suppresses STARTED from late native fulfilment",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) AudioSource pause suppresses STARTED from late native fulfilment",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) AudioSource onDestroy suppresses STARTED from late native fulfilment",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) AudioSource play-stop-play keeps current manager tracking when the canceled play rejects",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) AudioSource stop invalidates a fulfilled PAL play before its queued STARTED callback runs",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) AudioSource pause invalidates a fulfilled PAL play before its queued STARTED callback runs",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) AudioSource onDestroy invalidates a fulfilled PAL play before its queued STARTED callback runs",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) AudioSource repeated plays emit STARTED only for the latest intent",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) AudioSource natural ended before fulfilment emits ENDED but never stale STARTED, then replays",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) A/B/A loads accept only the last request even when the same clip object returns",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) destroy during load discards the resolved player and all queued playback",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) destroy during one-shot load prevents late playback and manager registration",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) clip replacement immediately silences old audio; old rejection cannot remove the new player",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) stopAsync settles after native stop without waiting for pending play; repeated stops are idempotent",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) stopAsync during load cancels preceding play without waiting for load or initiating native play",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) an older stopAsync completion does not cancel or certify a later play as stopped",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) stop remains void; stopAsync without a clip or after destruction resolves",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) stopAsync preserves backend rejection for its caller",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) stopAsync rejects unsupported loaded backend without cancelling its play; legacy stop still delegates",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) stopAsync rejects an unloaded non-DOM request without deleting its queued play",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) an invalid clip does not destroy the existing valid player",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) request EOS before startup acknowledges ended without inventing started; replay owns a new token",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) request replacement, late failure, clip change and cancellation never cross tokens",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) native playback rejection becomes a request failure, not a false start",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) a manager-level wrapped player stop retires a pending request without waiting for native play acknowledgement",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) a tagged end from an older play cannot finish a newer request on the same player",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) token cancellation before a Web-mode load prevents queued playback and permits explicit replay",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) new requests supersede pre-load PLAY/STOP controls without cancelling the newest request",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) pause retires a token without a delayed pre-load PLAY",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) stop retires a token without a delayed pre-load PLAY",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) an invalid unloaded clip gives the request a failure terminal instead of an unbounded queue",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) destroy aborts the transport for every owned pending one-shot load",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) Windows WebKit pending pause retires the native source and restores it only on replay",
+      "status": "passed"
+    },
+    {
+      "name": "audio cancellation and ownership (CPU media doubles) Windows WebKit pending stop retires the native source and restores it only on replay",
+      "status": "passed"
+    },
+    {
+      "name": "D10-06 streaming chunk reader R18: 20/40/80MiB x 1/16/64KiB chunks hash-identical with bounded queue",
+      "status": "passed"
+    },
+    {
+      "name": "D10-06 streaming chunk reader R19: cross-chunk header/file, skip, empty file, zero-copy ownership",
+      "status": "passed"
+    },
+    {
+      "name": "D10-06 streaming chunk reader R20: truncation/failure/abort/close release, publish nothing, retry succeeds",
+      "status": "passed"
+    },
+    {
+      "name": "D10-02 buffer update ranges R05: 100 adjacent ranges merge into one equivalent upload",
+      "status": "passed"
+    },
+    {
+      "name": "D10-02 buffer update ranges R05: overlapping ranges resolve later-wins, unsorted input ok",
+      "status": "passed"
+    },
+    {
+      "name": "D10-02 buffer update ranges R06: sparse ranges stay separate without a shadow",
+      "status": "passed"
+    },
+    {
+      "name": "D10-02 buffer update ranges R06: sparse ranges bridge only within threshold and with shadow gap bytes",
+      "status": "passed"
+    },
+    {
+      "name": "D10-02 buffer update ranges shadow prefix: splitting a fully supplied tail does not change uploads",
+      "status": "passed"
+    },
+    {
+      "name": "D10-02 buffer update ranges shadow prefix: contiguous writes beyond the prefix do not read a gap",
+      "status": "passed"
+    },
+    {
+      "name": "D10-02 buffer update ranges shadow prefix: an actual uncovered gap rejects the entire batch before uploading",
+      "status": "passed"
+    },
+    {
+      "name": "D10-02 buffer update ranges R06: non-zero byteOffset subviews and index data keep byte semantics",
+      "status": "passed"
+    },
+    {
+      "name": "D10-02 buffer update ranges queued data is snapshotted against later source mutation",
+      "status": "passed"
+    },
+    {
+      "name": "D10-02 buffer update ranges R07: flush is a visibility boundary; update-draw-update never merges across it",
+      "status": "passed"
+    },
+    {
+      "name": "D10-02 buffer update ranges R07: resize between queue and flush rejects the stale batch, no partial upload",
+      "status": "passed"
+    },
+    {
+      "name": "D10-02 buffer update ranges R07: a resize round trip rejects queued stale bytes and does not merge fresh bytes into them",
+      "status": "passed"
+    },
+    {
+      "name": "D10-02 buffer update ranges R07: same-size resize remains a no-op for queued writes",
+      "status": "passed"
+    },
+    {
+      "name": "D10-02 buffer update ranges R07: out-of-bounds and invalid ranges are rejected at queue time",
+      "status": "passed"
+    },
+    {
+      "name": "D10-02 buffer update ranges quantified: 100 scattered instance edits, naive vs merged calls/bytes and merge CPU",
+      "status": "passed"
+    },
+    {
+      "name": "audio readiness terminal paths error rejects and releases the native media request",
+      "status": "passed"
+    },
+    {
+      "name": "audio readiness terminal paths abort rejects and releases the native media request",
+      "status": "passed"
+    },
+    {
+      "name": "audio readiness terminal paths timeout rejects and releases the native media request",
+      "status": "passed"
+    },
+    {
+      "name": "audio readiness terminal paths a configured slow load can complete and removes its cancellation listener",
+      "status": "passed"
+    },
+    {
+      "name": "audio readiness terminal paths already aborted requests do not attach a source or start a timer",
+      "status": "passed"
+    },
+    {
+      "name": "audio readiness terminal paths assetManager audio downloader forwards readiness controls and preserves failure",
+      "status": "passed"
+    },
+    {
+      "name": "audio readiness terminal paths callback-only decode failure rejects even if the browser returns no Promise",
+      "status": "passed"
+    },
+    {
+      "name": "audio readiness terminal paths buffered DOM transport aborts its network owner and revokes a successfully handed-off Blob on destroy",
+      "status": "passed"
+    },
+    {
+      "name": "audio readiness terminal paths load failure rejects both metadata waiters and explicit retry can become ready",
+      "status": "passed"
+    },
+    {
+      "name": "audio readiness terminal paths an invalid atomic clip load rejects without replacing or destroying the existing player",
+      "status": "passed"
+    },
+    {
+      "name": "audio readiness terminal paths a loaded observer cannot retroactively cancel handed-off readiness",
+      "status": "passed"
+    },
+    {
+      "name": "audio readiness terminal paths destroy ends current metadata waiters and aborts its PAL signal",
+      "status": "passed"
+    },
+    {
+      "name": "audio readiness terminal paths replace ends current metadata waiters and aborts its PAL signal",
+      "status": "passed"
+    },
+    {
+      "name": "audio readiness terminal paths cancel ends current metadata waiters and aborts its PAL signal",
+      "status": "passed"
+    },
+    {
+      "name": "native asset lifecycle release predicates default CCObject validity still detects release and fresh reacquisition",
+      "status": "passed"
+    },
+    {
+      "name": "native asset lifecycle release predicates explicit GPU pass destruction can succeed while the object validity flag remains true",
+      "status": "passed"
+    },
+    {
+      "name": "native asset lifecycle release predicates live pass negative control fails even if release was called",
+      "status": "passed"
+    },
+    {
+      "name": "native asset lifecycle release predicates a throwing predicate fails the release check and is observable",
+      "status": "passed"
+    },
+    {
+      "name": "native asset lifecycle release predicates nonboolean predicates and already-released reacquisition fail closed",
+      "status": "passed"
+    },
+    {
+      "name": "competitive effect generator emits point topology, matching bindings, layouts and content-derived hashes",
+      "status": "passed"
+    },
+    {
+      "name": "competitive effect generator matrix defaults and sampler bindings use actual engine enums",
+      "status": "passed"
+    },
+    {
+      "name": "competitive effect generator rejects unsupported body declarations: uniform float unsafe;",
+      "status": "passed"
+    },
+    {
+      "name": "competitive effect generator rejects unsupported body declarations: #include <chunk>",
+      "status": "passed"
+    },
+    {
+      "name": "competitive effect generator rejects unsupported body declarations: layout(location=0) in vec3 hidden;",
+      "status": "passed"
+    },
+    {
+      "name": "competitive effect generator rejects duplicate locations, invalid defaults and unsupported declarations without overwriting output",
+      "status": "passed"
+    },
+    {
+      "name": "competitive effect generator resolves GLSL file inputs relative to the declaration file",
+      "status": "passed"
+    },
+    {
+      "name": "competitive effect generator rejects missing names and inherited object keys as types",
+      "status": "passed"
+    },
+    {
+      "name": "competitive batching scoped evidence gate accepts only complete fixed-condition evidence for the three recipes and eight cases",
+      "status": "passed"
+    },
+    {
+      "name": "competitive batching scoped evidence gate rejects corrupted draw evidence",
+      "status": "passed"
+    },
+    {
+      "name": "competitive batching scoped evidence gate rejects corrupted vertices evidence",
+      "status": "passed"
+    },
+    {
+      "name": "competitive batching scoped evidence gate rejects corrupted material evidence",
+      "status": "passed"
+    },
+    {
+      "name": "competitive batching scoped evidence gate rejects corrupted pass evidence",
+      "status": "passed"
+    },
+    {
+      "name": "competitive batching scoped evidence gate rejects corrupted pixel evidence",
+      "status": "passed"
+    },
+    {
+      "name": "competitive batching scoped evidence gate rejects corrupted motion evidence",
+      "status": "passed"
+    },
+    {
+      "name": "competitive batching scoped evidence gate rejects corrupted samples evidence",
+      "status": "passed"
+    },
+    {
+      "name": "competitive batching scoped evidence gate rejects corrupted nan evidence",
+      "status": "passed"
+    },
+    {
+      "name": "competitive batching scoped evidence gate rejects corrupted life evidence",
+      "status": "passed"
+    },
+    {
+      "name": "competitive batching scoped evidence gate rejects corrupted version evidence",
+      "status": "passed"
+    },
+    {
+      "name": "competitive batching scoped evidence gate rejects corrupted capture evidence",
+      "status": "passed"
+    },
+    {
+      "name": "competitive batching scoped evidence gate stale candidate and missing screenshot cannot pass",
+      "status": "passed"
+    },
+    {
+      "name": "competitive batching scoped evidence gate does not treat legacy or incomplete scope as current three-recipe verification",
+      "status": "passed"
+    },
+    {
+      "name": "no setting, invalid setting, and runtime removal preserve game Tab",
+      "status": "passed"
+    },
+    {
+      "name": "a setting change mid-press does not split Tab between owners",
+      "status": "passed"
+    },
+    {
+      "name": "opt-in blur retires held keys once; later repeat/up in an editable does not rearm",
+      "status": "passed"
+    },
+    {
+      "name": "other canvases and explicit dispatch are independent of an opted-in host",
+      "status": "passed"
+    },
+    {
+      "name": "a browser-reported semantic Tab without physical code stays native",
+      "status": "passed"
+    },
+    {
+      "name": "public bounding spheres of active builtin colliders rotated, non-uniformly scaled box uses its oriented half diagonal, not its world AABB",
+      "status": "passed"
+    },
+    {
+      "name": "public bounding spheres of active builtin colliders sphere follows local center, node transform, radius edits and repeated reads",
+      "status": "passed"
+    },
+    {
+      "name": "public bounding spheres of active builtin colliders capsule radius encloses both spherical tips on axis 0",
+      "status": "passed"
+    },
+    {
+      "name": "public bounding spheres of active builtin colliders capsule radius encloses both spherical tips on axis 1",
+      "status": "passed"
+    },
+    {
+      "name": "public bounding spheres of active builtin colliders capsule radius encloses both spherical tips on axis 2",
+      "status": "passed"
+    },
+    {
+      "name": "public bounding spheres of active builtin colliders zero cylinder height follows the spherical cap, not a unit sphere",
+      "status": "passed"
+    },
+    {
+      "name": "public bounding spheres of active builtin colliders control: configured unit sphere at the origin and its world bounds agree",
+      "status": "passed"
+    },
+    {
+      "name": "competitive API tail contracts quad is a unit XY shape and plane is an XZ shape",
+      "status": "passed"
+    },
+    {
+      "name": "competitive API tail contracts quad dimensions scale positions and bounds while retaining geometry options",
+      "status": "passed"
+    },
+    {
+      "name": "competitive API tail contracts Quat has its native instance operations and static normalization",
+      "status": "passed"
+    },
+    {
+      "name": "competitive API tail contracts component string lookup uses the registered class name, while addChild returns void",
+      "status": "passed"
+    },
+    {
+      "name": "competitive API tail contracts Camera component accepts the native x,y,out screenPointToRay signature",
+      "status": "passed"
+    },
+    {
+      "name": "competitive API tail contracts official dynamic mesh entry is the same function in the source namespace",
+      "status": "passed"
+    },
+    {
+      "name": "competitive API tail contracts fog type configured while disabled is discarded; enabling before type preserves it",
+      "status": "passed"
+    },
+    {
+      "name": "competitive API tail contracts static geometry can generate bounds explicitly",
+      "status": "passed"
+    },
+    {
+      "name": "competitive full-bundle early effect lifecycle metadata is immediate and legacy registration follows the selected renderer",
+      "status": "passed"
+    },
+    {
+      "name": "competitive full-bundle early effect lifecycle an actual custom renderer registers and precompiles only after its device exists",
+      "status": "passed"
+    },
+    {
+      "name": "competitive full-bundle early effect lifecycle destroying a pending effect removes registration and its renderer listener",
+      "status": "passed"
+    },
+    {
+      "name": "capsule world scaling for its declared local axis axis 0: projected tips and collision queries agree",
+      "status": "passed"
+    },
+    {
+      "name": "capsule world scaling for its declared local axis axis 1: projected tips and collision queries agree",
+      "status": "passed"
+    },
+    {
+      "name": "capsule world scaling for its declared local axis axis 2: projected tips and collision queries agree",
+      "status": "passed"
+    },
+    {
+      "name": "capsule world scaling for its declared local axis axis 0: mirrored, rotated, translated endpoints and in-place output",
+      "status": "passed"
+    },
+    {
+      "name": "capsule world scaling for its declared local axis axis 1: mirrored, rotated, translated endpoints and in-place output",
+      "status": "passed"
+    },
+    {
+      "name": "capsule world scaling for its declared local axis axis 2: mirrored, rotated, translated endpoints and in-place output",
+      "status": "passed"
+    },
+    {
+      "name": "capsule world scaling for its declared local axis axis 0: uniform scale and wider perpendicular scale keep previous radius policy",
+      "status": "passed"
+    },
+    {
+      "name": "capsule world scaling for its declared local axis axis 1: uniform scale and wider perpendicular scale keep previous radius policy",
+      "status": "passed"
+    },
+    {
+      "name": "capsule world scaling for its declared local axis axis 2: uniform scale and wider perpendicular scale keep previous radius policy",
+      "status": "passed"
+    },
+    {
+      "name": "capsule world scaling for its declared local axis axis 0: builtin collider reports the full transformed AABB",
+      "status": "passed"
+    },
+    {
+      "name": "capsule world scaling for its declared local axis axis 1: builtin collider reports the full transformed AABB",
+      "status": "passed"
+    },
+    {
+      "name": "capsule world scaling for its declared local axis axis 2: builtin collider reports the full transformed AABB",
+      "status": "passed"
+    },
+    {
+      "name": "separate targets and viewport/scale never reuse preceding camera depth",
+      "status": "passed"
+    },
+    {
+      "name": "same render target DONT_CLEAR intentional layering is retained, but frame start clears managed scope",
+      "status": "passed"
+    },
+    {
+      "name": "explicit registered camera pipeline preserved; unknown is diagnosed before graph work",
+      "status": "passed"
+    },
+    {
+      "name": "competitive bootstrap contract early effect registration remains legal; material creation before renderer gives a diagnostic",
+      "status": "passed"
+    },
+    {
+      "name": "competitive bootstrap contract new native cameras include the DEFAULT render layer without manual visibility assignment",
+      "status": "passed"
+    },
+    {
+      "name": "black-hole procedural motion contract rotation uses elapsed seconds, phase wraps continuously, and reset restores physical values",
+      "status": "passed"
+    },
+    {
+      "name": "black-hole procedural motion contract wheel has correct engine sign, clamps distance, and smooths independently of frame partition",
+      "status": "passed"
+    },
+    {
+      "name": "black-hole procedural motion contract seed buffers contain real finite vertices and analytic streams move inward then respawn",
+      "status": "passed"
+    },
+    {
+      "name": "builtin capsule initial collider dimensions initial cylinder height follows axis 0",
+      "status": "passed"
+    },
+    {
+      "name": "builtin capsule initial collider dimensions initial cylinder height follows axis 1",
+      "status": "passed"
+    },
+    {
+      "name": "builtin capsule initial collider dimensions initial cylinder height follows axis 2",
+      "status": "passed"
+    },
+    {
+      "name": "builtin capsule initial collider dimensions zero cylinder height starts as a sphere",
+      "status": "passed"
+    },
+    {
+      "name": "builtin capsule initial collider dimensions default dimensions and changes after activation",
+      "status": "passed"
+    },
+    {
+      "name": "physical capability evidence has current rendered controls current complete three-browser report passes",
+      "status": "passed"
+    },
+    {
+      "name": "physical capability evidence has current rendered controls a stale bundle or probe cannot retain browser-evidence",
+      "status": "passed"
+    },
+    {
+      "name": "physical capability evidence has current rendered controls missing/duplicate browsers and a claimed success without pixel change fail",
+      "status": "passed"
+    },
+    {
+      "name": "physical capability evidence has current rendered controls GL errors, missing captures and non-finite measurements fail",
+      "status": "passed"
+    },
+    {
+      "name": "closest point on a plane a scaled floor still projects onto its world-space height",
+      "status": "passed"
+    },
+    {
+      "name": "closest point on a plane equivalent oblique plane coefficients scaled by 0.5 give the same projection",
+      "status": "passed"
+    },
+    {
+      "name": "closest point on a plane equivalent oblique plane coefficients scaled by 2 give the same projection",
+      "status": "passed"
+    },
+    {
+      "name": "closest point on a plane equivalent oblique plane coefficients scaled by -3 give the same projection",
+      "status": "passed"
+    },
+    {
+      "name": "closest point on a plane snapping in place preserves the coordinates parallel to the floor",
+      "status": "passed"
+    },
+    {
+      "name": "closest point on a plane a zero normal retains the existing no-displacement behavior",
+      "status": "passed"
+    },
+    {
+      "name": "closest point on a plane scaled ray-plane intersection keeps its unnormalized numerator and plane coefficients",
+      "status": "passed"
+    },
+    {
+      "name": "only WebGL2 vertex stages lower complete gl_VertexIndex identifiers",
+      "status": "passed"
+    },
+    {
+      "name": "projects onto the finite segment: interior",
+      "status": "passed"
+    },
+    {
+      "name": "projects onto the finite segment: before start",
+      "status": "passed"
+    },
+    {
+      "name": "projects onto the finite segment: beyond end",
+      "status": "passed"
+    },
+    {
+      "name": "projects onto the finite segment: reversed endpoints",
+      "status": "passed"
+    },
+    {
+      "name": "projects onto the finite segment: translated 3D diagonal",
+      "status": "passed"
+    },
+    {
+      "name": "projects onto the finite segment: exact endpoint",
+      "status": "passed"
+    },
+    {
+      "name": "projects onto the finite segment: zero length",
+      "status": "passed"
+    }
+  ],
+  "actualPaths": [
+    "test/smoke/audio-cancellation.test.ts",
+    "test/smoke/audio-readiness.test.ts",
+    "test/smoke/buffer-update-ranges.test.ts",
+    "test/smoke/builtin-capsule-initial-height.test.ts",
+    "test/smoke/builtin-collider-bounding-sphere.test.ts",
+    "test/smoke/builtin-webgl2-vertex-index.test.ts",
+    "test/smoke/camera-depth-ownership.test.ts",
+    "test/smoke/canvas-tab-navigation.test.ts",
+    "test/smoke/capsule-axis-transform.test.ts",
+    "test/smoke/chunk-reader.test.ts",
+    "test/smoke/closest-point-on-plane.test.ts",
+    "test/smoke/closest-point-on-segment.test.ts",
+    "test/smoke/competitive-api-tail.test.ts",
+    "test/smoke/competitive-asset-lifecycle-contract.test.ts",
+    "test/smoke/competitive-batching-gate.test.ts",
+    "test/smoke/competitive-black-hole-state.test.ts",
+    "test/smoke/competitive-bootstrap-contract.test.ts",
+    "test/smoke/competitive-capability-evidence.test.ts",
+    "test/smoke/competitive-early-effect.test.ts",
+    "test/smoke/competitive-effect-generator.test.ts"
+  ],
+  "coverageMatches": true
+}

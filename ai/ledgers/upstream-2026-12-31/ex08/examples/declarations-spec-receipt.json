@@ -1,0 +1,130 @@
+{
+  "scope": "actual declaration generator, source-derived API inventory and additive manifest delta; noncanonical spec-validator report; no formal promotion",
+  "declarations": {
+    "buildSuccess": true,
+    "seconds": 64.1,
+    "sha256": "18063c1c722bd123cbeb6b6b33cc5fbfcdb750cd72022a7d88e557a9f2bf4f05",
+    "contractSha256": "85b65c061afa84ed17fdb2b6b7230752d17ef889614403bc69b0b1e925f74338"
+  },
+  "inventory": {
+    "before": 11443,
+    "after": 11496,
+    "added": [
+      "AIR_AUDIO_BUSES",
+      "AirMarchingCubes",
+      "AirMarchingCubes.constructor",
+      "AirMarchingCubes.extract",
+      "AirMarchingCubes.resolution",
+      "AirMarchingMesh",
+      "AirMarchingMesh.constructor",
+      "AirMarchingMesh.dispose",
+      "AirMarchingMesh.resize",
+      "AirMarchingMesh.resolution",
+      "AirMarchingMesh.update",
+      "AudioMixer",
+      "AudioMixer.advance",
+      "AudioMixer.fade",
+      "AudioMixer.gain",
+      "AudioMixer.get",
+      "AudioMixer.load",
+      "AudioMixer.onChange",
+      "AudioMixer.restore",
+      "AudioMixer.save",
+      "AudioMixer.setMuted",
+      "AudioMixer.setVolume",
+      "AudioMixer.snapshot",
+      "AudioService.mixer",
+      "AudioService.playSound",
+      "CallbacksInvoker.emitNodeEvent",
+      "Event.stopImmediatePropagation",
+      "Event.stopPropagation",
+      "Event.stopPropagationImmediate",
+      "GraphicsComponent.containsLocalPoint",
+      "airGaussianFragment",
+      "airVolumeRayInterval",
+      "airVolumeTransmittance",
+      "airVolumetricParticleCapability",
+      "createAirGameManifest",
+      "createAirGaussianKernel",
+      "createAirI18n",
+      "createAirNativeKTX2Texture",
+      "createAirRawASTCTexture",
+      "createAirSharedTexture",
+      "createAirVolumetricParticleFallback",
+      "createAirVolumetricParticleField",
+      "createAirWebGPURenderTarget",
+      "createGamepadActionInput",
+      "createMenuFocus",
+      "getAirVolumetricOpaqueAttachments",
+      "gfx.Buffer.copyFrom",
+      "makeAirVolumeAtlasLayout",
+      "planAirGlowCoverage",
+      "readAirNativeKTX2",
+      "readAirRawASTC",
+      "replaceActionInputBindings",
+      "setAirRenderScale"
+    ],
+    "removed": [],
+    "changed": [],
+    "fileSha256": "2ac9557f50cd7f5842fd3ccaab6620ad0bf511881ced154589ef11123b91a457"
+  },
+  "manifest": {
+    "before": 203,
+    "after": 206,
+    "oldEntriesUnchanged": true,
+    "newDrafts": [
+      "volumetric-fire",
+      "volumetric-fog",
+      "volumetric-smoke"
+    ],
+    "fileSha256": "921e68f0acb1d159e27a7924b0fdbf24ba2e1bd97802deb661e6bddb4b5cc799"
+  },
+  "specValidator": {
+    "beforeIssues": 127,
+    "afterIssues": 121,
+    "beforeNew": [
+      {
+        "id": "volumetric-fire",
+        "specStatus": "draft",
+        "issues": [
+          "primary API \"createAirVolumetricParticleField\" not in example-api-inventory (§3: exact binding)",
+          "claims API \"createAirVolumetricParticleField\" not in example-api-inventory (§3: exact binding)"
+        ]
+      },
+      {
+        "id": "volumetric-fog",
+        "specStatus": "draft",
+        "issues": [
+          "primary API \"createAirVolumetricParticleField\" not in example-api-inventory (§3: exact binding)",
+          "claims API \"createAirVolumetricParticleField\" not in example-api-inventory (§3: exact binding)"
+        ]
+      },
+      {
+        "id": "volumetric-smoke",
+        "specStatus": "draft",
+        "issues": [
+          "primary API \"createAirVolumetricParticleField\" not in example-api-inventory (§3: exact binding)",
+          "claims API \"createAirVolumetricParticleField\" not in example-api-inventory (§3: exact binding)"
+        ]
+      }
+    ],
+    "afterNew": [
+      {
+        "id": "volumetric-fire",
+        "specStatus": "draft",
+        "issues": []
+      },
+      {
+        "id": "volumetric-fog",
+        "specStatus": "draft",
+        "issues": []
+      },
+      {
+        "id": "volumetric-smoke",
+        "specStatus": "draft",
+        "issues": []
+      }
+    ],
+    "wholeRepoStatus": "FAIL: 121 pre-existing source/claim/evidence drifts; canonical output not changed"
+  }
+}

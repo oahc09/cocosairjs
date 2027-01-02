@@ -7,6 +7,7 @@ import { prepareNodes } from '../../src/air/assets/gltf/nodes';
 import { CCObject } from '../../src/cocos/core/data/object';
 import { createEvalSymbol } from '../../src/cocos/animation/define';
 import { extname } from '../../src/cocos/core/utils/path';
+import { appendGLTFUVConstants } from '../../src/air/assets/gltf/material/standard-effect';
 import { gltfEffect, createGLTFMaterial } from '../../src/air/assets/gltf/material';
 import { createMaterialFeatures, GLTFMaterialFeatures } from '../../src/air/assets/gltf/material/features';
 import { unlitFactory } from '../../src/air/assets/gltf/extensions/material/unlit';
@@ -189,6 +190,31 @@ describe('glTF runtime loader', () => {
         expect(read('airNormalUV0').x).toBe(1);
         expect(gltfEffect().shaders[0].glsl3.frag).toContain('dot(airEmissiveUV0.xyz, vec3(EMISSIVE_UV, 1.0))');
         material.destroy(); texture.destroy();
+    });
+    test('Custom layout whitespace still extends glTF material Constants, not other blocks', () => {
+        const source = 'layout(set = 1, binding = 0)  uniform              Constants { vec4 albedo; };\n'
+            + 'layout(set = 0, binding = 1) uniform CCCamera { mat4 cc_matView; };';
+        const extended = appendGLTFUVConstants(source);
+        const material = /uniform\s+Constants\s*\{([^}]*)\}/.exec(extended)![1];
+        const camera = /uniform\s+CCCamera\s*\{([^}]*)\}/.exec(extended)![1];
+        for (const name of ['airAlbedoUV0','airAlbedoUV1','airNormalUV0','airEmissiveUV1']) {
+            expect(material.match(new RegExp('\\bvec4\\s+' + name + '\\s*;', 'g'))).toHaveLength(1);
+        }
+        expect(camera.trim()).toBe('mat4 cc_matView;');
+    });
+    test('each generated GLSL4 Constants block declares the actual glTF UV transform members', () => {
+        let blocks = 0;
+        for (const shader of gltfEffect().shaders) {
+            for (const stage of [shader.glsl4.vert, shader.glsl4.frag]) {
+                for (const match of stage.matchAll(/uniform\s+Constants\s*\{([^}]*)\}/g)) {
+                    ++blocks;
+                    for (const name of ['airAlbedoUV0', 'airAlbedoUV1', 'airNormalUV0', 'airEmissiveUV1']) {
+                        expect(match[1].match(new RegExp('\\bvec4\\s+' + name + '\\s*;', 'g'))).toHaveLength(1);
+                    }
+                }
+            }
+        }
+        expect(blocks).toBeGreaterThanOrEqual(3);
     });
     test('stride and normalized vertex color accessors decode without reading padding', async () => {
         const data = new Uint8Array([255, 0, 128, 255, 99, 99, 99, 99, 0, 255, 0, 128]);

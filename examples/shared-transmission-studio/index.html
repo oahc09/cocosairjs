@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Shared Transmission Studio • CocosAirJS</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            background: #111b24;
+            color: #e4eaed;
+            font: 15px/1.5 system-ui;
+        }
+        body {
+            max-width: 1050px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        h1 {
+            font: 500 clamp(2.4rem, 6vw, 4.8rem)/1 Georgia;
+            margin: 0.2em 0;
+        }
+        small,
+        figcaption {
+            letter-spacing: 0.12em;
+            color: #99c7c7;
+        }
+        p {
+            max-width: 70ch;
+            color: #b5c9cd;
+        }
+        fieldset {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1em;
+            border: 1px solid #566b73;
+            border-radius: 6px;
+            padding: 1em;
+        }
+        button,
+        select {
+            font: inherit;
+            color: inherit;
+            background: #263c47;
+            border: 1px solid #56747a;
+            border-radius: 4px;
+            padding: 0.35em 0.6em;
+        }
+        button:disabled {
+            opacity: 0.5;
+        }
+        a {
+            color: #a9e5db;
+        }
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+        figure {
+            margin: 0;
+            background: #1a2a34;
+            padding: 10px;
+            border: 1px solid #31464e;
+            border-radius: 6px;
+        }
+        figure canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            background: #09141c;
+            margin: 0.5em 0;
+            aspect-ratio: 3/2;
+            object-fit: contain;
+        }
+        #GameDiv {
+            position: absolute;
+            left: -1000px;
+            width: 384px;
+            height: 256px;
+        }
+        output {
+            display: block;
+            white-space: pre-wrap;
+            font: 13px/1.6 monospace;
+            color: #cbe6ab;
+            margin-top: 1em;
+        }
+        @media (max-width: 620px) {
+            .gallery {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <small>GPU FIELD NOTES / EX10</small>
+    <h1>Shared transmission studio</h1>
+    <p>
+        One native scene, shared original glTF glass, and two cameras looking through the same array at different
+        patterned walls. Each view has its own scene-colour target. The previews below display actual native
+        render-target readbacks, not CSS or Canvas glass.
+    </p>
+    <fieldset>
+        <legend>Glass / camera controls</legend>
+        <label
+            >Instances
+            <select id="count">
+                <option>10</option>
+                <option>100</option>
+            </select></label
+        >
+        <label><input id="capture-a" type="checkbox" checked />Capture A</label
+        ><label><input id="capture-b" type="checkbox" checked />Capture B</label>
+        <label
+            >Optics
+            <select id="optics">
+                <option value="clear">Clear</option>
+                <option value="refract">Refracted + tinted</option>
+            </select></label
+        >
+        <button id="resize">Resize B</button><button id="rebind">Rebind A → spare view</button
+        ><button id="duplicate">Try duplicate B</button><button id="reset">Reset</button
+        ><button id="lifecycle">Release and rebuild glass</button><button id="close">Retire scene</button>
+    </fieldset>
+    <p>
+        <a href="?pipeline=legacy">Legacy</a> · <a href="?pipeline=custom">Custom</a> ·
+        <a href="?backend=webgpu">WebGPU capability check</a>
+    </p>
+    <div class="gallery">
+        <figure>
+            <figcaption>A / MAIN · JADE</figcaption>
+            <canvas id="a-main"></canvas>
+        </figure>
+        <figure>
+            <figcaption>B / MAIN · ULTRAMARINE</figcaption>
+            <canvas id="b-main"></canvas>
+        </figure>
+        <figure>
+            <figcaption>A / OPAQUE CAPTURE</figcaption>
+            <canvas id="a-capture"></canvas>
+        </figure>
+        <figure>
+            <figcaption>B / OPAQUE CAPTURE</figcaption>
+            <canvas id="b-capture"></canvas>
+        </figure>
+    </div>
+    <output id="status" aria-live="polite">Opening native renderer…</output>
+    <p>
+        Solid and alpha-cutout chips belong to the capture; ordinary alpha-blended and transmitting slots do not. Glass
+        shares the authored material, with camera-local live bindings restored when captures are retired. This is
+        scene-colour transmission, not a ray-traced mirror. Native WebGPU deferred transmission is not supported; Custom
+        punctual lighting is outside this unlit studio's scope.
+    </p>
+    <div id="GameDiv">
+        <div id="Cocos3dGameContainer"><canvas id="GameCanvas" width="384" height="256"></canvas></div>
+    </div>
+    <script type="importmap">
+        { "imports": { "cocosair": "/build/cocosair.module.js" } }
+    </script>
+    <script type="module" src="./src/main.js"></script>
+</html>

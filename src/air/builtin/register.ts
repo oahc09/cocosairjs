@@ -31,6 +31,7 @@ import { EffectAsset } from '../../cocos/asset/assets/effect-asset';
 import { effects } from './builtin-effects';
 import { glsl4 } from './builtin-glsl4';
 import { initBuiltinMaterial } from './builtin-material';
+import { regularizeGraphicsDistanceAA, graphicsDistanceShaderHash } from './graphics-distance-aa';
 
 /**
  * glsl4(ESSL3+set 风格) → glsl3(ESSL3，WebGL2 设备)。去 set/binding 限定符、
@@ -61,7 +62,9 @@ function registerEffect(data: (typeof effects)[number], stages: (typeof glsl4)[n
     effect.shaders.forEach((shaderInfo, index) => {
         const source = stages[index];
         if (source) {
-            shaderInfo.glsl4 = source;
+            const nativeSource = data.name === 'builtin-graphics' ? regularizeGraphicsDistanceAA(source) : source;
+            shaderInfo.glsl4 = nativeSource;
+            if (nativeSource !== source) shaderInfo.hash = graphicsDistanceShaderHash(nativeSource);
             shaderInfo.glsl3 = { vert: toGlsl3(source.vert).replace(/\bgl_VertexIndex\b/g, 'gl_VertexID'), frag: toGlsl3(source.frag) };
         }
     });

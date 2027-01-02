@@ -1,0 +1,94 @@
+PASS test/smoke/smoke-20-gltf-transmission.test.ts
+  ● Console
+
+    console.log
+      Cannot access game frame or container.
+
+      at warnID (src/cocos/core/platform/debug.ts:314:5)
+
+    console.info
+      DragonBones: 5.6.300
+      Website: http://dragonbones.com/
+      Source and Demo: https://github.com/DragonBones/
+
+      at new info (src/node_modules/@cocos/dragonbones-js/out/dragonBones.js:48:21)
+
+    console.time
+      Init Base: 1 ms
+
+      at src/cocos/game/game.ts:788:29
+
+    console.time
+      Init Infrastructure: 7 ms
+
+      at src/cocos/game/game.ts:841:29
+
+    console.time
+      Init SubSystem: 5 ms
+
+      at src/cocos/game/game.ts:890:29
+
+    console.time
+      Init Project: 4 ms
+
+      at src/cocos/game/game.ts:934:29
+
+    console.info
+      [Cocos AIR] v1.0.0 (r100) | Cocos Engine v4.0.0 | Build unbuilt #1
+
+      at src/air/bootstrap.ts:317:17
+
+    console.warn
+      [glTF] extension KHR_materials_transmission: device-dependent (requires the scene-color transmission pipeline (transmission pipeline not armed))
+
+      124 |         this.throwIfAborted();
+      125 |     }
+    > 126 |     public warn (message: string): void { this.warnings.push(message); console.warn(`[glTF] ${message}`); }
+          |                                                                                ^
+      127 |
+      128 |     /**
+      129 |      * Deduplicates concurrent dependency work: the promise itself is cached, so the same
+
+      at GLTFParserContext.warn (src/air/assets/gltf/parser-context.ts:126:80)
+      at GLTFExtensionRegistry.validateRequired (src/air/assets/gltf/extension-registry.ts:143:21)
+      at GLTFLoader.<anonymous> (src/air/assets/gltf/loader.ts:206:31)
+      at src/air/assets/gltf/loader.ts:8:71
+      at Object.<anonymous>.__awaiter (src/air/assets/gltf/loader.ts:4:12)
+      at src/air/assets/gltf/loader.ts:192:42
+      at src/air/assets/gltf/request-policy.ts:61:22
+      at awaitAbortable (src/air/assets/gltf/request-policy.ts:49:12)
+      at GLTFLoader.[parseResolved] (src/air/assets/gltf/loader.ts:192:30)
+      at GLTFLoader.parseAsync (src/air/assets/gltf/loader.ts:186:35)
+      at test/smoke/smoke-20-gltf-transmission.test.ts:123:46
+      at fulfilled (test/smoke/smoke-20-gltf-transmission.test.ts:5:58)
+
+PASS test/smoke/custom-forward-light-buffer.test.ts
+  ● Console
+
+    console.log
+      Cannot access game frame or container.
+
+      at warnID (src/cocos/core/platform/debug.ts:314:5)
+
+PASS test/smoke/webgpu-pipeline-prepare-async.test.ts
+  ● Console
+
+    console.log
+      Cannot access game frame or container.
+
+      at warnID (src/cocos/core/platform/debug.ts:314:5)
+
+PASS test/smoke/taa-auto-morph-pose.test.ts
+  ● Console
+
+    console.log
+      Cannot access game frame or container.
+
+      at warnID (src/cocos/core/platform/debug.ts:314:5)
+
+
+Test Suites: 4 passed, 4 total
+Tests:       30 passed, 30 total
+Snapshots:   0 total
+Time:        3.894 s, estimated 5 s
+Ran all test suites matching /test\/smoke\/smoke-20-gltf-transmission.test.ts|test\/smoke\/custom-forward-light-buffer.test.ts|test\/smoke\/webgpu-pipeline-prepare-async.test.ts|test\/smoke\/taa-auto-morph-pose.test.ts/i.

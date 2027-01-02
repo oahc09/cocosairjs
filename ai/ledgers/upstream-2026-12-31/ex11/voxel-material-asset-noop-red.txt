@@ -1,0 +1,27 @@
+webgpu warning Parse failed
+webgpu warning WARNING: 0:249: '' : all default precisions are highp; use precision statements to quiet warning, e.g.:
+webgpu warning          "precision mediump int; precision highp float;" 
+webgpu warning ERROR: 0:1739: 'airVoxelProbeMix' : no matching overloaded function found 
+webgpu warning ERROR: 0:1739: '' : compilation terminated 
+webgpu warning ERROR: 2 compilation errors.  No code generated.
+webgpu warning 
+webgpu warning 
+AssertionError [ERR_ASSERTION]: Error: WebGPU shader 'voxel-native-oracle-1|air-gltf-physical|air-gltf-template|standard-vs|standard-fs|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|CC_USE_HDR1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_OPAQUE1|USE_AIR_DIRECT_MULTISCATTER1' fragment translation failed.
+    at WebGPUCmdFuncCreateGPUShader (http://127.0.0.1:43059/build/cocosair.module.js:147233:29)
+    at WebGPUShader.initialize (http://127.0.0.1:43059/build/cocosair.module.js:149785:5)
+    at WebGPUDevice.createShader (http://127.0.0.1:43059/build/cocosair.module.js:150782:12)
+    at ProgramLib.getGFXShader (http://127.0.0.1:43059/build/cocosair.module.js:30407:38)
+    at Pass.tryCompile (http://127.0.0.1:43059/build/cocosair.module.js:30901:35)
+    at Pass.initialize (http://127.0.0.1:43059/build/cocosair.module.js:30703:10)
+    at Material._createPasses (http://127.0.0.1:43059/build/cocosair.module.js:32028:12)
+    at Material._update (http://127.0.0.1:43059/build/cocosair.module.js:32035:27)
+    at Material.initialize (http://127.0.0.1:43059/build/cocosair.module.js:31858:10)
+    at debugMaterial (http://127.0.0.1:43059/fixture/probe.mjs:114:60)
+    at main (/workspace/scratch/62d43a81bbde/upstream-1231/tools/verify/upstream-voxel-probe-runtime.cjs:115:13) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

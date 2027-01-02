@@ -28,7 +28,7 @@ import { Vec3 } from '../../core';
 import { IGeometry, IDynamicGeometry, ICreateMeshOptions, ICreateDynamicMeshOptions } from '../../primitive/define';
 import { writeBuffer } from './buffer';
 import { BufferBlob } from './buffer-blob';
-import { dynamicOptions, validateDynamicCreation, validateStaticIndices, meshFailure } from './mesh-validation';
+import { dynamicOptions, dynamicIndexStride, validateDynamicCreation, validateStaticIndices, meshFailure } from './mesh-validation';
 import { deviceManager } from '../../gfx';
 
 const _defAttrs: Attribute[] = [
@@ -265,6 +265,7 @@ function createDynamicMesh (primitiveIndex: number, geometry: IDynamicGeometry, 
     validateDynamicCreation(geometry, options, primitiveIndex);
     if (!deviceManager.gfxDevice) meshFailure('AIR_E_MESH_NOT_READY', 'await createAirApp() before creating a dynamic mesh');
 
+    const reservedIndexStride = dynamicIndexStride(geometry, options);
     const attributes: Attribute[] = [];
     let stream = 0;
 
@@ -332,12 +333,7 @@ function createDynamicMesh (primitiveIndex: number, geometry: IDynamicGeometry, 
         }
 
         // add index buffer
-        let stride = 0;
-        if (geometry.indices16) {
-            stride = 2;
-        } else if (geometry.indices32) {
-            stride = 4;
-        }
+        const stride = reservedIndexStride;
 
         if (stride > 0) {
             dataSize += getPadding(dataSize, stride);
@@ -358,6 +354,7 @@ function createDynamicMesh (primitiveIndex: number, geometry: IDynamicGeometry, 
     }
 
     const dynamicInfo: Mesh.IDynamicInfo = {
+        ...(geometry.indices16 && reservedIndexStride === 4 ? { indexInputStride: 2 as const } : {}),
         maxSubMeshes: options.maxSubMeshes,
         maxSubMeshVertices: options.maxSubMeshVertices,
         maxSubMeshIndices: options.maxSubMeshIndices,

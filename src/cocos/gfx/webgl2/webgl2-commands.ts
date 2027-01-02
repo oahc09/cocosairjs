@@ -22,6 +22,7 @@
  THE SOFTWARE.
 */
 
+import { validateLayeredTextureUploads } from '../../../air/rendering/layered-texture-upload';
 import { systemInfo } from 'pal/system-info';
 import { shaderDiagnostic } from '../../../air/rendering/shader-diagnostics';
 import { assertWebGL2ContextActive } from '../../../air/rendering/webgl2-context-health';
@@ -315,6 +316,10 @@ export function GFXFormatToWebGLInternalFormat (format: Format, gl: WebGL2Render
     case Format.DEPTH: return WebGLConstants.DEPTH_COMPONENT32F;
     case Format.DEPTH_STENCIL: return WebGLConstants.DEPTH24_STENCIL8;
 
+    case Format.BC4: return WebGL2EXT.COMPRESSED_RED_RGTC1_EXT;
+    case Format.BC4_SNORM: return WebGL2EXT.COMPRESSED_SIGNED_RED_RGTC1_EXT;
+    case Format.BC5: return WebGL2EXT.COMPRESSED_RED_GREEN_RGTC2_EXT;
+    case Format.BC5_SNORM: return WebGL2EXT.COMPRESSED_SIGNED_RED_GREEN_RGTC2_EXT;
     case Format.BC1: return WebGL2EXT.COMPRESSED_RGB_S3TC_DXT1_EXT;
     case Format.BC1_ALPHA: return WebGL2EXT.COMPRESSED_RGBA_S3TC_DXT1_EXT;
     case Format.BC1_SRGB: return WebGL2EXT.COMPRESSED_SRGB_S3TC_DXT1_EXT;
@@ -439,6 +444,10 @@ export function GFXFormatToWebGLFormat (format: Format, gl: WebGL2RenderingConte
     case Format.DEPTH: return WebGLConstants.DEPTH_COMPONENT;
     case Format.DEPTH_STENCIL: return WebGLConstants.DEPTH_STENCIL;
 
+    case Format.BC4: return WebGL2EXT.COMPRESSED_RED_RGTC1_EXT;
+    case Format.BC4_SNORM: return WebGL2EXT.COMPRESSED_SIGNED_RED_RGTC1_EXT;
+    case Format.BC5: return WebGL2EXT.COMPRESSED_RED_GREEN_RGTC2_EXT;
+    case Format.BC5_SNORM: return WebGL2EXT.COMPRESSED_SIGNED_RED_GREEN_RGTC2_EXT;
     case Format.BC1: return WebGL2EXT.COMPRESSED_RGB_S3TC_DXT1_EXT;
     case Format.BC1_ALPHA: return WebGL2EXT.COMPRESSED_RGBA_S3TC_DXT1_EXT;
     case Format.BC1_SRGB: return WebGL2EXT.COMPRESSED_SRGB_S3TC_DXT1_EXT;
@@ -2981,6 +2990,7 @@ export function WebGL2CmdFuncCopyBuffersToTexture (
     gpuTexture: IWebGL2GPUTexture,
     regions: Readonly<BufferTextureCopy[]>,
 ): void {
+    validateLayeredTextureUploads(buffers, gpuTexture, regions);
     const { gl } = device;
     const cache = device.getStateCache();
     const glTexUnit = cache.glTexUnits[cache.texUnit];
@@ -3104,7 +3114,8 @@ export function WebGL2CmdFuncCopyBuffersToTexture (
 
                 let pixels: ArrayBufferView;
                 const buffer = buffers[n++];
-                if (stride.width === extent.width && stride.height === extent.height) {
+                if (stride.width === extent.width && stride.height === extent.height
+                    && (buffer.byteOffset + region.buffOffset) % ArrayBufferCtor.BYTES_PER_ELEMENT === 0) {
                     const length = FormatSize(gpuTexture.format, destWidth, destHeight, 1) / ArrayBufferCtor.BYTES_PER_ELEMENT;
                     assertID(Number.isInteger(length), 9101);
                     pixels = new ArrayBufferCtor(buffer.buffer, buffer.byteOffset + region.buffOffset, length);
@@ -3182,7 +3193,8 @@ export function WebGL2CmdFuncCopyBuffersToTexture (
 
             let pixels: ArrayBufferView;
             const buffer = buffers[n++];
-            if (stride.width === extent.width && stride.height === extent.height) {
+            if (stride.width === extent.width && stride.height === extent.height
+                    && (buffer.byteOffset + region.buffOffset) % ArrayBufferCtor.BYTES_PER_ELEMENT === 0) {
                 const length = FormatSize(gpuTexture.format, destWidth, destHeight, extent.depth) / ArrayBufferCtor.BYTES_PER_ELEMENT;
                 assertID(Number.isInteger(length), 9101);
                 pixels = new ArrayBufferCtor(buffer.buffer, buffer.byteOffset + region.buffOffset, length);

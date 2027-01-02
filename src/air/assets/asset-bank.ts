@@ -234,6 +234,12 @@ export class AssetBank {
                     if (settled) { return; } // 微任务前已自取消：onAbort 已回退并拒绝
                     settled = true;
                     if (signal) { signal.removeEventListener('abort', onAbort); }
+                    // A synchronous release/reload can retire the captured entry before this
+                    // microtask starts. Never notify a subscriber of that old generation.
+                    if (this._entries.get(key) !== cached) {
+                        reject(new AirAssetError('AIR_E_REVOKED', `[AssetBank] cached subscription revoked: ${key}`));
+                        return;
+                    }
                     try {
                         onProgress?.(1, 1);
                     } catch (cause) {
@@ -337,6 +343,9 @@ export class AssetBank {
                 onAbort: () => {
                     // 订阅者取消：只移除自己；底层请求继续（不可取消），其他共享者不受影响。
                     record.waiters.delete(waiter);
+                    // The native request may finish, but no future subscriber should inherit
+                    // this abandoned generation. Its late callback owns no cache entry.
+                    if (!record.settled && record.waiters.size === 0) { this._deleteInFlight(record); }
                     this._detachAbort(waiter);
                     reject(new AirAssetError('AIR_E_ABORTED', `[AssetBank] subscription aborted: ${record.key}`));
                 },
@@ -349,6 +358,9 @@ export class AssetBank {
                 onProgress?.(0, 1); // 两阶如实报告的第一阶
             } catch (cause) {
                 record.waiters.delete(waiter);
+                // Initial progress may have cancelled the other waiters before throwing.
+                // Retire this empty generation just as the last abort callback would.
+                if (!record.settled && record.waiters.size === 0) { this._deleteInFlight(record); }
                 this._detachAbort(waiter);
                 reject(new AirAssetError('AIR_E_PROGRESS_ERROR', `[AssetBank] onProgress threw: ${record.key}`, cause));
                 return;
@@ -423,6 +435,13 @@ export class AssetBank {
         const entry: BankEntry = { asset, refs: record.waiters.size };
         this._entries.set(record.key, entry);
         for (const waiter of [...record.waiters]) {
+            // A preceding subscriber can abort its peers or revoke the entire bank.
+            // Their terminal promises have already been rejected; do not call client
+            // callbacks again, but roll back the reserved reference if still owned.
+            if (!record.waiters.has(waiter)) {
+                this._settleOneFailed(record, entry, waiter, record.revoked ? 'AIR_E_REVOKED' : 'AIR_E_ABORTED');
+                continue;
+            }
             try {
                 waiter.onProgress?.(1, 1); // 两阶如实报告的第二阶（abort 处理器仍挂载）
             } catch (cause) {
@@ -450,9 +469,10 @@ export class AssetBank {
 
     /** 结算期单个订阅失败（进度抛错/自取消/被撤销）：拒绝并回退其乐观订阅计数。 */
     private _settleOneFailed (record: InFlight, entry: BankEntry, waiter: Waiter, code: 'AIR_E_PROGRESS_ERROR' | 'AIR_E_ABORTED' | 'AIR_E_REVOKED', cause?: unknown): void {
-        record.waiters.delete(waiter);
-        this._detachAbort(waiter);
-        waiter.reject(new AirAssetError(code, `[AssetBank] subscription ${code === 'AIR_E_PROGRESS_ERROR' ? 'onProgress threw' : code.toLowerCase()}: ${record.key}`, cause));
+        if (record.waiters.delete(waiter)) {
+            this._detachAbort(waiter);
+            waiter.reject(new AirAssetError(code, `[AssetBank] subscription ${code === 'AIR_E_PROGRESS_ERROR' ? 'onProgress threw' : code.toLowerCase()}: ${record.key}`, cause));
+        }
         const current = this._entries.get(record.key);
         if (current === entry) { // 重入 release 已把条目摘除时不再重复回退
             entry.refs -= 1;

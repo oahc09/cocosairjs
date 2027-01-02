@@ -1,0 +1,80 @@
+  console.log
+    Cannot access game frame or container.
+
+      at warnID (src/cocos/core/platform/debug.ts:314:5)
+
+  console.info
+    DragonBones: 5.6.300
+    Website: http://dragonbones.com/
+    Source and Demo: https://github.com/DragonBones/
+
+      at new info (src/node_modules/@cocos/dragonbones-js/out/dragonBones.js:48:21)
+
+  console.time
+    Init Base: 1 ms
+
+      at src/cocos/game/game.ts:788:29
+
+  console.time
+    Init Infrastructure: 5 ms
+
+      at src/cocos/game/game.ts:841:29
+
+  console.time
+    Init SubSystem: 4 ms
+
+      at src/cocos/game/game.ts:890:29
+
+  console.time
+    Init Project: 3 ms
+
+      at src/cocos/game/game.ts:934:29
+
+  console.info
+    [Cocos AIR] v1.0.0 (r100) | Cocos Engine v4.0.0 | Build unbuilt #1
+
+      at src/air/bootstrap.ts:317:17
+
+  console.time
+    InitScene: 0 ms
+
+      at Director.runSceneImmediate (src/cocos/game/director.ts:410:21)
+
+  console.time
+    AttachPersist: 0 ms
+
+      at Director.runSceneImmediate (src/cocos/game/director.ts:437:21)
+
+  console.time
+    AutoRelease: 0 ms
+
+      at Director.runSceneImmediate (src/cocos/game/director.ts:458:25)
+
+  console.time
+    Destroy: 1 ms
+
+      at Director.runSceneImmediate (src/cocos/game/director.ts:467:39)
+
+  console.time
+    Activate: 2 ms
+
+      at Director.runSceneImmediate (src/cocos/game/director.ts:484:21)
+
+
+<--- Last few GCs --->
+
+[6:0x26f1b000]    47443 ms: Scavenge (interleaved) 3068.7 (3073.3) -> 3067.8 (3077.8) MB, pooled: 0 MB, 15.85 / 0.00 ms  (average mu = 0.263, current mu = 0.212) allocation failure; 
+[6:0x26f1b000]    48601 ms: Mark-Compact (reduce) 3071.4 (3077.8) -> 3070.0 (3073.6) MB, pooled: 0 MB, 987.33 / 0.00 ms  (+ 3.1 ms in 56 steps since start of marking, biggest step 3.0 ms, walltime since start of marking 1008 ms) (average mu = 0.219, curre
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x920550  [node]
+ 2: 0x759596 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [node]
+ 3: 0xc98e80  [node]
+ 4: 0xc98f7f  [node]
+ 5: 0xf48d55  [node]
+ 6: 0xf48d82  [node]
+ 7: 0xf4907c  [node]
+ 8: 0xf5ae0a  [node]
+ 9: 0xf5f2c0  [node]
+10: 0x1a63c41  [node]

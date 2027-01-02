@@ -1,0 +1,961 @@
+{
+  "id": "suite-15",
+  "paths": [
+    "test/smoke/web-pacer.test.ts",
+    "test/smoke/webgl2-gfx-buffer-contracts.test.ts",
+    "test/smoke/webgl2-gfx-command-contracts.test.ts",
+    "test/smoke/webgl2-gfx-texture-contracts.test.ts",
+    "test/smoke/webgl2-lost-admission.test.ts",
+    "test/smoke/webgl2-sampler-contract.test.ts",
+    "test/smoke/webgl2-shader-input.test.ts",
+    "test/smoke/webgl2-state-audit.test.ts",
+    "test/smoke/webgpu-admission.test.ts",
+    "test/smoke/webgpu-buffer-limits.test.ts",
+    "test/smoke/webgpu-buffer-view-generation.test.ts",
+    "test/smoke/webgpu-morph-vertex-id.test.ts",
+    "test/smoke/webgpu-native-render-target.test.ts",
+    "test/smoke/webgpu-partial-color-clear.test.ts",
+    "test/smoke/webgpu-resource-lifetime.test.ts",
+    "test/smoke/webgpu-sampler-cache.test.ts",
+    "test/smoke/webgpu-texture-mip-resize.test.ts",
+    "test/smoke/wide-wireframe-indices.test.ts",
+    "test/smoke/worker-air-adapter.test.ts",
+    "test/smoke/worker-bootstrap-source.test.ts"
+  ],
+  "status": 0,
+  "signal": null,
+  "elapsedMs": 4185,
+  "frozen": "b6f0d3d1217de49b8d8d06e8060e87624bcd5db2",
+  "argv": [
+    "--rootDir",
+    "/workspace/scratch/62d43a81bbde/upstream-u15-frozen",
+    "--json",
+    "--outputFile=/tmp/u15-frozen-batches/suite-15/report.json",
+    "--runInBand",
+    "--logHeapUsage",
+    "--reporters=default",
+    "--reporters=/workspace/scratch/62d43a81bbde/upstream-u15-active/ai/ledgers/upstream-2026-12-31/ex12/current-frozen/inventory-suite-observer.cjs",
+    "--runTestsByPath",
+    "test/smoke/web-pacer.test.ts",
+    "test/smoke/webgl2-gfx-buffer-contracts.test.ts",
+    "test/smoke/webgl2-gfx-command-contracts.test.ts",
+    "test/smoke/webgl2-gfx-texture-contracts.test.ts",
+    "test/smoke/webgl2-lost-admission.test.ts",
+    "test/smoke/webgl2-sampler-contract.test.ts",
+    "test/smoke/webgl2-shader-input.test.ts",
+    "test/smoke/webgl2-state-audit.test.ts",
+    "test/smoke/webgpu-admission.test.ts",
+    "test/smoke/webgpu-buffer-limits.test.ts",
+    "test/smoke/webgpu-buffer-view-generation.test.ts",
+    "test/smoke/webgpu-morph-vertex-id.test.ts",
+    "test/smoke/webgpu-native-render-target.test.ts",
+    "test/smoke/webgpu-partial-color-clear.test.ts",
+    "test/smoke/webgpu-resource-lifetime.test.ts",
+    "test/smoke/webgpu-sampler-cache.test.ts",
+    "test/smoke/webgpu-texture-mip-resize.test.ts",
+    "test/smoke/wide-wireframe-indices.test.ts",
+    "test/smoke/worker-air-adapter.test.ts",
+    "test/smoke/worker-bootstrap-source.test.ts"
+  ],
+  "reportSha256": "6983452463e12ef306591fd0d83c8bc979f86a1b11f32c54b1d8e24c5d3f9626",
+  "numTotalTests": 218,
+  "numPassedTests": 218,
+  "numFailedTests": 0,
+  "ran": [
+    {
+      "name": "WebGL2 texture view ownership and range contracts preserves explicit mip and layer ranges without allocating a second resource",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts keeps layer zero distinct from other selected layers",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts describes all array layers and mip levels in the default resource view",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts retains the six-face cube sampling view",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts rejects negative mip before allocating a GPU object",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts rejects fractional mip before allocating a GPU object",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts rejects empty mip range before allocating a GPU object",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts rejects mip overflow before allocating a GPU object",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts rejects negative layer before allocating a GPU object",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts rejects fractional layer before allocating a GPU object",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts rejects empty layer range before allocating a GPU object",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts rejects layer overflow before allocating a GPU object",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts rejects nonfinite layer before allocating a GPU object",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts rejects format reinterpretation instead of exposing an incompatible attachment",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts validates 3D slice ranges at their selected mip",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts invalidates a destroyed view without destroying the shared texture",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts invalidates the owning wrapper and makes repeated destruction harmless",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts updates resource and default-view mip metadata after resize while preserving explicit requests",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts rejects resizing a view before changing the owning resource or metadata",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts keeps a valid base mip when an owning mipmapped resource shrinks to one pixel",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts computes public and GPU framebuffer dimensions from every selected mip attachment",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts recalculates selected attachment dimensions after resource resize",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 texture view ownership and range contracts detects renderbuffer replacement for framebuffer rebuilds",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 readback native output layout narrows guaranteed RGBA integer readback to native R8UI bytes",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 readback native output layout keeps R32UI integer precision beyond float32 and preserves target byte offsets",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 readback native output layout converts legal floating readback to native RGBA16F half words",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 readback native output layout keeps padded native rows and surrounding sentinels untouched",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 readback native output layout prechecks all region capacities before mutating any output",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 readback native output layout restores framebuffer bindings and deletes the temporary FBO after readPixels throws",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 readback native output layout rejects an incomplete temporary attachment and still releases its framebuffer",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 readback native output layout applies explicit mip and array-layer bases to relative readback regions",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 readback native output layout rejects a view invalidated by resource mip shrink before touching GL or output",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 readback native output layout uses native row and image strides across multiple array slices",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 readback native output layout selects 3D slices relative to the view base at the requested mip",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 readback native output layout selects a cube face without treating a cube target as a 2D attachment",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 readback native output layout restores nondefault PACK parameters and the existing pixel-pack buffer",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 readback native output layout rejects packed RGB10A2UI readback before attaching or mutating a buffer",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 readback native output layout rebuilds an existing framebuffer before a renderpass after its texture handle changes",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 readback native output layout rejects an existing framebuffer whose selected mip became invalid before renderpass side effects",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts descriptor view LOD bounds are inclusive and comparison samplers reuse only matching ranges",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts compressed format 64 uses the specified 8-byte block in array/mip uploads",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts compressed format 65 uses the specified 8-byte block in array/mip uploads",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts compressed format 66 uses the specified 16-byte block in array/mip uploads",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts compressed format 67 uses the specified 16-byte block in array/mip uploads",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts compressed format 75 uses the specified 8-byte block in array/mip uploads",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts compressed format 76 uses the specified 8-byte block in array/mip uploads",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts compressed format 77 uses the specified 16-byte block in array/mip uploads",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts compressed format 78 uses the specified 16-byte block in array/mip uploads",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts compressed format 56 uses the specified 8-byte block in array/mip uploads",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts compressed format 70 uses the specified 16-byte block in array/mip uploads",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts RGB10A2UI uploads one packed UINT32 per pixel and validates the clear channel ranges",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts mixed integer clear preserves UINT/INT precision and restores the color mask",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts ordinary MRT clear also restores the color mask without a duplicate clear",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts invalid UINT8 clear NaN is rejected before GL changes",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts invalid UINT8 clear Infinity is rejected before GL changes",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts invalid UINT8 clear -1 is rejected before GL changes",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts invalid UINT8 clear 256 is rejected before GL changes",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts invalid UINT8 clear 0.5 is rejected before GL changes",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts shader integer and float attributes select the correct binding path (VAO=false)",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts shader integer and float attributes select the correct binding path (VAO=true)",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts static and dynamic bias apply slope/constant and the enabled bit independently",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 command contracts reinitialization invalidates pipeline identity so the same pipeline reapplies static bias",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU offscreen partial color clear encoding (CPU descriptor doubles only) only CLEAR target is drawn, even in the first pass and after a LOAD sibling",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU offscreen partial color clear encoding (CPU descriptor doubles only) full area uses native CLEAR and creates no auxiliary pass",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU offscreen partial color clear encoding (CPU descriptor doubles only) later passes in one engine begin/end preserve LOAD targets and reuse the format-specific pipeline",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU offscreen partial color clear encoding (CPU descriptor doubles only) native pipeline is not shared across devices; integer format uses a typed shader",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU offscreen partial color clear encoding (CPU descriptor doubles only) integer readback row packing preserves exact values (format 45)",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU offscreen partial color clear encoding (CPU descriptor doubles only) integer readback row packing preserves exact values (format 46)",
+      "status": "passed"
+    },
+    {
+      "name": "R11G11B10F optional render attachment advertises only granted capabilities (false)",
+      "status": "passed"
+    },
+    {
+      "name": "R11G11B10F optional render attachment advertises only granted capabilities (true)",
+      "status": "passed"
+    },
+    {
+      "name": "R11G11B10F optional render attachment requests only adapter-supported packed HDR feature (false)",
+      "status": "passed"
+    },
+    {
+      "name": "R11G11B10F optional render attachment requests only adapter-supported packed HDR feature (true)",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts half-float filtering is core while float32 filtering remains extension gated",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts integer formats never advertise linear filtering",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts renderability is independent of filtering and restricted to legal channel layouts ({})",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts renderability is independent of filtering and restricted to legal channel layouts ({\"EXT_color_buffer_half_float\":{}})",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts renderability is independent of filtering and restricted to legal channel layouts ({\"EXT_color_buffer_float\":{}})",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts comparison function 0 reaches every GL sampler LOD variant",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts comparison function 1 reaches every GL sampler LOD variant",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts comparison function 2 reaches every GL sampler LOD variant",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts comparison function 3 reaches every GL sampler LOD variant",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts comparison function 4 reaches every GL sampler LOD variant",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts comparison function 5 reaches every GL sampler LOD variant",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts comparison function 6 reaches every GL sampler LOD variant",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts comparison function 7 reaches every GL sampler LOD variant",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts anisotropy 0 is normalized before caching and applied to all LOD variants",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts anisotropy 1 is normalized before caching and applied to all LOD variants",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts anisotropy 4 is normalized before caching and applied to all LOD variants",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts anisotropy 16 is normalized before caching and applied to all LOD variants",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts anisotropy 32 is normalized before caching and applied to all LOD variants",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts extension absence falls back to one without issuing unsupported parameters",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts devices above sixteen retain the public hash range and comparison cache isolation",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts invalid comparison function -1 is rejected before caching",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts invalid comparison function 8 is rejected before caching",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts invalid comparison function 0.5 is rejected before caching",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts invalid comparison function NaN is rejected before caching",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts invalid comparison function Infinity is rejected before caching",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts invalid anisotropy -1 is rejected before cache mutation",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts invalid anisotropy 0.5 is rejected before cache mutation",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts invalid anisotropy NaN is rejected before cache mutation",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts invalid anisotropy Infinity is rejected before cache mutation",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts invalid anisotropy -Infinity is rejected before cache mutation",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 sampler and format contracts destroy releases each LOD variant once, unbinds it, and permits recreation",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views target 34962 uploads an explicit byte prefix of a nonzero-offset typed-array view",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views target 34963 uploads an explicit byte prefix of a nonzero-offset typed-array view",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views target 35345 uploads an explicit byte prefix of a nonzero-offset typed-array view",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views target 34962 accepts DataView byte prefixes without numeric reinterpretation",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views target 34963 accepts DataView byte prefixes without numeric reinterpretation",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views target 35345 accepts DataView byte prefixes without numeric reinterpretation",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views two disjoint updates preserve both writes and untouched bytes",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views a size-less public update uses the whole new source after a partial update",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views invalid offset -1 and size 4 fail before changing GL state",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views invalid offset 0.5 and size 4 fail before changing GL state",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views invalid offset 0 and size -1 fail before changing GL state",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views invalid offset 0 and size 1.5 fail before changing GL state",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views invalid offset 0 and size 9 fail before changing GL state",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views invalid offset 5 and size 4 fail before changing GL state",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views invalid offset NaN and size 4 fail before changing GL state",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views invalid offset 0 and size Infinity fail before changing GL state",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views zero-byte upload is a no-op",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views iOS target 34962 only reallocates for a complete destination replacement",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views iOS target 34963 only reallocates for a complete destination replacement",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views iOS target 35345 only reallocates for a complete destination replacement",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views index uploads detach the current VAO before changing its element binding",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views a zero-offset UBO view binds its exact range instead of the entire backing buffer",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views range-only changes at offset 0 invalidate the UBO binding cache",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views range-only changes at offset 256 invalidate the UBO binding cache",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views two uniform slots retain independent ranges of the same buffer and dynamic byte offsets",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 buffer byte ranges and UBO views buffer deletion invalidates every matching indexed range before a replacement is bound",
+      "status": "passed"
+    },
+    {
+      "name": "rejects oversized allocation and keeps the original buffer on a rejected resize",
+      "status": "passed"
+    },
+    {
+      "name": "rejects a whole storage range and admits aligned chunks of the same native buffer",
+      "status": "passed"
+    },
+    {
+      "name": "rejects invalid byte ranges before changing a WebGPU buffer",
+      "status": "passed"
+    },
+    {
+      "name": "keeps aligned subviews, valid resize, and implicit WebGPU tail padding",
+      "status": "passed"
+    },
+    {
+      "name": "copies retained GPU-only bytes to a larger owner allocation without a CPU upload or old-buffer eviction",
+      "status": "passed"
+    },
+    {
+      "name": "rejects invalid ranges, aliases, missing usages and views before submission",
+      "status": "passed"
+    },
+    {
+      "name": "copy requires a submitted-work boundary and retires on the original device",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions same PSO repairs drift, preserves IA and descriptors (VAO=false)",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions same PSO repairs drift, preserves IA and descriptors (VAO=true)",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions stencil clear restores front and back mask 0",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions stencil clear restores front and back mask 15",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions stencil clear restores front and back mask 240",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions stencil clear restores front and back mask 65535",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions ninth stream offsets are finite and accumulated",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions invalid stream -1 is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions invalid stream 0.5 is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions invalid stream 9 is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions invalid stream NaN is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions invalid stream Infinity is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions built-in and inactive inputs consume no attribute slot (VAO=false)",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions built-in and inactive inputs consume no attribute slot (VAO=true)",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions matrix at the last valid group of locations is accepted (VAO=false)",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions matrix at the last valid group of locations is accepted (VAO=true)",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions matrix locations respect hardware limit (VAO=false)",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions matrix locations respect hardware limit (VAO=true)",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions scratch blit clears old attachments and restores distinct external read/draw FBOs",
+      "status": "passed"
+    },
+    {
+      "name": "2026-10-19 WebGL2 audit regressions empty blit is a no-op",
+      "status": "passed"
+    },
+    {
+      "name": "Generated worker source: runtime behaviour P0-2a cyclic result object does not overflow the stack",
+      "status": "passed"
+    },
+    {
+      "name": "Generated worker source: runtime behaviour P0-2b deeply nested result (50k levels) does not overflow the stack",
+      "status": "passed"
+    },
+    {
+      "name": "Generated worker source: runtime behaviour P0-2c a buffer on the prototype chain is NOT transferred (silent main-thread detach)",
+      "status": "passed"
+    },
+    {
+      "name": "Generated worker source: runtime behaviour P0-2d a hostile getter downgrades to plain clone instead of failing the task",
+      "status": "passed"
+    },
+    {
+      "name": "Generated worker source: runtime behaviour one buffer behind several views is transferred exactly once",
+      "status": "passed"
+    },
+    {
+      "name": "Generated worker source: runtime behaviour a null result is handled and produces no transfers",
+      "status": "passed"
+    },
+    {
+      "name": "Generated worker source: runtime behaviour a primitive result is handled and produces no transfers",
+      "status": "passed"
+    },
+    {
+      "name": "Generated worker source: runtime behaviour a throwing task function is reported as an error envelope, not a crash",
+      "status": "passed"
+    },
+    {
+      "name": "Generated worker source: runtime behaviour missing args array does not throw",
+      "status": "passed"
+    },
+    {
+      "name": "SAB-backed views do not pollute the transfer list",
+      "status": "passed"
+    },
+    {
+      "name": "native WebGPU rendering attachments same-device formats, combined usage, stable generations and dispose",
+      "status": "passed"
+    },
+    {
+      "name": "native WebGPU rendering attachments allocation error does not publish replacement or destroy original",
+      "status": "passed"
+    },
+    {
+      "name": "native WebGPU rendering attachments dispose while resize pending retires candidate and cannot resurrect",
+      "status": "passed"
+    },
+    {
+      "name": "native WebGPU rendering attachments invalid inputs / foreign app / backend reject before texture allocation",
+      "status": "passed"
+    },
+    {
+      "name": "native WebGPU rendering attachments color-only target, health loss and scene ownership",
+      "status": "passed"
+    },
+    {
+      "name": "full chain survives shrinking to one level and grows again",
+      "status": "passed"
+    },
+    {
+      "name": "partial intent never becomes a full chain, even after a clamp and regrow",
+      "status": "passed"
+    },
+    {
+      "name": "one level stays one on growth (initial size 1, samples 1)",
+      "status": "passed"
+    },
+    {
+      "name": "one level stays one on growth (initial size 8, samples 1)",
+      "status": "passed"
+    },
+    {
+      "name": "one level stays one on growth (initial size 1, samples 4)",
+      "status": "passed"
+    },
+    {
+      "name": "fixed subview rejects out of range before native validation and works again after growth",
+      "status": "passed"
+    },
+    {
+      "name": "invalid resize dimensions do not mutate the native allocation",
+      "status": "passed"
+    },
+    {
+      "name": "wasm exports the four existing Web PAL helpers unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "missing browser Worker has no parallel/native/minigame backend, but functions still run inline",
+      "status": "passed"
+    },
+    {
+      "name": "Blob URLs survive construction and are revoked once on termination or immediately on constructor failure",
+      "status": "passed"
+    },
+    {
+      "name": "transfer list passes through unchanged; messageerror is routed and termination detaches listeners",
+      "status": "passed"
+    },
+    {
+      "name": "SharedArrayBuffer capability requires cross-origin isolation",
+      "status": "passed"
+    },
+    {
+      "name": "unsubmitted WebGPU resource lifetime late work rejects closed/lost devices and preserves a live native identity",
+      "status": "passed"
+    },
+    {
+      "name": "unsubmitted WebGPU resource lifetime idle retirement destroys immediately and is idempotent",
+      "status": "passed"
+    },
+    {
+      "name": "unsubmitted WebGPU resource lifetime every existing use must submit or abandon; a later use does not retain an old handle",
+      "status": "passed"
+    },
+    {
+      "name": "unsubmitted WebGPU resource lifetime replacement between uses releases each native allocation at its own last use",
+      "status": "passed"
+    },
+    {
+      "name": "unsubmitted WebGPU resource lifetime device loss drains pending resources and makes late releases harmless",
+      "status": "passed"
+    },
+    {
+      "name": "unsubmitted WebGPU resource lifetime retirement does not cross device ownership",
+      "status": "passed"
+    },
+    {
+      "name": "comparison cache is independent of the LOD clamp (1)",
+      "status": "passed"
+    },
+    {
+      "name": "comparison cache is independent of the LOD clamp (2)",
+      "status": "passed"
+    },
+    {
+      "name": "comparison cache is independent of the LOD clamp (3)",
+      "status": "passed"
+    },
+    {
+      "name": "normalizes native-equivalent requests without merging distinct anisotropy",
+      "status": "passed"
+    },
+    {
+      "name": "native samplers do not cross device ownership",
+      "status": "passed"
+    },
+    {
+      "name": "forced point shares effective nearest settings without changing linear anisotropy",
+      "status": "passed"
+    },
+    {
+      "name": "even held view metadata observes replacement storage and nested total offset",
+      "status": "passed"
+    },
+    {
+      "name": "view detects incompatible backing shrink, recovers on grow, rejects destruction",
+      "status": "passed"
+    },
+    {
+      "name": "explicit WebGPU admission default stays WebGL2 even in a WebGPU-capable browser",
+      "status": "passed"
+    },
+    {
+      "name": "explicit WebGPU admission conflicting selectors and irrelevant translator options reject before initialization",
+      "status": "passed"
+    },
+    {
+      "name": "explicit WebGPU admission asset relocation participates in singleton identity",
+      "status": "passed"
+    },
+    {
+      "name": "failed translator initialization releases asset configuration for retry",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 loss admission rejects lost/closed contexts while a live context remains usable",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 loss admission native restoration does not re-admit stale engine resources without reload",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 loss admission lazy compilation during loss preserves original sampler declarations",
+      "status": "passed"
+    },
+    {
+      "name": "Web rAF pacing 60 Hz browser timestamps do not lose slots when callback delivery jitters",
+      "status": "passed"
+    },
+    {
+      "name": "Web rAF pacing lower rate remains capped and missed slots do not produce extra ticks",
+      "status": "passed"
+    },
+    {
+      "name": "indexed triangle wireframes the legacy index helper preserves wide edges and first-visit order",
+      "status": "passed"
+    },
+    {
+      "name": "indexed triangle wireframes geometry conversion agrees with index conversion and leaves its positions untouched",
+      "status": "passed"
+    },
+    {
+      "name": "indexed triangle wireframes a real 256×256 plane has one line for each horizontal, vertical and diagonal edge",
+      "status": "passed"
+    },
+    {
+      "name": "indexed triangle wireframes ordinary 16-bit triangles retain their original line ordering",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 shader input diagnostics rejects an extra version before replacing initialized state",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 shader input diagnostics rejects a block and sampler sharing a logical descriptor binding",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL2 shader input diagnostics accepts comments mentioning version and equal bindings in different sets",
+      "status": "passed"
+    },
+    {
+      "name": "native GLSL4 vertex index drops only stale emulated attribute without mutating shared template",
+      "status": "passed"
+    },
+    {
+      "name": "preserves legacy explicit vertex ID interface",
+      "status": "passed"
+    },
+    {
+      "name": "preserves explicit custom vertex ID plus native builtin interface",
+      "status": "passed"
+    },
+    {
+      "name": "preserves no native vertex ID interface",
+      "status": "passed"
+    },
+    {
+      "name": "preserves native WGSL even with similarly named token interface",
+      "status": "passed"
+    }
+  ],
+  "actualPaths": [
+    "test/smoke/web-pacer.test.ts",
+    "test/smoke/webgl2-gfx-buffer-contracts.test.ts",
+    "test/smoke/webgl2-gfx-command-contracts.test.ts",
+    "test/smoke/webgl2-gfx-texture-contracts.test.ts",
+    "test/smoke/webgl2-lost-admission.test.ts",
+    "test/smoke/webgl2-sampler-contract.test.ts",
+    "test/smoke/webgl2-shader-input.test.ts",
+    "test/smoke/webgl2-state-audit.test.ts",
+    "test/smoke/webgpu-admission.test.ts",
+    "test/smoke/webgpu-buffer-limits.test.ts",
+    "test/smoke/webgpu-buffer-view-generation.test.ts",
+    "test/smoke/webgpu-morph-vertex-id.test.ts",
+    "test/smoke/webgpu-native-render-target.test.ts",
+    "test/smoke/webgpu-partial-color-clear.test.ts",
+    "test/smoke/webgpu-resource-lifetime.test.ts",
+    "test/smoke/webgpu-sampler-cache.test.ts",
+    "test/smoke/webgpu-texture-mip-resize.test.ts",
+    "test/smoke/wide-wireframe-indices.test.ts",
+    "test/smoke/worker-air-adapter.test.ts",
+    "test/smoke/worker-bootstrap-source.test.ts"
+  ],
+  "coverageMatches": true
+}

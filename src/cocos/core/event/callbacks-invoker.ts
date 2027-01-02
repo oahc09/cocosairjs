@@ -327,6 +327,17 @@ export class CallbacksInvoker<EventTypeClass extends EventType = EventType> {
      * @param arg4 - The fifth argument to be passed to the callback
      */
     public emit (key: EventTypeClass, arg0?: any, arg1?: any, arg2?: any, arg3?: any, arg4?: any): void {
+        this._emit(key, undefined, arg0, arg1, arg2, arg3, arg4);
+    }
+
+    /** @engineInternal Only bubbling Node.dispatchEvent has immediate-stop semantics.
+     * Plain emit must never treat a similarly shaped application payload as an Event. */
+    public emitNodeEvent (key: EventTypeClass, event: { propagationImmediateStopped: boolean }, path?: unknown): void {
+        this._emit(key, event, event, path);
+    }
+
+    private _emit (key: EventTypeClass, event?: { propagationImmediateStopped: boolean },
+        arg0?: any, arg1?: any, arg2?: any, arg3?: any, arg4?: any): void {
         const list: CallbackList = this._callbackTable && this._callbackTable[key]!;
         if (list) {
             const rootInvoker = !list.isInvoking;
@@ -349,6 +360,7 @@ export class CallbacksInvoker<EventTypeClass extends EventType = EventType> {
                             this.off(key, callback, target);
                         } else {
                             this._invokeCallback(key, callback, target, arg0, arg1, arg2, arg3, arg4);
+                            if (event?.propagationImmediateStopped) { break; }
                         }
                     }
                 }

@@ -1,0 +1,104 @@
+{
+  "id": "gaussian-glow-stress",
+  "title": "Lumen Observatory | Gaussian Glow Stress",
+  "description": "Linear HDR beacon stress instrument: original bloom, exact Gaussian and paired local ROI.",
+  "category": "rendering",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "status": "draft",
+  "specStatus": "draft",
+  "requiresDevTools": false,
+  "apiClaims": ["createAirApp", "createAirPostProcess", "createAirScreenEffect", "createStepClock"],
+  "capabilities": ["rendering"],
+  "benchmarkRefs": [],
+  "recipeRefs": [],
+  "learning": {
+    "goal": "Linear HDR beacon stress instrument: original bloom, exact Gaussian and paired local ROI.",
+    "points": [
+      "Sparse native bounds, lower shaded-pixel count",
+      "Full coverage with transparent reason",
+      "Initial preset and seed 7 restored"
+    ]
+  },
+  "api": {
+    "primary": ["createAirApp", "createAirPostProcess"],
+    "supporting": ["createAirScreenEffect", "createStepClock"],
+    "claims": ["createAirApp", "createAirPostProcess", "createAirScreenEffect", "createStepClock"],
+    "evidence": [
+      {
+        "api": "createAirApp",
+        "source": "src/main.js",
+        "sourceLocation": "L7",
+        "validator": "visible-frame"
+      },
+      {
+        "api": "createAirPostProcess",
+        "source": "src/main.js",
+        "sourceLocation": "L111",
+        "validator": "visible-frame"
+      },
+      {
+        "api": "createAirScreenEffect",
+        "source": "src/main.js",
+        "sourceLocation": "L29",
+        "validator": "visible-frame"
+      },
+      {
+        "api": "createStepClock",
+        "source": "src/main.js",
+        "sourceLocation": "L68",
+        "validator": "visible-frame"
+      }
+    ],
+    "forbiddenShortcut": [
+      "No Canvas2D or prerecorded image stand-in",
+      "No physical-performance claims from software rendering"
+    ]
+  },
+  "effect": {
+    "functional": "Linear HDR beacon stress instrument: original bloom, exact Gaussian and paired local ROI.",
+    "visual": "Linear HDR beacon stress instrument: original bloom, exact Gaussian and paired local ROI."
+  },
+  "ready": {
+    "validators": ["scene-ready"]
+  },
+  "assets": [],
+  "license": {
+    "assets": "Original procedural fields and artwork; no external assets."
+  },
+  "scene": {
+    "expectedGraph": {
+      "nodes": ["Observatory camera", "Beacon field"]
+    }
+  },
+  "interaction": {
+    "steps": [
+      {
+        "action": "Choose paired Gaussian and a solitary beacon",
+        "expected": "Sparse native bounds, lower shaded-pixel count"
+      },
+      {
+        "action": "Enable transparent emitter",
+        "expected": "Full coverage with transparent reason"
+      },
+      {
+        "action": "Select original bloom and reset",
+        "expected": "Initial preset and seed 7 restored"
+      }
+    ]
+  },
+  "validation": {
+    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
+    "interaction": ["frame-diff"],
+    "visual": ["visible-frame"],
+    "lifecycle": [],
+    "capability": []
+  },
+  "coverage": {
+    "benchmarkRefs": [],
+    "recipeRefs": []
+  },
+  "screenshot": {
+    "target": "#GameCanvas"
+  }
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+        Texture archive • two owners</title
+    ><style>
+        :root {
+            color-scheme: dark;
+            background: #132329;
+            color: #eaf2e7;
+            font: 16px/1.5 system-ui;
+        }
+        body {
+            max-width: 49rem;
+            margin: 3rem auto;
+            padding: 0 1rem;
+        }
+        small {
+            letter-spacing: 0.15em;
+            color: #a3c3b5;
+        }
+        h1 {
+            font: 500 3.2rem/1 Georgia;
+        }
+        #host {
+            height: 256px;
+            max-width: 512px;
+            position: relative;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        button {
+            font: inherit;
+            background: #29494a;
+            color: inherit;
+            border: 1px solid #567775;
+            padding: 0.4em 0.75em;
+        }
+        a {
+            color: #a5dac4;
+        }
+        output {
+            display: block;
+            padding: 0.7em 0;
+        }
+    </style>
+    <small>FIELD NOTES / EX02 • OWNERSHIP</small>
+    <h1>One texture, two scenes.</h1>
+    <p>
+        At the handoff, the first native Scene, material, mesh and source owner retire. The second Scene draws the same
+        allocation through a new material and a linear sampler.
+    </p>
+    <div id="host"><canvas></canvas></div>
+    <p>
+        <button id="handoff" disabled>Hand off to B</button> <button id="retire" disabled>Retire B</button>
+        <button id="reset">Restart recipe</button>
+    </p>
+    <output id="status">Opening…</output
+    ><a id="back" href="./studio.html">Back to archive</a>
+    <script type="module" src="./materials.mjs"></script>
+</html>

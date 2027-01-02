@@ -1,3 +1,8 @@
+// Native WebGPU parameters use the consumer's official global constructor types when present; otherwise use the packaged module-scoped engine contract.
+import type { GPUTexture as AirBundledGPUTexture, GPUTextureView as AirBundledGPUTextureView, GPUDevice as AirBundledGPUDevice } from './cocosair.webgpu.js';
+type GPUTexture = typeof globalThis extends { GPUTexture: { prototype: infer Native } } ? Native : AirBundledGPUTexture;
+type GPUTextureView = typeof globalThis extends { GPUTextureView: { prototype: infer Native } } ? Native : AirBundledGPUTextureView;
+type GPUDevice = typeof globalThis extends { GPUDevice: { prototype: infer Native } } ? Native : AirBundledGPUDevice;
 /**
      * @en Create a Cocos AIR application on the given canvas.
      * @zh 在指定 canvas 上创建 Cocos AIR 应用。canvas 支持元素或 CSS selector 字符串。
@@ -3279,6 +3284,8 @@ export class GraphicsComponent extends UIRenderer {
      *          @zh 矩形高度。
      */
     fillRect(x: number, y: number, w: number, h: number): void;
+    /** @internal Query the actual committed graphics vertex layout for stencil hit testing. */
+    containsLocalPoint(x: number, y: number): boolean;
     /**
      * @en
      * Erasing any previously drawn content.
@@ -4245,6 +4252,11 @@ export class Mesh extends Asset {
      * @param dynamicGeometry @en sub mesh geometry data @zh 子网格几何数据
      */
     updateSubMesh(primitiveIndex: number, dynamicGeometry: Partial<primitives.IDynamicGeometry>): void;
+    /** AIR exclusive-owned storage: no external native buffer writes or untracked device re-creation.
+     * Returns actual logical Buffer.update submissions; ordinary callers retain full writes. */
+    updateSubMesh(primitiveIndex: number, dynamicGeometry: Partial<primitives.IDynamicGeometry>, options: {
+        ownedRanges: true;
+    }): __private._cocos_3d_misc_mesh_validation__OwnedDynamicUploadReceipt;
     /**
      * @en Destroy the mesh and release all related GPU resources
      * @zh 销毁此网格，并释放它占有的所有 GPU 资源。
@@ -4442,6 +4454,8 @@ export namespace Mesh {
      * @zh 动态信息，用于创建动态网格
      */
     export interface IDynamicInfo {
+        /** Original Uint16 input contract when a list reserves Uint32 GPU storage for vertex 65535. */
+        indexInputStride?: 2;
         /**
          * @en max submesh count
          * @zh 最大子模型个数。
@@ -10582,7 +10596,7 @@ export class GLTFLoader {
 }
 export function registerGLTFLoader(): void;
 /** Sets process-wide fallback options; instance options take precedence over these. */
-export function configureGLTFLoaderDefaults(options: Omit<GLTFLoaderOptions, "experimentalTextureDeduplication">): void;
+export function configureGLTFLoaderDefaults(options: Omit<GLTFLoaderOptions, "experimentalTextureDeduplication" | "directGGXMultiscatter" | "iblGGXMultiscatter">): void;
 /** Network policy only: does not control native Asset or parser caches. */
 export interface AirRequestPolicy {
     /** Browser scheduling hint; unsupported browsers use their normal scheduling. */
@@ -10600,6 +10614,13 @@ export interface GLTFLoaderOptions {
      * Equivalent glTF indices may share one mutable Texture2D (including name, sampler and destruction).
      */
     experimentalTextureDeduplication?: boolean;
+    /** Explicit direct-loader opt-in: primary directional light GGX multiple-scattering. Does not modify IBL or the native URL-only cache. */
+    directGGXMultiscatter?: boolean;
+    /** Explicit direct-loader opt-in for ordinary global cube IBL GGX multiple scattering.
+     * Reuses diffuse irradiance when present, otherwise approximates it with the coarsest environment mip.
+     * Does not modify direct lighting, reflection-probe/planar sampling or the native URL-only cache.
+     */
+    iblGGXMultiscatter?: boolean;
     dracoDecoder?: GLTFDracoDecoder;
     meshoptDecoder?: GLTFMeshoptDecoder;
     ktx2Transcoder?: GLTFKTX2Transcoder;
@@ -25297,6 +25318,11 @@ export class CallbacksInvoker<EventTypeClass extends __private._cocos_core_event
      * @param arg4 - The fifth argument to be passed to the callback
      */
     emit(key: EventTypeClass, arg0?: any, arg1?: any, arg2?: any, arg3?: any, arg4?: any): void;
+    /** @engineInternal Only bubbling Node.dispatchEvent has immediate-stop semantics.
+     * Plain emit must never treat a similarly shaped application payload as an Event. */
+    emitNodeEvent(key: EventTypeClass, event: {
+        propagationImmediateStopped: boolean;
+    }, path?: unknown): void;
     /** Internal policy hook. Ordinary event targets retain synchronous exception propagation. */
     protected _invokeCallback(key: EventTypeClass, callback: __private._types_globals__AnyFunction, target: unknown, arg0?: any, arg1?: any, arg2?: any, arg3?: any, arg4?: any): void;
     /**
@@ -25953,6 +25979,14 @@ export class InstancedBuffer {
 }
 export class PipelineStateManager {
     static getOrCreatePipelineState(device: gfx.Device, pass: renderer.Pass, shader: gfx.Shader, renderPass: gfx.RenderPass, ia: gfx.InputAssembler): gfx.PipelineState;
+    /**
+     * Explicit opt-in preparation for a concrete, known offscreen WebGPU draw packet.
+     * Supply the actual framebuffer and the global/local descriptor sets that the
+     * ordinary queue will bind. The material bindings are the real Pass descriptor
+     * set, not an independently assembled placeholder. Unknown/dynamic graph
+     * coverage is not implied. This operation does not render or submit a frame.
+     */
+    static prepareRenderPipelineStateAsync(device: gfx.Device, pass: renderer.Pass, shader: gfx.Shader, framebuffer: gfx.Framebuffer, ia: gfx.InputAssembler, globalSet: gfx.DescriptorSet, localSet: gfx.DescriptorSet, signal?: AbortSignal): Promise<gfx.PipelineState>;
     /**
      * @en Get or create a compute pipeline state.
      * A compute pipeline only depends on the shader variant and the pipeline layout,
@@ -33212,6 +33246,12 @@ export class Event {
      * @param bubbles - A boolean indicating whether the event bubbles up through the tree or not
      */
     reuse(type: __private._cocos_input_types_event_enum__SystemEventTypeUnion, bubbles?: boolean): void;
+    /** Stop before entering another Node; remaining listeners on this Node still run. */
+    stopPropagation(): void;
+    /** Stop remaining listeners on this Node and any further propagation. */
+    stopImmediatePropagation(): void;
+    /** Historical name in Node.dispatchEvent documentation. */
+    stopPropagationImmediate(): void;
     /**
      * @en
      * Checks whether the event has been stopped.
@@ -57626,8 +57666,23 @@ export namespace postProcess {
          * does not override an active authored TAAMask or custom pass ordering.
          */
         isolateTransparentHistory: boolean;
+        /** Opt-in full-viewport WebGL2/WebGPU Custom temporal reconstruction to native output size.
+         * Unsupported pipeline combinations retain stock TAA; check runtime support before relying on it.
+         */
+        temporalUpscale: boolean;
+        /** Spatial reconstruction of the current low-resolution source. */
+        reconstructionFilter: "bilinear" | "lanczos2";
+        /** Optional scene-raster RGBA16F/RGBA32F motion data: RG stable current-to-prior UV,
+         * B previous positive eye-space depth, A validity. UV follows the backend native
+         * raster orientation. The producer owns and updates this texture.
+         */
+        motionVectorTexture: __private._cocos_asset_assets_texture_base__TextureBase | null;
+        /** Experimental automatic native WebGPU rigid opaque motion raster.
+         * Explicit authored motion takes priority; unsupported visible geometry invalidates history. */
+        autoRigidMotion: boolean;
         /** Register a rigid opaque mesh for conservative screen-space history rejection.
-         * WebGL2 stock TAA, full viewport, at most eight registered meshes per setting.
+         * WebGL2 stock TAA or opt-in WebGL2/WebGPU temporal upscale, full viewport.
+         * At most eight registered meshes per setting.
          * Returns false if the mesh is invalid or the setting has reached capacity.
          */
         trackRigidMotion(renderer: MeshRenderer): boolean;
@@ -57728,7 +57783,12 @@ export namespace postProcess {
         outputNames: string[];
         enableInAllEditorCamera: boolean;
         depthBufferShadingScale: number;
-        calcDepthSlot(camera: renderer.scene.Camera): void;
+        /**
+         * ForwardDS is a per-frame intermediate. Only deliberate DONT_CLEAR
+         * stacking into the exact same window/viewport/scene may share it.
+         * Independent render windows never consume another camera's depth.
+         */
+        calcDepthSlot(camera: renderer.scene.Camera): boolean;
         slotName(camera: renderer.scene.Camera, index?: number): string;
         render(camera: renderer.scene.Camera, ppl: rendering.Pipeline): void;
     }
@@ -57745,6 +57805,17 @@ export namespace postProcess {
         slotName(camera: renderer.scene.Camera, index?: number): string;
         /** Offset from resolved UV to the current depth raster. Undefined unless isolation is active. */
         getIsolatedRasterOffset(camera: renderer.scene.Camera): Vec2 | undefined;
+        /** @internal Resolved native UV to current jittered depth raster. */
+        getAirTemporalRasterUVOffset(camera: renderer.scene.Camera): readonly [
+            number,
+            number
+        ] | null;
+        /** @internal Diagnostic status, never equate a configured setting with an active backend. */
+        getTemporalUpscaleStatus(camera: renderer.scene.Camera): {
+            active: boolean;
+            reason: string;
+            motionReason?: string;
+        };
         prepareCamera(camera: renderer.scene.Camera, ppl: rendering.Pipeline, allowsIsolation?: boolean): void;
         render(camera: renderer.scene.Camera, ppl: rendering.Pipeline): void;
     }
@@ -58462,6 +58533,14 @@ export const AIR_INSTANCE_ATTRIBUTES: readonly [
     "i_airMat2",
     "i_airColor"
 ];
+export function makeAirVolumeAtlasLayout(size: number, slices: number): AirVolumeAtlasLayout;
+/** Analytical constant-density Beer-Lambert reference, independent of GPU discretization. */
+export function airVolumeTransmittance(extinction: number, pathLength: number): number;
+/** Independent CPU slab intersection for the declared world AABB, incl. inside/parallel/depth. */
+export function airVolumeRayInterval(origin: readonly number[], direction: readonly number[], bounds: AirVolumeBounds, depthDistance?: number): readonly [
+    number,
+    number
+] | null;
 /**
  * Create an independently owned local-Y two-color gradient EffectAsset after AIR
  * startup. Use native Material.initialize({ effectAsset, technique, defines }).
@@ -58542,6 +58621,74 @@ export interface Box3DBodyMotionVector {
 }
 export interface Box3DBodyMotionRotation extends Box3DBodyMotionVector {
     readonly w: number;
+}
+/** Allocate and upload original mips. The caller owns texture.destroy(). Never synthesizes RGBA from compressed native bytes. */
+export function createAirNativeKTX2Texture(device: gfx.Device, bytes: Uint8Array, options?: {
+    role?: "color" | "data";
+}): gfx.Texture;
+/** Parse normal native texture inputs before allocating GPU resources. Basis/supercompression require a separate decoder. */
+export function readAirNativeKTX2(bytes: Uint8Array): AirNativeKTX2;
+export interface AirNativeKTX2 {
+    readonly vkFormat: number;
+    readonly format: gfx.Format;
+    readonly colorSpace: "linear" | "srgb";
+    readonly type: gfx.TextureType;
+    readonly width: number;
+    readonly height: number;
+    readonly depth: number;
+    readonly layers: number;
+    readonly levels: readonly AirNativeKTX2Level[];
+}
+export interface AirNativeKTX2Level {
+    readonly width: number;
+    readonly height: number;
+    readonly depth: number;
+    /** Layer/face slices in KTX order; a volume has one tightly packed source. Views borrow caller bytes. */
+    readonly images: readonly Uint8Array[];
+}
+/** Standalone 2D ASTC, one mip. The file carries a footprint but no color-space tag. */
+export function readAirRawASTC(bytes: Uint8Array): {
+    width: number;
+    height: number;
+    format: gfx.Format;
+    data: Uint8Array;
+};
+/** Native upload only. Supply the intended color space. The caller owns the result. */
+export function createAirRawASTCTexture(device: gfx.Device, bytes: Uint8Array, colorSpace: "linear" | "srgb"): gfx.Texture;
+/** One owned immutable allocation, independent binding leases and sampler choice.
+ * A caller wanting another storage generation creates a new source. The existing
+ * GFX view remains borrowed; its parent is kept alive by this explicit scope.
+ * Full-source views work in both backends. Arbitrary sampling subresources are
+ * WebGPU 2D/array only here; no fake WebGL texture-view support or format reinterpretation. */
+export function createAirSharedTexture(device: gfx.Device, info: gfx.TextureInfo, ownerScope?: AirSessionScope): AirSharedTextureSource;
+export interface AirSharedTextureSource {
+    readonly state: Readonly<{
+        ownerReleased: boolean;
+        leases: number;
+        destroyed: boolean;
+    }>;
+    /** Upload through existing GFX validation; no private CPU shadow or implicit copy. */
+    upload(buffers: ArrayBufferView[], regions: gfx.BufferTextureCopy[]): void;
+    acquire(options?: {
+        sampler?: gfx.SamplerInfo;
+        view?: AirTextureSubresourceView;
+        scope?: AirSessionScope;
+    }): AirSharedTextureLease;
+    /** Drops the source owner's reference, not other live consumer references. */
+    release(): void;
+}
+export interface AirSharedTextureLease {
+    /** Borrowed access for binding only. Do not resize or destroy these handles. */
+    readonly texture: gfx.Texture;
+    /** Device-owned cached sampler, independent of the source allocation. */
+    readonly sampler: gfx.Sampler;
+    release(): void;
+}
+export interface AirTextureSubresourceView {
+    baseLevel: number;
+    levelCount: number;
+    baseLayer: number;
+    layerCount: number;
 }
 export interface AirSceneReleaseReceipt extends AirCleanupReceipt {
     readonly scene: string | null;
@@ -59587,7 +59734,8 @@ export class AirPixelPerfect extends Component {
     /** @en Rounding for the automatic ratio. @zh 自动倍率的舍入方式。 */
     rounding: AirPixelRounding;
     /** @en Camera to drive; otherwise take this node's `Canvas` camera or its own `Camera`. @zh 要驱动的相机；留空则取本节点 `Canvas` 的相机或本节点自身的 `Camera`。 */
-    camera: Camera | null;
+    get camera(): Camera | null;
+    set camera(value: Camera | null);
     /** @en Snap once per `BEFORE_DRAW`. @zh 是否每帧 `BEFORE_DRAW` 吸附一次。 */
     autoSnap: boolean;
     /** @en Device pixels per UI unit currently applied to this layer; `0` before the first snap. */
@@ -61879,13 +62027,19 @@ export interface AirAtlasLoadOptions {
  * non-zero handle cannot distinguish transmission — the pass define is the reliable signal.
  */
 export function isTransmissionMaterial(material: Material | null): boolean;
-/** Transmission meshes move to this layer so the scene-color pass skips them. */
+/** Reserved fast-path layer for wholly transmitting renderers. Mixed slots retain the original layer. */
 export const TRANSMISSION_LAYER: number;
 export interface AirTransmissionOptics {
     /** Project the refracted ray endpoint instead of adding a view-space UV offset. */
     projected?: boolean;
     /** Opt in to a same-frame, roughness-selected filterable scene color mip chain. */
     roughnessMipmaps?: boolean;
+    /** Experimental Custom WebGPU full-viewport, single native camera capture.
+     * Deferred multi-view rebinding, projected optics and mip chains remain unsupported. */
+    experimentalWebGPUSingleView?: boolean;
+    /** Experimental same-scene registered Custom WebGPU views with immutable
+     * per-view material descriptors; plain perspective, no projected/mip optics. */
+    experimentalWebGPUMultiView?: boolean;
 }
 /**
  * Add to a node in the scene (one per main camera) and assign `mainCamera` before enabling.
@@ -62441,6 +62595,8 @@ export interface AirPostProcessOptions extends AirPostProcessSettings {
     levels?: number;
     resolutionScale?: number;
     samples?: 1 | 2 | 4 | 8;
+    /** Opt-in separable Gaussian glow; the stock multiscale Bloom is unchanged when omitted. */
+    gaussianGlow?: AirGaussianGlowOptions;
 }
 export interface AirPostProcessSettings {
     exposure?: number;
@@ -62490,17 +62646,172 @@ export interface AirPostProcessInfo {
     readonly ownedTargets: number;
     readonly ownedMaterials: number;
     readonly settings: Readonly<AirPostProcessState>;
+    /** Actual most recent Gaussian draw coverage, excluding clears & final tone-mapping. */
+    readonly gaussianGlow?: Readonly<{
+        referenceTaps: number;
+        taps: number;
+        paired: boolean;
+        coverage: AirGlowCoverage | null;
+        shadedPixels: number;
+    }>;
 }
 export interface AirPostProcess {
     readonly resolutionScale: number;
     /** Owned linear HDR capture. Readback is diagnostic; do not dispose it separately. */
     readonly source: AirRenderTarget;
+    /** Read-only diagnostic for the last opt-in Gaussian glow (linear premultiplied RGBA). */
+    readGaussianGlow(): Float32Array;
     readonly enabled: boolean;
     readonly info: Readonly<AirPostProcessInfo>;
     setOptions(options: AirPostProcessSettings): void;
     /** Applied at the next capture, leaving the presentation canvas at full density. */
     setResolutionScale(scale: number): void;
     setEnabled(enabled: boolean): void;
+    dispose(): void;
+}
+export function createAirGaussianKernel(options: AirGaussianKernelOptions): AirGaussianKernel;
+/** Static GLSL kernel used by the existing native screen-effect/material path. The source is
+ * premultiplied RGBA and remains premultiplied. A non-unit or nonfilterable reference never pairs. */
+export function airGaussianFragment(kernel: AirGaussianKernel): string;
+/** Project complete, opaque bounds using the actual WebGL2 clip transform. Near/far intersections,
+ * non-finite geometry and partial viewports do not guess at the hidden extent. */
+export function planAirGlowCoverage(width: number, height: number, support: number, projection: AirGlowProjection, bounds: readonly AirGlowWorldBounds[] | null, fullViewport?: boolean): AirGlowCoverage;
+/** Gaussian convolution is applied to linear premultiplied RGBA, never to encoded display RGB. */
+export interface AirGaussianKernelOptions {
+    sigma: number;
+    /** Truncation radius in samples (1..32). */
+    radius: number;
+    /** Spacing in source texels; only unit spacing can pair adjacent source texels. */
+    step?: number;
+    mode?: "reference" | "paired";
+    /** Must describe the real source sampler, not a requested but unsupported filter. */
+    filter?: "linear" | "nearest";
+    boundary?: "clamp" | "zero";
+}
+export interface AirGaussianTap {
+    readonly offset: number;
+    readonly weight: number;
+}
+export interface AirGaussianKernel {
+    readonly taps: readonly AirGaussianTap[];
+    readonly referenceTaps: number;
+    readonly paired: boolean;
+    /** Conservative support including one texel for linear reconstruction. */
+    readonly support: number;
+    readonly boundary: "clamp" | "zero";
+}
+export interface AirGlowWorldBounds {
+    readonly center: Readonly<{
+        x: number;
+        y: number;
+        z: number;
+    }>;
+    readonly halfExtents: Readonly<{
+        x: number;
+        y: number;
+        z: number;
+    }>;
+    /** False for transparent/composite emitters; these force a full pass. */
+    readonly opaque: boolean;
+}
+export interface AirGaussianGlowOptions {
+    sigma: number;
+    radius: number;
+    step?: number;
+    mode?: "reference" | "paired";
+    /**
+     * Optional complete set of conservative world-space bounds of ALL threshold-contributing
+     * radiance in the capture, refreshed after the source camera renders. Return null if unknown,
+     * including emissive background, transparent/composite materials, or missing bounds.
+     * The caller owns this declaration; omitted bounds always use the exact full-screen path.
+     */
+    bounds?: () => readonly AirGlowWorldBounds[] | null;
+}
+export interface AirGlowRect {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+}
+export interface AirGlowCoverage {
+    readonly prefilter: AirGlowRect;
+    readonly horizontal: AirGlowRect;
+    readonly vertical: AirGlowRect;
+    readonly local: boolean;
+    readonly reason: "sparse" | "dense" | "unknown" | "clipped" | "transparent" | "viewport";
+}
+export interface AirGlowProjection {
+    readonly m00: number;
+    readonly m01: number;
+    readonly m02: number;
+    readonly m03: number;
+    readonly m04: number;
+    readonly m05: number;
+    readonly m06: number;
+    readonly m07: number;
+    readonly m08: number;
+    readonly m09: number;
+    readonly m10: number;
+    readonly m11: number;
+    readonly m12: number;
+    readonly m13: number;
+    readonly m14: number;
+    readonly m15: number;
+}
+/**
+ * Face-consistent indexed Marching Cubes on a regular cubic scalar grid.
+ * Algorithm/reference audit: three.js #36082, 018d65dfca3751b45e545b0f46f03ed6ef4455d4
+ * (rolling edge and normal planes, packed occupancy). Independent AIR implementation;
+ * no upstream lookup table or geometry/material layer imported.
+ */
+export interface AirIsosurface {
+    /** Views are borrowed until the next extraction on this instance. */
+    readonly positions: Float32Array;
+    readonly normals: Float32Array;
+    readonly indices: Uint32Array;
+    readonly activeCells: number;
+    readonly visitedCells: number;
+    readonly vertices: number;
+    readonly triangles: number;
+    readonly scratchBytes: number;
+    readonly normalEvaluations: number;
+}
+export interface AirMarchingCubesOptions {
+    /** Samples per axis, [2,128], covering [-1,1]^3 inclusive. */
+    resolution: number;
+    maxVertices?: number;
+    maxIndices?: number;
+    /** Deliberately independent dense traversal, uncached triangle soup, same numerical contract. */
+    mode?: "indexed" | "reference";
+}
+/** A reusable two-plane extractor. It reads caller-owned scalar samples synchronously;
+ * no dense three-dimensional edge/normal cache. Negative field gradient points outside.
+ * Exactly equal samples are outside; equal-edge endpoints use a shared canonical corner.
+ * Degenerate zero-area triangles are not emitted. Open domain boundaries are not capped.
+ */
+export class AirMarchingCubes {
+    readonly resolution: number;
+    constructor(options: AirMarchingCubesOptions);
+    extract(field: Float32Array, iso: number): AirIsosurface;
+}
+export interface AirMarchingMeshUpdate {
+    readonly geometry: AirIsosurface;
+    readonly indexStride: 2 | 4;
+    readonly rebuilt: boolean;
+    readonly upload: Readonly<{
+        calls: number;
+        bytes: number;
+        paddedBytes: number;
+    }>;
+    readonly allocationBytes: number;
+}
+/** Owns the unique native dynamic Mesh of an empty renderer. Never mutate its raw buffers
+ * outside this handle; on device loss recreate from the original scalar-field recipe. */
+export class AirMarchingMesh {
+    constructor(renderer: MeshRenderer, options: AirMarchingCubesOptions);
+    get resolution(): number;
+    resize(options: AirMarchingCubesOptions): void;
+    update(field: Float32Array, iso: number): AirMarchingMeshUpdate;
     dispose(): void;
 }
 /** One native node/model, shared geometry, and one explicit instance stream. Call commit after staged edits.
@@ -62940,6 +63251,208 @@ export interface AirGpuParticleField {
     draw(target: AirGpuParticleTarget): void;
     /** Compute then draw in one command submission, without CPU readback. */
     stepAndDraw(input: AirGpuParticleStep, target: AirGpuParticleTarget): void;
+    dispose(): void;
+}
+/** Explicit capability result: WebGL2 callers are directed to the existing 2D billboard particle
+ * system, never told that it implements equivalent optical depth or 3D self-shadowing. */
+export function airVolumetricParticleCapability(): Readonly<{
+    native: boolean;
+    fallback: "billboard-2d" | null;
+    reason: string | null;
+}>;
+/**
+ * Bridge the ordinary Cocos Camera/RenderTexture opaque pass into the same-device
+ * native volume chain after its frame has submitted. No duplicate scene rendering.
+ * Full viewport, single sample and readable depth are explicit requirements. Stock Custom
+ * cameras borrow actually submitted graph depth, including active stock TAAU raster offset.
+ * Call after the camera frame submits; reborrow each frame and never destroy borrowed textures.
+ */
+export function getAirVolumetricOpaqueAttachments(camera: Camera): Pick<AirVolumetricParticleDraw, "sceneColor" | "sceneDepth" | "inverseViewProjection" | "sceneDepthRasterUVOffset">;
+/** One independent local slice atlas and particle state on the active AIR device.
+ * Reuses the native render-target contract; caller supplies the already-rendered opaque attachments.
+ * No steady-state CPU readback; a true 2D fallback is a separate, explicitly incompatible path. */
+export function createAirVolumetricParticleField(app: AirApp, options: AirVolumetricParticleOptions): Promise<AirVolumetricParticleField>;
+export interface AirVolumeBounds {
+    readonly min: readonly [
+        number,
+        number,
+        number
+    ];
+    readonly max: readonly [
+        number,
+        number,
+        number
+    ];
+}
+export interface AirVolumeAtlasLayout {
+    readonly size: number;
+    readonly slices: number;
+    readonly columns: number;
+    readonly rows: number;
+    readonly width: number;
+    readonly height: number;
+    readonly voxels: number;
+    readonly accumulatorBytes: number;
+    readonly atlasBytes: number;
+}
+export type AirVolumeColorFormat = "rgba8unorm" | "rgba16float" | "bgra8unorm" | "rgba8unorm-srgb" | "bgra8unorm-srgb";
+export type AirVolumeProfile = "smoke" | "fire" | "fog";
+export interface AirVolumetricParticleOptions {
+    count: number;
+    width: number;
+    height: number;
+    /** Native output resolution multiplier, [0.25,1]. */
+    resolutionScale?: number;
+    sliceSize?: number;
+    slices?: number;
+    seed?: number;
+    profile?: AirVolumeProfile;
+    outputFormat?: AirVolumeColorFormat;
+    /** Optional deterministic [x,y,z,normalizedAge,vx,vy,vz,life] per particle.
+     * Positions live in the normalized local volume. All motion remains on GPU after reset. */
+    initialState?: Float32Array;
+    signal?: AbortSignal;
+}
+export interface AirVolumetricParticleStep {
+    dt: number;
+    buoyancy?: number;
+    turbulence?: number;
+    drag?: number;
+}
+export interface AirVolumetricParticleDraw {
+    /** Live single-sample shader-readable opaque color/depth from the same native device.
+     * Color follows linear radiance semantics (sRGB textures decode in hardware). Depth may be
+     * a smaller raster of the same full viewport only with explicit sceneDepthRasterUVOffset. */
+    sceneColor: GPUTexture;
+    sceneDepth: GPUTexture;
+    /** Optional resolved-output UV to native opaque-depth raster UV offset. Supplying [0,0]
+     * explicitly admits a smaller aligned raster. The inverse view-projection must match that raster. */
+    sceneDepthRasterUVOffset?: readonly [
+        number,
+        number
+    ];
+    /** Separate, same-sized render attachment. May be the final swapchain image. */
+    output: GPUTexture;
+    /** Column-major inverse view-projection with WebGPU NDC depth [0,1]. */
+    inverseViewProjection: ReadonlyArray<number> | Float32Array;
+    /** Local AABB in world space. Moving it translates/scales the whole local field. */
+    bounds: AirVolumeBounds;
+    raySteps?: number;
+    shadowSteps?: number;
+    /** Average particle extinction per world unit, separate from uniform medium. */
+    density?: number;
+    emission?: number;
+    uniformDensity?: number;
+    uniformEmission?: number;
+    albedo?: readonly [
+        number,
+        number,
+        number
+    ];
+    emissionColor?: readonly [
+        number,
+        number,
+        number
+    ];
+    /** Direction toward a directional light and single-scattering anisotropy. */
+    lightDirection?: readonly [
+        number,
+        number,
+        number
+    ];
+    lightColor?: readonly [
+        number,
+        number,
+        number
+    ];
+    ambient?: number;
+    anisotropy?: number;
+}
+export interface AirVolumetricParticleField {
+    readonly info: Readonly<{
+        count: number;
+        layout: AirVolumeAtlasLayout;
+        disposed: boolean;
+        generation: number;
+        width: number;
+        height: number;
+        lowWidth: number;
+        lowHeight: number;
+        gpuBytes: number;
+        stepCount: number;
+        atlasBuilds: number;
+        drawCount: number;
+    }>;
+    /** Borrowed GPU-only slice atlas. Do not destroy or write; useful for debug views. */
+    readonly atlasTexture: GPUTexture;
+    /** Borrowed previous low-resolution premultiplied optical result. Generation changes on resize. */
+    readonly volumeTexture: GPUTexture;
+    step(input: AirVolumetricParticleStep): void;
+    draw(input: AirVolumetricParticleDraw): void;
+    stepAndDraw(step: AirVolumetricParticleStep, draw: AirVolumetricParticleDraw): void;
+    reset(seed?: number): void;
+    resize(width: number, height: number, scale?: number): Promise<void>;
+    dispose(): void;
+}
+export function createAirVoxelProbeBaker(app: AirApp): Promise<AirVoxelProbeBaker>;
+/** Occupied voxels contain precomputed outgoing *linear* radiance; empty cells pass through.
+ * This is a static first-hit approximation, not a dynamic light solver or multi-bounce GI. */
+export interface AirVoxelProbeInput {
+    readonly size: __private._air_rendering_voxel_probe_baker__XYZ;
+    readonly solid: Uint8Array;
+    readonly radiance: Float32Array;
+    readonly sky: __private._air_rendering_voxel_probe_baker__XYZ;
+    readonly probeSize: __private._air_rendering_voxel_probe_baker__XYZ;
+    /** First grid probe in unit-voxel coordinates. Every probe must be in an empty cell. */
+    readonly probeOrigin: __private._air_rendering_voxel_probe_baker__XYZ;
+    readonly probeStep: __private._air_rendering_voxel_probe_baker__XYZ;
+    readonly worldOrigin?: __private._air_rendering_voxel_probe_baker__XYZ;
+    readonly voxelSize?: number;
+    /** Unit sphere deterministic Fibonacci directions if omitted (default 128). */
+    readonly samples?: number;
+    readonly directions?: Float32Array;
+}
+export interface AirVoxelProbeProgress {
+    readonly generation: number;
+    readonly complete: number;
+    readonly total: number;
+    readonly ready: boolean;
+    readonly disposed: boolean;
+}
+export interface AirVoxelProbeBaker {
+    readonly progress: AirVoxelProbeProgress;
+    /** Borrowed texture, null until *the current generation* has fully completed. */
+    readonly texture: Texture2D | null;
+    start(input: AirVoxelProbeInput): Promise<number>;
+    advance(maxProbes?: number): Promise<AirVoxelProbeProgress>;
+    /** Experimental forward PBR material created by GLTFLoader's physical material path. */
+    attachMaterial(material: renderer.MaterialInstance, strength?: number): () => void;
+    invalidate(): void;
+    dispose(): void;
+}
+/** The existing native CPU camera-facing quads are a visual fallback only. This is not
+ * volumetric integration, GPU simulation, deterministic reset, or depth-aware smoke shadowing. */
+export function createAirVolumetricParticleFallback(app: AirApp, options: AirVolumeBillboardOptions): AirVolumeBillboardFallback;
+export interface AirVolumeBillboardOptions {
+    parent: Node;
+    profile?: AirVolumeProfile;
+    /** CPU caps are deliberately lower than native volume counts. */
+    count?: number;
+    position?: readonly [
+        number,
+        number,
+        number
+    ];
+}
+export interface AirVolumeBillboardFallback {
+    readonly kind: "billboard-2d";
+    readonly opticalDepth: false;
+    readonly selfShadow: false;
+    readonly maxCount: number;
+    readonly system: ParticleSystem;
+    pause(): void;
+    resume(): void;
+    reset(): void;
     dispose(): void;
 }
 /**
@@ -65051,7 +65564,17 @@ export namespace rendering {
      * 资源在注册后，不能更改驻留属性。
      * 用户可以每帧构建一个render graph，然后交由管线执行。
      */
+    /** Result of the explicitly supported concrete single-raster graph admission.
+     * It is not a complete-scene arbitrary graph or hardware-presentation receipt. */
+    export interface PreparedRasterGraphResult {
+        readonly packetCount: number;
+        readonly pipelineCount: number;
+        readonly rendered: true;
+    }
     export interface BasicPipeline extends PipelineRuntime {
+        /** Opt in with a paused game and already built supported offscreen graph.
+         * Unknown graph paths reject rather than drawing before readiness. */
+        executePreparedRasterGraph?(signal?: AbortSignal, timeoutMs?: number): Promise<PreparedRasterGraphResult>;
         readonly type: PipelineType;
         readonly capabilities: PipelineCapabilities;
         /**
@@ -66654,6 +67177,8 @@ declare class CocosRenderer {
         readonly "AirGlyphIconLayer": typeof AirGlyphIconLayer;
         readonly "AirGlyphText": typeof AirGlyphText;
         readonly "AirMRTTarget": typeof AirMRTTarget;
+        readonly "AirMarchingCubes": typeof AirMarchingCubes;
+        readonly "AirMarchingMesh": typeof AirMarchingMesh;
         readonly "AirPixelGrid": typeof AirPixelGrid;
         readonly "AirPixelPerfect": typeof AirPixelPerfect;
         readonly "AirRenderGraph": typeof AirRenderGraph;
@@ -67074,8 +67599,12 @@ declare class CocosRenderer {
         readonly "absMax": typeof math.absMax;
         readonly "absMaxComponent": typeof math.absMaxComponent;
         readonly "airActionSourceKey": typeof airActionSourceKey;
+        readonly "airGaussianFragment": typeof airGaussianFragment;
         readonly "airGraphicsCommandsToSvg": typeof airGraphicsCommandsToSvg;
         readonly "airPixelOrtho": typeof airPixelOrtho;
+        readonly "airVolumeRayInterval": typeof airVolumeRayInterval;
+        readonly "airVolumeTransmittance": typeof airVolumeTransmittance;
+        readonly "airVolumetricParticleCapability": typeof airVolumetricParticleCapability;
         readonly "animation": typeof animation;
         readonly "applyMixins": typeof applyMixins;
         readonly "approx": typeof math.approx;
@@ -67127,6 +67656,7 @@ declare class CocosRenderer {
         readonly "createAirDOMOverlay": typeof createAirDOMOverlay;
         readonly "createAirFlatEvents": typeof createAirFlatEvents;
         readonly "createAirGameManifest": typeof createAirGameManifest;
+        readonly "createAirGaussianKernel": typeof createAirGaussianKernel;
         readonly "createAirGlassDOMAdapter": typeof createAirGlassDOMAdapter;
         readonly "createAirGlassLayer": typeof createAirGlassLayer;
         readonly "createAirGpuParticleField": typeof createAirGpuParticleField;
@@ -67139,21 +67669,27 @@ declare class CocosRenderer {
         readonly "createAirMorphField": typeof createAirMorphField;
         readonly "createAirMotionStagger": typeof createAirMotionStagger;
         readonly "createAirMotionTimeline": typeof createAirMotionTimeline;
+        readonly "createAirNativeKTX2Texture": typeof createAirNativeKTX2Texture;
         readonly "createAirParticleSystem": typeof createAirParticleSystem;
         readonly "createAirPhysicalMaterial": typeof createAirPhysicalMaterial;
         readonly "createAirPostProcess": typeof createAirPostProcess;
         readonly "createAirPrefilteredEnvironment": typeof createAirPrefilteredEnvironment;
+        readonly "createAirRawASTCTexture": typeof createAirRawASTCTexture;
         readonly "createAirRenderGraph": typeof createAirRenderGraph;
         readonly "createAirRenderTarget": typeof createAirRenderTarget;
         readonly "createAirRenderTargetPool": typeof createAirRenderTargetPool;
         readonly "createAirResolutionManager": typeof createAirResolutionManager;
         readonly "createAirScreenEffect": typeof createAirScreenEffect;
         readonly "createAirScreenPass": typeof createAirScreenPass;
+        readonly "createAirSharedTexture": typeof createAirSharedTexture;
         readonly "createAirSkinnedGroup": typeof createAirSkinnedGroup;
         readonly "createAirSoftParticleMaterial": typeof createAirSoftParticleMaterial;
         readonly "createAirTextureSprite": typeof createAirTextureSprite;
         readonly "createAirUIBlendScope": typeof createAirUIBlendScope;
         readonly "createAirUnlitFogEffect": typeof createAirUnlitFogEffect;
+        readonly "createAirVolumetricParticleFallback": typeof createAirVolumetricParticleFallback;
+        readonly "createAirVolumetricParticleField": typeof createAirVolumetricParticleField;
+        readonly "createAirVoxelProbeBaker": typeof createAirVoxelProbeBaker;
         readonly "createAirWebGPURenderTarget": typeof createAirWebGPURenderTarget;
         readonly "createAtlasHandle": typeof createAtlasHandle;
         readonly "createAtlasSpriteFrame": typeof createAtlasSpriteFrame;
@@ -67204,6 +67740,7 @@ declare class CocosRenderer {
         readonly "garbageCollectionManager": typeof garbageCollectionManager;
         readonly "geometry": typeof geometry;
         readonly "getAirHTMLSourceSupport": typeof getAirHTMLSourceSupport;
+        readonly "getAirVolumetricOpaqueAttachments": typeof getAirVolumetricOpaqueAttachments;
         readonly "getBaselineOffset": typeof getBaselineOffset;
         readonly "getBox2D3Stats": typeof getBox2D3Stats;
         readonly "getEnglishWordPartAtFirst": typeof getEnglishWordPartAtFirst;
@@ -67262,6 +67799,7 @@ declare class CocosRenderer {
         readonly "log": typeof log;
         readonly "logID": typeof logID;
         readonly "macro": typeof macro;
+        readonly "makeAirVolumeAtlasLayout": typeof makeAirVolumeAtlasLayout;
         readonly "markAsWarning": typeof markAsWarning;
         readonly "mat4": typeof math.mat4;
         readonly "math": typeof math;
@@ -67283,6 +67821,7 @@ declare class CocosRenderer {
         readonly "physics": typeof physics;
         readonly "pingPong": typeof math.pingPong;
         readonly "pipeline": typeof pipeline;
+        readonly "planAirGlowCoverage": typeof planAirGlowCoverage;
         readonly "postProcess": typeof postProcess;
         readonly "preTransforms": typeof math.preTransforms;
         readonly "prefilterAirEnvironment": typeof prefilterAirEnvironment;
@@ -67300,6 +67839,8 @@ declare class CocosRenderer {
         readonly "range": typeof _decorator.range;
         readonly "rangeStep": typeof _decorator.rangeStep;
         readonly "rasterizeAirGraphics": typeof rasterizeAirGraphics;
+        readonly "readAirNativeKTX2": typeof readAirNativeKTX2;
+        readonly "readAirRawASTC": typeof readAirRawASTC;
         readonly "readBox3DBodyMotion": typeof readBox3DBodyMotion;
         readonly "readBox3DConstraintState": typeof readBox3DConstraintState;
         readonly "rect": typeof math.rect;
@@ -69569,6 +70110,12 @@ declare namespace __private {
         clear(): void;
         close(): void;
         requestRenderData(): MeshRenderData;
+        /**
+         * Query the committed local-space tessellation used by the stencil draw.
+         * This deliberately ignores pending paths and unused buffer capacity.
+         * Fill, stroke, concave shapes and clear() therefore have one geometry contract.
+         */
+        containsLocalPoint(x: number, y: number, vertexStride: number): boolean;
         getRenderDataList(): MeshRenderData[];
         addPoint(x: number, y: number, flags: _cocos_2d_assembler_graphics_types__PointFlags): void;
     }
@@ -69657,6 +70204,12 @@ declare namespace __private {
      */
     export interface _cocos_3d_assets_morph_rendering__MorphRendering {
         createInstance(): _cocos_3d_assets_morph_rendering__MorphRenderingInstance;
+    }
+    export interface _cocos_3d_misc_mesh_validation__OwnedDynamicUploadReceipt {
+        calls: number;
+        bytes: number;
+        /** Four byte native write budget, including padding at a logical uint16 index tail. */
+        paddedBytes: number;
     }
     export enum _cocos_3d_framework_mesh_renderer__ModelBakeSettingsEvent {
         /**
@@ -70319,7 +70872,7 @@ declare namespace __private {
          * @returns void
          */
         setEnabled(value: boolean, recursive?: boolean): void;
-        reattach(): void;
+        reattach(excludedMask?: Component): void;
         destroy(): void;
         on(type: NodeEventType, callback: _types_globals__AnyFunction, target?: unknown, useCapture?: boolean): _types_globals__AnyFunction;
         once(type: NodeEventType, callback: _types_globals__AnyFunction, target?: unknown, useCapture?: boolean): _types_globals__AnyFunction;
@@ -70884,7 +71437,9 @@ declare namespace __private {
         "transmission",
         "volumeThickness",
         "sheenColor",
-        "sheenRoughness"
+        "sheenRoughness",
+        "parallaxHeight",
+        "retroreflection"
     ];
     export type _air_assets_gltf_material_features__TextureSlotName = (typeof _air_assets_gltf_material_features__TEXTURE_SLOTS)[number];
     export interface _air_assets_gltf_material_texture_slots__TextureCoordinates {
@@ -79404,6 +79959,7 @@ declare namespace __private {
         rasterHeight: number;
         layoutName: string;
         shadingScale: number;
+        temporalUpscaled: boolean;
         viewport: gfx.Rect;
         passViewport: gfx.Rect;
         passPathName: string;
@@ -80336,6 +80892,11 @@ declare namespace __private {
     ];
     export type _air_rendering_environment_prefilter__Face = (typeof _air_rendering_environment_prefilter__faceNames)[number];
     export type _air_rendering_environment_prefilter__BytesByFace = Record<_air_rendering_environment_prefilter__Face, Uint8Array>;
+    export type _air_rendering_voxel_probe_baker__XYZ = readonly [
+        number,
+        number,
+        number
+    ];
     /**
      * The first parameter of standard `Webassembly.instantiate` interface is the arraybuffer of wasm.
      * But the implementation on some platforms is not standard.
@@ -80452,6 +81013,7 @@ declare namespace __private {
         EXT_color_buffer_half_float: ___node_modules_typescript_lib_libdom__EXT_color_buffer_half_float | null;
         EXT_color_buffer_float: ___node_modules_typescript_lib_libdom__EXT_color_buffer_float | null;
         WEBGL_multi_draw: ___node_modules_typescript_lib_libdom__WEBGL_multi_draw | null;
+        EXT_texture_compression_rgtc: EXT_texture_compression_rgtc | null;
         WEBGL_compressed_texture_etc1: ___node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc1 | null;
         WEBGL_compressed_texture_etc: ___node_modules_typescript_lib_libdom__WEBGL_compressed_texture_etc | null;
         WEBGL_compressed_texture_pvrtc: _types_webGLextras__WEBGL_compressed_texture_pvrtc | null;

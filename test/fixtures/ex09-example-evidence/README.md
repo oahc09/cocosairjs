@@ -1,0 +1,8 @@
+# EX09 public-page receipt · 2027-01-01
+
+Chromium 158 / SwiftShader, native WebGL2 and WebGPU. Actual public page and controls, natural process exit 0; 33 rendered stage PNGs plus two complete user-facing page PNGs, SHA-bound in receipt with source and SDK hashes (1092 matching compiler inputs), zero console or page errors, zero external requests. Archives preserve the original unmodified pixels.
+
+- Nine original glTF swatches each. The WebGL2 ninth sample actually uses transmission capture; dispersion-strength 2.5 → 0 changes 611 pixels, maximum channel change 84. WebGPU visibly labels the ninth dielectric comparison as dispersion unavailable.
+- At fixed initial composition, individually switching off clearcoat, anisotropy, sheen, iridescence, POM and retroreflection changed respectively 4499 / 3251 / 3895 / 3176 / 4445 / 4554 pixels on GL2, 4408 / 3227 / 3805 / 3169 / 4400 / 4459 on WebGPU. Each change is measured from actual compositor frames, not the macro value alone. The glTF extension instances' parameters and define values accompany captures.
+- Independent point-only removal changed 35183 / 34376 pixels; environment-only and direct-only also distinct. Roughness and metallic changes, light direction, resize and resource teardown executed. Baseline and final reset matched initial exactly on each backend.
+- Fuzz illustrated by glTF sheen, not a standalone cloth microgeometry. Thin-film demonstration covers a dielectric-layer model with unequal film/substrate IOR. Ordinary coloured cube is not a calibrated white-furnace result, convolved IBL oracle, or physical-performance signoff. Full quantitative spectral/energy and physical GPU gates remain separate.

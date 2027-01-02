@@ -31,6 +31,7 @@ import { director } from '../../game/director';
 import { Color, warnID, cclegacy } from '../../core';
 import { scene } from '../../render-scene';
 import type { IBatcher } from '../renderer/i-batcher';
+import { Stage } from '../renderer/stencil-manager';
 import { LineCap, LineJoin } from '../assembler/graphics/types';
 import { MAX_VERTEX_COUNT, MAX_INDEX_COUNT } from '../assembler/graphics/constants';
 import { Impl } from '../assembler/graphics/webgl/impl';
@@ -554,6 +555,11 @@ export class Graphics extends UIRenderer {
         this.fill();
     }
 
+    /** @internal Query the actual committed graphics vertex layout for stencil hit testing. */
+    public containsLocalPoint (x: number, y: number): boolean {
+        return this.impl?.containsLocalPoint(x, y, componentPerVertex) ?? false;
+    }
+
     /**
      * @en
      * Erasing any previously drawn content.
@@ -568,6 +574,7 @@ export class Graphics extends UIRenderer {
 
         this.impl.clear();
         this._isDrawing = false;
+        if (!JSB) this._isNeedUploadData = false;
         if (JSB) {
             this._graphicsNativeProxy.clear();// need native
         } else if (this.model) {
@@ -766,7 +773,10 @@ export class Graphics extends UIRenderer {
         if (JSB) {
             return this._isDrawing;
         } else {
-            return !!this.model && this._isDrawing;
+            // Even an empty enabled mask must enter/clear its stencil scope.
+            // Otherwise children become unmasked and nested masks can pop a parent.
+            const maskScope = this.stencilStage === Stage.ENTER_LEVEL || this.stencilStage === Stage.ENTER_LEVEL_INVERTED;
+            return !!this.model && (this._isDrawing || maskScope);
         }
     }
 

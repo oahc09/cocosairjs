@@ -10,7 +10,8 @@ const { gridData, trace } = require('./upstream-voxel-probe-reference.cjs');
 const SH = require('./upstream-probe-sh-reference.js');
 
 const root = path.resolve(__dirname, '../..');
-const bundle = path.join(root, 'build/cocosair.module.js');
+const sdkDir = path.resolve(process.env.AIR_SDK_DIR || path.join(root,'build'));
+const bundle = path.join(sdkDir, 'cocosair.module.js');
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 const origin = 'http://127.0.0.1:4173/';
 const software = process.env.AIR_VOXEL_PROBE_SOFTWARE === '1';
@@ -308,7 +309,7 @@ async function main() {
         executablePath: process.env.AIR_EVIDENCE_BROWSER_EXECUTABLE,
         headless: true,
         args: software
-            ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--enable-unsafe-swiftshader']
+            ? ['--no-sandbox','--use-angle=swiftshader','--ignore-gpu-blocklist','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface','--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--enable-unsafe-swiftshader']
             : [],
         timeout: 20000,
     });
@@ -316,7 +317,7 @@ async function main() {
         const page = await browser.newPage({ viewport: { width: 96, height: 96 } });
         // Existing GPU-particle probe uses the same test-only offscreen substitution on headless
         // Linux. This changes presentation only, not native WebGPU commands or device ownership.
-        if (software)
+        if (software && process.env.AIR_VOXEL_NATIVE_CANVAS !== '1')
             await page.addInitScript(() => {
                 const get = HTMLCanvasElement.prototype.getContext;
                 const shims = new WeakMap();
@@ -367,7 +368,7 @@ async function main() {
             if (name !== 'build/cocosair.module.js' && !/^build\/webgpu\/[a-zA-Z0-9_.-]+$/.test(name))
                 return route.fulfill({ status: 404 });
             return route.fulfill({
-                path: path.join(root, name),
+                path: path.join(sdkDir, name.slice('build/'.length)),
                 contentType:
                     {
                         '.js': 'text/javascript',
@@ -399,7 +400,7 @@ async function main() {
                 assert(Number.isFinite(result.coefficients[k]), 'finite GPU SH');
                 maxAbs = Math.max(maxAbs, Math.abs(result.coefficients[k] - want.coefficients[k]));
             }
-            assert(maxAbs <= 2e-4, result.name + ' SH maxAbs ' + maxAbs);
+            assert(maxAbs <= 1e-4, result.name + ' SH maxAbs ' + maxAbs);
             return { name: result.name, dispatchedGroups: result.groups, rays: result.rays, maxAbs };
         });
         assert.equal(sha256(fs.readFileSync(bundle)), bundleHash);

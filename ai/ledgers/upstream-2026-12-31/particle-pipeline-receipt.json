@@ -1,0 +1,256 @@
+{
+  "pipeline-red": {
+    "chromium": "158.0.8127.0",
+    "sdkSha256": "7a3da6d39d30e63e73b7afb7461133e5b51132233a0942ac914cc42a6d742968",
+    "rows": [
+      {
+        "receipt": {
+          "backend": "webgpu",
+          "rows": [
+            {
+              "name": "same-key independent subscribers",
+              "started": {
+                "compute": 6,
+                "render": 4,
+                "buffers": 0
+              },
+              "beforeRelease": {
+                "a": "pending",
+                "b": "pending",
+                "notifications": [
+                  0,
+                  0
+                ],
+                "counts": {
+                  "compute": 6,
+                  "render": 4,
+                  "buffers": 0
+                }
+              },
+              "shared": {
+                "a": "cancelled",
+                "b": "ready",
+                "notifications": [
+                  1,
+                  1
+                ],
+                "counts": {
+                  "compute": 6,
+                  "render": 4,
+                  "buffers": 6
+                }
+              },
+              "status": "FAIL"
+            },
+            {
+              "name": "ready cache actual same-key",
+              "before": {
+                "compute": 6,
+                "render": 4,
+                "buffers": 6
+              },
+              "after": {
+                "compute": 9,
+                "render": 6,
+                "buffers": 12
+              },
+              "status": "FAIL"
+            },
+            {
+              "name": "different render target keeps compute semantic key",
+              "before": {
+                "compute": 9,
+                "render": 6,
+                "buffers": 12
+              },
+              "after": {
+                "compute": 12,
+                "render": 8,
+                "buffers": 18
+              },
+              "status": "FAIL"
+            },
+            {
+              "name": "failed render pipeline task evicts and retry works",
+              "before": {
+                "compute": 12,
+                "render": 8,
+                "buffers": 18
+              },
+              "after": {
+                "compute": 18,
+                "render": 12,
+                "buffers": 24
+              },
+              "failure": "owned retry control",
+              "states": [
+                "failed",
+                "ready"
+              ],
+              "status": "FAIL"
+            },
+            {
+              "name": "actual ready field renders",
+              "bright": 4096,
+              "status": "PASS"
+            },
+            {
+              "name": "device lost while native compilation withheld",
+              "whileBlocked": {
+                "state": "pending",
+                "notifications": 0,
+                "counts": {
+                  "compute": 21,
+                  "render": 14,
+                  "buffers": 25
+                }
+              },
+              "after": {
+                "state": "failed",
+                "notifications": 1,
+                "counts": {
+                  "compute": 21,
+                  "render": 14,
+                  "buffers": 25
+                }
+              },
+              "status": "FAIL"
+            }
+          ]
+        },
+        "errors": [],
+        "external": []
+      }
+    ]
+  },
+  "scope": "Actual five WebGPU pipeline entrypoints; red concurrency, cancellation, repeated format and failure/loss. Synthetic timing gate delays only execution of original native API and is independent of engine.",
+  "latestCandidate": "e891c255572dca0584c59ea8f5fbc1f6fcb8e488",
+  "cpuFocused": "3/3 pipeline ownership unit",
+  "verification": "6/6 actual WebGPU checks: same-key shared native compile, independent immediate cancellation, warm cache, render format change, controlled failure then real retry, actual pixel output, native device loss before deferred native operations release (shared test row grouping). No physical GPU or broad G02 signoff.",
+  "note": "The old diagnostic counted nonzero background as lit; final test now uses blue >30, so no old render-success claim.",
+  "finalEngineSourceCommit": "e891c255572dca0584c59ea8f5fbc1f6fcb8e488",
+  "finalBrowser": {
+    "chromium": "158.0.8127.0",
+    "sdkSha256": "1e5dedf2c2ca5fa2212ea8a49002f30cfbb9da95f96f00843d15a96de1ec275f",
+    "rows": [
+      {
+        "receipt": {
+          "backend": "webgpu",
+          "rows": [
+            {
+              "name": "same-key independent subscribers",
+              "started": {
+                "compute": 3,
+                "render": 2,
+                "buffers": 0
+              },
+              "beforeRelease": {
+                "a": "cancelled",
+                "b": "pending",
+                "notifications": [
+                  1,
+                  0
+                ],
+                "counts": {
+                  "compute": 3,
+                  "render": 2,
+                  "buffers": 0
+                }
+              },
+              "shared": {
+                "a": "cancelled",
+                "b": "ready",
+                "notifications": [
+                  1,
+                  1
+                ],
+                "counts": {
+                  "compute": 3,
+                  "render": 2,
+                  "buffers": 6
+                }
+              },
+              "status": "PASS"
+            },
+            {
+              "name": "ready cache actual same-key",
+              "before": {
+                "compute": 3,
+                "render": 2,
+                "buffers": 6
+              },
+              "after": {
+                "compute": 3,
+                "render": 2,
+                "buffers": 12
+              },
+              "status": "PASS"
+            },
+            {
+              "name": "different render target keeps compute semantic key",
+              "before": {
+                "compute": 3,
+                "render": 2,
+                "buffers": 12
+              },
+              "after": {
+                "compute": 3,
+                "render": 4,
+                "buffers": 18
+              },
+              "status": "PASS"
+            },
+            {
+              "name": "failed render pipeline task evicts and retry works",
+              "before": {
+                "compute": 3,
+                "render": 4,
+                "buffers": 18
+              },
+              "after": {
+                "compute": 3,
+                "render": 8,
+                "buffers": 24
+              },
+              "failure": "owned retry control",
+              "states": [
+                "failed",
+                "ready"
+              ],
+              "status": "PASS"
+            },
+            {
+              "name": "actual ready field renders",
+              "bright": 195,
+              "status": "PASS"
+            },
+            {
+              "name": "device lost while native compilation withheld",
+              "whileBlocked": {
+                "state": "failed",
+                "notifications": 1,
+                "counts": {
+                  "compute": 3,
+                  "render": 10,
+                  "buffers": 25
+                }
+              },
+              "after": {
+                "state": "failed",
+                "notifications": 1,
+                "counts": {
+                  "compute": 3,
+                  "render": 10,
+                  "buffers": 25
+                }
+              },
+              "status": "PASS"
+            }
+          ]
+        },
+        "errors": [],
+        "external": []
+      }
+    ]
+  }
+}

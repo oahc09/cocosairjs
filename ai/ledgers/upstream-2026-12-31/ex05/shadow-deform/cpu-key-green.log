@@ -1,0 +1,64 @@
+  console.log
+    Cannot access game frame or container.
+
+      at warnID (src/cocos/core/platform/debug.ts:314:5)
+
+  console.info
+    DragonBones: 5.6.300
+    Website: http://dragonbones.com/
+    Source and Demo: https://github.com/DragonBones/
+
+      at new info (src/node_modules/@cocos/dragonbones-js/out/dragonBones.js:48:21)
+
+  console.time
+    Init Base: 1 ms
+
+      at src/cocos/game/game.ts:788:29
+
+  console.time
+    Init Infrastructure: 6 ms
+
+      at src/cocos/game/game.ts:841:29
+
+  console.time
+    Init SubSystem: 5 ms
+
+      at src/cocos/game/game.ts:890:29
+
+  console.time
+    Init Project: 5 ms
+
+      at src/cocos/game/game.ts:934:29
+
+  console.info
+    [Cocos AIR] v1.0.0 (r100) | Cocos Engine v4.0.0 | Build unbuilt #1
+
+      at src/air/bootstrap.ts:317:17
+
+PASS test/smoke/effect-json-contract.test.ts
+  compiled effect registration contract
+    ✓ shipped complete effect template passes preflight and creates a live editable material (6 ms)
+    ✓ native WGSL stages are explicit, WebGPU-only and survive ShaderInfo copying (10 ms)
+    ✓ six omitted resource arrays register and do not mutate caller JSON (1 ms)
+    ✓ explicit invalid samplerTextures identifies field before any registration (5 ms)
+    ✓ explicit invalid samplers identifies field before any registration (1 ms)
+    ✓ explicit invalid textures identifies field before any registration
+    ✓ explicit invalid buffers identifies field before any registration (1 ms)
+    ✓ explicit invalid images identifies field before any registration (1 ms)
+    ✓ explicit invalid subpassInputs identifies field before any registration (1 ms)
+    ✓ missing required name produces a structured field error (1 ms)
+    ✓ missing hashes isolate different sources and attributes, and repeat registration is stable (1 ms)
+    ✓ explicit hash collisions reject before replacing a usable template (1 ms)
+    ✓ macro preparation does not change input identity on repeated define
+    ✓ onLoaded preserves the previous named effect when a template identity conflict rejects replacement (1 ms)
+  shader macro cache identity
+    ✓ actual one-target morph shadow variants retain independent alpha keys (uber=false) (1 ms)
+    ✓ actual one-target morph shadow variants retain independent alpha keys (uber=true)
+    ✓ explicit numeric zero differs from the negative default (1 ms)
+    ✓ uber variant keys distinguish offset and mapped value boundaries
+
+Test Suites: 1 passed, 1 total
+Tests:       18 passed, 18 total
+Snapshots:   0 total
+Time:        2.926 s, estimated 3 s
+Ran all test suites within paths "test/smoke/effect-json-contract.test.ts".

@@ -34,6 +34,7 @@ import {
     DepthStencilAttachment,
     LoadOp,
     Format,
+    FormatFeatureBit,
     InputAssembler,
     InputState,
     PipelineState,
@@ -57,7 +58,17 @@ import {
     usesLensFlare,
     assertLensFlareViewport,
 } from './post-process-settings';
-import { POST_PREFILTER, POST_DOWN, POST_UP, POST_OUTPUT, POST_OUTPUT_FLARE } from './post-process-shaders';
+import {
+    POST_PREFILTER,
+    POST_DOWN,
+    POST_UP,
+    POST_OUTPUT,
+    POST_OUTPUT_FLARE,
+    POST_GAUSSIAN_PREFILTER,
+    POST_OUTPUT_GAUSSIAN,
+} from './post-process-shaders';
+import { airGaussianFragment, createAirGaussianKernel, planAirGlowCoverage } from './gaussian-glow';
+import type { AirGlowCoverage, AirGlowRect } from './gaussian-glow';
 export type {
     AirPostProcessOptions,
     AirPostProcessSettings,
@@ -65,9 +76,19 @@ export type {
     AirToneMapping,
 } from './post-process-settings';
 
-type Kind = 'prefilter' | 'down' | 'up' | 'output' | 'output-flare';
-const isOutput = (kind: Kind): boolean => kind === 'output' || kind === 'output-flare';
-const outputKind = (state: AirPostProcessState): Kind => usesLensFlare(state) ? 'output-flare' : 'output';
+type Kind =
+    | 'prefilter'
+    | 'down'
+    | 'up'
+    | 'output'
+    | 'output-flare'
+    | 'gaussian-prefilter'
+    | 'gaussian-x'
+    | 'gaussian-y'
+    | 'output-gaussian';
+const isOutput = (kind: Kind): boolean => kind === 'output' || kind === 'output-flare' || kind === 'output-gaussian';
+const outputKind = (state: AirPostProcessState, gaussian: boolean): Kind =>
+    usesLensFlare(state) ? 'output-flare' : gaussian ? 'output-gaussian' : 'output';
 interface Stage {
     kind: Kind;
     input: AirRenderTarget;
@@ -82,21 +103,34 @@ interface Stage {
 const effects = new Map<Kind, EffectAsset>();
 const owners = new WeakMap<Camera, AirPostProcess>();
 let serial = 0;
-function effectFor(kind: Kind): EffectAsset {
+function effectFor(kind: Exclude<Kind, 'gaussian-x' | 'gaussian-y'>): EffectAsset {
     let effect = effects.get(kind);
     if (effect?.isValid && EffectAsset.get(effect.name) === effect) return effect;
-    const bodies = { prefilter: POST_PREFILTER, down: POST_DOWN, up: POST_UP, output: POST_OUTPUT, 'output-flare': POST_OUTPUT_FLARE };
+    const bodies = {
+        prefilter: POST_PREFILTER,
+        down: POST_DOWN,
+        up: POST_UP,
+        output: POST_OUTPUT,
+        'output-flare': POST_OUTPUT_FLARE,
+        'gaussian-prefilter': POST_GAUSSIAN_PREFILTER,
+        'output-gaussian': POST_OUTPUT_GAUSSIAN,
+    };
     effect = createAirScreenEffect({
         name: `air-post-hdr-${kind}-v1`,
         body: bodies[kind],
-        constants: kind === 'output-flare' ? ['params', 'viewport', 'aaParams', 'flareParams']
-            : kind === 'output' ? ['params', 'viewport', 'aaParams'] : ['params'],
-        samplers:
-            isOutput(kind)
-                ? ['sourceTexture', 'bloomTexture']
-                : kind === 'up'
-                  ? ['sourceTexture', 'baseTexture']
-                  : ['sourceTexture'],
+        constants:
+            kind === 'output-flare'
+                ? ['params', 'viewport', 'aaParams', 'flareParams']
+                : kind === 'output-gaussian'
+                  ? ['params', 'viewport', 'aaParams', 'glowRect']
+                  : kind === 'output'
+                    ? ['params', 'viewport', 'aaParams']
+                    : ['params'],
+        samplers: isOutput(kind)
+            ? ['sourceTexture', 'bloomTexture']
+            : kind === 'up'
+              ? ['sourceTexture', 'baseTexture']
+              : ['sourceTexture'],
     });
     effects.set(kind, effect);
     return effect;
@@ -113,11 +147,21 @@ export interface AirPostProcessInfo {
     readonly ownedTargets: number;
     readonly ownedMaterials: number;
     readonly settings: Readonly<AirPostProcessState>;
+    /** Actual most recent Gaussian draw coverage, excluding clears & final tone-mapping. */
+    readonly gaussianGlow?: Readonly<{
+        referenceTaps: number;
+        taps: number;
+        paired: boolean;
+        coverage: AirGlowCoverage | null;
+        shadedPixels: number;
+    }>;
 }
 export interface AirPostProcess {
     readonly resolutionScale: number;
     /** Owned linear HDR capture. Readback is diagnostic; do not dispose it separately. */
     readonly source: AirRenderTarget;
+    /** Read-only diagnostic for the last opt-in Gaussian glow (linear premultiplied RGBA). */
+    readGaussianGlow(): Float32Array;
     readonly enabled: boolean;
     readonly info: Readonly<AirPostProcessInfo>;
     setOptions(options: AirPostProcessSettings): void;
@@ -135,7 +179,7 @@ export interface AirPostProcess {
 export function createAirPostProcess(camera: Camera, options: AirPostProcessOptions = {}): AirPostProcess {
     if (!options || typeof options !== 'object' || Array.isArray(options))
         postProcessError('options must be an object');
-    const { levels = 5, resolutionScale = 1, samples = 1, ...runtime } = options;
+    const { levels = 5, resolutionScale = 1, samples = 1, gaussianGlow, ...runtime } = options;
     let settings = normalizePostSettings(runtime);
     if (!Number.isInteger(levels) || levels < 1 || levels > 8) postProcessError('levels must be an integer in [1,8]');
     const checkScale = (scale: number) => {
@@ -151,6 +195,34 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
     const root = director.root;
     if (!root || root.device.gfxAPI !== API.WEBGL2 || !(root.pipeline instanceof ForwardPipeline))
         postProcessError('requires initialized WebGL2 default forward pipeline');
+    if (
+        gaussianGlow !== undefined &&
+        (!gaussianGlow ||
+            typeof gaussianGlow !== 'object' ||
+            Array.isArray(gaussianGlow) ||
+            Object.keys(gaussianGlow).some((key) => !['sigma', 'radius', 'mode', 'step', 'bounds'].includes(key)) ||
+            (gaussianGlow.bounds !== undefined && typeof gaussianGlow.bounds !== 'function'))
+    )
+        postProcessError('invalid gaussianGlow options');
+    const gaussian = gaussianGlow
+        ? createAirGaussianKernel({
+              sigma: gaussianGlow.sigma,
+              radius: gaussianGlow.radius,
+              step: gaussianGlow.step,
+              mode: gaussianGlow.mode,
+              filter:
+                  root.device.getFormatFeatures(Format.RGBA16F) & FormatFeatureBit.LINEAR_FILTER ? 'linear' : 'nearest',
+          })
+        : null;
+    // The legacy chain still requires linear-filterable RGBA16F. The opt-in path may use exact
+    // nearest samples if the underlying format cannot filter; its kernel never pairs in that case.
+    const gaussianFilter =
+        root.device.getFormatFeatures(Format.RGBA16F) & FormatFeatureBit.LINEAR_FILTER ? 'linear' : 'nearest';
+    const boundsProvider = gaussianGlow?.bounds;
+    let gaussianEffect: EffectAsset | null = null;
+    let coverage: AirGlowCoverage | null = null;
+    let shadedPixels = 0;
+    let gaussianRendered = false;
     const device = root.device,
         pipeline = root.pipeline,
         events = root.pipelineEvent;
@@ -191,7 +263,9 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
         const material = new Material();
         const unbind: (() => void)[] = [];
         try {
-            material.initialize({ effectAsset: effectFor(kind) });
+            material.initialize({
+                effectAsset: kind === 'gaussian-x' || kind === 'gaussian-y' ? gaussianEffect! : effectFor(kind),
+            });
             unbind.push(input.bindColor(material, 'sourceTexture'));
             if (base) unbind.push(base.bindColor(material, isOutput(kind) ? 'bloomTexture' : 'baseTexture'));
             return { kind, input, target, base, material, unbind, pso: null };
@@ -214,28 +288,36 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
                 height: h,
                 colorFormat: 'rgba16f',
                 depthFormat: 'none',
-                filter: 'linear',
+                filter: gaussian ? gaussianFilter : 'linear',
             });
             nextTargets.push(target);
             return target;
         };
         try {
             let input = source!;
-            for (let i = 0; i < levels; ++i) {
-                width = Math.max(1, Math.floor(width / 2));
-                height = Math.max(1, Math.floor(height / 2));
-                const target = makeTarget(width, height);
-                down.push(target);
-                nextStages.push(createStage(i === 0 ? 'prefilter' : 'down', input, target));
-                input = target;
-                if (width === 1 && height === 1) break;
+            if (gaussian) {
+                for (const kind of ['gaussian-prefilter', 'gaussian-x', 'gaussian-y'] as const) {
+                    const target = makeTarget(width, height);
+                    nextStages.push(createStage(kind, input, target));
+                    input = target;
+                }
+            } else {
+                for (let i = 0; i < levels; ++i) {
+                    width = Math.max(1, Math.floor(width / 2));
+                    height = Math.max(1, Math.floor(height / 2));
+                    const target = makeTarget(width, height);
+                    down.push(target);
+                    nextStages.push(createStage(i === 0 ? 'prefilter' : 'down', input, target));
+                    input = target;
+                    if (width === 1 && height === 1) break;
+                }
+                for (let i = down.length - 2; i >= 0; --i) {
+                    const target = makeTarget(down[i].info.width, down[i].info.height);
+                    nextStages.push(createStage('up', input, target, down[i]));
+                    input = target;
+                }
             }
-            for (let i = down.length - 2; i >= 0; --i) {
-                const target = makeTarget(down[i].info.width, down[i].info.height);
-                nextStages.push(createStage('up', input, target, down[i]));
-                input = target;
-            }
-            nextStages.push(createStage(outputKind(settings), source!, undefined, input));
+            nextStages.push(createStage(outputKind(settings, !!gaussian), source!, undefined, input));
         } catch (error) {
             destroyStages(nextStages, nextTargets);
             throw error;
@@ -246,11 +328,12 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
         chainWidth = source!.info.width;
         chainHeight = source!.info.height;
         actualLevels = down.length;
+        gaussianRendered = false;
     };
     // Swap just the output variant transactionally; keep the HDR source and pyramid.
     const replaceOutput = (next: AirPostProcessState) => {
         const last = stages[stages.length - 1];
-        const kind = outputKind(next);
+        const kind = outputKind(next, !!gaussian);
         if (!last || last.kind === kind) return;
         const replacement = createStage(kind, last.input, undefined, last.base);
         stages[stages.length - 1] = replacement;
@@ -294,14 +377,41 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
     const params = new Vec4(),
         aaParams = new Vec4(),
         flareParams = new Vec4(),
+        glowRect = new Vec4(),
+        scissor = new Rect(),
         viewport = new Vec4(),
         rect = new Rect(),
         clear = [new Color(0, 0, 0, 0)];
     const afterRender = (native: unknown) => {
         if (!enabled || native !== camera.camera) return;
         assertLensFlareViewport(settings, camera.rect);
+        gaussianRendered = false;
         makeOutputPass();
         const commands = pipeline.commandBuffers[0];
+        if (gaussian && camera.camera) {
+            const r = camera.rect;
+            let bounds: ReturnType<NonNullable<typeof boundsProvider>> = null;
+            try {
+                bounds = boundsProvider?.() ?? null;
+            } catch {
+                /* Unknown footprint: exact full-screen fallback. */
+            }
+            coverage = planAirGlowCoverage(
+                source!.info.width,
+                source!.info.height,
+                gaussian.support,
+                camera.camera.matViewProj,
+                bounds,
+                !previousTarget &&
+                    captureScale === 1 &&
+                    r.x === 0 &&
+                    r.y === 0 &&
+                    r.width === 1 &&
+                    r.height === 1 &&
+                    !usesLensFlare(settings),
+            );
+            shadedPixels = 0;
+        }
         for (const stage of stages) {
             if (!isOutput(stage.kind) && !settings.bloom.enabled && !usesLensFlare(settings)) continue;
             if (isOutput(stage.kind)) {
@@ -317,10 +427,25 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
                 stage.material.setProperty('viewport', viewport);
                 aaParams.set(1 / stage.input.info.width, 1 / stage.input.info.height, settings.fxaa ? 1 : 0, 0);
                 stage.material.setProperty('aaParams', aaParams);
+                if (stage.kind === 'output-gaussian') {
+                    const area = coverage!.vertical,
+                        w = stage.input.info.width,
+                        h = stage.input.info.height;
+                    // The one-texel guard in the projection/support makes this half-open rect conservative.
+                    glowRect.set(area.x / w, area.y / h, (area.x + area.width) / w, (area.y + area.height) / h);
+                    stage.material.setProperty('glowRect', glowRect);
+                }
                 if (stage.kind === 'output-flare') {
                     flareParams.set(settings.lensFlare.intensity, settings.lensFlare.dispersion, 0, 0);
                     stage.material.setProperty('flareParams', flareParams);
                 }
+            } else if (stage.kind === 'gaussian-x' || stage.kind === 'gaussian-y') {
+                params.set(
+                    1 / stage.input.info.width,
+                    1 / stage.input.info.height,
+                    stage.kind === 'gaussian-x' ? 1 : 0,
+                    stage.kind === 'gaussian-y' ? 1 : 0,
+                );
             } else {
                 params.set(
                     1 / stage.input.info.width,
@@ -367,9 +492,33 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
             commands.bindDescriptorSet(SetIndex.GLOBAL, pipeline.descriptorSet);
             commands.bindDescriptorSet(SetIndex.MATERIAL, pass.descriptorSet);
             commands.bindInputAssembler(ia!);
-            commands.draw(ia!);
-            commands.endRenderPass();
+            let region: AirGlowRect | undefined;
+            if (coverage && stage.target) {
+                region =
+                    stage.kind === 'gaussian-prefilter'
+                        ? coverage.prefilter
+                        : stage.kind === 'gaussian-x'
+                          ? coverage.horizontal
+                          : coverage.vertical;
+            }
+            // The full renderArea clears stale pixels, and fixes the viewport at the native size.
+            // Scissor only shades the proven footprint. Restore before ending this pass.
+            if (region) {
+                scissor.x = region.x;
+                scissor.y = region.y;
+                scissor.width = region.width;
+                scissor.height = region.height;
+                commands.setScissor(scissor);
+                shadedPixels += region.width * region.height;
+            }
+            try {
+                if (!region || (region.width && region.height)) commands.draw(ia!);
+            } finally {
+                if (region) commands.setScissor(rect);
+                commands.endRenderPass();
+            }
         }
+        gaussianRendered = !!gaussian && (settings.bloom.enabled || usesLensFlare(settings));
     };
     const unbind = () => {
         detach?.();
@@ -386,6 +535,8 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
         destroyStages(stages, targets);
         stages = [];
         targets = [];
+        gaussianEffect?.destroy();
+        gaussianEffect = null;
         outputPass?.destroy();
         outputPass = null;
         ia?.destroy();
@@ -403,7 +554,7 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
             scale: resolutionScale,
             colorFormat: 'rgba16f',
             depthFormat: 'depth24-stencil8',
-            filter: 'linear',
+            filter: gaussian ? gaussianFilter : 'linear',
             samples,
             sampleFallback: 'lower',
         });
@@ -414,6 +565,13 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
         });
         mesh.initialize();
         ia = device.createInputAssembler(mesh.renderingSubMeshes[0].iaInfo);
+        if (gaussian)
+            gaussianEffect = createAirScreenEffect({
+                name: name + '-gaussian',
+                body: airGaussianFragment(gaussian),
+                constants: ['params'],
+                samplers: ['sourceTexture'],
+            });
         rebuild();
         enabled = true;
         detach = source.attachCamera(camera, beforeRender);
@@ -427,6 +585,11 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
         source,
         get resolutionScale() {
             return captureScale;
+        },
+        readGaussianGlow() {
+            assertAlive();
+            if (!gaussianRendered || !enabled) postProcessError('no rendered Gaussian glow is available');
+            return targets[targets.length - 1].readColor() as Float32Array;
         },
         get enabled() {
             return enabled;
@@ -442,7 +605,22 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
                 intermediateFormat: 'rgba16f' as const,
                 ownedTargets: disposed ? 0 : 1 + targets.length,
                 ownedMaterials: stages.length,
-                settings: Object.freeze({ ...settings, bloom: Object.freeze({ ...settings.bloom }), lensFlare: Object.freeze({ ...settings.lensFlare }) }),
+                ...(gaussian
+                    ? {
+                          gaussianGlow: {
+                              referenceTaps: gaussian.referenceTaps,
+                              taps: gaussian.taps.length,
+                              paired: gaussian.paired,
+                              coverage: coverage ? structuredClone(coverage) : null,
+                              shadedPixels,
+                          },
+                      }
+                    : {}),
+                settings: Object.freeze({
+                    ...settings,
+                    bloom: Object.freeze({ ...settings.bloom }),
+                    lensFlare: Object.freeze({ ...settings.lensFlare }),
+                }),
             });
         },
         setResolutionScale(scale) {
@@ -455,6 +633,7 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
             assertLensFlareViewport(candidate, camera.rect);
             replaceOutput(candidate);
             settings = candidate;
+            gaussianRendered = false;
         },
         setEnabled(value) {
             assertAlive();
@@ -462,6 +641,7 @@ export function createAirPostProcess(camera: Camera, options: AirPostProcessOpti
             if (value === enabled) return;
             if (!value) {
                 enabled = false;
+                gaussianRendered = false;
                 unbind();
             } else {
                 if (camera.targetTexture !== previousTarget)

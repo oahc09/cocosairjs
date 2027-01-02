@@ -1,0 +1,38 @@
+  console.log
+    Cannot access game frame or container.
+
+      at warnID (src/cocos/core/platform/debug.ts:314:5)
+
+PASS test/smoke/smoke-example-workspace.test.ts (8.379 s)
+  Example browser workspace dependency and byte closure
+    ✓ preserves repository layout, transitive recipe dependencies, assets and source bytes (22 ms)
+    ✓ inventory hashes include unrelated sibling files and change when their bytes change (7 ms)
+    ✓ rejects dependency escape ../../outside.js (89 ms)
+    ✓ rejects dependency escape ../../../../outside.js (3 ms)
+    ✓ rejects dependency escape /private/config.js (2 ms)
+    ✓ rejects dependency escape /examples/../../private/config.js (3 ms)
+    ✓ rejects dependency escape %2e%2e/%2e%2e/%2e%2e/%2e%2e/outside.js (2 ms)
+    ✓ rejects a missing transitive import before creating a destination (5 ms)
+    ✓ rejects missing static fetch and CSS asset references (4 ms)
+    ✓ rejects an invalid selected example directory ../a (1 ms)
+    ✓ rejects an invalid selected example directory /a (1 ms)
+    ✓ rejects an invalid selected example directory a/../../b
+    ✓ rejects an invalid selected example directory a\b (1 ms)
+    ✓ rejects an invalid selected example directory  (1 ms)
+    ✓ rejects supported symbolic links even when their targets are inside the allowed tree (1 ms)
+    ✓ rejects symlink roots and destinations without following them (1 ms)
+    ✓ refuses repository overlap and existing nonempty destinations (1 ms)
+    ✓ root build inputs must exist and remain separate from staged example bytes (13 ms)
+    ✓ rejects runtime build symlinks instead of reading outside the allowed repository (2 ms)
+    ✓ rejects FIFO inputs and runtime build paths without opening or waiting on them (12 ms)
+    ✓ about:blank UI frames do not become filesystem dependencies (2 ms)
+    ✓ all current non-DevTools pages have resolvable static dependencies in the preserved layout (3056 ms)
+    ✓ shader-driver-pilot compiles its preserved dependencies without launching a browser (1504 ms)
+    ✓ html-texture-experimental compiles its preserved dependencies without launching a browser (1252 ms)
+    ✓ spark-splats compiles its preserved dependencies without launching a browser (1266 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       25 passed, 25 total
+Snapshots:   0 total
+Time:        8.638 s
+Ran all test suites within paths "test/smoke/smoke-example-workspace.test.ts".

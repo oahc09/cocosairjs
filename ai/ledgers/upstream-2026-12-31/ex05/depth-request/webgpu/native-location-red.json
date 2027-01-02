@@ -1,0 +1,319 @@
+{
+  "chromium": "158.0.8127.0",
+  "sdkSha256": "a1fea89852d53c573ebee4e83064a02d2d322e85bf5a9864012fa3dc7cb4ace7",
+  "sourceBinding": {
+    "compared": 1090,
+    "mismatches": [],
+    "matches": true,
+    "receiptSha256": "66b835fdc55d9bf393c06f22f4d71260205e8591ba7e55c7fe6bfeae814b94d4",
+    "origin": "compiler-map"
+  },
+  "rows": [
+    {
+      "receipt": {
+        "rows": [
+          {
+            "name": "original native color-cutout control; AO only A",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [],
+              "aoCounts": [
+                4,
+                0,
+                0
+              ],
+              "aoInputs": [
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                }
+              ],
+              "error": "Attribute shader location (18) exceeds the maximum number of vertex attributes (16).\n - While validating attributes[4].\n - While validating buffers[0].\n - While validating vertex state.\n - While calling [Device].CreateRenderPipeline([RenderPipelineDescriptor]).\n"
+            },
+            "count": 0,
+            "status": "FAIL"
+          },
+          {
+            "name": "explicit B depth uses default view and one native writer; color/depth cutout silhouette",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [
+                {
+                  "who": "B",
+                  "resource": "ForwardDSForwardPass_16_2"
+                }
+              ],
+              "aoCounts": [
+                4,
+                0,
+                0
+              ],
+              "aoInputs": [
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                }
+              ],
+              "error": "[Invalid RenderPipeline (unlabeled)] is invalid due to a previous error.\n - While encoding [RenderPassEncoder (unlabeled)].SetPipeline([Invalid RenderPipeline (unlabeled)]).\n - While finishing [CommandEncoder (unlabeled)].\n"
+            },
+            "equivalence": {
+              "color": 0,
+              "depth": 9216,
+              "changed": 9216,
+              "over1": 9216
+            },
+            "depthSamples": {
+              "opaque": [
+                3,
+                3,
+                3,
+                255
+              ],
+              "clear": [
+                3,
+                3,
+                3,
+                255
+              ],
+              "expectedOpaque": 179
+            },
+            "status": "FAIL"
+          },
+          {
+            "name": "A explicit depth and HBAO share one writer; B independent, UI absent",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "B",
+                  "resource": "ForwardDSForwardPass_16_2"
+                }
+              ],
+              "aoCounts": [
+                4,
+                0,
+                0
+              ],
+              "aoInputs": [
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                }
+              ],
+              "error": "[Invalid RenderPipeline (unlabeled)] is invalid due to a previous error.\n - While encoding [RenderPassEncoder (unlabeled)].SetPipeline([Invalid RenderPipeline (unlabeled)]).\n - While finishing [CommandEncoder (unlabeled)].\n"
+            },
+            "equivalence": {
+              "color": 0,
+              "depth": 9216,
+              "changed": 9216,
+              "over1": 9216
+            },
+            "status": "FAIL"
+          },
+          {
+            "name": "disabling shared effect does not cancel explicit A or B depth",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "B",
+                  "resource": "ForwardDSForwardPass_16_2"
+                }
+              ],
+              "aoCounts": [
+                0,
+                0,
+                0
+              ],
+              "aoInputs": [],
+              "error": "[Invalid RenderPipeline (unlabeled)] is invalid due to a previous error.\n - While encoding [RenderPassEncoder (unlabeled)].SetPipeline([Invalid RenderPipeline (unlabeled)]).\n - While finishing [CommandEncoder (unlabeled)].\n"
+            },
+            "status": "FAIL"
+          },
+          {
+            "name": "reversed camera order preserves both native explicit depth images",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [
+                {
+                  "who": "B",
+                  "resource": "ForwardDSForwardPass_16_2"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                }
+              ],
+              "aoCounts": [
+                0,
+                0,
+                0
+              ],
+              "aoInputs": [],
+              "error": "[Invalid RenderPipeline (unlabeled)] is invalid due to a previous error.\n - While encoding [RenderPassEncoder (unlabeled)].SetPipeline([Invalid RenderPipeline (unlabeled)]).\n - While finishing [CommandEncoder (unlabeled)].\n"
+            },
+            "diff": 0,
+            "status": "FAIL"
+          },
+          {
+            "name": "retire explicit requests, original cutout color restored",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [],
+              "aoCounts": [
+                0,
+                0,
+                0
+              ],
+              "aoInputs": [],
+              "error": "[Invalid RenderPipeline (unlabeled)] is invalid due to a previous error.\n - While encoding [RenderPassEncoder (unlabeled)].SetPipeline([Invalid RenderPipeline (unlabeled)]).\n - While finishing [CommandEncoder (unlabeled)].\n"
+            },
+            "equivalence": {
+              "color": 0,
+              "depth": 0,
+              "changed": 0,
+              "over1": 0
+            },
+            "status": "FAIL"
+          }
+        ],
+        "requestLog": [
+          {
+            "camera": "depth B",
+            "source": "ForwardDSForwardPass_16_2",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "AO A",
+            "source": "ForwardDSForwardPass_16_3",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "depth B",
+            "source": "ForwardDSForwardPass_16_2",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "AO A",
+            "source": "ForwardDSForwardPass_16_3",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "depth B",
+            "source": "ForwardDSForwardPass_16_2",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "depth B",
+            "source": "ForwardDSForwardPass_16_2",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "AO A",
+            "source": "ForwardDSForwardPass_16_3",
+            "width": 96,
+            "height": 96
+          }
+        ],
+        "backend": "webgpu",
+        "nativeWebGPU": true
+      },
+      "images": [
+        {
+          "name": "cutout-color.png",
+          "sha256": "27e805ff8cccee3629f956315760388bb45a77ff9b12b840579ed1f31dbe9cf3"
+        },
+        {
+          "name": "cutout-depth.png",
+          "sha256": "0848f085f3e7bbb9642bc2ac6ebabdaa0e005e9c4f00f064df81e814da92b460"
+        },
+        {
+          "name": "A-depth-with-AO.png",
+          "sha256": "9360f9e48ba71d36b4127541690b5b573fcd0459421ac370821c747e8ed566fc"
+        }
+      ],
+      "errors": [],
+      "external": []
+    }
+  ]
+}

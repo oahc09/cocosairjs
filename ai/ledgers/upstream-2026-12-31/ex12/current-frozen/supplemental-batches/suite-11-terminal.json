@@ -1,0 +1,877 @@
+{
+  "id": "suite-11",
+  "paths": [
+    "test/smoke/shaders-wave2-gate.test.ts",
+    "test/smoke/shaders-wave3-gate.test.ts",
+    "test/smoke/shaders-wave4-gate.test.ts",
+    "test/smoke/shared-texture-leases.test.ts",
+    "test/smoke/smoke-01-bootstrap.test.ts",
+    "test/smoke/smoke-02-scene.test.ts",
+    "test/smoke/smoke-03-runtime-asset.test.ts",
+    "test/smoke/smoke-04-skinning.test.ts",
+    "test/smoke/smoke-05-promise-asset-helper.test.ts",
+    "test/smoke/smoke-06-skeleton-utils.test.ts",
+    "test/smoke/smoke-07-gltf.test.ts",
+    "test/smoke/smoke-08-frame-object.test.ts",
+    "test/smoke/smoke-09-runtime-inspection.test.ts",
+    "test/smoke/smoke-10-gltf-registry.test.ts",
+    "test/smoke/smoke-11-gltf-geometry.test.ts",
+    "test/smoke/smoke-12-gltf-scene.test.ts",
+    "test/smoke/smoke-13-gltf-image-formats.test.ts",
+    "test/smoke/smoke-14-gltf-ktx2.test.ts",
+    "test/smoke/smoke-15-gltf-physical.test.ts",
+    "test/smoke/smoke-16-gltf-clearcoat.test.ts"
+  ],
+  "status": 0,
+  "signal": null,
+  "elapsedMs": 9921,
+  "frozen": "b6f0d3d1217de49b8d8d06e8060e87624bcd5db2",
+  "argv": [
+    "--rootDir",
+    "/workspace/scratch/62d43a81bbde/upstream-u15-frozen",
+    "--json",
+    "--outputFile=/tmp/u15-frozen-batches/suite-11/report.json",
+    "--runInBand",
+    "--logHeapUsage",
+    "--reporters=default",
+    "--reporters=/workspace/scratch/62d43a81bbde/upstream-u15-active/ai/ledgers/upstream-2026-12-31/ex12/current-frozen/inventory-suite-observer.cjs",
+    "--runTestsByPath",
+    "test/smoke/shaders-wave2-gate.test.ts",
+    "test/smoke/shaders-wave3-gate.test.ts",
+    "test/smoke/shaders-wave4-gate.test.ts",
+    "test/smoke/shared-texture-leases.test.ts",
+    "test/smoke/smoke-01-bootstrap.test.ts",
+    "test/smoke/smoke-02-scene.test.ts",
+    "test/smoke/smoke-03-runtime-asset.test.ts",
+    "test/smoke/smoke-04-skinning.test.ts",
+    "test/smoke/smoke-05-promise-asset-helper.test.ts",
+    "test/smoke/smoke-06-skeleton-utils.test.ts",
+    "test/smoke/smoke-07-gltf.test.ts",
+    "test/smoke/smoke-08-frame-object.test.ts",
+    "test/smoke/smoke-09-runtime-inspection.test.ts",
+    "test/smoke/smoke-10-gltf-registry.test.ts",
+    "test/smoke/smoke-11-gltf-geometry.test.ts",
+    "test/smoke/smoke-12-gltf-scene.test.ts",
+    "test/smoke/smoke-13-gltf-image-formats.test.ts",
+    "test/smoke/smoke-14-gltf-ktx2.test.ts",
+    "test/smoke/smoke-15-gltf-physical.test.ts",
+    "test/smoke/smoke-16-gltf-clearcoat.test.ts"
+  ],
+  "reportSha256": "f52cdfac78ce8b129d574ebb970233b9c20e9f4d38c29a3dd00c252e16f3fe85",
+  "numTotalTests": 197,
+  "numPassedTests": 197,
+  "numFailedTests": 0,
+  "ran": [
+    {
+      "name": "glTF geometry and compression extensions uncompressed baseline matches the fixture geometry",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions KHR_mesh_quantization dequantizes to the same geometry and bounds",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions quantized component types are rejected when the extension is not declared",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions EXT_meshopt_compression decodes to the baseline geometry",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions KHR_meshopt_compression decodes with a no-URI placeholder parent buffer",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions KHR_meshopt_compression decodes to the baseline geometry",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions optional meshopt falls back to uncompressed data when no decoder is configured",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions required meshopt without a decoder fails with GLTF_DECODER_MISSING",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions invalid meshopt mode/filter and corrupt payloads fail with stable codes",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions KHR_draco_mesh_compression decodes attributes and indices",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions a rejected Draco initialization is retryable through the same loader",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions disposing a pending Draco generation cannot publish into its replacement",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions Draco decoding is deduplicated and validated against the accessors",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions meshopt combo keeps two primitives, 32-bit indices, skin and morph intact",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions Draco combo keeps two primitives with skin channels and core morph accessors",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions decoders stay idle for documents that use no compression extension",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions capability report reflects configured decoders",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions quantized morph accessors (signed SHORT) load under KHR_mesh_quantization",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions meshopt KHR COLOR filter decodes a real encoder payload",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions meshopt KHR accepts stride 256 with NONE and rejects invalid COLOR stride 256",
+      "status": "passed"
+    },
+    {
+      "name": "glTF geometry and compression extensions Draco-decoded COLOR_0 may be VEC3 (width comes from the accessor, not the semantic)",
+      "status": "passed"
+    },
+    {
+      "name": "glTF runtime loader GLB and external glTF produce the same native meshes",
+      "status": "passed"
+    },
+    {
+      "name": "glTF runtime loader loadRemote and both helper forms share native asset cache, including query/hash URLs",
+      "status": "passed"
+    },
+    {
+      "name": "glTF runtime loader native Animation interpolates bones and morphs independently per instance",
+      "status": "passed"
+    },
+    {
+      "name": "glTF runtime loader STEP, linear and cubic curves preserve intermediate samples",
+      "status": "passed"
+    },
+    {
+      "name": "glTF runtime loader multi primitive materials, multiple skins and scenes remain isolated",
+      "status": "passed"
+    },
+    {
+      "name": "glTF runtime loader GLB container and extension failures are explicit",
+      "status": "passed"
+    },
+    {
+      "name": "glTF runtime loader sparse normalized accessors and matrix column padding decode correctly",
+      "status": "passed"
+    },
+    {
+      "name": "glTF runtime loader invalid bounds, cycles, shear and missing baseUrl are rejected",
+      "status": "passed"
+    },
+    {
+      "name": "glTF runtime loader triangle strip winding, fan and line loop conversion",
+      "status": "passed"
+    },
+    {
+      "name": "glTF runtime loader KHR_texture_transform applies scale, then rotation, then offset and overrides UV selection",
+      "status": "passed"
+    },
+    {
+      "name": "glTF runtime loader texture transforms reject malformed data and unsupported UV sets",
+      "status": "passed"
+    },
+    {
+      "name": "glTF runtime loader required texture transform is supported without suppressing other required-extension errors",
+      "status": "passed"
+    },
+    {
+      "name": "glTF runtime loader each texture slot has independent native transform uniforms",
+      "status": "passed"
+    },
+    {
+      "name": "glTF runtime loader stride and normalized vertex color accessors decode without reading padding",
+      "status": "passed"
+    },
+    {
+      "name": "glTF runtime loader missing external dependency is recoverable on the next load",
+      "status": "passed"
+    },
+    {
+      "name": "glTF runtime loader material factors stay linear and mirrored transforms update native winding",
+      "status": "passed"
+    },
+    {
+      "name": "glTF T5.1 physical materials opaque and masked glTF materials preserve additive-light pass depth and blend states",
+      "status": "passed"
+    },
+    {
+      "name": "glTF T5.1 physical materials handler validation accepts valid and rejects invalid extension bodies",
+      "status": "passed"
+    },
+    {
+      "name": "glTF T5.1 physical materials extendMaterial normalizes scalars and defaults stay absent",
+      "status": "passed"
+    },
+    {
+      "name": "glTF T5.1 physical materials physicalParams converts IOR to the F0 ratio and guards ranges",
+      "status": "passed"
+    },
+    {
+      "name": "glTF T5.1 physical materials identity materials keep the base glTF effect, physical scalars select the variant",
+      "status": "passed"
+    },
+    {
+      "name": "glTF T5.1 physical materials specularColorFactor preserves HDR tint when strength is omitted",
+      "status": "passed"
+    },
+    {
+      "name": "glTF T5.1 physical materials specular textures bind the physical samplers; unlit ignores BRDF modifiers",
+      "status": "passed"
+    },
+    {
+      "name": "glTF T5.1 physical materials effect derivation registers once and its sources declare the physical inputs",
+      "status": "passed"
+    },
+    {
+      "name": "glTF T5.1 physical materials loader applies physical extensions end to end and stable-codes invalid bodies",
+      "status": "passed"
+    },
+    {
+      "name": "KHR_texture_basisu transcoder isKTX2 detects the container magic",
+      "status": "passed"
+    },
+    {
+      "name": "KHR_texture_basisu transcoder isKTX2Available validates the module surface",
+      "status": "passed"
+    },
+    {
+      "name": "KHR_texture_basisu transcoder device formats returns a supported subset or undefined",
+      "status": "passed"
+    },
+    {
+      "name": "KHR_texture_basisu transcoder adapter walks ranked targets and takes the first that yields data",
+      "status": "passed"
+    },
+    {
+      "name": "KHR_texture_basisu transcoder adapter applies the sRGB variant from the DFD transfer function",
+      "status": "passed"
+    },
+    {
+      "name": "KHR_texture_basisu transcoder adapter throws when a payload is not KTX2",
+      "status": "passed"
+    },
+    {
+      "name": "KHR_texture_basisu transcoder absurd dimensions fail the allocation ceiling before any transcode",
+      "status": "passed"
+    },
+    {
+      "name": "KHR_texture_basisu transcoder adapter surfaces missing module surface as GLTF_DECODER_MISSING",
+      "status": "passed"
+    },
+    {
+      "name": "KHR_texture_basisu transcoder loader end-to-end uploads a KTX2 texture via an injected provider",
+      "status": "passed"
+    },
+    {
+      "name": "KHR_texture_basisu transcoder optional extension falls back to core with no transcoder configured",
+      "status": "passed"
+    },
+    {
+      "name": "KHR_texture_basisu transcoder required extension without a core source fails with GLTF_DECODER_MISSING",
+      "status": "passed"
+    },
+    {
+      "name": "glTF scene extensions KHR_lights_punctual registers as supported and maps units per spec",
+      "status": "passed"
+    },
+    {
+      "name": "glTF scene extensions two nodes referencing one light definition get independent components",
+      "status": "passed"
+    },
+    {
+      "name": "glTF scene extensions spot maps full cone angle, uniform-cone flux, and warns about innerConeAngle",
+      "status": "passed"
+    },
+    {
+      "name": "glTF scene extensions point without range uses a large finite stand-in, never a short distance",
+      "status": "passed"
+    },
+    {
+      "name": "glTF scene extensions invalid light definitions fail with GLTF_EXTENSION_INVALID",
+      "status": "passed"
+    },
+    {
+      "name": "glTF scene extensions EXT_mesh_gpu_instancing expands to shared-mesh instances and reports fast-path status",
+      "status": "passed"
+    },
+    {
+      "name": "glTF scene extensions instancing accepts normalized signed rotation component 5120",
+      "status": "passed"
+    },
+    {
+      "name": "glTF scene extensions instancing accepts normalized signed rotation component 5122",
+      "status": "passed"
+    },
+    {
+      "name": "glTF scene extensions instancing rejects incompatible rotation component 5121 normalized=true",
+      "status": "passed"
+    },
+    {
+      "name": "glTF scene extensions instancing rejects incompatible rotation component 5120 normalized=false",
+      "status": "passed"
+    },
+    {
+      "name": "glTF scene extensions instancing validation rejects count mismatches and bad accessor types",
+      "status": "passed"
+    },
+    {
+      "name": "glTF extension registry and parser context registry rejects duplicate handler names and missing dependencies",
+      "status": "passed"
+    },
+    {
+      "name": "glTF extension registry and parser context unknown required extension fails with a stable GLTFError code",
+      "status": "passed"
+    },
+    {
+      "name": "glTF extension registry and parser context decoder-backed extensions: required fails, optional falls back to core attributes",
+      "status": "passed"
+    },
+    {
+      "name": "glTF extension registry and parser context handler ordering follows registration order",
+      "status": "passed"
+    },
+    {
+      "name": "glTF extension registry and parser context dependency cache executes a key once and evicts failed promises",
+      "status": "passed"
+    },
+    {
+      "name": "glTF extension registry and parser context capability and error contract is machine readable through the public API",
+      "status": "passed"
+    },
+    {
+      "name": "glTF extension registry and parser context cleanup stack disposes LIFO and survives failing cleanups",
+      "status": "passed"
+    },
+    {
+      "name": "glTF extension registry and parser context abort signal cancels before parse and during load",
+      "status": "passed"
+    },
+    {
+      "name": "glTF extension registry and parser context progress phases and configureGLTFLoaderDefaults reach instance loaders",
+      "status": "passed"
+    },
+    {
+      "name": "image format detection magic numbers map to the supported mimes",
+      "status": "passed"
+    },
+    {
+      "name": "EXT_texture_webp / EXT_texture_avif handlers supported browser returns extension source bytes",
+      "status": "passed"
+    },
+    {
+      "name": "EXT_texture_webp / EXT_texture_avif handlers unsupported browser falls back to core with a warning",
+      "status": "passed"
+    },
+    {
+      "name": "EXT_texture_webp / EXT_texture_avif handlers required extension without decoding capability fails with GLTF_DEVICE_UNSUPPORTED",
+      "status": "passed"
+    },
+    {
+      "name": "EXT_texture_webp / EXT_texture_avif handlers payload/magic mismatch is rejected as invalid extension data",
+      "status": "passed"
+    },
+    {
+      "name": "EXT_texture_webp / EXT_texture_avif handlers declared mimeType must match the extension format",
+      "status": "passed"
+    },
+    {
+      "name": "EXT_texture_webp / EXT_texture_avif handlers textures without the extension yield no source",
+      "status": "passed"
+    },
+    {
+      "name": "EXT_texture_webp / EXT_texture_avif handlers capability status reflects the probe verdict",
+      "status": "passed"
+    },
+    {
+      "name": "EXT_texture_webp / EXT_texture_avif handlers validate rejects dangling image references",
+      "status": "passed"
+    },
+    {
+      "name": "webp texture through the loader parse with a webp image source reaches texture decoding with core fallback ordering",
+      "status": "passed"
+    },
+    {
+      "name": "glTF T5.2 clearcoat validation accepts defaults and rejects out-of-range scalars",
+      "status": "passed"
+    },
+    {
+      "name": "glTF T5.2 clearcoat extendMaterial normalizes spec defaults (factor 1, roughness 0, scale 1)",
+      "status": "passed"
+    },
+    {
+      "name": "glTF T5.2 clearcoat clearcoat selects the physical effect and binds the layer uniforms",
+      "status": "passed"
+    },
+    {
+      "name": "glTF T5.2 clearcoat factor 0 with no textures keeps the base effect (no layer)",
+      "status": "passed"
+    },
+    {
+      "name": "glTF T5.2 clearcoat derived effect carries the clearcoat lobe sources",
+      "status": "passed"
+    },
+    {
+      "name": "glTF T5.2 clearcoat loader end to end applies clearcoat and stable-codes invalid bodies",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) accepts a frozen actual-state contract",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects changed turbulence from the accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects missing seed from the accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects quality label from the accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects parameter changed at end from the accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects wrong backing from the accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects nonzero start time from the accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects NaN time from the accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects no simulation progress from the accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects no frame progress from the accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects paused from the accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects changed instance from the accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects second canvas from the accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects released from the accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects missing state from the accepted baseline",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects malformed quality row 0 without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects malformed quality row 1 without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects malformed quality row 2 without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects malformed quality row 3 without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects malformed quality row 4 without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) an E07 pass alone cannot unlock Wave4",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) duplicate effects cannot supply E08/E09 coverage",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects incomplete Wave3 summary 0",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects incomplete Wave3 summary 1",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects incomplete Wave3 summary 2",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects incomplete Wave3 summary 3",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 quality measurement state (NODE_CONTRACT) rejects incomplete Wave3 summary 4",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 complete trusted controls (NODE_CONTRACT) accepts all five actual actions in order",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 complete trusted controls (NODE_CONTRACT) rejects removal of action 0 even if release remains",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 complete trusted controls (NODE_CONTRACT) rejects removal of action 1 even if release remains",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 complete trusted controls (NODE_CONTRACT) rejects removal of action 2 even if release remains",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 complete trusted controls (NODE_CONTRACT) rejects removal of action 3 even if release remains",
+      "status": "passed"
+    },
+    {
+      "name": "Wave3 complete trusted controls (NODE_CONTRACT) rejects removal of action 4 even if release remains",
+      "status": "passed"
+    },
+    {
+      "name": "smoke 1 — createAirApp bootstrap createAirApp initializes engine and returns app",
+      "status": "passed"
+    },
+    {
+      "name": "smoke 1 — createAirApp bootstrap AIR_VERSION is exported and stays in sync with package.json",
+      "status": "passed"
+    },
+    {
+      "name": "smoke 1 — createAirApp bootstrap AIR_VERSION appears in the built bundle export table",
+      "status": "passed"
+    },
+    {
+      "name": "source and independently scoped nearest/linear consumers release in either order",
+      "status": "passed"
+    },
+    {
+      "name": "WebGL rejects non-equivalent sampling views before allocation; generation replacement invalidates lease",
+      "status": "passed"
+    },
+    {
+      "name": "WebGPU subresource view validates exact range, destroys view without destroying the source",
+      "status": "passed"
+    },
+    {
+      "name": "smoke 6 — skeleton utilities buildSkeletonTree records joint paths and bindposes",
+      "status": "passed"
+    },
+    {
+      "name": "smoke 6 — skeleton utilities buildSkeletonTree throws for missing joint path",
+      "status": "passed"
+    },
+    {
+      "name": "smoke 6 — skeleton utilities restoreBindPose restores hierarchy to captured rest pose",
+      "status": "passed"
+    },
+    {
+      "name": "smoke 6 — skeleton utilities restoreBindPose accepts child-first joint order without changing indices",
+      "status": "passed"
+    },
+    {
+      "name": "framing uses world coordinates when the camera has a parent",
+      "status": "passed"
+    },
+    {
+      "name": "orthographic fitting adjusts height for a portrait viewport",
+      "status": "passed"
+    },
+    {
+      "name": "perspective fitting uses the narrower horizontal field of view",
+      "status": "passed"
+    },
+    {
+      "name": "framing uses mesh static bounds when renderer.model is not created yet",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation four measured combinations do not override a stale prerequisite",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation malformed report rejected without throwing: null",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation malformed report rejected without throwing: undefined",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation malformed report rejected without throwing: []",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation malformed report rejected without throwing: \"invalid\"",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation malformed report rejected without throwing: 1",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation rejects wave prematurely PASS",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation rejects Wave5 eligible",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation rejects Agent marked PASS",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation rejects Gallery marked PASS",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation rejects project complete",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation rejects full scope false claim",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation rejects missing C04",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation rejects inflated dimension count",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation rejects SDK replaced",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation rejects prerequisite forged",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation rejects verifier drift",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation rejects invalid date",
+      "status": "passed"
+    },
+    {
+      "name": "Wave4 current candidate status isolation malformed measured state is rejected without throwing",
+      "status": "passed"
+    },
+    {
+      "name": "read-only runtime asset inspection collects live native references without creating material instances",
+      "status": "passed"
+    },
+    {
+      "name": "read-only runtime asset inspection valid empty graph and destroyed/wrong-type collection entries are distinct",
+      "status": "passed"
+    },
+    {
+      "name": "read-only runtime asset inspection missing mesh, skin joints and animation targets are actionable",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) accepts explicit empty page and console observations",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) rejects missing, invalid or nonempty observations 0",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) rejects missing, invalid or nonempty observations 1",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) rejects missing, invalid or nonempty observations 2",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) rejects missing, invalid or nonempty observations 3",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) rejects missing, invalid or nonempty observations 4",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) rejects missing, invalid or nonempty observations 5",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) rejects missing, invalid or nonempty observations 6",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) rejects missing, invalid or nonempty observations 7",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) rejects missing, invalid or nonempty observations 8",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) rejects missing, invalid or nonempty observations 9",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) rejects missing, invalid or nonempty observations 10",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) two passing effects cannot unlock the next Wave",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) duplicate effect gates cannot supply missing E03 coverage",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) gate structure is total 0",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) gate structure is total 1",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) gate structure is total 2",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) gate structure is total 3",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) unknown effect has no implicit verification",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) wave report structure rejects incomplete input without throwing 0",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) wave report structure rejects incomplete input without throwing 1",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) wave report structure rejects incomplete input without throwing 2",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) wave report structure rejects incomplete input without throwing 3",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) wave report structure rejects incomplete input without throwing 4",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) wave report structure rejects incomplete input without throwing 5",
+      "status": "passed"
+    },
+    {
+      "name": "Wave 2 observed error integrity (NODE_CONTRACT) wave report structure rejects incomplete input without throwing 6",
+      "status": "passed"
+    },
+    {
+      "name": "smoke 3 — runtime asset load procedural texture2d can be created and bound",
+      "status": "passed"
+    },
+    {
+      "name": "smoke 3 — runtime asset load mesh can be created from primitives",
+      "status": "passed"
+    },
+    {
+      "name": "smoke 3 — runtime asset load asset round-trip through assetManager",
+      "status": "passed"
+    },
+    {
+      "name": "smoke 3 — runtime asset load deserialize can round-trip a material",
+      "status": "passed"
+    },
+    {
+      "name": "smoke 2 — scene setup and run scene with camera runs through director",
+      "status": "passed"
+    },
+    {
+      "name": "smoke 5 — promise asset helper (loadAssetAsync) resolves Code First asset registered in assetManager.assets by path",
+      "status": "passed"
+    },
+    {
+      "name": "smoke 5 — promise asset helper (loadAssetAsync) rejects with actionable guidance for unknown path",
+      "status": "passed"
+    },
+    {
+      "name": "smoke 5 — promise asset helper (loadAssetAsync) rejects when registered asset does not match requested type",
+      "status": "passed"
+    },
+    {
+      "name": "smoke 4 — skeleton and skinning skeleton with joints and bindposes drives SkinningModel",
+      "status": "passed"
+    }
+  ],
+  "actualPaths": [
+    "test/smoke/shaders-wave2-gate.test.ts",
+    "test/smoke/shaders-wave3-gate.test.ts",
+    "test/smoke/shaders-wave4-gate.test.ts",
+    "test/smoke/shared-texture-leases.test.ts",
+    "test/smoke/smoke-01-bootstrap.test.ts",
+    "test/smoke/smoke-02-scene.test.ts",
+    "test/smoke/smoke-03-runtime-asset.test.ts",
+    "test/smoke/smoke-04-skinning.test.ts",
+    "test/smoke/smoke-05-promise-asset-helper.test.ts",
+    "test/smoke/smoke-06-skeleton-utils.test.ts",
+    "test/smoke/smoke-07-gltf.test.ts",
+    "test/smoke/smoke-08-frame-object.test.ts",
+    "test/smoke/smoke-09-runtime-inspection.test.ts",
+    "test/smoke/smoke-10-gltf-registry.test.ts",
+    "test/smoke/smoke-11-gltf-geometry.test.ts",
+    "test/smoke/smoke-12-gltf-scene.test.ts",
+    "test/smoke/smoke-13-gltf-image-formats.test.ts",
+    "test/smoke/smoke-14-gltf-ktx2.test.ts",
+    "test/smoke/smoke-15-gltf-physical.test.ts",
+    "test/smoke/smoke-16-gltf-clearcoat.test.ts"
+  ],
+  "coverageMatches": true
+}

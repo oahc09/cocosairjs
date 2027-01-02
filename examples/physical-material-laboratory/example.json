@@ -1,0 +1,130 @@
+{
+  "id": "physical-material-laboratory",
+  "title": "Material Atlas | Physical Material Laboratory",
+  "description": "Nine authored native glTF physical material swatches with independent direct and environmental light.",
+  "category": "rendering",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "status": "draft",
+  "specStatus": "draft",
+  "requiresDevTools": false,
+  "apiClaims": [
+    "createAirApp",
+    "GLTFLoader",
+    "TextureCube",
+    "Material.setProperty",
+    "createStepClock",
+    "AirTransmissionCapture"
+  ],
+  "capabilities": ["rendering"],
+  "benchmarkRefs": [],
+  "recipeRefs": [],
+  "learning": {
+    "goal": "Compare native physical material responses under controlled illumination",
+    "points": [
+      "Compare extension strength and roughness",
+      "Reproduce initial seeded layout",
+      "Disclose unsupported dispersion backend"
+    ]
+  },
+  "api": {
+    "primary": ["createAirApp", "GLTFLoader"],
+    "supporting": ["TextureCube", "Material.setProperty", "createStepClock", "AirTransmissionCapture"],
+    "claims": [
+      "createAirApp",
+      "GLTFLoader",
+      "TextureCube",
+      "Material.setProperty",
+      "createStepClock",
+      "AirTransmissionCapture"
+    ],
+    "evidence": [
+      {
+        "api": "createAirApp",
+        "source": "src/main.js",
+        "sourceLocation": "L8",
+        "validator": "visible-frame"
+      },
+      {
+        "api": "GLTFLoader",
+        "source": "src/main.js",
+        "sourceLocation": "L111",
+        "validator": "visible-frame"
+      },
+      {
+        "api": "TextureCube",
+        "source": "src/main.js",
+        "sourceLocation": "L48",
+        "validator": "visible-frame"
+      },
+      {
+        "api": "Material.setProperty",
+        "source": "src/main.js",
+        "sourceLocation": "L165",
+        "validator": "visible-frame"
+      },
+      {
+        "api": "createStepClock",
+        "source": "src/main.js",
+        "sourceLocation": "L89",
+        "validator": "visible-frame"
+      },
+      {
+        "api": "AirTransmissionCapture",
+        "source": "src/main.js",
+        "validator": "visible-frame",
+        "sourceLocation": "L107"
+      }
+    ],
+    "forbiddenShortcut": [
+      "No synthetic final material rendering",
+      "No claim of furnace or physical performance without corresponding evidence"
+    ]
+  },
+  "effect": {
+    "functional": "Selectable material parameters, lighting modes, deterministic reset; actual release and reacquisition of owned native glTF/renderer/transmission/environment resources through the shared lifecycle contract.",
+    "visual": "Native rough metal, porcelain, clearcoat, brushed bronze, glTF sheen, thin-film oxide, POM relief and retroreflection; gated dispersion"
+  },
+  "ready": {
+    "validators": ["scene-ready"]
+  },
+  "assets": [],
+  "license": {
+    "assets": "Original procedural meshes/textures, no external assets."
+  },
+  "scene": {
+    "expectedGraph": {
+      "nodes": ["Atlas camera", "Independent directional", "Independent fill"]
+    }
+  },
+  "interaction": {
+    "steps": [
+      {
+        "action": "Switch lights, change swatch controls",
+        "expected": "Observed native output and properties change"
+      },
+      {
+        "action": "Reset",
+        "expected": "Initial native photograph reproduced"
+      },
+      {
+        "action": "Execute the resource lifecycle contract",
+        "expected": "Retire owned native resources and cache entries, observe two real director update/draw cycles, reacquire distinct live resources and preserve the actual material scene"
+      }
+    ]
+  },
+  "validation": {
+    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
+    "interaction": ["frame-diff"],
+    "visual": ["visible-frame"],
+    "lifecycle": ["resource-released"],
+    "capability": []
+  },
+  "coverage": {
+    "benchmarkRefs": [],
+    "recipeRefs": []
+  },
+  "screenshot": {
+    "target": "#GameCanvas"
+  }
+}

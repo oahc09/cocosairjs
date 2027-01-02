@@ -22,6 +22,7 @@
  THE SOFTWARE.
 */
 
+import { validateLayeredTextureUploads } from '../../../air/rendering/layered-texture-upload';
 import { CachedArray } from '../../core/memop/cached-array';
 import { BufferSource, DrawInfo, IndirectBuffer, Texture } from '..';
 import type { WebGPUTexture } from './webgpu-texture';
@@ -249,12 +250,43 @@ function GFXFormatToWGPUTextureFormat (format: Format): GPUTextureFormat {
     case Format.BC2_SRGB: return 'bc2-rgba-unorm-srgb';
     case Format.BC3: return 'bc3-rgba-unorm';
     case Format.BC3_SRGB: return 'bc3-rgba-unorm-srgb';
+    case Format.BC4: return 'bc4-r-unorm';
+    case Format.BC5: return 'bc5-rg-unorm';
+    case Format.BC5_SNORM: return 'bc5-rg-snorm';
     case Format.BC4_SNORM: return 'bc4-r-snorm';
     case Format.BC6H_SF16: return 'bc6h-rgb-float';
     case Format.BC6H_UF16: return 'bc6h-rgb-ufloat';
     case Format.BC7: return 'bc7-rgba-unorm';
     case Format.BC7_SRGB: return 'bc7-rgba-unorm-srgb';
 
+    case Format.ASTC_RGBA_4X4: return 'astc-4x4-unorm';
+    case Format.ASTC_RGBA_5X4: return 'astc-5x4-unorm';
+    case Format.ASTC_RGBA_5X5: return 'astc-5x5-unorm';
+    case Format.ASTC_RGBA_6X5: return 'astc-6x5-unorm';
+    case Format.ASTC_RGBA_6X6: return 'astc-6x6-unorm';
+    case Format.ASTC_RGBA_8X5: return 'astc-8x5-unorm';
+    case Format.ASTC_RGBA_8X6: return 'astc-8x6-unorm';
+    case Format.ASTC_RGBA_8X8: return 'astc-8x8-unorm';
+    case Format.ASTC_RGBA_10X5: return 'astc-10x5-unorm';
+    case Format.ASTC_RGBA_10X6: return 'astc-10x6-unorm';
+    case Format.ASTC_RGBA_10X8: return 'astc-10x8-unorm';
+    case Format.ASTC_RGBA_10X10: return 'astc-10x10-unorm';
+    case Format.ASTC_RGBA_12X10: return 'astc-12x10-unorm';
+    case Format.ASTC_RGBA_12X12: return 'astc-12x12-unorm';
+    case Format.ASTC_SRGBA_4X4: return 'astc-4x4-unorm-srgb';
+    case Format.ASTC_SRGBA_5X4: return 'astc-5x4-unorm-srgb';
+    case Format.ASTC_SRGBA_5X5: return 'astc-5x5-unorm-srgb';
+    case Format.ASTC_SRGBA_6X5: return 'astc-6x5-unorm-srgb';
+    case Format.ASTC_SRGBA_6X6: return 'astc-6x6-unorm-srgb';
+    case Format.ASTC_SRGBA_8X5: return 'astc-8x5-unorm-srgb';
+    case Format.ASTC_SRGBA_8X6: return 'astc-8x6-unorm-srgb';
+    case Format.ASTC_SRGBA_8X8: return 'astc-8x8-unorm-srgb';
+    case Format.ASTC_SRGBA_10X5: return 'astc-10x5-unorm-srgb';
+    case Format.ASTC_SRGBA_10X6: return 'astc-10x6-unorm-srgb';
+    case Format.ASTC_SRGBA_10X8: return 'astc-10x8-unorm-srgb';
+    case Format.ASTC_SRGBA_10X10: return 'astc-10x10-unorm-srgb';
+    case Format.ASTC_SRGBA_12X10: return 'astc-12x10-unorm-srgb';
+    case Format.ASTC_SRGBA_12X12: return 'astc-12x12-unorm-srgb';
     default: {
         throw new Error(`WEBGPU_FORMAT_UNSUPPORTED: ${Format[format]}`);
     }
@@ -309,11 +341,42 @@ function wGPUTextureFormatToGFXFormat (format: GPUTextureFormat): Format {
     case 'bc2-rgba-unorm-srgb': return Format.BC2_SRGB;
     case 'bc3-rgba-unorm': return Format.BC3;
     case 'bc3-rgba-unorm-srgb': return Format.BC3_SRGB;
+    case 'bc4-r-unorm': return Format.BC4;
+    case 'bc5-rg-unorm': return Format.BC5;
+    case 'bc5-rg-snorm': return Format.BC5_SNORM;
     case 'bc4-r-snorm': return Format.BC4_SNORM;
     case 'bc6h-rgb-float': return Format.BC6H_SF16;
     case 'bc6h-rgb-ufloat': return Format.BC6H_UF16;
     case 'bc7-rgba-unorm': return Format.BC7;
     case 'bc7-rgba-unorm-srgb': return Format.BC7_SRGB;
+    case 'astc-4x4-unorm': return Format.ASTC_RGBA_4X4;
+    case 'astc-5x4-unorm': return Format.ASTC_RGBA_5X4;
+    case 'astc-5x5-unorm': return Format.ASTC_RGBA_5X5;
+    case 'astc-6x5-unorm': return Format.ASTC_RGBA_6X5;
+    case 'astc-6x6-unorm': return Format.ASTC_RGBA_6X6;
+    case 'astc-8x5-unorm': return Format.ASTC_RGBA_8X5;
+    case 'astc-8x6-unorm': return Format.ASTC_RGBA_8X6;
+    case 'astc-8x8-unorm': return Format.ASTC_RGBA_8X8;
+    case 'astc-10x5-unorm': return Format.ASTC_RGBA_10X5;
+    case 'astc-10x6-unorm': return Format.ASTC_RGBA_10X6;
+    case 'astc-10x8-unorm': return Format.ASTC_RGBA_10X8;
+    case 'astc-10x10-unorm': return Format.ASTC_RGBA_10X10;
+    case 'astc-12x10-unorm': return Format.ASTC_RGBA_12X10;
+    case 'astc-12x12-unorm': return Format.ASTC_RGBA_12X12;
+    case 'astc-4x4-unorm-srgb': return Format.ASTC_SRGBA_4X4;
+    case 'astc-5x4-unorm-srgb': return Format.ASTC_SRGBA_5X4;
+    case 'astc-5x5-unorm-srgb': return Format.ASTC_SRGBA_5X5;
+    case 'astc-6x5-unorm-srgb': return Format.ASTC_SRGBA_6X5;
+    case 'astc-6x6-unorm-srgb': return Format.ASTC_SRGBA_6X6;
+    case 'astc-8x5-unorm-srgb': return Format.ASTC_SRGBA_8X5;
+    case 'astc-8x6-unorm-srgb': return Format.ASTC_SRGBA_8X6;
+    case 'astc-8x8-unorm-srgb': return Format.ASTC_SRGBA_8X8;
+    case 'astc-10x5-unorm-srgb': return Format.ASTC_SRGBA_10X5;
+    case 'astc-10x6-unorm-srgb': return Format.ASTC_SRGBA_10X6;
+    case 'astc-10x8-unorm-srgb': return Format.ASTC_SRGBA_10X8;
+    case 'astc-10x10-unorm-srgb': return Format.ASTC_SRGBA_10X10;
+    case 'astc-12x10-unorm-srgb': return Format.ASTC_SRGBA_12X10;
+    case 'astc-12x12-unorm-srgb': return Format.ASTC_SRGBA_12X12;
     default:
         return Format.RGBA8;
     }
@@ -1963,6 +2026,7 @@ export function WebGPUCmdFuncCopyBuffersToTexture (
     gpuTexture: IWebGPUTexture,
     regions: BufferTextureCopy[],
 ): void {
+    validateLayeredTextureUploads(buffers, gpuTexture, regions);
     const nativeDevice = device.nativeDevice!;
     let bufferIndex = 0;
     for (const region of regions) {
@@ -1972,6 +2036,10 @@ export function WebGPUCmdFuncCopyBuffersToTexture (
         const stride = region.buffStride || region.texExtent.width;
         const imageHeight = region.buffTexHeight || region.texExtent.height;
         const alignment = formatAlignment(gpuTexture.format);
+        // WebGPU requires physical block-aligned copy extents, including at
+        // a logical mip edge. A 1-texel BC tail still consumes one 4x4 block.
+        const width = Math.ceil(region.texExtent.width / alignment.width) * alignment.width;
+        const height = Math.ceil(region.texExtent.height / alignment.height) * alignment.height;
         const bytesPerRow = FormatSize(gpuTexture.format, stride, 1, 1);
         const rowsPerImage = Math.ceil(imageHeight / alignment.height);
         for (let layer = 0; layer < layers; layer++) {
@@ -1981,7 +2049,7 @@ export function WebGPUCmdFuncCopyBuffersToTexture (
             nativeDevice.queue.writeTexture({ texture: gpuTexture.gpuTexture!, mipLevel: region.texSubres.mipLevel,
                 origin: { x: region.texOffset.x, y: region.texOffset.y, z: is3D ? region.texOffset.z : region.texSubres.baseArrayLayer + layer } },
             data, { offset: region.buffOffset, bytesPerRow, rowsPerImage },
-            { width: region.texExtent.width, height: region.texExtent.height, depthOrArrayLayers: depth });
+            { width, height, depthOrArrayLayers: depth });
             if (gpuTexture.flags & TextureFlagBit.GEN_MIPMAP) {
                 genMipMap(device, gpuTexture, 1, gpuTexture.mipLevel - 1, region.texSubres.baseArrayLayer + layer);
             }

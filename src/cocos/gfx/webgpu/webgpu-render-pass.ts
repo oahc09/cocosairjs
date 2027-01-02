@@ -56,6 +56,10 @@ export class WebGPURenderPass extends RenderPass {
         this._colorInfos = info.colorAttachments;
         this._depthStencilInfo = info.depthStencilAttachment;
         this._subpasses = info.subpasses;
+        // Graphics PSOs are cached by render-pass compatibility, as on WebGL2.
+        // Leaving the inherited hash at zero aliases incompatible native
+        // color/depth formats and sample counts across otherwise identical draws.
+        this._hash = this.computeHash();
 
         const colorDescriptions: GPURenderPassColorAttachment[] = [];
         const originalColorDesc: GPURenderPassColorAttachment[] = [];

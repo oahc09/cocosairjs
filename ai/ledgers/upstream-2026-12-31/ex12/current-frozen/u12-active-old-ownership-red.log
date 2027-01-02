@@ -1,0 +1,70 @@
+  console.log
+    Cannot access game frame or container.
+
+      at warnID (src/cocos/core/platform/debug.ts:314:5)
+
+  console.info
+    DragonBones: 5.6.300
+    Website: http://dragonbones.com/
+    Source and Demo: https://github.com/DragonBones/
+
+      at new info (src/node_modules/@cocos/dragonbones-js/out/dragonBones.js:48:21)
+
+  console.time
+    Init Base: 1 ms
+
+      at src/cocos/game/game.ts:788:29
+
+  console.time
+    Init Infrastructure: 7 ms
+
+      at src/cocos/game/game.ts:841:29
+
+  console.time
+    Init SubSystem: 4 ms
+
+      at src/cocos/game/game.ts:890:29
+
+  console.time
+    Init Project: 3 ms
+
+      at src/cocos/game/game.ts:934:29
+
+  console.info
+    [Cocos AIR] v1.0.0 (r100) | Cocos Engine v4.0.0 | Build unbuilt #1
+
+      at src/air/bootstrap.ts:317:17
+
+FAIL test/smoke/upstream-state-isolation.test.ts
+  upstream cache categories and state isolation (CPU)
+    ✓ uniform mutation preserves the shader/PSO key and does not pollute template or sibling (3 ms)
+    ✓ blend/depth/cull keys differ independently of first construction order (false) (3 ms)
+    ✓ blend/depth/cull keys differ independently of first construction order (true) (1 ms)
+    ✓ macro selection changes the variant key while texture binding alone does not (1 ms)
+    ✓ equal-size/equal-format A → B → A binds distinct FBOs and clears, restores write masks (2 ms)
+    ✕ single-capture guard survives rejection, disable/re-enable and disposal for 30 cycles (2 ms)
+    ✓ transmission commits render target size before deriving this frame’s sampling step (22 ms)
+
+  ● upstream cache categories and state isolation (CPU) › single-capture guard survives rejection, disable/re-enable and disposal for 30 cycles
+
+    expect(received).toThrow(expected)
+
+    Expected pattern: /only one capture per scene/
+
+    Received function did not throw
+
+      165 |             for (let cycle = 0; cycle < 30; ++cycle) {
+      166 |                 a.onEnable();
+    > 167 |                 expect(() => b.onEnable()).toThrow(/only one capture per scene/);
+          |                                            ^
+      168 |                 expect(() => a.onEnable()).not.toThrow();
+      169 |                 a.onDisable();
+      170 |                 b.onEnable();
+
+      at Object.<anonymous> (test/smoke/upstream-state-isolation.test.ts:167:44)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 6 passed, 7 total
+Snapshots:   0 total
+Time:        2.803 s
+Ran all test suites within paths "test/smoke/upstream-state-isolation.test.ts".

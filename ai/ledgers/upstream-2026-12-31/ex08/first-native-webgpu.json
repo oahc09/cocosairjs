@@ -1,0 +1,1210 @@
+{
+  "completed": true,
+  "scope": "Same-source native WebGPU optical integration and Cocos camera scene, Chromium software GPU only",
+  "sourceBinding": {
+    "compared": 1080,
+    "mismatches": [],
+    "matches": true,
+    "receiptSha256": "f8057588e90d9bfedc7ebb4fac89c18f9ac944f1d9bdf16f6551faa129510e3c",
+    "origin": "compiler-map"
+  },
+  "sdkSha256": "8c362e6ec377f181910f9fc0cd801eaa4dac651acf6ba7aa130953ecd689f8b4",
+  "backends": [
+    {
+      "backend": "webgpu",
+      "errors": [],
+      "external": [],
+      "screenshots": [
+        {
+          "label": "optics",
+          "sha256": "b8664432cb594f560d9d44b7e93677d14d4c961b6c08dbd6cf495dec0d35473f",
+          "distinctRGB": 129,
+          "nonBlack": 36864
+        },
+        {
+          "label": "smoke-1000",
+          "sha256": "9d094b9c62c7d6c0348cf93d3f94db72bbd143c56b7a25508b365dcf56a7b581",
+          "distinctRGB": 630,
+          "nonBlack": 36864
+        },
+        {
+          "label": "fire-10000",
+          "sha256": "5086a7db03f2c5f8980a41399b91961998c922a244854ec91a1776803ffcc6af",
+          "distinctRGB": 1654,
+          "nonBlack": 36864
+        },
+        {
+          "label": "fog-50000",
+          "sha256": "48ec75038184091ad4f42df1b053a82f9f6b956f1b24c7792f8313094d3d0186",
+          "distinctRGB": 437,
+          "nonBlack": 36864
+        },
+        {
+          "label": "scene-occlusion",
+          "sha256": "7ad348af7178ce2705c51608b944ac28d08ab46e184bda16ebec1661cac419bc",
+          "distinctRGB": 374,
+          "nonBlack": 30520
+        },
+        {
+          "label": "self-shadow",
+          "sha256": "9ce6b9dce00fe59894aa067769cf6a30ccf3f2685e150c7a3c35f0e5c162b502",
+          "distinctRGB": 1034,
+          "nonBlack": 36864
+        },
+        {
+          "label": "volumes-1",
+          "sha256": "326416700d7f1d3445e9c79f08253143bc3e6d67b80d713a1fa392d180965a8e",
+          "distinctRGB": 359,
+          "nonBlack": 36864
+        },
+        {
+          "label": "volumes-2",
+          "sha256": "e5ab00298e15aabf5e6b69aeb408a69e348e78644680650d8b65432a284f162f",
+          "distinctRGB": 1045,
+          "nonBlack": 36864
+        },
+        {
+          "label": "volumes-4",
+          "sha256": "eb115ae295a370329158ad110833e993b58b6d2cc05ccff510b99dacff81223d",
+          "distinctRGB": 1955,
+          "nonBlack": 36864
+        }
+      ],
+      "business": [
+        {
+          "profile": "smoke",
+          "count": 1000,
+          "info": {
+            "count": 1000,
+            "layout": {
+              "size": 24,
+              "slices": 18,
+              "columns": 5,
+              "rows": 4,
+              "width": 120,
+              "height": 96,
+              "voxels": 10368,
+              "accumulatorBytes": 82944,
+              "atlasBytes": 92160
+            },
+            "disposed": false,
+            "generation": 1,
+            "width": 192,
+            "height": 192,
+            "lowWidth": 96,
+            "lowHeight": 96,
+            "gpuBytes": 317952,
+            "stepCount": 0,
+            "atlasBuilds": 11,
+            "drawCount": 12
+          },
+          "steady": {
+            "maps": 0,
+            "writes": [
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              }
+            ],
+            "builds": 9
+          },
+          "changed": 13907,
+          "nonfinite": 0,
+          "occupied": 1341,
+          "densitySum": 8822.312021017075,
+          "emissionSum": 0,
+          "pausedImageExact": true,
+          "pausedAtlasBuilds": 0,
+          "resetImageExact": true,
+          "resetAtlasExact": true,
+          "atlasMoves": true,
+          "actualCamera": true,
+          "sourceFormats": [
+            "rgba8unorm",
+            "depth24plus-stencil8"
+          ],
+          "error": null
+        },
+        {
+          "profile": "fire",
+          "count": 10000,
+          "info": {
+            "count": 10000,
+            "layout": {
+              "size": 24,
+              "slices": 18,
+              "columns": 5,
+              "rows": 4,
+              "width": 120,
+              "height": 96,
+              "voxels": 10368,
+              "accumulatorBytes": 82944,
+              "atlasBytes": 92160
+            },
+            "disposed": false,
+            "generation": 1,
+            "width": 192,
+            "height": 192,
+            "lowWidth": 96,
+            "lowHeight": 96,
+            "gpuBytes": 605952,
+            "stepCount": 0,
+            "atlasBuilds": 11,
+            "drawCount": 12
+          },
+          "steady": {
+            "maps": 0,
+            "writes": [
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              }
+            ],
+            "builds": 9
+          },
+          "changed": 11497,
+          "nonfinite": 0,
+          "occupied": 1371,
+          "densitySum": 5656.417712986469,
+          "emissionSum": 16131.513829171658,
+          "pausedImageExact": true,
+          "pausedAtlasBuilds": 0,
+          "resetImageExact": true,
+          "resetAtlasExact": true,
+          "atlasMoves": true,
+          "actualCamera": true,
+          "sourceFormats": [
+            "rgba8unorm",
+            "depth24plus-stencil8"
+          ],
+          "error": null
+        },
+        {
+          "profile": "fog",
+          "count": 50000,
+          "info": {
+            "count": 50000,
+            "layout": {
+              "size": 24,
+              "slices": 18,
+              "columns": 5,
+              "rows": 4,
+              "width": 120,
+              "height": 96,
+              "voxels": 10368,
+              "accumulatorBytes": 82944,
+              "atlasBytes": 92160
+            },
+            "disposed": false,
+            "generation": 1,
+            "width": 192,
+            "height": 192,
+            "lowWidth": 96,
+            "lowHeight": 96,
+            "gpuBytes": 1885952,
+            "stepCount": 0,
+            "atlasBuilds": 11,
+            "drawCount": 12
+          },
+          "steady": {
+            "maps": 0,
+            "writes": [
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              },
+              {
+                "label": "AIR volume step",
+                "bytes": 64
+              },
+              {
+                "label": "AIR volume view",
+                "bytes": 192
+              }
+            ],
+            "builds": 9
+          },
+          "changed": 38263,
+          "nonfinite": 0,
+          "occupied": 7617,
+          "densitySum": 4665.596485495567,
+          "emissionSum": 0,
+          "pausedImageExact": true,
+          "pausedAtlasBuilds": 0,
+          "resetImageExact": true,
+          "resetAtlasExact": true,
+          "atlasMoves": true,
+          "actualCamera": true,
+          "sourceFormats": [
+            "rgba8unorm",
+            "depth24plus-stencil8"
+          ],
+          "error": null
+        }
+      ],
+      "multiple": [
+        {
+          "active": [
+            {
+              "count": 1000,
+              "layout": {
+                "size": 16,
+                "slices": 12,
+                "columns": 4,
+                "rows": 3,
+                "width": 64,
+                "height": 48,
+                "voxels": 3072,
+                "accumulatorBytes": 24576,
+                "atlasBytes": 24576
+              },
+              "disposed": false,
+              "generation": 1,
+              "width": 192,
+              "height": 192,
+              "lowWidth": 96,
+              "lowHeight": 96,
+              "gpuBytes": 192000,
+              "stepCount": 0,
+              "atlasBuilds": 1,
+              "drawCount": 1
+            }
+          ],
+          "disposed": {
+            "count": 1000,
+            "layout": {
+              "size": 16,
+              "slices": 12,
+              "columns": 4,
+              "rows": 3,
+              "width": 64,
+              "height": 48,
+              "voxels": 3072,
+              "accumulatorBytes": 24576,
+              "atlasBytes": 24576
+            },
+            "disposed": true,
+            "generation": 0,
+            "width": 0,
+            "height": 0,
+            "lowWidth": 0,
+            "lowHeight": 0,
+            "gpuBytes": 0,
+            "stepCount": 0,
+            "atlasBuilds": 1,
+            "drawCount": 1
+          },
+          "peers": [],
+          "checksum": 16643.546478271484
+        },
+        {
+          "active": [
+            {
+              "count": 1000,
+              "layout": {
+                "size": 16,
+                "slices": 12,
+                "columns": 4,
+                "rows": 3,
+                "width": 64,
+                "height": 48,
+                "voxels": 3072,
+                "accumulatorBytes": 24576,
+                "atlasBytes": 24576
+              },
+              "disposed": false,
+              "generation": 1,
+              "width": 192,
+              "height": 192,
+              "lowWidth": 96,
+              "lowHeight": 96,
+              "gpuBytes": 192000,
+              "stepCount": 0,
+              "atlasBuilds": 1,
+              "drawCount": 1
+            },
+            {
+              "count": 1000,
+              "layout": {
+                "size": 16,
+                "slices": 12,
+                "columns": 4,
+                "rows": 3,
+                "width": 64,
+                "height": 48,
+                "voxels": 3072,
+                "accumulatorBytes": 24576,
+                "atlasBytes": 24576
+              },
+              "disposed": false,
+              "generation": 1,
+              "width": 192,
+              "height": 192,
+              "lowWidth": 96,
+              "lowHeight": 96,
+              "gpuBytes": 192000,
+              "stepCount": 0,
+              "atlasBuilds": 1,
+              "drawCount": 1
+            }
+          ],
+          "disposed": {
+            "count": 1000,
+            "layout": {
+              "size": 16,
+              "slices": 12,
+              "columns": 4,
+              "rows": 3,
+              "width": 64,
+              "height": 48,
+              "voxels": 3072,
+              "accumulatorBytes": 24576,
+              "atlasBytes": 24576
+            },
+            "disposed": true,
+            "generation": 0,
+            "width": 0,
+            "height": 0,
+            "lowWidth": 0,
+            "lowHeight": 0,
+            "gpuBytes": 0,
+            "stepCount": 0,
+            "atlasBuilds": 1,
+            "drawCount": 1
+          },
+          "peers": [
+            {
+              "count": 1000,
+              "layout": {
+                "size": 16,
+                "slices": 12,
+                "columns": 4,
+                "rows": 3,
+                "width": 64,
+                "height": 48,
+                "voxels": 3072,
+                "accumulatorBytes": 24576,
+                "atlasBytes": 24576
+              },
+              "disposed": false,
+              "generation": 1,
+              "width": 192,
+              "height": 192,
+              "lowWidth": 96,
+              "lowHeight": 96,
+              "gpuBytes": 192000,
+              "stepCount": 0,
+              "atlasBuilds": 1,
+              "drawCount": 1
+            }
+          ],
+          "checksum": 17884.414947509766
+        },
+        {
+          "active": [
+            {
+              "count": 1000,
+              "layout": {
+                "size": 16,
+                "slices": 12,
+                "columns": 4,
+                "rows": 3,
+                "width": 64,
+                "height": 48,
+                "voxels": 3072,
+                "accumulatorBytes": 24576,
+                "atlasBytes": 24576
+              },
+              "disposed": false,
+              "generation": 1,
+              "width": 192,
+              "height": 192,
+              "lowWidth": 96,
+              "lowHeight": 96,
+              "gpuBytes": 192000,
+              "stepCount": 0,
+              "atlasBuilds": 1,
+              "drawCount": 1
+            },
+            {
+              "count": 1000,
+              "layout": {
+                "size": 16,
+                "slices": 12,
+                "columns": 4,
+                "rows": 3,
+                "width": 64,
+                "height": 48,
+                "voxels": 3072,
+                "accumulatorBytes": 24576,
+                "atlasBytes": 24576
+              },
+              "disposed": false,
+              "generation": 1,
+              "width": 192,
+              "height": 192,
+              "lowWidth": 96,
+              "lowHeight": 96,
+              "gpuBytes": 192000,
+              "stepCount": 0,
+              "atlasBuilds": 1,
+              "drawCount": 1
+            },
+            {
+              "count": 1000,
+              "layout": {
+                "size": 16,
+                "slices": 12,
+                "columns": 4,
+                "rows": 3,
+                "width": 64,
+                "height": 48,
+                "voxels": 3072,
+                "accumulatorBytes": 24576,
+                "atlasBytes": 24576
+              },
+              "disposed": false,
+              "generation": 1,
+              "width": 192,
+              "height": 192,
+              "lowWidth": 96,
+              "lowHeight": 96,
+              "gpuBytes": 192000,
+              "stepCount": 0,
+              "atlasBuilds": 1,
+              "drawCount": 1
+            },
+            {
+              "count": 1000,
+              "layout": {
+                "size": 16,
+                "slices": 12,
+                "columns": 4,
+                "rows": 3,
+                "width": 64,
+                "height": 48,
+                "voxels": 3072,
+                "accumulatorBytes": 24576,
+                "atlasBytes": 24576
+              },
+              "disposed": false,
+              "generation": 1,
+              "width": 192,
+              "height": 192,
+              "lowWidth": 96,
+              "lowHeight": 96,
+              "gpuBytes": 192000,
+              "stepCount": 0,
+              "atlasBuilds": 1,
+              "drawCount": 1
+            }
+          ],
+          "disposed": {
+            "count": 1000,
+            "layout": {
+              "size": 16,
+              "slices": 12,
+              "columns": 4,
+              "rows": 3,
+              "width": 64,
+              "height": 48,
+              "voxels": 3072,
+              "accumulatorBytes": 24576,
+              "atlasBytes": 24576
+            },
+            "disposed": true,
+            "generation": 0,
+            "width": 0,
+            "height": 0,
+            "lowWidth": 0,
+            "lowHeight": 0,
+            "gpuBytes": 0,
+            "stepCount": 0,
+            "atlasBuilds": 1,
+            "drawCount": 1
+          },
+          "peers": [
+            {
+              "count": 1000,
+              "layout": {
+                "size": 16,
+                "slices": 12,
+                "columns": 4,
+                "rows": 3,
+                "width": 64,
+                "height": 48,
+                "voxels": 3072,
+                "accumulatorBytes": 24576,
+                "atlasBytes": 24576
+              },
+              "disposed": false,
+              "generation": 1,
+              "width": 192,
+              "height": 192,
+              "lowWidth": 96,
+              "lowHeight": 96,
+              "gpuBytes": 192000,
+              "stepCount": 0,
+              "atlasBuilds": 1,
+              "drawCount": 1
+            },
+            {
+              "count": 1000,
+              "layout": {
+                "size": 16,
+                "slices": 12,
+                "columns": 4,
+                "rows": 3,
+                "width": 64,
+                "height": 48,
+                "voxels": 3072,
+                "accumulatorBytes": 24576,
+                "atlasBytes": 24576
+              },
+              "disposed": false,
+              "generation": 1,
+              "width": 192,
+              "height": 192,
+              "lowWidth": 96,
+              "lowHeight": 96,
+              "gpuBytes": 192000,
+              "stepCount": 0,
+              "atlasBuilds": 1,
+              "drawCount": 1
+            },
+            {
+              "count": 1000,
+              "layout": {
+                "size": 16,
+                "slices": 12,
+                "columns": 4,
+                "rows": 3,
+                "width": 64,
+                "height": 48,
+                "voxels": 3072,
+                "accumulatorBytes": 24576,
+                "atlasBytes": 24576
+              },
+              "disposed": false,
+              "generation": 1,
+              "width": 192,
+              "height": 192,
+              "lowWidth": 96,
+              "lowHeight": 96,
+              "gpuBytes": 192000,
+              "stepCount": 0,
+              "atlasBuilds": 1,
+              "drawCount": 1
+            }
+          ],
+          "checksum": 20019.007873535156
+        }
+      ],
+      "capabilities": {
+        "native": true,
+        "fallback": null,
+        "reason": null
+      },
+      "analytic": {
+        "rows": [
+          {
+            "name": "constant density / 1 steps",
+            "expectedT": 0.30119421191220214,
+            "actualT": 0.30126953125,
+            "absolute": 0.00007531933779786337,
+            "relative": 0.0002500690080319966,
+            "actualLinearRGB": [
+              0.036163330078125,
+              0.06024169921875,
+              0.10546875
+            ],
+            "expectedLinearRGB": [
+              0.036143305429464256,
+              0.06023884238244043,
+              0.10541797416927075
+            ],
+            "maxRGBError": 0.00005077583072925218,
+            "error": null
+          },
+          {
+            "name": "constant density / 4 steps",
+            "expectedT": 0.30119421191220214,
+            "actualT": 0.30126953125,
+            "absolute": 0.00007531933779786337,
+            "relative": 0.0002500690080319966,
+            "actualLinearRGB": [
+              0.036163330078125,
+              0.06024169921875,
+              0.10546875
+            ],
+            "expectedLinearRGB": [
+              0.036143305429464256,
+              0.06023884238244043,
+              0.10541797416927075
+            ],
+            "maxRGBError": 0.00005077583072925218,
+            "error": null
+          },
+          {
+            "name": "constant density / 31 steps",
+            "expectedT": 0.30119421191220214,
+            "actualT": 0.30126953125,
+            "absolute": 0.00007531933779786337,
+            "relative": 0.0002500690080319966,
+            "actualLinearRGB": [
+              0.036163330078125,
+              0.06024169921875,
+              0.10546875
+            ],
+            "expectedLinearRGB": [
+              0.036143305429464256,
+              0.06023884238244043,
+              0.10541797416927075
+            ],
+            "maxRGBError": 0.00005077583072925218,
+            "error": null
+          },
+          {
+            "name": "constant density / 128 steps",
+            "expectedT": 0.30119421191220214,
+            "actualT": 0.30126953125,
+            "absolute": 0.00007531933779786337,
+            "relative": 0.0002500690080319966,
+            "actualLinearRGB": [
+              0.036163330078125,
+              0.06024169921875,
+              0.10546875
+            ],
+            "expectedLinearRGB": [
+              0.036143305429464256,
+              0.06023884238244043,
+              0.10541797416927075
+            ],
+            "maxRGBError": 0.00005077583072925218,
+            "error": null
+          },
+          {
+            "name": "camera origin inside bounds",
+            "expectedT": 0.36787944117144233,
+            "actualT": 0.36767578125,
+            "absolute": 0.00020365992144233402,
+            "relative": 0.0005536050636420932,
+            "actualLinearRGB": [
+              0.04412841796875,
+              0.07354736328125,
+              0.128662109375
+            ],
+            "expectedLinearRGB": [
+              0.04414553294057308,
+              0.07357588823428847,
+              0.1287578044100048
+            ],
+            "maxRGBError": 0.00009569503500481136,
+            "error": null
+          },
+          {
+            "name": "zero particles and zero uniform density",
+            "expectedT": 1,
+            "actualT": 1,
+            "absolute": 0,
+            "relative": 0,
+            "actualLinearRGB": [
+              0.1199951171875,
+              0.199951171875,
+              0.35009765625
+            ],
+            "expectedLinearRGB": [
+              0.12,
+              0.2,
+              0.35
+            ],
+            "maxRGBError": 0.0000976562500000222,
+            "error": null
+          },
+          {
+            "name": "oblique perspective depth 1 / 1",
+            "expectedT": 1,
+            "actualT": 1,
+            "absolute": 0,
+            "relative": 0,
+            "actualLinearRGB": [
+              0.1199951171875,
+              0.199951171875,
+              0.35009765625
+            ],
+            "expectedLinearRGB": [
+              0.12,
+              0.2,
+              0.35
+            ],
+            "maxRGBError": 0.0000976562500000222,
+            "error": null
+          },
+          {
+            "name": "oblique perspective depth 1 / 47",
+            "expectedT": 1,
+            "actualT": 1,
+            "absolute": 0,
+            "relative": 0,
+            "actualLinearRGB": [
+              0.1199951171875,
+              0.199951171875,
+              0.35009765625
+            ],
+            "expectedLinearRGB": [
+              0.12,
+              0.2,
+              0.35
+            ],
+            "maxRGBError": 0.0000976562500000222,
+            "error": null
+          },
+          {
+            "name": "oblique perspective depth 3 / 1",
+            "expectedT": 0.5,
+            "actualT": 0.5,
+            "absolute": 0,
+            "relative": 0,
+            "actualLinearRGB": [
+              0.05999755859375,
+              0.0999755859375,
+              0.175048828125
+            ],
+            "expectedLinearRGB": [
+              0.06,
+              0.1,
+              0.175
+            ],
+            "maxRGBError": 0.0000488281250000111,
+            "error": null
+          },
+          {
+            "name": "oblique perspective depth 3 / 47",
+            "expectedT": 0.5,
+            "actualT": 0.5,
+            "absolute": 0,
+            "relative": 0,
+            "actualLinearRGB": [
+              0.05999755859375,
+              0.0999755859375,
+              0.175048828125
+            ],
+            "expectedLinearRGB": [
+              0.06,
+              0.1,
+              0.175
+            ],
+            "maxRGBError": 0.0000488281250000111,
+            "error": null
+          },
+          {
+            "name": "oblique perspective depth 3.3 / 1",
+            "expectedT": 0.40612619817811785,
+            "actualT": 0.40625,
+            "absolute": 0.00012380182188215239,
+            "relative": 0.00030483584274426857,
+            "actualLinearRGB": [
+              0.048736572265625,
+              0.08123779296875,
+              0.1422119140625
+            ],
+            "expectedLinearRGB": [
+              0.04873514378137414,
+              0.08122523963562357,
+              0.14214416936234123
+            ],
+            "maxRGBError": 0.00006774470015877276,
+            "error": null
+          },
+          {
+            "name": "oblique perspective depth 3.3 / 47",
+            "expectedT": 0.40612619817811785,
+            "actualT": 0.40625,
+            "absolute": 0.00012380182188215239,
+            "relative": 0.00030483584274426857,
+            "actualLinearRGB": [
+              0.048736572265625,
+              0.08123779296875,
+              0.1422119140625
+            ],
+            "expectedLinearRGB": [
+              0.04873514378137414,
+              0.08122523963562357,
+              0.14214416936234123
+            ],
+            "maxRGBError": 0.00006774470015877276,
+            "error": null
+          },
+          {
+            "name": "oblique perspective depth 5 / 1",
+            "expectedT": 0.25,
+            "actualT": 0.25,
+            "absolute": 0,
+            "relative": 0,
+            "actualLinearRGB": [
+              0.029998779296875,
+              0.04998779296875,
+              0.0875244140625
+            ],
+            "expectedLinearRGB": [
+              0.03,
+              0.05,
+              0.0875
+            ],
+            "maxRGBError": 0.00002441406250000555,
+            "error": null
+          },
+          {
+            "name": "oblique perspective depth 5 / 47",
+            "expectedT": 0.25,
+            "actualT": 0.25,
+            "absolute": 0,
+            "relative": 0,
+            "actualLinearRGB": [
+              0.029998779296875,
+              0.04998779296875,
+              0.0875244140625
+            ],
+            "expectedLinearRGB": [
+              0.03,
+              0.05,
+              0.0875
+            ],
+            "maxRGBError": 0.00002441406250000555,
+            "error": null
+          }
+        ],
+        "deposit": {
+          "active": [
+            {
+              "x": 11,
+              "y": 3,
+              "slice": 1,
+              "v": 0.125
+            },
+            {
+              "x": 12,
+              "y": 3,
+              "slice": 1,
+              "v": 0.125
+            },
+            {
+              "x": 11,
+              "y": 4,
+              "slice": 1,
+              "v": 0.125
+            },
+            {
+              "x": 12,
+              "y": 4,
+              "slice": 1,
+              "v": 0.125
+            },
+            {
+              "x": 3,
+              "y": 11,
+              "slice": 2,
+              "v": 0.125
+            },
+            {
+              "x": 4,
+              "y": 11,
+              "slice": 2,
+              "v": 0.125
+            },
+            {
+              "x": 3,
+              "y": 12,
+              "slice": 2,
+              "v": 0.125
+            },
+            {
+              "x": 4,
+              "y": 12,
+              "slice": 2,
+              "v": 0.125
+            }
+          ],
+          "total": 1,
+          "padNonzero": 0,
+          "layout": {
+            "size": 8,
+            "slices": 4,
+            "columns": 2,
+            "rows": 2,
+            "width": 16,
+            "height": 16,
+            "voxels": 256,
+            "accumulatorBytes": 2048,
+            "atlasBytes": 2048
+          }
+        },
+        "lowres": {
+          "occludedWrong": 0,
+          "visibleDarkened": 2210,
+          "info": {
+            "count": 1,
+            "layout": {
+              "size": 8,
+              "slices": 4,
+              "columns": 2,
+              "rows": 2,
+              "width": 16,
+              "height": 16,
+              "voxels": 256,
+              "accumulatorBytes": 2048,
+              "atlasBytes": 2048
+            },
+            "disposed": false,
+            "generation": 2,
+            "width": 68,
+            "height": 65,
+            "lowWidth": 34,
+            "lowHeight": 32,
+            "gpuBytes": 17440,
+            "stepCount": 0,
+            "atlasBuilds": 5,
+            "drawCount": 16
+          }
+        }
+      },
+      "nativeOcclusion": {
+        "cover": 2431,
+        "wrong": 0,
+        "darken": 15974,
+        "formats": [
+          "rgba8unorm",
+          "depth24plus-stencil8"
+        ]
+      },
+      "light": {
+        "unshadowed": 20845.44598388672,
+        "shadowed": 17043.825805664062,
+        "dark": 15476.613510131836
+      },
+      "closed": {
+        "disposed": {
+          "count": 1,
+          "layout": {
+            "size": 8,
+            "slices": 4,
+            "columns": 2,
+            "rows": 2,
+            "width": 16,
+            "height": 16,
+            "voxels": 256,
+            "accumulatorBytes": 2048,
+            "atlasBytes": 2048
+          },
+          "disposed": true,
+          "generation": 0,
+          "width": 0,
+          "height": 0,
+          "lowWidth": 0,
+          "lowHeight": 0,
+          "gpuBytes": 0,
+          "stepCount": 0,
+          "atlasBuilds": 5,
+          "drawCount": 16
+        }
+      }
+    }
+  ],
+  "browser": "158.0.8127.0"
+}

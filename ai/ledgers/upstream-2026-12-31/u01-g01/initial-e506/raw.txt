@@ -1,0 +1,22 @@
+r187 triangle-green PASS []
+r187 triangle-linear PASS []
+r187 quad-opaque PASS []
+r187 quad-mask PASS []
+r188 triangle-green PASS []
+r188 triangle-linear PASS []
+r188 quad-opaque PASS []
+r188 quad-mask PASS []
+cocosair triangle-green FAIL [ 'wrong HDR/tone mapping settings' ]
+cocosair triangle-linear FAIL [ 'wrong HDR/tone mapping settings' ]
+cocosair quad-opaque FAIL [ 'wrong HDR/tone mapping settings' ]
+cocosair quad-mask FAIL [ 'wrong HDR/tone mapping settings' ]
+AssertionError [ERR_ASSERTION]: [{"arm":"cocosair","case":"triangle-green","failures":["wrong HDR/tone mapping settings"],"roi":[{"name":"center","xy":[48,48],"expected":[0,255,0,255],"mean":[0,255,0,255],"maxError":0,"pass":true},{"name":"outside","xy":[5,5],"expected":[0,0,0,255],"mean":[0,0,0,255],"maxError":0,"pass":true}]},{"arm":"cocosair","case":"triangle-linear","failures":["wrong HDR/tone mapping settings"],"roi":[{"name":"center","xy":[48,48],"expected":[128,180,221,255],"mean":[128,180,221,255],"maxError":0,"pass":true},{"name":"outside","xy":[5,5],"expected":[0,0,0,255],"mean":[0,0,0,255],"maxError":0,"pass":true}]},{"arm":"cocosair","case":"quad-opaque","failures":["wrong HDR/tone mapping settings"],"roi":[{"name":"top-left","xy":[28,28],"expected":[255,0,0,255],"mean":[255,0,0,255],"maxError":0,"pass":true},{"name":"top-right","xy":[68,28],"expected":[0,255,0,255],"mean":[0,255,0,255],"maxError":0,"pass":true},{"name":"bottom-left","xy":[28,68],"expected":[0,0,255,255],"mean":[0,0,255,255],"maxError":0,"pass":true},{"name":"bottom-right","xy":[68,68],"expected":[255,255,0,255],"mean":[255,255,0,255],"maxError":0,"pass":true},{"name":"outside","xy":[5,5],"expected":[0,0,0,255],"mean":[0,0,0,255],"maxError":0,"pass":true}]},{"arm":"cocosair","case":"quad-mask","failures":["wrong HDR/tone mapping settings"],"roi":[{"name":"top-left","xy":[28,28],"expected":[255,0,0,255],"mean":[255,0,0,255],"maxError":0,"pass":true},{"name":"top-right","xy":[68,28],"expected":[0,255,0,255],"mean":[0,255,0,255],"maxError":0,"pass":true},{"name":"bottom-left","xy":[28,68],"expected":[0,0,255,255],"mean":[0,0,255,255],"maxError":0,"pass":true},{"name":"masked","xy":[68,68],"expected":[0,0,0,255],"mean":[0,0,0,255],"maxError":0,"pass":true},{"name":"outside","xy":[5,5],"expected":[0,0,0,255],"mean":[0,0,0,255],"maxError":0,"pass":true}]}]
+    at main (/workspace/scratch/62d43a81bbde/upstream-s25-ex01-ex03-ex10/tools/benchmark/upstream-version-pilot/closure/verify-normal-matrix.cjs:328:5)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

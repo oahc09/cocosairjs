@@ -1,0 +1,1539 @@
+{
+  "schema": "air-upstream-2026-12-31-engineering-checkpoint/1",
+  "scope": "Scoped observed engineering only. Formal U/G statuses unchanged; all historical original strict failures and snapshots remain at their actual SDK.",
+  "taskbookSHA256": "706abedac5c80c83229e303edd6111c0bde262787527e4c022131d8fb863bc47",
+  "checkpoints": [
+    {
+      "commit": "5fd4c29250909e480d6e17da1037efc09c37ab04",
+      "tree": "95eb5e4a21ede868dc695af161a7db350b0668ec",
+      "main": "96069a6fd0ec100f7f476088fe933413b4426262",
+      "counter": 334,
+      "devSHA256": "4795b46287fe39fe192a39138d17cf0221f7032c2e2d6c22e897bd43fdd05fed",
+      "minSHA256": "153af6003794d308f96c6fee5cdec30e19abd15945747dfad73abf60a7091f0d",
+      "packageSHA256": "92ce845a9488c212e902e872f32f4f88a00acbb9885a04cf9a45075197c27d75",
+      "installedDevSHA256": "e4dee1eb1f9ce47fd0f7a167881f4acf161834802bb24c9090ac872018e4db8f",
+      "actualScopedCPU": {
+        "suites": 21,
+        "pass": 424,
+        "fail": 0
+      },
+      "normalSandboxChrome151": {
+        "geometrySplineTypewriterGroups": 166,
+        "u02LifecycleChecks": 23,
+        "appReleased": true,
+        "pageErrors": 0,
+        "actualHTTP200": 2
+      },
+      "sourceCount": 7691,
+      "artifactCount": 79,
+      "compilerInputsCompared": [
+        1096,
+        1094
+      ],
+      "scope": "Original 12/31 work plus exact merge of #119/120/121/123. This is not a full inventory run."
+    },
+    {
+      "parent": "5fd4c29250909e480d6e17da1037efc09c37ab04",
+      "engineTreeBeforeAppendOnlyLedger": "eae1d8bdf1826478afd195a398eb7d53ce1aeeb6",
+      "counter": 336,
+      "devSHA256": "7b41f91aa3f35010ef99b563aab011b6d26737858a9dc3f1aea80359d2f77be7",
+      "minSHA256": "cd312df2fa84dd0350536a88a5730b86a26162adb4cb571f6220a457a786cdcd",
+      "packageSHA256": "fd5b3835313f1fdb0523b1696aaeb8eac76aafb3d02ec2dff5c6236788917737",
+      "installedDevSHA256": "74b6d005e0aa4afe43f29db1876448ecd16f84453fb793779afee25f7332f174",
+      "scope": "U11 glTF anisotropic ordinary global cubemap single PMREM sample; default and optional energy compensation. No full directional convolution, reflection probe, all-material combination or physical GPU claims.",
+      "sourceReference": {
+        "spec": "https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_anisotropy",
+        "specBlob": "5adb68e16dd4f84fdbba991715cec3216665cf3b",
+        "three": "https://github.com/mrdoob/three.js/blob/r188/src/renderers/shaders/ShaderChunk/envmap_physical_pars_fragment.glsl.js",
+        "threeBlob": "d3d349fc2bc5752bd582158cdb4d2cb108914524"
+      },
+      "cpu": {
+        "redFailures": 1,
+        "redControls": 5,
+        "suites": 5,
+        "greenPass": 45,
+        "fail": 0,
+        "typescript": true,
+        "pinnedProvenance": {
+          "rows": 1435,
+          "modified": 377,
+          "revision": "557b06f7e636572a15a426eb8c2387f40b92798a"
+        }
+      },
+      "officialBuild": {
+        "buildAll": 0,
+        "spark": 0,
+        "npmPack": 0,
+        "packageFiles": 715
+      },
+      "testIdentity": {
+        "sourceCount": 7691,
+        "artifactCount": 79,
+        "errors": [],
+        "bindings": [
+          {
+            "bundle": "build/cocosair.module.js",
+            "compared": 1096,
+            "mismatches": [],
+            "matches": true,
+            "receiptSha256": "f38861750c78818785b416b7c4db69b05d9aaa50903a985b367258fb30112da7",
+            "origin": "compiler-map"
+          },
+          {
+            "bundle": "build/cocosair.module.min.js",
+            "compared": 1094,
+            "mismatches": [],
+            "matches": true,
+            "receiptSha256": "539a35d6f73e4d0825bf12af5c18d972f18b4f11e49eafed6a2577f894494548",
+            "origin": "compiler-map"
+          }
+        ]
+      },
+      "postNativeFreeze": {
+        "sourceCount": 7691,
+        "artifactCount": 79,
+        "errors": []
+      },
+      "browser": {
+        "version": "151.0.7922.34",
+        "sandbox": true,
+        "physicalGPU": false,
+        "browserSHA": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f",
+        "backend": "webgl2",
+        "actualPageErrors": [],
+        "webgpuUnavailable": "Error: No WebGPU adapter is available."
+      },
+      "actualRed": {
+        "sdk334": "e4dee1eb1f9ce47fd0f7a167881f4acf161834802bb24c9090ac872018e4db8f",
+        "groups": [
+          {
+            "ibl": false,
+            "id": "finite",
+            "pass": true,
+            "detail": null
+          },
+          {
+            "ibl": false,
+            "id": "zero strength identity",
+            "pass": true,
+            "detail": {
+              "zero": [
+                0,
+                0.943359375,
+                0,
+                1
+              ],
+              "absent": [
+                0,
+                0.943359375,
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "ibl": false,
+            "id": "directional control negative X face",
+            "pass": true,
+            "detail": [
+              0,
+              0.943359375,
+              0,
+              1
+            ]
+          },
+          {
+            "ibl": false,
+            "id": "rotated Y aligns with negative X face",
+            "pass": true,
+            "detail": [
+              0,
+              0.943359375,
+              0,
+              1
+            ]
+          },
+          {
+            "ibl": false,
+            "id": "X anisotropy bent reflection positive X face",
+            "pass": false,
+            "detail": [
+              0,
+              0.943359375,
+              0,
+              1
+            ]
+          },
+          {
+            "ibl": false,
+            "id": "half-turn same anisotropy axis",
+            "pass": true,
+            "detail": [
+              [
+                0,
+                0.943359375,
+                0,
+                1
+              ],
+              [
+                0,
+                0.943359375,
+                0,
+                1
+              ]
+            ]
+          },
+          {
+            "ibl": false,
+            "id": "directional orientation materially different",
+            "pass": false,
+            "detail": [
+              [
+                0,
+                0.943359375,
+                0,
+                1
+              ],
+              [
+                0,
+                0.943359375,
+                0,
+                1
+              ]
+            ]
+          },
+          {
+            "ibl": false,
+            "id": "uniform white orientation unchanged",
+            "pass": true,
+            "detail": [
+              [
+                0.943359375,
+                0.943359375,
+                0.943359375,
+                1
+              ],
+              [
+                0.943359375,
+                0.943359375,
+                0.943359375,
+                1
+              ]
+            ]
+          },
+          {
+            "ibl": false,
+            "id": "black environment no reflected light",
+            "pass": true,
+            "detail": [
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ]
+          },
+          {
+            "ibl": true,
+            "id": "finite",
+            "pass": true,
+            "detail": null
+          },
+          {
+            "ibl": true,
+            "id": "zero strength identity",
+            "pass": true,
+            "detail": {
+              "zero": [
+                0,
+                0.9951171875,
+                0.09979248046875,
+                1
+              ],
+              "absent": [
+                0,
+                0.9951171875,
+                0.09979248046875,
+                1
+              ]
+            }
+          },
+          {
+            "ibl": true,
+            "id": "directional control negative X face",
+            "pass": true,
+            "detail": [
+              0,
+              0.9951171875,
+              0.09979248046875,
+              1
+            ]
+          },
+          {
+            "ibl": true,
+            "id": "rotated Y aligns with negative X face",
+            "pass": true,
+            "detail": [
+              0,
+              0.9521484375,
+              0.305908203125,
+              1
+            ]
+          },
+          {
+            "ibl": true,
+            "id": "X anisotropy bent reflection positive X face",
+            "pass": false,
+            "detail": [
+              0,
+              0.9521484375,
+              0.305908203125,
+              1
+            ]
+          },
+          {
+            "ibl": true,
+            "id": "half-turn same anisotropy axis",
+            "pass": true,
+            "detail": [
+              [
+                0,
+                0.9521484375,
+                0.305908203125,
+                1
+              ],
+              [
+                0,
+                0.9521484375,
+                0.305908203125,
+                1
+              ]
+            ]
+          },
+          {
+            "ibl": true,
+            "id": "directional orientation materially different",
+            "pass": false,
+            "detail": [
+              [
+                0,
+                0.9521484375,
+                0.305908203125,
+                1
+              ],
+              [
+                0,
+                0.9521484375,
+                0.305908203125,
+                1
+              ]
+            ]
+          },
+          {
+            "ibl": true,
+            "id": "uniform white orientation unchanged",
+            "pass": true,
+            "detail": [
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ]
+            ]
+          },
+          {
+            "ibl": true,
+            "id": "black environment no reflected light",
+            "pass": true,
+            "detail": [
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        ],
+        "rows": [
+          {
+            "ibl": false,
+            "label": "absent",
+            "strength": null,
+            "rotation": 0,
+            "reference": {
+              "direction": [
+                -0.780075421093958,
+                0,
+                0.6256854940024454
+              ],
+              "face": "left"
+            },
+            "values": {
+              "directional": [
+                0,
+                0.943359375,
+                0,
+                1
+              ],
+              "white": [
+                0.943359375,
+                0.943359375,
+                0.943359375,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-standard",
+            "define": false
+          },
+          {
+            "ibl": false,
+            "label": "zero",
+            "strength": 0,
+            "rotation": 0,
+            "reference": {
+              "direction": [
+                -0.780075421093958,
+                0,
+                0.6256854940024454
+              ],
+              "face": "left"
+            },
+            "values": {
+              "directional": [
+                0,
+                0.943359375,
+                0,
+                1
+              ],
+              "white": [
+                0.943359375,
+                0.943359375,
+                0.943359375,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-standard",
+            "define": false
+          },
+          {
+            "ibl": false,
+            "label": "X",
+            "strength": 1,
+            "rotation": 0,
+            "reference": {
+              "direction": [
+                0.7984912375495896,
+                0,
+                0.6020064314909975
+              ],
+              "face": "right"
+            },
+            "values": {
+              "directional": [
+                0,
+                0.943359375,
+                0,
+                1
+              ],
+              "white": [
+                0.943359375,
+                0.943359375,
+                0.943359375,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-physical",
+            "define": true
+          },
+          {
+            "ibl": false,
+            "label": "Y",
+            "strength": 1,
+            "rotation": 1.5707963267948966,
+            "reference": {
+              "direction": [
+                -0.780075421093958,
+                9.869060119561044e-17,
+                0.6256854940024454
+              ],
+              "face": "left"
+            },
+            "values": {
+              "directional": [
+                0,
+                0.943359375,
+                0,
+                1
+              ],
+              "white": [
+                0.943359375,
+                0.943359375,
+                0.943359375,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-physical",
+            "define": true
+          },
+          {
+            "ibl": false,
+            "label": "X-half-turn",
+            "strength": 1,
+            "rotation": 3.141592653589793,
+            "reference": {
+              "direction": [
+                0.7984912375495896,
+                -1.9183985095818293e-16,
+                0.6020064314909975
+              ],
+              "face": "right"
+            },
+            "values": {
+              "directional": [
+                0,
+                0.943359375,
+                0,
+                1
+              ],
+              "white": [
+                0.943359375,
+                0.943359375,
+                0.943359375,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-physical",
+            "define": true
+          },
+          {
+            "ibl": true,
+            "label": "absent",
+            "strength": null,
+            "rotation": 0,
+            "reference": {
+              "direction": [
+                -0.780075421093958,
+                0,
+                0.6256854940024454
+              ],
+              "face": "left"
+            },
+            "values": {
+              "directional": [
+                0,
+                0.9951171875,
+                0.09979248046875,
+                1
+              ],
+              "white": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-physical",
+            "define": false
+          },
+          {
+            "ibl": true,
+            "label": "zero",
+            "strength": 0,
+            "rotation": 0,
+            "reference": {
+              "direction": [
+                -0.780075421093958,
+                0,
+                0.6256854940024454
+              ],
+              "face": "left"
+            },
+            "values": {
+              "directional": [
+                0,
+                0.9951171875,
+                0.09979248046875,
+                1
+              ],
+              "white": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-physical",
+            "define": false
+          },
+          {
+            "ibl": true,
+            "label": "X",
+            "strength": 1,
+            "rotation": 0,
+            "reference": {
+              "direction": [
+                0.7984912375495896,
+                0,
+                0.6020064314909975
+              ],
+              "face": "right"
+            },
+            "values": {
+              "directional": [
+                0,
+                0.9521484375,
+                0.305908203125,
+                1
+              ],
+              "white": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-physical",
+            "define": true
+          },
+          {
+            "ibl": true,
+            "label": "Y",
+            "strength": 1,
+            "rotation": 1.5707963267948966,
+            "reference": {
+              "direction": [
+                -0.780075421093958,
+                9.869060119561044e-17,
+                0.6256854940024454
+              ],
+              "face": "left"
+            },
+            "values": {
+              "directional": [
+                0,
+                0.9521484375,
+                0.305908203125,
+                1
+              ],
+              "white": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-physical",
+            "define": true
+          },
+          {
+            "ibl": true,
+            "label": "X-half-turn",
+            "strength": 1,
+            "rotation": 3.141592653589793,
+            "reference": {
+              "direction": [
+                0.7984912375495896,
+                -1.9183985095818293e-16,
+                0.6020064314909975
+              ],
+              "face": "right"
+            },
+            "values": {
+              "directional": [
+                0,
+                0.9521484375,
+                0.305908203125,
+                1
+              ],
+              "white": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-physical",
+            "define": true
+          }
+        ]
+      },
+      "actualGreen": {
+        "groups": [
+          {
+            "ibl": false,
+            "id": "finite",
+            "pass": true,
+            "detail": null
+          },
+          {
+            "ibl": false,
+            "id": "zero strength identity",
+            "pass": true,
+            "detail": {
+              "zero": [
+                0,
+                0.943359375,
+                0,
+                1
+              ],
+              "absent": [
+                0,
+                0.943359375,
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "ibl": false,
+            "id": "directional control negative X face",
+            "pass": true,
+            "detail": [
+              0,
+              0.943359375,
+              0,
+              1
+            ]
+          },
+          {
+            "ibl": false,
+            "id": "rotated Y aligns with negative X face",
+            "pass": true,
+            "detail": [
+              0,
+              0.943359375,
+              0,
+              1
+            ]
+          },
+          {
+            "ibl": false,
+            "id": "X anisotropy bent reflection positive X face",
+            "pass": true,
+            "detail": [
+              0.943359375,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "ibl": false,
+            "id": "half-turn same anisotropy axis",
+            "pass": true,
+            "detail": [
+              [
+                0.943359375,
+                0,
+                0,
+                1
+              ],
+              [
+                0.943359375,
+                0,
+                0,
+                1
+              ]
+            ]
+          },
+          {
+            "ibl": false,
+            "id": "directional orientation materially different",
+            "pass": true,
+            "detail": [
+              [
+                0.943359375,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0.943359375,
+                0,
+                1
+              ]
+            ]
+          },
+          {
+            "ibl": false,
+            "id": "uniform white orientation unchanged",
+            "pass": true,
+            "detail": [
+              [
+                0.943359375,
+                0.943359375,
+                0.943359375,
+                1
+              ],
+              [
+                0.943359375,
+                0.943359375,
+                0.943359375,
+                1
+              ]
+            ]
+          },
+          {
+            "ibl": false,
+            "id": "black environment no reflected light",
+            "pass": true,
+            "detail": [
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ]
+          },
+          {
+            "ibl": true,
+            "id": "finite",
+            "pass": true,
+            "detail": null
+          },
+          {
+            "ibl": true,
+            "id": "zero strength identity",
+            "pass": true,
+            "detail": {
+              "zero": [
+                0,
+                0.9951171875,
+                0.09979248046875,
+                1
+              ],
+              "absent": [
+                0,
+                0.9951171875,
+                0.09979248046875,
+                1
+              ]
+            }
+          },
+          {
+            "ibl": true,
+            "id": "directional control negative X face",
+            "pass": true,
+            "detail": [
+              0,
+              0.9951171875,
+              0.09979248046875,
+              1
+            ]
+          },
+          {
+            "ibl": true,
+            "id": "rotated Y aligns with negative X face",
+            "pass": true,
+            "detail": [
+              0,
+              0.9521484375,
+              0.305908203125,
+              1
+            ]
+          },
+          {
+            "ibl": true,
+            "id": "X anisotropy bent reflection positive X face",
+            "pass": true,
+            "detail": [
+              0.9521484375,
+              0,
+              0.305908203125,
+              1
+            ]
+          },
+          {
+            "ibl": true,
+            "id": "half-turn same anisotropy axis",
+            "pass": true,
+            "detail": [
+              [
+                0.9521484375,
+                0,
+                0.305908203125,
+                1
+              ],
+              [
+                0.9521484375,
+                0,
+                0.305908203125,
+                1
+              ]
+            ]
+          },
+          {
+            "ibl": true,
+            "id": "directional orientation materially different",
+            "pass": true,
+            "detail": [
+              [
+                0.9521484375,
+                0,
+                0.305908203125,
+                1
+              ],
+              [
+                0,
+                0.9521484375,
+                0.305908203125,
+                1
+              ]
+            ]
+          },
+          {
+            "ibl": true,
+            "id": "uniform white orientation unchanged",
+            "pass": true,
+            "detail": [
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ]
+            ]
+          },
+          {
+            "ibl": true,
+            "id": "black environment no reflected light",
+            "pass": true,
+            "detail": [
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        ],
+        "rows": [
+          {
+            "ibl": false,
+            "label": "absent",
+            "strength": null,
+            "rotation": 0,
+            "reference": {
+              "direction": [
+                -0.780075421093958,
+                0,
+                0.6256854940024454
+              ],
+              "face": "left"
+            },
+            "values": {
+              "directional": [
+                0,
+                0.943359375,
+                0,
+                1
+              ],
+              "white": [
+                0.943359375,
+                0.943359375,
+                0.943359375,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-standard",
+            "define": false
+          },
+          {
+            "ibl": false,
+            "label": "zero",
+            "strength": 0,
+            "rotation": 0,
+            "reference": {
+              "direction": [
+                -0.780075421093958,
+                0,
+                0.6256854940024454
+              ],
+              "face": "left"
+            },
+            "values": {
+              "directional": [
+                0,
+                0.943359375,
+                0,
+                1
+              ],
+              "white": [
+                0.943359375,
+                0.943359375,
+                0.943359375,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-standard",
+            "define": false
+          },
+          {
+            "ibl": false,
+            "label": "X",
+            "strength": 1,
+            "rotation": 0,
+            "reference": {
+              "direction": [
+                0.7984912375495896,
+                0,
+                0.6020064314909975
+              ],
+              "face": "right"
+            },
+            "values": {
+              "directional": [
+                0.943359375,
+                0,
+                0,
+                1
+              ],
+              "white": [
+                0.943359375,
+                0.943359375,
+                0.943359375,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-physical",
+            "define": true
+          },
+          {
+            "ibl": false,
+            "label": "Y",
+            "strength": 1,
+            "rotation": 1.5707963267948966,
+            "reference": {
+              "direction": [
+                -0.780075421093958,
+                9.869060119561044e-17,
+                0.6256854940024454
+              ],
+              "face": "left"
+            },
+            "values": {
+              "directional": [
+                0,
+                0.943359375,
+                0,
+                1
+              ],
+              "white": [
+                0.943359375,
+                0.943359375,
+                0.943359375,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-physical",
+            "define": true
+          },
+          {
+            "ibl": false,
+            "label": "X-half-turn",
+            "strength": 1,
+            "rotation": 3.141592653589793,
+            "reference": {
+              "direction": [
+                0.7984912375495896,
+                -1.9183985095818293e-16,
+                0.6020064314909975
+              ],
+              "face": "right"
+            },
+            "values": {
+              "directional": [
+                0.943359375,
+                0,
+                0,
+                1
+              ],
+              "white": [
+                0.943359375,
+                0.943359375,
+                0.943359375,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-physical",
+            "define": true
+          },
+          {
+            "ibl": true,
+            "label": "absent",
+            "strength": null,
+            "rotation": 0,
+            "reference": {
+              "direction": [
+                -0.780075421093958,
+                0,
+                0.6256854940024454
+              ],
+              "face": "left"
+            },
+            "values": {
+              "directional": [
+                0,
+                0.9951171875,
+                0.09979248046875,
+                1
+              ],
+              "white": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-physical",
+            "define": false
+          },
+          {
+            "ibl": true,
+            "label": "zero",
+            "strength": 0,
+            "rotation": 0,
+            "reference": {
+              "direction": [
+                -0.780075421093958,
+                0,
+                0.6256854940024454
+              ],
+              "face": "left"
+            },
+            "values": {
+              "directional": [
+                0,
+                0.9951171875,
+                0.09979248046875,
+                1
+              ],
+              "white": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-physical",
+            "define": false
+          },
+          {
+            "ibl": true,
+            "label": "X",
+            "strength": 1,
+            "rotation": 0,
+            "reference": {
+              "direction": [
+                0.7984912375495896,
+                0,
+                0.6020064314909975
+              ],
+              "face": "right"
+            },
+            "values": {
+              "directional": [
+                0.9521484375,
+                0,
+                0.305908203125,
+                1
+              ],
+              "white": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-physical",
+            "define": true
+          },
+          {
+            "ibl": true,
+            "label": "Y",
+            "strength": 1,
+            "rotation": 1.5707963267948966,
+            "reference": {
+              "direction": [
+                -0.780075421093958,
+                9.869060119561044e-17,
+                0.6256854940024454
+              ],
+              "face": "left"
+            },
+            "values": {
+              "directional": [
+                0,
+                0.9521484375,
+                0.305908203125,
+                1
+              ],
+              "white": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-physical",
+            "define": true
+          },
+          {
+            "ibl": true,
+            "label": "X-half-turn",
+            "strength": 1,
+            "rotation": 3.141592653589793,
+            "reference": {
+              "direction": [
+                0.7984912375495896,
+                -1.9183985095818293e-16,
+                0.6020064314909975
+              ],
+              "face": "right"
+            },
+            "values": {
+              "directional": [
+                0.9521484375,
+                0,
+                0.305908203125,
+                1
+              ],
+              "white": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "black": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "material": "air-gltf-physical",
+            "define": true
+          }
+        ],
+        "closed": "released"
+      },
+      "exactVisualAndControlDiff": {
+        "oldFails": 4,
+        "newPass": 18,
+        "uniformWhiteBlackExact": 20,
+        "zeroOrAbsentAllEnvironmentsExact": 4,
+        "newHalfTurnImageExact": true,
+        "images": [
+          {
+            "file": "default-X-half-turn.png",
+            "changedPixels": 1815,
+            "maxByteDiff": 241,
+            "oldSHA": "83a6787658ef3c30d40fbb9cf8070e610a458686b0531066c13a1435aa5a8932",
+            "newSHA": "8ab159120066ec6bf2be74d04a7b03a95c4ff26f3bcbccf2ed1cb5c0c5f0519d"
+          },
+          {
+            "file": "default-X.png",
+            "changedPixels": 1815,
+            "maxByteDiff": 241,
+            "oldSHA": "83a6787658ef3c30d40fbb9cf8070e610a458686b0531066c13a1435aa5a8932",
+            "newSHA": "8ab159120066ec6bf2be74d04a7b03a95c4ff26f3bcbccf2ed1cb5c0c5f0519d"
+          },
+          {
+            "file": "default-Y.png",
+            "changedPixels": 165,
+            "maxByteDiff": 241,
+            "oldSHA": "83a6787658ef3c30d40fbb9cf8070e610a458686b0531066c13a1435aa5a8932",
+            "newSHA": "661e0aa87456a44f4da34d06c2102aec5fee13742cdc4a311c9bacc1a940d0dd"
+          },
+          {
+            "file": "default-absent.png",
+            "changedPixels": 0,
+            "maxByteDiff": 0,
+            "oldSHA": "83a6787658ef3c30d40fbb9cf8070e610a458686b0531066c13a1435aa5a8932",
+            "newSHA": "83a6787658ef3c30d40fbb9cf8070e610a458686b0531066c13a1435aa5a8932"
+          },
+          {
+            "file": "opt-X-half-turn.png",
+            "changedPixels": 1815,
+            "maxByteDiff": 244,
+            "oldSHA": "c57fe635a232964dbf928eb86554d35aea09c09b1f82260473f23f2613663b30",
+            "newSHA": "611f3d9caeb2badfebd3d06c57ed7990c5d55d4f65d92295824df64b1447c8e5"
+          },
+          {
+            "file": "opt-X.png",
+            "changedPixels": 1815,
+            "maxByteDiff": 244,
+            "oldSHA": "c57fe635a232964dbf928eb86554d35aea09c09b1f82260473f23f2613663b30",
+            "newSHA": "611f3d9caeb2badfebd3d06c57ed7990c5d55d4f65d92295824df64b1447c8e5"
+          },
+          {
+            "file": "opt-Y.png",
+            "changedPixels": 165,
+            "maxByteDiff": 244,
+            "oldSHA": "c57fe635a232964dbf928eb86554d35aea09c09b1f82260473f23f2613663b30",
+            "newSHA": "71fac2e78d95b16c95f016c342ff4a63d7fbfe8e5f4e6270d5b32ddef633d144"
+          },
+          {
+            "file": "opt-absent.png",
+            "changedPixels": 0,
+            "maxByteDiff": 0,
+            "oldSHA": "9cbac13a1226645b7b287d5b88376dbd91023c4d7f1f4a1bb65c72694310f057",
+            "newSHA": "9cbac13a1226645b7b287d5b88376dbd91023c4d7f1f4a1bb65c72694310f057"
+          }
+        ]
+      }
+    }
+  ],
+  "formalGates": {
+    "unchanged": true,
+    "historical328CPU": {
+      "suites": 338,
+      "pass": 4979,
+      "fail": 3,
+      "skip": 0
+    },
+    "historicalBrowserSubset": {
+      "pass": 52,
+      "required": 78,
+      "completed": false
+    },
+    "historicalRichG07": {
+      "actual": 0.9474458006081801,
+      "threshold": 0.95,
+      "status": "FAIL"
+    },
+    "immutableFormattingWarningsRemaining": 9,
+    "galleryIndependentCustody": "NOT_SIGNED",
+    "physicalGPU": "NOT_SIGNED",
+    "currentCompleteInventory": "NOT_RUN",
+    "newSDKWebGPU": "NOT_AVAILABLE_NO_ADAPTER"
+  }
+}

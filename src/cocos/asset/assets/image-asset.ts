@@ -25,7 +25,7 @@
 // @ts-check
 import { ccclass, override } from 'cc.decorator';
 import { EDITOR, NODEJS, ALIPAY, XIAOMI, JSB, TEST, TAOBAO, TAOBAO_MINIGAME, WECHAT_MINI_PROGRAM, BYTEDANCE } from 'internal:constants';
-import { Device, Format, FormatFeatureBit, deviceManager } from '../../gfx';
+import { Device, Format, FormatInfos, FormatFeatureBit, deviceManager } from '../../gfx';
 import { Asset } from './asset';
 import { PixelFormat } from './asset-enum';
 import { warnID, macro, sys, cclegacy, warn } from '../../core';
@@ -88,46 +88,18 @@ const ASTC_MAGIC = 0x5CA1AB13;
 
 const ASTC_HEADER_LENGTH = 16; // The header length
 const ASTC_HEADER_MAGIC = 4;
-const ASTC_HEADER_BLOCKDIM = 3;
 
 const ASTC_HEADER_SIZE_X_BEGIN = 7;
 const ASTC_HEADER_SIZE_Y_BEGIN = 10;
 const ASTC_HEADER_SIZE_Z_BEGIN = 13;
 
-function getASTCFormat (xdim, ydim): PixelFormat {
-    if (xdim === 4) {
-        return PixelFormat.RGBA_ASTC_4x4;
-    } if (xdim === 5) {
-        if (ydim === 4) {
-            return PixelFormat.RGBA_ASTC_5x4;
-        }
-        return PixelFormat.RGBA_ASTC_5x5;
-    } if (xdim === 6) {
-        if (ydim === 5) {
-            return PixelFormat.RGBA_ASTC_6x5;
-        }
-        return PixelFormat.RGBA_ASTC_6x6;
-    } if (xdim === 8) {
-        if (ydim === 5) {
-            return PixelFormat.RGBA_ASTC_8x5;
-        } if (ydim === 6) {
-            return PixelFormat.RGBA_ASTC_8x6;
-        }
-        return PixelFormat.RGBA_ASTC_8x8;
-    } if (xdim === 10) {
-        if (ydim === 5) {
-            return PixelFormat.RGBA_ASTC_10x5;
-        } if (ydim === 6) {
-            return PixelFormat.RGBA_ASTC_10x6;
-        } if (ydim === 8) {
-            return PixelFormat.RGBA_ASTC_10x8;
-        }
-        return PixelFormat.RGBA_ASTC_10x10;
+function getASTCFormat (xdim: number, ydim: number): PixelFormat {
+    const name = `RGBA_ASTC_${xdim}x${ydim}` as keyof typeof PixelFormat;
+    const format = PixelFormat[name];
+    if (typeof format !== 'number' || format < Format.ASTC_RGBA_4X4 || format > Format.ASTC_RGBA_12X12) {
+        throw new Error('Unsupported 2D ASTC block footprint');
     }
-    if (ydim === 10) {
-        return PixelFormat.RGBA_ASTC_12x10;
-    }
-    return PixelFormat.RGBA_ASTC_12x12;
+    return format;
 }
 
 function readBEUint16 (header, offset: number): number {
@@ -272,7 +244,11 @@ export class ImageAsset extends Asset {
         };
 
         const buffer = file instanceof ArrayBuffer ? file : file.buffer;
-        const bufferView = new DataView(buffer);
+        // ASTC offsets in both standalone files and CCIM wrappers are relative
+        // to the supplied file view, not its larger transport allocation.
+        const bufferView = type === compressType.ASTC && !(file instanceof ArrayBuffer)
+            ? new DataView(file.buffer, file.byteOffset, file.byteLength)
+            : new DataView(buffer);
         // Get a view of the arrayBuffer that represents compress header.
         const magicNumber = bufferView.getUint32(0, true);
         // Do some sanity checks to make sure this is a valid compress file.
@@ -448,40 +424,47 @@ export class ImageAsset extends Asset {
         endOffset: number,
         out: IMemoryImageSource,
     ): void {
-        const buffer = file instanceof ArrayBuffer ? file : file.buffer;
-        const header = new Uint8Array(buffer, beginOffset, ASTC_HEADER_LENGTH);
-
+        const view = file instanceof ArrayBuffer ? new Uint8Array(file) : new Uint8Array(file.buffer, file.byteOffset, file.byteLength);
+        const size = endOffset > 0 ? endOffset : view.byteLength - beginOffset;
+        if (beginOffset < 0 || size < ASTC_HEADER_LENGTH || beginOffset + size > view.byteLength) {
+            throw new Error('Incomplete ASTC image');
+        }
+        const header = view.subarray(beginOffset, beginOffset + ASTC_HEADER_LENGTH);
         const magicval = header[0] + (header[1] << 8) + (header[2] << 16) + (header[3] << 24);
         if (magicval !== ASTC_MAGIC) {
             throw new Error('Invalid magic number in ASTC header');
         }
-
         const xdim = header[ASTC_HEADER_MAGIC];
         const ydim = header[ASTC_HEADER_MAGIC + 1];
         const zdim = header[ASTC_HEADER_MAGIC + 2];
-        if ((xdim < 3 || xdim > 6 || ydim < 3 || ydim > 6 || zdim < 3 || zdim > 6)
-                && (xdim < 4 || xdim === 7 || xdim === 9 || xdim === 11 || xdim > 12
-                || ydim < 4 || ydim === 7 || ydim === 9 || ydim === 11 || ydim > 12 || zdim !== 1)) {
-            throw new Error('Invalid block number in ASTC header');
+        const u24 = (offset: number): number => header[offset] + (header[offset + 1] << 8) + (header[offset + 2] << 16);
+        const width = u24(ASTC_HEADER_SIZE_X_BEGIN);
+        const height = u24(ASTC_HEADER_SIZE_Y_BEGIN);
+        if (zdim !== 1 || u24(ASTC_HEADER_SIZE_Z_BEGIN) !== 1 || !width || !height) {
+            throw new Error('Unsupported ASTC image dimensions (2D only)');
         }
-
         const format = getASTCFormat(xdim, ydim);
-        const byteOffset = beginOffset + ASTC_HEADER_LENGTH;
-        const length = endOffset - ASTC_HEADER_LENGTH;
+        const length = Math.ceil(width / xdim) * Math.ceil(height / ydim) * 16;
+        if (size !== ASTC_HEADER_LENGTH + length) {
+            throw new Error('ASTC payload size does not match block footprint');
+        }
+        if (levelIndex > 0 && (format !== out.format || width !== Math.max(1, Math.floor(out.width / 2 ** levelIndex))
+            || height !== Math.max(1, Math.floor(out.height / 2 ** levelIndex)))) {
+            throw new Error('ASTC mip dimensions or block footprint changed');
+        }
+        const srcView = view.subarray(beginOffset + ASTC_HEADER_LENGTH, beginOffset + size);
         if (endOffset > 0) {
-            const srcView = new Uint8Array(buffer, byteOffset, length);
             const dstView = new Uint8Array(out._data!.byteLength + srcView.byteLength);
             dstView.set(out._data as Uint8Array);
             dstView.set(srcView, out._data!.byteLength);
-            out._data  = dstView;
+            out._data = dstView;
             out.mipmapLevelDataSize![levelIndex] = length;
         } else {
-            out._data = new Uint8Array(buffer, byteOffset);
+            out._data = srcView;
         }
-        out.width = levelIndex > 0 ? out.width : header[ASTC_HEADER_SIZE_X_BEGIN] + (header[ASTC_HEADER_SIZE_X_BEGIN + 1] << 8)
-                + (header[ASTC_HEADER_SIZE_X_BEGIN + 2] << 16);
-        out.height = levelIndex > 0 ? out.height : header[ASTC_HEADER_SIZE_Y_BEGIN] + (header[ASTC_HEADER_SIZE_Y_BEGIN + 1] << 8)
-                + (header[ASTC_HEADER_SIZE_Y_BEGIN + 2] << 16);
+        if (levelIndex === 0) {
+            out.width = width; out.height = height;
+        }
         out.format = format;
     }
 
@@ -606,7 +589,7 @@ export class ImageAsset extends Asset {
      * @zh 此图像资源是否为压缩像素格式。
      */
     get isCompressed (): boolean {
-        return (this._format >= PixelFormat.RGB_ETC1 && this._format <= PixelFormat.RGBA_ASTC_12x12)
+        return !!FormatInfos[this._format]?.isCompressed || (this._format >= PixelFormat.RGB_ETC1 && this._format <= PixelFormat.RGBA_ASTC_12x12)
         || (this._format >= PixelFormat.RGB_A_PVRTC_2BPPV1 && this._format <= PixelFormat.RGBA_ETC1);
     }
 

@@ -1,0 +1,55 @@
+{
+  "schema": "u02-known-webgl2-multipass-native-observation/1",
+  "sourceCommit": "da4940be779a072b11468adcf79b8e5d939f7625",
+  "observationBase": "3138ec4a8488c6d03fa1edfddc205738d55578f2",
+  "buildCounter": 336,
+  "sdkSHA256": "7b41f91aa3f35010ef99b563aab011b6d26737858a9dc3f1aea80359d2f77be7",
+  "browserVersion": "151.0.7922.34",
+  "chromeSHA256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f",
+  "nativeBackend": "WebGL2 SwiftShader software",
+  "scope": "Application-known real multi-pass Material plus dependent offscreen camera; existing PipelineStateManager explicit synchronous known packet preflight API. No arbitrary scene-graph enumeration or native async GL compilation.",
+  "actual": "26/26 native assertions including shared HTTP asset with independent subscriber abort/survival, failed second program compile (no draw), retry shared base program/PSO, three real links before any frame; 3 complete frames, nine native draws and two distinct render-pass hash identities, A-B-A producer framebuffer identities differ, consumer stable, zero first/resize/restored-frame new shader compilation. Native 106496 binary RGBA8/float32 elements and six PNGs exactly equal independent oracle, original A-B-A binary both targets exact. Final ownership detach/unbind/dispose and last asset release true.",
+  "failureDiagnostic": {
+    "code": "AIR_E_SHADER_COMPILE",
+    "stage": "fragment",
+    "sourceSHA256": "809ede338500a46f4f05085f3cbe15e79b028a6a3a2e0cfff311fad52c183baf",
+    "nativeLine": 19,
+    "expectedPositiveControl": "The invalid overlay was a deliberate ordinary shader error. Fixture initially mistakenly expected all three links on retry; actual prior base shared, so scope requires same PSO/typed shader identity and exactly three total successful native links."
+  },
+  "nativeStageSourceHashes": 8,
+  "negativeControls": {
+    "skipBlend": 4096,
+    "wrongBlend75Pct": 4096,
+    "consumerBeforeProducer": 6144,
+    "wrongConsumerChannelMap": 8192
+  },
+  "artifactFreeze": {
+    "entries": 79,
+    "changed": 0
+  },
+  "appClosed": "released",
+  "formalGate": "NOT_RUN",
+  "excluded": [
+    "automatic full-scene arbitrary multipass or graph cold readiness",
+    "WebGPU compute/shadow/depth complete combined admission",
+    "worker-native compiler integration",
+    "native async WebGL2 and first physical presentation/performance",
+    "Firefox/WebKit/current canonical matrix/independent/physical sign-off"
+  ],
+  "evidenceSHA256": {
+    "native-readback.tar.gz": "c466db829bef6a3685e39ace5ce62c3e1656ebb9380919d928c7b83f03d300e6",
+    "initial-actual.json.gz": "fb6d3282d2d749b6e87d8dc2d07a2f138cee0bd903aa541b6f3046d45ab0ed47",
+    "probe.mjs": "eab7423c5f5740829ff643213939bd0d3f416e6fcbd56458b19e7ef5f43295c5",
+    "runner.py": "e7ba878ff37b09961844934ad59457f547e539d70058769cb0698eedc73bfe62",
+    "intermediate-actual.json.gz": "dd4fabfe1cd0bbe8fcdff6d0df0e46a65909679a1bc0861bd3663c1af22da8fa",
+    "index.html": "54b8c5cfee9b9db71abe4a8f0ed701af1ca872e341bde1be4a479088ffb7a601",
+    "independent-oracle.py": "746620225826f846ed91a00cab0527a9da3aea54542480a34844f21041bbb544",
+    "independent-oracle.json": "eaabbe2c6279c6028fdaf876d40658117618f60752fcae58875a77d74ad33f2c",
+    "final-actual.json.gz": "e8f5e0a8a0ea78b8b92e5b9903e8a00b75cab8e13be274e7098a68242ea5b909"
+  },
+  "uncompressedActualSHA256": {
+    "actual-initial.json": "aff13693b9f879921410c9fea68894ea8ced0371d816a5c5ca7cbdc28390e2dd",
+    "actual-second.json": "fa9d37ff9b5928f6163ab94304fb4ea3cbdf7a51b4ef23be2baf321d21aafbf1",
+    "actual-final.json": "d30da58bfd6be61d9701ab286365f9147b2764b5eb2a90ce3d88cb5ba5f122f1"
+  }
+}

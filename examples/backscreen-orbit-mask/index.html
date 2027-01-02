@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+        Transit • back-screen orbit mask</title
+    ><style>
+        :root {
+            color-scheme: dark;
+            background: #0b1521;
+            color: #e2efea;
+            font: 15px/1.45 system-ui;
+        }
+        body {
+            max-width: 50rem;
+            margin: 4vh auto;
+            padding: 0 1rem;
+        }
+        small {
+            color: #a8c6b6;
+            letter-spacing: 0.18em;
+        }
+        h1 {
+            font: 500 3.2rem/1 Georgia;
+            margin: 0.25em 0;
+        }
+        .frame {
+            width: min(364px, 100%);
+            aspect-ratio: 364/384;
+            position: relative;
+            overflow: hidden;
+            border-radius: 22px;
+            outline: 1px solid #516165;
+            touch-action: none;
+        }
+        #stage {
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+        }
+        main {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.6rem;
+        }
+        aside {
+            max-width: 20rem;
+            flex: 1 1 12rem;
+        }
+        select,
+        button,
+        input {
+            font: inherit;
+        }
+        select,
+        button {
+            background: #203b45;
+            color: #dbf1e0;
+            border: 1px solid #577179;
+            border-radius: 6px;
+            padding: 0.35em 0.6em;
+        }
+        output {
+            display: block;
+            color: #a4ddc9;
+        }
+        a {
+            color: #abd4df;
+        }
+        label {
+            display: block;
+            margin: 0.75em 0;
+        }
+    </style>
+    <small>BACK-SCREEN INTERACTION / EX04</small>
+    <h1>Transit</h1>
+    <p>
+        A live stencil aperture reveals a procedurally drawn orbital landscape. Touch the lit area, then try the dark
+        center or an occluded sector.
+    </p>
+    <main>
+        <div class="frame" id="host"><canvas id="stage" width="364" height="384"></canvas></div>
+        <aside>
+            <label
+                >Aperture
+                <select id="shape">
+                    <option value="ring">Orbital ring</option>
+                    <option value="sector">Sector</option>
+                    <option value="circle">Disk</option>
+                </select></label
+            >
+            <label>Sector sweep <input id="sweep" type="range" min="30" max="335" value="240" /></label>
+            <label><input id="nested" type="checkbox" /> Nested left window</label>
+            <label>Star seed <input id="seed" type="number" min="1" max="9999" value="17" /></label>
+            <p><button id="switch">Switch sky</button> <button id="reset">Reset</button></p>
+            <output id="status" aria-live="polite">Loading…</output>
+            <p><a href="?backend=webgl2">WebGL2</a> · <a href="?backend=webgpu">WebGPU</a></p>
+        </aside>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+</html>

@@ -1,0 +1,104 @@
+{
+  "id": "metaball-isosurface",
+  "title": "Pelagic Forms | Metaball Isosurface",
+  "description": "Ten merging metaballs and a soft-liquid alternative on an owned native indexed mesh.",
+  "category": "rendering",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "status": "draft",
+  "specStatus": "draft",
+  "requiresDevTools": false,
+  "apiClaims": ["createAirApp", "AirMarchingMesh", "MeshRenderer", "createStepClock"],
+  "capabilities": ["rendering"],
+  "benchmarkRefs": [],
+  "recipeRefs": [],
+  "learning": {
+    "goal": "Ten merging metaballs and a soft-liquid alternative on an owned native indexed mesh.",
+    "points": [
+      "Field and native indexed geometry change",
+      "Bounded ripple sheet replaces the ten-body field",
+      "Deterministic initial photograph and physics state return"
+    ]
+  },
+  "api": {
+    "primary": ["createAirApp", "AirMarchingMesh"],
+    "supporting": ["MeshRenderer", "createStepClock"],
+    "claims": ["createAirApp", "AirMarchingMesh", "MeshRenderer", "createStepClock"],
+    "evidence": [
+      {
+        "api": "createAirApp",
+        "source": "src/main.js",
+        "sourceLocation": "L8",
+        "validator": "visible-frame"
+      },
+      {
+        "api": "AirMarchingMesh",
+        "source": "src/main.js",
+        "sourceLocation": "L62",
+        "validator": "visible-frame"
+      },
+      {
+        "api": "MeshRenderer",
+        "source": "src/main.js",
+        "sourceLocation": "L44",
+        "validator": "visible-frame"
+      },
+      {
+        "api": "createStepClock",
+        "source": "src/main.js",
+        "sourceLocation": "L57",
+        "validator": "visible-frame"
+      }
+    ],
+    "forbiddenShortcut": [
+      "No Canvas2D or prerecorded image stand-in",
+      "No physical-performance claims from software rendering"
+    ]
+  },
+  "effect": {
+    "functional": "Ten merging metaballs and a soft-liquid alternative on an owned native indexed mesh.",
+    "visual": "Ten merging metaballs and a soft-liquid alternative on an owned native indexed mesh."
+  },
+  "ready": {
+    "validators": ["scene-ready"]
+  },
+  "assets": [],
+  "license": {
+    "assets": "Original procedural fields and artwork; no external assets."
+  },
+  "scene": {
+    "expectedGraph": {
+      "nodes": ["Surface camera", "Ten-source native indexed surface", "Graphite plinth"]
+    }
+  },
+  "interaction": {
+    "steps": [
+      {
+        "action": "Drag across the surface",
+        "expected": "Field and native indexed geometry change"
+      },
+      {
+        "action": "Switch to Soft liquid pool",
+        "expected": "Bounded ripple sheet replaces the ten-body field"
+      },
+      {
+        "action": "Reset",
+        "expected": "Deterministic initial photograph and physics state return"
+      }
+    ]
+  },
+  "validation": {
+    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
+    "interaction": ["frame-diff"],
+    "visual": ["visible-frame"],
+    "lifecycle": [],
+    "capability": []
+  },
+  "coverage": {
+    "benchmarkRefs": [],
+    "recipeRefs": []
+  },
+  "screenshot": {
+    "target": "#GameCanvas"
+  }
+}

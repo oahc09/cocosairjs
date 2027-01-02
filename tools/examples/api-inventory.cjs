@@ -14,7 +14,12 @@ if (!out) throw new Error('Use --out=PATH for a trial or --write for the canonic
 const source = fs.readFileSync(dts, 'utf8');
 const ast = ts.createSourceFile(dts, source, ts.ScriptTarget.Latest, true);
 if (ast.parseDiagnostics.length) throw new Error(`declaration parse errors: ${ast.parseDiagnostics.length}`);
-const { typeOnlyClassExports, namespaceValueAliases, resolveAliasTarget } = require('./type-only-class-exports.cjs');
+const {
+    typeOnlyClassExports,
+    namespaceValueAliases,
+    resolveAliasTarget,
+    selfModuleValueAliases,
+} = require('./type-only-class-exports.cjs');
 const typeOnlyClasses = typeOnlyClassExports(ast);
 
 const core =
@@ -175,15 +180,21 @@ function visit(statements, prefix = '') {
 }
 
 visit(ast.statements);
-aliases.push(...namespaceValueAliases(ast));
+aliases.push(...namespaceValueAliases(ast), ...selfModuleValueAliases(ast));
 for (const binding of aliases) {
     const { alias, node } = binding;
     const target = resolveAliasTarget(binding, units);
     const original = target && units[target];
-    if (!original) continue;
-    add(alias, original.kind, node);
+    if (!original || (binding.selfModule && (original.typeOnly || original.tier === 'internal'))) continue;
+    if (binding.selfModule && !units[alias]) {
+        // The canonical declaration remains responsible for coverage; the second
+        // export name is not a distinct runtime operation.
+        units[alias] = { ...original, tier: 'supporting', coverageRequired: false, aliasOf: target };
+    } else {
+        add(alias, original.kind, node);
+    }
     for (const [name, member] of Object.entries(units)) {
-        if (!name.startsWith(`${target}.`)) continue;
+        if (!name.startsWith(`${target}.`) || (binding.selfModule && member.tier === 'internal')) continue;
         const aliasedName = alias + name.slice(target.length);
         if (units[aliasedName]) continue;
         units[aliasedName] = {

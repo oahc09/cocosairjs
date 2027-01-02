@@ -1,0 +1,213 @@
+{
+  "scope": "U04 live same-Mesh dynamic normal/UV removal/re-add and odd uint16 count; not context restore nor full morph feature",
+  "actualBefore": {
+    "chromium": "158.0.8127.0",
+    "sdkSha256": "1e5dedf2c2ca5fa2212ea8a49002f30cfbb9da95f96f00843d15a96de1ec275f",
+    "rows": [
+      {
+        "receipt": {
+          "backend": "webgl2",
+          "rows": [
+            {
+              "name": "initial normal plus UV mesh",
+              "status": "PASS",
+              "count": 304,
+              "center": 13.894736842105264,
+              "error": 0,
+              "attributes": [
+                "a_position",
+                "a_normal",
+                "a_texCoord"
+              ],
+              "meshIdentity": true,
+              "iaChanged": false
+            },
+            {
+              "name": "same layout updates positions without replacing IA",
+              "status": "PASS",
+              "count": 304,
+              "center": 25.105263157894736,
+              "error": 0,
+              "attributes": [
+                "a_position",
+                "a_normal",
+                "a_texCoord"
+              ],
+              "meshIdentity": true,
+              "iaChanged": false
+            },
+            {
+              "name": "remove normal and UV on live shared mesh",
+              "status": "FAIL",
+              "count": 304,
+              "center": 25.105263157894736,
+              "error": 0,
+              "attributes": [
+                "a_position",
+                "a_normal",
+                "a_texCoord"
+              ],
+              "meshIdentity": false,
+              "iaChanged": false
+            },
+            {
+              "name": "restore normal and UV without changing Mesh identity",
+              "status": "FAIL",
+              "count": 304,
+              "center": 25.105263157894736,
+              "error": 0,
+              "attributes": [
+                "a_position",
+                "a_normal",
+                "a_texCoord"
+              ],
+              "meshIdentity": false,
+              "iaChanged": false
+            }
+          ]
+        },
+        "errors": [],
+        "external": []
+      },
+      {
+        "error": "WEBGPU_BUFFER_UPDATE_RANGE",
+        "errors": [
+          "WEBGPU_BUFFER_UPDATE_RANGE"
+        ],
+        "external": []
+      }
+    ]
+  },
+  "baselineEngineSource": "e891c255572dca0584c59ea8f5fbc1f6fcb8e488",
+  "focusedCpu": "3 suites10/10 including existing dynamic index and UBO view tests",
+  "verification": "All actual browser cases passed on same-source SwiftShader; no physical GPU qualification.",
+  "finalSource": "b55ef7fd76fd5f4a8c35cf2650efca9b0482745a",
+  "actualAfter": {
+    "chromium": "158.0.8127.0",
+    "sdkSha256": "3b1404cdb646d931f850dc6ec41d9a4c30848cd4218c1b56b167bb731cc517ba",
+    "rows": [
+      {
+        "receipt": {
+          "backend": "webgl2",
+          "rows": [
+            {
+              "name": "initial normal plus UV mesh",
+              "status": "PASS",
+              "count": 304,
+              "center": 13.894736842105264,
+              "error": 0,
+              "attributes": [
+                "a_position",
+                "a_normal",
+                "a_texCoord"
+              ],
+              "meshIdentity": true,
+              "iaChanged": false
+            },
+            {
+              "name": "same layout updates positions without replacing IA",
+              "status": "PASS",
+              "count": 304,
+              "center": 25.105263157894736,
+              "error": 0,
+              "attributes": [
+                "a_position",
+                "a_normal",
+                "a_texCoord"
+              ],
+              "meshIdentity": true,
+              "iaChanged": false
+            },
+            {
+              "name": "remove normal and UV on live shared mesh",
+              "status": "PASS",
+              "count": 304,
+              "center": 49.10526315789474,
+              "error": 0,
+              "attributes": [
+                "a_position"
+              ],
+              "meshIdentity": true,
+              "iaChanged": true
+            },
+            {
+              "name": "restore normal and UV without changing Mesh identity",
+              "status": "PASS",
+              "count": 304,
+              "center": 13.894736842105264,
+              "error": 0,
+              "attributes": [
+                "a_position",
+                "a_normal",
+                "a_texCoord"
+              ],
+              "meshIdentity": true,
+              "iaChanged": true
+            }
+          ]
+        },
+        "errors": [],
+        "external": []
+      },
+      {
+        "receipt": {
+          "backend": "webgpu",
+          "rows": [
+            {
+              "name": "initial normal plus UV mesh",
+              "status": "PASS",
+              "count": 304,
+              "center": 13.894736842105264,
+              "attributes": [
+                "a_position",
+                "a_normal",
+                "a_texCoord"
+              ],
+              "meshIdentity": true,
+              "iaChanged": false
+            },
+            {
+              "name": "same layout updates positions without replacing IA",
+              "status": "PASS",
+              "count": 304,
+              "center": 25.105263157894736,
+              "attributes": [
+                "a_position",
+                "a_normal",
+                "a_texCoord"
+              ],
+              "meshIdentity": true,
+              "iaChanged": false
+            },
+            {
+              "name": "remove normal and UV on live shared mesh",
+              "status": "PASS",
+              "count": 304,
+              "center": 49.10526315789474,
+              "attributes": [
+                "a_position"
+              ],
+              "meshIdentity": true,
+              "iaChanged": true
+            },
+            {
+              "name": "restore normal and UV without changing Mesh identity",
+              "status": "PASS",
+              "count": 304,
+              "center": 13.894736842105264,
+              "attributes": [
+                "a_position",
+                "a_normal",
+                "a_texCoord"
+              ],
+              "meshIdentity": true,
+              "iaChanged": true
+            }
+          ]
+        },
+        "errors": [],
+        "external": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,403 @@
+{
+  "timestamp": "2026-12-31T17:25:57.174Z",
+  "completed": true,
+  "passed": true,
+  "subset": true,
+  "scope": "asset-free chromium native first-three empty solid-color frames and post UBO binding; not release acceptance",
+  "browserEngine": "chromium",
+  "sourceBindingScope": "explicit-archived-bundle",
+  "bundle": {
+    "path": "../upstream-1231-sdk-gaussian-marching-grouped/cocosair.module.js",
+    "sha256": "4374e6ef221cdea37d4e2346e1ca1d3d8ece1653bdd80d245c78d77a97717654"
+  },
+  "fingerprints": {
+    "../upstream-1231-sdk-gaussian-marching-grouped/cocosair.module.js": "4374e6ef221cdea37d4e2346e1ca1d3d8ece1653bdd80d245c78d77a97717654",
+    "tools/verify/hdr-empty-post.cjs": "ff8682144e36b41bfb2b856fa8b93f8db3405161cfa4dffd213f6c53f501815c",
+    "test/fixtures/hdr-empty-post/main.js": "0c1c6802fef4b07e517b59743a1c411daa9f377dacf958a6cbf30af30bf0c1e4",
+    "test/fixtures/hdr-empty-post/index.html": "c64d670899feb8ba14fcaea7825743193b16715b18ae29191d73cd040f6b39d7",
+    "../upstream-1231-sdk-gaussian-marching-grouped/cocosair.module.js.sources.json": "b5d074b98851c440321a77339a32800b46b9c4ba8ddd5213d9138888572003ef",
+    "../upstream-1231-sdk-gaussian-marching-grouped/cocosair.module.js.map": "c048f884e35344e3e3543de88f989770c3aedc0f9df02d88dd402bdff4f7c677"
+  },
+  "messages": [
+    {
+      "type": "log",
+      "text": "Cannot access game frame or container."
+    },
+    {
+      "type": "timeEnd",
+      "text": "Init Base: 1.462890625 ms"
+    },
+    {
+      "type": "timeEnd",
+      "text": "Init Infrastructure: 37.51318359375 ms"
+    },
+    {
+      "type": "warning",
+      "text": "[Spine]: 该构建未部署 spine 运行时资产（external:emscripten/spine/... 不在引擎快照内）。 代码闭包与类型面已回归，但 SkeletonData 无法创建；如需 spine 渲染，请按 docs/notes/spine-asset-sourcing.md 落位 wasm/asm 产物。"
+    },
+    {
+      "type": "timeEnd",
+      "text": "Init SubSystem: 7.010009765625 ms"
+    },
+    {
+      "type": "timeEnd",
+      "text": "Init Project: 9.089111328125 ms"
+    },
+    {
+      "type": "info",
+      "text": "[Cocos AIR] v1.0.0 (r100) | Cocos Engine v4.0.0 | Build 202701010122 #312"
+    },
+    {
+      "type": "timeEnd",
+      "text": "InitScene: 0.0439453125 ms"
+    },
+    {
+      "type": "timeEnd",
+      "text": "AttachPersist: 0.003173828125 ms"
+    },
+    {
+      "type": "timeEnd",
+      "text": "AutoRelease: 0.123046875 ms"
+    },
+    {
+      "type": "timeEnd",
+      "text": "Destroy: 0.380859375 ms"
+    },
+    {
+      "type": "timeEnd",
+      "text": "Activate: 5.4130859375 ms"
+    },
+    {
+      "type": "warning",
+      "text": "[.WebGL-0x11c003c1400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "type": "warning",
+      "text": "[.WebGL-0x11c003c1400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "type": "warning",
+      "text": "[.WebGL-0x11c003c1400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "type": "warning",
+      "text": "[.WebGL-0x11c003c1400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    }
+  ],
+  "errors": [],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:45037/",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:45037/main.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:45037/engine.js",
+      "status": 200
+    }
+  ],
+  "screenshots": [
+    "first-three-frames.png"
+  ],
+  "sourceBinding": {
+    "file": "src/air/rendering/screen-effect.ts",
+    "matchesCurrentSource": true,
+    "sourceSHA256": "a8debfa1296164f70f1f6063d1d96513bc3bd0bad9ebb4b3bfd9b781c8c54681",
+    "manifestBundleMatches": true,
+    "manifestMapMatches": true,
+    "sourceMapSHA256": "c048f884e35344e3e3543de88f989770c3aedc0f9df02d88dd402bdff4f7c677"
+  },
+  "sourceBindingPassed": true,
+  "browserLaunch": {
+    "executablePath": "/tmp/upstream-1231-chromium/bin/chromium",
+    "args": [
+      "--use-gl=angle",
+      "--enable-unsafe-swiftshader",
+      "--disable-gpu-sandbox",
+      "--use-angle=swiftshader"
+    ]
+  },
+  "browserVersion": "158.0.8127.0",
+  "result": {
+    "state": "done",
+    "draws": [
+      {
+        "frame": 1,
+        "name": "drawElements",
+        "args": [
+          4,
+          6,
+          5123,
+          0
+        ],
+        "blocks": [
+          {
+            "name": "Constants",
+            "binding": 11,
+            "bound": true,
+            "vertex": false,
+            "fragment": true
+          }
+        ],
+        "error": 0
+      },
+      {
+        "frame": 2,
+        "name": "drawElements",
+        "args": [
+          4,
+          6,
+          5123,
+          0
+        ],
+        "blocks": [
+          {
+            "name": "Constants",
+            "binding": 11,
+            "bound": true,
+            "vertex": false,
+            "fragment": true
+          }
+        ],
+        "error": 0
+      },
+      {
+        "frame": 3,
+        "name": "drawElements",
+        "args": [
+          4,
+          6,
+          5123,
+          0
+        ],
+        "blocks": [
+          {
+            "name": "Constants",
+            "binding": 11,
+            "bound": true,
+            "vertex": false,
+            "fragment": true
+          }
+        ],
+        "error": 0
+      }
+    ],
+    "errors": [],
+    "checks": [
+      {
+        "name": "No model or skybox draw before post",
+        "pass": true,
+        "actual": 0
+      },
+      {
+        "name": "Exactly three first-frame output draws",
+        "pass": true,
+        "actual": 3
+      },
+      {
+        "name": "Frame 1: draw GL error",
+        "pass": true,
+        "actual": 0
+      },
+      {
+        "name": "Frame 1: all active blocks bound",
+        "pass": true,
+        "actual": [
+          {
+            "name": "Constants",
+            "binding": 11,
+            "bound": true,
+            "vertex": false,
+            "fragment": true
+          }
+        ]
+      },
+      {
+        "name": "Frame 2: draw GL error",
+        "pass": true,
+        "actual": 0
+      },
+      {
+        "name": "Frame 2: all active blocks bound",
+        "pass": true,
+        "actual": [
+          {
+            "name": "Constants",
+            "binding": 11,
+            "bound": true,
+            "vertex": false,
+            "fragment": true
+          }
+        ]
+      },
+      {
+        "name": "Frame 3: draw GL error",
+        "pass": true,
+        "actual": 0
+      },
+      {
+        "name": "Frame 3: all active blocks bound",
+        "pass": true,
+        "actual": [
+          {
+            "name": "Constants",
+            "binding": 11,
+            "bound": true,
+            "vertex": false,
+            "fragment": true
+          }
+        ]
+      },
+      {
+        "name": "Frame 1: float source",
+        "pass": true,
+        "actual": [
+          0.501953125,
+          0.2509765625,
+          0.12548828125,
+          1
+        ]
+      },
+      {
+        "name": "Frame 1: ACES sRGB output",
+        "pass": true,
+        "actual": [
+          206,
+          165,
+          115,
+          255
+        ]
+      },
+      {
+        "name": "Frame 1: readback GL error",
+        "pass": true,
+        "actual": 0
+      },
+      {
+        "name": "Frame 2: float source",
+        "pass": true,
+        "actual": [
+          0.501953125,
+          0.2509765625,
+          0.12548828125,
+          1
+        ]
+      },
+      {
+        "name": "Frame 2: ACES sRGB output",
+        "pass": true,
+        "actual": [
+          206,
+          165,
+          115,
+          255
+        ]
+      },
+      {
+        "name": "Frame 2: readback GL error",
+        "pass": true,
+        "actual": 0
+      },
+      {
+        "name": "Frame 3: float source",
+        "pass": true,
+        "actual": [
+          0.501953125,
+          0.2509765625,
+          0.12548828125,
+          1
+        ]
+      },
+      {
+        "name": "Frame 3: ACES sRGB output",
+        "pass": true,
+        "actual": [
+          206,
+          165,
+          115,
+          255
+        ]
+      },
+      {
+        "name": "Frame 3: readback GL error",
+        "pass": true,
+        "actual": 0
+      },
+      {
+        "name": "Final GL error",
+        "pass": true,
+        "actual": 0
+      }
+    ],
+    "drawsBeforePost": 0,
+    "samples": [
+      {
+        "frame": 1,
+        "source": [
+          0.501953125,
+          0.2509765625,
+          0.12548828125,
+          1
+        ],
+        "output": [
+          206,
+          165,
+          115,
+          255
+        ],
+        "error": 0
+      },
+      {
+        "frame": 2,
+        "source": [
+          0.501953125,
+          0.2509765625,
+          0.12548828125,
+          1
+        ],
+        "output": [
+          206,
+          165,
+          115,
+          255
+        ],
+        "error": 0
+      },
+      {
+        "frame": 3,
+        "source": [
+          0.501953125,
+          0.2509765625,
+          0.12548828125,
+          1
+        ],
+        "output": [
+          206,
+          165,
+          115,
+          255
+        ],
+        "error": 0
+      }
+    ],
+    "finalError": 0,
+    "expectedSource": [
+      0.5019607843137255,
+      0.25098039215686274,
+      0.12549019607843137,
+      1
+    ],
+    "expectedOutput": [
+      206,
+      165,
+      115,
+      255
+    ],
+    "passed": true
+  },
+  "inputsUnchanged": true,
+  "shutdown": "browser.close acknowledged; OS ECHILD not measured; focused non-canonical run"
+}

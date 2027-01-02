@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Texture archive • volume studio</title
+    ><style>
+        :root {
+            color-scheme: dark;
+            background: #101b23;
+            color: #e9f0e8;
+            font: 16px/1.5 system-ui;
+        }
+        body {
+            max-width: 60rem;
+            margin: auto;
+            padding: 5vh 4vw;
+        }
+        small {
+            letter-spacing: 0.16em;
+            color: #94c8af;
+        }
+        h1 {
+            font: 500 clamp(2.4rem, 7vw, 4.4rem)/1 Georgia;
+            margin: 0.3em 0;
+        }
+        .deck {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+            gap: 1rem;
+        }
+        figure {
+            margin: 0;
+            padding: 0.7em;
+            background: #1c323f;
+            border-radius: 0.5em;
+        }
+        canvas.plate {
+            width: 100%;
+            image-rendering: pixelated;
+        }
+        figcaption {
+            font: 13px monospace;
+        }
+        a {
+            color: #a8e1cd;
+        }
+        button,
+        select,
+        input {
+            font: inherit;
+            background: #28434b;
+            color: inherit;
+            padding: 0.4em;
+            border: 1px solid #527278;
+            border-radius: 0.3em;
+        }
+        p.controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5em;
+        }
+        output {
+            display: block;
+            min-height: 2em;
+            color: #c6df9e;
+        }
+        #engine {
+            width: 8px;
+            height: 8px;
+            position: fixed;
+            left: -16px;
+        }
+    </style>
+    <small>FIELD NOTES / EX02 • STUDIO</small>
+    <h1>Inside the texture</h1>
+    <p>
+        These plates are native GPU readbacks, not the upload buffers. Each two-level archive keeps four slices at level
+        zero; in the volume, depth shrinks at level one.
+    </p>
+    <p>
+        <a href="./index.html">Eight-slice archive</a> · <a href="?renderer=webgl2">WebGL2</a> ·
+        <a href="?renderer=webgpu">WebGPU</a>
+    </p>
+    <p class="controls">
+        <label
+            >Shape
+            <select id="kind">
+                <option>array</option>
+                <option>volume</option>
+            </select></label
+        >
+        <label
+            >Mip
+            <select id="mip">
+                <option>0</option>
+                <option>1</option>
+            </select></label
+        ><label>Seed <input id="seed" type="number" min="0" max="255" value="37" /></label>
+        <button id="reset">Reset</button><button id="edit">Edit middle pair</button>
+    </p>
+    <p><a id="materials" href="./materials.html">Open the two-scene material handoff →</a></p>
+    <script>
+        document.getElementById('materials').search = location.search;
+    </script>
+    <div class="deck" id="deck"></div>
+    <p class="controls">
+        <button id="handoff">Handoff A → B ×100</button><button id="formats">Inspect KTX2 / ASTC</button>
+    </p>
+    <output id="status" aria-live="polite">Starting engine…</output
+    ><canvas id="engine" width="8" height="8"></canvas>
+    <script type="module" src="./studio.mjs"></script>
+</html>

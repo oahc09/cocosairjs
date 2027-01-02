@@ -818,6 +818,15 @@ primitive-restart token, so a triangle referencing that vertex disappears withou
 The width is chosen by the indices used, not by the total vertex count. Indices up to 65534
 remain 16-bit; dynamic geometry with explicit index widths is unchanged.
 
+### 2027-01-01 exclusive-owned isosurface dynamic uploads (U09)
+
+The existing Mesh.updateSubMesh preflight and geometry-commit path now optionally diffs the
+CPU-owned stream against its authoritative shadow, issuing contiguous four-byte-aligned dirty
+writes, grouped by complete changed vertex elements and aligned triangle-index groups to avoid fragmented scalar writes. External native writes are expressly excluded from that opt-in ownership contract.
+Newly visible tails always upload; odd uint16 index tails use the existing implicit native
+padding path. The ordinary caller's full-stream behavior, buffer/layout generation and static
+merge are unchanged. This enables indexed Marching Cubes on the native dynamic Mesh.
+
 ## Accurate sphere / frustum intersections
 
 The fast plane-only predicate is unchanged. For a finite convex frustum, the accurate query tests face projections and finite edge segments (including endpoints); it counts tangency as contact. Testing one point offset from the sphere center for each plane could reject a sphere that actually crossed a frustum edge. Regression: `test/smoke/sphere-frustum-accurate.test.ts`.

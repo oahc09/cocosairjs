@@ -1,0 +1,34 @@
+{
+  "sdkSha256": "44db1f5f8c43330c9e201d7cb5d47e8f930be40ab0d6fe698b49f67607a3694e",
+  "binding": {
+    "compared": 1092,
+    "mismatches": [],
+    "matches": true,
+    "receiptSha256": "c908547c47a5032f61ac0cbf64c46bf176858d7f36225d251e2572bbd1757887",
+    "origin": "compiler-map"
+  },
+  "rows": [
+    {
+      "backend": "webgpu",
+      "viewport": {
+        "width": 640,
+        "height": 400
+      },
+      "errors": [
+        "Cannot read properties of undefined (reading 'blocks')"
+      ],
+      "warnings": [],
+      "external": [],
+      "shots": [
+        {
+          "name": "failure",
+          "sha256": "99c00c7c983f090c49cdca0d9329a8d8f93a080295d22035af9c4ce7659245ce",
+          "bytes": 1599
+        }
+      ],
+      "steps": [],
+      "failure": "TypeError: Cannot read properties of undefined (reading 'blocks')\n    at makeDescriptorSetLayoutData (http://127.0.0.1:40041/build/cocosair.module.js:133083:35)\n    at buildProgramData (http://127.0.0.1:40041/build/cocosair.module.js:138210:22)\n    at WebProgramLibrary.addEffect (http://127.0.0.1:40041/build/cocosair.module.js:138412:11)\n    at EffectAsset._registerPrograms (http://127.0.0.1:40041/build/cocosair.module.js:31652:18)\n    at EffectAsset.onLoaded (http://127.0.0.1:40041/build/cocosair.module.js:31636:12)\n    at http://127.0.0.1:40041/examples/sunlit-water-laboratory/src/main.js:207:12"
+    }
+  ],
+  "browser": "158.0.8127.0"
+}

@@ -1,0 +1,44 @@
+{
+  "completed": true,
+  "scope": "Same-source native WebGPU optical integration and Cocos camera scene, Chromium software GPU only",
+  "sourceBinding": {
+    "compared": 1080,
+    "mismatches": [],
+    "matches": true,
+    "receiptSha256": "f8057588e90d9bfedc7ebb4fac89c18f9ac944f1d9bdf16f6551faa129510e3c",
+    "origin": "compiler-map"
+  },
+  "sdkSha256": "8c362e6ec377f181910f9fc0cd801eaa4dac651acf6ba7aa130953ecd689f8b4",
+  "backends": [
+    {
+      "backend": "webgl2",
+      "errors": [],
+      "external": [],
+      "screenshots": [
+        {
+          "label": "explicit-fallback",
+          "sha256": "a8bd6eb72ee6b8e0780d76e226da040afcddb9ff1f53122529d7b1cb29e7b15d",
+          "distinctRGB": 17,
+          "nonBlack": 678
+        }
+      ],
+      "business": [],
+      "multiple": [],
+      "fallback": {
+        "capabilities": {
+          "native": false,
+          "fallback": "billboard-2d",
+          "reason": "WebGPU compute/storage texture and sampleable depth are required for native volume rendering"
+        },
+        "refused": "AIR_E_VOLUME_DEVICE",
+        "kind": "billboard-2d",
+        "opticalDepth": false,
+        "selfShadow": false,
+        "count": 109,
+        "paused": 109,
+        "glError": 0
+      }
+    }
+  ],
+  "browser": "158.0.8127.0"
+}

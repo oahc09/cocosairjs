@@ -1,0 +1,74 @@
+[
+  {
+    "old": "postprocessing/SSRPass.js",
+    "symbol": "SSRPass",
+    "new": "tsl/display/SSRNode.js",
+    "replacement": "ssr",
+    "equivalence": "not-equivalent; reflection radiance/coverage and node composition required",
+    "backend": "WebGPURenderer/TSL; not legacy WebGLRenderer; fallback not tested",
+    "example": "ssr(colorNode, depthNode, normalNode, { camera })"
+  },
+  {
+    "old": "postprocessing/GTAOPass.js",
+    "symbol": "GTAOPass",
+    "new": "tsl/display/GTAONode.js",
+    "replacement": "ao",
+    "equivalence": "node prepass normal/depth and builtinAOContext; not drop-in",
+    "backend": "WebGPURenderer/TSL; fallback not tested",
+    "example": "ao(depthNode, normalNode, camera)"
+  },
+  {
+    "old": "postprocessing/SSAOPass.js",
+    "symbol": "SSAOPass",
+    "new": "tsl/display/SSAONode.js",
+    "replacement": "ssao",
+    "equivalence": "depth/normal input, Vogel disk plus depth-aware blur; not same old renderer pass",
+    "backend": "WebGPURenderer/TSL; fallback not tested",
+    "example": "ssao(depthNode, normalNode, camera)"
+  },
+  {
+    "old": "postprocessing/SAOPass.js",
+    "symbol": "SAOPass",
+    "new": "tsl/display/GTAONode.js",
+    "replacement": "ao",
+    "equivalence": "no identical SAO replacement; proposed AO alternative only, frozen reference preserved",
+    "backend": "WebGPURenderer/TSL; fallback not tested",
+    "example": "ao(depthNode, normalNode, camera)"
+  },
+  {
+    "old": "postprocessing/TAARenderPass.js",
+    "symbol": "TAARenderPass",
+    "new": "tsl/display/TRAANode.js",
+    "replacement": "traa",
+    "equivalence": "requires beauty/depth/velocity/history, different temporal algorithm",
+    "backend": "WebGPURenderer/TSL; fallback not tested",
+    "example": "traa(colorNode, depthNode, velocityNode, camera)"
+  },
+  {
+    "old": "objects/Water2.js",
+    "symbol": "Water",
+    "new": "objects/Water2Mesh.js",
+    "replacement": "WaterMesh",
+    "equivalence": "flow/refraction/reflection options require separate migration",
+    "backend": "source explicitly only WebGPURenderer; fallback not tested",
+    "example": "new WaterMesh(new PlaneGeometry(2, 2))"
+  },
+  {
+    "old": "objects/Refractor.js",
+    "symbol": "Refractor",
+    "new": "three/tsl",
+    "replacement": "viewportSharedTexture",
+    "equivalence": "no identical legacy object; explicit refraction composition only",
+    "backend": "WebGPURenderer/TSL; fallback not tested",
+    "example": "viewportSharedTexture(uv())"
+  },
+  {
+    "old": "shaders/GammaCorrectionShader.js",
+    "symbol": "GammaCorrectionShader",
+    "new": "postprocessing/OutputPass.js",
+    "replacement": "OutputPass",
+    "equivalence": "actual final output tone mapping/color-space conversion; avoid double gamma",
+    "backend": "legacy WebGLRenderer EffectComposer OutputPass is present; runtime normal color case separate",
+    "example": "new OutputPass()"
+  }
+]

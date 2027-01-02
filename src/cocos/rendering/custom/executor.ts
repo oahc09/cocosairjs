@@ -33,6 +33,7 @@ import { cclegacy, RecyclePool } from '../../core';
 import intersect from '../../core/geometry/intersect';
 import { Sphere } from '../../core/geometry/sphere';
 import {
+    API,
     AccessFlagBit,
     Attribute,
     Buffer,
@@ -145,6 +146,14 @@ import { Pass, RenderScene } from '../../render-scene';
 import { WebProgramLibrary } from './web-program-library';
 import { recordCommand, RenderQueue as RenderExeQueue } from './web-pipeline-types';
 import { SpotLight, SphereLight } from '../../render-scene/scene';
+import { beginAirTransmissionMainView, hasAirTransmissionMainViewBinder, isAirTransmissionCaptureCamera } from '../../../air/rendering/transmission-pass-filter';
+import type { WebGPUPipelineState } from '../../gfx/webgpu/webgpu-pipeline-state';
+import type { PreparedRasterGraphResult } from './pipeline';
+import {
+    capturePreparedGraphStamp, capturePreparedPacketStamp, collectPreparedRasterPackets, preparedRasterError,
+    samePreparedStamp, validateSingleRasterRecipe,
+} from './prepared-raster-graph';
+import type { PreparedRasterPacket } from './prepared-raster-graph';
 
 class ResourceVisitor implements ResourceGraphVisitor {
     name: string;
@@ -1008,6 +1017,12 @@ class DeviceRenderPass implements RecordingInterface {
 
     postRecord (): void {}
 
+    /** Only used by the managed-offscreen exclusive preparation path before submitting. */
+    releaseAbandonedPreparedPass (): void {
+        this._framebuffer?.destroy();
+        this._renderPass.destroy();
+    }
+
     private _processRenderLayout (pass: RasterPass): void {
         for (const cv of pass.computeViews) {
             this._applyRenderLayout(cv);
@@ -1357,6 +1372,23 @@ class DeviceRenderScene implements RecordingInterface {
         }
     }
 
+    /** Use the same actual culling queue and real binding setup as record(), but
+     * do not apply a viewport, bind a command buffer, record a draw or submit. */
+    collectPreparedPackets (): PreparedRasterPacket[] {
+        const scene = this.sceneData, camera = this.camera;
+        if (this.blit || !scene || !camera || hasAirTransmissionMainViewBinder(camera)
+            || isAirTransmissionCaptureCamera(camera)) {
+            throw preparedRasterError('runtime blit/transmission/camera path is not admitted');
+        }
+        this._updateRenderData();
+        const culling = context.culling;
+        const query = culling.renderQueueQueryIndex.get(this.sceneID);
+        if (!query || !context.passDescriptorSet) throw preparedRasterError('missing actual native draw queue or bindings');
+        const queue = culling.renderQueues[query.renderQueueTarget];
+        if (!queue) throw preparedRasterError('missing actual culling queue');
+        return collectPreparedRasterPackets(queue, scene.flags, this._currentQueue.devicePass.framebuffer, context.passDescriptorSet);
+    }
+
     public record (): void {
         const devicePass = this._currentQueue.devicePass;
         const sceneCulling = context.culling;
@@ -1388,7 +1420,8 @@ class DeviceRenderScene implements RecordingInterface {
         const graphSceneData = this.sceneData!;
         const isProbe = bool(graphSceneData.flags & SceneFlags.REFLECTION_PROBE);
         if (isProbe) rq.probeQueue.applyMacro();
-        rq.recordCommands(context.commandBuffer, this._renderPass, graphSceneData.flags);
+        const restore = isProbe || isShadowMap(graphSceneData) ? undefined : beginAirTransmissionMainView(this.camera);
+        try { rq.recordCommands(context.commandBuffer, this._renderPass, graphSceneData.flags); } finally { restore?.(); }
         if (isProbe) rq.probeQueue.removeMacro();
         if (graphSceneData.flags & SceneFlags.GEOMETRY) {
             this.camera!.geometryRenderer?.render(
@@ -1689,9 +1722,10 @@ export class Executor {
         context.resize(width, height);
     }
 
-    private _removeDeviceResource (): void {
+    private _removeDeviceResource (retainedTerminals?: Iterable<string>): void {
         const pipeline: any = context.pipeline;
         const resourceUses = pipeline.resourceUses;
+        if (retainedTerminals) { for (const name of retainedTerminals) resourceUses.push(name); }
         const deletes: string[] = [];
         const deviceTexs = context.deviceTextures;
         for (const [name, dTex] of deviceTexs) {
@@ -1733,6 +1767,7 @@ export class Executor {
     }
 
     execute (rg: RenderGraph): void {
+        if (this._preparingRasterGraph) throw preparedRasterError('another graph owns the executor', 'AIR_E_GRAPH_PREPARE_BUSY');
         context.renderGraph = rg;
         context.reset();
         const cmdBuff = context.commandBuffer;
@@ -1750,7 +1785,201 @@ export class Executor {
         context.device.queue.submit([cmdBuff]);
     }
 
+    /** Explicit ordinary offscreen graph path. Normal execute() stays synchronous.
+     * Every actual packet is collected from the runtime queue before opening a
+     * command buffer. No discovery draw, graph rebuild, or director/game update. */
+    async executePreparedRasterGraph (rg: RenderGraph, signal?: AbortSignal, timeoutMs = 15000): Promise<PreparedRasterGraphResult> {
+        if (this._preparingRasterGraph || context !== this._context) {
+            throw preparedRasterError('executor is busy or no longer owns the native context', 'AIR_E_GRAPH_PREPARE_BUSY');
+        }
+        if (context.device.gfxAPI !== API.WEBGPU || !cclegacy.game.isPaused()) {
+            throw preparedRasterError('requires paused WebGPU render-only use');
+        }
+        if (signal?.aborted) throw preparedRasterError('cancelled', 'AIR_E_GRAPH_PREPARE_ABORTED');
+        if (!Number.isInteger(timeoutMs) || timeoutMs <= 0 || timeoutMs > 120000) throw preparedRasterError('invalid deadline');
+        const recipe = validateSingleRasterRecipe(rg, context.resourceGraph);
+        const merge = rpMergeInfos.get(recipe.pass);
+        if (!merge?.needBeginRP || !merge.needEndRP) throw preparedRasterError('graph must be compiled and unmerged');
+        if (hasAirTransmissionMainViewBinder(recipe.scene.camera) || isAirTransmissionCaptureCamera(recipe.scene.camera!)) {
+            throw preparedRasterError('runtime transmission camera rebind');
+        }
+        const mine = this._context, driver = new AbortController();
+        let expired = false, allocation: DeviceRenderPass | undefined, submitted = false, recording = false;
+        const allocationHash = recipe.pass.hashValue;
+        let originalFailure: unknown;
+        const stampFrame = cclegacy.director.getTotalFrames();
+        const retainedPass = mine.devicePasses.get(allocationHash);
+        const oldTextures = new Map(mine.deviceTextures);
+        const oldBuffers = new Map(mine.deviceBuffers);
+        // A tentative preparation must never resize/destroy an already successful
+        // target or borrow an incompatible retained framebuffer. Normal execute()
+        // keeps its existing lifecycle; explicit callers may use a new name.
+        const expectedColors: Texture[] = [];
+        let expectedDepth: Texture | null = null;
+        for (const [name, view] of recipe.pass.rasterViews) {
+            const cached = oldTextures.get(name);
+            const desc = mine.resourceGraph.getDesc(mine.resourceGraph.vertex(name));
+            const texture = cached?.texture;
+            if (cached && (!texture || !texture.getTextureHandle() || texture.width !== desc.width
+                || texture.height !== desc.height || texture.format !== desc.format || texture.samples !== desc.sampleCount)) {
+                throw preparedRasterError('existing managed target differs; use a fresh terminal name');
+            }
+            if (retainedPass && !texture) {
+                throw preparedRasterError('retained framebuffer targets are no longer owned');
+            }
+            if (texture && view.attachmentType === AttachmentType.RENDER_TARGET) expectedColors.push(texture);
+            if (texture && view.attachmentType === AttachmentType.DEPTH_STENCIL) expectedDepth = texture;
+        }
+        if (retainedPass && (retainedPass.framebuffer.colorTextures.length !== expectedColors.length
+            || retainedPass.framebuffer.colorTextures.some((texture, i) => texture !== expectedColors[i])
+            || retainedPass.framebuffer.depthStencilTexture !== expectedDepth
+            || !retainedPass.framebuffer.width || !retainedPass.framebuffer.height)) {
+            throw preparedRasterError('retained framebuffer differs from managed target ownership');
+        }
+        this._preparingRasterGraph = true;
+        const abort = (): void => driver.abort();
+        signal?.addEventListener('abort', abort, { once: true });
+        const timer = setTimeout(() => { expired = true; driver.abort(); }, timeoutMs);
+        const checkCurrent = (): void => {
+            if (driver.signal.aborted) {
+                throw preparedRasterError(expired ? 'deadline elapsed' : 'cancelled',
+                    expired ? 'AIR_E_GRAPH_PREPARE_TIMEOUT' : 'AIR_E_GRAPH_PREPARE_ABORTED');
+            }
+            if (context !== mine || cclegacy.director.getTotalFrames() !== stampFrame || !cclegacy.game.isPaused()) {
+                throw preparedRasterError('native context or paused frame changed', 'AIR_E_GRAPH_PREPARE_STALE');
+            }
+        };
+        try {
+            checkCurrent();
+            const initialGraphStamp = capturePreparedGraphStamp(rg, mine.resourceGraph);
+            mine.renderGraph = rg;
+            mine.reset();
+            // Preserve the ordinary culling and resource construction. Additional
+            // lighting/instancing paths have been excluded, so do not upload them.
+            mine.culling.buildRenderQueues(rg, mine.layoutGraph, mine.pipelineSceneData);
+            // Do not apply ordinary whole-frame eviction before a tentative
+            // render owns its result. Other previously successful targets remain
+            // live until a successful terminal or ordinary graph execution.
+            const visitor = new PreRenderVisitor();
+            visitor.applyID(recipe.rasterID); visitor.rasterPass(recipe.pass);
+            if (!(visitor.currPass instanceof DeviceRenderPass)) throw preparedRasterError('no real raster allocation');
+            allocation = visitor.currPass;
+            visitor.applyID(recipe.queueID); visitor.queue(recipe.queue);
+            visitor.applyID(recipe.sceneID); visitor.scene(recipe.scene);
+            const queue = visitor.currQueue;
+            if (!(queue instanceof DeviceRenderQueue) || queue.renderScenes.length !== 1) {
+                throw preparedRasterError('runtime graph expanded beyond the admitted queue');
+            }
+            const scene = queue.renderScenes[0];
+            const packets = scene.collectPreparedPackets();
+            // Pass.update is normal renderer resource transfer, not graphics work.
+            for (const packet of packets) packet.pass.update();
+            const graphStamp = capturePreparedGraphStamp(rg, mine.resourceGraph);
+            if (!samePreparedStamp(initialGraphStamp, graphStamp)) {
+                throw preparedRasterError('graph changed during actual resource binding', 'AIR_E_GRAPH_PREPARE_STALE');
+            }
+            const packetStamp = capturePreparedPacketStamp(packets);
+            const preparations = packets.map((p) => PipelineStateManager.prepareRenderPipelineStateAsync(
+                mine.device, p.pass, p.shader, p.framebuffer, p.ia, p.global, p.local, driver.signal,
+            ).then((state) => ({ state, native: (state as WebGPUPipelineState).gpuPipelineState.nativePipeline })));
+            let nativeStates: Awaited<(typeof preparations)[number]>[];
+            try {
+                nativeStates = await Promise.all(preparations);
+            } catch (failure) {
+                driver.abort();
+                await Promise.all(preparations.map((task) => task.then(() => {}, () => {})));
+                if (expired || signal?.aborted) checkCurrent();
+                throw failure;
+            }
+            checkCurrent();
+            // Every selected shader/framebuffer/source/graph must still be this
+            // concrete packet. Re-collect the live queue and compare snapshots,
+            // including active material uniforms/IA and native attachment handles.
+            if (!samePreparedStamp(graphStamp, capturePreparedGraphStamp(rg, mine.resourceGraph))) {
+                throw preparedRasterError('graph/camera/model changed while preparing', 'AIR_E_GRAPH_PREPARE_STALE');
+            }
+            const currentPackets = scene.collectPreparedPackets();
+            if (!samePreparedStamp(packetStamp, capturePreparedPacketStamp(currentPackets))) {
+                throw preparedRasterError('actual draw packets changed while preparing', 'AIR_E_GRAPH_PREPARE_STALE');
+            }
+            // A second readiness query must be a cache hit for every exact
+            // packet. If another borrower changed native slot identity, reject
+            // rather than admitting a graph based on an obsolete result.
+            const handles = nativeStates.map((pso) => pso.native);
+            if (handles.some((native) => !native)) throw preparedRasterError('missing native PSO', 'AIR_E_GRAPH_PREPARE_STALE');
+            const rechecks = currentPackets.map((p) => PipelineStateManager.prepareRenderPipelineStateAsync(
+                mine.device, p.pass, p.shader, p.framebuffer, p.ia, p.global, p.local, driver.signal,
+            ));
+            let ready: PipelineState[];
+            try {
+                ready = await Promise.all(rechecks);
+            } catch (failure) {
+                driver.abort();
+                await Promise.all(rechecks.map((task) => task.then(() => {}, () => {})));
+                if (expired || signal?.aborted) checkCurrent();
+                throw failure;
+            }
+            checkCurrent();
+            if (ready.some((state, i) => state !== nativeStates[i].state
+                || (state as WebGPUPipelineState).gpuPipelineState.nativePipeline !== handles[i])
+                || !samePreparedStamp(graphStamp, capturePreparedGraphStamp(rg, mine.resourceGraph))
+                || !samePreparedStamp(packetStamp, capturePreparedPacketStamp(scene.collectPreparedPackets()))
+                || !rpMergeInfos.get(recipe.pass)?.needBeginRP || !rpMergeInfos.get(recipe.pass)?.needEndRP) {
+                throw preparedRasterError('native PSO or packet identity changed', 'AIR_E_GRAPH_PREPARE_STALE');
+            }
+            // No further await or user callback between readiness and the same
+            // actual prepared pass recording. DeviceRenderScene.record() sees
+            // its real global render data already installed.
+            recording = true;
+            mine.commandBuffer.begin();
+            allocation.record();
+            allocation.postRecord();
+            mine.commandBuffer.end();
+            mine.device.queue.submit([mine.commandBuffer]);
+            submitted = true;
+            // Apply the ordinary resource lifecycle only after successful submit.
+            // The debug compiler may have omitted the explicit managed root.
+            this._removeDeviceResource(recipe.pass.rasterViews.keys());
+            return { packetCount: packets.length, pipelineCount: new Set(handles).size, rendered: true };
+        } catch (error) {
+            originalFailure = error;
+            throw error;
+        } finally {
+            clearTimeout(timer);
+            signal?.removeEventListener('abort', abort);
+            driver.abort();
+            this._preparingRasterGraph = false;
+            if (!submitted && context === mine) {
+                // The same command buffer's begin() discards unsubmitted native
+                // recording. Do not call endRenderPass() here: that would submit.
+                if (recording) {
+                    try { mine.commandBuffer.begin(); } catch { /* lost device: no further recording */ }
+                }
+                const cleanupErrors: unknown[] = [];
+                const cleanup = (operation: () => void): void => {
+                    try { operation(); } catch (error) { cleanupErrors.push(error); }
+                };
+                if (allocation && allocation !== retainedPass && mine.devicePasses.get(allocationHash) === allocation) {
+                    mine.devicePasses.delete(allocationHash);
+                    cleanup(() => allocation!.releaseAbandonedPreparedPass());
+                }
+                for (const [name, texture] of mine.deviceTextures) {
+                    if (oldTextures.get(name) !== texture) { cleanup(() => texture.release()); mine.deviceTextures.delete(name); }
+                }
+                for (const [name, buffer] of mine.deviceBuffers) {
+                    if (oldBuffers.get(name) !== buffer) { cleanup(() => buffer.release()); mine.deviceBuffers.delete(name); }
+                }
+                cleanup(() => mine.reset());
+                mine.passDescriptorSet = null;
+                if (cleanupErrors.length && originalFailure instanceof Error) {
+                    Object.assign(originalFailure, { cleanupErrors });
+                }
+            }
+        }
+    }
+
     release (): void {
+        if (this._preparingRasterGraph) throw preparedRasterError('cannot release a preparing executor', 'AIR_E_GRAPH_PREPARE_BUSY');
         context.devicePasses.clear();
         for (const [k, v] of context.deviceTextures) {
             v.release();
@@ -1764,6 +1993,7 @@ export class Executor {
     }
     readonly _context: ExecutorContext;
     private _visitor: RenderVisitor | undefined;
+    private _preparingRasterGraph = false;
 }
 
 class BaseRenderVisitor {

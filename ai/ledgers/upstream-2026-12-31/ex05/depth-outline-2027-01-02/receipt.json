@@ -1,0 +1,41 @@
+{
+  "schema": "u06-p2-depth-outline-native-observation/1",
+  "sourceCommit": "da4940be779a072b11468adcf79b8e5d939f7625",
+  "observationBase": "bd37700eead4c86a50b9f0dd0ed7a9d0eb27c573",
+  "buildCounter": 336,
+  "sdkSHA256": "7b41f91aa3f35010ef99b563aab011b6d26737858a9dc3f1aea80359d2f77be7",
+  "browserVersion": "151.0.7922.34",
+  "chromeSHA256": "e11fc9ce65c96313476f7ee9844b6fb6a9220fb048693cfe9eee00acf4170a9f",
+  "nativeBackend": "WebGL2 SwiftShader software",
+  "scope": "P2 user-authored depth-based outer outline using existing public Effect and BasePass insertPass stage, camera-owned ForwardColor and ForwardDS; ordinary opaque and alpha MASK two-joint independently authored glTF, rest/deform/reset. Uses existing DeferredTAA0 input layout only, no TAA history or engine API changes. Not inverted hull or generic outline material API.",
+  "actual": "6/6 native paired observations, 12 PNG, no outline or original color silhouette mismatches according to independent analytic polygon oracle; every non-outline pixel unchanged. OPAQUE 384/448/384 and MASK 256/288/256 px; reset bitwise exact.",
+  "negativeControls": {
+    "stalePose": 394,
+    "missingCutout": 288,
+    "missingOutline": 288,
+    "wrongWidthTwo": 292
+  },
+  "artifactFreeze": {
+    "entries": 79,
+    "changed": 0
+  },
+  "errors": [],
+  "appClosed": "released",
+  "formalGate": "NOT_RUN",
+  "excluded": [
+    "arbitrary transparent surfaces and internal depth edges",
+    "CSM/many-joint scenes",
+    "physical GPU or WebGPU",
+    "independent sign-off and Gallery promotion",
+    "general multiPass readiness G02"
+  ],
+  "evidenceSHA256": {
+    "probe.mjs": "340dc9e821cac295b39584d61bcf547664bd2d0cbec32e60a428c393771828a4",
+    "runner.py": "631fa79342611e1890175220a038adb1c85963abe5467723172deebf4336ed2b",
+    "actual-first.json": "007aa025c5aaf29523bb8ae15f62555b36f59950fc953c5cdcfbeaedbc1bcf4e",
+    "index.html": "d809967c92fb91c1605564c5d47a12d1c91454f8aef63bf292d9e3c682adf8b8",
+    "independent-oracle.py": "34bf2f0dfd5fa41bfeeddb489be96480cb113e770e2c6173087f22841e825d87",
+    "independent-oracle.json": "2904f3b3fe9175264eed905e51c4e0ae3ae1d57cac803c48ad63f3f7d3460c6c",
+    "native-images.tar.gz": "84c7235ea14db34e911c9df785562f578db9eeb3d3dcddf31f076f284ad4e27e"
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "id": "sunlit-water-laboratory",
+  "version": "1.0.0",
+  "status": "draft",
+  "specStatus": "draft",
+  "benchmarkRefs": [],
+  "recipeRefs": [],
+  "requiresDevTools": false,
+  "title": "Original Sunlit Water Laboratory",
+  "category": "rendering",
+  "apiClaims": [
+    "createAirApp",
+    "GLTFLoader",
+    "createAirVoxelProbeBaker",
+    "createAirVolumetricParticleField",
+    "getAirVolumetricOpaqueAttachments",
+    "postProcess.TAA",
+    "utils.createMesh"
+  ],
+  "capabilities": ["rendering"],
+  "learning": {
+    "goal": "Original indoor bath architecture combining actual physical glTF, static voxel irradiance, mirrored camera and native low-resolution scene temporal reconstruction.",
+    "points": [
+      "Actual GPU optical field using completed scene depth",
+      "One differentiable water wave field drives projected sunlight caustics and water normals",
+      "Native independent UI composition at full extent, explicit backend fallback"
+    ]
+  },
+  "effect": {
+    "functional": "Seed, reset, independent GI/steam/water/caustic/bloom/temporal switches, camera paths and actual channel views.",
+    "visual": "Original metric-beveled limestone/brass atrium, native glTF original mineral/normal textures, true oblique planar reflections, additive focused caustics and contact AO. 100% native default; 67% scoped software quality target passed; 50% remains experimental and explicitly labeled."
+  },
+  "api": {
+    "primary": ["createAirVoxelProbeBaker", "postProcess.TAA", "createAirVolumetricParticleField"],
+    "supporting": ["createAirApp", "GLTFLoader", "getAirVolumetricOpaqueAttachments", "utils.createMesh"],
+    "claims": [
+      "createAirApp",
+      "GLTFLoader",
+      "createAirVoxelProbeBaker",
+      "createAirVolumetricParticleField",
+      "getAirVolumetricOpaqueAttachments",
+      "postProcess.TAA",
+      "utils.createMesh"
+    ],
+    "evidence": [
+      {
+        "api": "createAirApp",
+        "source": "src/main.js",
+        "sourceLocation": "L42",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "GLTFLoader",
+        "source": "src/main.js",
+        "sourceLocation": "L261",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "createAirVoxelProbeBaker",
+        "source": "src/main.js",
+        "sourceLocation": "L471",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "createAirVolumetricParticleField",
+        "source": "src/main.js",
+        "sourceLocation": "L480",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "getAirVolumetricOpaqueAttachments",
+        "source": "src/main.js",
+        "sourceLocation": "L593",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "postProcess.TAA",
+        "source": "src/main.js",
+        "sourceLocation": "L165",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "utils.createMesh",
+        "source": "src/main.js",
+        "sourceLocation": "L338",
+        "validator": "scene-ready"
+      }
+    ],
+    "forbiddenShortcut": [
+      "No third-party Hall assets or engine",
+      "No CPU renderer as native GPU evidence",
+      "No static fake scene texture in reflection or caustic slots",
+      "No CSS overlay in place of the native UI layer"
+    ]
+  },
+  "validation": {
+    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
+    "visual": ["visible-frame"],
+    "interaction": [],
+    "lifecycle": ["resource-released"],
+    "capability": []
+  },
+  "ready": {
+    "validators": ["scene-ready"]
+  },
+  "assets": [],
+  "scene": {
+    "expectedGraph": {
+      "nodes": [
+        "Scene TAAU camera",
+        "Planar reflection capture",
+        "Native unscaled UI camera",
+        "True displaced water surface",
+        "Submerged tiled caustic receiver"
+      ]
+    }
+  },
+  "interaction": {
+    "steps": []
+  },
+  "coverage": {
+    "benchmarkRefs": [],
+    "recipeRefs": []
+  },
+  "screenshot": {},
+  "license": {
+    "assets": "Original procedural geometry/shaders in this repository; MIT, no copied reference assets."
+  }
+}

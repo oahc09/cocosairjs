@@ -17,6 +17,7 @@ import { PipelineSceneData } from '../pipeline-scene-data';
 import { CSMLayers, CSMShadowLayer } from '../shadow/csm-layers';
 import { builtinResMgr } from '../../asset/asset-manager';
 import { TextureCube } from '../../asset/assets';
+import { resolveAirTransmissionDrawDescriptor } from '../../../air/rendering/transmission-pass-filter';
 
 const _uboVec = new Vec4();
 const _uboVec3 = new Vec3();
@@ -882,7 +883,7 @@ export class RenderDrawQueue {
             const pso = PipelineStateManager.getOrCreatePipelineState(device, pass, shader, renderPass, inputAssembler);
 
             cmdBuffer.bindPipelineState(pso);
-            cmdBuffer.bindDescriptorSet(SetIndex.MATERIAL, pass.descriptorSet);
+            cmdBuffer.bindDescriptorSet(SetIndex.MATERIAL, resolveAirTransmissionDrawDescriptor(pass));
             if (ds) {
                 cmdBuffer.bindDescriptorSet(SetIndex.GLOBAL, ds, [offset]);
             }

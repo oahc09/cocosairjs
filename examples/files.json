@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-10-25T09:33:02.700Z",
-  "revision": "fa54a3f6",
+  "generatedAt": "2027-01-02T14:38:26.878Z",
+  "revision": "b0c718f2",
   "examples": [
     {
       "dir": "afterlight",
@@ -574,7 +574,7 @@
           "Code First 的真实入口是 downloader/factory 的两张表：`audio-downloader.ts` 给 `.mp3/.ogg/.wav/.m4a` 注册 `loadAudioPlayer`，factory 侧注册 `createAudioClip` ⇒ `loadRemote('./assets/tone.wav')` 直接返回 `AudioClip`（`validate() true`、`getDuration() 1.6`、`nativeUrl` 就是请求 URL）。组件侧不需要 uuid，也不该自己 `new Audio()` 冒充",
           "`AudioSource.clip` 的 setter **另开一个 `AudioPlayer` 实例**（同一份已解码 buffer，`audioBufferManager` 引用计数缓存）：实测 `clipPlayerIsSourcePlayer false`（clip 自带 player 与 srcA 的 player 不是同一对象）、`twoSourcesShareOneClip true`。所以「两个 AudioSource 播同一 clip」是两个通道共享一次解码，不是两次解码",
           "`play()` 在 player 尚未 `_isLoaded` 时不会丢操作：`_operationsBeforeLoading` 把它排队（实测调用前 0 → 调用后 1），加载完成由 `_syncStates` 重放，队列随之清空（`opsQueueEmptyAfterLoad true`）。⚠️ 这条队列在 webkit 上永不清空，见下面 DOM 后端一组",
-          "自动播放策略：手势前 `srcA.play()` 不 emit STARTED（`autoplayBlocked true`、`startedCountBeforeGesture 0`、300 ms 后仍 `INIT(0)`）。解锁靠 `AudioContextAgent.runContext()` 往 `#GameCanvas` 挂 **capture 阶段的 `touchend`/`mouseup`** 调 `context.resume()`，`_doPlay()` 走 `onceRunning` 延后。实测三引擎都拦（headless 也拦），但解锁耗时 512/599/1660 ms 逐次不同 ⇒ 判据只能是轮询到的 `waitFor(() => srcB.playing)`，不能是固定 sleep",
+          "自动播放策略：手势前 `srcA.play()` 不 emit STARTED（`autoplayBlocked true`、`startedCountBeforeGesture 0`、300 ms 后仍 `INIT(0)`）。示例在首次手势中重放 AudioSource 原有队列，兼容允许自动播放的 Web Audio 和 DOM 后端。两路实际开始播放的耗时随设备变化 ⇒ 判据只能是轮询到的 `waitFor(() => srcB.playing)`，不能是固定 sleep",
           "`AudioTimer.currentTime` 是 `performance.now()` 换算，不是 AudioContext 时钟，并且 `% duration` 回绕：所以 `pause()` 把它冻住（`frozenWhilePaused 0`）、`seek()` 设偏移、`checkEnded` 用 `setTimeout(duration - currentTime)` 判尾。非循环播完 ⇒ emit ENDED 且状态回 `INIT(0)`、`playing false`、位置归 0；`loop=true` 时实测 `endedDeltaDuringLoop 0`（不判尾，播放头回绕）",
           "`volume` setter 做 `clamp01` 且 NaN 保留前值（只 warn，不 error）：实测 `0.35` 读回 0.35、`2 → 1`、`NaN → 仍是 1`。WebAudio 后端能顺到 `srcB._player._player._gainNode.gain.value`，读回恰好 0.35 ⇒ 「属性生效」有第二路独立证据。`playOneShot(clip, 0.5)` 另开 OneShot 通道，主播放头不受影响（`stillPlayingAfterOneShot true`）",
           "`seek(999)` 被 `clamp(0, duration)` 夹到 1.6，且因为此时状态已 `INIT(0)`，夹完仍是停的（`stillStoppedAfterClampSeek true`）⇒ 「endTime/越界」不能只看返回值，必须连状态一起断言",
@@ -778,6 +778,74 @@
         "verified": 9,
         "attested": 2,
         "units": 11
+      }
+    },
+    {
+      "dir": "backscreen-orbit-mask",
+      "id": "backscreen-orbit-mask",
+      "version": "1.0.0",
+      "title": "Transit • Back-screen interactive mask",
+      "category": "rendering",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "Explore native stencil clipping and input handoff on a small back display.",
+        "points": [
+          "Hit boundaries agree with visible shapes",
+          "An incoming page must not consume the old page’s gesture."
+        ]
+      },
+      "effect": {
+        "functional": "Seed, sector sweep, ring, disk, nested clip, scene switch and deterministic reset.",
+        "visual": "Native procedurally drawn skies are cut by the chosen stencil; the desk controls are ordinary HTML."
+      },
+      "api": {
+        "primary": [
+          "Mask",
+          "SceneStack",
+          "Graphics"
+        ],
+        "supporting": [],
+        "claims": [
+          "Mask",
+          "SceneStack",
+          "Graphics"
+        ]
+      },
+      "capabilities": [
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Orbit camera",
+            "Outer aperture",
+            "Inner window",
+            "Sky painting"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": []
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "interaction": [],
+        "lifecycle": [],
+        "capability": []
       }
     },
     {
@@ -1197,6 +1265,71 @@
         "verified": 3,
         "attested": 0,
         "units": 3
+      }
+    },
+    {
+      "dir": "box3d-compound-bowling",
+      "id": "box3d-compound-bowling",
+      "version": "0.1.0",
+      "title": "Box3D Compound Bowling · EX02 (draft / NOT_RUN)",
+      "category": "physics",
+      "status": "draft",
+      "specStatus": "frozen",
+      "requiresDevTools": false,
+      "bench": {
+        "startupButtonText": "开始 / 全新重置"
+      },
+      "learning": {
+        "goal": "使用显式 Box3D ST runtime 观察同 Node 复合体、原生 COM 与释放/重建生命周期；验收 NOT_RUN。",
+        "points": [
+          "十瓶 box + sphere 复合形状与三档质量",
+          "中心/偏心冲量与原生姿态计分",
+          "Start / Stop / Close 保留代际证据；20 次真实重置仍 NOT_RUN"
+        ]
+      },
+      "effect": {
+        "functional": "候选实现十瓶、运动平台、质量/冲量控制与原生证据导出。CPU 测试不代表物理通过；Gallery 浏览器、20-reset 和 Close 竞态 NOT_RUN。",
+        "visual": "预期显示保龄球场景和原生 COM 标记；实际呈现尚未验收。"
+      },
+      "api": {
+        "primary": [
+          "createAirApp"
+        ],
+        "supporting": [],
+        "claims": [
+          "createAirApp"
+        ]
+      },
+      "capabilities": [
+        "physics"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Camera"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": []
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "no-runtime-error",
+          "node-exists"
+        ],
+        "interaction": [],
+        "visual": [
+          "visible-frame"
+        ],
+        "lifecycle": [],
+        "capability": []
       }
     },
     {
@@ -3336,6 +3469,79 @@
       }
     },
     {
+      "dir": "dynamic-mesh-recovery-studio",
+      "id": "dynamic-mesh-recovery-studio",
+      "version": "1.0.0",
+      "title": "Dynamic Mesh Reconstruction Bench",
+      "category": "rendering",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "Change live vertex geometry and recover a complete mixed-asset recipe after loss.",
+        "points": [
+          "Observe a live mesh spanning 65535 without a missing primitive.",
+          "Morph a separate asset without changing its neighbours.",
+          "A retired context/device is replaced, not silently reused."
+        ]
+      },
+      "effect": {
+        "functional": "Index, attribute layout, seed, morph weight, deliberate loss and reset controls.",
+        "visual": "One camera views a copper dynamic mesh, a decoded four-colour quad and a mint morph specimen."
+      },
+      "api": {
+        "primary": [
+          "utils.MeshUtils.createDynamicMesh",
+          "GLTFLoader",
+          "createMeshoptDecoder"
+        ],
+        "supporting": [
+          "MeshRenderer.setWeights"
+        ],
+        "claims": [
+          "utils.MeshUtils.createDynamicMesh",
+          "GLTFLoader",
+          "createMeshoptDecoder",
+          "MeshRenderer.setWeights"
+        ]
+      },
+      "capabilities": [
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Bench camera",
+            "Dynamic index specimen",
+            "Key light"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": []
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "interaction": [],
+        "lifecycle": [
+          "resource-released"
+        ],
+        "capability": []
+      }
+    },
+    {
       "dir": "first-frame-readiness",
       "id": "first-frame-readiness",
       "version": "0.1.0",
@@ -3512,6 +3718,91 @@
         "verified": 3,
         "attested": 0,
         "units": 3
+      }
+    },
+    {
+      "dir": "gaussian-glow-stress",
+      "id": "gaussian-glow-stress",
+      "version": "1.0.0",
+      "title": "Lumen Observatory | Gaussian Glow Stress",
+      "category": "rendering",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "Linear HDR beacon stress instrument: original bloom, exact Gaussian and paired local ROI.",
+        "points": [
+          "Sparse native bounds, lower shaded-pixel count",
+          "Full coverage with transparent reason",
+          "Initial preset and seed 7 restored"
+        ]
+      },
+      "effect": {
+        "functional": "Linear HDR beacon stress instrument: original bloom, exact Gaussian and paired local ROI.",
+        "visual": "Linear HDR beacon stress instrument: original bloom, exact Gaussian and paired local ROI."
+      },
+      "api": {
+        "primary": [
+          "createAirApp",
+          "createAirPostProcess"
+        ],
+        "supporting": [
+          "createAirScreenEffect",
+          "createStepClock"
+        ],
+        "claims": [
+          "createAirApp",
+          "createAirPostProcess",
+          "createAirScreenEffect",
+          "createStepClock"
+        ]
+      },
+      "capabilities": [
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Observatory camera",
+            "Beacon field"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": [
+          {
+            "action": "Choose paired Gaussian and a solitary beacon",
+            "expected": "Sparse native bounds, lower shaded-pixel count"
+          },
+          {
+            "action": "Enable transparent emitter",
+            "expected": "Full coverage with transparent reason"
+          },
+          {
+            "action": "Select original bloom and reset",
+            "expected": "Initial preset and seed 7 restored"
+          }
+        ]
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "interaction": [
+          "frame-diff"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "lifecycle": [],
+        "capability": []
       }
     },
     {
@@ -13997,6 +14288,92 @@
       }
     },
     {
+      "dir": "metaball-isosurface",
+      "id": "metaball-isosurface",
+      "version": "1.0.0",
+      "title": "Pelagic Forms | Metaball Isosurface",
+      "category": "rendering",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "Ten merging metaballs and a soft-liquid alternative on an owned native indexed mesh.",
+        "points": [
+          "Field and native indexed geometry change",
+          "Bounded ripple sheet replaces the ten-body field",
+          "Deterministic initial photograph and physics state return"
+        ]
+      },
+      "effect": {
+        "functional": "Ten merging metaballs and a soft-liquid alternative on an owned native indexed mesh.",
+        "visual": "Ten merging metaballs and a soft-liquid alternative on an owned native indexed mesh."
+      },
+      "api": {
+        "primary": [
+          "createAirApp",
+          "AirMarchingMesh"
+        ],
+        "supporting": [
+          "MeshRenderer",
+          "createStepClock"
+        ],
+        "claims": [
+          "createAirApp",
+          "AirMarchingMesh",
+          "MeshRenderer",
+          "createStepClock"
+        ]
+      },
+      "capabilities": [
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Surface camera",
+            "Ten-source native indexed surface",
+            "Graphite plinth"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": [
+          {
+            "action": "Drag across the surface",
+            "expected": "Field and native indexed geometry change"
+          },
+          {
+            "action": "Switch to Soft liquid pool",
+            "expected": "Bounded ripple sheet replaces the ten-body field"
+          },
+          {
+            "action": "Reset",
+            "expected": "Deterministic initial photograph and physics state return"
+          }
+        ]
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "interaction": [
+          "frame-diff"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "lifecycle": [],
+        "capability": []
+      }
+    },
+    {
       "dir": "model-character-interaction",
       "id": "model-character-interaction",
       "version": "1.0.0",
@@ -14209,6 +14586,90 @@
         ],
         "interaction": [],
         "lifecycle": [],
+        "capability": []
+      }
+    },
+    {
+      "dir": "multi-camera-depth-ao",
+      "id": "multi-camera-depth-ao",
+      "version": "1.0.0",
+      "title": "Multi-Camera Depth / AO Laboratory",
+      "category": "rendering",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "Verify real per-camera depth and AO ownership in a single interactive composed application.",
+        "points": [
+          "One shared Custom Forward depth writer per independent camera",
+          "The explicitly requested camera samples its own depth; the other camera and native labels stay independent",
+          "Physical target textures sampled by native GPU with backend-correct raster orientation"
+        ]
+      },
+      "effect": {
+        "functional": "Deterministic reset, A contact AO, independent depth A/B, camera reorder, actual glTF cutout rotation, responsive independent native UI.",
+        "visual": "Two live camera panels with warm geometry, masked green plane, optional actual linear depth visualization and upright native labels."
+      },
+      "api": {
+        "primary": [
+          "postProcess.HBAO",
+          "postProcess.BasePass",
+          "RenderTexture"
+        ],
+        "supporting": [
+          "createAirApp",
+          "rendering.getCustomPipeline",
+          "GLTFLoader",
+          "Camera",
+          "Label",
+          "utils.createMesh"
+        ],
+        "claims": [
+          "createAirApp",
+          "RenderTexture",
+          "postProcess.BasePass",
+          "rendering.getCustomPipeline",
+          "postProcess.HBAO",
+          "GLTFLoader",
+          "Camera",
+          "Label",
+          "utils.createMesh"
+        ]
+      },
+      "capabilities": [
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Camera A: contact AO",
+            "Camera B: depth explicitly requested",
+            "Independent two-target compositor",
+            "Native UI no AO"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": []
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "interaction": [],
+        "lifecycle": [
+          "resource-released"
+        ],
         "capability": []
       }
     },
@@ -15648,6 +16109,98 @@
         ],
         "interaction": [],
         "lifecycle": [],
+        "capability": []
+      }
+    },
+    {
+      "dir": "physical-material-laboratory",
+      "id": "physical-material-laboratory",
+      "version": "1.0.0",
+      "title": "Material Atlas | Physical Material Laboratory",
+      "category": "rendering",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "Compare native physical material responses under controlled illumination",
+        "points": [
+          "Compare extension strength and roughness",
+          "Reproduce initial seeded layout",
+          "Disclose unsupported dispersion backend"
+        ]
+      },
+      "effect": {
+        "functional": "Selectable material parameters, lighting modes, deterministic reset; actual release and reacquisition of owned native glTF/renderer/transmission/environment resources through the shared lifecycle contract.",
+        "visual": "Native rough metal, porcelain, clearcoat, brushed bronze, glTF sheen, thin-film oxide, POM relief and retroreflection; gated dispersion"
+      },
+      "api": {
+        "primary": [
+          "createAirApp",
+          "GLTFLoader"
+        ],
+        "supporting": [
+          "TextureCube",
+          "Material.setProperty",
+          "createStepClock",
+          "AirTransmissionCapture"
+        ],
+        "claims": [
+          "createAirApp",
+          "GLTFLoader",
+          "TextureCube",
+          "Material.setProperty",
+          "createStepClock",
+          "AirTransmissionCapture"
+        ]
+      },
+      "capabilities": [
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Atlas camera",
+            "Independent directional",
+            "Independent fill"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": [
+          {
+            "action": "Switch lights, change swatch controls",
+            "expected": "Observed native output and properties change"
+          },
+          {
+            "action": "Reset",
+            "expected": "Initial native photograph reproduced"
+          },
+          {
+            "action": "Execute the resource lifecycle contract",
+            "expected": "Retire owned native resources and cache entries, observe two real director update/draw cycles, reacquire distinct live resources and preserve the actual material scene"
+          }
+        ]
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "interaction": [
+          "frame-diff"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "lifecycle": [
+          "resource-released"
+        ],
         "capability": []
       }
     },
@@ -19976,6 +20529,84 @@
       }
     },
     {
+      "dir": "shader-loading-laboratory",
+      "id": "shader-loading-laboratory",
+      "version": "1.0.0",
+      "title": "Shader Loading Laboratory",
+      "category": "shader",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "Distinguish network asset completion, actual shader and native pipeline compilation, first submission, and independent screenshot evidence.",
+        "points": [
+          "Exercise 20/100/200 true WebGL2 macro combinations with a shared texture and an extra same-key material.",
+          "Independently cancel one subscription during a real slow resource, or terminate the caller on a finite deadline.",
+          "Observe native WebGPU asynchronous particle pipelines, same-key reuse, changed output format, invalid-entrypoint rejection, retry and deterministic first draw."
+        ]
+      },
+      "effect": {
+        "functional": "A resettable variant-grid recipe and a separate native WebGPU particle pipeline recipe share the readiness laboratory UI. Explicit failure and finite timeout do not make a scene ready.",
+        "visual": "A native 20/100/200 tile mosaic sampled from an original texture, and a distinct native GPU particle readback preview. The independent browser runner matches actual first-frame pixel evidence."
+      },
+      "api": {
+        "primary": [
+          "AssetBank.load",
+          "createAirScreenEffect",
+          "createAirGpuParticleField"
+        ],
+        "supporting": [
+          "AssetBank",
+          "Material.initialize",
+          "createStepClock"
+        ],
+        "claims": [
+          "AssetBank",
+          "AssetBank.load",
+          "createAirScreenEffect",
+          "Material.initialize",
+          "createStepClock",
+          "createAirGpuParticleField"
+        ]
+      },
+      "capabilities": [
+        "shader",
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Variant camera",
+            "Variant 0",
+            "Same key"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": []
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "interaction": [],
+        "lifecycle": [
+          "resource-released"
+        ],
+        "capability": []
+      }
+    },
+    {
       "dir": "shader-neon",
       "id": "shader-neon",
       "version": "1.0.0",
@@ -20453,6 +21084,87 @@
         "verified": 6,
         "attested": 0,
         "units": 6
+      }
+    },
+    {
+      "dir": "shared-transmission-studio",
+      "id": "shared-transmission-studio",
+      "version": "1.0.0",
+      "title": "Shared Transmission Studio",
+      "category": "materials",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "Compare two independent native scene-color captures through shared glTF glass",
+        "points": [
+          "Share an authored material across 10 or 100 glass panels, then use individual live material instances.",
+          "See ordinary opaque and alpha-cutout slots captured, while ordinary alpha-blended and transmitting slots are excluded.",
+          "Pause a view without destroying its cached target, rebind and retire targets, and observe external values restored."
+        ]
+      },
+      "effect": {
+        "functional": "Controls change real glTF instance count, capture ownership, volume thickness, camera identity and render-target extent; reset recreates the original recipe.",
+        "visual": "Two colored optical test patterns and four actual WebGL2 render-target previews distinguish glass from the opaque capture. WebGPU deferred transmission is explicitly unsupported."
+      },
+      "api": {
+        "primary": [
+          "AirTransmissionCapture",
+          "AirTransmissionCapture.mainCamera",
+          "Renderer.getMaterialInstance"
+        ],
+        "supporting": [
+          "GLTFLoader",
+          "GLTFAsset.instantiate",
+          "RenderTexture.readPixels",
+          "Material.setProperty"
+        ],
+        "claims": [
+          "AirTransmissionCapture",
+          "AirTransmissionCapture.mainCamera",
+          "GLTFLoader",
+          "GLTFAsset.instantiate",
+          "Renderer.getMaterialInstance",
+          "RenderTexture.readPixels",
+          "Material.setProperty"
+        ]
+      },
+      "capabilities": [
+        "gltf",
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Jade main camera",
+            "Ultramarine main camera",
+            "Jade capture",
+            "Ultramarine capture"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": []
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "interaction": [],
+        "lifecycle": [
+          "resource-released"
+        ],
+        "capability": []
       }
     },
     {
@@ -21196,6 +21908,87 @@
         "verified": 23,
         "attested": 0,
         "units": 23
+      }
+    },
+    {
+      "dir": "sunlit-water-laboratory",
+      "id": "sunlit-water-laboratory",
+      "version": "1.0.0",
+      "title": "Original Sunlit Water Laboratory",
+      "category": "rendering",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "Original indoor bath architecture combining actual physical glTF, static voxel irradiance, mirrored camera and native low-resolution scene temporal reconstruction.",
+        "points": [
+          "Actual GPU optical field using completed scene depth",
+          "One differentiable water wave field drives projected sunlight caustics and water normals",
+          "Native independent UI composition at full extent, explicit backend fallback"
+        ]
+      },
+      "effect": {
+        "functional": "Seed, reset, independent GI/steam/water/caustic/bloom/temporal switches, camera paths and actual channel views.",
+        "visual": "Original metric-beveled limestone/brass atrium, native glTF original mineral/normal textures, true oblique planar reflections, additive focused caustics and contact AO. 100% native default; 67% scoped software quality target passed; 50% remains experimental and explicitly labeled."
+      },
+      "api": {
+        "primary": [
+          "createAirVoxelProbeBaker",
+          "postProcess.TAA",
+          "createAirVolumetricParticleField"
+        ],
+        "supporting": [
+          "createAirApp",
+          "GLTFLoader",
+          "getAirVolumetricOpaqueAttachments",
+          "utils.createMesh"
+        ],
+        "claims": [
+          "createAirApp",
+          "GLTFLoader",
+          "createAirVoxelProbeBaker",
+          "createAirVolumetricParticleField",
+          "getAirVolumetricOpaqueAttachments",
+          "postProcess.TAA",
+          "utils.createMesh"
+        ]
+      },
+      "capabilities": [
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Scene TAAU camera",
+            "Planar reflection capture",
+            "Native unscaled UI camera",
+            "True displaced water surface",
+            "Submerged tiled caustic receiver"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": []
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "interaction": [],
+        "lifecycle": [
+          "resource-released"
+        ],
+        "capability": []
       }
     },
     {
@@ -23121,6 +23914,243 @@
       }
     },
     {
+      "dir": "volumetric-fire",
+      "id": "volumetric-fire",
+      "version": "1.0.0",
+      "title": "Volumetric Fire",
+      "category": "rendering",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "Native local optical field; explicit lower-capability fallback",
+        "points": [
+          "GPU-only particle simulation and slice accumulation",
+          "Opaque depth clipping",
+          "Seed, pause and ray step controls"
+        ]
+      },
+      "effect": {
+        "functional": "Controls lighting, ray steps, local field resolution, pause, deterministic native seed reset, moving bounds and atlas debug. Resize follows canvas within 768-pixel target bound. Explicit WebGL2 fallback restarts emitter without deterministic seed.",
+        "visual": "Authored fire with a native opaque foreground blocker."
+      },
+      "api": {
+        "primary": [
+          "createAirVolumetricParticleField"
+        ],
+        "supporting": [],
+        "claims": [
+          "createAirVolumetricParticleField"
+        ]
+      },
+      "capabilities": [
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Opaque camera",
+            "Foreground opaque blocker",
+            "Floor"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": [
+          {
+            "action": "Pause and change light/ray steps/field resolution",
+            "expected": "Native field redraws while simulation step count stays fixed; real low-resolution field generation changes"
+          },
+          {
+            "action": "Move volume and reset seed",
+            "expected": "Shifted bounds restored; deterministic native frame replay"
+          },
+          {
+            "action": "Choose WebGL2 fallback",
+            "expected": "Billboard emitter, optical and atlas controls disabled; restart empties actual particles"
+          }
+        ]
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "interaction": [
+          "frame-diff"
+        ],
+        "lifecycle": [],
+        "capability": []
+      }
+    },
+    {
+      "dir": "volumetric-fog",
+      "id": "volumetric-fog",
+      "version": "1.0.0",
+      "title": "Volumetric Fog",
+      "category": "rendering",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "Native local optical field; explicit lower-capability fallback",
+        "points": [
+          "GPU-only particle simulation and slice accumulation",
+          "Opaque depth clipping",
+          "Seed, pause and ray step controls"
+        ]
+      },
+      "effect": {
+        "functional": "Controls lighting, ray steps, local field resolution, pause, deterministic native seed reset, moving bounds and atlas debug. Resize follows canvas within 768-pixel target bound. Explicit WebGL2 fallback restarts emitter without deterministic seed.",
+        "visual": "Authored fog with a native opaque foreground blocker."
+      },
+      "api": {
+        "primary": [
+          "createAirVolumetricParticleField"
+        ],
+        "supporting": [],
+        "claims": [
+          "createAirVolumetricParticleField"
+        ]
+      },
+      "capabilities": [
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Opaque camera",
+            "Foreground opaque blocker",
+            "Floor"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": [
+          {
+            "action": "Pause and change light/ray steps/field resolution",
+            "expected": "Native field redraws while simulation step count stays fixed; real low-resolution field generation changes"
+          },
+          {
+            "action": "Move volume and reset seed",
+            "expected": "Shifted bounds restored; deterministic native frame replay"
+          },
+          {
+            "action": "Choose WebGL2 fallback",
+            "expected": "Billboard emitter, optical and atlas controls disabled; restart empties actual particles"
+          }
+        ]
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "interaction": [
+          "frame-diff"
+        ],
+        "lifecycle": [],
+        "capability": []
+      }
+    },
+    {
+      "dir": "volumetric-smoke",
+      "id": "volumetric-smoke",
+      "version": "1.0.0",
+      "title": "Volumetric Smoke",
+      "category": "rendering",
+      "status": "draft",
+      "specStatus": "draft",
+      "requiresDevTools": false,
+      "learning": {
+        "goal": "Native local optical field; explicit lower-capability fallback",
+        "points": [
+          "GPU-only particle simulation and slice accumulation",
+          "Opaque depth clipping",
+          "Seed, pause and ray step controls"
+        ]
+      },
+      "effect": {
+        "functional": "Controls lighting, ray steps, local field resolution, pause, deterministic native seed reset, moving bounds and atlas debug. Resize follows canvas within 768-pixel target bound. Explicit WebGL2 fallback restarts emitter without deterministic seed.",
+        "visual": "Authored smoke with a native opaque foreground blocker."
+      },
+      "api": {
+        "primary": [
+          "createAirVolumetricParticleField"
+        ],
+        "supporting": [],
+        "claims": [
+          "createAirVolumetricParticleField"
+        ]
+      },
+      "capabilities": [
+        "rendering"
+      ],
+      "scene": {
+        "expectedGraph": {
+          "nodes": [
+            "Opaque camera",
+            "Foreground opaque blocker",
+            "Floor"
+          ]
+        }
+      },
+      "interaction": {
+        "steps": [
+          {
+            "action": "Pause and change light/ray steps/field resolution",
+            "expected": "Native field redraws while simulation step count stays fixed; real low-resolution field generation changes"
+          },
+          {
+            "action": "Move volume and reset seed",
+            "expected": "Shifted bounds restored; deterministic native frame replay"
+          },
+          {
+            "action": "Choose WebGL2 fallback",
+            "expected": "Billboard emitter, optical and atlas controls disabled; restart empties actual particles"
+          }
+        ]
+      },
+      "ready": {
+        "validators": [
+          "scene-ready"
+        ]
+      },
+      "validation": {
+        "functional": [
+          "scene-ready",
+          "node-exists",
+          "no-runtime-error"
+        ],
+        "visual": [
+          "visible-frame"
+        ],
+        "interaction": [
+          "frame-diff"
+        ],
+        "lifecycle": [],
+        "capability": []
+      }
+    },
+    {
       "dir": "water-multipass",
       "id": "water-multipass",
       "version": "1.0.0",
@@ -23439,348 +24469,295 @@
         "attested": 5,
         "units": 36
       }
-    },
-    {
-      "dir": "box3d-compound-bowling",
-      "id": "box3d-compound-bowling",
-      "version": "0.1.0",
-      "title": "Box3D Compound Bowling · EX02 (draft / NOT_RUN)",
-      "category": "physics",
-      "status": "draft",
-      "specStatus": "frozen",
-      "requiresDevTools": false,
-      "bench": {
-        "startupButtonText": "开始 / 全新重置"
-      },
-      "learning": {
-        "goal": "使用显式 Box3D ST runtime 观察同 Node 复合体、原生 COM 与释放/重建生命周期；验收 NOT_RUN。",
-        "points": [
-          "十瓶 box + sphere 复合形状与三档质量",
-          "中心/偏心冲量与原生姿态计分",
-          "Start / Stop / Close 保留代际证据；20 次真实重置仍 NOT_RUN"
-        ]
-      },
-      "effect": {
-        "functional": "候选实现十瓶、运动平台、质量/冲量控制与原生证据导出。CPU 测试不代表物理通过；Gallery 浏览器、20-reset 和 Close 竞态 NOT_RUN。",
-        "visual": "预期显示保龄球场景和原生 COM 标记；实际呈现尚未验收。"
-      },
-      "api": {
-        "primary": [
-          "createAirApp"
-        ],
-        "supporting": [],
-        "claims": [
-          "createAirApp"
-        ]
-      },
-      "capabilities": [
-        "physics"
-      ],
-      "scene": {
-        "expectedGraph": {
-          "nodes": [
-            "Camera"
-          ]
-        }
-      },
-      "interaction": {
-        "steps": []
-      },
-      "ready": {
-        "validators": [
-          "scene-ready"
-        ]
-      },
-      "validation": {
-        "functional": [
-          "scene-ready",
-          "no-runtime-error",
-          "node-exists"
-        ],
-        "interaction": [],
-        "visual": [
-          "visible-frame"
-        ],
-        "lifecycle": [],
-        "capability": []
-      }
     }
   ],
   "categories": {
-    "basics": [
-      "hello-cube",
-      "starter",
-      "transform",
-      "node-hierarchy",
-      "node-active",
-      "node-scale",
-      "webgpu-basic"
-    ],
-    "mesh": [
-      "static-model",
-      "mesh-attributes-indices",
-      "mesh-lifecycle-ops",
-      "meshrenderer-hooks",
-      "primitives-shapes-extra",
-      "primitives-geometry-ops",
-      "primitives-wireframe-obj",
-      "batching-utility",
-      "mesh-morph-bounds",
-      "mesh-prim-compare"
+    "rendering": [
+      "afterlight",
+      "backscreen-orbit-mask",
+      "campfire-night",
+      "depth-precision-lab",
+      "dom-overlay-texture",
+      "dynamic-mesh-recovery-studio",
+      "fog-accuracy",
+      "gaussian-glow-stress",
+      "graphics-svg-paints",
+      "hdr-color-pipeline",
+      "html-texture-experimental",
+      "instance-batch",
+      "interactive-geometry",
+      "interactive-multipass",
+      "k0-r2-porting-contracts",
+      "liquid-glass-hud",
+      "metaball-isosurface",
+      "morph-field",
+      "multi-camera-depth-ao",
+      "neon-city",
+      "neon-night-city",
+      "particles-3d",
+      "physical-material-laboratory",
+      "render-composite",
+      "render-state-isolation",
+      "shader-cursor-trail",
+      "shader-driver-pilot",
+      "shader-emboss",
+      "shader-film-neon",
+      "shader-glass",
+      "shader-glass-trail",
+      "shader-holographic",
+      "shader-input-dissolve",
+      "shader-laser-card",
+      "shader-liquid-metal",
+      "shader-neon",
+      "shader-noise-dissolve",
+      "shader-sparkle",
+      "shader-thin-film",
+      "spark-splats",
+      "sprite-mask-blend",
+      "sunlit-water-laboratory",
+      "volumetric-fire",
+      "volumetric-fog",
+      "volumetric-smoke",
+      "water-multipass"
     ],
     "animation": [
-      "skinned-animation",
-      "tween-basic",
-      "anim-rotation",
       "anim-position",
+      "anim-rotation",
+      "animated-character-showcase",
       "color-timeline-key",
       "colortimeline-ops",
       "gltf-animation-contract",
-      "animated-character-showcase",
-      "skinned-instance-lifecycle"
+      "skinned-animation",
+      "skinned-instance-lifecycle",
+      "tween-basic"
     ],
     "gltf": [
-      "gltf-viewer",
+      "asset-request-policy",
+      "gltf-asset-readonly",
+      "gltf-basic",
       "gltf-catalog",
       "gltf-draco",
+      "gltf-loader-registry",
       "gltf-meshopt",
       "gltf-morph",
       "gltf-skin",
-      "gltf-basic",
-      "gltf-loader-registry",
-      "gltf-asset-readonly",
-      "model-character-interaction",
-      "asset-request-policy"
-    ],
-    "camera": [
-      "camera",
-      "camera-lookat",
-      "camera-ortho",
-      "camera-multi",
-      "camera-screen-world",
-      "camera-geometry-extras",
-      "camera-viewport-props",
-      "camera-second-view"
-    ],
-    "interaction": [
-      "input",
-      "orbit-controls",
-      "interactive-input"
-    ],
-    "devtools": [
-      "automation"
-    ],
-    "material": [
-      "material-basic",
-      "material-ops",
-      "material-lifecycle"
-    ],
-    "lights": [
-      "light-spot",
-      "light-sphere",
-      "light-point",
-      "light-two-directional"
-    ],
-    "meshes": [
-      "mesh-sphere",
-      "mesh-cylinder",
-      "mesh-torus",
-      "mesh-plane",
-      "mesh-multi-material"
-    ],
-    "materials": [
-      "material-color",
-      "material-transparent",
-      "material-unlit",
-      "texture-basic",
-      "gltf-clearcoat",
-      "glass-refraction",
-      "material-contract-lab"
-    ],
-    "runtime-control": [
-      "rc-inspect-scene",
-      "rc-create-node",
-      "rc-capture-frame",
-      "rc-error-report",
-      "first-frame-readiness"
-    ],
-    "input": [
-      "interaction-click",
-      "input-queries"
-    ],
-    "runtime": [
-      "runtime-asset-release",
-      "scene-switch-reentry"
-    ],
-    "debug": [
-      "profiler-overlay"
-    ],
-    "ui": [
-      "ui-components",
-      "ui-layout",
-      "webview-basic",
-      "ui-asset-loading",
-      "ui-api-lifecycle",
-      "responsive-board-recipes"
-    ],
-    "physics-2d": [
-      "physics-2d-basic",
-      "physics-2d-collision"
-    ],
-    "particle-2d": [
-      "particle-2d-basic"
-    ],
-    "tiledmap": [
-      "tiledmap-basic"
+      "gltf-viewer",
+      "model-character-interaction"
     ],
     "audio": [
       "audio-basic"
     ],
-    "video": [
-      "video-basic"
+    "devtools": [
+      "automation"
+    ],
+    "performance": [
+      "batching-dynamic",
+      "batching-merged",
+      "batching-shared"
+    ],
+    "mesh": [
+      "batching-utility",
+      "mesh-attributes-indices",
+      "mesh-lifecycle-ops",
+      "mesh-morph-bounds",
+      "mesh-prim-compare",
+      "meshrenderer-hooks",
+      "primitives-geometry-ops",
+      "primitives-shapes-extra",
+      "primitives-wireframe-obj",
+      "static-model"
+    ],
+    "shader": [
+      "black-hole-accretion",
+      "point-cloud-basics",
+      "shader-custom-gradient",
+      "shader-dissolve",
+      "shader-loading-laboratory"
     ],
     "physics": [
+      "box3d-compound-bowling",
       "physics-3d-basic",
       "physics-3d-collision",
-      "physics-interaction",
-      "box3d-compound-bowling"
+      "physics-interaction"
     ],
-    "dragon-bones": [
-      "dragonbones-basic"
+    "camera": [
+      "camera",
+      "camera-geometry-extras",
+      "camera-lookat",
+      "camera-multi",
+      "camera-ortho",
+      "camera-screen-world",
+      "camera-second-view",
+      "camera-viewport-props"
     ],
-    "math": [
-      "math-bits",
-      "math-vec2-arithmetic",
-      "math-vec2-length-angle",
-      "math-vec2-equality-misc",
-      "math-vec3-arithmetic",
-      "math-vec3-length-products",
-      "math-vec3-equality-misc",
-      "math-vec4-arithmetic",
-      "math-vec4-length-misc",
-      "math-mat3-basics",
-      "math-mat3-transforms",
-      "math-mat4-basics",
-      "math-mat4-compose",
-      "math-mat4-transform",
-      "math-quat-euler",
-      "math-quat-interp",
-      "math-size-ops",
-      "math-rect-ops",
-      "math-color-convert",
-      "math-color-models",
-      "math-scalar-utils",
-      "math-approx-compare",
-      "math-random-utils",
-      "math-float-encoding",
-      "math-vec2-components",
-      "math-vec3-components",
-      "math-vec4-components",
-      "math-quat-components",
-      "math-mat3-elements",
-      "math-vec2-tovec3",
-      "math-vec3-tovec2",
-      "math-bits-constants",
-      "math-enumerable-props",
-      "math-vec3-applied",
-      "math-quat-applied",
-      "math-mat4-applied",
-      "math-color-applied",
-      "math-rect-geometry",
-      "math-vec2-applied",
-      "math-easing-patterns"
-    ],
-    "node": [
-      "node-events",
-      "node-children-ops",
-      "node-component-queries",
-      "node-pool",
-      "layers-enum-ops",
-      "node-scene-id"
-    ],
-    "utils": [
-      "utils-family"
-    ],
-    "texture": [
-      "texture2d-ops",
-      "texture2d-serialization"
-    ],
-    "scene": [
-      "scene-globals-read",
-      "scene-runtime-ops",
-      "scene-asset-meta"
+    "game": [
+      "collector-dodge",
+      "contra-action",
+      "match3-classic",
+      "tank-battle",
+      "tetris-classic"
     ],
     "light": [
       "directional-light-face",
       "light-attach-cycle",
       "probe-sh-lab"
     ],
-    "rendering": [
-      "liquid-glass-hud",
-      "render-composite",
-      "campfire-night",
-      "fog-accuracy",
-      "neon-night-city",
-      "water-multipass",
-      "hdr-color-pipeline",
-      "graphics-svg-paints",
-      "sprite-mask-blend",
-      "dom-overlay-texture",
-      "html-texture-experimental",
-      "k0-r2-porting-contracts",
-      "interactive-multipass",
-      "interactive-geometry",
-      "shader-noise-dissolve",
-      "shader-thin-film",
-      "shader-sparkle",
-      "shader-neon",
-      "shader-emboss",
-      "shader-holographic",
-      "shader-liquid-metal",
-      "shader-cursor-trail",
-      "shader-glass",
-      "shader-film-neon",
-      "shader-laser-card",
-      "shader-glass-trail",
-      "shader-input-dissolve",
-      "shader-driver-pilot",
-      "spark-splats",
-      "neon-city",
-      "afterlight",
-      "instance-batch",
-      "particles-3d",
-      "morph-field",
-      "depth-precision-lab",
-      "render-state-isolation"
+    "dragon-bones": [
+      "dragonbones-basic"
     ],
-    "shader": [
-      "shader-custom-gradient",
-      "shader-dissolve",
-      "point-cloud-basics",
-      "black-hole-accretion"
+    "runtime-control": [
+      "first-frame-readiness",
+      "rc-capture-frame",
+      "rc-create-node",
+      "rc-error-report",
+      "rc-inspect-scene"
     ],
-    "game": [
-      "tetris-classic",
-      "match3-classic",
-      "tank-battle",
-      "contra-action",
-      "collector-dodge"
+    "materials": [
+      "glass-refraction",
+      "gltf-clearcoat",
+      "material-color",
+      "material-contract-lab",
+      "material-transparent",
+      "material-unlit",
+      "shared-transmission-studio",
+      "texture-basic"
     ],
-    "application": [
-      "product-viewer",
-      "material-inspection-showroom"
+    "basics": [
+      "hello-cube",
+      "node-active",
+      "node-hierarchy",
+      "node-scale",
+      "starter",
+      "transform",
+      "webgpu-basic"
     ],
-    "performance": [
-      "batching-shared",
-      "batching-merged",
-      "batching-dynamic"
+    "interaction": [
+      "input",
+      "interactive-input",
+      "orbit-controls"
     ],
-    "particles": [
-      "starfield-galaxy"
+    "input": [
+      "input-queries",
+      "interaction-click"
     ],
     "integration": [
       "interactive-container",
       "interactive-timeline"
+    ],
+    "node": [
+      "layers-enum-ops",
+      "node-children-ops",
+      "node-component-queries",
+      "node-events",
+      "node-pool",
+      "node-scene-id"
+    ],
+    "lights": [
+      "light-point",
+      "light-sphere",
+      "light-spot",
+      "light-two-directional"
+    ],
+    "material": [
+      "material-basic",
+      "material-lifecycle",
+      "material-ops"
+    ],
+    "application": [
+      "material-inspection-showroom",
+      "product-viewer"
+    ],
+    "math": [
+      "math-approx-compare",
+      "math-bits",
+      "math-bits-constants",
+      "math-color-applied",
+      "math-color-convert",
+      "math-color-models",
+      "math-easing-patterns",
+      "math-enumerable-props",
+      "math-float-encoding",
+      "math-mat3-basics",
+      "math-mat3-elements",
+      "math-mat3-transforms",
+      "math-mat4-applied",
+      "math-mat4-basics",
+      "math-mat4-compose",
+      "math-mat4-transform",
+      "math-quat-applied",
+      "math-quat-components",
+      "math-quat-euler",
+      "math-quat-interp",
+      "math-random-utils",
+      "math-rect-geometry",
+      "math-rect-ops",
+      "math-scalar-utils",
+      "math-size-ops",
+      "math-vec2-applied",
+      "math-vec2-arithmetic",
+      "math-vec2-components",
+      "math-vec2-equality-misc",
+      "math-vec2-length-angle",
+      "math-vec2-tovec3",
+      "math-vec3-applied",
+      "math-vec3-arithmetic",
+      "math-vec3-components",
+      "math-vec3-equality-misc",
+      "math-vec3-length-products",
+      "math-vec3-tovec2",
+      "math-vec4-arithmetic",
+      "math-vec4-components",
+      "math-vec4-length-misc"
+    ],
+    "meshes": [
+      "mesh-cylinder",
+      "mesh-multi-material",
+      "mesh-plane",
+      "mesh-sphere",
+      "mesh-torus"
+    ],
+    "particle-2d": [
+      "particle-2d-basic"
+    ],
+    "physics-2d": [
+      "physics-2d-basic",
+      "physics-2d-collision"
+    ],
+    "debug": [
+      "profiler-overlay"
+    ],
+    "ui": [
+      "responsive-board-recipes",
+      "ui-api-lifecycle",
+      "ui-asset-loading",
+      "ui-components",
+      "ui-layout",
+      "webview-basic"
+    ],
+    "runtime": [
+      "runtime-asset-release",
+      "scene-switch-reentry"
+    ],
+    "scene": [
+      "scene-asset-meta",
+      "scene-globals-read",
+      "scene-runtime-ops"
+    ],
+    "particles": [
+      "starfield-galaxy"
+    ],
+    "texture": [
+      "texture2d-ops",
+      "texture2d-serialization"
+    ],
+    "tiledmap": [
+      "tiledmap-basic"
+    ],
+    "utils": [
+      "utils-family"
+    ],
+    "video": [
+      "video-basic"
     ]
   }
 }

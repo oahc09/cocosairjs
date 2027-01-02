@@ -1,0 +1,354 @@
+{
+  "chromium": "158.0.8127.0",
+  "sdkSha256": "a1fea89852d53c573ebee4e83064a02d2d322e85bf5a9864012fa3dc7cb4ace7",
+  "sourceBinding": {
+    "compared": 1090,
+    "mismatches": [],
+    "matches": true,
+    "receiptSha256": "66b835fdc55d9bf393c06f22f4d71260205e8591ba7e55c7fe6bfeae814b94d4",
+    "origin": "compiler-map"
+  },
+  "rows": [
+    {
+      "receipt": {
+        "rows": [
+          {
+            "name": "original native color-cutout control; AO only A",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [],
+              "aoCounts": [
+                4,
+                0,
+                0
+              ],
+              "aoInputs": [
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                }
+              ],
+              "error": "Attribute shader location (18) exceeds the maximum number of vertex attributes (16).\n - While validating attributes[4].\n - While validating buffers[0].\n - While validating vertex state.\n - While calling [Device].CreateRenderPipeline([RenderPipelineDescriptor]).\n"
+            },
+            "count": 0,
+            "status": "FAIL"
+          },
+          {
+            "name": "explicit B depth uses default view and one native writer; color/depth cutout silhouette",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [
+                {
+                  "who": "B",
+                  "resource": "ForwardDSForwardPass_16_2"
+                }
+              ],
+              "aoCounts": [
+                4,
+                0,
+                0
+              ],
+              "aoInputs": [
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                }
+              ],
+              "error": "[Invalid RenderPipeline (unlabeled)] is invalid due to a previous error.\n - While encoding [RenderPassEncoder (unlabeled)].SetPipeline([Invalid RenderPipeline (unlabeled)]).\n - While finishing [CommandEncoder (unlabeled)].\n"
+            },
+            "equivalence": {
+              "color": 0,
+              "depth": 9216,
+              "changed": 9216,
+              "over1": 9216
+            },
+            "depthSamples": {
+              "opaque": [
+                3,
+                3,
+                3,
+                255
+              ],
+              "clear": [
+                3,
+                3,
+                3,
+                255
+              ],
+              "expectedOpaque": 179
+            },
+            "status": "FAIL"
+          },
+          {
+            "name": "A explicit depth and HBAO share one writer; B independent, UI absent",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "B",
+                  "resource": "ForwardDSForwardPass_16_2"
+                }
+              ],
+              "aoCounts": [
+                4,
+                0,
+                0
+              ],
+              "aoInputs": [
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                }
+              ],
+              "error": "[Invalid RenderPipeline (unlabeled)] is invalid due to a previous error.\n - While encoding [RenderPassEncoder (unlabeled)].SetPipeline([Invalid RenderPipeline (unlabeled)]).\n - While finishing [CommandEncoder (unlabeled)].\n"
+            },
+            "equivalence": {
+              "color": 0,
+              "depth": 9216,
+              "changed": 9216,
+              "over1": 9216
+            },
+            "status": "FAIL"
+          },
+          {
+            "name": "disabling shared effect does not cancel explicit A or B depth",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "B",
+                  "resource": "ForwardDSForwardPass_16_2"
+                }
+              ],
+              "aoCounts": [
+                0,
+                0,
+                0
+              ],
+              "aoInputs": [],
+              "error": "[Invalid RenderPipeline (unlabeled)] is invalid due to a previous error.\n - While encoding [RenderPassEncoder (unlabeled)].SetPipeline([Invalid RenderPipeline (unlabeled)]).\n - While finishing [CommandEncoder (unlabeled)].\n"
+            },
+            "status": "FAIL"
+          },
+          {
+            "name": "reversed camera order preserves both native explicit depth images",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [
+                {
+                  "who": "B",
+                  "resource": "ForwardDSForwardPass_16_2"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                }
+              ],
+              "aoCounts": [
+                0,
+                0,
+                0
+              ],
+              "aoInputs": [],
+              "error": "[Invalid RenderPipeline (unlabeled)] is invalid due to a previous error.\n - While encoding [RenderPassEncoder (unlabeled)].SetPipeline([Invalid RenderPipeline (unlabeled)]).\n - While finishing [CommandEncoder (unlabeled)].\n"
+            },
+            "diff": 0,
+            "status": "FAIL"
+          },
+          {
+            "name": "retire explicit requests, original cutout color restored",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [],
+              "aoCounts": [
+                0,
+                0,
+                0
+              ],
+              "aoInputs": [],
+              "error": "[Invalid RenderPipeline (unlabeled)] is invalid due to a previous error.\n - While encoding [RenderPassEncoder (unlabeled)].SetPipeline([Invalid RenderPipeline (unlabeled)]).\n - While finishing [CommandEncoder (unlabeled)].\n"
+            },
+            "equivalence": {
+              "color": 0,
+              "depth": 0,
+              "changed": 0,
+              "over1": 0
+            },
+            "status": "FAIL"
+          }
+        ],
+        "requestLog": [
+          {
+            "camera": "depth B",
+            "source": "ForwardDSForwardPass_16_2",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "AO A",
+            "source": "ForwardDSForwardPass_16_3",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "depth B",
+            "source": "ForwardDSForwardPass_16_2",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "AO A",
+            "source": "ForwardDSForwardPass_16_3",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "depth B",
+            "source": "ForwardDSForwardPass_16_2",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "depth B",
+            "source": "ForwardDSForwardPass_16_2",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "AO A",
+            "source": "ForwardDSForwardPass_16_3",
+            "width": 96,
+            "height": 96
+          }
+        ],
+        "backend": "webgpu",
+        "nativeWebGPU": true
+      },
+      "diagnostics": [
+        {
+          "stage": "vertex-pipeline-layout",
+          "locations": [
+            0,
+            1,
+            2,
+            3,
+            18
+          ],
+          "limit": 16,
+          "label": "air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_RECEIVE_SHADOW1|CC_USE_FOG4|CC_SUPPORT_CASCADED_SHADOW_MAP1|CC_USE_HDR1|USE_ALBEDO_MAP1|USE_ALPHA_TEST1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1 vertex",
+          "shader": "struct StandardVertInput {\n  position : vec4<f32>,\n  normal : vec3<f32>,\n  tangent : vec4<f32>,\n}\n\nstruct CCLocal {\n  /* @offset(0) */\n  cc_matWorld : mat4x4<f32>,\n  /* @offset(64) */\n  cc_matWorldIT : mat4x4<f32>,\n  /* @offset(128) */\n  cc_lightingMapUVParam : vec4<f32>,\n  /* @offset(144) */\n  cc_localShadowBias : vec4<f32>,\n  /* @offset(160) */\n  cc_reflectionProbeData1 : vec4<f32>,\n  /* @offset(176) */\n  cc_reflectionProbeData2 : vec4<f32>,\n  /* @offset(192) */\n  cc_reflectionProbeBlendData1 : vec4<f32>,\n  /* @offset(208) */\n  cc_reflectionProbeBlendData2 : vec4<f32>,\n}\n\nstruct CCShadow {\n  /* @offset(0) */\n  cc_matLightView : mat4x4<f32>,\n  /* @offset(64) */\n  cc_matLightViewProj : mat4x4<f32>,\n  /* @offset(128) */\n  cc_shadowInvProjDepthInfo : vec4<f32>,\n  /* @offset(144) */\n  cc_shadowProjDepthInfo : vec4<f32>,\n  /* @offset(160) */\n  cc_shadowProjInfo : vec4<f32>,\n  /* @offset(176) */\n  cc_shadowNFLSInfo : vec4<f32>,\n  /* @offset(192) */\n  cc_shadowWHPBInfo : vec4<f32>,\n  /* @offset(208) */\n  cc_shadowLPNNInfo : vec4<f32>,\n  /* @offset(224) */\n  cc_shadowColor : vec4<f32>,\n  /* @offset(240) */\n  cc_planarNDInfo : vec4<f32>,\n}\n\nstruct Constants {\n  /* @offset(0) */\n  tilingOffset : vec4<f32>,\n  /* @offset(16) */\n  albedo : vec4<f32>,\n  /* @offset(32) */\n  albedoScaleAndCutoff : vec4<f32>,\n  /* @offset(48) */\n  pbrParams : vec4<f32>,\n  /* @offset(64) */\n  emissive : vec4<f32>,\n  /* @offset(80) */\n  emissiveScaleParam : vec4<f32>,\n  /* @offset(96) */\n  airAlbedoUV0 : vec4<f32>,\n  /* @offset(112) */\n  airMetallicRoughnessUV0 : vec4<f32>,\n  /* @offset(128) */\n  airNormalUV0 : vec4<f32>,\n  /* @offset(144) */\n  airOcclusionUV0 : vec4<f32>,\n  /* @offset(160) */\n  airEmissiveUV0 : vec4<f32>,\n  /* @offset(176) */\n  airSpecularUV0 : vec4<f32>,\n  /* @offset(192) */\n  airSpecularColorUV0 : vec4<f32>,\n  /* @offset(208) */\n  airClearcoatUV0 : vec4<f32>,\n  /* @offset(224) */\n  airClearcoatRoughnessUV0 : vec4<f32>,\n  /* @offset(240) */\n  airClearcoatNormalUV0 : vec4<f32>,\n  /* @offset(256) */\n  airAnisotropyUV0 : vec4<f32>,\n  /* @offset(272) */\n  airIridescenceUV0 : vec4<f32>,\n  /* @offset(288) */\n  airIridescenceIorUV0 : vec4<f32>,\n  /* @offset(304) */\n  airIridescenceThicknessUV0 : vec4<f32>,\n  /* @offset(320) */\n  airBumpUV0 : vec4<f32>,\n  /* @offset(336) */\n  airTransmissionUV0 : vec4<f32>,\n  /* @offset(352) */\n  airVolumeThicknessUV0 : vec4<f32>,\n  /* @offset(368) */\n  airSheenColorUV0 : vec4<f32>,\n  /* @offset(384) */\n  airSheenRoughnessUV0 : vec4<f32>,\n  /* @offset(400) */\n  airParallaxUV0 : vec4<f32>,\n  /* @offset(416) */\n  airRetroreflectionUV0 : vec4<f32>,\n  /* @offset(432) */\n  airAlbedoUV1 : vec4<f32>,\n  /* @offset(448) */\n  airMetallicRoughnessUV1 : vec4<f32>,\n  /* @offset(464) */\n  airNormalUV1 : vec4<f32>,\n  /* @offset(480) */\n  airOcclusionUV1 : vec4<f32>,\n  /* @offset(496) */\n  airEmissiveUV1 : vec4<f32>,\n  /* @offset(512) */\n  airSpecularUV1 : vec4<f32>,\n  /* @offset(528) */\n  airSpecularColorUV1 : vec4<f32>,\n  /* @offset(544) */\n  airClearcoatUV1 : vec4<f32>,\n  /* @offset(560) */\n  airClearcoatRoughnessUV1 : vec4<f32>,\n  /* @offset(576) */\n  airClearcoatNormalUV1 : vec4<f32>,\n  /* @offset(592) */\n  airAnisotropyUV1 : vec4<f32>,\n  /* @offset(608) */\n  airIridescenceUV1 : vec4<f32>,\n  /* @offset(624) */\n  airIridescenceIorUV1 : vec4<f32>,\n  /* @offset(640) */\n  airIridescenceThicknessUV1 : vec4<f32>,\n  /* @offset(656) */\n  airBumpUV1 : vec4<f32>,\n  /* @offset(672) */\n  airTransmissionUV1 : vec4<f32>,\n  /* @offset(688) */\n  airVolumeThicknessUV1 : vec4<f32>,\n  /* @offset(704) */\n  airSheenColorUV1 : vec4<f32>,\n  /* @offset(720) */\n  airSheenRoughnessUV1 : vec4<f32>,\n  /* @offset(736) */\n  airParallaxUV1 : vec4<f32>,\n  /* @offset(752) */\n  airRetroreflectionUV1 : vec4<f32>,\n}\n\nstruct CCCamera {\n  /* @offset(0) */\n  cc_matView : mat4x4<f32>,\n  /* @offset(64) */\n  cc_matViewInv : mat4x4<f32>,\n  /* @offset(128) */\n  cc_matProj : mat4x4<f32>,\n  /* @offset(192) */\n  cc_matProjInv : mat4x4<f32>,\n  /* @offset(256) */\n  cc_matViewProj : mat4x4<f32>,\n  /* @offset(320) */\n  cc_matViewProjInv : mat4x4<f32>,\n  /* @offset(384) */\n  cc_cameraPos : vec4<f32>,\n  /* @offset(400) */\n  cc_surfaceTransform : vec4<f32>,\n  /* @offset(416) */\n  cc_screenScale : vec4<f32>,\n  /* @offset(432) */\n  cc_exposure : vec4<f32>,\n  /* @offset(448) */\n  cc_mainLitDir : vec4<f32>,\n  /* @offset(464) */\n  cc_mainLitColor : vec4<f32>,\n  /* @offset(480) */\n  cc_ambientSky : vec4<f32>,\n  /* @offset(496) */\n  cc_ambientGround : vec4<f32>,\n  /* @offset(512) */\n  cc_fogColor : vec4<f32>,\n  /* @offset(528) */\n  cc_fogBase : vec4<f32>,\n  /* @offset(544) */\n  cc_fogAdd : vec4<f32>,\n  /* @offset(560) */\n  cc_nearFar : vec4<f32>,\n  /* @offset(576) */\n  cc_viewPort : vec4<f32>,\n}\n\nstruct CCGlobal {\n  /* @offset(0) */\n  cc_time : vec4<f32>,\n  /* @offset(16) */\n  cc_screenSize : vec4<f32>,\n  /* @offset(32) */\n  cc_nativeSize : vec4<f32>,\n  /* @offset(48) */\n  cc_probeInfo : vec4<f32>,\n  /* @offset(64) */\n  cc_debug_view_mode : vec4<f32>,\n}\n\nalias Arr = array<vec4<f32>, 4u>;\n\nalias Arr_1 = array<vec4<f32>, 4u>;\n\nalias Arr_2 = array<vec4<f32>, 4u>;\n\nalias Arr_3 = array<vec4<f32>, 4u>;\n\nalias Arr_4 = array<mat4x4<f32>, 4u>;\n\nalias Arr_5 = array<vec4<f32>, 4u>;\n\nalias Arr_6 = array<vec4<f32>, 4u>;\n\nstruct CCCSM {\n  /* @offset(0) */\n  cc_csmViewDir0 : Arr_6,\n  /* @offset(64) */\n  cc_csmViewDir1 : Arr_6,\n  /* @offset(128) */\n  cc_csmViewDir2 : Arr_6,\n  /* @offset(192) */\n  cc_csmAtlas : Arr_6,\n  /* @offset(256) */\n  cc_matCSMViewProj : Arr_4,\n  /* @offset(512) */\n  cc_csmProjDepthInfo : Arr_6,\n  /* @offset(576) */\n  cc_csmProjInfo : Arr_6,\n  /* @offset(640) */\n  cc_csmSplitsInfo : vec4<f32>,\n}\n\nvar<private> a_position : vec3<f32>;\n\nvar<private> a_normal : vec3<f32>;\n\nvar<private> a_tangent : vec4<f32>;\n\n@group(2) @binding(0) var<uniform> x_62 : CCLocal;\n\nvar<private> v_fog_factor : f32;\n\n@group(0) @binding(3) var<uniform> x_83 : CCShadow;\n\nvar<private> v_position : vec3<f32>;\n\nvar<private> v_normal : vec3<f32>;\n\nvar<private> v_shadowBiasAndProbeId : vec4<f32>;\n\nvar<private> v_uv : vec2<f32>;\n\nvar<private> a_texCoord : vec2<f32>;\n\n@group(1) @binding(0) var<uniform> x_155 : Constants;\n\nvar<private> v_shadowPos : vec4<f32>;\n\n@group(0) @binding(0) var<uniform> x_179 : CCCamera;\n\n@group(0) @binding(2) var<uniform> x_193 : CCGlobal;\n\n@group(0) @binding(1) var<uniform> x_204 : CCCSM;\n\n@group(0) @binding(6) var cc_shadowMap : texture_2d<f32>;\n\n@group(0) @binding(70) var cc_shadowMap_sampler : sampler;\n\n@group(0) @binding(7) var cc_spotShadowMap : texture_2d<f32>;\n\n@group(0) @binding(71) var cc_spotShadowMap_sampler : sampler;\n\nvar<private> gl_Position : vec4<f32>;\n\nfn CCVertInput_struct_StandardVertInput_vf4_vf3_vf41_(In : ptr<function, StandardVertInput>) {\n  let x_43 : vec3<f32> = a_position;\n  (*(In)).position = vec4<f32>(x_43.x, x_43.y, x_43.z, 1.0f);\n  let x_52 : vec3<f32> = a_normal;\n  (*(In)).normal = x_52;\n  let x_58 : vec4<f32> = a_tangent;\n  (*(In)).tangent = x_58;\n  return;\n}\n\nfn CCGetWorldMatrixFull_mf44_mf44_(matWorld : ptr<function, mat4x4<f32>>, matWorldIT : ptr<function, mat4x4<f32>>) {\n  let x_65 : mat4x4<f32> = x_62.cc_matWorld;\n  *(matWorld) = x_65;\n  let x_67 : mat4x4<f32> = x_62.cc_matWorldIT;\n  *(matWorldIT) = x_67;\n  return;\n}\n\nfn CCGetShadowBias_() -> vec2<f32> {\n  let x_80 : f32 = x_62.cc_localShadowBias.x;\n  let x_87 : f32 = x_83.cc_shadowWHPBInfo.w;\n  let x_91 : f32 = x_62.cc_localShadowBias.y;\n  let x_95 : f32 = x_83.cc_shadowLPNNInfo.z;\n  return vec2<f32>((x_80 + x_87), (x_91 + x_95));\n}\n\nfn CC_TRANSFER_FOG_BASE_vf4_f1_(pos : ptr<function, vec4<f32>>, factor : ptr<function, f32>) {\n  *(factor) = 1.0f;\n  return;\n}\n\nfn CC_TRANSFER_FOG_vf4_(pos_1 : ptr<function, vec4<f32>>) {\n  var param : vec4<f32>;\n  var param_1 : f32;\n  let x_71 : vec4<f32> = *(pos_1);\n  param = x_71;\n  CC_TRANSFER_FOG_BASE_vf4_f1_(&(param), &(param_1));\n  let x_74 : f32 = param_1;\n  v_fog_factor = x_74;\n  return;\n}\n\nfn CC_TRANSFER_SH_() {\n  return;\n}\n\nfn main_1() {\n  var In_1 : StandardVertInput;\n  var param_2 : StandardVertInput;\n  var matWorld_1 : mat4x4<f32>;\n  var matWorldIT_1 : mat4x4<f32>;\n  var param_3 : mat4x4<f32>;\n  var param_4 : mat4x4<f32>;\n  var pos_2 : vec4<f32>;\n  var param_5 : vec4<f32>;\n  let x_102 : StandardVertInput = In_1;\n  param_2 = x_102;\n  CCVertInput_struct_StandardVertInput_vf4_vf3_vf41_(&(param_2));\n  let x_104 : StandardVertInput = param_2;\n  In_1 = x_104;\n  CCGetWorldMatrixFull_mf44_mf44_(&(param_3), &(param_4));\n  let x_110 : mat4x4<f32> = param_3;\n  matWorld_1 = x_110;\n  let x_111 : mat4x4<f32> = param_4;\n  matWorldIT_1 = x_111;\n  let x_113 : mat4x4<f32> = matWorld_1;\n  let x_115 : vec4<f32> = In_1.position;\n  pos_2 = (x_113 * x_115);\n  let x_119 : vec4<f32> = pos_2;\n  v_position = vec3<f32>(x_119.x, x_119.y, x_119.z);\n  let x_122 : mat4x4<f32> = matWorldIT_1;\n  let x_124 : vec3<f32> = In_1.normal;\n  let x_130 : vec4<f32> = (x_122 * vec4<f32>(x_124.x, x_124.y, x_124.z, 0.0f));\n  v_normal = normalize(vec3<f32>(x_130.x, x_130.y, x_130.z));\n  let x_135 : vec2<f32> = CCGetShadowBias_();\n  v_shadowBiasAndProbeId.x = x_135.x;\n  v_shadowBiasAndProbeId.y = x_135.y;\n  let x_142 : vec4<f32> = x_62.cc_localShadowBias;\n  let x_143 : vec2<f32> = vec2<f32>(x_142.z, x_142.w);\n  v_shadowBiasAndProbeId.z = x_143.x;\n  v_shadowBiasAndProbeId.w = x_143.y;\n  let x_152 : vec2<f32> = a_texCoord;\n  let x_157 : vec4<f32> = x_155.tilingOffset;\n  let x_161 : vec4<f32> = x_155.tilingOffset;\n  v_uv = ((x_152 * vec2<f32>(x_157.x, x_157.y)) + vec2<f32>(x_161.z, x_161.w));\n  let x_165 : vec4<f32> = pos_2;\n  param_5 = x_165;\n  CC_TRANSFER_FOG_vf4_(&(param_5));\n  let x_169 : mat4x4<f32> = x_83.cc_matLightViewProj;\n  let x_170 : vec4<f32> = pos_2;\n  v_shadowPos = (x_169 * x_170);\n  CC_TRANSFER_SH_();\n  let x_181 : mat4x4<f32> = x_179.cc_matProj;\n  let x_183 : mat4x4<f32> = x_179.cc_matView;\n  let x_184 : mat4x4<f32> = matWorld_1;\n  let x_188 : vec4<f32> = In_1.position;\n  gl_Position = ((x_181 * (x_183 * x_184)) * x_188);\n  return;\n}\n\nstruct main_out {\n  @location(0)\n  v_fog_factor_1 : f32,\n  @location(6)\n  v_position_1 : vec3<f32>,\n  @location(7)\n  v_normal_1 : vec3<f32>,\n  @location(10)\n  v_shadowBiasAndProbeId_1 : vec4<f32>,\n  @location(8)\n  v_uv_1 : vec2<f32>,\n  @location(1)\n  v_shadowPos_1 : vec4<f32>,\n  @builtin(position)\n  gl_Position : vec4<f32>,\n}\n\n@vertex\nfn main(@location(0) a_position_param : vec3<f32>, @location(1) a_normal_param : vec3<f32>, @location(3) a_tangent_param : vec4<f32>, @location(2) a_texCoord_param : vec2<f32>) -> main_out {\n  a_position = a_position_param;\n  a_normal = a_normal_param;\n  a_tangent = a_tangent_param;\n  a_texCoord = a_texCoord_param;\n  main_1();\n  return main_out(v_fog_factor, v_position, v_normal, v_shadowBiasAndProbeId, v_uv, v_shadowPos, gl_Position);\n}\n",
+          "buffers": [
+            {
+              "arrayStride": 56,
+              "attributes": [
+                {
+                  "format": "float32x3",
+                  "offset": 0,
+                  "shaderLocation": 0
+                },
+                {
+                  "format": "float32x3",
+                  "offset": 12,
+                  "shaderLocation": 1
+                },
+                {
+                  "format": "float32x2",
+                  "offset": 24,
+                  "shaderLocation": 2
+                },
+                {
+                  "format": "float32x4",
+                  "offset": 32,
+                  "shaderLocation": 3
+                },
+                {
+                  "format": "float32x2",
+                  "offset": 48,
+                  "shaderLocation": 18
+                }
+              ],
+              "stepMode": "vertex"
+            }
+          ]
+        }
+      ],
+      "images": [],
+      "errors": [],
+      "external": []
+    }
+  ]
+}

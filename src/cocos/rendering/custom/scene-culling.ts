@@ -15,6 +15,7 @@ import { SceneFlags } from './types';
 import { RenderQueue, RenderQueueQuery, instancePool } from './web-pipeline-types';
 import { getUniformBlockSize } from './layout-graph-utils';
 import { WebProgramLibrary } from './web-program-library';
+import { isAirTransmissionCaptureCamera, excludeAirTransmissionCaptureSubModel } from '../../../air/rendering/transmission-pass-filter';
 
 class CullingPools {
     frustumCullingKeyRecycle = new RecyclePool(() => new FrustumCullingKey(), 8);
@@ -238,8 +239,10 @@ function addRenderObject (
     const subModelCount = subModels.length;
     const skyboxModel = pSceneData.skybox.model;
     const depth = computeSortingDepth(camera, model);
+    const capture = isAirTransmissionCaptureCamera(camera) && !isDrawProbe;
     for (let subModelIdx = 0; subModelIdx < subModelCount; ++subModelIdx) {
         const subModel = subModels[subModelIdx];
+        if (capture && model !== skyboxModel && excludeAirTransmissionCaptureSubModel(subModel)) continue;
         const passes = subModel.passes;
         const passCount = passes.length;
         const probePhase = probeQueue.probeMap.includes(subModel);
@@ -548,6 +551,15 @@ export class SceneCulling {
                         const frustum = this.getBuiltinShadowFrustum(pplSceneData, camera!, light as DirectionalLight, level);
                         sceneCulling(scene, camera!, frustum, castShadow, null, models);
                     }
+                        break;
+                    case LightType.POINT:
+                    case LightType.SPHERE:
+                    case LightType.RANGED_DIRECTIONAL:
+                        // Ordinary additive LightInfo scenes still need camera-visible candidates.
+                        // Their finite light bounds are applied by batchLightBoundsCulling.
+                        if (!castShadow && sceneData.shadingLight === light && (sceneData.cullingFlags & CullingFlags.LIGHT_BOUNDS)) {
+                            sceneCulling(scene, camera!, camera!.frustum, false, null, models);
+                        }
                         break;
                     default:
                     }
@@ -891,7 +903,8 @@ export class LightResource {
         cmdBuffer.updateBuffer(
             this.lightBuffer,
             this.cpuBuffer,
-            (this.lights.length * this.elementSize) / Float32Array.BYTES_PER_ELEMENT,
+            // The command buffer takes bytes, not float elements.
+            this.lights.length * this.elementSize,
         );
     }
 }

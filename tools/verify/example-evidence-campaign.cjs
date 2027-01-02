@@ -31,6 +31,7 @@ const REQUIRED_FILES = [
     'tools/verify/example-evidence-limits.json',
     'build/cocosair.module.js',
     'build/cocosair.module.d.ts',
+    'build/cocosair.webgpu.d.ts',
     'build/cocosair.module.js.map',
     'build/cocosair.module.min.js',
     'build/cocosair.module.min.js.map',

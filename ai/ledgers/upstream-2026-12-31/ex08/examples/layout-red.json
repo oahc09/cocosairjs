@@ -1,0 +1,59 @@
+{
+  "completed": false,
+  "scope": "Public Code First examples with controlled frames; Chromium software GPU. Not physical GPU performance or formal example promotion.",
+  "sourceBinding": {
+    "compared": 1080,
+    "mismatches": [],
+    "matches": true,
+    "receiptSha256": "9c66928669038e7780d6ae0fde4e83e3899e14750f78a36be8018604b91e48c2",
+    "origin": "compiler-map"
+  },
+  "sdkSha256": "d206091db2d166984f88905fd7e8376783efbb372c5293f5cb1b30fb759d0ddf",
+  "rows": [
+    {
+      "profile": "smoke",
+      "renderer": "webgpu",
+      "errors": [],
+      "external": [],
+      "screenshots": [
+        {
+          "label": "normal",
+          "sha256": "3ad0a7189c8c3daaa827509a5b91fb016da96fd266d933b09f0c68a14981d553",
+          "colors": 1112
+        }
+      ],
+      "first": {
+        "frames": 4,
+        "paused": false,
+        "debugging": false,
+        "shift": false,
+        "field": {
+          "count": 1000,
+          "layout": {
+            "size": 32,
+            "slices": 24,
+            "columns": 5,
+            "rows": 5,
+            "width": 160,
+            "height": 160,
+            "voxels": 24576,
+            "accumulatorBytes": 196608,
+            "atlasBytes": 204800
+          },
+          "disposed": false,
+          "generation": 1,
+          "width": 384,
+          "height": 384,
+          "lowWidth": 192,
+          "lowHeight": 192,
+          "gpuBytes": 876032,
+          "stepCount": 4,
+          "atlasBuilds": 4,
+          "drawCount": 4
+        }
+      }
+    }
+  ],
+  "browser": "158.0.8127.0",
+  "failure": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#pause')\u001b[22m\n\u001b[2m    - locator resolved to <button id=\"pause\">Pause</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <canvas width=\"420\" tabindex=\"0\" height=\"480\" id=\"GameCanvas\"></canvas> from <div id=\"GameDiv\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <canvas width=\"420\" tabindex=\"0\" height=\"480\" id=\"GameCanvas\"></canvas> from <div id=\"GameDiv\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    54 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <canvas width=\"420\" tabindex=\"0\" height=\"480\" id=\"GameCanvas\"></canvas> from <div id=\"GameDiv\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at main (/workspace/scratch/62d43a81bbde/upstream-1231/tools/verify/upstream-volumetric-particle-examples.cjs:120:46)"
+}

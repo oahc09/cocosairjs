@@ -1,0 +1,144 @@
+{
+  "id": "multi-camera-depth-ao",
+  "version": "1.0.0",
+  "status": "draft",
+  "specStatus": "draft",
+  "benchmarkRefs": [],
+  "recipeRefs": [],
+  "requiresDevTools": false,
+  "title": "Multi-Camera Depth / AO Laboratory",
+  "category": "rendering",
+  "apiClaims": [
+    "createAirApp",
+    "RenderTexture",
+    "postProcess.BasePass",
+    "rendering.getCustomPipeline",
+    "postProcess.HBAO",
+    "GLTFLoader",
+    "Camera",
+    "Label",
+    "utils.createMesh"
+  ],
+  "capabilities": ["rendering"],
+  "learning": {
+    "goal": "Verify real per-camera depth and AO ownership in a single interactive composed application.",
+    "points": [
+      "One shared Custom Forward depth writer per independent camera",
+      "The explicitly requested camera samples its own depth; the other camera and native labels stay independent",
+      "Physical target textures sampled by native GPU with backend-correct raster orientation"
+    ]
+  },
+  "effect": {
+    "functional": "Deterministic reset, A contact AO, independent depth A/B, camera reorder, actual glTF cutout rotation, responsive independent native UI.",
+    "visual": "Two live camera panels with warm geometry, masked green plane, optional actual linear depth visualization and upright native labels."
+  },
+  "api": {
+    "primary": ["postProcess.HBAO", "postProcess.BasePass", "RenderTexture"],
+    "supporting": ["createAirApp", "rendering.getCustomPipeline", "GLTFLoader", "Camera", "Label", "utils.createMesh"],
+    "claims": [
+      "createAirApp",
+      "RenderTexture",
+      "postProcess.BasePass",
+      "rendering.getCustomPipeline",
+      "postProcess.HBAO",
+      "GLTFLoader",
+      "Camera",
+      "Label",
+      "utils.createMesh"
+    ],
+    "evidence": [
+      {
+        "api": "createAirApp",
+        "source": "src/main.js",
+        "sourceLocation": "L21",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "RenderTexture",
+        "source": "src/main.js",
+        "sourceLocation": "L73",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "postProcess.BasePass",
+        "source": "src/main.js",
+        "sourceLocation": "L234",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "rendering.getCustomPipeline",
+        "source": "src/main.js",
+        "sourceLocation": "L34",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "postProcess.HBAO",
+        "source": "src/main.js",
+        "sourceLocation": "L88",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "GLTFLoader",
+        "source": "src/main.js",
+        "sourceLocation": "L188",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "Camera",
+        "source": "src/main.js",
+        "sourceLocation": "L62",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "Label",
+        "source": "src/main.js",
+        "sourceLocation": "L304",
+        "validator": "scene-ready"
+      },
+      {
+        "api": "utils.createMesh",
+        "source": "src/main.js",
+        "sourceLocation": "L92",
+        "validator": "scene-ready"
+      }
+    ],
+    "forbiddenShortcut": [
+      "No screenshot texture or CPU substitute for live camera views",
+      "No extra depth writer or scene-global shared depth",
+      "No DOM replacement for native labels",
+      "No offscreen-only verification of final compositor"
+    ]
+  },
+  "validation": {
+    "functional": ["scene-ready", "node-exists", "no-runtime-error"],
+    "visual": ["visible-frame"],
+    "interaction": [],
+    "lifecycle": ["resource-released"],
+    "capability": []
+  },
+  "ready": {
+    "validators": ["scene-ready"]
+  },
+  "assets": [],
+  "scene": {
+    "expectedGraph": {
+      "nodes": [
+        "Camera A: contact AO",
+        "Camera B: depth explicitly requested",
+        "Independent two-target compositor",
+        "Native UI no AO"
+      ]
+    }
+  },
+  "interaction": {
+    "steps": []
+  },
+  "coverage": {
+    "benchmarkRefs": [],
+    "recipeRefs": []
+  },
+  "screenshot": {},
+  "license": {
+    "assets": "Original inline geometry and legal generated glTF in this repository; MIT."
+  }
+}

@@ -1,0 +1,522 @@
+{
+  "compiler": "4.9.5",
+  "officialPackagesHaveDeclarations": false,
+  "scope": "actual TypeScript module and named-export/JS-inferred call checks, not full declared signature compatibility; no imported code executed",
+  "matrix": [
+    {
+      "old": "postprocessing/SSRPass.js",
+      "symbol": "SSRPass",
+      "new": "tsl/display/SSRNode.js",
+      "replacement": "ssr",
+      "equivalence": "not-equivalent; reflection radiance/coverage and node composition required",
+      "backend": "WebGPURenderer/TSL; not legacy WebGLRenderer; fallback not tested",
+      "example": "ssr(colorNode, depthNode, normalNode, { camera })"
+    },
+    {
+      "old": "postprocessing/GTAOPass.js",
+      "symbol": "GTAOPass",
+      "new": "tsl/display/GTAONode.js",
+      "replacement": "ao",
+      "equivalence": "node prepass normal/depth and builtinAOContext; not drop-in",
+      "backend": "WebGPURenderer/TSL; fallback not tested",
+      "example": "ao(depthNode, normalNode, camera)"
+    },
+    {
+      "old": "postprocessing/SSAOPass.js",
+      "symbol": "SSAOPass",
+      "new": "tsl/display/SSAONode.js",
+      "replacement": "ssao",
+      "equivalence": "depth/normal input, Vogel disk plus depth-aware blur; not same old renderer pass",
+      "backend": "WebGPURenderer/TSL; fallback not tested",
+      "example": "ssao(depthNode, normalNode, camera)"
+    },
+    {
+      "old": "postprocessing/SAOPass.js",
+      "symbol": "SAOPass",
+      "new": "tsl/display/GTAONode.js",
+      "replacement": "ao",
+      "equivalence": "no identical SAO replacement; proposed AO alternative only, frozen reference preserved",
+      "backend": "WebGPURenderer/TSL; fallback not tested",
+      "example": "ao(depthNode, normalNode, camera)"
+    },
+    {
+      "old": "postprocessing/TAARenderPass.js",
+      "symbol": "TAARenderPass",
+      "new": "tsl/display/TRAANode.js",
+      "replacement": "traa",
+      "equivalence": "requires beauty/depth/velocity/history, different temporal algorithm",
+      "backend": "WebGPURenderer/TSL; fallback not tested",
+      "example": "traa(colorNode, depthNode, velocityNode, camera)"
+    },
+    {
+      "old": "objects/Water2.js",
+      "symbol": "Water",
+      "new": "objects/Water2Mesh.js",
+      "replacement": "WaterMesh",
+      "equivalence": "flow/refraction/reflection options require separate migration",
+      "backend": "source explicitly only WebGPURenderer; fallback not tested",
+      "example": "new WaterMesh(new PlaneGeometry(2, 2))"
+    },
+    {
+      "old": "objects/Refractor.js",
+      "symbol": "Refractor",
+      "new": "three/tsl",
+      "replacement": "viewportSharedTexture",
+      "equivalence": "no identical legacy object; explicit refraction composition only",
+      "backend": "WebGPURenderer/TSL; fallback not tested",
+      "example": "viewportSharedTexture(uv())"
+    },
+    {
+      "old": "shaders/GammaCorrectionShader.js",
+      "symbol": "GammaCorrectionShader",
+      "new": "postprocessing/OutputPass.js",
+      "replacement": "OutputPass",
+      "equivalence": "actual final output tone mapping/color-space conversion; avoid double gamma",
+      "backend": "legacy WebGLRenderer EffectComposer OutputPass is present; runtime normal color case separate",
+      "example": "new OutputPass()"
+    }
+  ],
+  "legacy": [
+    {
+      "revision": 187,
+      "id": "legacy-imports",
+      "inputSha256": "769bf50e1665bbe831a1071dd07dd914e1f5d7bd828bb9db63978a1d84ea9f0a",
+      "diagnostics": [],
+      "resolved": [
+        {
+          "specifier": "three/addons/postprocessing/SSRPass.js",
+          "found": true,
+          "source": "examples/jsm/postprocessing/SSRPass.js",
+          "sha256": "7d02386b7e54fd245ebb1f4329918e65cfe8c292a74e33edeb506b8a0935ee1f",
+          "packageVersion": "0.187.0"
+        },
+        {
+          "specifier": "three/examples/jsm/postprocessing/GTAOPass.js",
+          "found": true,
+          "source": "examples/jsm/postprocessing/GTAOPass.js",
+          "sha256": "78f278563029f53a97c662bf9bcc5bf89b12b3e9ab2b80270dbb53c2d0a81162",
+          "packageVersion": "0.187.0"
+        },
+        {
+          "specifier": "three/addons/postprocessing/SSAOPass.js",
+          "found": true,
+          "source": "examples/jsm/postprocessing/SSAOPass.js",
+          "sha256": "2f9c02a53e09917d039c07c5bd7a110f1ce39bc5ab2affa316ea94f5198ec586",
+          "packageVersion": "0.187.0"
+        },
+        {
+          "specifier": "three/examples/jsm/postprocessing/SAOPass.js",
+          "found": true,
+          "source": "examples/jsm/postprocessing/SAOPass.js",
+          "sha256": "fc66f83abeb26d6b6cf82680d9fe2e49158f7ed0bdf26ab2449267ccc1edfa79",
+          "packageVersion": "0.187.0"
+        },
+        {
+          "specifier": "three/addons/postprocessing/TAARenderPass.js",
+          "found": true,
+          "source": "examples/jsm/postprocessing/TAARenderPass.js",
+          "sha256": "463dbda5d1f0f401b3575f60eddd2a84234ff5be44d29a3dc41129c34aba0f47",
+          "packageVersion": "0.187.0"
+        },
+        {
+          "specifier": "three/examples/jsm/objects/Water2.js",
+          "found": true,
+          "source": "examples/jsm/objects/Water2.js",
+          "sha256": "80180ce0b031169883e14a79374e2c4d899b7726a1af4897dd7a9efc9d9240f7",
+          "packageVersion": "0.187.0"
+        },
+        {
+          "specifier": "three/addons/objects/Refractor.js",
+          "found": true,
+          "source": "examples/jsm/objects/Refractor.js",
+          "sha256": "512c4ec056b8af3c7aa24f80a74d606dfd10c06697686b2b73df8dbe7f2f9d78",
+          "packageVersion": "0.187.0"
+        },
+        {
+          "specifier": "three/examples/jsm/shaders/GammaCorrectionShader.js",
+          "found": true,
+          "source": "examples/jsm/shaders/GammaCorrectionShader.js",
+          "sha256": "e73c9ab25b0262c97838355701154c272c792b71f03756a1f7d504c4fca3ab25",
+          "packageVersion": "0.187.0"
+        },
+        {
+          "specifier": "three/addons/loaders/GLTFLoader.js",
+          "found": true,
+          "source": "examples/jsm/loaders/GLTFLoader.js",
+          "sha256": "532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1",
+          "packageVersion": "0.187.0"
+        },
+        {
+          "specifier": "three",
+          "found": true,
+          "source": "build/three.module.js",
+          "sha256": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
+          "packageVersion": "0.187.0"
+        }
+      ],
+      "boundSourceCount": 24,
+      "source": "import { SSRPass } from 'three/addons/postprocessing/SSRPass.js';\nimport { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';\nimport { SSAOPass } from 'three/addons/postprocessing/SSAOPass.js';\nimport { SAOPass } from 'three/examples/jsm/postprocessing/SAOPass.js';\nimport { TAARenderPass } from 'three/addons/postprocessing/TAARenderPass.js';\nimport { Water } from 'three/examples/jsm/objects/Water2.js';\nimport { Refractor } from 'three/addons/objects/Refractor.js';\nimport { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader.js';\nimport { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\nimport { Color } from 'three';\nvoid SSRPass;\nvoid GTAOPass;\nvoid SSAOPass;\nvoid SAOPass;\nvoid TAARenderPass;\nvoid Water;\nvoid Refractor;\nvoid GammaCorrectionShader;\nvoid new GLTFLoader(); void new Color(0x00ff00);\nconst notImport = 'three/addons/postprocessing/SSRPass.js';\n// import { SSRPass } from 'three/addons/postprocessing/SSRPass.js';"
+    },
+    {
+      "revision": 188,
+      "id": "legacy-imports",
+      "inputSha256": "769bf50e1665bbe831a1071dd07dd914e1f5d7bd828bb9db63978a1d84ea9f0a",
+      "diagnostics": [
+        {
+          "code": 2307,
+          "line": 1,
+          "column": 25,
+          "message": "Cannot find module 'three/addons/postprocessing/SSRPass.js' or its corresponding type declarations."
+        },
+        {
+          "code": 2307,
+          "line": 2,
+          "column": 26,
+          "message": "Cannot find module 'three/examples/jsm/postprocessing/GTAOPass.js' or its corresponding type declarations."
+        },
+        {
+          "code": 2307,
+          "line": 3,
+          "column": 26,
+          "message": "Cannot find module 'three/addons/postprocessing/SSAOPass.js' or its corresponding type declarations."
+        },
+        {
+          "code": 2307,
+          "line": 4,
+          "column": 25,
+          "message": "Cannot find module 'three/examples/jsm/postprocessing/SAOPass.js' or its corresponding type declarations."
+        },
+        {
+          "code": 2307,
+          "line": 5,
+          "column": 31,
+          "message": "Cannot find module 'three/addons/postprocessing/TAARenderPass.js' or its corresponding type declarations."
+        },
+        {
+          "code": 2307,
+          "line": 6,
+          "column": 23,
+          "message": "Cannot find module 'three/examples/jsm/objects/Water2.js' or its corresponding type declarations."
+        },
+        {
+          "code": 2307,
+          "line": 7,
+          "column": 27,
+          "message": "Cannot find module 'three/addons/objects/Refractor.js' or its corresponding type declarations."
+        },
+        {
+          "code": 2307,
+          "line": 8,
+          "column": 39,
+          "message": "Cannot find module 'three/examples/jsm/shaders/GammaCorrectionShader.js' or its corresponding type declarations."
+        }
+      ],
+      "resolved": [
+        {
+          "specifier": "three/addons/postprocessing/SSRPass.js",
+          "found": false
+        },
+        {
+          "specifier": "three/examples/jsm/postprocessing/GTAOPass.js",
+          "found": false
+        },
+        {
+          "specifier": "three/addons/postprocessing/SSAOPass.js",
+          "found": false
+        },
+        {
+          "specifier": "three/examples/jsm/postprocessing/SAOPass.js",
+          "found": false
+        },
+        {
+          "specifier": "three/addons/postprocessing/TAARenderPass.js",
+          "found": false
+        },
+        {
+          "specifier": "three/examples/jsm/objects/Water2.js",
+          "found": false
+        },
+        {
+          "specifier": "three/addons/objects/Refractor.js",
+          "found": false
+        },
+        {
+          "specifier": "three/examples/jsm/shaders/GammaCorrectionShader.js",
+          "found": false
+        },
+        {
+          "specifier": "three/addons/loaders/GLTFLoader.js",
+          "found": true,
+          "source": "examples/jsm/loaders/GLTFLoader.js",
+          "sha256": "717f702725ebd3b22b5af22f89695b6389b4e0d9c8b5c30ac2a1031f1ed4a671",
+          "packageVersion": "0.188.0"
+        },
+        {
+          "specifier": "three",
+          "found": true,
+          "source": "build/three.module.js",
+          "sha256": "39285d39d35cc2200d6f702a4ecdd72289ee905fdc47efee823b3b254221e25d",
+          "packageVersion": "0.188.0"
+        }
+      ],
+      "boundSourceCount": 5,
+      "source": "import { SSRPass } from 'three/addons/postprocessing/SSRPass.js';\nimport { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';\nimport { SSAOPass } from 'three/addons/postprocessing/SSAOPass.js';\nimport { SAOPass } from 'three/examples/jsm/postprocessing/SAOPass.js';\nimport { TAARenderPass } from 'three/addons/postprocessing/TAARenderPass.js';\nimport { Water } from 'three/examples/jsm/objects/Water2.js';\nimport { Refractor } from 'three/addons/objects/Refractor.js';\nimport { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader.js';\nimport { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\nimport { Color } from 'three';\nvoid SSRPass;\nvoid GTAOPass;\nvoid SSAOPass;\nvoid SAOPass;\nvoid TAARenderPass;\nvoid Water;\nvoid Refractor;\nvoid GammaCorrectionShader;\nvoid new GLTFLoader(); void new Color(0x00ff00);\nconst notImport = 'three/addons/postprocessing/SSRPass.js';\n// import { SSRPass } from 'three/addons/postprocessing/SSRPass.js';"
+    }
+  ],
+  "migration": {
+    "revision": 188,
+    "id": "replacement-composition",
+    "inputSha256": "0e556d6c0d5ad4090e61d99b841fadc4c18611fd4a85044b1d66222e28d1ec04",
+    "diagnostics": [],
+    "resolved": [
+      {
+        "specifier": "three/addons/tsl/display/SSRNode.js",
+        "found": true,
+        "source": "examples/jsm/tsl/display/SSRNode.js",
+        "sha256": "fa8244e21d936c19797fa8942214fd3b280e02b7c533ab2219a4a0f8dbb7355a",
+        "packageVersion": "0.188.0"
+      },
+      {
+        "specifier": "three/addons/tsl/display/GTAONode.js",
+        "found": true,
+        "source": "examples/jsm/tsl/display/GTAONode.js",
+        "sha256": "52f43fc4bd5912e564ec9e96dbd52ecb58ff3c06e175d37a28025a743d04eb00",
+        "packageVersion": "0.188.0"
+      },
+      {
+        "specifier": "three/addons/tsl/display/SSAONode.js",
+        "found": true,
+        "source": "examples/jsm/tsl/display/SSAONode.js",
+        "sha256": "c2995bce6eb92569bf8809f98432c362d73aa39a915ff68f49b34e59a63a13dc",
+        "packageVersion": "0.188.0"
+      },
+      {
+        "specifier": "three/addons/tsl/display/TRAANode.js",
+        "found": true,
+        "source": "examples/jsm/tsl/display/TRAANode.js",
+        "sha256": "fb9c1212fb683015141c2f668a302a92362b2a9f64075c7254e373c58a762da9",
+        "packageVersion": "0.188.0"
+      },
+      {
+        "specifier": "three/addons/objects/Water2Mesh.js",
+        "found": true,
+        "source": "examples/jsm/objects/Water2Mesh.js",
+        "sha256": "d4ffd1143fa61ae967bd5be73190325c749e6cbeb6296f50448b68396f25b2df",
+        "packageVersion": "0.188.0"
+      },
+      {
+        "specifier": "three/tsl",
+        "found": true,
+        "source": "build/three.tsl.js",
+        "sha256": "7239bf3ed3aa6d7ca720cb7fb7d518457f53633057e578b4b001114b5e4259f9",
+        "packageVersion": "0.188.0"
+      },
+      {
+        "specifier": "three/addons/postprocessing/OutputPass.js",
+        "found": true,
+        "source": "examples/jsm/postprocessing/OutputPass.js",
+        "sha256": "02e4a261af34de71338185e9e87f0cbe5cba9115608d984363e1269dec1d2272",
+        "packageVersion": "0.188.0"
+      },
+      {
+        "specifier": "three/webgpu",
+        "found": true,
+        "source": "build/three.webgpu.js",
+        "sha256": "cf1021e078851e348be9d23a128a6bdf39a1691fa21f37ebd0a0fb762d89bbaa",
+        "packageVersion": "0.188.0"
+      }
+    ],
+    "boundSourceCount": 21,
+    "source": "import { ssr } from 'three/addons/tsl/display/SSRNode.js';\nimport { ao } from 'three/addons/tsl/display/GTAONode.js';\nimport { ssao } from 'three/addons/tsl/display/SSAONode.js';\nimport { traa } from 'three/addons/tsl/display/TRAANode.js';\nimport { WaterMesh } from 'three/addons/objects/Water2Mesh.js';\nimport { viewportSharedTexture, uv } from 'three/tsl';\nimport { OutputPass } from 'three/addons/postprocessing/OutputPass.js';\nimport { PlaneGeometry } from 'three/webgpu';\ndeclare const colorNode:any, depthNode:any, normalNode:any, velocityNode:any, camera:any;\nconst migration0 = ssr(colorNode, depthNode, normalNode, { camera });\nconst migration1 = ao(depthNode, normalNode, camera);\nconst migration2 = ssao(depthNode, normalNode, camera);\nconst migration3 = ao(depthNode, normalNode, camera);\nconst migration4 = traa(colorNode, depthNode, velocityNode, camera);\nconst migration5 = new WaterMesh(new PlaneGeometry(2, 2));\nconst migration6 = viewportSharedTexture(uv());\nconst migration7 = new OutputPass();"
+  },
+  "negativeControls": [
+    {
+      "revision": 187,
+      "id": "named-export-control",
+      "inputSha256": "560749c43f203ad99485de79d03bef58e070dd0effe79da491f1c3f50ce397cb",
+      "diagnostics": [
+        {
+          "code": 2305,
+          "line": 1,
+          "column": 10,
+          "message": "Module '\"three/addons/loaders/GLTFLoader.js\"' has no exported member 'DefinitelyNotAnExport'."
+        }
+      ],
+      "resolved": [
+        {
+          "specifier": "three/addons/loaders/GLTFLoader.js",
+          "found": true,
+          "source": "examples/jsm/loaders/GLTFLoader.js",
+          "sha256": "532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1",
+          "packageVersion": "0.187.0"
+        }
+      ],
+      "boundSourceCount": 4,
+      "source": "import { DefinitelyNotAnExport } from 'three/addons/loaders/GLTFLoader.js';\nimport { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\nvoid DefinitelyNotAnExport; void new GLTFLoader();"
+    },
+    {
+      "revision": 188,
+      "id": "named-export-control",
+      "inputSha256": "560749c43f203ad99485de79d03bef58e070dd0effe79da491f1c3f50ce397cb",
+      "diagnostics": [
+        {
+          "code": 2305,
+          "line": 1,
+          "column": 10,
+          "message": "Module '\"three/addons/loaders/GLTFLoader.js\"' has no exported member 'DefinitelyNotAnExport'."
+        }
+      ],
+      "resolved": [
+        {
+          "specifier": "three/addons/loaders/GLTFLoader.js",
+          "found": true,
+          "source": "examples/jsm/loaders/GLTFLoader.js",
+          "sha256": "717f702725ebd3b22b5af22f89695b6389b4e0d9c8b5c30ac2a1031f1ed4a671",
+          "packageVersion": "0.188.0"
+        }
+      ],
+      "boundSourceCount": 4,
+      "source": "import { DefinitelyNotAnExport } from 'three/addons/loaders/GLTFLoader.js';\nimport { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\nvoid DefinitelyNotAnExport; void new GLTFLoader();"
+    }
+  ],
+  "ast": [
+    {
+      "revision": 187,
+      "rows": [
+        {
+          "file": "legacy-imports.mts",
+          "line": 1,
+          "column": 25,
+          "specifier": "three/addons/postprocessing/SSRPass.js",
+          "status": "AVAILABLE_IN_R187",
+          "suggestion": "TSL SSRNode; different pipeline, not a WebGLRenderer drop-in"
+        },
+        {
+          "file": "legacy-imports.mts",
+          "line": 2,
+          "column": 26,
+          "specifier": "three/examples/jsm/postprocessing/GTAOPass.js",
+          "status": "AVAILABLE_IN_R187",
+          "suggestion": "TSL GTAONode; verify camera depth and the node renderer"
+        },
+        {
+          "file": "legacy-imports.mts",
+          "line": 3,
+          "column": 26,
+          "specifier": "three/addons/postprocessing/SSAOPass.js",
+          "status": "AVAILABLE_IN_R187",
+          "suggestion": "No identical legacy pass; evaluate a camera-scoped AO path"
+        },
+        {
+          "file": "legacy-imports.mts",
+          "line": 4,
+          "column": 25,
+          "specifier": "three/examples/jsm/postprocessing/SAOPass.js",
+          "status": "AVAILABLE_IN_R187",
+          "suggestion": "No identical legacy pass; preserve the frozen r187 reference"
+        },
+        {
+          "file": "legacy-imports.mts",
+          "line": 5,
+          "column": 31,
+          "specifier": "three/addons/postprocessing/TAARenderPass.js",
+          "status": "AVAILABLE_IN_R187",
+          "suggestion": "Temporal node passes require history/velocity inputs; not a direct rename"
+        },
+        {
+          "file": "legacy-imports.mts",
+          "line": 6,
+          "column": 23,
+          "specifier": "three/examples/jsm/objects/Water2.js",
+          "status": "AVAILABLE_IN_R187",
+          "suggestion": "Water2Mesh with the node renderer; compare flow/refraction separately"
+        },
+        {
+          "file": "legacy-imports.mts",
+          "line": 7,
+          "column": 27,
+          "specifier": "three/addons/objects/Refractor.js",
+          "status": "AVAILABLE_IN_R187",
+          "suggestion": "No equivalent legacy object; requires an explicit refraction design"
+        },
+        {
+          "file": "legacy-imports.mts",
+          "line": 8,
+          "column": 39,
+          "specifier": "three/examples/jsm/shaders/GammaCorrectionShader.js",
+          "status": "AVAILABLE_IN_R187",
+          "suggestion": "Check renderer output color management; do not apply gamma twice"
+        }
+      ]
+    },
+    {
+      "revision": 188,
+      "rows": [
+        {
+          "file": "legacy-imports.mts",
+          "line": 1,
+          "column": 25,
+          "specifier": "three/addons/postprocessing/SSRPass.js",
+          "status": "REMOVED_IN_R188",
+          "suggestion": "TSL SSRNode; different pipeline, not a WebGLRenderer drop-in"
+        },
+        {
+          "file": "legacy-imports.mts",
+          "line": 2,
+          "column": 26,
+          "specifier": "three/examples/jsm/postprocessing/GTAOPass.js",
+          "status": "REMOVED_IN_R188",
+          "suggestion": "TSL GTAONode; verify camera depth and the node renderer"
+        },
+        {
+          "file": "legacy-imports.mts",
+          "line": 3,
+          "column": 26,
+          "specifier": "three/addons/postprocessing/SSAOPass.js",
+          "status": "REMOVED_IN_R188",
+          "suggestion": "No identical legacy pass; evaluate a camera-scoped AO path"
+        },
+        {
+          "file": "legacy-imports.mts",
+          "line": 4,
+          "column": 25,
+          "specifier": "three/examples/jsm/postprocessing/SAOPass.js",
+          "status": "REMOVED_IN_R188",
+          "suggestion": "No identical legacy pass; preserve the frozen r187 reference"
+        },
+        {
+          "file": "legacy-imports.mts",
+          "line": 5,
+          "column": 31,
+          "specifier": "three/addons/postprocessing/TAARenderPass.js",
+          "status": "REMOVED_IN_R188",
+          "suggestion": "Temporal node passes require history/velocity inputs; not a direct rename"
+        },
+        {
+          "file": "legacy-imports.mts",
+          "line": 6,
+          "column": 23,
+          "specifier": "three/examples/jsm/objects/Water2.js",
+          "status": "REMOVED_IN_R188",
+          "suggestion": "Water2Mesh with the node renderer; compare flow/refraction separately"
+        },
+        {
+          "file": "legacy-imports.mts",
+          "line": 7,
+          "column": 27,
+          "specifier": "three/addons/objects/Refractor.js",
+          "status": "REMOVED_IN_R188",
+          "suggestion": "No equivalent legacy object; requires an explicit refraction design"
+        },
+        {
+          "file": "legacy-imports.mts",
+          "line": 8,
+          "column": 39,
+          "specifier": "three/examples/jsm/shaders/GammaCorrectionShader.js",
+          "status": "REMOVED_IN_R188",
+          "suggestion": "Check renderer output color management; do not apply gamma twice"
+        }
+      ]
+    }
+  ]
+}

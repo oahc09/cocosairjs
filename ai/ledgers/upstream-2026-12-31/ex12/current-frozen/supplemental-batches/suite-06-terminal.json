@@ -1,0 +1,789 @@
+{
+  "id": "suite-06",
+  "paths": [
+    "test/smoke/port-gap-atlas.test.ts",
+    "test/smoke/port-gap-audio-service.test.ts",
+    "test/smoke/port-gap-bmfont.test.ts",
+    "test/smoke/port-gap-bootstrap-config.test.ts",
+    "test/smoke/port-gap-bootstrap-singleton.test.ts",
+    "test/smoke/port-gap-browser-evidence.test.ts",
+    "test/smoke/port-gap-diagnostics.test.ts",
+    "test/smoke/port-gap-effect-layout.test.ts",
+    "test/smoke/port-gap-evidence-tooling.test.ts",
+    "test/smoke/port-gap-initial-session-ownership.test.ts",
+    "test/smoke/port-gap-input-inspector-boundaries.test.ts",
+    "test/smoke/port-gap-orthographic-width.test.ts",
+    "test/smoke/port-gap-primitive-descriptor.test.ts",
+    "test/smoke/port-gap-recipes.test.ts",
+    "test/smoke/port-gap-render-visibility.test.ts",
+    "test/smoke/port-gap-scene-release.test.ts",
+    "test/smoke/port-gap-session-scope.test.ts",
+    "test/smoke/port-gap-skeletal-mode-switch.test.ts",
+    "test/smoke/port-gap-skinning-cache.test.ts",
+    "test/smoke/port-gap-skinning-capacity.test.ts"
+  ],
+  "status": 0,
+  "signal": null,
+  "elapsedMs": 9860,
+  "frozen": "b6f0d3d1217de49b8d8d06e8060e87624bcd5db2",
+  "argv": [
+    "--rootDir",
+    "/workspace/scratch/62d43a81bbde/upstream-u15-frozen",
+    "--json",
+    "--outputFile=/tmp/u15-frozen-batches/suite-06/report.json",
+    "--runInBand",
+    "--logHeapUsage",
+    "--reporters=default",
+    "--reporters=/workspace/scratch/62d43a81bbde/upstream-u15-active/ai/ledgers/upstream-2026-12-31/ex12/current-frozen/inventory-suite-observer.cjs",
+    "--runTestsByPath",
+    "test/smoke/port-gap-atlas.test.ts",
+    "test/smoke/port-gap-audio-service.test.ts",
+    "test/smoke/port-gap-bmfont.test.ts",
+    "test/smoke/port-gap-bootstrap-config.test.ts",
+    "test/smoke/port-gap-bootstrap-singleton.test.ts",
+    "test/smoke/port-gap-browser-evidence.test.ts",
+    "test/smoke/port-gap-diagnostics.test.ts",
+    "test/smoke/port-gap-effect-layout.test.ts",
+    "test/smoke/port-gap-evidence-tooling.test.ts",
+    "test/smoke/port-gap-initial-session-ownership.test.ts",
+    "test/smoke/port-gap-input-inspector-boundaries.test.ts",
+    "test/smoke/port-gap-orthographic-width.test.ts",
+    "test/smoke/port-gap-primitive-descriptor.test.ts",
+    "test/smoke/port-gap-recipes.test.ts",
+    "test/smoke/port-gap-render-visibility.test.ts",
+    "test/smoke/port-gap-scene-release.test.ts",
+    "test/smoke/port-gap-session-scope.test.ts",
+    "test/smoke/port-gap-skeletal-mode-switch.test.ts",
+    "test/smoke/port-gap-skinning-cache.test.ts",
+    "test/smoke/port-gap-skinning-capacity.test.ts"
+  ],
+  "reportSha256": "3bee54b84b59e285e7f33665a09af674ca5ef773d8021b621c7ff45ef3f348e0",
+  "numTotalTests": 175,
+  "numPassedTests": 175,
+  "numFailedTests": 0,
+  "ran": [
+    {
+      "name": "PG-27 candidate snapshot drift detection same-version shipped manual and example changes drift without rebuilding runtime",
+      "status": "passed"
+    },
+    {
+      "name": "PG-27 candidate snapshot drift detection git dirty candidates hash untracked source and gitignored npm/decoder bytes",
+      "status": "passed"
+    },
+    {
+      "name": "PG-27 candidate snapshot drift detection explicit AIR_OUT_DIR variant bytes are measured independently of default build",
+      "status": "passed"
+    },
+    {
+      "name": "PG-27 candidate snapshot drift detection non-git fixture records honest git.unavailable and collects groups",
+      "status": "passed"
+    },
+    {
+      "name": "PG-27 candidate snapshot drift detection identical state -> check clean (same candidate)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-27 candidate snapshot drift detection same-version source drift is detected with per-file detail",
+      "status": "passed"
+    },
+    {
+      "name": "PG-27 candidate snapshot drift detection artifact byte drift is detected on the exact artifact path",
+      "status": "passed"
+    },
+    {
+      "name": "PG-27 candidate snapshot drift detection artifact removal is detected as removed, not silently tolerated",
+      "status": "passed"
+    },
+    {
+      "name": "PG-27 candidate snapshot drift detection loadUrl is an explicit identity input: same files, different URL -> drift",
+      "status": "passed"
+    },
+    {
+      "name": "PG-27 candidate snapshot drift detection AIR identity inputs change the snapshot identity digest",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation schema version constant and valid report accepted",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation fabricated PASS without command/exit/rawOutputs -> rejected by execution.command",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation empty scope (no declared, no cases) -> rejected by scope.empty",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation PASS without candidate fingerprint -> rejected by candidate",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation fingerprint key silently omitted -> rejected by fingerprints.required",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation old-round FAIL superseded by nothing but final PASS -> rejected by attempts.supersededBy",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation USER_CONFIRMED as the only evidence on an instrumented gate -> rejected by evidence.userConfirmed",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation BROWSER evidence without browser fingerprint -> rejected by evidence.browser",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation GPU placeholder inference recorded as GPU_MEASURED -> rejected by evidence.gpu",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation AG1 PASS without external materials -> rejected by externalMaterials",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation SYNTHETIC method PASS without limitations disclosure -> rejected by method.limitations",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation subset run claimed completed -> rejected by scope.completed",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation inherited prior evidence with mismatched candidate fingerprint -> rejected by priorEvidence",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation FAIL without failureStage -> rejected by failureStage",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation invented evidence type -> rejected by evidenceTypes",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation NOT_CONFIGURED items are disclosed structurally",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation unresolved actual attempts remain honest under NOT_RUN or FAIL, never PASS",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation scope counts account for every case and reject invalid numeric counts",
+      "status": "passed"
+    },
+    {
+      "name": "PG-34 evidence report schema validation honest NOT_RUN report without candidate is acceptable (as long as status is not PASS)",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 parseAtlasText (pure parser) legacy format: pages, plain/rotated/trimmed regions with libGDX semantics",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 parseAtlasText (pure parser) animated same-name different-index stays queryable without silent overwrite",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 parseAtlasText (pure parser) new format: bounds/offsets derive logical size, original size and trim",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 parseAtlasText (pure parser) unknown rotation rejects with a stable code",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 parseAtlasText (pure parser) region beyond page rejects with a stable code",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 parseAtlasText (pure parser) rotated footprint beyond page rejects with a stable code",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 parseAtlasText (pure parser) first block not a page rejects with a stable code",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 parseAtlasText (pure parser) duplicate name+index rejects with a stable code",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 parseAtlasText (pure parser) unknown region field rejects with a stable code",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 parseAtlasText (pure parser) unknown page field rejects with a stable code",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 parseAtlasText (pure parser) bounds mixed with xy/size rejects with a stable code",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 parseAtlasText (pure parser) offsets mixed with orig rejects with a stable code",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 parseAtlasText (pure parser) page missing size surfaces at region close rejects with a stable code",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 parseAtlasText (pure parser) duplicate page field rejects with a stable code",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 parseAtlasText (pure parser) negative coordinate rejects with a stable code",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 parseAtlasText (pure parser) empty input rejects with a stable code",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 native SpriteFrame factory and ownership rect keeps logical size at region.xy (GPU-verified top-origin); rotated consumes the swapped footprint via native UV",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 native SpriteFrame factory and ownership indexed animation frames are individually addressable, never merged",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 native SpriteFrame factory and ownership handle owns one texture ref and one frame ref; dispose is idempotent and refuses extra owners",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 native SpriteFrame factory and ownership page texture dimension mismatch fails without leaving half-built frames",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 native SpriteFrame factory and ownership wrong page texture count fails",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 loadAtlas over the shared AssetBank context loads text then both relative pages, builds frames, releases subscriptions on dispose",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 loadAtlas over the shared AssetBank context page load failure releases the completed text subscription and leaves no half handle",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 loadAtlas over the shared AssetBank context non-png page suffix and suffix-less page without pageExt are rejected with AIR_E_ATLAS_PAGE_FORMAT",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 loadAtlas over the shared AssetBank context mid-load abort rejects AIR_E_ABORTED and releases owned subscriptions",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 loadAtlas over the shared AssetBank context duplicate page URL: every bank subscription is recorded and returned on dispose",
+      "status": "passed"
+    },
+    {
+      "name": "PG-01 loadAtlas over the shared AssetBank context explicit baseURL overrides atlas-relative resolution",
+      "status": "passed"
+    },
+    {
+      "name": "PG-30 native paused scene release never-run release is bounded, empty, and preserves runtime for first run",
+      "status": "passed"
+    },
+    {
+      "name": "PG-30 native paused scene release in-flight repeat shares promise, run is gated, cleanup drains without an AFTER_DRAW",
+      "status": "passed"
+    },
+    {
+      "name": "PG-30 native paused scene release 100 paused switch/release cycles clear nodes, ownership, tokens and singleton state",
+      "status": "passed"
+    },
+    {
+      "name": "PG-30 native paused scene release persistent nodes survive detached and reattach on next run",
+      "status": "passed"
+    },
+    {
+      "name": "PG-30 native paused scene release late scope releases drain native asset destruction without harming another owner",
+      "status": "passed"
+    },
+    {
+      "name": "PG-30 native paused scene release glTF instance owned by a released scene can be disposed after native destruction",
+      "status": "passed"
+    },
+    {
+      "name": "PG-30 native paused scene release close is terminal, shared, and subsequent initialization requires reload",
+      "status": "passed"
+    },
+    {
+      "name": "port effect layout preflight on actual generated JSON generated two-sampler UBO shader passes; implicit allocation avoids explicit UBO/peer slots without mutating input",
+      "status": "passed"
+    },
+    {
+      "name": "port effect layout preflight on actual generated JSON rejects sampler overlap with UBO and duplicate samplers before registration",
+      "status": "passed"
+    },
+    {
+      "name": "port effect layout preflight on actual generated JSON rejects reflected binding mismatch against actual GLSL and missing declarations",
+      "status": "passed"
+    },
+    {
+      "name": "port effect layout preflight on actual generated JSON count/type/set and finite binding errors cannot escape as valid layouts",
+      "status": "passed"
+    },
+    {
+      "name": "port effect layout preflight on actual generated JSON stage flags must include actual uniform usage in each stage",
+      "status": "passed"
+    },
+    {
+      "name": "port effect layout preflight on actual generated JSON unknown pass program and repeated shader name are rejected",
+      "status": "passed"
+    },
+    {
+      "name": "port effect layout preflight on actual generated JSON conditional/array layouts require a macro-aware compiler rather than a guessed PASS",
+      "status": "passed"
+    },
+    {
+      "name": "port effect layout preflight on actual generated JSON UBO member type and order must match the actual GLSL block in both stages",
+      "status": "passed"
+    },
+    {
+      "name": "native realtime skinning palette capacity last legal uniform index and last legal texture index fit actual arrays",
+      "status": "passed"
+    },
+    {
+      "name": "native realtime skinning palette capacity weighted index 256 rejects before discarding a valid binding",
+      "status": "passed"
+    },
+    {
+      "name": "native realtime skinning palette capacity large skeleton with a small local palette remains legal",
+      "status": "passed"
+    },
+    {
+      "name": "native realtime skinning palette capacity local palette slot 256 rejects with resource and palette context",
+      "status": "passed"
+    },
+    {
+      "name": "native realtime skinning palette capacity unused large skeleton tail does not reject a legal weighted slot",
+      "status": "passed"
+    },
+    {
+      "name": "port diagnostics: native generation, visibility and optional tool capture default errors do not capture native warnings; warnings capture IDs even with filtered console",
+      "status": "passed"
+    },
+    {
+      "name": "port diagnostics: native generation, visibility and optional tool capture bounded history deduplicates identical warnings, protects snapshots, and resets explicitly",
+      "status": "passed"
+    },
+    {
+      "name": "port diagnostics: native generation, visibility and optional tool capture failing/recursive observers do not interrupt logging; identical callbacks own independent subscriptions",
+      "status": "passed"
+    },
+    {
+      "name": "port diagnostics: native generation, visibility and optional tool capture invalid options reject before bootstrap side effects",
+      "status": "passed"
+    },
+    {
+      "name": "port diagnostics: native generation, visibility and optional tool capture real HEADLESS material warning reaches native console and existing debug session once",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership native incoming kerning includes the final character in AV",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership native incoming kerning includes the final character in AVA",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership native incoming kerning includes the final character in V",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership quoted metadata, glyph geometry and signed kerning parse without engine resource allocation",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership XML input rejects explicitly",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership binary input rejects explicitly",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership multiple pages input rejects explicitly",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership packed input rejects explicitly",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership other glyph page input rejects explicitly",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership count mismatch input rejects explicitly",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership duplicate character input rejects explicitly",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership outside page input rejects explicitly",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership nonfinite size input rejects explicitly",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership unknown kerning character input rejects explicitly",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership malformed field input rejects explicitly",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership native font initializes glyphs, refuses extra owner disposal and releases only owned references",
+      "status": "passed"
+    },
+    {
+      "name": "BMFont text, native assembly and ownership page load failure resolves a font-relative URL and releases the completed text subscription",
+      "status": "passed"
+    },
+    {
+      "name": "optional native visibility filters unbound model is explicit and does not initialize resources",
+      "status": "passed"
+    },
+    {
+      "name": "optional native visibility filters real native OR visibility, frustum, disable and repeated session reads are independent of ownership",
+      "status": "passed"
+    },
+    {
+      "name": "PG-30 production session ownership generation retires stale continuations and notifies subscribed gates",
+      "status": "passed"
+    },
+    {
+      "name": "PG-30 production session ownership cleanup is exactly once and shared even when a notification reenters disposal",
+      "status": "passed"
+    },
+    {
+      "name": "PG-30 production session ownership throwing cleanup and timed-out async ownership are explicit failures, never success",
+      "status": "passed"
+    },
+    {
+      "name": "port skinning bounds: same native asset reuse and mutation reset different geometry on the same mesh invalidates the cached bone bounds",
+      "status": "passed"
+    },
+    {
+      "name": "port skinning bounds: same native asset reuse and mutation changing bindpose data behind a cached skeleton hash recomputes actual bounds",
+      "status": "passed"
+    },
+    {
+      "name": "port skinning bounds: same native asset reuse and mutation weighted invalid joint 9 fails with an actionable native boundary diagnostic",
+      "status": "passed"
+    },
+    {
+      "name": "port skinning bounds: same native asset reuse and mutation weighted invalid joint -1 fails with an actionable native boundary diagnostic",
+      "status": "passed"
+    },
+    {
+      "name": "port skinning bounds: same native asset reuse and mutation weighted invalid joint 0.5 fails with an actionable native boundary diagnostic",
+      "status": "passed"
+    },
+    {
+      "name": "port skinning bounds: same native asset reuse and mutation weighted invalid joint NaN fails with an actionable native boundary diagnostic",
+      "status": "passed"
+    },
+    {
+      "name": "port skinning bounds: same native asset reuse and mutation weighted invalid value -1 reports weight rather than a bound failure",
+      "status": "passed"
+    },
+    {
+      "name": "port skinning bounds: same native asset reuse and mutation weighted invalid value NaN reports weight rather than a bound failure",
+      "status": "passed"
+    },
+    {
+      "name": "port skinning bounds: same native asset reuse and mutation weighted invalid value Infinity reports weight rather than a bound failure",
+      "status": "passed"
+    },
+    {
+      "name": "port skinning bounds: same native asset reuse and mutation nonfinite used bindpose rejects, while an unused bindpose remains irrelevant",
+      "status": "passed"
+    },
+    {
+      "name": "port skinning bounds: same native asset reuse and mutation partial skin attributes produce a layout diagnostic with resource context",
+      "status": "passed"
+    },
+    {
+      "name": "native public skeletal mode preference clip started baked=true keeps real evaluation after public mode changes",
+      "status": "passed"
+    },
+    {
+      "name": "native public skeletal mode preference clip started baked=false keeps real evaluation after public mode changes",
+      "status": "passed"
+    },
+    {
+      "name": "Browser evidence normalization preserves execution limits does not promote native completed marker to a full gate",
+      "status": "passed"
+    },
+    {
+      "name": "Browser evidence normalization preserves execution limits rejects same-name candidate with different bytes",
+      "status": "passed"
+    },
+    {
+      "name": "Browser evidence normalization preserves execution limits rejects an unobserved or contradictory exit code",
+      "status": "passed"
+    },
+    {
+      "name": "Browser evidence normalization preserves execution limits rejects missing original logs rather than creating substitute output",
+      "status": "passed"
+    },
+    {
+      "name": "Browser evidence normalization preserves execution limits retains FAIL and NOT_RUN browser rows without dropping scope",
+      "status": "passed"
+    },
+    {
+      "name": "PG-33 fixed-step accumulator dt=0ms consumes 0 steps",
+      "status": "passed"
+    },
+    {
+      "name": "PG-33 fixed-step accumulator dt=1×fixed consumes exactly 1 step",
+      "status": "passed"
+    },
+    {
+      "name": "PG-33 fixed-step accumulator dt=2×fixed consumes 2 steps in one frame",
+      "status": "passed"
+    },
+    {
+      "name": "PG-33 fixed-step accumulator 60fps continuous frames consume exactly 1 step each; total = frame count",
+      "status": "passed"
+    },
+    {
+      "name": "PG-33 fixed-step accumulator maxCatchup caps runaway accumulation",
+      "status": "passed"
+    },
+    {
+      "name": "PG-33 fixed-step accumulator carry-over: remainder from short frame feeds next frame",
+      "status": "passed"
+    },
+    {
+      "name": "PG-33 speed decay classification ground friction decays velocity to near zero",
+      "status": "passed"
+    },
+    {
+      "name": "PG-33 speed decay classification air velocity stays constant",
+      "status": "passed"
+    },
+    {
+      "name": "PG-33 speed decay classification insufficient data returns unknown",
+      "status": "passed"
+    },
+    {
+      "name": "PG-33 texture source contract five sources with per-basis orientation expectations",
+      "status": "passed"
+    },
+    {
+      "name": "native orthographic width opt-in and projection automatic aspect remains the default; explicit width changes projection and its inverse",
+      "status": "passed"
+    },
+    {
+      "name": "native orthographic width opt-in and projection invalid half-width -1 preserves the component value",
+      "status": "passed"
+    },
+    {
+      "name": "native orthographic width opt-in and projection invalid half-width NaN preserves the component value",
+      "status": "passed"
+    },
+    {
+      "name": "native orthographic width opt-in and projection invalid half-width Infinity preserves the component value",
+      "status": "passed"
+    },
+    {
+      "name": "native orthographic width opt-in and projection invalid half-width \"5\" preserves the component value",
+      "status": "passed"
+    },
+    {
+      "name": "native orthographic width opt-in and projection pooled camera initialization resets the width override and perspective ignores it",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry box default geometry is byte-for-byte native data",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry sphere default geometry is byte-for-byte native data",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry cylinder default geometry is byte-for-byte native data",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry cone default geometry is byte-for-byte native data",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry custom box channels and segments preserve native data and caller options",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry custom sphere, cylinder and cone match each native positional signature",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry invalid descriptor null fails before allocating native geometry",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry invalid descriptor {\"type\":\"pyramid\"} fails before allocating native geometry",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry invalid descriptor {\"type\":\"box\",\"radius\":1} fails before allocating native geometry",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry invalid descriptor {\"type\":\"box\",\"width\":0} fails before allocating native geometry",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry invalid descriptor {\"type\":\"sphere\",\"radius\":null} fails before allocating native geometry",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry invalid descriptor {\"type\":\"sphere\",\"segments\":2} fails before allocating native geometry",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry invalid descriptor {\"type\":\"sphere\",\"segments\":3.5} fails before allocating native geometry",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry invalid descriptor {\"type\":\"cone\",\"height\":null} fails before allocating native geometry",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry invalid descriptor {\"type\":\"cylinder\",\"radiusTop\":-1} fails before allocating native geometry",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry invalid descriptor {\"type\":\"cylinder\",\"radiusTop\":0,\"radiusBottom\":0} fails before allocating native geometry",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry invalid descriptor {\"type\":\"cone\",\"capped\":\"false\"} fails before allocating native geometry",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry invalid descriptor {\"type\":\"cone\",\"arc\":0} fails before allocating native geometry",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry invalid descriptor {\"type\":\"cone\",\"arc\":7} fails before allocating native geometry",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry invalid descriptor {\"type\":\"box\",\"widthSegments\":1025} fails before allocating native geometry",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry invalid descriptor {\"type\":\"sphere\",\"segments\":1024} fails before allocating native geometry",
+      "status": "passed"
+    },
+    {
+      "name": "named primitive descriptors preserve native geometry invalid descriptor {\"type\":\"box\",\"widthSegments\":1024,\"heightSegments\":1024} fails before allocating native geometry",
+      "status": "passed"
+    },
+    {
+      "name": "PG-05 audio channel validation volume changes without a loaded channel and rejects invalid values before mutation",
+      "status": "passed"
+    },
+    {
+      "name": "commercial audio scene ownership switch cancels pending other BGM sources and avoids replaying an active channel",
+      "status": "passed"
+    },
+    {
+      "name": "commercial audio scene ownership scope cleanup tolerates already-detached audio nodes and is repeatable",
+      "status": "passed"
+    },
+    {
+      "name": "PG-29 native singleton admission concurrent same-canvas normalized defaults share the exact promise and app",
+      "status": "passed"
+    },
+    {
+      "name": "PG-29 native singleton admission different canvas or configuration rejects without restarting the running app",
+      "status": "passed"
+    },
+    {
+      "name": "PG-29 native singleton admission invalid options retain the existing scene and do not acquire another canvas",
+      "status": "passed"
+    },
+    {
+      "name": "PG-29 engine-free config normalization default and explicit default options match, callbacks use identity",
+      "status": "passed"
+    },
+    {
+      "name": "PG-29 engine-free config normalization invalid density 0 rejects before modifying DOM",
+      "status": "passed"
+    },
+    {
+      "name": "PG-29 engine-free config normalization invalid density -1 rejects before modifying DOM",
+      "status": "passed"
+    },
+    {
+      "name": "PG-29 engine-free config normalization invalid density Infinity rejects before modifying DOM",
+      "status": "passed"
+    },
+    {
+      "name": "PG-29 engine-free config normalization invalid density NaN rejects before modifying DOM",
+      "status": "passed"
+    },
+    {
+      "name": "PG-29 engine-free config normalization invalid density \"2\" rejects before modifying DOM",
+      "status": "passed"
+    },
+    {
+      "name": "PG-29 engine-free config normalization resolution is copied and frozen; native policy is validated",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 inspector hard limits force, clear and enable toggles cannot bypass the sampling ceiling",
+      "status": "passed"
+    },
+    {
+      "name": "PG-28 inspector hard limits non-finite or invalid limits fail explicitly",
+      "status": "passed"
+    },
+    {
+      "name": "first run adopts prepared session ownership and cleanup occurs only on release",
+      "status": "passed"
+    }
+  ],
+  "actualPaths": [
+    "test/smoke/port-gap-atlas.test.ts",
+    "test/smoke/port-gap-audio-service.test.ts",
+    "test/smoke/port-gap-bmfont.test.ts",
+    "test/smoke/port-gap-bootstrap-config.test.ts",
+    "test/smoke/port-gap-bootstrap-singleton.test.ts",
+    "test/smoke/port-gap-browser-evidence.test.ts",
+    "test/smoke/port-gap-diagnostics.test.ts",
+    "test/smoke/port-gap-effect-layout.test.ts",
+    "test/smoke/port-gap-evidence-tooling.test.ts",
+    "test/smoke/port-gap-initial-session-ownership.test.ts",
+    "test/smoke/port-gap-input-inspector-boundaries.test.ts",
+    "test/smoke/port-gap-orthographic-width.test.ts",
+    "test/smoke/port-gap-primitive-descriptor.test.ts",
+    "test/smoke/port-gap-recipes.test.ts",
+    "test/smoke/port-gap-render-visibility.test.ts",
+    "test/smoke/port-gap-scene-release.test.ts",
+    "test/smoke/port-gap-session-scope.test.ts",
+    "test/smoke/port-gap-skeletal-mode-switch.test.ts",
+    "test/smoke/port-gap-skinning-cache.test.ts",
+    "test/smoke/port-gap-skinning-capacity.test.ts"
+  ],
+  "coverageMatches": true
+}

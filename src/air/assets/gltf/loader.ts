@@ -43,6 +43,8 @@ import { sheenFactory } from './extensions/material/sheen';
 import { clearcoatFactory } from './extensions/material/clearcoat';
 import { anisotropyFactory } from './extensions/material/anisotropy';
 import { iridescenceFactory } from './extensions/material/iridescence';
+import { retroreflectionFactory } from './extensions/material/retroreflection';
+import { parallaxOcclusionFactory } from './extensions/material/parallax-occlusion';
 import { bumpFactory } from './extensions/material/bump';
 import { transmissionFactory } from './extensions/material/transmission';
 import { volumeFactory } from './extensions/material/volume';
@@ -74,10 +76,12 @@ const parseResolved = Symbol('parseResolved');
 
 let globalDefaults: GLTFLoaderOptions = {};
 /** Sets process-wide fallback options; instance options take precedence over these. */
-export function configureGLTFLoaderDefaults (options: Omit<GLTFLoaderOptions, 'experimentalTextureDeduplication'>): void {
+export function configureGLTFLoaderDefaults (options: Omit<GLTFLoaderOptions, 'experimentalTextureDeduplication' | 'directGGXMultiscatter' | 'iblGGXMultiscatter'>): void {
     const defaults: GLTFLoaderOptions = { ...options };
     // JavaScript callers can pass extra fields; never allow aliasing in the native URL-only cache.
     delete defaults.experimentalTextureDeduplication;
+    delete defaults.directGGXMultiscatter;
+    delete defaults.iblGGXMultiscatter;
     globalDefaults = { ...globalDefaults, ...defaults,
         request: Object.prototype.hasOwnProperty.call(options, 'request') && options.request === undefined
             ? undefined : mergeRequestPolicy(globalDefaults.request, options.request) };
@@ -107,6 +111,8 @@ export class GLTFLoader {
         .register(anisotropyFactory)
         .register(iridescenceFactory)
         .register(bumpFactory)
+        .register(parallaxOcclusionFactory)
+        .register(retroreflectionFactory)
         .register(transmissionFactory)
         .register(volumeFactory)
         .register(dispersionFactory)
@@ -248,7 +254,7 @@ export class GLTFLoader {
                         if (!material) {
                             const materialFeatures = primitive.material === undefined
                                 ? createMaterialFeatures(-1, {}) : item(features, primitive.material, 'material features');
-                            material = createGLTFMaterial(materialFeatures, asset.textures, primitive.attributes.COLOR_0 !== undefined);
+                            material = createGLTFMaterial(materialFeatures, asset.textures, primitive.attributes.COLOR_0 !== undefined, resolved.directGGXMultiscatter === true, resolved.iblGGXMultiscatter === true);
                             materials.set(key, material); asset.owned.materials.push(material);
                         }
                         return material;
@@ -290,6 +296,8 @@ export function registerGLTFLoader (): void {
         factory.register(ext, (url, data, options, done) => {
             const loaderOptions = { ...((options as { gltf?: GLTFLoaderOptions } | undefined)?.gltf ?? globalDefaults) };
             delete loaderOptions.experimentalTextureDeduplication;
+            delete loaderOptions.directGGXMultiscatter;
+            delete loaderOptions.iblGGXMultiscatter;
             const target = absoluteURL(url);
             const responseURL = nativeResponseURLs.get(data) || target;
             new GLTFLoader(loaderOptions)[parseResolved](

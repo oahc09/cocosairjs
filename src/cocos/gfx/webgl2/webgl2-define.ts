@@ -26,6 +26,11 @@ import { WebGL2Device } from './webgl2-device';
 
 // Extensions
 export enum WebGL2EXT {
+    COMPRESSED_RED_RGTC1_EXT = 0x8DBB,
+    COMPRESSED_SIGNED_RED_RGTC1_EXT = 0x8DBC,
+    COMPRESSED_RED_GREEN_RGTC2_EXT = 0x8DBD,
+    COMPRESSED_SIGNED_RED_GREEN_RGTC2_EXT = 0x8DBE,
+
     COMPRESSED_RGB_S3TC_DXT1_EXT = 0x83F0,
     COMPRESSED_RGBA_S3TC_DXT1_EXT = 0x83F1,
     COMPRESSED_RGBA_S3TC_DXT3_EXT = 0x83F2,
@@ -91,6 +96,7 @@ export interface IWebGL2Extensions {
     EXT_color_buffer_half_float: EXT_color_buffer_half_float | null;
     EXT_color_buffer_float: EXT_color_buffer_float | null;
     WEBGL_multi_draw: WEBGL_multi_draw | null;
+    EXT_texture_compression_rgtc: EXT_texture_compression_rgtc | null;
     WEBGL_compressed_texture_etc1: WEBGL_compressed_texture_etc1 | null;
     WEBGL_compressed_texture_etc: WEBGL_compressed_texture_etc | null;
     WEBGL_compressed_texture_pvrtc: WEBGL_compressed_texture_pvrtc | null;

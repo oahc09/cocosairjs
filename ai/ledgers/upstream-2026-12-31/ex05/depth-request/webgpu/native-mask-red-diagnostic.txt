@@ -1,0 +1,19 @@
+webgpu Parse failed
+webgpu WARNING: 0:79: '' : all default precisions are highp; use precision statements to quiet warning, e.g.:
+webgpu          "precision mediump int; precision highp float;" 
+webgpu ERROR: 0:1465: 'airAlbedoUV0' : undeclared identifier 
+webgpu ERROR: 0:1465: 'xyz' : vector swizzle selection out of range 
+webgpu ERROR: 0:1465: '' : missing #endif 
+webgpu ERROR: 0:1465: '' : compilation terminated 
+webgpu ERROR: 4 compilation errors.  No code generated.
+webgpu 
+webgpu 
+AssertionError [ERR_ASSERTION]: WebGPU shader 'air-gltf-standard|air-gltf-template|standard-vs|standard-fs|CC_SUPPORT_CASCADED_SHADOW_MAP1|CC_USE_HDR1|USE_ALBEDO_MAP1|USE_ALPHA_TEST1|CC_FORCE_FORWARD_SHADING1|AIR_GLTF_UNLIT1' fragment translation failed.
+    at main (/workspace/scratch/62d43a81bbde/upstream-u15-active/tools/verify/upstream-camera-depth-request.cjs:115:13) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

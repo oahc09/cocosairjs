@@ -1,0 +1,167 @@
+{
+  "scope": "Real two instances share original authored glTF Mesh and independent weights with POSITION targets, NORMAL delta metadata. Before repair: WebGL2 renders 4/4; WebGPU native pipeline location16 rejects on device max16, blank in all four strict cases. NORMAL delta not visually measured by unlit material.",
+  "source": "ef3e28b115de68cdbc7c4ac151d6dac88eea2163",
+  "actual": {
+    "chromium": "158.0.8127.0",
+    "sdkSha256": "6c38c33575e14715bf4ebe1aef143fe34ffbb55c136223e6ab7d5749fbc1d00a",
+    "rows": [
+      {
+        "receipt": {
+          "backend": "webgl2",
+          "rows": [
+            {
+              "name": "shared mesh, different per-instance glTF target weights",
+              "base": [
+                {
+                  "n": 276,
+                  "x": 28.23913043478261,
+                  "y": 59.333333333333336
+                },
+                {
+                  "n": 276,
+                  "x": 108.23913043478261,
+                  "y": 59.333333333333336
+                }
+              ],
+              "weights": [
+                0,
+                1
+              ],
+              "status": "PASS"
+            },
+            {
+              "name": "only first instance x position changes",
+              "moved": [
+                {
+                  "n": 276,
+                  "x": 44.23913043478261,
+                  "y": 59.333333333333336
+                },
+                {
+                  "n": 276,
+                  "x": 108.23913043478261,
+                  "y": 59.333333333333336
+                }
+              ],
+              "status": "PASS"
+            },
+            {
+              "name": "second target independently moves other consumer y and resets x",
+              "second": [
+                {
+                  "n": 276,
+                  "x": 44.23913043478261,
+                  "y": 59.333333333333336
+                },
+                {
+                  "n": 276,
+                  "x": 92.23913043478261,
+                  "y": 75.33333333333333
+                }
+              ],
+              "status": "PASS"
+            },
+            {
+              "name": "disposing one consumer preserves other morph and backing geometry",
+              "retained": [
+                {
+                  "n": 0,
+                  "x": null,
+                  "y": null
+                },
+                {
+                  "n": 276,
+                  "x": 92.23913043478261,
+                  "y": 75.33333333333333
+                }
+              ],
+              "status": "PASS"
+            }
+          ]
+        },
+        "errors": [],
+        "external": []
+      },
+      {
+        "receipt": {
+          "backend": "webgpu",
+          "rows": [
+            {
+              "name": "shared mesh, different per-instance glTF target weights",
+              "base": [
+                {
+                  "n": 0,
+                  "x": null,
+                  "y": null
+                },
+                {
+                  "n": 0,
+                  "x": null,
+                  "y": null
+                }
+              ],
+              "weights": [
+                0,
+                1
+              ],
+              "status": "FAIL"
+            },
+            {
+              "name": "only first instance x position changes",
+              "moved": [
+                {
+                  "n": 0,
+                  "x": null,
+                  "y": null
+                },
+                {
+                  "n": 0,
+                  "x": null,
+                  "y": null
+                }
+              ],
+              "status": "FAIL"
+            },
+            {
+              "name": "second target independently moves other consumer y and resets x",
+              "second": [
+                {
+                  "n": 0,
+                  "x": null,
+                  "y": null
+                },
+                {
+                  "n": 0,
+                  "x": null,
+                  "y": null
+                }
+              ],
+              "status": "FAIL"
+            },
+            {
+              "name": "disposing one consumer preserves other morph and backing geometry",
+              "retained": [
+                {
+                  "n": 0,
+                  "x": null,
+                  "y": null
+                },
+                {
+                  "n": 0,
+                  "x": null,
+                  "y": null
+                }
+              ],
+              "status": "FAIL"
+            }
+          ],
+          "failed": true
+        },
+        "error": "Error: Attribute shader location (16) exceeds the maximum number of vertex attributes (16).\n - While validating attributes[0].\n - While validating buffers[1].\n - While validating vertex state.\n - While calling [Device].CreateRenderPipeline([RenderPipelineDescriptor]).\n\n    at http://127.0.0.1:38965/fixture/probe.mjs:187:27",
+        "errors": [],
+        "external": []
+      }
+    ]
+  },
+  "candidateStatus": "UNVERIFIED: rebuild in progress; targeted metadata unit tests5/5."
+}

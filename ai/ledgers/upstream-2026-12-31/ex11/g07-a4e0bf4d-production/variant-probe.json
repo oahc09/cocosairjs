@@ -1,0 +1,165 @@
+{
+  "device": 8,
+  "enum": 8,
+  "deviceManager": 8,
+  "passGetter": "get material() {\n    var _deviceManager$gfxDev;\n    if (!this._material && !EDITOR && ((_deviceManager$gfxDev = deviceManager.gfxDevice) == null ? void 0 : _deviceManager$gfxDev.gfxAPI) === API.WEBGPU) {\n      const stock = EffectAsset.get(this.effectName);\n      const effect = stock && airHbaoNativeGridEffect(stock);\n      if (effect) {\n        const mat = new Material();\n        mat._uuid = `${this.name}-${effect.name}-material`;\n        mat.initialize({\n          effectAsset: effect\n        });\n        this._material = mat;\n      }\n    }\n    return super.material;\n  }",
+  "material": {
+    "name": "air-hbao-native-grid",
+    "shaders": [
+      {
+        "name": "air-hbao-native-grid|hbao-vs|hbao-fs",
+        "hash": 2261368387,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution vec2(textureSize(DepthTex, 0))",
+          "#define g_InvAOResolution (1.0 / vec2(textureSize(DepthTex, 0)))",
+          "#define g_InvFullResolution (1.0 / vec2(textureSize(DepthTex, 0)))"
+        ]
+      },
+      {
+        "name": "air-hbao-native-grid|hbao-vs|blurx-fs",
+        "hash": 3572052373,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution vec2(textureSize(DepthTex, 0))",
+          "#define g_InvAOResolution (1.0 / vec2(textureSize(DepthTex, 0)))",
+          "#define g_InvFullResolution (1.0 / vec2(textureSize(DepthTex, 0)))"
+        ]
+      },
+      {
+        "name": "air-hbao-native-grid|hbao-vs|blury-fs",
+        "hash": 2178288713,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution vec2(textureSize(DepthTex, 0))",
+          "#define g_InvAOResolution (1.0 / vec2(textureSize(DepthTex, 0)))",
+          "#define g_InvFullResolution (1.0 / vec2(textureSize(DepthTex, 0)))"
+        ]
+      },
+      {
+        "name": "air-hbao-native-grid|hbao-vs|combine-fs",
+        "hash": 2499120421,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution cc_screenSize.xy",
+          "#define g_InvAOResolution cc_screenSize.zw",
+          "#define g_InvFullResolution cc_screenSize.zw"
+        ]
+      }
+    ],
+    "programs": [
+      "air-hbao-native-grid|hbao-vs|hbao-fs",
+      "air-hbao-native-grid|hbao-vs|blurx-fs",
+      "air-hbao-native-grid|hbao-vs|blury-fs",
+      "air-hbao-native-grid|hbao-vs|combine-fs"
+    ]
+  },
+  "stock": {
+    "name": "pipeline/post-process/hbao",
+    "shaders": [
+      {
+        "name": "pipeline/post-process/hbao|hbao-vs|hbao-fs",
+        "hash": 3465281292,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution cc_screenSize.xy",
+          "#define g_InvAOResolution cc_screenSize.zw",
+          "#define g_InvFullResolution cc_screenSize.zw"
+        ]
+      },
+      {
+        "name": "pipeline/post-process/hbao|hbao-vs|blurx-fs",
+        "hash": 2628481242,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution cc_screenSize.xy",
+          "#define g_InvAOResolution cc_screenSize.zw",
+          "#define g_InvFullResolution cc_screenSize.zw"
+        ]
+      },
+      {
+        "name": "pipeline/post-process/hbao|hbao-vs|blury-fs",
+        "hash": 3381939462,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution cc_screenSize.xy",
+          "#define g_InvAOResolution cc_screenSize.zw",
+          "#define g_InvFullResolution cc_screenSize.zw"
+        ]
+      },
+      {
+        "name": "pipeline/post-process/hbao|hbao-vs|combine-fs",
+        "hash": 3703032938,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution cc_screenSize.xy",
+          "#define g_InvAOResolution cc_screenSize.zw",
+          "#define g_InvFullResolution cc_screenSize.zw"
+        ]
+      }
+    ],
+    "programs": [
+      "pipeline/post-process/hbao|hbao-vs|hbao-fs",
+      "pipeline/post-process/hbao|hbao-vs|blurx-fs",
+      "pipeline/post-process/hbao|hbao-vs|blury-fs",
+      "pipeline/post-process/hbao|hbao-vs|combine-fs"
+    ]
+  },
+  "variant": {
+    "name": "air-hbao-native-grid",
+    "shaders": [
+      {
+        "name": "air-hbao-native-grid|hbao-vs|hbao-fs",
+        "hash": 2261368387,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution vec2(textureSize(DepthTex, 0))",
+          "#define g_InvAOResolution (1.0 / vec2(textureSize(DepthTex, 0)))",
+          "#define g_InvFullResolution (1.0 / vec2(textureSize(DepthTex, 0)))"
+        ]
+      },
+      {
+        "name": "air-hbao-native-grid|hbao-vs|blurx-fs",
+        "hash": 3572052373,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution vec2(textureSize(DepthTex, 0))",
+          "#define g_InvAOResolution (1.0 / vec2(textureSize(DepthTex, 0)))",
+          "#define g_InvFullResolution (1.0 / vec2(textureSize(DepthTex, 0)))"
+        ]
+      },
+      {
+        "name": "air-hbao-native-grid|hbao-vs|blury-fs",
+        "hash": 2178288713,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution vec2(textureSize(DepthTex, 0))",
+          "#define g_InvAOResolution (1.0 / vec2(textureSize(DepthTex, 0)))",
+          "#define g_InvFullResolution (1.0 / vec2(textureSize(DepthTex, 0)))"
+        ]
+      },
+      {
+        "name": "air-hbao-native-grid|hbao-vs|combine-fs",
+        "hash": 2499120421,
+        "depthDecl": "layout(set = 0, binding = 3) uniform  sampler2D DepthTex;",
+        "anchors": [
+          "#define g_AOResolution cc_screenSize.xy",
+          "#define g_InvAOResolution cc_screenSize.zw",
+          "#define g_InvFullResolution cc_screenSize.zw"
+        ]
+      }
+    ],
+    "programs": [
+      "air-hbao-native-grid|hbao-vs|hbao-fs",
+      "air-hbao-native-grid|hbao-vs|blurx-fs",
+      "air-hbao-native-grid|hbao-vs|blury-fs",
+      "air-hbao-native-grid|hbao-vs|combine-fs"
+    ]
+  },
+  "passPrograms": [
+    "air-hbao-native-grid|hbao-vs|hbao-fs",
+    "air-hbao-native-grid|hbao-vs|blurx-fs",
+    "air-hbao-native-grid|hbao-vs|blury-fs",
+    "air-hbao-native-grid|hbao-vs|combine-fs"
+  ]
+}

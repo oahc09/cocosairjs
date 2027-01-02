@@ -1,0 +1,319 @@
+{
+  "chromium": "158.0.8127.0",
+  "sdkSha256": "f78197a6addfcbd021615a5956e266d6452672f31c0d17ca653bd35094c2439c",
+  "sourceBinding": {
+    "compared": 1090,
+    "mismatches": [],
+    "matches": true,
+    "receiptSha256": "5f52fa0a98c04da6bb2618066fdbe4050a9c94dffb13974d56670aaa19f446ff",
+    "origin": "compiler-map"
+  },
+  "rows": [
+    {
+      "receipt": {
+        "rows": [
+          {
+            "name": "original native color-cutout control; AO only A",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [],
+              "aoCounts": [
+                4,
+                0,
+                0
+              ],
+              "aoInputs": [
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                }
+              ],
+              "error": 0
+            },
+            "count": 450,
+            "status": "PASS"
+          },
+          {
+            "name": "explicit B depth uses default view and one native writer; color/depth cutout silhouette",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [
+                {
+                  "who": "B",
+                  "resource": "ForwardDSForwardPass_16_2"
+                }
+              ],
+              "aoCounts": [
+                4,
+                0,
+                0
+              ],
+              "aoInputs": [
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                }
+              ],
+              "error": 0
+            },
+            "equivalence": {
+              "color": 450,
+              "depth": 450,
+              "changed": 0,
+              "over1": 0
+            },
+            "depthSamples": {
+              "opaque": [
+                178,
+                178,
+                178,
+                255
+              ],
+              "clear": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "expectedOpaque": 179
+            },
+            "status": "PASS"
+          },
+          {
+            "name": "A explicit depth and HBAO share one writer; B independent, UI absent",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "B",
+                  "resource": "ForwardDSForwardPass_16_2"
+                }
+              ],
+              "aoCounts": [
+                4,
+                0,
+                0
+              ],
+              "aoInputs": [
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                }
+              ],
+              "error": 0
+            },
+            "equivalence": {
+              "color": 450,
+              "depth": 450,
+              "changed": 0,
+              "over1": 0
+            },
+            "status": "PASS"
+          },
+          {
+            "name": "disabling shared effect does not cancel explicit A or B depth",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                },
+                {
+                  "who": "B",
+                  "resource": "ForwardDSForwardPass_16_2"
+                }
+              ],
+              "aoCounts": [
+                0,
+                0,
+                0
+              ],
+              "aoInputs": [],
+              "error": 0
+            },
+            "status": "PASS"
+          },
+          {
+            "name": "reversed camera order preserves both native explicit depth images",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [
+                {
+                  "who": "B",
+                  "resource": "ForwardDSForwardPass_16_2"
+                },
+                {
+                  "who": "A",
+                  "resource": "ForwardDSForwardPass_16_3"
+                }
+              ],
+              "aoCounts": [
+                0,
+                0,
+                0
+              ],
+              "aoInputs": [],
+              "error": 0
+            },
+            "diff": 0,
+            "status": "PASS"
+          },
+          {
+            "name": "retire explicit requests, original cutout color restored",
+            "graph": {
+              "forwardCounts": [
+                1,
+                1
+              ],
+              "depthSlots": [
+                "ForwardDSForwardPass_16_3",
+                "ForwardDSForwardPass_16_2"
+              ],
+              "requests": [],
+              "aoCounts": [
+                0,
+                0,
+                0
+              ],
+              "aoInputs": [],
+              "error": 0
+            },
+            "equivalence": {
+              "color": 450,
+              "depth": 450,
+              "changed": 0,
+              "over1": 0
+            },
+            "status": "PASS"
+          }
+        ],
+        "requestLog": [
+          {
+            "camera": "depth B",
+            "source": "ForwardDSForwardPass_16_2",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "AO A",
+            "source": "ForwardDSForwardPass_16_3",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "depth B",
+            "source": "ForwardDSForwardPass_16_2",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "AO A",
+            "source": "ForwardDSForwardPass_16_3",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "depth B",
+            "source": "ForwardDSForwardPass_16_2",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "depth B",
+            "source": "ForwardDSForwardPass_16_2",
+            "width": 96,
+            "height": 96
+          },
+          {
+            "camera": "AO A",
+            "source": "ForwardDSForwardPass_16_3",
+            "width": 96,
+            "height": 96
+          }
+        ],
+        "backend": "webgl2",
+        "nativeWebGPU": false
+      },
+      "images": [
+        {
+          "name": "cutout-color.png",
+          "sha256": "8e036e0cba65e3c99d7add56dd5a3687d6cab49520f286518255ca6d795ce79d"
+        },
+        {
+          "name": "cutout-depth.png",
+          "sha256": "675cf199d7d578d0b592f8eeb4ccc230a814c012fb47ca310f364145c25d238f"
+        },
+        {
+          "name": "A-depth-with-AO.png",
+          "sha256": "9360f9e48ba71d36b4127541690b5b573fcd0459421ac370821c747e8ed566fc"
+        }
+      ],
+      "errors": [],
+      "external": []
+    }
+  ]
+}

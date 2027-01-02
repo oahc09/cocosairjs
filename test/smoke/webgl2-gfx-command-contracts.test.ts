@@ -120,6 +120,53 @@ describe('WebGL2 command contracts', () => {
         }
     });
 
+    // WebGPU texel block copy footprint table (BC and ETC2): 4x4 blocks, sizes in bytes.
+    // https://gpuweb.github.io/gpuweb/#texture-format-caps
+    test.each([
+        [Format.BC4, 8],
+        [Format.BC4_SNORM, 8],
+        [Format.BC5, 16],
+        [Format.BC5_SNORM, 16],
+        [Format.ETC2_RGB8_A1, 8],
+        [Format.ETC2_SRGB8_A1, 8],
+        [Format.ETC2_RGBA8, 16],
+        [Format.ETC2_SRGB8_A8, 16],
+        [Format.BC1, 8],
+        [Format.BC7, 16],
+    ])('compressed format %i uses the specified %i-byte block in array/mip uploads', (format, bytes) => {
+        expect(FormatSize(format, 4, 4, 1)).toBe(bytes);
+        expect(FormatSize(format, 1, 2, 1)).toBe(bytes);
+        expect(FormatSize(format, 6, 9, 2)).toBe(2 * 3 * 2 * bytes);
+        const { device, gl } = fixture();
+        const texture = {
+            format,
+            type: TextureType.TEX2D_ARRAY,
+            glTexture: {},
+            glTarget: GL.TEXTURE_2D_ARRAY,
+            glFormat: 0x1234,
+            width: 8,
+            height: 8,
+            depth: 1,
+            arrayLayer: 8,
+            mipLevel: 1,
+            flags: 0,
+            samples: SampleCount.X1,
+        } as any;
+        const region = new BufferTextureCopy();
+        region.texSubres.baseArrayLayer = 2;
+        region.texSubres.layerCount = 2;
+        region.texExtent.width = region.texExtent.height = 4;
+        region.texExtent.depth = 1;
+        const sources = [2, 3].map((layer) => new Uint8Array(bytes).fill(layer));
+        WebGL2CmdFuncCopyBuffersToTexture(device, sources, texture, [region]);
+        expect(
+            gl.compressedTexSubImage3D.mock.calls.map((call: any[]) => [call[4], call[9].byteLength, call[9][0]]),
+        ).toEqual([
+            [2, bytes, 2],
+            [3, bytes, 3],
+        ]);
+    });
+
     test('RGB10A2UI uploads one packed UINT32 per pixel and validates the clear channel ranges', () => {
         const { device, gl } = fixture();
         expect(FormatSize(Format.RGB10A2UI, 1, 1, 1)).toBe(4);

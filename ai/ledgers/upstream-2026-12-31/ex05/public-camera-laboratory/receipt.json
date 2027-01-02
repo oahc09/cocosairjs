@@ -1,0 +1,1531 @@
+{
+  "sdkSha256": "b047226ea5b50121e503faa50487846350ebfdb0acba35c400e51f915fbff476",
+  "binding": {
+    "compared": 1092,
+    "mismatches": [],
+    "matches": true,
+    "receiptSha256": "2b09705d3cb1cfe56115e18209a541d120adefdd908b403805afaedf3205000d",
+    "origin": "compiler-map"
+  },
+  "rows": [
+    {
+      "backend": "webgl2",
+      "steps": [
+        {
+          "name": "initial",
+          "receipt": {
+            "seed": 20261231,
+            "ao": true,
+            "depthA": false,
+            "depthB": false,
+            "reverse": false,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgl2",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "requests": [],
+            "aoInputs": [
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              }
+            ]
+          },
+          "samples": [
+            {
+              "hash": "12b1d19964d0ea74242a07d5467a13a0934baa5b181aa605ab7ed74ca3bdc78c",
+              "green": 0,
+              "red": 17646,
+              "gray": 40269
+            },
+            {
+              "hash": "ddd79e6d230ed6920cf264ea7f641e27a77ceb7eb2a13188eb37163e40e92e38",
+              "green": 3200,
+              "red": 0,
+              "gray": 0
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "request-b",
+          "receipt": {
+            "seed": 20261231,
+            "ao": true,
+            "depthA": false,
+            "depthB": true,
+            "reverse": false,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgl2",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "requests": [
+              {
+                "who": "B",
+                "source": "ForwardDSForwardPass_16_2"
+              }
+            ],
+            "aoInputs": [
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              }
+            ]
+          },
+          "samples": [
+            {
+              "hash": "12b1d19964d0ea74242a07d5467a13a0934baa5b181aa605ab7ed74ca3bdc78c",
+              "green": 0,
+              "red": 17646,
+              "gray": 40269
+            },
+            {
+              "hash": "ff6f0edc57d089edf036e992393e81f594afcb40fc96444306817f8247c4845f",
+              "green": 0,
+              "red": 0,
+              "gray": 3200
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "both",
+          "receipt": {
+            "seed": 20261231,
+            "ao": true,
+            "depthA": true,
+            "depthB": true,
+            "reverse": false,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgl2",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "requests": [
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "B",
+                "source": "ForwardDSForwardPass_16_2"
+              }
+            ],
+            "aoInputs": [
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              }
+            ]
+          },
+          "samples": [
+            {
+              "hash": "e2a54a6517e033bdefb9ae4bf772544693364df2bbd74a4bb3152ca78cad6366",
+              "green": 0,
+              "red": 0,
+              "gray": 25267
+            },
+            {
+              "hash": "ff6f0edc57d089edf036e992393e81f594afcb40fc96444306817f8247c4845f",
+              "green": 0,
+              "red": 0,
+              "gray": 3200
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "no-ao",
+          "receipt": {
+            "seed": 20261231,
+            "ao": false,
+            "depthA": true,
+            "depthB": true,
+            "reverse": false,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgl2",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "requests": [
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "B",
+                "source": "ForwardDSForwardPass_16_2"
+              }
+            ],
+            "aoInputs": []
+          },
+          "samples": [
+            {
+              "hash": "e2a54a6517e033bdefb9ae4bf772544693364df2bbd74a4bb3152ca78cad6366",
+              "green": 0,
+              "red": 0,
+              "gray": 25267
+            },
+            {
+              "hash": "ff6f0edc57d089edf036e992393e81f594afcb40fc96444306817f8247c4845f",
+              "green": 0,
+              "red": 0,
+              "gray": 3200
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "reverse",
+          "receipt": {
+            "seed": 20261231,
+            "ao": false,
+            "depthA": true,
+            "depthB": true,
+            "reverse": true,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgl2",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "requests": [
+              {
+                "who": "B",
+                "source": "ForwardDSForwardPass_16_2"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              }
+            ],
+            "aoInputs": []
+          },
+          "samples": [
+            {
+              "hash": "e2a54a6517e033bdefb9ae4bf772544693364df2bbd74a4bb3152ca78cad6366",
+              "green": 0,
+              "red": 0,
+              "gray": 25267
+            },
+            {
+              "hash": "ff6f0edc57d089edf036e992393e81f594afcb40fc96444306817f8247c4845f",
+              "green": 0,
+              "red": 0,
+              "gray": 3200
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "release",
+          "receipt": {
+            "seed": 20261231,
+            "ao": false,
+            "depthA": false,
+            "depthB": false,
+            "reverse": true,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgl2",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "requests": [],
+            "aoInputs": []
+          },
+          "samples": [
+            {
+              "hash": "f93b3d7bbba47a1e245c8c747c6eb884da82192863cca346a28135049a066907",
+              "green": 0,
+              "red": 17646,
+              "gray": 40269
+            },
+            {
+              "hash": "ddd79e6d230ed6920cf264ea7f641e27a77ceb7eb2a13188eb37163e40e92e38",
+              "green": 3200,
+              "red": 0,
+              "gray": 0
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "shape-rotate",
+          "receipt": {
+            "seed": 20261231,
+            "ao": false,
+            "depthA": false,
+            "depthB": false,
+            "reverse": true,
+            "shape": 1,
+            "closed": false,
+            "backend": "webgl2",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "requests": [],
+            "aoInputs": []
+          },
+          "samples": [
+            {
+              "hash": "f93b3d7bbba47a1e245c8c747c6eb884da82192863cca346a28135049a066907",
+              "green": 0,
+              "red": 17646,
+              "gray": 40269
+            },
+            {
+              "hash": "e82f4e424bdf590412459498d0c2f318d26e6c1d4cee3411f846ead26f14f8b4",
+              "green": 3106,
+              "red": 0,
+              "gray": 0
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "reset",
+          "receipt": {
+            "seed": 20261231,
+            "ao": true,
+            "depthA": false,
+            "depthB": false,
+            "reverse": false,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgl2",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "requests": [],
+            "aoInputs": [
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              }
+            ]
+          },
+          "samples": [
+            {
+              "hash": "12b1d19964d0ea74242a07d5467a13a0934baa5b181aa605ab7ed74ca3bdc78c",
+              "green": 0,
+              "red": 17646,
+              "gray": 40269
+            },
+            {
+              "hash": "ddd79e6d230ed6920cf264ea7f641e27a77ceb7eb2a13188eb37163e40e92e38",
+              "green": 3200,
+              "red": 0,
+              "gray": 0
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "trusted-depth-button",
+          "receipt": {
+            "seed": 20261231,
+            "ao": true,
+            "depthA": false,
+            "depthB": true,
+            "reverse": false,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgl2",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "requests": [
+              {
+                "who": "B",
+                "source": "ForwardDSForwardPass_16_2"
+              }
+            ],
+            "aoInputs": [
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              }
+            ]
+          },
+          "samples": [
+            {
+              "hash": "12b1d19964d0ea74242a07d5467a13a0934baa5b181aa605ab7ed74ca3bdc78c",
+              "green": 0,
+              "red": 17646,
+              "gray": 40269
+            },
+            {
+              "hash": "ff6f0edc57d089edf036e992393e81f594afcb40fc96444306817f8247c4845f",
+              "green": 0,
+              "red": 0,
+              "gray": 3200
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "portrait-resize",
+          "receipt": {
+            "seed": 20261231,
+            "ao": true,
+            "depthA": false,
+            "depthB": false,
+            "reverse": false,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgl2",
+            "extent": [
+              364,
+              384
+            ],
+            "displayWindow": [
+              364,
+              384
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "requests": [],
+            "aoInputs": [
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              }
+            ]
+          },
+          "samples": [
+            {
+              "hash": "12b1d19964d0ea74242a07d5467a13a0934baa5b181aa605ab7ed74ca3bdc78c",
+              "green": 0,
+              "red": 17646,
+              "gray": 40269
+            },
+            {
+              "hash": "ddd79e6d230ed6920cf264ea7f641e27a77ceb7eb2a13188eb37163e40e92e38",
+              "green": 3200,
+              "red": 0,
+              "gray": 0
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        }
+      ],
+      "errors": [],
+      "nativeErrors": [],
+      "shots": [
+        {
+          "name": "initial",
+          "sha256": "552f9983d4a3f9de43c8b3d51bacffbe263bf1eefaf269b6fe15b8af8894c3ea",
+          "bytes": 13256,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 3960,
+          "redCenterY": 214.7232824427481,
+          "floorCenterY": 297.8710946280063
+        },
+        {
+          "name": "request-b",
+          "sha256": "3de1afab971887fb38c8d0604c0ba001f90600cb56003850a40721fa91165f7f",
+          "bytes": 13907,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 0,
+          "redCenterY": 214.7232824427481,
+          "floorCenterY": 297.8710946280063
+        },
+        {
+          "name": "both",
+          "sha256": "d97e135702b17be61c690c80874db0e07e2abe68bd0165621640a1db952132e0",
+          "bytes": 11338,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 0,
+          "redCenterY": 63.92063492063492,
+          "floorCenterY": null
+        },
+        {
+          "name": "no-ao",
+          "sha256": "d97e135702b17be61c690c80874db0e07e2abe68bd0165621640a1db952132e0",
+          "bytes": 11338,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 0,
+          "redCenterY": 63.92063492063492,
+          "floorCenterY": null
+        },
+        {
+          "name": "reverse",
+          "sha256": "d97e135702b17be61c690c80874db0e07e2abe68bd0165621640a1db952132e0",
+          "bytes": 11338,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 0,
+          "redCenterY": 63.92063492063492,
+          "floorCenterY": null
+        },
+        {
+          "name": "release",
+          "sha256": "75b63f9c5771c4d5d1fcc1a77ba875b54c5d7d5df61e4bea31b2daf251bae16d",
+          "bytes": 10104,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 3960,
+          "redCenterY": 215.0430990251411,
+          "floorCenterY": 297.6400221116639
+        },
+        {
+          "name": "shape-rotate",
+          "sha256": "129a0d3d13132b51b0c141338e1473b46c44e99d5296829a8131dbc32f7293d5",
+          "bytes": 10192,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 3778,
+          "redCenterY": 215.0430990251411,
+          "floorCenterY": 297.6400221116639
+        },
+        {
+          "name": "reset",
+          "sha256": "552f9983d4a3f9de43c8b3d51bacffbe263bf1eefaf269b6fe15b8af8894c3ea",
+          "bytes": 13256,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 3960,
+          "redCenterY": 214.7232824427481,
+          "floorCenterY": 297.8710946280063
+        },
+        {
+          "name": "trusted-depth-button",
+          "sha256": "b89f07e5542a8076219e023338f13fa84eb03ae796bc227da869cfd0d97ef726",
+          "bytes": 24453,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 0,
+          "redCenterY": 214.7232824427481,
+          "floorCenterY": 301.58165364047716
+        },
+        {
+          "name": "portrait-resize",
+          "sha256": "e2be03dc6dcb9cfde46701db8dc4a74154bb26d87fd1181a1c5269a84e6d254f",
+          "bytes": 10342,
+          "width": 364,
+          "height": 384,
+          "visibleGreen": 1274,
+          "redCenterY": 202.59799774393684,
+          "floorCenterY": 252.25494205862304
+        }
+      ],
+      "closed": true
+    },
+    {
+      "backend": "webgpu",
+      "steps": [
+        {
+          "name": "initial",
+          "receipt": {
+            "seed": 20261231,
+            "ao": true,
+            "depthA": false,
+            "depthB": false,
+            "reverse": false,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgpu",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "requests": [],
+            "aoInputs": [
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              }
+            ]
+          },
+          "samples": [
+            {
+              "hash": "da6c7ab109ced8170038276d37ce04ea6d8120ea6e5ae60f9fa51cd76a7d56be",
+              "green": 0,
+              "red": 17646,
+              "gray": 40269
+            },
+            {
+              "hash": "ddd79e6d230ed6920cf264ea7f641e27a77ceb7eb2a13188eb37163e40e92e38",
+              "green": 3200,
+              "red": 0,
+              "gray": 0
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "request-b",
+          "receipt": {
+            "seed": 20261231,
+            "ao": true,
+            "depthA": false,
+            "depthB": true,
+            "reverse": false,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgpu",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "requests": [
+              {
+                "who": "B",
+                "source": "ForwardDSForwardPass_16_2"
+              }
+            ],
+            "aoInputs": [
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              }
+            ]
+          },
+          "samples": [
+            {
+              "hash": "da6c7ab109ced8170038276d37ce04ea6d8120ea6e5ae60f9fa51cd76a7d56be",
+              "green": 0,
+              "red": 17646,
+              "gray": 40269
+            },
+            {
+              "hash": "e0d39d5d85116d6866b9c9689c48a100abc692dc8482312e86250bb0417b768f",
+              "green": 0,
+              "red": 0,
+              "gray": 3200
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "both",
+          "receipt": {
+            "seed": 20261231,
+            "ao": true,
+            "depthA": true,
+            "depthB": true,
+            "reverse": false,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgpu",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "requests": [
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "B",
+                "source": "ForwardDSForwardPass_16_2"
+              }
+            ],
+            "aoInputs": [
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              }
+            ]
+          },
+          "samples": [
+            {
+              "hash": "f47d0b393d7587feea0943c38ef1dfa16386229429508b01e07e2da9789600ce",
+              "green": 0,
+              "red": 0,
+              "gray": 25267
+            },
+            {
+              "hash": "e0d39d5d85116d6866b9c9689c48a100abc692dc8482312e86250bb0417b768f",
+              "green": 0,
+              "red": 0,
+              "gray": 3200
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "no-ao",
+          "receipt": {
+            "seed": 20261231,
+            "ao": false,
+            "depthA": true,
+            "depthB": true,
+            "reverse": false,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgpu",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "requests": [
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "B",
+                "source": "ForwardDSForwardPass_16_2"
+              }
+            ],
+            "aoInputs": []
+          },
+          "samples": [
+            {
+              "hash": "f47d0b393d7587feea0943c38ef1dfa16386229429508b01e07e2da9789600ce",
+              "green": 0,
+              "red": 0,
+              "gray": 25267
+            },
+            {
+              "hash": "e0d39d5d85116d6866b9c9689c48a100abc692dc8482312e86250bb0417b768f",
+              "green": 0,
+              "red": 0,
+              "gray": 3200
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "reverse",
+          "receipt": {
+            "seed": 20261231,
+            "ao": false,
+            "depthA": true,
+            "depthB": true,
+            "reverse": true,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgpu",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "requests": [
+              {
+                "who": "B",
+                "source": "ForwardDSForwardPass_16_2"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              }
+            ],
+            "aoInputs": []
+          },
+          "samples": [
+            {
+              "hash": "f47d0b393d7587feea0943c38ef1dfa16386229429508b01e07e2da9789600ce",
+              "green": 0,
+              "red": 0,
+              "gray": 25267
+            },
+            {
+              "hash": "e0d39d5d85116d6866b9c9689c48a100abc692dc8482312e86250bb0417b768f",
+              "green": 0,
+              "red": 0,
+              "gray": 3200
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "release",
+          "receipt": {
+            "seed": 20261231,
+            "ao": false,
+            "depthA": false,
+            "depthB": false,
+            "reverse": true,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgpu",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "requests": [],
+            "aoInputs": []
+          },
+          "samples": [
+            {
+              "hash": "b3ef0fe1bcc876f293a7e43776fdae42edbf99ae562a521bdc0a07c46ad9eb9f",
+              "green": 0,
+              "red": 17646,
+              "gray": 40269
+            },
+            {
+              "hash": "ddd79e6d230ed6920cf264ea7f641e27a77ceb7eb2a13188eb37163e40e92e38",
+              "green": 3200,
+              "red": 0,
+              "gray": 0
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "shape-rotate",
+          "receipt": {
+            "seed": 20261231,
+            "ao": false,
+            "depthA": false,
+            "depthB": false,
+            "reverse": true,
+            "shape": 1,
+            "closed": false,
+            "backend": "webgpu",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "requests": [],
+            "aoInputs": []
+          },
+          "samples": [
+            {
+              "hash": "b3ef0fe1bcc876f293a7e43776fdae42edbf99ae562a521bdc0a07c46ad9eb9f",
+              "green": 0,
+              "red": 17646,
+              "gray": 40269
+            },
+            {
+              "hash": "e82f4e424bdf590412459498d0c2f318d26e6c1d4cee3411f846ead26f14f8b4",
+              "green": 3106,
+              "red": 0,
+              "gray": 0
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "reset",
+          "receipt": {
+            "seed": 20261231,
+            "ao": true,
+            "depthA": false,
+            "depthB": false,
+            "reverse": false,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgpu",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "requests": [],
+            "aoInputs": [
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              }
+            ]
+          },
+          "samples": [
+            {
+              "hash": "da6c7ab109ced8170038276d37ce04ea6d8120ea6e5ae60f9fa51cd76a7d56be",
+              "green": 0,
+              "red": 17646,
+              "gray": 40269
+            },
+            {
+              "hash": "ddd79e6d230ed6920cf264ea7f641e27a77ceb7eb2a13188eb37163e40e92e38",
+              "green": 3200,
+              "red": 0,
+              "gray": 0
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "trusted-depth-button",
+          "receipt": {
+            "seed": 20261231,
+            "ao": true,
+            "depthA": false,
+            "depthB": true,
+            "reverse": false,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgpu",
+            "extent": [
+              640,
+              400
+            ],
+            "displayWindow": [
+              640,
+              400
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "requests": [
+              {
+                "who": "B",
+                "source": "ForwardDSForwardPass_16_2"
+              }
+            ],
+            "aoInputs": [
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              }
+            ]
+          },
+          "samples": [
+            {
+              "hash": "da6c7ab109ced8170038276d37ce04ea6d8120ea6e5ae60f9fa51cd76a7d56be",
+              "green": 0,
+              "red": 17646,
+              "gray": 40269
+            },
+            {
+              "hash": "e0d39d5d85116d6866b9c9689c48a100abc692dc8482312e86250bb0417b768f",
+              "green": 0,
+              "red": 0,
+              "gray": 3200
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        },
+        {
+          "name": "portrait-resize",
+          "receipt": {
+            "seed": 20261231,
+            "ao": true,
+            "depthA": false,
+            "depthB": false,
+            "reverse": false,
+            "shape": 0,
+            "closed": false,
+            "backend": "webgpu",
+            "extent": [
+              364,
+              384
+            ],
+            "displayWindow": [
+              364,
+              384
+            ],
+            "depthSlots": [
+              "ForwardDSForwardPass_16_3",
+              "ForwardDSForwardPass_16_2"
+            ],
+            "forward": [
+              1,
+              1
+            ],
+            "aoCounts": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "requests": [],
+            "aoInputs": [
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              },
+              {
+                "who": "A",
+                "source": "ForwardDSForwardPass_16_3"
+              }
+            ]
+          },
+          "samples": [
+            {
+              "hash": "da6c7ab109ced8170038276d37ce04ea6d8120ea6e5ae60f9fa51cd76a7d56be",
+              "green": 0,
+              "red": 17646,
+              "gray": 40269
+            },
+            {
+              "hash": "ddd79e6d230ed6920cf264ea7f641e27a77ceb7eb2a13188eb37163e40e92e38",
+              "green": 3200,
+              "red": 0,
+              "gray": 0
+            }
+          ],
+          "errors": [],
+          "glError": 0
+        }
+      ],
+      "errors": [],
+      "nativeErrors": [],
+      "shots": [
+        {
+          "name": "initial",
+          "sha256": "ad88f5baa48f266c840f0531c723f589c15f87d73636625e279cd522e4039616",
+          "bytes": 14731,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 3960,
+          "redCenterY": 214.75229144372585,
+          "floorCenterY": 298.17260336731186
+        },
+        {
+          "name": "request-b",
+          "sha256": "971a3577ba07c8c2ead11b2730b178dd90c75630f2062877d22876440ff4b3c5",
+          "bytes": 15401,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 0,
+          "redCenterY": 214.75229144372585,
+          "floorCenterY": 298.17260336731186
+        },
+        {
+          "name": "both",
+          "sha256": "6f8cf45ff012aa41317346a6664e26a555744751a904b04264950f9e13d9b521",
+          "bytes": 11336,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 0,
+          "redCenterY": 63.92063492063492,
+          "floorCenterY": null
+        },
+        {
+          "name": "no-ao",
+          "sha256": "6f8cf45ff012aa41317346a6664e26a555744751a904b04264950f9e13d9b521",
+          "bytes": 11336,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 0,
+          "redCenterY": 63.92063492063492,
+          "floorCenterY": null
+        },
+        {
+          "name": "reverse",
+          "sha256": "6f8cf45ff012aa41317346a6664e26a555744751a904b04264950f9e13d9b521",
+          "bytes": 11336,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 0,
+          "redCenterY": 63.92063492063492,
+          "floorCenterY": null
+        },
+        {
+          "name": "release",
+          "sha256": "2a3154704503617c6454491bcd28fec96837d269a288993ef04efe3c9c18cf63",
+          "bytes": 10108,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 3960,
+          "redCenterY": 215.0430990251411,
+          "floorCenterY": 297.6400221116639
+        },
+        {
+          "name": "shape-rotate",
+          "sha256": "d8e776f04d5ca00781883994e7a1ade5d74f471735c2ae11e0e2184c0516bb03",
+          "bytes": 10193,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 3778,
+          "redCenterY": 215.0430990251411,
+          "floorCenterY": 297.6400221116639
+        },
+        {
+          "name": "reset",
+          "sha256": "ad88f5baa48f266c840f0531c723f589c15f87d73636625e279cd522e4039616",
+          "bytes": 14731,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 3960,
+          "redCenterY": 214.75229144372585,
+          "floorCenterY": 298.17260336731186
+        },
+        {
+          "name": "trusted-depth-button",
+          "sha256": "f94366eb4c9b6b0550371d8b1f06bdeee9d3ced75ab262b32c91ce4261504f01",
+          "bytes": 26158,
+          "width": 640,
+          "height": 400,
+          "visibleGreen": 0,
+          "redCenterY": 214.75229144372585,
+          "floorCenterY": 301.9219420320184
+        },
+        {
+          "name": "portrait-resize",
+          "sha256": "e93a1d837d199457262071bbd0c42d38c8a63a3e4ef91edafd2a529658107a84",
+          "bytes": 10988,
+          "width": 364,
+          "height": 384,
+          "visibleGreen": 1274,
+          "redCenterY": 202.59799774393684,
+          "floorCenterY": 252.4796804445988
+        }
+      ],
+      "closed": true
+    }
+  ],
+  "files": {
+    "examples/multi-camera-depth-ao/index.html": "7a16afc765087f810e5935fb44cdbd6126abdf303bf9ce11fa0322e1d5a50ba5",
+    "examples/multi-camera-depth-ao/src/main.js": "2e3c89e3616fa32d8dc842921648ce2bdedc1a294b7942042754d90e4d951437",
+    "examples/multi-camera-depth-ao/example.json": "02f8e08a499ef39264080f113ba8d785e0357e64a67e01755eb406b515d9a4ac",
+    "tools/verify/upstream-camera-laboratory.cjs": "1e4c23bc77c7b3e8b2a9446853e9866281e276f2dd0b2667ed4f5a1125d3b0cd",
+    "vendor/builtin-source/generated/custom-effects.json": "1e55d0cb9538c0ce5321030536c689cd5e1322dcde3c0f3e61c46520304d041a",
+    "vendor/builtin-source/generated/custom-layout.bin": "85fc7cdc491f6b0aefb5e8528ad60826d3de515433fbc774720d4a5ed8a644ad"
+  },
+  "browser": "158.0.8127.0"
+}

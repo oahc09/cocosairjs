@@ -43,10 +43,22 @@ export const UV_SLOTS = [
     ['volumeThicknessMap', 'VOLUMETHICKNESS_UV', 'airVolumeThickness'],
     ['sheenColorMap', 'SHEENCOLOR_UV', 'airSheenColor'],
     ['sheenRoughnessMap', 'SHEENROUGHNESS_UV', 'airSheenRoughness'],
+    ['parallaxHeightMap', 'PARALLAX_UV', 'airParallax'],
+    ['retroreflectionMap', 'RETROREFLECTION_UV', 'airRetroreflection'],
 ] as const;
 const UV_UNIFORMS = UV_SLOTS.map(([, , prefix]) => `${prefix}UV0`).concat(
     UV_SLOTS.map(([, , prefix]) => `${prefix}UV1`),
 );
+
+/** @internal Custom layout rewrites may legally insert arbitrary whitespace
+ * between uniform and the named Constants block. Extend only that block. */
+export function appendGLTFUVConstants (source: string): string {
+    return source.replace(
+        /(uniform\s+Constants\s*\{)([^}]*)(\})/g,
+        (_match, start, body, end) =>
+            `${start}${body}${UV_UNIFORMS.map((name) => `vec4 ${name};`).join('\n')}\n${end}`,
+    );
+}
 
 /** Isolated standard effect variant: glTF vertex colors, AO strength, UV sets and unlit semantics. */
 export function gltfEffect(): EffectAsset {
@@ -110,6 +122,8 @@ export function gltfEffect(): EffectAsset {
         shader.defines.push(
             { name: 'AIR_GLTF_UNLIT', type: 'boolean' },
             { name: 'AIR_GLTF_OPAQUE', type: 'boolean' },
+            { name: 'AIR_GLTF_NORMAL_RG', type: 'boolean' },
+            { name: 'AIR_GLTF_NORMAL_SNORM', type: 'boolean' },
             { name: 'OCCLUSION_UV', type: 'string', options: ['v_uv', 'v_uv1'] },
         );
         for (const language of ['glsl1', 'glsl3', 'glsl4'] as const) {
@@ -121,11 +135,7 @@ export function gltfEffect(): EffectAsset {
                     shader[language][stage] =
                         `${UV_UNIFORMS.map((name) => `uniform highp vec4 ${name};`).join('\n')}\n${shader[language][stage]}`;
                 } else {
-                    shader[language][stage] = shader[language][stage].replace(
-                        /(uniform Constants\s*\{)([^}]*)(\})/g,
-                        (_match, start, body, end) =>
-                            `${start}${body}${UV_UNIFORMS.map((name) => `vec4 ${name};`).join('\n')}\n${end}`,
-                    );
+                    shader[language][stage] = appendGLTFUVConstants(shader[language][stage]);
                 }
             }
             shader[language].vert = shader[language].vert.replace(
@@ -170,6 +180,16 @@ export function gltfEffect(): EffectAsset {
                     /return gamma \* gamma;/g,
                     'return mix(gamma / 12.92, pow((gamma + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), gamma));',
                 );
+            // Keep the historical RGB path intact. For actual RG/BC5 normals
+            // reconstruct +Z from the unscaled signed XY before the template
+            // applies glTF normalTexture.scale, tangent handedness and normalization.
+            shader[language].frag = shader[language].frag.replace(
+                /vec3 nmmp = (texture2D|texture)\(normalMap, NORMAL_UV\)\.xyz - vec3\(0\.5\);/g,
+                'vec3 nmmp = $1(normalMap, NORMAL_UV).xyz - vec3(0.5);\n' +
+                '#if AIR_GLTF_NORMAL_RG\n' +
+                '#if AIR_GLTF_NORMAL_SNORM\nvec2 encodedXY = nmmp.xy + vec2(0.5);\n#else\nvec2 encodedXY = 2.0 * nmmp.xy;\n#endif\n' +
+                'nmmp = 0.5 * vec3(encodedXY, sqrt(max(0.0, 1.0 - dot(encodedXY, encodedXY))));\n#endif',
+            );
             // Apply independently at each textureInfo sampling site, including alpha-tested shadows.
             for (const [sampler, uv, prefix] of UV_SLOTS) {
                 const expression = `vec2(dot(${prefix}UV0.xyz, vec3(${uv}, 1.0)), dot(${prefix}UV1.xyz, vec3(${uv}, 1.0)))`;

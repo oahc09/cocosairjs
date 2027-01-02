@@ -13,8 +13,12 @@ capture.mainCamera = camera;
 
 - `projected`：按视线、法线、每通道 IOR、厚度及对象轴缩放近似折射路径，再把端点投影到当前帧背景。零厚度的吸收为 1；背后或屏外坐标仍受可见场景色约束。只计算路径端点，不追踪第二次界面、屏外场景、相互重叠的复杂玻璃体。
 - `roughnessMipmaps`：每次背景相机绘制完，生成真实的 `RGBA8` mip 链。粗糙度或 IOR 回到零折射时选择 LOD 0；该选项可独立使用。这里保留既有 glTF LDR 场景色编码，不能当成线性 HDR 过滤。
-- 需在赋值 `mainCamera` 前配置。每场景仍仅允许一个 capture；仅支持全视口透视相机。不在现有 capture 上换相机；应释放后再创建。新代码可用 `sampledSceneColor` 取得当前采样视图；`sceneColor` 仍为底层渲染目标。两者都是借用引用，不应由调用方销毁。
+- 需在赋值 `mainCamera` 前配置。这里的 projected/roughnessMipmaps 光学教程使用每场景一个 capture、全视口透视相机；变更主相机时先解除旧绑定。新代码可用 `sampledSceneColor` 取得当前采样视图；`sceneColor` 仍为底层渲染目标。两者都是借用引用，不应由调用方销毁。
 - [Glass Refraction](../../examples/glass-refraction/) 示例 URL 支持 `?optics=projected`、`?optics=rough`、`?optics=both`。没有参数时走旧路径。
+
+对于 Custom WebGPU，可通过 experimentalWebGPUSingleView: true 显式开启基础单视图透射/volume/
+dispersion（需要实际 RGBA8 capture+sample 支持）。不能与上述投影/粗糙 mip 选项混用；重叠相机
+或同场景第二捕获在单视图模式明确拒绝。可另选 `experimentalWebGPUMultiView: true` 运行已注册同场景基础多视图（各视图独立材质 descriptor/UBO）；同样不支持投影/mip/instancing 及未注册重叠相机。实际软件 GPU 原生证据及默认未开启行为见 [glTF 运行时](../gltf/gltf-runtime.md)。
 
 ## 自定义液滴 Effect：同帧颜色 mip 链
 

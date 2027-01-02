@@ -715,7 +715,19 @@ export class MeshRenderer extends ModelRenderer {
 
     private _onMeshGeometryChanged (mesh: Mesh): void {
         if (mesh === this._mesh && isValid(this, true) && isValid(this.node, true)) {
-            this.onGeometryChanged();
+            // Dynamic create/reset can repopulate the same Mesh with a different
+            // rendering submesh generation. A bounds-only event is insufficient:
+            // the model would continue drawing its retired IA and stream layout.
+            const current = mesh.renderingSubMeshes;
+            const modeled = this._model?.subModels;
+            if (modeled && (modeled.length !== current.length
+                || modeled.some((sub, i) => sub.subMesh !== current[i]))) {
+                // Reuse the established mesh binding/morph/material/scene path.
+                // The geometry event is emitted only after the new streams exist.
+                this.mesh = mesh;
+            } else {
+                this.onGeometryChanged();
+            }
         }
     }
 

@@ -28,6 +28,7 @@ import { Device, RenderPass, Shader, CommandBuffer } from '../gfx';
 import { getPhaseID } from './pass-phase';
 import { PipelineStateManager } from './pipeline-state-manager';
 import { Pass, BatchingSchemes } from '../render-scene/core/pass';
+import { isAirTransmissionCaptureCamera, excludeAirTransmissionCaptureSubModel } from '../../air/rendering/transmission-pass-filter';
 import { RenderInstancedQueue } from './render-instanced-queue';
 import { ShadowType } from '../render-scene/scene/shadows';
 import { Light, LightType } from '../render-scene/scene/light';
@@ -90,7 +91,7 @@ export class RenderShadowMapBatchedQueue {
                     for (let i = 0; i < dirShadowObjects.length; i++) {
                         const ro = dirShadowObjects[i];
                         const model = ro.model;
-                        this.add(model, level);
+                        this.add(model, level, camera);
                     }
                 }
 
@@ -109,7 +110,7 @@ export class RenderShadowMapBatchedQueue {
                             || !geometry.intersect.aabbFrustum(model.worldBounds, spotLight.frustum)) { continue; }
                         }
 
-                        this.add(model, level);
+                        this.add(model, level, camera);
                     }
                 }
                 break;
@@ -131,10 +132,12 @@ export class RenderShadowMapBatchedQueue {
         this._instancedQueue.clear();
     }
 
-    public add (model: Model, level: number): void {
+    public add (model: Model, level: number, camera?: Camera): void {
+        const capture = !!camera && isAirTransmissionCaptureCamera(camera);
         const subModels = model.subModels;
         for (let j = 0; j < subModels.length; j++) {
             const subModel = subModels[j];
+            if (capture && excludeAirTransmissionCaptureSubModel(subModel)) continue;
             const shadowPassIdx = getShadowPassIndex(subModel);
             if (shadowPassIdx < 0) { continue; }
             const pass = subModel.passes[shadowPassIdx];

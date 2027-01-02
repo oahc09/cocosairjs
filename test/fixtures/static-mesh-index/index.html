@@ -65,7 +65,12 @@
     positions[3] = 0.8;
     positions[4] = -0.8;
     for (const n of [65534, 65535, 65536]) positions[n * 3 + 1] = 0.8;
-    const mesh = utils.createMesh({
+    const dynamic = new URLSearchParams(location.search).has('dynamic');
+    const mesh = dynamic ? utils.MeshUtils.createDynamicMesh(0, {
+        positions: new Float32Array(positions),
+        ...(index > 65535 ? { indices32: new Uint32Array([0, 1, index]) } : { indices16: new Uint16Array([0, 1, index]) }),
+        minPos: new Vec3(-0.8, -0.8, 0), maxPos: new Vec3(0.8, 0.8, 0),
+    }, undefined, { maxSubMeshes: 1, maxSubMeshVertices: 65537, maxSubMeshIndices: 3 }) : utils.createMesh({
         positions,
         indices: [0, 1, index],
         minPos: new Vec3(-0.8, -0.8, 0),

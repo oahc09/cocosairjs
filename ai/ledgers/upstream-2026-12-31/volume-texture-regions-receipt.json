@@ -1,0 +1,101 @@
+{
+  "scope": "Independent true 3D, not array emulation, software WebGL2/WebGPU. 4x3x4 and mip 2x1x2, two mips total 208B, exact byte readback. Original authored data; no physical throughput claim.",
+  "source": "ef3e28b115de68cdbc7c4ac151d6dac88eea2163",
+  "actual": {
+    "chromium": "158.0.8127.0",
+    "sdkSha256": "6c38c33575e14715bf4ebe1aef143fe34ffbb55c136223e6ab7d5749fbc1d00a",
+    "rows": [
+      {
+        "receipt": {
+          "backend": "webgl2",
+          "rows": [
+            {
+              "name": "initial complete 3D texture and smaller mip",
+              "differences": [0, 0],
+              "bytes": 208,
+              "hashes": [
+                "60517249c7f229053b31b1ff780f2eea7bf149c009dc24ae36c1e3e7ab646760",
+                "b59ebc05a8d686fbc477753e60e38e1423fc4aa667bcf58bd0bafe9bd7ec5869"
+              ],
+              "status": "PASS"
+            },
+            {
+              "name": "padded 2x2x2 subvolume; untouched mip and other texels unchanged",
+              "differences": [0, 0],
+              "bytes": 208,
+              "hashes": [
+                "d626b81f5f7b0dbeeb0a1943d7343b5087737c9ad3a0953147bfe09cefc2579f",
+                "b59ebc05a8d686fbc477753e60e38e1423fc4aa667bcf58bd0bafe9bd7ec5869"
+              ],
+              "status": "PASS"
+            },
+            {
+              "name": "short final volume region rejects entire batch atomically",
+              "differences": [0, 0],
+              "bytes": 208,
+              "hashes": [
+                "d626b81f5f7b0dbeeb0a1943d7343b5087737c9ad3a0953147bfe09cefc2579f",
+                "b59ebc05a8d686fbc477753e60e38e1423fc4aa667bcf58bd0bafe9bd7ec5869"
+              ],
+              "status": "PASS",
+              "rejection": "RangeError: TEXTURE_UPLOAD_SOURCE: region 1"
+            }
+          ]
+        },
+        "errors": [],
+        "external": []
+      },
+      {
+        "receipt": {
+          "backend": "webgpu",
+          "rows": [
+            {
+              "name": "initial complete 3D texture and smaller mip",
+              "differences": [0, 0],
+              "bytes": 208,
+              "hashes": [
+                "60517249c7f229053b31b1ff780f2eea7bf149c009dc24ae36c1e3e7ab646760",
+                "b59ebc05a8d686fbc477753e60e38e1423fc4aa667bcf58bd0bafe9bd7ec5869"
+              ],
+              "status": "PASS"
+            },
+            {
+              "name": "padded 2x2x2 subvolume; untouched mip and other texels unchanged",
+              "differences": [0, 0],
+              "bytes": 208,
+              "hashes": [
+                "d626b81f5f7b0dbeeb0a1943d7343b5087737c9ad3a0953147bfe09cefc2579f",
+                "b59ebc05a8d686fbc477753e60e38e1423fc4aa667bcf58bd0bafe9bd7ec5869"
+              ],
+              "status": "PASS"
+            },
+            {
+              "name": "short final volume region rejects entire batch atomically",
+              "differences": [0, 0],
+              "bytes": 208,
+              "hashes": [
+                "d626b81f5f7b0dbeeb0a1943d7343b5087737c9ad3a0953147bfe09cefc2579f",
+                "b59ebc05a8d686fbc477753e60e38e1423fc4aa667bcf58bd0bafe9bd7ec5869"
+              ],
+              "status": "PASS",
+              "rejection": "RangeError: TEXTURE_UPLOAD_SOURCE: region 1"
+            }
+          ]
+        },
+        "errors": [],
+        "external": []
+      }
+    ]
+  },
+  "initialBytes": 208,
+  "updatedTexels": 8,
+  "sourceWindow": {
+    "byteOffset": 3,
+    "buffOffset": 4,
+    "buffStride": 4,
+    "buffTexHeight": 3,
+    "minimumBytes": 76
+  },
+  "cases": 6,
+  "verifiedBytesTotal": 1248
+}

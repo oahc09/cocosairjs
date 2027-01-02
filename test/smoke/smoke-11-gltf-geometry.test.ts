@@ -273,6 +273,55 @@ describe('glTF geometry and compression extensions', () => {
         asset.destroy();
     });
 
+    test('a rejected Draco initialization is retryable through the same loader', async () => {
+        const draco = require('../../build/gltf-decoders/draco/draco3d.js');
+        const factory = jest.fn().mockRejectedValueOnce(new Error('not ready'))
+            .mockImplementation(() => draco.createDecoderModule({}));
+        const decoder = createDracoDecoder(factory);
+        const loader = new GLTFLoader({ dracoDecoder: decoder });
+        try {
+            await expect(loader.parseAsync(fixtureGLB('draco.glb'))).rejects.toThrow(/not ready/);
+            const assets = await Promise.all([0, 1].map(() => loader.parseAsync(fixtureGLB('draco.glb'))));
+            expect(factory).toHaveBeenCalledTimes(2);
+            for (const asset of assets) {
+                closeTo(sortedPoints(geometryOf(asset).positions, 3), sortedPoints(POSITIONS, 3), 1e-3);
+                asset.destroy();
+            }
+        } finally { await decoder.dispose?.(); }
+    });
+
+    test('disposing a pending Draco generation cannot publish into its replacement', async () => {
+        const draco = require('../../build/gltf-decoders/draco/draco3d.js');
+        const module = await draco.createDecoderModule({});
+        let started!: () => void;
+        const entered = new Promise<void>((yes) => { started = yes; });
+        let finish!: (value: typeof module) => void;
+        const delayed = new Promise<typeof module>((yes) => { finish = yes; });
+        const factory = jest.fn().mockImplementationOnce(() => { started(); return delayed; })
+            .mockResolvedValue(module);
+        const decoder = createDracoDecoder(factory);
+        const loader = new GLTFLoader({ dracoDecoder: decoder });
+        const stale = loader.parseAsync(fixtureGLB('draco.glb')).then(
+            (asset) => { asset.destroy(); return 'stale publication'; }, (error: Error) => error.message,
+        );
+        await entered;
+        await decoder.dispose?.();
+        try {
+            // The replacement can draw from its native decoder while the old provider has not settled.
+            const fresh = await loader.parseAsync(fixtureGLB('draco.glb'));
+            expect(geometryOf(fresh).indices).toBe(6);
+            fresh.destroy();
+            // This promise race uses event-loop ordering rather than an elapsed-time limit.
+            expect(await Promise.race([stale, Promise.resolve('still pending')])).toMatch(/disposed/i);
+            finish(module);
+            expect(await stale).toMatch(/disposed/i);
+            const next = await loader.parseAsync(fixtureGLB('draco.glb'));
+            expect(geometryOf(next).indices).toBe(6);
+            expect(factory).toHaveBeenCalledTimes(2);
+            next.destroy();
+        } finally { finish(module); await decoder.dispose?.(); }
+    });
+
     test('Draco decoding is deduplicated and validated against the accessors', async () => {
         let calls = 0;
         const stub: GLTFDracoDecoder = {

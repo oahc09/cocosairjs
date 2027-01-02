@@ -1,0 +1,1083 @@
+{
+  "scope": "four independently authored legal fixed GLTF cases; independent per-arm outputs. Not security conformance or a production reference switch.",
+  "historicalReportSha256": "5aa11944974eb228f72cd4b22766b754e3447c4a7358c80dd4bf4886fc8f14f0",
+  "sourceBoundCocos": {
+    "arm": "cocosair",
+    "engine": "cocosair",
+    "sdkSha256": "e50606deda6e85c9d3f1f3a332291380a51be9ed563c90f36e67aac0bee0c6eb",
+    "sourceBinding": {
+      "compared": 1095,
+      "mismatches": [],
+      "matches": true,
+      "receiptSha256": "c5d8c4e0902caee9bb860c5237c0d8802325af82ba3bb554c98f1a0c502979b5",
+      "origin": "compiler-map"
+    }
+  },
+  "threeBindings": [
+    {
+      "arm": "r187",
+      "engine": "three",
+      "revision": 187,
+      "version": "0.187.0",
+      "lockSha256": "7efa028cb018781a8f5e91a45ea604562a2b151d3118e9c9ed95e81d376160a5",
+      "packageJsonSha256": "87f2c99a8718e5fdd6f5e51427fde52c6075f2f698ddf8f7b4e162882df93940",
+      "officialArchiveURL": "https://registry.npmjs.org/three/-/three-0.187.0.tgz",
+      "archiveIntegrity": "sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==",
+      "archiveSha256": "ff540832ded0cfe919764d24a3d88f3e2a05f23303f876423e4f893841e90728",
+      "archiveBytes": 4795351
+    },
+    {
+      "arm": "r188",
+      "engine": "three",
+      "revision": 188,
+      "version": "0.188.0",
+      "lockSha256": "9bf8120377c75cc0ff906e8cd4ed88393883211fcea91261410ed857422c6762",
+      "packageJsonSha256": "6595de72a88438f4ce1798ec9ac5b668eb9b0ba5a10d444b1b5af08e8f171196",
+      "officialArchiveURL": "https://registry.npmjs.org/three/-/three-0.188.0.tgz",
+      "archiveIntegrity": "sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg==",
+      "archiveSha256": "6a831e501974e52888e996ef7f02dd6e4d964e469717f3171249a14049d8b8d9",
+      "archiveBytes": 4490394
+    }
+  ],
+  "assetManifestSha256": "f35dfbb0b9afdd93bb2e6ef501d7537d899f4e6b6e5e1ba8db7739763a826982",
+  "unchangedThreeInputs": {
+    "sharedProbeSha256": "b5fd0f90b7f829f2ba763c2789cb83b32fa4aa025f791f065e07ca4f534b9de5",
+    "threeProbeSha256": "e16b4a4414aca6bfabd98a4587df7825185d7f79483937c330af8866cc5caabb",
+    "runnerSha256": "85e35aacce6f76477f405321f0673a3614def67d2dc88d05d5650cf3d8f46b47",
+    "oldReceiptSha256": "0ef0cecffa2d65447286f3b31dd9be93829eec62149c327859edd265a6efc201"
+  },
+  "correctedCocosOnly": {
+    "initialExit": 1,
+    "correctedExit": 0,
+    "oldFixtureSha256": "558e1aa9ccd61a37e2d13bc469243a3a0b72d38691957f18fa32fd6968880391",
+    "correctedFixtureSha256": "7ade5a943ea65df08703d3f9a939334336260d5980b13403ad14b31b50e66eef",
+    "correctedReceiptSha256": "a1736c62b4950840fb48981f82bf79376fa8763ce4cba530fd75b2f99ede45a3",
+    "reason": "public scene.globals.skybox.useHDR=false before activation replaces pipelineSceneData.isHDR=false direct write; retained original state/ROI checks"
+  },
+  "arms": {
+    "r187": {
+      "receipt": "initial-e506/receipt.json",
+      "cases": [
+        {
+          "case": "triangle-green",
+          "status": "PASS",
+          "pixelsSha256": "d24c3243af3ad4fec38797b0c647f28bbb8ff3c400a5ba24e1da02592ac4363d",
+          "pngSha256": "5b1d97db0e5f8f21bdb11d54da8c9669fedac2b58d842a97ca2469012f532d88",
+          "roi": [
+            {
+              "name": "center",
+              "xy": [
+                48,
+                48
+              ],
+              "expected": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "outside",
+              "xy": [
+                5,
+                5
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            }
+          ]
+        },
+        {
+          "case": "triangle-linear",
+          "status": "PASS",
+          "pixelsSha256": "460f5929b2cbc1f5daae652c264d2c96d36622ff87f329973858813bef9f7373",
+          "pngSha256": "c3a108a534b12e87271e33de2eb96fbcc4dcc68232b1314afa6f0f5d1f1054b7",
+          "roi": [
+            {
+              "name": "center",
+              "xy": [
+                48,
+                48
+              ],
+              "expected": [
+                137,
+                188,
+                225,
+                255
+              ],
+              "mean": [
+                137,
+                188,
+                225,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "outside",
+              "xy": [
+                5,
+                5
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            }
+          ]
+        },
+        {
+          "case": "quad-opaque",
+          "status": "PASS",
+          "pixelsSha256": "8a0ced2aa882de15a94d03300d7bb19a99f88872ef9965916fe1d27eef001bda",
+          "pngSha256": "56fd6146cbd731f666e13c967a1f8265ec5279c5275a80cfa804a8b2dba020d1",
+          "roi": [
+            {
+              "name": "top-left",
+              "xy": [
+                28,
+                28
+              ],
+              "expected": [
+                255,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                255,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "top-right",
+              "xy": [
+                68,
+                28
+              ],
+              "expected": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "bottom-left",
+              "xy": [
+                28,
+                68
+              ],
+              "expected": [
+                0,
+                0,
+                255,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                255,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "bottom-right",
+              "xy": [
+                68,
+                68
+              ],
+              "expected": [
+                255,
+                255,
+                0,
+                255
+              ],
+              "mean": [
+                255,
+                255,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "outside",
+              "xy": [
+                5,
+                5
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            }
+          ]
+        },
+        {
+          "case": "quad-mask",
+          "status": "PASS",
+          "pixelsSha256": "ac9aa0d3cca7dd6cc4febc5d036c0935a4da0f8142ff1685bb6a73798a7e5709",
+          "pngSha256": "aa7958f6f27abd822c40af1d6d0099f6a0b3f2a637d0f619ac905f0560659370",
+          "roi": [
+            {
+              "name": "top-left",
+              "xy": [
+                28,
+                28
+              ],
+              "expected": [
+                255,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                255,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "top-right",
+              "xy": [
+                68,
+                28
+              ],
+              "expected": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "bottom-left",
+              "xy": [
+                28,
+                68
+              ],
+              "expected": [
+                0,
+                0,
+                255,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                255,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "masked",
+              "xy": [
+                68,
+                68
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "outside",
+              "xy": [
+                5,
+                5
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            }
+          ]
+        }
+      ]
+    },
+    "r188": {
+      "receipt": "initial-e506/receipt.json",
+      "cases": [
+        {
+          "case": "triangle-green",
+          "status": "PASS",
+          "pixelsSha256": "d24c3243af3ad4fec38797b0c647f28bbb8ff3c400a5ba24e1da02592ac4363d",
+          "pngSha256": "5b1d97db0e5f8f21bdb11d54da8c9669fedac2b58d842a97ca2469012f532d88",
+          "roi": [
+            {
+              "name": "center",
+              "xy": [
+                48,
+                48
+              ],
+              "expected": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "outside",
+              "xy": [
+                5,
+                5
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            }
+          ]
+        },
+        {
+          "case": "triangle-linear",
+          "status": "PASS",
+          "pixelsSha256": "460f5929b2cbc1f5daae652c264d2c96d36622ff87f329973858813bef9f7373",
+          "pngSha256": "c3a108a534b12e87271e33de2eb96fbcc4dcc68232b1314afa6f0f5d1f1054b7",
+          "roi": [
+            {
+              "name": "center",
+              "xy": [
+                48,
+                48
+              ],
+              "expected": [
+                137,
+                188,
+                225,
+                255
+              ],
+              "mean": [
+                137,
+                188,
+                225,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "outside",
+              "xy": [
+                5,
+                5
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            }
+          ]
+        },
+        {
+          "case": "quad-opaque",
+          "status": "PASS",
+          "pixelsSha256": "8a0ced2aa882de15a94d03300d7bb19a99f88872ef9965916fe1d27eef001bda",
+          "pngSha256": "56fd6146cbd731f666e13c967a1f8265ec5279c5275a80cfa804a8b2dba020d1",
+          "roi": [
+            {
+              "name": "top-left",
+              "xy": [
+                28,
+                28
+              ],
+              "expected": [
+                255,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                255,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "top-right",
+              "xy": [
+                68,
+                28
+              ],
+              "expected": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "bottom-left",
+              "xy": [
+                28,
+                68
+              ],
+              "expected": [
+                0,
+                0,
+                255,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                255,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "bottom-right",
+              "xy": [
+                68,
+                68
+              ],
+              "expected": [
+                255,
+                255,
+                0,
+                255
+              ],
+              "mean": [
+                255,
+                255,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "outside",
+              "xy": [
+                5,
+                5
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            }
+          ]
+        },
+        {
+          "case": "quad-mask",
+          "status": "PASS",
+          "pixelsSha256": "ac9aa0d3cca7dd6cc4febc5d036c0935a4da0f8142ff1685bb6a73798a7e5709",
+          "pngSha256": "aa7958f6f27abd822c40af1d6d0099f6a0b3f2a637d0f619ac905f0560659370",
+          "roi": [
+            {
+              "name": "top-left",
+              "xy": [
+                28,
+                28
+              ],
+              "expected": [
+                255,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                255,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "top-right",
+              "xy": [
+                68,
+                28
+              ],
+              "expected": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "bottom-left",
+              "xy": [
+                28,
+                68
+              ],
+              "expected": [
+                0,
+                0,
+                255,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                255,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "masked",
+              "xy": [
+                68,
+                68
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "outside",
+              "xy": [
+                5,
+                5
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            }
+          ]
+        }
+      ]
+    },
+    "cocosair": {
+      "receipt": "corrected-cocos-e506/receipt.json",
+      "cases": [
+        {
+          "case": "triangle-green",
+          "status": "PASS",
+          "pixelsSha256": "d24c3243af3ad4fec38797b0c647f28bbb8ff3c400a5ba24e1da02592ac4363d",
+          "pngSha256": "5b1d97db0e5f8f21bdb11d54da8c9669fedac2b58d842a97ca2469012f532d88",
+          "roi": [
+            {
+              "name": "center",
+              "xy": [
+                48,
+                48
+              ],
+              "expected": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "outside",
+              "xy": [
+                5,
+                5
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            }
+          ]
+        },
+        {
+          "case": "triangle-linear",
+          "status": "PASS",
+          "pixelsSha256": "6e57f4517767ba7b6cdc5e304fbb7a4cf4215bb6af58425275dba888162de982",
+          "pngSha256": "887896d4f90270f337548ed829912e413e07f747e92750bae0790c07e16694a8",
+          "roi": [
+            {
+              "name": "center",
+              "xy": [
+                48,
+                48
+              ],
+              "expected": [
+                128,
+                180,
+                221,
+                255
+              ],
+              "mean": [
+                128,
+                180,
+                221,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "outside",
+              "xy": [
+                5,
+                5
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            }
+          ]
+        },
+        {
+          "case": "quad-opaque",
+          "status": "PASS",
+          "pixelsSha256": "8a0ced2aa882de15a94d03300d7bb19a99f88872ef9965916fe1d27eef001bda",
+          "pngSha256": "56fd6146cbd731f666e13c967a1f8265ec5279c5275a80cfa804a8b2dba020d1",
+          "roi": [
+            {
+              "name": "top-left",
+              "xy": [
+                28,
+                28
+              ],
+              "expected": [
+                255,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                255,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "top-right",
+              "xy": [
+                68,
+                28
+              ],
+              "expected": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "bottom-left",
+              "xy": [
+                28,
+                68
+              ],
+              "expected": [
+                0,
+                0,
+                255,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                255,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "bottom-right",
+              "xy": [
+                68,
+                68
+              ],
+              "expected": [
+                255,
+                255,
+                0,
+                255
+              ],
+              "mean": [
+                255,
+                255,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "outside",
+              "xy": [
+                5,
+                5
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            }
+          ]
+        },
+        {
+          "case": "quad-mask",
+          "status": "PASS",
+          "pixelsSha256": "ac9aa0d3cca7dd6cc4febc5d036c0935a4da0f8142ff1685bb6a73798a7e5709",
+          "pngSha256": "aa7958f6f27abd822c40af1d6d0099f6a0b3f2a637d0f619ac905f0560659370",
+          "roi": [
+            {
+              "name": "top-left",
+              "xy": [
+                28,
+                28
+              ],
+              "expected": [
+                255,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                255,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "top-right",
+              "xy": [
+                68,
+                28
+              ],
+              "expected": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                255,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "bottom-left",
+              "xy": [
+                28,
+                68
+              ],
+              "expected": [
+                0,
+                0,
+                255,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                255,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "masked",
+              "xy": [
+                68,
+                68
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            },
+            {
+              "name": "outside",
+              "xy": [
+                5,
+                5
+              ],
+              "expected": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "mean": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "maxError": 0,
+              "pass": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "pixelComparisonNotAggregated": [
+    {
+      "case": "triangle-green",
+      "threeRevisionsExactPixels": true,
+      "threeRevisionsExactPng": true,
+      "cocosVsThreeExactPixels": true,
+      "cocosVsThreeExactPng": true
+    },
+    {
+      "case": "triangle-linear",
+      "threeRevisionsExactPixels": true,
+      "threeRevisionsExactPng": true,
+      "cocosVsThreeExactPixels": false,
+      "cocosVsThreeExactPng": false
+    },
+    {
+      "case": "quad-opaque",
+      "threeRevisionsExactPixels": true,
+      "threeRevisionsExactPng": true,
+      "cocosVsThreeExactPixels": true,
+      "cocosVsThreeExactPng": true
+    },
+    {
+      "case": "quad-mask",
+      "threeRevisionsExactPixels": true,
+      "threeRevisionsExactPng": true,
+      "cocosVsThreeExactPixels": true,
+      "cocosVsThreeExactPng": true
+    }
+  ],
+  "actualBrowser": "158.0.8127.0"
+}

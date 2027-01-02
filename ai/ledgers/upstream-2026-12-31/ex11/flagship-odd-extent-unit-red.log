@@ -1,0 +1,115 @@
+  console.log
+    Cannot access game frame or container.
+
+      at warnID (src/cocos/core/platform/debug.ts:314:5)
+
+FAIL test/smoke/post-process-odd-extent.test.ts
+  stock post-process integer raster dimensions
+    ✓ maps 364×384 at 0.5 to actual positive integer attachment 182×192 (2 ms)
+    ✓ maps 364×384 at 0.25 to actual positive integer attachment 91×96
+    ✕ maps 364×384 at 0.125 to actual positive integer attachment 45×48 (2 ms)
+    ✕ maps 364×384 at 0.0625 to actual positive integer attachment 22×24
+    ✕ maps 273×289 at 0.5 to actual positive integer attachment 136×144 (1 ms)
+    ✕ maps 1×3 at 0.0625 to actual positive integer attachment 1×1 (1 ms)
+    ✓ maps 640×400 at 0.125 to actual positive integer attachment 80×50
+    ✓ maps 640×400 at 1 to actual positive integer attachment 640×400
+
+  ● stock post-process integer raster dimensions › maps 364×384 at 0.125 to actual positive integer attachment 45×48
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   45,
+    +   45.5,
+        48,
+      ]
+
+      16 |         context.viewport.height = h;
+      17 |         context.updatePassViewPort(scale);
+    > 18 |         expect([context.passViewport.width, context.passViewport.height]).toEqual([expectedW, expectedH]);
+         |                                                                           ^
+      19 |     });
+      20 | });
+      21 |
+
+      at test/smoke/post-process-odd-extent.test.ts:18:75
+
+  ● stock post-process integer raster dimensions › maps 364×384 at 0.0625 to actual positive integer attachment 22×24
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   22,
+    +   22.75,
+        24,
+      ]
+
+      16 |         context.viewport.height = h;
+      17 |         context.updatePassViewPort(scale);
+    > 18 |         expect([context.passViewport.width, context.passViewport.height]).toEqual([expectedW, expectedH]);
+         |                                                                           ^
+      19 |     });
+      20 | });
+      21 |
+
+      at test/smoke/post-process-odd-extent.test.ts:18:75
+
+  ● stock post-process integer raster dimensions › maps 273×289 at 0.5 to actual positive integer attachment 136×144
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   136,
+    -   144,
+    +   136.5,
+    +   144.5,
+      ]
+
+      16 |         context.viewport.height = h;
+      17 |         context.updatePassViewPort(scale);
+    > 18 |         expect([context.passViewport.width, context.passViewport.height]).toEqual([expectedW, expectedH]);
+         |                                                                           ^
+      19 |     });
+      20 | });
+      21 |
+
+      at test/smoke/post-process-odd-extent.test.ts:18:75
+
+  ● stock post-process integer raster dimensions › maps 1×3 at 0.0625 to actual positive integer attachment 1×1
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   1,
+    -   1,
+    +   0.0625,
+    +   0.1875,
+      ]
+
+      16 |         context.viewport.height = h;
+      17 |         context.updatePassViewPort(scale);
+    > 18 |         expect([context.passViewport.width, context.passViewport.height]).toEqual([expectedW, expectedH]);
+         |                                                                           ^
+      19 |     });
+      20 | });
+      21 |
+
+      at test/smoke/post-process-odd-extent.test.ts:18:75
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 4 passed, 8 total
+Snapshots:   0 total
+Time:        1.304 s
+Ran all test suites matching /test\/smoke\/post-process-odd-extent.test.ts/i.

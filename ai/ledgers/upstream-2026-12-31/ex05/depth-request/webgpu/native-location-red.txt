@@ -1,0 +1,12 @@
+AssertionError [ERR_ASSERTION]: {"name":"original native color-cutout control; AO only A","graph":{"forwardCounts":[1,1],"depthSlots":["ForwardDSForwardPass_16_3","ForwardDSForwardPass_16_2"],"requests":[],"aoCounts":[4,0,0],"aoInputs":[{"who":"A","resource":"ForwardDSForwardPass_16_3"},{"who":"A","resource":"ForwardDSForwardPass_16_3"},{"who":"A","resource":"ForwardDSForwardPass_16_3"}],"error":"Attribute shader location (18) exceeds the maximum number of vertex attributes (16).\n - While validating attributes[4].\n - While validating buffers[0].\n - While validating vertex state.\n - While calling [Device].CreateRenderPipeline([RenderPipelineDescriptor]).\n"},"count":0,"status":"FAIL"}
+
+'FAIL' !== 'PASS'
+
+    at main (/workspace/scratch/62d43a81bbde/upstream-u15-active/tools/verify/upstream-camera-depth-request.cjs:119:54) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'FAIL',
+  expected: 'PASS',
+  operator: 'strictEqual',
+  diff: 'simple'
+}

@@ -31,6 +31,23 @@ target.dispose(); // 重复调用安全。
 
 `texture`/`depthTexture` 是稳定的原生TextureBase借用视图,不能独立释放其底层GPU资源。resize成功后`renderTexture` getter指向新的原生写入目标；使用`attachCamera`的相机会自动重绑,直接赋值`camera.targetTexture`的业务需自己跟随新对象。非法尺寸在分配前失败,新附件创建失败不会先销毁旧附件。
 
+## 实验性 Custom WebGPU 确切单 RasterPass 首绘准备
+
+普通渲染入口和默认同步 PSO 行为不变。已有 Custom 管线在暂停游戏且已完成单独
+managed offscreen RasterPass + 一个普通 scene queue 的 graph setup 后，可显式调用可选方法：
+
+    if (!pipeline.executePreparedRasterGraph) throw new Error('not supported');
+    const result = await pipeline.executePreparedRasterGraph(signal, 15000);
+    // packetCount, pipelineCount, rendered:true 是本次已准备并提交的确切图的结果。
+
+从实际 culling/render queue 提取 framebuffer、pass、shader、IA、global/material/local descriptors，
+等待真实 WebGPU 异步 pipeline；只在所有实际包的资源、布局、相机及 graph 身份仍一致时记录与提交同一图。
+不推进游戏帧或使用发现绘制冒充冷首帧。未知 multi-pass、compute/blit、instancing、shadow/probe、
+动态透射或不支持的资源选路明确拒绝；不要用该接口宣称任意场景或跨浏览器全部 ready。
+取消、无效图、超时或 stale 不把旧任务发布到新场景，不自动绘制；重试须重建实际 graph recipe。
+实际同源两个 native 包无预绘制、0 同步 PSO、取消/未知/变更不提交以及旧成功目标保留，
+见 `tools/verify/upstream-auto-raster-prepare.cjs` 的软件 GPU 原始回执；不声称物理 GPU P95/全 G02。
+
 ## 专属验证工具
 
 先由集成负责人构建并冻结候选 bundle。工具使用只读 HTTP server，不调用 build、不写已有正式报告、不安装浏览器。需要当前环境已配置 Playwright、`pngjs` 和匹配浏览器二进制；没有本仓依赖时可设置 `NODE_PATH` 指向工具运行环境。

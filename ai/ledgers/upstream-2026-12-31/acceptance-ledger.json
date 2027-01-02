@@ -1,0 +1,702 @@
+{
+  "schema": 1,
+  "base": "304d6b910dda1b1b15557325ca901ce8423bfcfe",
+  "upstreamBaseline": "557b06f7e636572a15a426eb8c2387f40b92798a",
+  "statusSemantics": "Formal G00–G15 gate status, not whether a scoped capability was implemented. Scoped observed evidence is tracked separately. Required rich EX11 50% quality and complete official inventory have actual FAIL; no package has final independent sign-off.",
+  "packages": [
+    {
+      "id": "U00",
+      "phase": "M0",
+      "depends": [],
+      "gap": "Application/source/build/GPU/test provenance",
+      "existingEntry": "docs/UPSTREAM.md",
+      "existingCheck": "tools/verify/verify-file-map.cjs",
+      "observations": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11",
+        "B12"
+      ],
+      "status": "NOT_RUN",
+      "progress": "22/22 dispositions, 53/56 upstream links fixed to commits (3 supporting mutable references); base had a pre-existing gate failure. On sync of merged #113 (ba13c1cfae157a061d31a4d97197baae71356fb4) pinned source provenance passes: 1434 rows / 355 modified. baseline.json retains the original freeze.",
+      "partialEvidence": [
+        "integrated-checkpoint-2027-01-01.json: fixed provenance1434/359 PASS, TypeScript, 26 targeted suites299/299; no full final-gate acceptance.",
+        "final-candidate-handoff-634c9708-2027-01-01.md: Official actual candidate 634c9708 snapshot 7293 source / 79 exact artifacts / 49 required; 1092/1090 true compiler source-bound. Exact protected source manifest gate, no independent full signature."
+      ],
+      "engineeringState": "SOURCE_AND_IDENTITY_MAPPED",
+      "finalCandidateReceipt": "ex12/final-310d578a-2027-01-01/final-338-terminal-summary.json"
+    },
+    {
+      "id": "U01",
+      "phase": "M0",
+      "depends": [
+        "U00"
+      ],
+      "gap": "Separate 0.186.1 frozen, 0.187.0 current and 0.188.0 candidate",
+      "existingEntry": "tools/benchmark/runtime-performance/catalog.json",
+      "existingCheck": "tools/benchmark/upstream/references/three-runner.test.cjs",
+      "observations": [
+        "A01",
+        "B12"
+      ],
+      "status": "NOT_RUN",
+      "progress": "8 actual removed imports checked in both version-isolated official distributions; one full normal glTF fixture rendered in each. See reference-pilot.json. No security certification or historical benchmark change. Actual two separate official package pins restored exact npm ci --ignore-scripts, independent actual JS files and archive/lock/asset hashes. Real TS4.9.5 NodeNext compiler normal old8 imports valid r187, same old source r188 exact8 TS2307 diagnostics at distinct lines, eight migrated call examples r188 compile0, unavailable named export control each1 TS2305, independent AST8/8. Four valid authored plain/linear color/external texture/alpha MASK fixtures actual isolated r187 and r188 fresh origins/contexts each4/4; Cocos independent same e50606de binding1095 actual 4/4 corrected after native public skybox.useHDR false activation issue (first fixture12 rendered but 4 config gates rejected, raw12PNG retained). All42 independent ROI maxerror0; 4/4 exact whole RGBA+PNG across pinned Three versions, Cocos independent gamma2 color proof differs correctly from Three sRGB (mid-color Cocos128,180,221 vs Three137,188,225), ordinary other equal outputs. No mixed score, historical r187 report or production reference changes; bounded ordinary data compatibility only, CVE applicability not certified or exploited. Formal G01 full migration-node functionality/physical/independent final reference review not claimed.",
+      "engineeringState": "SCOPED_IMPLEMENTED_AND_VERIFIED",
+      "finalCandidateReceipt": "ex12/final-310d578a-2027-01-01/final-338-terminal-summary.json",
+      "partialEvidence": [
+        "u01-g01/ (real independent version/pin/asset/compiler provenance and native first/final raw + PNG)"
+      ]
+    },
+    {
+      "id": "U02",
+      "phase": "M1",
+      "depends": [
+        "U00"
+      ],
+      "gap": "Subscriber terminal states; shader vs pipeline keys and full-frame readiness",
+      "existingEntry": "src/air/assets/asset-bank.ts",
+      "existingCheck": "test/smoke/port-gap-asset-bank-races.test.ts",
+      "observations": [
+        "A08",
+        "B01",
+        "B04",
+        "B10"
+      ],
+      "status": "NOT_RUN",
+      "progress": "AssetBank stale-generation/callback repair: 3 RED on base, 36/36 including adjacent Jest/jsdom tests. Real Draco WASM loader: 2 RED (cached init rejection; pending owner survives explicit dispose), fixed 21/21 geometry tests. Shader cancellation and whole-scene readiness remain open. Public examples/shader-loading-laboratory actual 20/100/200 GLSL programs, shared GPU pipeline/cancel/retry/real visible first-frame/native errors; source-bound actual 10/10 software. 2027-01-01 actual generic material readiness: normal glTF AssetBank ready precedes native PSO compilation. Scoped WebGPU prepareAsync concrete render pipeline implemented, shared native cache, cancellation/all-cancel owner retirement, error/device/layout generation. Real Chromium source0fd47ec3 native OPAQUE/MASK shadow+main replay 4 prepared native pipelines reused by actual normal draw, 0 synchronous recompiles, 14 PNG exact, actual native GPUPipelineError and late abandoned jobs. Not a complete scene cold first-frame gate; known-packet cold ingress still in progress. Concrete known WebGPU cold packet now actual 865d5d55 source-bound natural0: actual three descriptor sources and concrete framebuffer/pass/IA, missing camera binding refused, RGBA8 1x and RGBA16F 4x, OPAQUE depth-write plus double-sided BLEND and rear negative depth. Each 2 true native async preparations with zero draws before ready; actual first normal draw uses same native IDs [1,2,1]/[3,4,3], no synchronous compilation, native color center 128/255 or .5 purple with green depth control excluded, 30/30 assertions, 2 PNG. Does not claim automatic Custom graph or complete G02. Automatic known single RasterPass slice in progress. Actual scoped explicit automatic Custom single managed RasterPass + one queue/ordinary scene now uses real resource/culling/descriptor packets before recording; actual f808f75e and guarded a7be95c8 4 fresh pages/9 attempts, 5 success each2 packets/2 native async PSOs before first draw, 4 cancel/stale/unsupported/warm cancel no draw/submit. 10 successful true native draws no synchronous PSO compile or Director frame advancement; six identical output PNG hashes; warm prior native attachment/framebuffer identity and pixels preserved. Additional actual attachment type/usage guard adjacent48 CPU assertions; final a7be95c8 real native complete natural0, source1095/1095. Explicit paused single RasterPass only, unadmitted dynamic/unknown/multipass/instancing fail closed, not general full-scene cold gate or physical P95.",
+      "partialEvidence": [
+        "particle-pipeline-receipt.json: actual software GPU pipeline cancellation, share, eviction, loss and draw195 bright pixels 6/6; other caches and full-scene readiness remain.",
+        "ex01/actual-readiness-summary.json: same current source-bound SDK official upstream-readiness collector natural exit0, cold/delayed-resource/offscreen3 PASS, shader-failure/context-lost/later-frame-control3 EXPECTED_NEGATIVE_PASS, actual 4 compositor screenshots, browser/server closure confirmed. Initial executable selection infra failure retained, existing documented pinned override fixed. All cache/pass-key combinations and physical/G02 remain unverified.",
+        "example-closure-2027-01-01.md",
+        "test/fixtures/upstream-material-readiness/evidence/raw.json",
+        "test/fixtures/upstream-native-pso-readiness/evidence/0fd47ec3/raw.json",
+        "test/fixtures/upstream-cold-packet-readiness/evidence/865d5d55/final-green/raw.json",
+        "u02-auto-raster/raw.json",
+        "u02-auto-raster/final-a7be/raw.json"
+      ],
+      "engineeringState": "PARTIAL_IMPLEMENTATION_AND_SCOPED_NATIVE_EVIDENCE",
+      "finalCandidateReceipt": "ex12/final-310d578a-2027-01-01/final-338-terminal-summary.json"
+    },
+    {
+      "id": "U03",
+      "phase": "M1",
+      "depends": [
+        "U00"
+      ],
+      "gap": "Layer/mip/volume regions, owner separation and device limits",
+      "existingEntry": "src/cocos/gfx/base/device.ts",
+      "existingCheck": "test/smoke/webgl2-gfx-texture-contracts.test.ts",
+      "observations": [
+        "A05",
+        "A06",
+        "A10",
+        "B01",
+        "B04"
+      ],
+      "status": "NOT_RUN",
+      "progress": "Actual Chromium/SwiftShader compressed upload: base 6/8 rejected (GL_INVALID_VALUE) and 2 controls; corrected 8/8. WebGL2 GFX command+mip suites 32/32. 14/14 RED layered commands before native mutation, then five suites 92/92; same-source SDK EX02: Chromium/WebGL2 and WebGPU SwiftShader both passed 8x1024² RGBA8 whole-array, single-slice and rejected-batch native readback (32 MiB checked each time). See ex02/sdk-readback.json. Physical GPU, shared-owner retirement and full G03 are not signed. Current actual SDK6de122a7…, source-bound 1090/1090, same software WebGL2/WebGPU. Legal authored extension-decoded raw image fixture (not direct KTX2 container; direct KTX2/ASTC already independently tested). Combined KHR_materials_specular strength alpha and color RGB reference + independent normals RG8/RGBA8; same mutable texture slot identity within same glTF material, two consumers; 4+2 rows each backend all 12 PASS. Actual bytes [13,55,134,128] exact vs sRGB decode and linear alpha, SRGB8_A8 decoded raw storage canonically RGBA8, max normal angle0.18221°, genuine PBR pixels [122,109,94,255] exact across formats/backends and surviving peer after other instance dispose. Explicit default specular and absent extension actual [124,111,96,255] exact. No engine source change needed in this verified combination, remaining complete business fixtures and physical G13/U03 not signed. Public layered studio real native 100×2 owner/material transitions, full bytes/mips/array/volume/KTX2/ASTC, no false physical timing.",
+      "partialEvidence": [
+        "shared-texture-leases-receipt.json: 10/10 actual software dual-backend sampler/owner/view cases, independent nearest and linear native pixels; 100 measured release cycles on each backend without engine-accounted texture bytes drift.",
+        "volume-texture-regions-receipt.json: 6/6 actual native TEX3D checks, exact readback of same 208 bytes per case including mip and padded update, failed batch atomic.",
+        "EX02 prior eight slices 32 MiB exact. Arbitrary WebGL subresource sampling explicitly unsupported, full business case and physical hardware still pending.",
+        "ex03/specular-normal-combo/summary.json",
+        "ex03/specular-normal-combo/final-native.json",
+        "example-closure-2027-01-01.md"
+      ],
+      "engineeringState": "SCOPED_IMPLEMENTED_AND_VERIFIED",
+      "finalCandidateReceipt": "ex12/final-310d578a-2027-01-01/final-338-terminal-summary.json"
+    },
+    {
+      "id": "U04",
+      "phase": "M1",
+      "depends": [
+        "U02",
+        "U03"
+      ],
+      "gap": "Layout/context generations, meshopt recovery and shared attributes",
+      "existingEntry": "src/cocos/3d/assets/mesh.ts",
+      "existingCheck": "test/smoke/dynamic-mesh-renderer-sync.test.ts",
+      "observations": [
+        "B04",
+        "B08"
+      ],
+      "status": "NOT_RUN",
+      "progress": "Dynamic list indices (not the earlier static fix): on SDK e89a8b70 evidence build, 65534/65535/65536 yielded 5406/0/5406 pixels without GL errors. Four red unit witnesses and two controls; all 18 contracts including storage-budget rejection pass with immutable input type and fixed widened GPU storage. Rebuilt candidate WebGL2 drew exactly 5406/5406/5406 pixels, all three draws had zero GL errors. See dynamic-mesh-boundary.json. Context restoration, dynamic morph layout, physical GPU and G04 are unsigned. Separate newly authored legal normal/tangent morph actual native proof on current source-bound SDK6de122a7...1090: software WebGL2/WebGPU natural exit0, 6+6 strict independent rows. Shared mesh two instances: original physically lit RGB base127/156/176 both, independently morphed A68/118/150 and B116/138/155 on both backends. Actual normal/tangent diagnostic replacing only final output, max independent angular error0.3178°, handedness+1 preserved. Swapped/reset weights correct, dispose A at exact clear[10,20,30,255], B tangent remains[128,255,128,255], shared geometry valid. 14 real images, no new engine correction required for this tested semantic. Remaining full layout/cache/recovery matrices and physical G04/EX03. Real mixed RGBA8/RGBA16F custom camera PSO attachment compatibility issue: native WebGPU baseline second window all zero in both orders and 4 errors each, GL 2 controls pass. WebGPURenderPass hash initialized from actual color/depth/sample/MRT compatibility; independent native 4/4 same exact colors as GL and 0 errors; CPU3 RED→13/13, adjacent6 suites50/50. No new external target or security scope.  Public dynamic mesh recovery studio real two backends, index boundaries, Meshopt, partial attr, morph, owner release, new-document real loss recovery hash equal.",
+      "partialEvidence": [
+        "buffer-view-generation-receipt.json:6/6 actual WebGPU UBO binding generation cases.",
+        "dynamic-layout-receipt.json:8/8 real WebGL2/WebGPU draws.",
+        "ex03/context-images-receipt.json: actual device/context loss and controlled new-document recipe recovery exact four opaque colors and transparent background on both software backends, before/after PNG hashes exact. Independent morph/full recovery and hardware remain.",
+        "independent-morph-receipt.json: actual WebGPU native pipeline location16 four RED→4 PASS; two instances independently move x/y16px; dispose one preserves peer253 drawn pixels; WebGL2 four controls unchanged and first-frame PNG identical. Native WGSL/custom legacy attributes retained. NORMAL target visual response still NOT_RUN.",
+        "ex03/morph-nt/summary.json",
+        "ex03/morph-nt/final-native.json",
+        "ex03/morph-nt/webgl2-lit-morphed.png",
+        "ex03/morph-nt/webgpu-tangent-a.png",
+        "ex11/mixed-render-pass-native-red.json",
+        "ex11/mixed-render-pass-native-green.json",
+        "ex11/mixed-render-pass-hash-red.txt",
+        "ex11/mixed-render-pass-hash-green.txt",
+        "example-closure-2027-01-01.md"
+      ],
+      "engineeringState": "SCOPED_IMPLEMENTED_AND_VERIFIED",
+      "finalCandidateReceipt": "ex12/final-310d578a-2027-01-01/final-338-terminal-summary.json"
+    },
+    {
+      "id": "U05",
+      "phase": "M1",
+      "depends": [
+        "U00"
+      ],
+      "gap": "Capture/bubble isolation and dynamic mask hit testing",
+      "existingEntry": "src/cocos/scene-graph/node-event-processor.ts",
+      "existingCheck": "test/smoke/port-gap-ui-mesh.test.ts",
+      "observations": [
+        "A05",
+        "A10",
+        "B01"
+      ],
+      "status": "NOT_RUN",
+      "progress": "Node.dispatchEvent: 18 RED/2 controls on the base, then all 21 focused and 47/47 including nearby multi-touch/UI/layer checks. Plain Node.emit remains payload-agnostic; ordinary stop, immediate stop and both published spellings are distinct and tested. This is CPU/jsdom, not dynamic Mask/DPR or whole G05. New native nested Mask lifecycle defect: existing active child dynamically given inner Mask remained clickable in clipped regions despite zero stable pixel mismatch. Exact pre-fix 8e5e5bd source SDK1090 recreated after reset, both native software backends 24 RED/30 controls; 2 focused CPU RED/4 controls with bounded uuid assertion (initial huge object diff OOM retained). First candidate native54/54 but actual CPU node teardown revealed null retired child processor, preserved. Final source d622533a guard excludes whole-node destruction and retired descendants; current 2 suites27/27, TS0, upstream provenance1434/370 PASS, source-bound SDK6de122a7...1090/1090, 12 native profiles324/324 (108 visual/geometry,216 trusted mouse), 0 stable pixel wrong, exact18/18 full PNG baseline/candidate DPR1. Actual insert/shrink/invert/outer-shrink/disable/re-enable/remove/re-add, no transform. Hardware and remaining full business integration still not G05 signoff. Public actual backscreen mask, nested shapes, true 24 mouse+touch CSS container checks and multi-touch transition, deterministic reset.",
+      "partialEvidence": [
+        "dynamic-mask-unit-red.json: 3 strict RED/1 control ->4/4 actual API tests.",
+        "dynamic-mask-fresh-red.json / dynamic-mask-webgl2-receipt.json: WebGL2 actual 364x384 DPR1 7 RED/2 controls ->9/9; empty coverage now0, no strict interior pixel errors, invisible trusted mouse blocked.",
+        "graphics-derivative-ablation.json: actual software WebGPU pure Graphics native draw red0->2304 by one GLSL4 derivative clamp, Sprite remains2304. Formal built-in patch pending actual rebuild; full DPR/layout, nested & transition/hybrid cases remain.",
+        "dynamic-mask-full-matrix-receipt.json: actual same-source dual backend 364x384/390x844 DPR.75/1/2, 12 profiles,108/108 (84 actual visual/hit scenarios zero stable interior pixel mismatches;24 trusted mouse input correct). graphics-derivative-formal-receipt.json: pure fill/Sprite/stroke exact and isolated edge ablation0 differences. Full transition, integrated cache and independent/hardware signoff still not complete.",
+        "mask-transition-container-receipt.json: actual protocol trusted dual-backend touch6/6, CSS offset20/30 364x384 native728x768. During real active transition A gets start/cancel, no old end/next leak; fresh B start/end; moved camera 2D hit and 3D plane ray error <1.5e-14. Earlier default-window expanded/incorrect viewport excluded from this strict control.",
+        "ex04/nested/strict-native-red-summary.json",
+        "ex04/nested/strict-native-red.json.gz",
+        "ex04/nested/red-jest-first-heap-oom.txt",
+        "ex04/nested/red-jest-uuid.txt",
+        "ex04/nested/first-candidate-teardown-red.txt",
+        "ex04/nested/strict-native-final-summary.json",
+        "ex04/nested/strict-native-final.json.gz",
+        "ex04/nested/final-jest.txt",
+        "ex04/nested/final-file-map.txt",
+        "example-closure-2027-01-01.md"
+      ],
+      "engineeringState": "SCOPED_IMPLEMENTED_AND_VERIFIED",
+      "finalCandidateReceipt": "ex12/final-310d578a-2027-01-01/final-338-terminal-summary.json"
+    },
+    {
+      "id": "U06",
+      "phase": "M1",
+      "depends": [
+        "U02",
+        "U03"
+      ],
+      "gap": "Per-camera depth ownership/AO and tested extension hooks",
+      "existingEntry": "src/air/rendering/post-process.ts",
+      "existingCheck": "test/smoke/hdr-post-process.test.ts",
+      "observations": [
+        "A06",
+        "B07"
+      ],
+      "status": "NOT_RUN",
+      "progress": "HBAOPass used one cached scene scale across visible layers and divided only X by model count. Two actual Scene camera-order tests RED; camera/near-clip isolation, all-axis average and real next-frame transformed bounds now pass, three suites 13/13. File-map 1434/356 PASS. This is pass-input verification, not visual AO/depth-prepass acceptance. Additional original P0 explicit-depth ownership and cutout equivalence demonstrated: current same-source software WebGL2 actual Custom BasePass existing public insertPass route, six native cases natural exit0. A/B separate one ForwardDS writer each, A explicit reader uses same depth as three HBAO reads/four passes; B explicit default route without AO, UI never samples. AO disable retains explicit readers; reversed camera order native A/B images exactly equal; retiring explicit requests restores original. Legal authored glTF alpha MASK color/depth exact450/450 covered and zero silhouette discrepancy, measured 7 eye-units depth RGB178 each vs expected179 (quantization tolerance1), background255 exact. Equivalent existing API documented; no generic engine API added. Shadow/deformation equivalence, Custom WebGPU/physical and full G06 remain. Actual public multi-camera laboratory composed native live panels in independent display/UI camera: WebGL2/WebGPU10+10 actual states with trusted controls, native portrait 364×384 and proper upright screen pixels. Real one ForwardDS each, A four AO/B UI/display none, explicit B silhouette3200 exact and isolated A raw hash, reverse/reset exact, native closed errors0. Earlier offscreen-only portrait stale/blank and backend texture origin were actual demo defects; corrected with observed native screen now upright and green cutout visible. Source-bound b047226e1092/1092. Full physical/nonmatching projection skin/outline independent acceptance remains open.  Public native scope camera/lab 20/20; actual light/UI/RT, cutout3200 native pixels, explicit depth and one writer, scoped HBAO.",
+      "partialEvidence": [
+        "camera-depth-ao-red.json / camera-depth-ao-receipt.json: actual native Custom graph & RT readback 2 RED/2 controls ->4/4. Independent windows no depth crossover, reversed camera order, explicit forward AO4, B/UI always0. Existing same-window DONT_CLEAR case verified API control; explicit general depth request/effects sharing and shape/cutout/color-depth-shadow remain.",
+        "camera-depth-ao-final-checkpoint.json: same latest SDK final four actual WebGL2 Custom pipeline cases all PASS; no full material cutout/shadow/depth equivalence, WebGPU custom pipeline or hardware signoff.",
+        "ex05/depth-request/explicit-depth-contract.md",
+        "ex05/depth-request/summary.json",
+        "ex05/depth-request/final-native.json",
+        "ex05/depth-request/cutout-color.png",
+        "ex05/depth-request/cutout-depth.png",
+        "ex05/public-camera-laboratory/receipt.json",
+        "ex05/public-camera-laboratory/VALIDATION-2027-01-01.md",
+        "ex05/public-portrait-red/old-offscreen-only.json.gz",
+        "example-closure-2027-01-01.md",
+        "final-candidate-handoff-634c9708-2027-01-01.md: Final 634c9708 real staged EX05 dual software backend20 native images, natural0 with 1417 actual inputs and no vendor mount, original workspace reference escape fixed. Not full physical/deform acceptance."
+      ],
+      "engineeringState": "PARTIAL_IMPLEMENTATION_AND_SCOPED_NATIVE_EVIDENCE",
+      "finalCandidateReceipt": "ex12/final-310d578a-2027-01-01/final-338-terminal-summary.json"
+    },
+    {
+      "id": "U07",
+      "phase": "M3",
+      "depends": [
+        "U04",
+        "U06",
+        "U08"
+      ],
+      "gap": "Temporal GI/water/SSR integration, native UI independent from render scale",
+      "existingEntry": "src/air/rendering/ssgi-prototype.ts",
+      "existingCheck": "test/smoke/ssgi-prototype.test.ts",
+      "observations": [
+        "A02"
+      ],
+      "status": "FAIL",
+      "progress": "Existing #71 AIR-owned GPU synthetic DDA/SH witness rerun on actual current source-bound1085 SDK1a73d3c3, Chromium158 native WebGPU software fallback, 4/4 scenes, 526 rays exact first-hit indices; max SH abs5.5901201e-6 < required1e-4. No actual runtime baker/texture/PBR or TAAU evidence yet. Implemented experimental progressive runtime GPU baker: bounded static authored voxel grid, native 1..64 probes/batch, generation-hidden until final GPU completion, FP32 SH rows copied directly to actual RGBA32F Texture2D, no runtime CPU readback, true trilinear cosine/π PBR indirect diffuse substitution. First native run exposed Cocos Material asset recompile no-op (macro absent); retained failure. Same-source SDK492a1f69 source1088/1088 runtime MaterialInstance consumer then natural exit0, 5/5 groups: open, canceled, black enclosure, colored wall, dispose. Packed actual GPU texture max abs2.4748052e-6 (three authored cases), open shading [.199951,.399902,.600098], wall [.799805,.150024,.049988], black0; genuine lit open [.354736,.547363,.662109], wall [.735352,.287598,.121826]. Partial one of two probes never visible, old generation detached immediately, canceled pending generation never publishes, fresh generations and detach/dispose restore actual black pixels, no validation errors. Final API guard rejects asset and non-opaque, rebuild/explicit guard verification in progress. Scope static first-hit authored radiance, no geometry voxelization/dynamic direct lights/secondary bounces, no full EX11/TAAU/scene-scale-native UI/physical hardware performance signoff. Final guard SDK418a61c1/source1088 exact build144.8s, browser natural exit0. Explicit ordinary asset rejects AIR_E_VOXEL_MATERIAL, correct live instance still passes all original 5 groups exactly identical true lit pixels and raw SH oracle errors. Native actual 3 full-target PNGs reviewed: open sky blue receiver, red enclosure warm red receiver, black dark; simple technical target, not flagship. Raw final receipt and images preserved. Subsequent TAAU slice: source-bound WebGL2 Custom ESM SHA256 b675a7acb306298391176be23ab5ee61a7a53af12dad6bceace807f07f9f9f4a,1089 sources, build154.9s, full tsc0, stock/HDR Jest12/12. Actual previous-depth rejection far x74 stock185→candidate0 versus current-only0; same-depth history x121 retains216 vs off142; independent Canvas/Graphics native UI exact full hash at 50/67/100, native scene depth80×48/107×64/160×96 → native160×96 resolve. Authored RGBA32F velocity on moving mesh retains216 vs fallback142; wrong depth99 rejects→142. Feedback after first/cut/scale/resize0, valid frames.9; real jitter phases vary, actual FSR skip and stock2 passes, unsupported transparent isolation fallback. Strict 14 native cases,38 frames, natural exit0, same actual auxiliary camera hashes across main-TAA active and inactive control; independent history slots and disable/re-enable. TAAU remains experimental WebGL2 only; automatic geometry/skin/morph motion production, full perspective/rapid rotation and device-lost tests, native WebGPU, complete EX11 original water mark and physical performance/SSIM still not accepted. Native automatic rigid motion receipt: 13 cases/36 frames, prior world/current view independent perspective oracle <.022px per axis; unsupported geometry invalidates history, authored precedence, independent camera. U10 joint stock TAAU 48² depth to 96² output with two nonzero opposing raster offsets exactly matches projected origin; native optical ratio .499983686 vs .5 at both phases. Physical GPU/deforming true velocity/flagship remain unaccepted. Actual original EX11 composed example now renders native glTF indoor hall, 75 actual GPU probes, TAAU/Bloom/planar/wave/caustic, native optical steam and full-size UI. Real 31-state matrix +2 fallback passed, resize failure repaired 4 RED→8/8, adjacent25/25, provenance1434/371. Independent actual mirror 2/2 error<.1px water center, 13.39px finite view disparity. UI exact float hash across50/67/100. Core67 .95276 PASS, core50 .93497 FAIL; receiver-only ablation .95941/.94666 (still50 FAIL), feedback .95 worse. Latest .9 receiver-only default matrix pending. Physical and full plan remain unaccepted. Latest default receiver-only matrix4 actual native 31+2 PASS, native errors0, closed, exact SDK d4341452, compiler1092/1092; fixed core 67=.955598 PASS, 50=.940529 FAIL; full .967457/.956768. No final sign-off.  Native low-resolution silhouette coverage fix: depth discontinuity positive 2x2 spatial footprint only while upscaling; exact full-res PNG unchanged (c4083f89), fixed 67 core .955598→.969108, 50 core .940529→.959402 meets original .95 on original unchanged composition. Existing real native 14 WebGPU general+13 auto rigid+14 WebGL2 general all pass strict depth, history, UI, motion, fallback and independent camera controls. Final artistic scene optical reflection/clipping and physical/motion quantitative acceptance still open.  Subsequent real native Camera.calculateObliqueMat defect: WebGPU lost 618/345 valid pixels (two views), GL controls exact. Backend clip minimum and inverse projection far corner fixed; actual 4/4 both backends exact CPU clipped geometry, XY/repeat stable; 32 math variants+adjacent40/40. Main unchanged architecture real reflection clipping recovers29103 reflected architectural warm pixels from0 with top UI unchanged. Actual full native31/fallback2 matrix passes core67=.969139/core50=.959488. Still experimental visual quality, physical and independent all-plan acceptance.  Richer authored model, actual material textures, contact AO and HDR additive caustics true 31/2 functional native software PASS; current fixed core67=.955993 PASS, 50=.909096 FAIL. Independent AO-off narrow ablation suppresses visible stripes and gives50=.948882 FAIL; exact native GLSL4 depth diagnostic50=.917094 FAIL, not adopted. Lock native100 default, balanced67, labelled experimental50. Prior simpler original 50=.959488 is historical separate exact scene, not rich candidate acceptance. Physical and all signoff open.  Composed EX11 richer actual scene: 67%=.955993 scoped PASS; 50%=.909096 explicit FAIL; original lower complexity fixed50 pass preserved, no replacement. Native WebGPU actual plain realtime skin fixed: translated vertex input WGSL decorator now removes truly inactive UV18; actual 1572→1945 pixels with no validation error; separately auto GPU POSITION morph now true native raster with actual displacement texture/current+previous weights, 1945/1945 mask, IoU1, 1413 independent analytic interior samples UV error .000215971, depth <9e-16; native oracle fullfield max .0000152588, exact alpha, history reset/stable verified. Auto realtime skin previous palette still in progress; authored path separate. Existing rich50 SSIM failure and formal G07 unchanged. Native 865d5d55 direct GPU previous palette snapshots and true UBO live skin now actual forward/return controls, both pure Morph and Skin actual masks1572→1945→1665, exact field/current geometry/independentGPU mask IoU1, 1413/1187 interior nonzero, UV≤.000287345, depth<9e-16, fullfield max.0000152588, reset/hidden/authored precedence, natural0,16 PNG. Only pure UBO SkinningModel interleaved and Float MorphModel; joint texture, baked, combined/other layouts require separate proof. Combined Morph→Skin actual baseline RED recorded; implementation pending native integration. Actual combined Morph-before-Skin ordinary realtime float GPU target + UBO palette now true in same unified bd28eea9 SDK. Initial actual combined unsupported RED, correct/wrong native ordering differs252 pixels; separate native exact combined WGSL+snapshot standalone also proves true previous/current pose distinct. Actual integrated combined1572→1829→1620, 1320/1150 valid nonzero, each geometry/native/independent GPU silhouette IoU1, analytic UV max .000244182/.000231818, depth<9e-16, independent GPU field max3.051758e-5/1.525879e-5, exact alpha; reset1829 invalid→valid. Pure morphology/skin controls unchanged on same SDK with 1413/1187 and IoU1. Both natural0,24 PNG. Realtime palette texture/baked/other formats still unverified; no change to G07 rich50 quality failure. Actual realtime float joint texture automatic motion: native cap256, legal glTF256 UBO control then actual public CodeFirst257 real joints/high-weight slot255 triggers original native RGBA32F 256x3 resources without cap/validator modifications (not glTF257 support). Old actual palette readback rows max1.83e-8, ordinary geometry valid but auto refused. New GPU shader reads live joint texture and same encoder copies exact previous palette to owned storage. a7be95c8 native1095/1095 natural0, forward1284/1284 valid geometry1787/1787 IoU1 UV max.000123159, nonrest return1158/1158 current1628/1628 IoU1 UV .000110081, full native independent field max1.525879e-5 exact alpha/depth<9e-16, history reset, authored priority, pure+combined controls actual natural0 unchanged. Packed byte/baked/combined texture layouts remain unsupported and no whole G07 promotion. Original rich EX11 actual e50606de full33 image hashes identical prior, fixed core .95599343/67% PASS and .909095817/50% FAIL. Actual native depth rows reproject to real rear plane at each scale p95 ≤.001122 world; actual shader uniform cc_screenSize remains native640x400 even on 428x268/320x200 HBAO input, actual AO flat area .996882/.928017/.777346. Independent old algorithm on raw depth matches erroneous full-resolution sampling grid; using true bound dimensions predicts .996954/.998344 at 67/50. Actual HTTP local exact GLSL4 HBAO three-macro intervention gives plane .996882/.996925/.998298 preserving nonwhite AO min .4118/.3725/.4824, locked100 PNG exact unchanged, 67 .958875446 PASS and 50 .947445801 still FAIL at fixed .95. No core acceptance derived from local intervention. Production pinned exact runtime shader variant, source and CPU7/7 saved, formal SDK full build/native recheck pending; residual in very thin upper-beam detail and no independently established other specific bug, no arbitrary sharpen/threshold adjustment. | Final genuine runtime fix: actual Custom remap DepthTex set0 binding3; production variant selected and official33 images on final SDK310d578a, 100 byte-exact, core67=.958875445849673 PASS; core50=.9474458006081801 actual FAIL at locked .95, no quality waiver. Prior production and local diagnostic RED preserved.",
+      "partialEvidence": [
+        "ex11/voxel-sh-original-witness-current.json",
+        "ex11/voxel-material-asset-noop-red.json",
+        "ex11/voxel-material-asset-noop-red.txt",
+        "ex11/voxel-runtime-instance-green.json",
+        "ex11/voxel-runtime-instance-oracles.txt",
+        "docs/guides/experimental-voxel-probes.md",
+        "ex11/voxel-runtime-final-green.json",
+        "ex11/voxel-runtime-final-oracles.txt",
+        "ex11/native-shots/webgpu-open.png",
+        "ex11/native-shots/webgpu-red-wall.png",
+        "ex11/native-shots/webgpu-black.png",
+        "ex11/taau-prior-depth-ui-red.json",
+        "ex11/taau-first-green-observations.json",
+        "ex11/taau-runtime-matrix-green.json",
+        "ex11/taau-runtime-dual-green.json",
+        "ex11/taau-acceptance-2027-01-01.md",
+        "ex11/custom-volume-jitter-green.json",
+        "ex11/FLAGSHIP-ACCEPTANCE-2027-01-01.md",
+        "ex11/flagship-matrix3-full-green.json.gz",
+        "ex11/flagship-planar-green.json",
+        "ex11/flagship-matrix3-static-ssim.json",
+        "ex11/flagship-deck-ablation-ssim.json",
+        "ex11/flagship-matrix4-full-green.json.gz",
+        "ex11/flagship-matrix4-static-ssim.json",
+        "ex11/flagship-receiver-final-images/webgpu-native-100.png",
+        "ex11/coverage-diagnostic-2027-01-01.md",
+        "ex11/flagship-coverage-full.json.gz",
+        "ex11/flagship-coverage-ssim.json",
+        "ex11/coverage-taau-webgpu-green.json.gz",
+        "ex11/coverage-taau-auto-green.json.gz",
+        "ex11/coverage-taau-webgl2-green.json.gz",
+        "ex11/ex11-clip-red.json",
+        "ex11/oblique-native-green.json",
+        "ex11/oblique-unit-green.txt",
+        "ex11/flagship-oblique-ablation.json.gz",
+        "ex11/flagship-oblique-matrix.json.gz",
+        "ex11/flagship-oblique-ssim.json",
+        "ex11/flagship-crafted-matrix-green.json.gz",
+        "ex11/flagship-crafted-matrix-green-ssim.json",
+        "ex11/flagship-crafted-noao.json.gz",
+        "ex11/flagship-crafted-ao-native.json.gz",
+        "ex11/flagship-crafted-quality-ablation/stock-ao-50.png",
+        "example-closure-2027-01-01.md",
+        "final-candidate-handoff-634c9708-2027-01-01.md: Final rich EX11 same-source final staged core67=.955993431 PASS, 50=.909095817 FAIL (fixed .95); actual native31+fallback2 natural0, planar8 native. Full G07/physical remain unaccepted.",
+        "Rich actual final default staged 67 core .955993431 passes; 50 core .909095817 fails unchanged .95 threshold. Separate actual S25 same pose/GI 24 engine frames reheating core .957774508 is lifecycle restoration, not rich50 acceptance.",
+        "test/fixtures/u07-deformation-motion/evidence/plain-fix-be8622/receipt.json.gz",
+        "test/fixtures/u07-deformation-motion/evidence/auto-morph-red-0fd47ec3/receipt.json.gz",
+        "test/fixtures/u07-deformation-motion/evidence/auto-morph-green-d0123483/receipt.json.gz",
+        "test/fixtures/u07-deformation-motion/evidence/auto-skin-green-865d5d55/receipt.json.gz",
+        "test/fixtures/u07-deformation-motion/evidence/auto-combined-red-8ba89a8a/receipt.json.gz",
+        "test/fixtures/u07-deformation-motion/evidence/auto-combined-standalone/standalone-green.json",
+        "test/fixtures/u07-deformation-motion/evidence/auto-combined-green-bd28eea9/receipt.json.gz",
+        "test/fixtures/u07-deformation-motion/evidence/pure-controls-bd28eea9/receipt.json.gz",
+        "test/fixtures/u07-deformation-motion/evidence/joint-texture-red-bd28eea9/receipt.json.gz",
+        "test/fixtures/u07-deformation-motion/evidence/joint-texture-standalone/standalone-green.json",
+        "test/fixtures/u07-deformation-motion/evidence/joint-texture-green-a7be95c8/receipt.json.gz",
+        "ex11/g07-e50606de/official-matrix.json.gz",
+        "ex11/g07-e50606de/fixed-roi-ssim.json",
+        "ex11/g07-e50606de/ao-grid/fixed-grid-results.json",
+        "ex11/g07-e50606de/ao-grid/grid-receipt.json.gz",
+        "ex11/g07-e50606de/ao-grid/candidate-receipt.json.gz"
+      ],
+      "engineeringState": "PARTIAL_IMPLEMENTATION_AND_SCOPED_NATIVE_EVIDENCE",
+      "finalCandidateReceipt": "ex12/final-310d578a-2027-01-01/final-338-terminal-summary.json"
+    },
+    {
+      "id": "U08",
+      "phase": "M2",
+      "depends": [
+        "U06"
+      ],
+      "gap": "Gaussian kernel and localized glow; baseline is a bloom pyramid, not equivalent",
+      "existingEntry": "src/air/rendering/post-process-shaders.ts",
+      "existingCheck": "tools/verify/hdr-post-process.cjs",
+      "observations": [
+        "A03",
+        "A09"
+      ],
+      "status": "NOT_RUN",
+      "progress": "Opt-in native linear premultiplied Gaussian (21→11 / 45→23 taps), conservative actual projected bounds + separable kernel support, sparse/edge/moving/empty/dense/transparent/unknown coverage. WebGL2 software native 31/31, full/local same raw RGB/alpha and compositor on authored cases, 49152→1548 shaded pixels. Existing default HDR native first-three control passed. Hardware/independent/full EX06 acceptance NOT_RUN. Public Gaussian/Glow stress actual full/local/pair comparisons and true fallback; sparse 543600→16549 raster pixels, nonphysical.",
+      "partialEvidence": [
+        "gaussian-glow-final-receipt.json: actual hardware=false, fixed candidate source/SDK checked; 8 timer samples per mode only, not 60 warmup/300×3 device protocol.",
+        "gaussian-glow-native-receipt.json: prior same-feature native scope, no score aggregation.",
+        "gaussian-marching-final-checkpoint-2027-01-01.json: current candidate and exact PNG capture hashes.",
+        "example-closure-2027-01-01.md"
+      ],
+      "engineeringState": "PARTIAL_IMPLEMENTATION_AND_SCOPED_NATIVE_EVIDENCE",
+      "finalCandidateReceipt": "ex12/final-310d578a-2027-01-01/final-338-terminal-summary.json"
+    },
+    {
+      "id": "U09",
+      "phase": "M2",
+      "depends": [
+        "U04"
+      ],
+      "gap": "Indexed streaming isosurfaces and incremental uploads",
+      "existingEntry": "src/air/primitive-geometry.ts",
+      "existingCheck": "test/smoke/static-mesh-batch-indices.test.ts",
+      "observations": [
+        "A04"
+      ],
+      "status": "NOT_RUN",
+      "progress": "Indexed face-consistent Marching Cubes, rolling occupancy/edge/normal buffers, dense CPU oracle, native Mesh ownership, checked 32→16 capacity, repeated zero uploads and empty→recovery. Actual CPU 28/64/100, 16 interleaved samples; current actual software WebGL2/WebGPU 38/38 and prior capture hashes exact; grouped dirty writes at n100 4199→10 calls, 267384→284988 bytes (coherent alignment trade-off), dense1195548. No physical bus or complete EX07/G09 accept. Public actual two-backend metaball isosurface, indexed geometry, drag/reset/resize/cleanup.",
+      "partialEvidence": [
+        "marching-cubes-cpu-receipt.json: same-source independent dense oracle and observed CPU P95; not prior engine baseline.",
+        "marching-cubes-native-word-ranges.json.gz: original native per-call raw log with 4199 grouped candidate precursor, exact retained before fix.",
+        "marching-cubes-native-grouped.json.gz: all actual current native calls and warm software frame diagnostic.",
+        "gaussian-marching-final-checkpoint-2027-01-01.json: source/SDK/actual screenshots and timing boundaries.",
+        "example-closure-2027-01-01.md"
+      ],
+      "engineeringState": "SCOPED_IMPLEMENTED_AND_VERIFIED",
+      "finalCandidateReceipt": "ex12/final-310d578a-2027-01-01/final-338-terminal-summary.json"
+    },
+    {
+      "id": "U10",
+      "phase": "M2",
+      "depends": [
+        "U06",
+        "U08"
+      ],
+      "gap": "Smoke/fire volume integration, visibility and supported fallback",
+      "existingEntry": "src/air/rendering/gpu-particle-field.ts",
+      "existingCheck": "tools/verify/gpu-particle-field.cjs",
+      "observations": [
+        "B02"
+      ],
+      "status": "NOT_RUN",
+      "progress": "Final same-source browser matrix on software GPU (1080 bound source paths): 14 analytic optical checks, max relative error 0.0554%; 8 exact trilinear slice contributions, 0 opaque edge leaks / 2210 visible pixels, real Cocos camera foreground 2431/2431 unchanged and 15974 visible pixels absorbed. Actual 1k/10k/50k, 1/2/4 independent fields, lighting/emission/shadow, zero steady CPU map read, pause/seed exact, moving field reuses atlas, out-of-bounds/clear exact zero, native validation confirms retired old texture, 192000→109056→0 accounted bytes. WebGL2 explicit capability downgrade 109 native particles, GL error0, actual visual RED→GREEN: 0→4009 changed pixels above y150. Native receipt and 11 compositor frames in ex08/final-native.json. Public fire/smoke/fog examples added, formal example promotion and physical GPU NOT_RUN; overlapping independent fields need explicit order (not joint integration). All three public Code First pages plus explicit WebGL2 path browser-tested 4/4 with real controls: first layout RED canvas intercepts click (default window screen mode), corrected dedicated AIR container; actual clicks lighting, ray-step64, pause/reset, slice and move passed, 13 compositor PNGs. Real build:dts passed (64.1s); source-derived API inventory grew 11443→11496, 53 additions all this integrated branch, 0 removals/changes; additive manifest 203→206 with old entries unchanged. Three new draft spec rows zero issues (6→0); full-repo spec validator still fails 121 pre-existing source/claim/evidence drifts. No canonical report overwritten or example promoted. EX11 bridge actual native RED: 3/3 Custom variants sampled attachment depth 0/0 vs legacy .29292929/1. Actual graph ownership, explicit normalized scaled raster offset, native authorization key and TAAU compensation fixed; final source-bound1092 SDK b44bce88, 5/5 real cases including 48²/96² and opposing native jitter; transmission .499983686 vs .5, old volume native regression14 analytic/three scenes 1k/10k/50k/1,2,4 fields/WebGL2 fallback all PASS, ten actual native color PNGs. Ordinary mismatched dimensions/invalid offset reject, shared windows and preframe/disabled reject, re-enable recovers. Not full EX11 flagship or overlapping/physical budgets. All three public volumetric examples 6/6 controlled +6/6 ordinary autoplay native/fallback modes, actual 1k/10k/50k and lifecycle, 60 captures; physical budget unverified.",
+      "partialEvidence": [
+        "ex08/first-native-webgpu.json",
+        "ex08/first-native-webgl2.json",
+        "ex08/fallback-direction-red.png",
+        "ex08/final-native.json",
+        "volume-shader-preflight.json",
+        "ex08/examples/layout-red.json",
+        "ex08/examples/final.json",
+        "docs/guides/local-volumetric-particles.md",
+        "ex08/examples/declarations-spec-receipt.json",
+        "ex12/current-frozen/u10-custom-bridge-red.json",
+        "ex11/custom-volume-jitter-green.json",
+        "ex11/custom-volume-jitter-old-regression.json",
+        "example-closure-2027-01-01.md",
+        "final-candidate-handoff-634c9708-2027-01-01.md: Three authored volume examples final earlier same-source native six controlled and six autoplay modes, software native fallback explicit; physical/performance not claimed."
+      ],
+      "engineeringState": "PARTIAL_IMPLEMENTATION_AND_SCOPED_NATIVE_EVIDENCE",
+      "finalCandidateReceipt": "ex12/final-310d578a-2027-01-01/final-338-terminal-summary.json"
+    },
+    {
+      "id": "U11",
+      "phase": "M2",
+      "depends": [
+        "U06",
+        "U13"
+      ],
+      "gap": "BRDF/multiscattering, POM, retroreflection and per-light dispersion",
+      "existingEntry": "src/air/assets/gltf/material/physical-effect.ts",
+      "existingCheck": "test/smoke/smoke-17-gltf-anisotropy.test.ts",
+      "observations": [
+        "A07",
+        "B03",
+        "B11"
+      ],
+      "status": "NOT_RUN",
+      "progress": "Source-first review (Khronos KHR_materials_anisotropy README blob5adb68e1; Babylon PR19436/19457 files; three #36134/#36145). Actual existing SDK dual-backend glTF RGBA16F direct-lobe diagnostic RED: 7 cases each; supplied X vs Y tangents both interpreted as world T=(0,-1,0), identical untouched lit RGB despite normative D*V expected .547149 vs .027940; D*V errors .1278→2.9648 relative, handedness ignored without normalMap; actual asymmetric normal map leaves anisotropy frame unprojected. Zero-strength vs absent extension controls byte-exact on both backends. Raw ex09/anisotropy-direct-red.json. Fix only the actual direct GGX/tangent issues first; IBL and other direct lights, energy, POM, retroreflection, dispersion remain open. Final same-source Chromium software WebGL2/WebGPU: all 7×2 oracle rows pass, max relative error 0.0392%, max T/B vector error0.000150; actual unmodified X/Y lit R changed from identical .045776 to .133911/.018539; supplied Y and X rotated π/2 exact. Handedness and actual normal-map projection verified, zero strength and absent extension unchanged. 4 adjacent source suites51/51 and TypeScript pass. Native main directional only; additional lights/IBL/near-zero cross-mode transition and omitted tangent fallback still need independent follow-up. Independent GGX white directional albedo quadrature 20×65536 samples calibrates MaterialX fit max1.921% and compensated white max1.959%; CPU independent reference. Explicit direct-loader directGGXMultiscatter opt-in implemented, excludes native URL cache and unlit; primary directional light only, no IBL claim. Actual final same-source native WebGL2/WebGPU 11+11 cases: 9 white NV×roughness max Ess error1.9209%, independent Ess × actual native C white energy max1.9302%; actual dielectric F0.0400085/C1.0908203; actual clearcoat base attenuation .95963756 vs independent .95965840 (2.08e-5 delta); genuine lit pixels. Adjacent51/51 and TypeScript. Public declaration artifact from U10 predates new optional directGGXMultiscatter option: regenerate at next integrated public checkpoint. Full G11 remains NOT_RUN, POM/ratified retroreflection/IBL/other lights/dispersion remain open. After introducing directGGXMultiscatter, the exact final 1081-source-bound SDK also reran the 7×2 anisotropy plus 2×2 identity-control rows; every recorded RGBA16F/lobe/tangent/oracle/untouched-lit row is byte-identical to the preceding anisotropy GREEN. This scopes no-default regression to measured paths. Fresh original cloud recovery proved both required AIR POM and Khronos ratified retroreflection were absent on actual same-source 1081-path SDK, both backends ordinary control successful. Implemented opt-in opaque UV-only POM with R height, bounded 4–64 adaptive layers, 7 refinement steps, derivative frame without tangent, fixed LOD, clamped coordinates, effective UV-slot mask and independent height transform; explicit incompatible alpha/unlit rejection. Ratified MRM validates scalar range/exclusions, default factor0 unchanged, R-linear texture and primary/additive direct BRDF, ordinary cube sampling. Current same-source 1085-path SDK exact native Chromium158 WebGL2/WebGPU 36/36: 18 POM native half-float trace/texture color check max UV+depth vector error .0005401682, max linear sampled color error .000051883; depth/coverage controls exact (2259 lit pixels), 10 positive MRM cases max relative direct lobe error .02655%, aligned 1.8173828 vs mirror .00299263, independently authored R map and partial factor correct. No-extension vs disabled and mixed UV identical pixels; 14 native PNGs and examined contact sheet. 12/12 additional actual ordinary PointLight and cube tests: two-light order raw 1.8203125/count2 identical, real lit green one half-ULP difference, cube red [1,0,0] and mix [.5,0,.5] exact. Native required parser 6/6; previous anisotropy native18/18 and direct energy22/22 rerun same source; CPU 4 suites37/37, TypeScript exit0. Scope is software GPU, ordinary forward direct and cube only: reflection probe/planar/clustered direct, full material combination/white multiscatter/non-retro per-light IOR/dispersion, flagship EX09 and physical devices remain open. Non-retro IOR ordinary native PointLight defect RED same SDK: actual raw .79052734375 at IOR1.5 and 2, direct2 control2.078125. Fix opt-in non-default IOR gives immutable F0 to additive shader (both ordinary/cluster code share expression; measured ordinary). Same-state final 1085-source-bound SDK1a73d3c3 16/16 actual native WebGL2/WebGPU; point2=directional2 exact2.078125, point1.5==default exact .79052734375. Independent unclipped lit R .748046875→.90283203125; normal and oblique2.078125/.03631591796875 two-light order raw2.115234375/2.11328125, both within independent half-float accumulated ordinal intervals, exact equal counts and actual two-light lit RGB identical. First exact raw-order assertion failure retained unmodified. Current 48 previous POM/MRM/point/cube rows rerun actual pass, adjacent6 suites53/53; source binding current. Remaining full white furnace and transmission spectral/multi-light optics, layered combinations, hardware performance and flagship EX09 explicit NOT_RUN. Actual white-furnace RED on both backends. Candidate1 partial metallic still failed; candidate2 ordinary uniform cube opt-in 288/288 exactly1, legacy288/288 identical, direct-only8 exact, actual AB and independent quadrature retained. Other layered/nonuniform/fuzz/spectral/probe/physical requirements not signed. Ordinary global cube opt-in clearcoat real baseline 36 failures (coat .5/1 exceeds unit white); 8ba89a8a actual Green168 rows, opt-in84/84 exactly1, legacy84/84 raw/stored unchanged, black/direct controls unchanged, colored nonuniform output changes physically instead of whitening. Independent directional AB12 native witnesses vs262144 quadrature, max A.006495, B.002160, dielectric coat energy.002145. Sheen distinct actual ground-truth RED: 288 rows,28 failures against independent Charlie/Neubelt energy. WIP opt-in directional integral grid not yet native verified; independent held-out49 max residual.0047282182 in nv/rough[.1,1], 20 lattice max5e-9, 6 finite clamps; no exact extreme grazing/true directional Charlie convolution or aggregate layered G11 claim. Actual unified DEV bd28eea9 source1093/1093, native two-backend 288/288 completed and accepted within stated scoped checks, natural0. Independent sheen rows each18/18, max absolute RGB error .000236383; white substrate upper energy≤1, all 144 opt-out raw/stored rows exactly baseline, black/direct preserved. Colored nonuniform cube visibly changes, uncoated actual [.000663,.053925,.003204]→[.003046,.038940,.041077] and clearcoat combined changes. All 4 matched frames exact hash across the two software backends. New glTF sheen/physical/clearcoat/POM suites39/39, whole TS0. No full directional Charlie-prefiltered environment, other material layers/fuzz variant, physical GPU, full G11 signoff. Actual public equirectangular Float32 RGB conversion to RGBE four-mip native cubemap now exercised with real coat/sheen, both default/opt, OPAQUE/MASK/BLEND: two backends each72 rows, natural0, all values and six PNG each exact across backends; white panorama vs native white cube24/24 each exact, directional response≥.02880859 pre-alpha and independent alpha composition exact. First six post-alpha comparison false negatives preserved, no production source changes; original .02 threshold retained in source-color units. Explicit support table distinguishes 2D conversion route from unavailable direct sampler2D environment and universal OpenPBR independent fuzz. Other combined extensions/physical performance/G11 not signed.",
+      "partialEvidence": [
+        "ex09/anisotropy-direct-red.json",
+        "ex09/anisotropy-direct-green.json",
+        "ex09/ggx-energy-cpu-analytical-reference.json",
+        "ex09/direct-multiscatter-native-green.json",
+        "ex09/direct-multiscatter-default-aniso-regression.json",
+        "ex09/pom-retro-fresh-red.json",
+        "ex09/pom-retro-required-green.json",
+        "ex09/pom-retro-native-36.json",
+        "ex09/pom-retro-native-shots-receipt.json",
+        "ex09/pom-retro-native-shots.zip",
+        "ex09/pom-retro-additive-cube-12.json",
+        "ex09/pom-retro-aniso-control.json",
+        "ex09/pom-retro-energy-control.json",
+        "ex09/pom-retro-jest.txt",
+        "ex09/ior-additive-red.json",
+        "ex09/ior-first-green-exact-order-assertion-failed.json",
+        "ex09/ior-first-green-exact-order-assertion-failed.txt",
+        "ex09/ior-additive-ordinal-final.json",
+        "ex09/ior-final-pom-retro-control.json",
+        "ex09/ior-final-lights-control.json",
+        "ex09/ior-final-jest.txt",
+        "../../../test/fixtures/u11-white-furnace/evidence/IBL-CANDIDATE2-GREEN.md",
+        "final-candidate-handoff-634c9708-2027-01-01.md: Actual ordinary global cube IBL white-furnace at frozen 5c3e2a11 with unchanged final implementation: 288/288 opt-in exactly1; 288 old controls exact, direct8 exact, 36 A/B native diagnostic. Historical source and final runtime identity explicitly evaluated; nonuniform/layer/probe/physical/spectral unaccepted.",
+        "clearcoat-white-furnace-red.json",
+        "clearcoat-white-furnace-green.json",
+        "clearcoat-white-furnace-directional-oracle.json",
+        "sheen-white-furnace-red.json",
+        "sheen-ibl-table-proof.json",
+        "sheen-white-furnace-green.json",
+        "sheen-white-furnace-green-frames.tar.gz",
+        "sheen-white-furnace-green.txt",
+        "panorama-support-initial.json",
+        "panorama-support-green.json",
+        "panorama-support-green-frames.tar.gz",
+        "material-support-table-2027-01-01.md"
+      ],
+      "engineeringState": "PARTIAL_IMPLEMENTATION_AND_SCOPED_NATIVE_EVIDENCE",
+      "finalCandidateReceipt": "ex12/final-310d578a-2027-01-01/final-338-terminal-summary.json"
+    },
+    {
+      "id": "U12",
+      "phase": "M2",
+      "depends": [
+        "U02",
+        "U03",
+        "U06",
+        "U08"
+      ],
+      "gap": "Capture per camera, live consumer handoff and external ownership; coordinate existing work",
+      "existingEntry": "src/air/rendering/transmission-capture.ts",
+      "existingCheck": "test/smoke/smoke-20-gltf-transmission.test.ts",
+      "observations": [
+        "B05",
+        "B11"
+      ],
+      "status": "NOT_RUN",
+      "progress": "External R156 PR #114 55d0a4f8 on ef650d55: 4 RED -> 11/11 software-browser and 47/47 Jest over two classification/cleanup defects. Merged via dc7aef51 and integrated from main 1cd2abed. Those two fixes are not a G12 sign-off. Additional actual RED: authored ordinary glTF two legal quads split separate renderer vs two material slots in one native MeshRenderer. Same source-bound ESM b675a7ac... (1089/1089), Chromium158 WebGL2 SwiftShader. Separate green opaque captured870 pixels, sample[16,222,31,255], main same; mixed 2-slot one renderer shows green870 in main while capture0/sample gray[51,51,51,255]. Node layer original1073741824 becomes1140850688 for all mixed slots: existing whole-node exclusion is real gap. No fix yet. Two prior harness failures retained, not counted as engine defects. Actual native correction: fresh dual legacy/Custom capture and original-layer peer RED retained, mixed 0→870 green, capture full-frame hash equals split, peer opaque ROI equals disabled capture, ordinary blend capture630→0/visible main360; transparent and glass excluded by native camera filter, real legacy point lit [47,230,63] vs off[0,0,0] equal split/mixed. Source-bound SDK09daa45f...1090/1090, full tsc0, 4 suites28/28, old PR114 11/11, provenance1434/370 PASS. Follow-up native camera lifecycle RED old RT retained on null, peer128x80 still perspective/priority−1; Custom physical sampler omitted perBatch metadata, actual binding absent. Final source e02994ed SDK3d5f94ca...1090/1090, build56.3s, tsc0. Explicitly scoped 3 cases natural exit0: legacy point light, legacy and Custom lifecycle; actual MaterialInstance macro off restores authored external texture and on binds, mixed→all-glass→mixed, reparent out/back, null retires old RT and restores owner, peer new128x80 ortho priority4, main return96x96 perspective −1. Final core4/4 and original PR114 actual optical11/11 separately both legacy and Custom; all no page errors. Custom ordinary point-light independent black witness retained, final exact-source rerun exit1: split/mixed both sample black with light on/off, not a regression from mixed filter; not a full G12 or multi-camera transmission solution, same scene concurrent capture remains explicit unsupported, no actual physical performance, formal EX10 still open. Public Shared Transmission Studio native GL2 Legacy and Custom 26 states, 10/100 shared materials, independent captures and release. WebGPU deferred capture unsupported; explicit independent Custom point-light failure remains. Subsequent actual scoped native fix: Custom ordinary point/sphere/ranged directional empty camera-frustum admission, partial UBO uploads and ranged HDR units repaired. Chromium158 SwiftShader same-source be8622b8 (1092 matches), 12/12 modes natural0; split/mixed actual lit pixel regions match Legacy, 2 aligned light records exact, off-screen and finite bounds reject. Full-frame backgrounds differ; formal G12 and native WebGPU transmission remain incomplete. Explicit experimental Custom WebGPU single perspective full viewport camera capture now actual scoped supported through experimentalWebGPUSingleView. Default required asset rejection unchanged; overlapping deferred cameras and same-scene second capture rejected. Real required transmission/volume/dispersion/IOR and same-instance glass/opaque/rebind/resize/external owner; Chromium native software source d0123483, 26 paired full-frame GL2/WebGPU RGBA exact, actual volume/dispersion/IOR 900/450/900 glass pixels changed, outside unchanged, reset exact. 10/100 live glasses: 4 modes, 8 actual frames per mode, 1 capture camera graph with 2 passes each, native drawCounts14/104, external ownership restored, software wall incl readback only, timestamp unavailable. Deferred true multiple view immutable material snapshots/physical G12 remain incomplete. Actual WebGPU same-scene overlap/disjoint baseline each A/B isolated native captures correct but simultaneous explicit rejection; scoped experimental camera-owned material descriptor/UBO snapshot in progress. Actual first a7be95c8 overlap/disjoint dual native frames complete, all pairwise A/B isolated/resized/different-view/lifecycle hash same-state exact, external state restored, no GPU validation. Formal new verifier returned1 only generic duplicate diagnosis on overlap instead of specific ownership error; preserve original raw, smallest diagnostic sequence correction and native actual buffer/descriptor retirement witness pending. Other projected/mip/instanced paths remain unsupported. Actual final e50606de native1095/1095 explicit experimental WebGPU per-camera material snapshots verified with overlap and disjoint native scenarios, each15 real states natural0. Whole main/capture hashes exact for corresponding isolated/dual/resize/nonresized/retirement/rebind states; independent native A[22,224,73], B[30,114,224], 96x96 and128x80→144x88. Actual duplicate-main ownership diagnosis, unregistered ordinary overlap failclosed and recovery. Native GFX projected material binding corroborated by actual GPUEncoder.setBindGroup/indexed draw: separate native texture IDs8/25 and observed overlapping material native UBO61/72; separate group IDs [64,76]/[73,80], disjoint also separate. Each mode6/6 observed private native buffers actually destroyed; source external texture, all info/optics and original routing layer restored; 60 original PNG, no validation errors. First diagnostic failure and subsequent read-only observer association failure explicitly retained. Supported basic registered full view Custom only, instanced/projected/mip/other unregistered overlap refused. Larger simultaneous scale and formal G12 physical timing still open. Actual 10/100 same-source e50606de simultaneous scale finally natural0: real independent materials, 8 measured frames each 5 warmup, actual exactly1/2 capture camera graphs (2 passes/capture) independent of material count, native drawCalls14/28 and104/208 (single/dual), 60/60 and600/600 observed native private buffer retirement including lifecycle transitions, full15 states each. Same-condition software frame+target readback medians ms4.05/8.95 and11/23.5, timestamp-query unavailable (not physical GPU). First last-sample observer mutable array failure kept and independently frozen frame observation before subsequent calls. Old WebGL2/default WebGPU required rejection/explicit single-view three actual regression modes natural0 same e506, validated previous user behavior unchanged. No G12 formal hardware claim.",
+      "coordination": "R156 kept its own PR/lineage; retain scope limits and do not duplicate.",
+      "partialEvidence": [
+        "Externally merged #114 integrated on 1cd2abed, two transmission defects, not full G12.",
+        "ex10/mixed-slot-red.json",
+        "ex10/u12-mixed-harness-failure.json",
+        "ex10/u12-mixed-harness-failure2.json",
+        "ex10/mixed-fresh-red.json",
+        "ex10/mixed-green.json",
+        "ex10/pr114-regression-green.json",
+        "ex10/extra-witness-current.json",
+        "ex10/extra-witness-current.err.txt",
+        "ex10/file-map-green.txt",
+        "ex10/u12-camera-green.json",
+        "ex10/u12-custom-optical.json",
+        "ex10/u12-camera-base.json",
+        "ex10/u12-camera-r156.json",
+        "ex10/custom-point-final-red.json",
+        "ex10/custom-point-final-red.err.txt",
+        "example-closure-2027-01-01.md",
+        "final-candidate-handoff-634c9708-2027-01-01.md: Final 634c9708 actual staged EX10 native Legacy+Custom 26 images natural0, no external vendor mount, source1092 exact. Deferred WebGPU transmission and physical still blocked.",
+        "ex10/custom-light-variants-red.json",
+        "ex10/custom-light-candidate1-red.json",
+        "ex10/custom-light-candidate2-green.json",
+        "ex10/custom-light-candidate2-pixel-oracle.json",
+        "ex10/custom-light-cpu-green.txt",
+        "ex10/custom-light-file-map-green.txt",
+        "ex10/webgpu-single-view-required-red.json",
+        "ex10/webgpu-single-view-candidate1-red.json",
+        "ex10/webgpu-single-view-candidate2-green.json",
+        "ex10/webgpu-single-view-optical-green.json",
+        "ex10/webgpu-single-view-native-pixel-parity.json",
+        "ex10/webgpu-single-view-scale-green.json",
+        "ex10/webgpu-multiview-baseline.json",
+        "ex10/webgpu-multiview-first-native.json",
+        "ex10/webgpu-multiview-native-observer-initial.json",
+        "ex10/webgpu-multiview-green.json",
+        "ex10/webgpu-multiview-green-frames.tar.gz",
+        "ex10/webgpu-multiview-scale-initial.json.gz",
+        "ex10/webgpu-multiview-scale-green.json.gz",
+        "ex10/webgpu-multiview-default-controls.json"
+      ],
+      "engineeringState": "PARTIAL_IMPLEMENTATION_AND_SCOPED_NATIVE_EVIDENCE",
+      "finalCandidateReceipt": "ex12/final-310d578a-2027-01-01/final-338-terminal-summary.json"
+    },
+    {
+      "id": "U13",
+      "phase": "M1",
+      "depends": [
+        "U02",
+        "U03"
+      ],
+      "gap": "Native format routing, asset role, linear data semantics and RG normals",
+      "existingEntry": "src/air/assets/gltf/decoder/ktx2.ts",
+      "existingCheck": "test/smoke/smoke-14-gltf-ktx2.test.ts",
+      "observations": [
+        "A06",
+        "A07",
+        "B06"
+      ],
+      "status": "NOT_RUN",
+      "progress": "Standalone native KTX2 is separate from glTF KHR_texture_basisu. 24 original KTX2s validate with Khronos CLI 4.4.2. Fixed empty Basis capability fallback, failed native WebGPU cube admission, misaligned float/half WebGL2 data, and false BC4/BC5 capability/format mapping. In Chromium 158 SwiftShader both real backends returned original RGBA/array/cube/3D/half/float/BC5 data on aligned and odd-offset transport (28/28 rows). WebGL BC5 decoded exactly RG=128,129 at both mips, and WebGPU returned both original 16-byte blocks. See native-ktx2-receipt.json for red/green and limitations; raw ASTC, glTF normal reconstruction, and physical Adreno/Mali are not signed. Current actual SDK6de122a7…, source-bound 1090/1090, same software WebGL2/WebGPU. Legal authored extension-decoded raw image fixture (not direct KTX2 container; direct KTX2/ASTC already independently tested). Combined KHR_materials_specular strength alpha and color RGB reference + independent normals RG8/RGBA8; same mutable texture slot identity within same glTF material, two consumers; 4+2 rows each backend all 12 PASS. Actual bytes [13,55,134,128] exact vs sRGB decode and linear alpha, SRGB8_A8 decoded raw storage canonically RGBA8, max normal angle0.18221°, genuine PBR pixels [122,109,94,255] exact across formats/backends and surviving peer after other instance dispose. Explicit default specular and absent extension actual [124,111,96,255] exact. No engine source change needed in this verified combination, remaining complete business fixtures and physical G13/U03 not signed.",
+      "partialEvidence": [
+        "raw-astc-receipt.json: actual independent raw .astc, legal fixed own fixture;5 sampled cases,1 explicit unsupported layout.",
+        "gltf-rg-normal-receipt.json: real glTF normal 40/40, four color/data exact, lit max-channel delta0; KTX2 dual backend28 combinations. Additional business assets and physical Adreno/Mali remain.",
+        "ex03/specular-normal-combo/summary.json",
+        "ex03/specular-normal-combo/final-native.json"
+      ],
+      "engineeringState": "SCOPED_IMPLEMENTED_AND_VERIFIED",
+      "finalCandidateReceipt": "ex12/final-310d578a-2027-01-01/final-338-terminal-summary.json"
+    },
+    {
+      "id": "U14",
+      "phase": "M2",
+      "depends": [
+        "U00"
+      ],
+      "gap": "Published tarball and bounded trusted consumer outcomes",
+      "existingEntry": "tools/verify/upstream-sdk-compatibility.cjs",
+      "existingCheck": "tools/verify/upstream-sdk-compatibility.test.cjs",
+      "observations": [
+        "B09"
+      ],
+      "status": "NOT_RUN",
+      "progress": "Actual full build:all dev/min/dts/prepack published markers5×2 PASS, source bindings exact. Fresh offline installed physical tarball (fixed own package/consumer; no arbitrary code or external execution), TS4.9.5 legacy+current and TS5.9.3 current real -strict -Node16, actual Chromium158 software WebGL2 three isolated pages 10/10 each, identical 64x64 frame SHA256, real asset wait 195–211ms, true HTTP404, explicit cancellation, invalid driver shader AIR_E_SHADER_COMPILE, absent WebGPU volume/voxel capabilities reported, actual app.close completed in all three; no page errors. Source-bound generated declaration diff exact. Standard pre-existing consumer, min/CSP, timeout, cross-browser, full task/dual-engine readiness and Vitest ADR remain open. Standard installed-package consumer actual exit0, 753 main/47 math exports no missing runtime/declaration; modern compiler modes actual Node16/bundler and rejected 36 cases. Standard native tarball browser unminified/minified/nested-CSP all actual PASS, real compositor pixels and full owned browser closure. New final trusted deadline fixture explicit AbortSignal.timeout(60) triggers 60.1–60.3ms actual loader AbortError and TimeoutError signal, not false PASS; 3 ×11 checks, exact prior frame and three actual cleanup, both TS PASS. ADR retains existing runner; no unsupported Vitest speed claim. Remaining independent same-task reference, full all-pass readiness and cross-browser. Actual strict installed consumer native texture width previously type erased (TS2578); source-derived module fallback contains full vendored native API, prefers existing official ambient native types, no new required dependencies/globals. Official build retry exit0 after initial OS137, tarball d22d01bb...7,712,502 bytes, installed TS4.9.5 and TS5.9.3 ordinary/official @webgpu/types0.1.74 both PASS, repeated actual browser 3×11 checks/cleanup pass. Exact pre-U10 source binding1091/1089; current integrated rebuild in progress, not final gate. Latest integrated build:all actual exit0; same-source1092/1090 dev/min, real package SHA256 4c59dbfa86b25c0c7e4ea0a80a6fe06d8919c1cc8e9bcf676118d433990e6a93 (7,715,275 bytes), fresh actual installed TS4.9.5/5.9.3 ordinary and official native ambient all exit0; three browser runs each11/11 actual and cleanup, zero page errors. Source-derived inventory11503, required1268 unchanged, canonical byte-identical independent trial. This is latest scoped package and source evidence, not the final whole-plan release signoff. Actual EX11 exposed missing Custom effect-json descriptor metadata; authored opt-in generator corrected from native registration exception to real WebGPU scene, legacy defaults unchanged, adjacent three suites35/35. Latest whole engine after odd extent patch still needs final same-SHA package evidence; do not reuse previous scoped U14 as final. Final generated actual declarations and inventory 12391, 11496 originals unchanged, 1268 required unchanged, 215 examples and 4823 evidence static zero issues. Final installed package rerun pending. | Final actual installed tarball SHA38da460b6befeefd0512dd23d767472fbefb4f2e563fb07aa9461b422ebb0ffd; fixed and standard same full tarball; TS4.9.5+5.9.3 and native WebGPU types exit0, 3×12 browser checks exact, seven installed browser modes pass. No independent Agent cohort claim.",
+      "partialEvidence": [
+        "ex12/build-and-declarations.json",
+        "ex12/generated-declarations.diff",
+        "ex12/fixed-consumer-first.json",
+        "ex12/fixed-consumer-final.json",
+        "ex12/repeat-0.png",
+        "ex12/repeat-1.png",
+        "ex12/repeat-2.png",
+        "ex12/generated-api-actual-delta.json",
+        "ex12/standard-installed-consumer.txt",
+        "ex12/tarball/native-consumer.json",
+        "ex12/tarball/importmap-unminified.png",
+        "ex12/tarball/importmap-minified.png",
+        "ex12/tarball/importmap-nested-csp.png",
+        "ex12/runner-pilot-adr.md",
+        "ex12/fixed-consumer-deadline-final.json",
+        "ex12/current-frozen/u14-native-current-build-all-failed.log",
+        "ex12/current-frozen/u14-native-current-build-all-pass.log",
+        "ex12/current-frozen/u14-native-typed-consumer.json",
+        "ex12/current-frozen/u14-integrated-current-consumer.json",
+        "ex11/flagship-custom-generator-red.json",
+        "ex11/flagship-custom-generator-green-first.json",
+        "ex11/flagship-generator-jest.log",
+        "example-closure-2027-01-01.md",
+        "final-candidate-handoff-634c9708-2027-01-01.md: Fresh actual final npm pack SHA7d675156 exact old tested tarball. Prior 7ca950d1 real official Chromium26/26 WebKit1+25/26 same 26 full page/runner/SDK inputs proven byte equivalent for final 634c9708. Firefox headed26 NOT_RUN and representative actual headless FAIL. TS4.9.5/5.9.3 and actual standard/min/CSP/Vite seven modes historical exact package.",
+        "Final actual package SHA7d675156 exact same verified package; fresh pack exact, old 26 page trees and fingerprints unchanged. Real supported Chromium/WebKit52/52; Firefox startup unavailable. Agent benchmark cohort not executed."
+      ],
+      "engineeringState": "PARTIAL_IMPLEMENTATION_AND_SCOPED_NATIVE_EVIDENCE",
+      "finalCandidateReceipt": "ex12/final-310d578a-2027-01-01/final-338-terminal-summary.json"
+    },
+    {
+      "id": "U15",
+      "phase": "M4",
+      "depends": [
+        "U00",
+        "U01",
+        "U02",
+        "U03",
+        "U04",
+        "U05",
+        "U06",
+        "U07",
+        "U08",
+        "U09",
+        "U10",
+        "U11",
+        "U12",
+        "U13",
+        "U14"
+      ],
+      "gap": "Single-candidate regression/device signoff; do not mix receipts",
+      "existingEntry": "ai/ledgers/upstream-update/acceptance-manifest.json",
+      "existingCheck": "tools/verify/upstream-gates.test.cjs",
+      "observations": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11",
+        "B12"
+      ],
+      "status": "FAIL",
+      "progress": "Actual integrated dev/min/dts build and fixed package pilot completed. Source-derived API inventory generated, delta archived. Existing test discovery manifest201 vs disk325, +124/−0, acceptance NOT_RUN by discovery. Full inventory gate running, no manifest or Golden changes. Full same-SHA/physical/independent release gates remain open. See dated full 22/16/12 scope ledger. Current final-source file-map1434/370 and web-only1286 reachable both exit0. Standard installed package and native CSP pass; full frozen inventory still running. Frozen b6f exact full inventory324 suite paths initially4673 pass/39 fail; C03 supplemental all110 exact names; history remains not overall green. Current dev build b44bce88 with1092 source matches plus adjacent Jest24/24, generator3/3, fixed source map1434/371; current integrated full build in progress, final frozen campaign/physical/independent signatures open. Latest integrated build:all actual exit0; same-source1092/1090 dev/min, real package SHA256 4c59dbfa86b25c0c7e4ea0a80a6fe06d8919c1cc8e9bcf676118d433990e6a93 (7,715,275 bytes), fresh actual installed TS4.9.5/5.9.3 ordinary and official native ambient all exit0; three browser runs each11/11 actual and cleanup, zero page errors. Source-derived inventory11503, required1268 unchanged, canonical byte-identical independent trial. This is latest scoped package and source evidence, not the final whole-plan release signoff. All 12 taskbook entries runnable/scoped evidence, none final independent signed; exact final discovery 327 disk/Jest, +126/−0 from 201 frozen, no missing discovery. Full frozen candidate gates and physical remain pending. | Final full build:all natural0, actual compiler 1096/1094 all exact, 7685 source/79 artifact snapshot before and after all tests exact. Complete 338 distinct suites across 43 natural batches, 4979 passed / 3 strict historical failures / 0 skip; actual exit1, completed=true partial=false; no new feature assertion failure. Chromium26+WebKit26 native exit0 (subset only; Firefox environment blocked). Final format exact21 warnings exit1; format dry-run no source edits.",
+      "partialEvidence": [
+        "status-2027-01-01.md",
+        "ex12/test-inventory-discovery.json",
+        "ex12/build-and-declarations.json",
+        "ex12/generated-api-actual-delta.json",
+        "ex12/integrated-file-map.txt",
+        "ex12/integrated-web-only.txt",
+        "ex11/custom-volume-jitter-jest.log",
+        "ex11/custom-volume-jitter-filemap.log",
+        "ex12/current-frozen/u14-integrated-current-consumer.json",
+        "example-closure-2027-01-01.md",
+        "final-candidate-handoff-634c9708-2027-01-01.md: Final candidate 634c9708 identity, actual framework staging workspace gate25/25, 215 static rows (196 frozen/19 draft), 4823 exact evidence rows. Complete 327-suite/41 official CPU batches now executing at exact frozen source after actual reference and Box3D prerequisites; NOT yet completed, no independent sign-off.",
+        "Complete original 634c9708 inventory actual natural1 (327/327 suites, 4870/4873 passed, 3 strict failures, zero skip); latest 62f5a119 affected four original suites 70/73 same 3 strict failures, no new test failures, source/artifact identity preserved. Six actual resource contracts scoped native PASS; strict final official supervisor EX05 admitted, 5 observed custody FAIL; no entire plan independent signoff."
+      ],
+      "engineeringState": "FULL_INVENTORY_OBSERVED_WITH_REQUIRED_FAILURES",
+      "finalCandidateReceipt": "ex12/final-310d578a-2027-01-01/final-338-terminal-summary.json"
+    }
+  ],
+  "finalEngineeringCandidate": "dadf8be06a9950029d0ab585a321683e2705087a (source tree 4d00053beed005b91e3609a57e142fe727a63109, actual final built DEV310d578a, tested generated state counter328; subsequent artifact/evidence-only commit must match this frozen source/SDK)",
+  "closureReport": "CocosAirJS-Upstream-Update-Final-Reconverged-2027-01-01.md",
+  "engineeringCheckpoints": {
+    "semantics": "Append-only engineering checkpoint history. finalEngineeringCandidate and closureReport above refer to original historical counter328 and are not the current stage or full acceptance. All packages retain original gate states. No cross-version aggregation. Current scoped native results only.",
+    "receipt": "engineering-checkpoint-2027-01-02.json",
+    "receiptSHA256": "73bffc8973b2c3f0bb000e0b5228cb2e9fb64c4b842e140cf9ee487a3847db90",
+    "previousCurrent": "5fd4c29250909e480d6e17da1037efc09c37ab04 / SDK334 / latest main96069a6f",
+    "latestScopedEngineTree": "eae1d8bdf1826478afd195a398eb7d53ce1aeeb6 / SDK336; ledger-only append excluded from frozen source and artifact inventory",
+    "newScopedU11": "Actual WebGL2 4 RED/14 normal controls→18/18; CPU45/45; standard and opt-in anisotropy correct directional response; WebGPU unavailable, full G11 NOT_RUN",
+    "wholePlanStatus": "NOT_ACCEPTED",
+    "U12Clone338": {
+      "previousCheckpoint": "SDK336 and its evidence remain historical; observations above use their own named source/SDK.",
+      "sourceTree": "ba1bd5e30104133cac45735612d06592d29ec16a",
+      "engineTree": "56e1e684f08bb93271417160fe2b15ab8cb6b4f0",
+      "buildCounter": 338,
+      "receipt": "ex10/clone-owner-2027-01-02/receipt.json",
+      "receiptSHA256": "37e189d2af89bdd07f83df942ac908ec0b12acfb7d07cabf1552b143368b98e7",
+      "status": "SCOPED_IMPLEMENTED_AND_NATIVE_VERIFIED",
+      "formalGate": "NOT_RUN",
+      "wholePlanStatus": "NOT_ACCEPTED",
+      "actual": "Baseline 4 RED/6 controls; two scoped corrected actual GLB HTTP DirectLoader+capture/independent material clone/lifecycle cases (default and projected+mip) 12/12 each. A imported asset unloaded, B and C survive. Active first three frames byte exact default old/new. On disable and teardown exactly272 C pixels change, no B/background changes; C black→222/87/216; both live and template restored authored valid texture info and optics, external owner ref1. Opt-in active source optics [3,1,1,1] restored [0,.8,1.2,1.4], actual separate sampled texture. Adjacent original mixed-slot and simultaneous multiview known native Legacy/Custom 46/46, 78 PNG. CPU6 suites23/23 and full TS0, fixed file map1435/377."
+    }
+  },
+  "engineeringObservations": {
+    "semantics": "Additional current SDK336 observation, separate from earlier builds and formal all-package statuses; no new engine source or generated artifacts.",
+    "U06": {
+      "sourceCommit": "da4940be779a072b11468adcf79b8e5d939f7625",
+      "receipt": "ex05/skinned-projection-2027-01-02/receipt.json",
+      "receiptSHA256": "cd38680e8dc39e3556d57189e5f7b615d94c4c7fd337b794e0159bf2937871a3",
+      "status": "SCOPED_NATIVE_VERIFIED",
+      "formalGate": "NOT_RUN",
+      "actual": "12 cases, 36 native frames independent pixel mismatch 0, 12 reset images byte exact; wrong pose/projection/alpha negative controls 534/1408/3520 outside1."
+    },
+    "U06OutlinePrototype": {
+      "sourceCommit": "da4940be779a072b11468adcf79b8e5d939f7625",
+      "observationBase": "bd37700eead4c86a50b9f0dd0ed7a9d0eb27c573",
+      "receipt": "ex05/depth-outline-2027-01-02/receipt.json",
+      "receiptSHA256": "3a1f9f357465b9193d71ee1129751eb5aae85e7ce0b11bc1372c02ee182d5539",
+      "status": "SCOPED_NATIVE_VERIFIED",
+      "formalGate": "NOT_RUN",
+      "actual": "6/6 native paired observations, 12 PNG, no outline or original color silhouette mismatches according to independent analytic polygon oracle; every non-outline pixel unchanged. OPAQUE 384/448/384 and MASK 256/288/256 px; reset bitwise exact."
+    },
+    "U02KnownWebGL2Multipass": {
+      "sourceCommit": "da4940be779a072b11468adcf79b8e5d939f7625",
+      "observationBase": "3138ec4a8488c6d03fa1edfddc205738d55578f2",
+      "receipt": "u02-known-webgl2-multipass-2027-01-02/receipt.json",
+      "receiptSHA256": "8ff966e18facf93984d8ec811b02814d94fd22992b431c34625da7575676a6f7",
+      "status": "SCOPED_NATIVE_VERIFIED",
+      "formalGate": "NOT_RUN",
+      "actual": "26/26 native assertions including shared HTTP asset with independent subscriber abort/survival, failed second program compile (no draw), retry shared base program/PSO, three real links before any frame; 3 complete frames, nine native draws and two distinct render-pass hash identities, A-B-A producer framebuffer identities differ, consumer stable, zero first/resize/restored-frame new shader compilation. Native 106496 binary RGBA8/float32 elements and six PNGs exactly equal independent oracle, original A-B-A binary both targets exact. Final ownership detach/unbind/dispose and last asset release true."
+    }
+  }
+}

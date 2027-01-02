@@ -23,13 +23,13 @@ import { Material } from '../../../cocos/asset/assets/material';
 import { EffectAsset } from '../../../cocos/asset/assets/effect-asset';
 import { ImageAsset } from '../../../cocos/asset/assets/image-asset';
 import { Texture2D } from '../../../cocos/asset/assets/texture-2d';
-import { API, BlendFactor, CullMode, deviceManager } from '../../../cocos/gfx';
+import { API, BlendFactor, CullMode, Format, deviceManager } from '../../../cocos/gfx';
 import { Vec4 } from '../../../cocos/core/math';
 import { MacroRecord } from '../../../cocos/render-scene/core/pass-utils';
 import { GLTFParserContext } from './parser-context';
 import { check, item } from './schema';
 import type { TextureInfo } from './schema';
-import { GLTFMaterialFeatures, TEXTURE_SLOTS, TextureSlotName } from './material/features';
+import { GLTFMaterialFeatures, TEXTURE_SLOTS, TextureSlotName, physicalScalars } from './material/features';
 import { coreTextureCoordinates } from './material/texture-slots';
 import type { PhysicalScalars } from './material/features';
 import { SHEEN_CONSTANT, gltfPhysicalEffect, needsPhysicalEffect, physicalParams, PHYSICAL_CONSTANT, PHYSICAL_COLOR_CONSTANT, CLEARCOAT_CONSTANT, ANISO_CONSTANT, IRIDESCENCE_CONSTANT, BUMP_CONSTANT, TRANSMISSION_CONSTANT, ATTENUATION_CONSTANT } from './material/physical-effect';
@@ -40,6 +40,7 @@ import { abortError } from './request-policy';
 import { SUPPORTED_IMAGE_MIMES, detectImageMime } from './extensions/texture/image-formats';
 
 import { gltfEffect, UV_SLOTS } from './material/standard-effect';
+import { gltfNormalEncoding, gltfStorageFormat } from './material/normal-format';
 export { gltfEffect } from './material/standard-effect';
 
 // Color conversion is currently performed per material slot in the shader. Keep
@@ -122,7 +123,7 @@ export async function loadGLTFTextures (context: GLTFParserContext, textures: Te
                     _compressed: decoded.compressed ?? false,
                     width: decoded.width!,
                     height: decoded.height!,
-                    format: decoded.format!,
+                    format: gltfStorageFormat(decoded.format! as Format),
                     mipmapLevelDataSize: decoded.mipmapLevelDataSize ?? [],
                 });
                 imageAsset._uuid = `air-gltf-ktx2-${index}`;
@@ -212,7 +213,7 @@ export async function loadGLTFTextures (context: GLTFParserContext, textures: Te
     }
 }
 
-export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: readonly Texture2D[], vertexColor: boolean): Material {
+export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: readonly Texture2D[], vertexColor: boolean, directGGXMultiscatter = false, iblGGXMultiscatter = false): Material {
     const source = features.source;
     const pbr = source.pbrMetallicRoughness || {};
     const unlit = features.unlit;
@@ -227,6 +228,12 @@ export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: re
         USE_ALPHA_TEST: alpha === 'MASK', ALPHA_TEST_CHANNEL: 'a', AIR_GLTF_OPAQUE: alpha === 'OPAQUE', AIR_GLTF_UNLIT: unlit,
         CC_FORCE_FORWARD_SHADING: true };
     const slots: TextureSlotName[] = [...TEXTURE_SLOTS];
+    const retro = physicalScalars(features).retroreflection;
+    const retroActive = !unlit && !!retro && retro.factor > 0;
+    const retroExt = source.extensions?.KHR_materials_retroreflection as {retroreflectionTexture?: TextureInfo}|undefined;
+    const pom = physicalScalars(features).parallax;
+    const pomActive = !unlit && alpha === 'OPAQUE' && !!pom && pom.scale > 0;
+    const pomExt = source.extensions?.AIR_materials_parallax_occlusion as {heightTexture?:TextureInfo}|undefined;
     const specExt = source.extensions?.KHR_materials_specular as { specularTexture?: TextureInfo; specularColorTexture?: TextureInfo } | undefined;
     const ccExt = source.extensions?.KHR_materials_clearcoat as { clearcoatTexture?: TextureInfo; clearcoatRoughnessTexture?: TextureInfo; clearcoatNormalTexture?: TextureInfo } | undefined;
     const anisoExt = source.extensions?.KHR_materials_anisotropy as { anisotropyTexture?: TextureInfo } | undefined;
@@ -255,6 +262,8 @@ export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: re
         [volumeExt?.thicknessTexture, 'volumeThicknessMap', 'USE_AIR_VOLUME_THICKNESS_MAP', 'VOLUMETHICKNESS_UV'],
         [sheenExt?.sheenColorTexture, 'sheenColorMap', 'USE_AIR_SHEEN_COLOR_MAP', 'SHEENCOLOR_UV'],
         [sheenExt?.sheenRoughnessTexture, 'sheenRoughnessMap', 'USE_AIR_SHEEN_ROUGHNESS_MAP', 'SHEENROUGHNESS_UV'],
+        [pomActive ? pomExt?.heightTexture : undefined, 'parallaxHeightMap', 'USE_AIR_PARALLAX', 'PARALLAX_UV'],
+        [retroActive?retroExt?.retroreflectionTexture:undefined, 'retroreflectionMap', 'USE_AIR_RETROREFLECTION_MAP', 'RETROREFLECTION_UV'],
     ] as const;
     for (const [index, [info, , macro, uv]] of maps.entries()) {
         defines[macro] = !!info;
@@ -262,6 +271,14 @@ export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: re
             const { texCoord } = features.uv[slots[index]]!;
             defines[uv] = texCoord === 1 ? 'v_uv1' : 'v_uv';
             if (texCoord === 1) { defines.HAS_SECOND_UV = true; }
+        }
+    }
+    if (source.normalTexture) {
+        const tex = item(textures, source.normalTexture.index, 'normal texture');
+        const encoding = gltfNormalEncoding(tex.getGFXTexture()?.format ?? tex.getPixelFormat() as number as Format);
+        if (encoding.rg) {
+            defines.AIR_GLTF_NORMAL_RG = true;
+            defines.AIR_GLTF_NORMAL_SNORM = encoding.snorm;
         }
     }
     // Physical material surface (KHR_materials_* scalars); unlit ignores BRDF modifiers.
@@ -294,8 +311,11 @@ export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: re
         || !!ccExt?.clearcoatTexture || !!ccExt?.clearcoatRoughnessTexture || !!ccExt?.clearcoatNormalTexture
         || !!anisoExt?.anisotropyTexture || !!bumpExt?.bumpTexture
         || (transmissionArmed && (!!transmissionExt?.transmissionTexture || !!volumeExt?.thicknessTexture));
-    const usePhysical = sheenActive || physicalScalar || clearcoatScalar || anisotropyScalar || iridescenceScalar || transmissionScalar || (!unlit && physicalMaps);
-    const definesForPhysical: MacroRecord = { USE_AIR_SHEEN: sheenActive };
+    const quality = !unlit && directGGXMultiscatter;
+    const iblQuality = !unlit && iblGGXMultiscatter;
+    const usePhysical = retroActive || pomActive || quality || iblQuality || sheenActive || physicalScalar || clearcoatScalar || anisotropyScalar || iridescenceScalar || transmissionScalar || (!unlit && physicalMaps);
+    const definesForPhysical: MacroRecord = { USE_AIR_SHEEN: sheenActive, USE_AIR_DIRECT_MULTISCATTER: quality, USE_AIR_IBL_MULTISCATTER: iblQuality, USE_AIR_RETROREFLECTION: retroActive,
+        USE_AIR_IOR: !unlit && Math.abs(ior - 1.5) > 1e-6 };
     if (physicalScalar) { definesForPhysical.USE_AIR_SPECULAR_COLOR = colorActive; }
     // Specular extension presence gates the energy-conservation diffuse attenuation (the
     // airDielectric Fresnel term), separate from USE_AIR_SPECULAR_COLOR which gates the color mix.
@@ -307,6 +327,7 @@ export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: re
     if (!unlit && anisotropy) {
         definesForPhysical.USE_AIR_ANISOTROPY = anisotropy.strength > 0 || defines.USE_AIR_ANISOTROPY_MAP === true;
     }
+    definesForPhysical.AIR_PHYSICAL_TANGENT_SPACE = !!source.normalTexture || definesForPhysical.USE_AIR_ANISOTROPY === true;
     if (!unlit && iridescence) {
         definesForPhysical.USE_AIR_IRIDESCENCE = iridescence.factor > 0
             || defines.USE_AIR_IRIDESCENCE_MAP === true;
@@ -356,6 +377,16 @@ export function createGLTFMaterial (features: GLTFMaterialFeatures, textures: re
             if (clearcoat) { material.setProperty(CLEARCOAT_CONSTANT, new Vec4(clearcoat.factor, clearcoat.roughness, clearcoat.normalScale, 1)); }
             if (anisotropy) { material.setProperty(ANISO_CONSTANT, new Vec4(anisotropy.strength, Math.cos(anisotropy.rotation), Math.sin(anisotropy.rotation), 1)); }
             if (iridescence) { material.setProperty(IRIDESCENCE_CONSTANT, new Vec4(iridescence.factor, iridescence.ior, iridescence.thicknessMin, iridescence.thicknessMax)); }
+            if (retroActive && retro) material.setProperty('airRetroreflectionParams', new Vec4(retro.factor,0,0,0));
+            if (pomActive && pom) {
+                const set = features.uv.parallaxHeight!.texCoord;
+                let mask = 0;
+                for (const [i, slot] of slots.entries()) {
+                    if (slot !== 'parallaxHeight' && features.uv[slot]?.texCoord === set) mask += 2 ** i;
+                }
+                material.setProperty('airParallaxParams', new Vec4(pom.scale, pom.minLayers, pom.maxLayers, 0));
+                material.setProperty('airParallaxMask', new Vec4(mask, 0, 0, 0));
+            }
             if (bump) { material.setProperty(BUMP_CONSTANT, new Vec4(bump.factor, 0, 0, 1)); }
             if (definesForPhysical.USE_AIR_TRANSMISSION && transmission) {
                 material.setProperty(TRANSMISSION_CONSTANT, new Vec4(transmission.factor, ior, volume?.thicknessFactor ?? 0, dispersion?.factor ?? 0));

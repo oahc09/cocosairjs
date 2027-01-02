@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+    <meta charset="utf-8" /><title>Offline upstream reference fixture</title>
+    <canvas width="96" height="96"></canvas>
+    <script>
+        const revision = new URLSearchParams(location.search).get('revision');
+        if (!['187', '188'].includes(revision)) throw new Error('Select revision 187 or 188');
+        const root = './r' + revision + '/node_modules/three/';
+        const map = document.createElement('script');
+        map.type = 'importmap';
+        map.textContent = JSON.stringify({
+            imports: { three: root + 'build/three.module.js', 'three/addons/': root + 'examples/jsm/' },
+        });
+        document.head.appendChild(map);
+    </script>
+    <script type="module" src="./reference.mjs"></script>
+</html>

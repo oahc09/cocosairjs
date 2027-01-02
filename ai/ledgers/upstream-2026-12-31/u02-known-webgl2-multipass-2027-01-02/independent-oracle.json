@@ -1,0 +1,90 @@
+{
+  "rows": [
+    {
+      "name": "firstA.u8",
+      "size": [
+        64,
+        64
+      ],
+      "elements": 16384,
+      "rawMismatch": 0,
+      "pngMismatch": 0,
+      "maxDelta": 0.0
+    },
+    {
+      "name": "firstB.f32",
+      "size": [
+        64,
+        64
+      ],
+      "elements": 16384,
+      "rawMismatch": 0,
+      "pngMismatch": 0,
+      "maxDelta": 0.0
+    },
+    {
+      "name": "resizedA.u8",
+      "size": [
+        96,
+        64
+      ],
+      "elements": 24576,
+      "rawMismatch": 0,
+      "pngMismatch": 0,
+      "maxDelta": 0.0
+    },
+    {
+      "name": "resizedB.f32",
+      "size": [
+        64,
+        64
+      ],
+      "elements": 16384,
+      "rawMismatch": 0,
+      "pngMismatch": 0,
+      "maxDelta": 0.0
+    },
+    {
+      "name": "restoredA.u8",
+      "size": [
+        64,
+        64
+      ],
+      "elements": 16384,
+      "rawMismatch": 0,
+      "pngMismatch": 0,
+      "maxDelta": 0.0
+    },
+    {
+      "name": "restoredB.f32",
+      "size": [
+        64,
+        64
+      ],
+      "elements": 16384,
+      "rawMismatch": 0,
+      "pngMismatch": 0,
+      "maxDelta": 0.0
+    }
+  ],
+  "nativeRawElements": 106496,
+  "exactABA": {
+    "A.u8": true,
+    "B.f32": true
+  },
+  "negativeControls": {
+    "skipBlend": 4096,
+    "wrongBlend75Pct": 4096,
+    "consumerBeforeProducer": 6144,
+    "wrongConsumerChannelMap": 8192
+  },
+  "nativeProgramTrace": {
+    "links": 3,
+    "draws": 9,
+    "producerFboGenerations": 3,
+    "consumerFboGenerations": 1,
+    "nativeStageSourceHashes": 8,
+    "expectedNativeFaults": 1
+  },
+  "pass": true
+}

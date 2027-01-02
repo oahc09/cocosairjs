@@ -1,0 +1,209 @@
+{
+  "baseCommit": "304d6b910dda1b1b15557325ca901ce8423bfcfe",
+  "runtime": "Production format metadata module in a minimal esbuild harness; advertised WebGL2 extension uploads with legal zero-filled 4x4 blocks. Same browser, separate contexts. Not full SDK/readback/device qualification.",
+  "command": "SOFTWARE_GPU=1 CHROMIUM_PATH=/path/to/chromium node tools/verify/upstream-compressed-texture-probe.cjs",
+  "before": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "rows": [
+      {
+        "name": "BC4",
+        "layout": {
+          "size": 16,
+          "block": {
+            "width": 4,
+            "height": 4
+          }
+        },
+        "supported": true,
+        "error": 1281
+      },
+      {
+        "name": "BC4_SNORM",
+        "layout": {
+          "size": 16,
+          "block": {
+            "width": 4,
+            "height": 4
+          }
+        },
+        "supported": true,
+        "error": 1281
+      },
+      {
+        "name": "BC5",
+        "layout": {
+          "size": 32,
+          "block": {
+            "width": 4,
+            "height": 4
+          }
+        },
+        "supported": true,
+        "error": 1281
+      },
+      {
+        "name": "BC5_SNORM",
+        "layout": {
+          "size": 32,
+          "block": {
+            "width": 4,
+            "height": 4
+          }
+        },
+        "supported": true,
+        "error": 1281
+      },
+      {
+        "name": "ETC2_RGB8_A1",
+        "layout": {
+          "size": 8,
+          "block": {
+            "width": 4,
+            "height": 4
+          }
+        },
+        "supported": true,
+        "error": 0
+      },
+      {
+        "name": "ETC2_SRGB8_A1",
+        "layout": {
+          "size": 16,
+          "block": {
+            "width": 4,
+            "height": 4
+          }
+        },
+        "supported": true,
+        "error": 1281
+      },
+      {
+        "name": "ETC2_RGBA8",
+        "layout": {
+          "size": 16,
+          "block": {
+            "width": 4,
+            "height": 4
+          }
+        },
+        "supported": true,
+        "error": 0
+      },
+      {
+        "name": "ETC2_SRGB8_A8",
+        "layout": {
+          "size": 0,
+          "block": {
+            "width": 1,
+            "height": 1
+          }
+        },
+        "supported": true,
+        "error": 1281
+      }
+    ],
+    "browser": "158.0.8127.0"
+  },
+  "after": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "rows": [
+      {
+        "name": "BC4",
+        "layout": {
+          "size": 8,
+          "block": {
+            "width": 4,
+            "height": 4
+          }
+        },
+        "supported": true,
+        "error": 0
+      },
+      {
+        "name": "BC4_SNORM",
+        "layout": {
+          "size": 8,
+          "block": {
+            "width": 4,
+            "height": 4
+          }
+        },
+        "supported": true,
+        "error": 0
+      },
+      {
+        "name": "BC5",
+        "layout": {
+          "size": 16,
+          "block": {
+            "width": 4,
+            "height": 4
+          }
+        },
+        "supported": true,
+        "error": 0
+      },
+      {
+        "name": "BC5_SNORM",
+        "layout": {
+          "size": 16,
+          "block": {
+            "width": 4,
+            "height": 4
+          }
+        },
+        "supported": true,
+        "error": 0
+      },
+      {
+        "name": "ETC2_RGB8_A1",
+        "layout": {
+          "size": 8,
+          "block": {
+            "width": 4,
+            "height": 4
+          }
+        },
+        "supported": true,
+        "error": 0
+      },
+      {
+        "name": "ETC2_SRGB8_A1",
+        "layout": {
+          "size": 8,
+          "block": {
+            "width": 4,
+            "height": 4
+          }
+        },
+        "supported": true,
+        "error": 0
+      },
+      {
+        "name": "ETC2_RGBA8",
+        "layout": {
+          "size": 16,
+          "block": {
+            "width": 4,
+            "height": 4
+          }
+        },
+        "supported": true,
+        "error": 0
+      },
+      {
+        "name": "ETC2_SRGB8_A8",
+        "layout": {
+          "size": 16,
+          "block": {
+            "width": 4,
+            "height": 4
+          }
+        },
+        "supported": true,
+        "error": 0
+      }
+    ],
+    "browser": "158.0.8127.0"
+  }
+}

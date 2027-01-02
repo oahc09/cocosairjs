@@ -1,4 +1,4 @@
-/** Build a constrained, WebGL2 effect JSON from GLSL bodies and a declaration table. */
+/** Build constrained effect JSON from GLSL bodies; explicit Custom metadata is opt-in. */
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -54,6 +54,30 @@ function builtinBlocks() {
     return blocks;
 }
 
+// Custom's fixed global/local blocks contain additional members compared with
+// the legacy sample declarations. Keep legacy outputs byte-identical by opting in.
+function customBuiltinBlocks(blocks) {
+    const global = blocks.GLOBAL.replace('mediump vec4 cc_debug_view_mode;', 'mediump vec4 cc_probeInfo;\n  mediump vec4 cc_debug_view_mode;');
+    const local = blocks.LOCAL.replace('highp vec4 cc_localShadowBias;', 'highp vec4 cc_localShadowBias;\n  highp vec4 cc_reflectionProbeData1;\n  highp vec4 cc_reflectionProbeData2;\n  highp vec4 cc_reflectionProbeBlendData1;\n  highp vec4 cc_reflectionProbeBlendData2;');
+    if (global === blocks.GLOBAL || local === blocks.LOCAL) fail('Custom fixed UBO source changed');
+    return { CAMERA: blocks.CAMERA, GLOBAL: global, LOCAL: local };
+}
+function builtinDescriptor(name, declaration, stageFlags) {
+    const members = [...declaration.matchAll(/(?:highp|mediump|lowp)\s+(mat4|vec4)\s+(\w+)\s*;/g)]
+        .map(([, type, id]) => ({name: id, type: uniformTypes[type], count: 1}));
+    if (!members.length) fail('Custom fixed UBO has no members: '+name);
+    return {name,defines:[],stageFlags,members};
+}
+function customDescriptors(blocks, materialBlocks, samplerTextures) {
+    const empty = rate => ({rate,blocks:[],samplerTextures:[],samplers:[],textures:[],buffers:[],images:[],subpassInputs:[]});
+    const descriptors=[0,1,2,3].map(empty);
+    descriptors[0].blocks=[builtinDescriptor('CCLocal',blocks.LOCAL,1)];
+    descriptors[1].blocks=materialBlocks.map(block=>({...block,members:block.members.map(member=>({...member}))}));
+    descriptors[1].samplerTextures=samplerTextures.map(({value,...entry})=>({...entry,sampleType:0}));
+    descriptors[3].blocks=[builtinDescriptor('CCGlobal',blocks.GLOBAL,16),builtinDescriptor('CCCamera',blocks.CAMERA,1)];
+    return descriptors;
+}
+
 /**
  * Supports vec2/3/4 vertex attributes, float-vector varyings, vec4/mat4 material
  * uniforms and sampler2D. No YAML, include, macro, MRT, UBO layout inference or shader compilation.
@@ -70,8 +94,10 @@ export function buildEffectJson(spec) {
         'primitive',
         'vertex',
         'fragment',
+        'customPipeline',
     ]);
     for (const key of Object.keys(spec)) if (!allowed.has(key)) fail(`unsupported field: ${key}`);
+    if (spec.customPipeline !== undefined && typeof spec.customPipeline !== 'boolean') fail('customPipeline must be boolean');
     if (!Array.isArray(spec.attributes) || !spec.attributes.length)
         fail('attributes must be a nonempty declaration table');
     for (const key of ['varyings', 'uniforms', 'samplers']) {
@@ -123,7 +149,7 @@ export function buildEffectJson(spec) {
     });
     if (spec.primitive !== undefined && !Object.hasOwn(topologies, spec.primitive))
         fail(`unsupported primitive: ${spec.primitive}`);
-    const blocks = builtinBlocks();
+    const blocks = spec.customPipeline ? customBuiltinBlocks(builtinBlocks()) : builtinBlocks();
     const constants = uniforms.length
         ? `layout(set = 1, binding = 0) uniform Constants {\n${uniforms.map((u) => `  ${u.glslType} ${u.name};`).join('\n')}\n};`
         : '';
@@ -133,7 +159,7 @@ export function buildEffectJson(spec) {
         blocks.LOCAL,
         constants,
         ...attributes.map((a) => `layout(location = ${a.location}) in ${a.type} ${a.name};`),
-        ...varyings.map((v) => `out highp ${v.type} ${v.name};`),
+        ...varyings.map((v, i) => `${spec.customPipeline ? `layout(location = ${i}) ` : ""}out highp ${v.type} ${v.name};`),
         body(spec.vertex, 'vertex'),
     ]
         .filter(Boolean)
@@ -143,7 +169,7 @@ export function buildEffectJson(spec) {
         blocks.GLOBAL,
         constants,
         ...samplers.map((s) => `layout(set = 1, binding = ${s.binding}) uniform sampler2D ${s.name};`),
-        ...varyings.map((v) => `in highp ${v.type} ${v.name};`),
+        ...varyings.map((v, i) => `${spec.customPipeline ? `layout(location = ${i}) ` : ""}in highp ${v.type} ${v.name};`),
         'layout(location = 0) out vec4 cc_FragColor;',
         body(spec.fragment, 'fragment'),
     ]
@@ -210,6 +236,7 @@ export function buildEffectJson(spec) {
                 textures: [],
                 samplers: [],
                 subpassInputs: [],
+                ...(spec.customPipeline ? {descriptors:customDescriptors(blocks,materialBlocks,samplers)} : {}),
                 glsl4,
                 glsl3,
             },

@@ -1,0 +1,468 @@
+{
+  "chromium": "158.0.8127.0",
+  "sdkSha256": "6de122a78180af731ddc735968de9e41922b585327d9d4be4095fd99da26fd76",
+  "rows": [
+    {
+      "receipt": {
+        "backend": "webgl2",
+        "rows": [
+          {
+            "name": "actual unmodified PBR lit normal and tangent responses",
+            "shared": true,
+            "lit0": [
+              [
+                127,
+                156,
+                176,
+                255
+              ],
+              [
+                127,
+                156,
+                176,
+                255
+              ]
+            ],
+            "lit1": [
+              [
+                68,
+                118,
+                150,
+                255
+              ],
+              [
+                116,
+                138,
+                155,
+                255
+              ]
+            ],
+            "delta": [
+              123,
+              50
+            ],
+            "status": "PASS"
+          },
+          {
+            "name": "normal A deforms, B unchanged",
+            "actual": [
+              [
+                204,
+                128,
+                230,
+                255
+              ],
+              [
+                128,
+                128,
+                255,
+                255
+              ]
+            ],
+            "expected": [
+              [
+                0.6,
+                0,
+                0.8
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ],
+            "errors": [
+              0.2612092412308068,
+              0.31775544206983286
+            ],
+            "status": "PASS"
+          },
+          {
+            "name": "tangent B deforms, A unchanged; preserved sign",
+            "actual": [
+              [
+                128,
+                255,
+                128,
+                255
+              ],
+              [
+                255,
+                128,
+                128,
+                255
+              ]
+            ],
+            "expected": [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ],
+            "errors": [
+              0.31775544206983286,
+              0.31775544206983286
+            ],
+            "status": "PASS"
+          },
+          {
+            "name": "normal resets A then B independently deforms",
+            "actual": [
+              [
+                128,
+                128,
+                255,
+                255
+              ],
+              [
+                204,
+                128,
+                230,
+                255
+              ]
+            ],
+            "expected": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0.6,
+                0,
+                0.8
+              ]
+            ],
+            "errors": [
+              0.31775544206983286,
+              0.2612092412308068
+            ],
+            "status": "PASS"
+          },
+          {
+            "name": "tangent switches to A independently",
+            "actual": [
+              [
+                255,
+                128,
+                128,
+                255
+              ],
+              [
+                128,
+                255,
+                128,
+                255
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "errors": [
+              0.31775544206983286,
+              0.31775544206983286
+            ],
+            "status": "PASS"
+          },
+          {
+            "name": "dispose A retains B tangent, shared mesh and true live pixels",
+            "final": [
+              [
+                10,
+                20,
+                30,
+                255
+              ],
+              [
+                128,
+                255,
+                128,
+                255
+              ]
+            ],
+            "error": 0.31775544206983286,
+            "status": "PASS"
+          }
+        ]
+      },
+      "images": [
+        {
+          "name": "webgl2-lit-base.png",
+          "sha256": "a3905430750d298b1e319393982a8718066a774035ee6b9d11f0aa918453ad98"
+        },
+        {
+          "name": "webgl2-lit-morphed.png",
+          "sha256": "36f91b17bf316466a72ab408a9c69fffcfad22546332b116834dde5f7c87f4de"
+        },
+        {
+          "name": "webgl2-normal-a.png",
+          "sha256": "583550191c79984dfbd57cbd78a49925a3300c627f1efc49a2e23b06de7c8f07"
+        },
+        {
+          "name": "webgl2-tangent-b.png",
+          "sha256": "373f5b436a8b356eb9d45f4f68f94b27348c3945bc82b2d29c220e3e67a9453c"
+        },
+        {
+          "name": "webgl2-normal-b.png",
+          "sha256": "9898bf3bdc0b6d8c30746883542e3b518e29ed525e116fac8545570eebafd07b"
+        },
+        {
+          "name": "webgl2-tangent-a.png",
+          "sha256": "eef911becbf683f6139b4cced7da5a73f34195667b70126ebf53c19e40a8eb6d"
+        },
+        {
+          "name": "webgl2-retained.png",
+          "sha256": "91372be6c80ef13206c05336cefc4dd15312f5eca1e27ed3e43c63abc12a201b"
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "receipt": {
+        "backend": "webgpu",
+        "rows": [
+          {
+            "name": "actual unmodified PBR lit normal and tangent responses",
+            "shared": true,
+            "lit0": [
+              [
+                127,
+                156,
+                176,
+                255
+              ],
+              [
+                127,
+                156,
+                176,
+                255
+              ]
+            ],
+            "lit1": [
+              [
+                68,
+                118,
+                150,
+                255
+              ],
+              [
+                116,
+                138,
+                155,
+                255
+              ]
+            ],
+            "delta": [
+              123,
+              50
+            ],
+            "status": "PASS"
+          },
+          {
+            "name": "normal A deforms, B unchanged",
+            "actual": [
+              [
+                204,
+                128,
+                230,
+                255
+              ],
+              [
+                128,
+                128,
+                255,
+                255
+              ]
+            ],
+            "expected": [
+              [
+                0.6,
+                0,
+                0.8
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ],
+            "errors": [
+              0.2612092412308068,
+              0.31775544206983286
+            ],
+            "status": "PASS"
+          },
+          {
+            "name": "tangent B deforms, A unchanged; preserved sign",
+            "actual": [
+              [
+                128,
+                255,
+                128,
+                255
+              ],
+              [
+                255,
+                128,
+                128,
+                255
+              ]
+            ],
+            "expected": [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ],
+            "errors": [
+              0.31775544206983286,
+              0.31775544206983286
+            ],
+            "status": "PASS"
+          },
+          {
+            "name": "normal resets A then B independently deforms",
+            "actual": [
+              [
+                128,
+                128,
+                255,
+                255
+              ],
+              [
+                204,
+                128,
+                230,
+                255
+              ]
+            ],
+            "expected": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0.6,
+                0,
+                0.8
+              ]
+            ],
+            "errors": [
+              0.31775544206983286,
+              0.2612092412308068
+            ],
+            "status": "PASS"
+          },
+          {
+            "name": "tangent switches to A independently",
+            "actual": [
+              [
+                255,
+                128,
+                128,
+                255
+              ],
+              [
+                128,
+                255,
+                128,
+                255
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "errors": [
+              0.31775544206983286,
+              0.31775544206983286
+            ],
+            "status": "PASS"
+          },
+          {
+            "name": "dispose A retains B tangent, shared mesh and true live pixels",
+            "final": [
+              [
+                10,
+                20,
+                30,
+                255
+              ],
+              [
+                128,
+                255,
+                128,
+                255
+              ]
+            ],
+            "error": 0.31775544206983286,
+            "status": "PASS"
+          }
+        ]
+      },
+      "images": [
+        {
+          "name": "webgpu-lit-base.png",
+          "sha256": "a850941346aee58043a66ea0133997d7249592809a3ea7f2b31899bc41618ff4"
+        },
+        {
+          "name": "webgpu-lit-morphed.png",
+          "sha256": "315fa14c6bf28839f3de28783a6b61b7a4d5f3507ab3edd733bbb505cfe8e1cc"
+        },
+        {
+          "name": "webgpu-normal-a.png",
+          "sha256": "7315d37b31880e748661b07485a5df5405fdece56a502785ce6b5d3c6cd99c39"
+        },
+        {
+          "name": "webgpu-tangent-b.png",
+          "sha256": "017d7c927a7b8542b46b255d39e797e919f152be6f6f0f73a522b19d01125a49"
+        },
+        {
+          "name": "webgpu-normal-b.png",
+          "sha256": "541daf7f81839ba77e37fd9fae4fa44699da9814df13e8144b8350685805d0ad"
+        },
+        {
+          "name": "webgpu-tangent-a.png",
+          "sha256": "ae108b276d8102a61fb527e3b01b01f8800d1c2ad6d7cee205ef5f7311f1953f"
+        },
+        {
+          "name": "webgpu-retained.png",
+          "sha256": "9eaf1b3239108fdc4eb1540f3fc82cdfb65c96ae8125f6a1ec367b4716609678"
+        }
+      ],
+      "errors": [],
+      "external": []
+    }
+  ]
+}

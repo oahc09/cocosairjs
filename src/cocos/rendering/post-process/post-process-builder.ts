@@ -4,6 +4,7 @@ import { Camera, CameraProjection, CameraUsage } from '../../render-scene/scene'
 import { PipelineBuilder, Pipeline } from '../custom/pipeline';
 
 import { passContext } from './utils/pass-context';
+import { registerAirOpaqueDepth } from '../../../air/rendering/volumetric-opaque-depth';
 import { ForwardFinalPass } from './passes/forward-final-pass';
 import { getCameraUniqueID } from '../custom/define';
 
@@ -207,13 +208,13 @@ export class PostProcessBuilder implements PipelineBuilder  {
     }
 
     getCameraPipelineName (camera: Camera): string {
-        let pipelineName = camera.pipeline;
-        if (!pipelineName && camera.usePostProcess) {
-            pipelineName = 'forward';
-        } else {
-            pipelineName = 'default';
+        if (camera.pipeline) {
+            if (!this.pipelines.has(camera.pipeline)) {
+                throw new Error(`POST_PROCESS_PIPELINE_UNKNOWN: ${camera.pipeline}`);
+            }
+            return camera.pipeline;
         }
-        return pipelineName;
+        return camera.usePostProcess ? 'forward' : 'default';
     }
 
     getCameraPasses (camera: Camera): BasePass[] {
@@ -263,6 +264,7 @@ export class PostProcessBuilder implements PipelineBuilder  {
         const rasterOffset = canMoveDOF ? taaPass.getIsolatedRasterOffset(camera) : undefined;
         const cameraPasses = rasterOffset ? passes.filter((pass) => pass !== dof) : passes;
         if (rasterOffset) cameraPasses.splice(cameraPasses.indexOf(taaPass) + 1, 0, dof!);
+        let opaqueDepth = '';
         let lastPass: BasePass | undefined;
         for (let i = 0; i < cameraPasses.length; i++) {
             const pass = cameraPasses[i];
@@ -287,7 +289,13 @@ export class PostProcessBuilder implements PipelineBuilder  {
             if (dof && pass === dof && rasterOffset) dof.render(camera, ppl, rasterOffset);
             else pass.render(camera, ppl);
 
+            if (Object.getPrototypeOf(pass) === ForwardPass.prototype) opaqueDepth = passContext.depthSlotName;
             lastPass = pass;
         }
+        // Only the active stock TAAU path supplies its exact stable-to-raster offset.
+        // Other jittered effects cannot be treated as aligned depth.
+        const depthOffset: readonly [number, number] | null = !taaEnabled || taaPass.setting.sampleScale === 0
+            ? [0, 0] : taaPass.getAirTemporalRasterUVOffset(camera);
+        registerAirOpaqueDepth(ppl, camera, depthOffset ? opaqueDepth : '', depthOffset ?? [0, 0]);
     }
 }

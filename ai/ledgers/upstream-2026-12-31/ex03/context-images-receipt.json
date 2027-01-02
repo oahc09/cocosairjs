@@ -1,0 +1,248 @@
+{
+  "scope": "Actual RGBA buffer readback, not generated visualization, fixed 64x64. WebGL bottom-up reversed for display. The original Meshopt asset + authored 2x2 sampled material. Controlled new-document recovery; not in-place or physical GPU signoff.",
+  "source": "ef3e28b115de68cdbc7c4ac151d6dac88eea2163",
+  "actual": {
+    "webgl2": {
+      "images": [
+        {
+          "name": "webgl2-before.png",
+          "width": 64,
+          "height": 64,
+          "sha256": "2f237c89fb0f057d350213fe4865126755a2750c97cf44bdbae8af6bc42dc755"
+        },
+        {
+          "name": "webgl2-after.png",
+          "width": 64,
+          "height": 64,
+          "sha256": "2f237c89fb0f057d350213fe4865126755a2750c97cf44bdbae8af6bc42dc755"
+        }
+      ],
+      "chromium": "158.0.8127.0",
+      "sdkSha256": "6c38c33575e14715bf4ebe1aef143fe34ffbb55c136223e6ab7d5749fbc1d00a",
+      "before": {
+        "positions": [-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0],
+        "indices": [0, 1, 2, 0, 2, 3],
+        "clear": [13, 23, 33, 128],
+        "health": {
+          "state": "healthy",
+          "backend": "webgl2",
+          "lostCount": 0,
+          "restoredCount": 0,
+          "isContextLost": false,
+          "gamePaused": true,
+          "reason": null,
+          "suggestion": "none",
+          "lastEvent": null,
+          "lastEventAt": null,
+          "timeline": []
+        },
+        "timeOrigin": 1798733888446.2,
+        "decoderAvailable": true,
+        "glError": 0,
+        "validationError": null,
+        "backend": "webgl2",
+        "restoration": null
+      },
+      "actualLost": {
+        "state": "lost",
+        "backend": "webgl2",
+        "lostCount": 1,
+        "restoredCount": 0,
+        "isContextLost": true,
+        "gamePaused": true,
+        "reason": null,
+        "suggestion": "none",
+        "lastEvent": "lost",
+        "lastEventAt": 1798733891825,
+        "timeline": [
+          {
+            "at": 1798733891825,
+            "type": "lost",
+            "detail": "webglcontextlost"
+          }
+        ]
+      },
+      "after": {
+        "positions": [-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0],
+        "indices": [0, 1, 2, 0, 2, 3],
+        "clear": [13, 23, 33, 128],
+        "health": {
+          "state": "healthy",
+          "backend": "webgl2",
+          "lostCount": 0,
+          "restoredCount": 0,
+          "isContextLost": false,
+          "gamePaused": true,
+          "reason": null,
+          "suggestion": "none",
+          "lastEvent": null,
+          "lastEventAt": null,
+          "timeline": []
+        },
+        "timeOrigin": 1798733892090.1,
+        "decoderAvailable": true,
+        "glError": 0,
+        "validationError": null,
+        "backend": "webgl2",
+        "restoration": {
+          "states": ["lost", "restoring", "failed"],
+          "events": [
+            {
+              "type": "webglcontextlost",
+              "trusted": true
+            },
+            {
+              "type": "webglcontextrestored",
+              "trusted": true
+            }
+          ],
+          "cleanup": {
+            "status": "released",
+            "scene": "Node.632",
+            "completed": [
+              "context-recipe-target#1",
+              "context-recipe-gltf#2",
+              "context-recipe-texture#3",
+              "context-recipe-image#4"
+            ],
+            "pending": [],
+            "failures": [],
+            "retained": ["runtime", "scheduler", "builtin-resources", "shared-asset-caches"],
+            "measurements": {
+              "gpuMemory": "unavailable",
+              "reason": "WebGL provides no portable complete GPU allocation measurement; scene destruction is not proof of zero leaks."
+            },
+            "physicsPreparation": {
+              "attemptGeneration": 1,
+              "status": "closed",
+              "acquired": [],
+              "originalError": null,
+              "cleanupErrors": []
+            }
+          },
+          "reloadCalls": 1,
+          "beforeTimeOrigin": 1798733888446.2
+        }
+      },
+      "rgbaBefore": "37d63bd21e8955e22cc146aea9d2f84f5e4fd628f7806a989f43ea23444c7aac",
+      "rgbaAfter": "37d63bd21e8955e22cc146aea9d2f84f5e4fd628f7806a989f43ea23444c7aac",
+      "differentChannels": 0,
+      "alpha128": 3072,
+      "alpha255": 1024,
+      "distinctOpaqueColors": 4,
+      "errors": [],
+      "external": []
+    },
+    "webgpu": {
+      "images": [
+        {
+          "name": "webgpu-before.png",
+          "width": 64,
+          "height": 64,
+          "sha256": "2f237c89fb0f057d350213fe4865126755a2750c97cf44bdbae8af6bc42dc755"
+        },
+        {
+          "name": "webgpu-after.png",
+          "width": 64,
+          "height": 64,
+          "sha256": "2f237c89fb0f057d350213fe4865126755a2750c97cf44bdbae8af6bc42dc755"
+        }
+      ],
+      "chromium": "158.0.8127.0",
+      "sdkSha256": "6c38c33575e14715bf4ebe1aef143fe34ffbb55c136223e6ab7d5749fbc1d00a",
+      "before": {
+        "positions": [-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0],
+        "indices": [0, 1, 2, 0, 2, 3],
+        "clear": [13, 23, 33, 128],
+        "health": {
+          "state": "healthy",
+          "backend": "webgpu",
+          "lostCount": 0,
+          "restoredCount": 0,
+          "isContextLost": null,
+          "gamePaused": true,
+          "reason": null,
+          "suggestion": "none",
+          "lastEvent": null,
+          "lastEventAt": null,
+          "timeline": []
+        },
+        "timeOrigin": 1798733897717,
+        "decoderAvailable": true,
+        "glError": null,
+        "validationError": null,
+        "backend": "webgpu",
+        "restoration": null
+      },
+      "actualLost": {
+        "reason": "destroyed",
+        "message": "Device was destroyed."
+      },
+      "after": {
+        "positions": [-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0],
+        "indices": [0, 1, 2, 0, 2, 3],
+        "clear": [13, 23, 33, 128],
+        "health": {
+          "state": "healthy",
+          "backend": "webgpu",
+          "lostCount": 0,
+          "restoredCount": 0,
+          "isContextLost": null,
+          "gamePaused": true,
+          "reason": null,
+          "suggestion": "none",
+          "lastEvent": null,
+          "lastEventAt": null,
+          "timeline": []
+        },
+        "timeOrigin": 1798733906147.3,
+        "decoderAvailable": true,
+        "glError": null,
+        "validationError": null,
+        "backend": "webgpu",
+        "restoration": {
+          "states": ["lost", "failed"],
+          "events": [],
+          "cleanup": {
+            "status": "released",
+            "scene": "Node.770",
+            "completed": [
+              "context-recipe-target#1",
+              "context-recipe-gltf#2",
+              "context-recipe-texture#3",
+              "context-recipe-image#4"
+            ],
+            "pending": [],
+            "failures": [],
+            "retained": ["runtime", "scheduler", "builtin-resources", "shared-asset-caches"],
+            "measurements": {
+              "gpuMemory": "unavailable",
+              "reason": "WebGL provides no portable complete GPU allocation measurement; scene destruction is not proof of zero leaks."
+            },
+            "physicsPreparation": {
+              "attemptGeneration": 1,
+              "status": "closed",
+              "acquired": [],
+              "originalError": null,
+              "cleanupErrors": []
+            }
+          },
+          "nativeLoss": {
+            "reason": "destroyed",
+            "message": "Device was destroyed."
+          },
+          "reloadCalls": 1,
+          "beforeTimeOrigin": 1798733897717
+        }
+      },
+      "rgbaBefore": "cd16a4c183dd837503c3635bfe1fb848f52f5cf3b235faab03444fe4c92998fd",
+      "rgbaAfter": "cd16a4c183dd837503c3635bfe1fb848f52f5cf3b235faab03444fe4c92998fd",
+      "differentChannels": 0,
+      "alpha128": 3072,
+      "alpha255": 1024,
+      "distinctOpaqueColors": 4,
+      "errors": [],
+      "external": []
+    }
+  }
+}

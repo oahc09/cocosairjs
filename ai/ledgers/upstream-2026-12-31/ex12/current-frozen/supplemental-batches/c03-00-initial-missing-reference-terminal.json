@@ -1,0 +1,62 @@
+{
+  "id": "c03-00",
+  "paths": [
+    "test/smoke/shaders-glass-trail-full-report.test.ts"
+  ],
+  "names": [
+    "C03 FULL functional report acceptance complete synthetic functional report passes the production validator",
+    "C03 FULL performance report acceptance (9 tuples) 3 engines × 3 profiles passes the production validator",
+    "C03 FULL report mutation rejection (≥20) rejects: {\n  name: 'duplicate points upload in one frame',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+    "C03 FULL report mutation rejection (≥20) rejects: {\n  name: 'packed upload bytes whitewashed',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+    "C03 FULL report mutation rejection (≥20) rejects: {\n  name: 'upload bytes not 512',\n  phase: 'functional',\n  apply: [Function: apply]\n}"
+  ],
+  "status": 1,
+  "signal": null,
+  "elapsedMs": 52740,
+  "frozen": "b6f0d3d1217de49b8d8d06e8060e87624bcd5db2",
+  "argv": [
+    "--rootDir",
+    "/workspace/scratch/62d43a81bbde/upstream-u15-frozen",
+    "--json",
+    "--outputFile=/tmp/u15-frozen-batches/c03-00/report.json",
+    "--runInBand",
+    "--logHeapUsage",
+    "--reporters=default",
+    "--reporters=/workspace/scratch/62d43a81bbde/upstream-u15-active/ai/ledgers/upstream-2026-12-31/ex12/current-frozen/inventory-suite-observer.cjs",
+    "--runTestsByPath",
+    "test/smoke/shaders-glass-trail-full-report.test.ts",
+    "--testNamePattern",
+    "^(?:C03 FULL functional report acceptance complete synthetic functional report passes the production validator|C03 FULL performance report acceptance \\(9 tuples\\) 3 engines × 3 profiles passes the production validator|C03 FULL report mutation rejection \\(≥20\\) rejects: \\{\n  name: 'duplicate points upload in one frame',\n  phase: 'functional',\n  apply: \\[Function: apply\\]\n\\}|C03 FULL report mutation rejection \\(≥20\\) rejects: \\{\n  name: 'packed upload bytes whitewashed',\n  phase: 'functional',\n  apply: \\[Function: apply\\]\n\\}|C03 FULL report mutation rejection \\(≥20\\) rejects: \\{\n  name: 'upload bytes not 512',\n  phase: 'functional',\n  apply: \\[Function: apply\\]\n\\})$"
+  ],
+  "reportSha256": "0278ef2c9f6fc050e628f8e1ff4a2d533b851c0d502c4a50ad32cefd29d8d2db",
+  "numTotalTests": 110,
+  "numPassedTests": 0,
+  "numFailedTests": 5,
+  "ran": [
+    {
+      "name": "C03 FULL functional report acceptance complete synthetic functional report passes the production validator",
+      "status": "failed"
+    },
+    {
+      "name": "C03 FULL performance report acceptance (9 tuples) 3 engines × 3 profiles passes the production validator",
+      "status": "failed"
+    },
+    {
+      "name": "C03 FULL report mutation rejection (≥20) rejects: {\n  name: 'duplicate points upload in one frame',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "failed"
+    },
+    {
+      "name": "C03 FULL report mutation rejection (≥20) rejects: {\n  name: 'packed upload bytes whitewashed',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "failed"
+    },
+    {
+      "name": "C03 FULL report mutation rejection (≥20) rejects: {\n  name: 'upload bytes not 512',\n  phase: 'functional',\n  apply: [Function: apply]\n}",
+      "status": "failed"
+    }
+  ],
+  "actualPaths": [
+    "test/smoke/shaders-glass-trail-full-report.test.ts"
+  ],
+  "coverageMatches": true,
+  "syntheticPNGsObserved": 70
+}

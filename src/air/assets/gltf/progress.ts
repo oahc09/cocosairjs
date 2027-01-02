@@ -47,6 +47,13 @@ export interface GLTFLoaderOptions {
      * Equivalent glTF indices may share one mutable Texture2D (including name, sampler and destruction).
      */
     experimentalTextureDeduplication?: boolean;
+    /** Explicit direct-loader opt-in: primary directional light GGX multiple-scattering. Does not modify IBL or the native URL-only cache. */
+    directGGXMultiscatter?: boolean;
+    /** Explicit direct-loader opt-in for ordinary global cube IBL GGX multiple scattering.
+     * Reuses diffuse irradiance when present, otherwise approximates it with the coarsest environment mip.
+     * Does not modify direct lighting, reflection-probe/planar sampling or the native URL-only cache.
+     */
+    iblGGXMultiscatter?: boolean;
     dracoDecoder?: GLTFDracoDecoder;
     meshoptDecoder?: GLTFMeshoptDecoder;
     ktx2Transcoder?: GLTFKTX2Transcoder;
