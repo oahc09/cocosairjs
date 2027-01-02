@@ -27,10 +27,15 @@ export function invalidateWebGL2Context(context: object): void {
     invalidatedContexts.add(context);
 }
 
+/** Native loss can be observable before the asynchronous context-lost event. */
+export function isWebGL2ContextActive(context: { isContextLost?(): boolean } | null | undefined): boolean {
+    if (context?.isContextLost?.()) invalidateWebGL2Context(context);
+    return !!context && !invalidatedContexts.has(context);
+}
+
 /** Internal GFX admission. Real WebGL2 contexts always provide isContextLost. */
 export function assertWebGL2ContextActive(context: { isContextLost?(): boolean } | null | undefined): void {
-    if (context?.isContextLost?.()) invalidateWebGL2Context(context);
-    if (!context || invalidatedContexts.has(context)) {
+    if (!isWebGL2ContextActive(context)) {
         throw Object.assign(new Error('WebGL2 context is lost or closed.'), { code: 'WEBGL2_CONTEXT_LOST' });
     }
 }
