@@ -8,7 +8,7 @@ import {
     airActionSourceKey,
     type AirActionSource,
     type AirActionPointerPattern,
-} from '../../src/air/action-state';
+} from '../../src/air/input/action-state';
 
 const domKey = (code: string): AirActionSource => ({ backend: 'dom', physicalCode: code });
 const nativeKey = (keyCode: KeyCode): AirActionSource => ({ backend: 'native', keyCode });
@@ -45,15 +45,22 @@ describe('PG-28 source identity', () => {
         expect(state.actionsFor(hud(3))).toEqual([]); // 其他后端不匹配模式
         state.press('touch', domPointer(3));
         state.press('touch', domPointer(4));
-        expect(state.heldSources('touch').map((s) => s.pointerId).sort()).toEqual([3, 4]);
+        expect(
+            state
+                .heldSources('touch')
+                .map((s) => s.pointerId)
+                .sort(),
+        ).toEqual([3, 4]);
         state.release('touch', domPointer(3));
         expect(state.heldSources('touch').map((s) => s.pointerId)).toEqual([4]);
     });
 
     test('duplicate source inside one action is rejected up front', () => {
-        expect(() => createActionState({
-            actions: { a: { sources: [domKey('KeyA'), domKey('KeyA')] } },
-        })).toThrow(/duplicate source/);
+        expect(() =>
+            createActionState({
+                actions: { a: { sources: [domKey('KeyA'), domKey('KeyA')] } },
+            }),
+        ).toThrow(/duplicate source/);
     });
 });
 
@@ -84,7 +91,12 @@ describe('PG-28 source-set OR semantics', () => {
         state.press('touch', domPointer(3));
         state.press('touch', domPointer(4));
         state.press('touch', hud(9)); // HUD 显式 source 与系统触点共存
-        expect(state.heldSources('touch').map((s) => s.pointerId).sort()).toEqual([3, 4, 9]);
+        expect(
+            state
+                .heldSources('touch')
+                .map((s) => s.pointerId)
+                .sort(),
+        ).toEqual([3, 4, 9]);
         state.release('touch', domPointer(3));
         expect(state.held('touch')).toBe(true);
         expect(state.held('fire')).toBe(true); // 释放一个触点不清键盘动作
@@ -109,7 +121,9 @@ describe('PG-28 source-set OR semantics', () => {
         expect(state.held('skill')).toBe(true);
         state.release('skill', hud(1));
         expect(state.held('skill')).toBe(false);
-        expect(() => state.press('nonexistent', hud(1))).toThrow(expect.objectContaining({ code: 'AIR_E_UNKNOWN_ACTION' }));
+        expect(() => state.press('nonexistent', hud(1))).toThrow(
+            expect.objectContaining({ code: 'AIR_E_UNKNOWN_ACTION' }),
+        );
     });
 });
 
@@ -178,10 +192,16 @@ describe('PG-28 press edges and repeat discipline', () => {
 describe('PG-28 axis actions', () => {
     const left = domKey('ArrowLeft');
     const right = domKey('ArrowRight');
-    function axisState () {
+    function axisState() {
         return createActionState({
             actions: {
-                moveX: { mode: 'axis', sources: [{ source: left, value: -1 }, { source: right, value: 1 }] },
+                moveX: {
+                    mode: 'axis',
+                    sources: [
+                        { source: left, value: -1 },
+                        { source: right, value: 1 },
+                    ],
+                },
             },
         });
     }
@@ -258,7 +278,12 @@ describe('PG-28 ordered transitions contract (Lead review fix 1)', () => {
         state.release('a', domKey('KeyA'));
         state.press('b', domKey('ArrowRight')); // 同 tick b 的第二个 source
         const tick = state.consumeTick();
-        expect(tick.transitions.map((t) => `${t.action}:${t.kind}`)).toEqual(['a:press', 'b:press', 'a:release', 'b:press']);
+        expect(tick.transitions.map((t) => `${t.action}:${t.kind}`)).toEqual([
+            'a:press',
+            'b:press',
+            'a:release',
+            'b:press',
+        ]);
     });
 
     test('no new events -> repeated consumeTick returns empty transitions (no replay)', () => {
@@ -301,27 +326,45 @@ describe('PG-28 runtime validation and stable errors (Lead review fix 5)', () =>
     test('non-finite axis values are rejected with AIR_E_INVALID_VALUE and never pollute queries', () => {
         const state = createActionState({ actions: { moveX: { mode: 'axis' } } });
         for (const bad of [NaN, Infinity, -Infinity]) {
-            expect(() => state.setAxis('moveX', hud(1), bad)).toThrow(expect.objectContaining({ code: 'AIR_E_INVALID_VALUE' }));
-            expect(() => state.press('moveX', hud(2), bad)).toThrow(expect.objectContaining({ code: 'AIR_E_INVALID_VALUE' }));
+            expect(() => state.setAxis('moveX', hud(1), bad)).toThrow(
+                expect.objectContaining({ code: 'AIR_E_INVALID_VALUE' }),
+            );
+            expect(() => state.press('moveX', hud(2), bad)).toThrow(
+                expect.objectContaining({ code: 'AIR_E_INVALID_VALUE' }),
+            );
         }
         expect(state.axis('moveX')).toBe(0);
         expect(state.held('moveX')).toBe(false);
         // 声明期同样拒绝
-        expect(() => createActionState({ actions: { bad: { mode: 'axis', sources: [{ source: hud(1), value: NaN }] } } }))
-            .toThrow(expect.objectContaining({ code: 'AIR_E_INVALID_VALUE' }));
+        expect(() =>
+            createActionState({ actions: { bad: { mode: 'axis', sources: [{ source: hud(1), value: NaN }] } } }),
+        ).toThrow(expect.objectContaining({ code: 'AIR_E_INVALID_VALUE' }));
     });
 
     test('invalid sources are rejected with AIR_E_INVALID_SOURCE at declaration and runtime', () => {
         const state = createActionState({ actions: { a: {} } });
-        expect(() => state.press('a', {} as AirActionSource)).toThrow(expect.objectContaining({ code: 'AIR_E_INVALID_SOURCE' }));
-        expect(() => state.press('a', { backend: 'magic' } as unknown as AirActionSource)).toThrow(expect.objectContaining({ code: 'AIR_E_INVALID_SOURCE' }));
-        expect(() => state.press('a', { backend: 'dom' })).toThrow(expect.objectContaining({ code: 'AIR_E_INVALID_SOURCE' })); // 无身份字段
-        expect(() => state.press('a', { backend: 'dom', pointerId: '*' as unknown as number })).toThrow(expect.objectContaining({ code: 'AIR_E_INVALID_SOURCE' }));
-        expect(() => state.press('a', { backend: 'native', keyCode: 'KeyA' as unknown as KeyCode })).toThrow(expect.objectContaining({ code: 'AIR_E_INVALID_SOURCE' }));
-        expect(() => state.press('a', { backend: 'dom', pointerId: NaN })).toThrow(expect.objectContaining({ code: 'AIR_E_INVALID_SOURCE' }));
+        expect(() => state.press('a', {} as AirActionSource)).toThrow(
+            expect.objectContaining({ code: 'AIR_E_INVALID_SOURCE' }),
+        );
+        expect(() => state.press('a', { backend: 'magic' } as unknown as AirActionSource)).toThrow(
+            expect.objectContaining({ code: 'AIR_E_INVALID_SOURCE' }),
+        );
+        expect(() => state.press('a', { backend: 'dom' })).toThrow(
+            expect.objectContaining({ code: 'AIR_E_INVALID_SOURCE' }),
+        ); // 无身份字段
+        expect(() => state.press('a', { backend: 'dom', pointerId: '*' as unknown as number })).toThrow(
+            expect.objectContaining({ code: 'AIR_E_INVALID_SOURCE' }),
+        );
+        expect(() => state.press('a', { backend: 'native', keyCode: 'KeyA' as unknown as KeyCode })).toThrow(
+            expect.objectContaining({ code: 'AIR_E_INVALID_SOURCE' }),
+        );
+        expect(() => state.press('a', { backend: 'dom', pointerId: NaN })).toThrow(
+            expect.objectContaining({ code: 'AIR_E_INVALID_SOURCE' }),
+        );
         // 声明期：模式缺 backend
-        expect(() => createActionState({ actions: { a: { sources: [{ pointerId: '*' } as AirActionPointerPattern] } } }))
-            .toThrow(expect.objectContaining({ code: 'AIR_E_INVALID_SOURCE' }));
+        expect(() =>
+            createActionState({ actions: { a: { sources: [{ pointerId: '*' } as AirActionPointerPattern] } } }),
+        ).toThrow(expect.objectContaining({ code: 'AIR_E_INVALID_SOURCE' }));
     });
 
     test('unknown action names throw AIR_E_UNKNOWN_ACTION consistently across queries and mutations', () => {
@@ -349,7 +392,9 @@ describe('PG-28 runtime validation and stable errors (Lead review fix 5)', () =>
         expect(Object.isFrozen(sources)).toBe(true);
         expect(Object.isFrozen(sources[0])).toBe(true);
         // 改写快照不影响内部身份（冻结对象在严格模式下赋值抛错）
-        expect(() => { (sources[0] as { pointerId?: number }).pointerId = 999; }).toThrow();
+        expect(() => {
+            (sources[0] as { pointerId?: number }).pointerId = 999;
+        }).toThrow();
         expect(state.heldSources('a')[0]!.pointerId).toBeUndefined();
         expect(state.actionsFor(domKey('KeyA'))).toEqual(['a']);
         // tick 数据同样冻结
@@ -357,17 +402,19 @@ describe('PG-28 runtime validation and stable errors (Lead review fix 5)', () =>
         expect(Object.isFrozen(tick)).toBe(true);
         expect(Object.isFrozen(tick.transitions)).toBe(true);
         expect(Object.isFrozen(tick.transitions[0])).toBe(true);
-        expect(() => { (tick.transitions[0] as { action: string }).action = 'hacked'; }).toThrow();
+        expect(() => {
+            (tick.transitions[0] as { action: string }).action = 'hacked';
+        }).toThrow();
         // reset 记录冻结
         state.reset('blur');
         expect(Object.isFrozen(state.lastReset())).toBe(true);
     });
 
     test('reducer keeps engine dependency type-only (no runtime cocos import in action-state)', () => {
-        const source = fs.readFileSync(path.resolve(__dirname, '../../src/air/action-state.ts'), 'utf8');
-        expect(source).toMatch(/import type \{ KeyCode \} from '\.\.\/cocos\/input\/types';/);
-        expect(source).not.toMatch(/import \{[^}]*KeyCode[^}]*\} from '\.\.\/cocos\/input\/types';/);
+        const source = fs.readFileSync(path.resolve(__dirname, '../../src/air/input/action-state.ts'), 'utf8');
+        expect(source).toMatch(/import type \{ KeyCode \} from '\.\.\/\.\.\/cocos\/input\/types';/);
+        expect(source).not.toMatch(/import \{[^}]*KeyCode[^}]*\} from '\.\.\/\.\.\/cocos\/input\/types';/);
         // 除该 type-only 导入外不得再从 cocos/* 引入运行时值
-        expect(source.match(/from '\.\.\/cocos\//g)).toHaveLength(1);
+        expect(source.match(/from '\.\.\/\.\.\/cocos\//g)).toHaveLength(1);
     });
 });

@@ -1,4 +1,4 @@
-import { createActionState } from '../../src/air/action-state';
+import { createActionState } from '../../src/air/input/action-state';
 import { createInputInspector } from '../../tools/debug/input-inspector';
 
 describe('PG-28 inspector hard limits', () => {

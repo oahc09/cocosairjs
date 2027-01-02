@@ -19,8 +19,8 @@
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  THE SOFTWARE.
 */
-import { Button } from '../cocos/ui/button';
-import { isValid } from '../cocos/core/data/object';
+import { Button } from '../../cocos/ui/button';
+import { isValid } from '../../cocos/core/data/object';
 import type { AirActionTick } from './action-state';
 
 /** An existing native Button and one logical command, owned by this menu. */

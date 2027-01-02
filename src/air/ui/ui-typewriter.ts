@@ -47,7 +47,7 @@
  *   不是从本作里读出来的。
  */
 import { ccclass, requireComponent } from 'cc.decorator';
-import { Component } from '../cocos/scene-graph/component';
+import { Component } from '../../cocos/scene-graph/component';
 import { AirGlyphText } from './ui-glyph-text';
 
 const LONG_PUNCTUATION = '.!?…。！？';

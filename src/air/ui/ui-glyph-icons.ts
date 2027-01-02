@@ -37,12 +37,12 @@
  * - `tint=1` multiplies the text colour, `tint=0` draws the frame as authored.
  */
 import { ccclass, requireComponent } from 'cc.decorator';
-import { Color } from '../cocos/core/math';
-import { Component } from '../cocos/scene-graph/component';
-import { Node } from '../cocos/scene-graph/node';
-import { UITransform } from '../cocos/2d/framework/ui-transform';
-import { Sprite } from '../cocos/2d/components/sprite';
-import { SpriteFrame } from '../cocos/2d/assets/sprite-frame';
+import { Color } from '../../cocos/core/math';
+import { Component } from '../../cocos/scene-graph/component';
+import { Node } from '../../cocos/scene-graph/node';
+import { UITransform } from '../../cocos/2d/framework/ui-transform';
+import { Sprite } from '../../cocos/2d/components/sprite';
+import { SpriteFrame } from '../../cocos/2d/assets/sprite-frame';
 import { AirGlyphText } from './ui-glyph-text';
 
 const UNTINTED = new Color(255, 255, 255, 255);

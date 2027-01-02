@@ -20,7 +20,7 @@
  THE SOFTWARE.
 */
 
-import type { AirUIMeshGeometry } from '../ui-mesh';
+import type { AirUIMeshGeometry } from '../ui/ui-mesh';
 
 type Corner = readonly [u: number, v: number, b: number, c: number];
 type Projection = readonly [i: number, j: number, k: number, b: number, c: number];

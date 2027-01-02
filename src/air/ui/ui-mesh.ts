@@ -20,13 +20,13 @@
  THE SOFTWARE.
 */
 import { ccclass, requireComponent } from 'cc.decorator';
-import { UIRenderer } from '../cocos/2d/framework/ui-renderer';
-import { UITransform } from '../cocos/2d/framework/ui-transform';
-import { SpriteFrame, SpriteFrameEvent } from '../cocos/2d/assets/sprite-frame';
-import { dynamicAtlasManager } from '../cocos/2d/utils/dynamic-atlas/atlas-manager';
-import type { TextureBase } from '../cocos/asset/assets/texture-base';
-import type { IAssembler } from '../cocos/2d/renderer/base';
-import type { IBatcher } from '../cocos/2d/renderer/i-batcher';
+import { UIRenderer } from '../../cocos/2d/framework/ui-renderer';
+import { UITransform } from '../../cocos/2d/framework/ui-transform';
+import { SpriteFrame, SpriteFrameEvent } from '../../cocos/2d/assets/sprite-frame';
+import { dynamicAtlasManager } from '../../cocos/2d/utils/dynamic-atlas/atlas-manager';
+import type { TextureBase } from '../../cocos/asset/assets/texture-base';
+import type { IAssembler } from '../../cocos/2d/renderer/base';
+import type { IBatcher } from '../../cocos/2d/renderer/i-batcher';
 
 /** Positions are local XY pairs; UV pairs address the frame with (0,0) at its bottom-left. */
 export interface AirUIMeshGeometry {

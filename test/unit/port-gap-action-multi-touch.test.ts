@@ -6,8 +6,8 @@ describe('native per-contact dispatch with a partly swallowed touch batch', () =
             (document.documentElement as any).ontouchstart = null;
             require('../../src/cocos/game');
             const { input, Input } = require('../../src/cocos/input');
-            const { createActionInput } = require('../../src/air/action-input');
-            const { createActionState } = require('../../src/air/action-state');
+            const { createActionInput } = require('../../src/air/input/action-input');
+            const { createActionState } = require('../../src/air/input/action-state');
             const state = createActionState({
                 actions: { point: { sources: [{ backend: 'native', pointerId: '*' }] } },
             });

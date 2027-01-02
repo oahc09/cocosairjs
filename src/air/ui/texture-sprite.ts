@@ -19,14 +19,14 @@
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  THE SOFTWARE.
 */
-import { Sprite } from '../cocos/2d/components/sprite';
-import { UITransform } from '../cocos/2d/framework/ui-transform';
-import { SpriteFrame } from '../cocos/2d/assets/sprite-frame';
-import type { TextureBase } from '../cocos/asset/assets/texture-base';
-import type { Node } from '../cocos/scene-graph/node';
-import { Rect, Size } from '../cocos/core/math';
+import { Sprite } from '../../cocos/2d/components/sprite';
+import { UITransform } from '../../cocos/2d/framework/ui-transform';
+import { SpriteFrame } from '../../cocos/2d/assets/sprite-frame';
+import type { TextureBase } from '../../cocos/asset/assets/texture-base';
+import type { Node } from '../../cocos/scene-graph/node';
+import { Rect, Size } from '../../cocos/core/math';
 import { spriteNode, SpriteNodeOptions } from './ui-kit';
-import { director } from '../cocos/game/director';
+import { director } from '../../cocos/game/director';
 
 export interface AirTextureSpriteOptions extends SpriteNodeOptions {
     name?: string;

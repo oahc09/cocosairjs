@@ -1,8 +1,8 @@
 // PG-28 受控 DOM 后端适配器回归：真实 jsdom 监听器 + 真实 DOM 事件（非替身状态机）。
 // 环境事实：jsdom 无 PointerEvent → 适配器按特性探测退化 legacy（mouse+touch 单路），
 // 断言按实际 domChannel 分派；pointer 家族的真实验证归浏览器采集（Lead 统一接线）。
-import { createActionState, type AirActionState } from '../../src/air/action-state';
-import { createActionInput, createSessionGate, type AirActionInput } from '../../src/air/action-input';
+import { createActionState, type AirActionState } from '../../src/air/input/action-state';
+import { createActionInput, createSessionGate, type AirActionInput } from '../../src/air/input/action-input';
 import { acquireSceneStackInputBlock } from '../../src/air/scene-stack-input-block';
 
 const LEGACY = typeof window.PointerEvent !== 'function';

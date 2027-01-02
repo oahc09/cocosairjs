@@ -1,10 +1,10 @@
-Derived from src/air/texture-sprite.ts and docs/manual/graphics-and-dom.md (as of 2026-10-10)
+Derived from src/air/ui/texture-sprite.ts and docs/manual/graphics-and-dom.md (as of 2026-10-10)
 
 # Texture sprites with anchor control
 
 `createAirTextureSprite(parent, texture, options)` builds a native UI node that displays a
 borrowed `TextureBase`. The helper owns the created `Node` and `SpriteFrame` but never owns or
-mutates the texture's metadata (`src/air/texture-sprite.ts:14-15`,
+mutates the texture's metadata (`src/air/ui/texture-sprite.ts:14-15`,
 `docs/manual/graphics-and-dom.md:10-17`).
 
 ## Signature and defaults
@@ -18,11 +18,11 @@ const image = createAirTextureSprite(parent, texture, {
 ```
 
 The anchor is written to the node's `UITransform` via `setAnchorPoint`, never onto the shared
-`TextureBase` (`src/air/texture-sprite.ts:18`, `:25`, `docs/manual/graphics-and-dom.md:20`).
+`TextureBase` (`src/air/ui/texture-sprite.ts:18`, `:25`, `docs/manual/graphics-and-dom.md:20`).
 When `size` is omitted the node content size tracks the texture size on every `refresh()`; an
-explicit `size` stays fixed (`src/air/texture-sprite.ts:23`, `:40`). Invalid inputs (a texture
+explicit `size` stays fixed (`src/air/ui/texture-sprite.ts:23`, `:40`). Invalid inputs (a texture
 with zero width/height, non-finite anchors, or non-positive sizes) throw
-`AIR_E_TEXTURE_SPRITE_OPTIONS` (`src/air/texture-sprite.ts:19-20`).
+`AIR_E_TEXTURE_SPRITE_OPTIONS` (`src/air/ui/texture-sprite.ts:19-20`).
 
 ## Borrowed textures
 
@@ -40,10 +40,10 @@ image.refresh();   // after resizing the underlying texture
 `refresh()` recomputes the frame `rect` and `originalSize` from the current texture dimensions,
 rebinds `spriteFrame` through the native setter so the Sprite invalidates its cached texture and
 descriptor even when the identities are unchanged, releases stale descriptor-set caches, and,
-when no explicit size was set, resizes the node content box (`src/air/texture-sprite.ts:28-41`).
+when no explicit size was set, resizes the node content box (`src/air/ui/texture-sprite.ts:28-41`).
 Call it whenever the texture's dimensions change - for example after `rasterizeAirGraphics`
 uploads at a new size (`docs/manual/graphics-and-dom.md:15`). Calling it after dispose throws
-`AIR_E_TEXTURE_SPRITE_DISPOSED` (`src/air/texture-sprite.ts:29`).
+`AIR_E_TEXTURE_SPRITE_DISPOSED` (`src/air/ui/texture-sprite.ts:29`).
 
 ## dispose()
 
@@ -53,7 +53,7 @@ image.dispose();   // destroys the owned SpriteFrame and Node; leaves the borrow
 
 `dispose()` clears the sprite frame reference, destroys the owned `SpriteFrame`, and destroys the
 owned node if still valid - it does not destroy the borrowed texture, which stays the caller's
-responsibility (`src/air/texture-sprite.ts:43-47`).
+responsibility (`src/air/ui/texture-sprite.ts:43-47`).
 
 ## Full lifecycle
 

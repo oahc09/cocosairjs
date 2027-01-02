@@ -12,7 +12,7 @@ import {
     AirPixelViewport,
     airPixelOrtho,
     resolveAirPixelRatio,
-} from '../../src/air/ui-pixel-perfect';
+} from '../../src/air/ui/ui-pixel-perfect';
 
 /** Square 1920×1080 window with a 1:1 UI camera: one device pixel per UI unit. */
 function viewport(over: Partial<AirPixelViewport> = {}): AirPixelViewport {

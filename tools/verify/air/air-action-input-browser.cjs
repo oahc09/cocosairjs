@@ -11,7 +11,7 @@ const tick = (page) => page.evaluate(() => window.__actionProbe.tick());
 async function main () {
     const arg = process.argv[2]; assert(arg?.startsWith('--out='), '--out=<new.json> required');
     const out = path.resolve(root, arg.slice(6)); assert(!fs.existsSync(out), 'new report required');
-    const startedAt = new Date().toISOString(), files = ['src/air/action-state.ts', 'src/air/action-input.ts', 'src/air/session-scope.ts',
+    const startedAt = new Date().toISOString(), files = ['src/air/input/action-state.ts', 'src/air/input/action-input.ts', 'src/air/session-scope.ts',
         'src/air/index.ts', 'build/cocosair.module.js', 'test/fixtures/action-input/main.ts', 'test/fixtures/action-input/index.html', 'tools/verify/air/air-action-input-browser.cjs'];
     const fingerprints = Object.fromEntries(files.map((file) => [file, hash(file)])), results = [];
     const server = await startExampleServer(root);

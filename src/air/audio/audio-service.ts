@@ -35,12 +35,12 @@
  * 本文件为 Air 原创。
  */
 
-import { Node } from '../cocos/scene-graph/node';
-import { AudioSource } from '../cocos/audio/audio-source';
-import { AudioClip } from '../cocos/audio/audio-clip';
-import { assetManager } from '../cocos/asset/asset-manager';
-import { Scene } from '../cocos/scene-graph/scene';
-import { isValid } from '../cocos/core/data/object';
+import { Node } from '../../cocos/scene-graph/node';
+import { AudioSource } from '../../cocos/audio/audio-source';
+import { AudioClip } from '../../cocos/audio/audio-clip';
+import { assetManager } from '../../cocos/asset/asset-manager';
+import { Scene } from '../../cocos/scene-graph/scene';
+import { isValid } from '../../cocos/core/data/object';
 import { AudioMixer } from './audio-mixer';
 import type { AirAudioSoundBus } from './audio-mixer';
 

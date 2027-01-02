@@ -1,6 +1,6 @@
-import { createAirDOMOverlay } from '../../src/air/dom-overlay';
-import { createAirTextureSprite } from '../../src/air/texture-sprite';
-import { createAirUIBlendScope } from '../../src/air/ui-blend';
+import { createAirDOMOverlay } from '../../src/air/ui/dom-overlay';
+import { createAirTextureSprite } from '../../src/air/ui/texture-sprite';
+import { createAirUIBlendScope } from '../../src/air/ui/ui-blend';
 import { Node } from '../../src/cocos/scene-graph/node';
 import { Scene } from '../../src/cocos/scene-graph/scene';
 import { Sprite } from '../../src/cocos/2d/components/sprite';

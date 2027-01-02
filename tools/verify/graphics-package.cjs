@@ -37,11 +37,11 @@ async function main() {
     try {
         check('both runtime maps match the changed AIR and pipeline source', () => {
             const sources = [
-                'dom-overlay.ts',
-                'texture-sprite.ts',
-                'graphics-commands.ts',
-                'graphics-raster.ts',
-                'ui-blend.ts',
+                'ui/dom-overlay.ts',
+                'ui/texture-sprite.ts',
+                'ui/graphics-commands.ts',
+                'ui/graphics-raster.ts',
+                'ui/ui-blend.ts',
                 'effects/sprite-mask.ts',
             ].map((f) => 'src/air/' + f);
             sources.push('src/cocos/gfx/webgl2/webgl2-pipeline-state.ts');

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
 const Module = require('node:module');
-const filename = path.resolve(__dirname, '../../src/air/audio-mixer.ts');
+const filename = path.resolve(__dirname, '../../src/air/audio/audio-mixer.ts');
 const src = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 });

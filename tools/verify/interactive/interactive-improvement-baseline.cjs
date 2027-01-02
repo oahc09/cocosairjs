@@ -199,7 +199,7 @@ const DEDUP_TABLE = [
         original: 'ENG-08',
         recommendation: 'D1',
         action: 'add-tests',
-        reuse: ['test/unit/port-gap-audio-service.test.ts', 'src/air/audio-service.ts'],
+        reuse: ['test/unit/port-gap-audio-service.test.ts', 'src/air/audio/audio-service.ts'],
         note: 'AudioService 已有实现与单测；缺 12 落点/Seek/Mute 音画观测组合',
     },
     {
@@ -217,7 +217,7 @@ const DEDUP_TABLE = [
         action: 'add-tests',
         reuse: [
             'tools/debug/input-inspector.ts',
-            'src/air/action-input.ts',
+            'src/air/input/action-input.ts',
             'docs/reference/k0-r2-native-contracts.md',
         ],
         note: '错误码/inspector 已有；缺五类误用正反例归集',
@@ -254,7 +254,7 @@ const HARNESS_IDENTITY_FILES = [
 const BUILT_FROM_SAMPLE_SOURCES = [
     'src/air/app.ts',
     'src/air/bootstrap.ts',
-    'src/air/action-input.ts',
+    'src/air/input/action-input.ts',
     'src/air/step-clock.ts',
     'src/air/assets/asset-bank.ts',
     'src/cocos/gfx/webgl2/webgl2-pipeline-state.ts',

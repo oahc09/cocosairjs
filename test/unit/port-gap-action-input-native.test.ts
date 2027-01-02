@@ -3,8 +3,8 @@
 // 未经物理设备认证）。jsdom 初始 INPUT_TOUCH=false（无 ontouchstart）：先置位再动态加载引擎链，
 // 若特性仍未开启则如实 skip，不冒充通过。
 describe('PG-28 native backend adapter (real engine dispatch chain)', () => {
-    let mod: typeof import('../../src/air/action-input');
-    let stateMod: typeof import('../../src/air/action-state');
+    let mod: typeof import('../../src/air/input/action-input');
+    let stateMod: typeof import('../../src/air/input/action-state');
     let inputMod: typeof import('../../src/cocos/input');
     let KeyCode: typeof import('../../src/cocos/input/types').KeyCode;
     let touchSupported = false;
@@ -12,8 +12,8 @@ describe('PG-28 native backend adapter (real engine dispatch chain)', () => {
     beforeAll(async () => {
         // 必须在引擎 system-info 单例构造前置位（jsdom 判据 ontouchstart !== undefined）。
         (document.documentElement as any).ontouchstart = null;
-        mod = await import('../../src/air/action-input');
-        stateMod = await import('../../src/air/action-state');
+        mod = await import('../../src/air/input/action-input');
+        stateMod = await import('../../src/air/input/action-state');
         inputMod = await import('../../src/cocos/input');
         ({ KeyCode } = await import('../../src/cocos/input/types'));
         const { systemInfo } = await import('pal/system-info');
@@ -159,8 +159,8 @@ describe('PG-28 native backend adapter (real engine dispatch chain)', () => {
             /* eslint-disable @typescript-eslint/no-var-requires */
             // cocos/game 注册 cclegacy.game（Touch._lastModified 读取 frameStartTime）。
             require('../../src/cocos/game');
-            const ai = require('../../src/air/action-input');
-            const as = require('../../src/air/action-state');
+            const ai = require('../../src/air/input/action-input');
+            const as = require('../../src/air/input/action-state');
             /* eslint-enable @typescript-eslint/no-var-requires */
             const state = as.createActionState({
                 actions: { touch: { sources: [{ backend: 'native', pointerId: '*' }] } },

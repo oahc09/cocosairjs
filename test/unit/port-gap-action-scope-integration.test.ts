@@ -1,6 +1,6 @@
 import { createSessionScope } from '../../src/air/session-scope';
-import { createActionState } from '../../src/air/action-state';
-import { createActionInput } from '../../src/air/action-input';
+import { createActionState } from '../../src/air/input/action-state';
+import { createActionInput } from '../../src/air/input/action-input';
 
 test('production action adapter consumes the scene scope generation and detaches its subscription', async () => {
     const scope = createSessionScope(); scope.activate();

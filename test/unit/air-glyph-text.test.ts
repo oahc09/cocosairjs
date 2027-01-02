@@ -4,7 +4,7 @@ import { Scene } from '../../src/cocos/scene-graph/scene';
 import { director } from '../../src/cocos/game/director';
 import { UITransform } from '../../src/cocos/2d/framework/ui-transform';
 import { Color } from '../../src/cocos/core/math';
-import { AirGlyphText, layoutAirGlyphs, measureAirGlyphFallback } from '../../src/air/ui-glyph-text';
+import { AirGlyphText, layoutAirGlyphs, measureAirGlyphFallback } from '../../src/air/ui/ui-glyph-text';
 
 /** Fixed-width measurer: every grapheme is exactly `fontSize` wide. */
 const square = (grapheme: string, fontSize: number): number => (grapheme === ' ' ? fontSize * 0.5 : fontSize);

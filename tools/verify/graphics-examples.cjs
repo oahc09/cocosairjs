@@ -34,7 +34,7 @@ async function main() {
     assert(engines.every((v) => ['chromium', 'firefox', 'webkit'].includes(v)));
     const files = [
         bundleLogical,
-        'src/air/texture-sprite.ts',
+        'src/air/ui/texture-sprite.ts',
         'examples/shared/capability-lab.ts',
         'examples/shared/capability-lab.css',
         'tools/verify/graphics-examples.cjs',

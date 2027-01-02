@@ -54,7 +54,7 @@ E01 seed是浮点域位移且没有time；不得把泛用sin hash称为上游噪
 | target | `createAirRenderTarget(options: AirRenderTargetOptions): AirRenderTarget` | [src/air/rendering/render-target.ts](../../src/air/rendering/render-target.ts) | SOURCE_AND_SDK_DECLARED |
 | clock | `createStepClock(options?: {frameRate?:number` | [src/air/step-clock.ts](../../src/air/step-clock.ts) | SOURCE_AND_SDK_DECLARED |
 | session | `createSessionScope(): AirSessionScope` | [src/air/session-scope.ts](../../src/air/session-scope.ts) | SOURCE_AND_SDK_DECLARED |
-| input | `input.on/off(Input.EventType, callback, target?)` | [src/air/action-input.ts](../../src/air/action-input.ts) | SOURCE_AND_SDK_DECLARED |
+| input | `input.on/off(Input.EventType, callback, target?)` | [src/air/input/action-input.ts](../../src/air/input/action-input.ts) | SOURCE_AND_SDK_DECLARED |
 | resize | `AirAppOptions.pixelRatioCap?:number` | [src/air/bootstrap.ts](../../src/air/bootstrap.ts) | SOURCE_AND_SDK_DECLARED |
 | color-alpha | `validateAirTextureColorContract(input:{format?:Format|PixelFormat` | [src/air/rendering/color-contract.ts](../../src/air/rendering/color-contract.ts) | SOURCE_AND_SDK_DECLARED |
 | shader-math | `Engine-native self-contained GLSL3 fragment: dFdx/dFdy/fwidth, texture/textureLod/texelFetch` | [tools/build/effect-json.mjs](../../tools/build/effect-json.mjs) | SOURCE_AND_SDK_DECLARED |
@@ -196,7 +196,7 @@ input.on/off(Input.EventType, callback, target?); createActionInput(options:{sta
 - Native TOUCH may include mouse emulation; report actual event method/isTrusted/pointer protocol, do not equate synthetic injection with physical touch.
 - DOM PointerEvent high-rate/coalesced collection optional and must feature-detect; listener attach/off balanced even pause/reset/destroy.
 
-来源：[src/air/action-input.ts](../../src/air/action-input.ts)；已有说明：[docs/manual/interactive-input.md](../../docs/manual/interactive-input.md)。本轮仅源码/SDK映射，当前效果EG仍NOT_RUN。
+来源：[src/air/input/action-input.ts](../../src/air/input/action-input.ts)；已有说明：[docs/manual/interactive-input.md](../../docs/manual/interactive-input.md)。本轮仅源码/SDK映射，当前效果EG仍NOT_RUN。
 
 ### resize
 

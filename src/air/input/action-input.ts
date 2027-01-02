@@ -47,13 +47,13 @@
  *  - detach 只做结构解绑并保留 reducer 状态；dispose = reset('dispose') + detach + 解绑 gate。
  */
 
-import { input, Input } from '../cocos/input';
-import { transitionActionListeners } from '../cocos/input/transition-touch-retirement';
-import type { EventKeyboard, EventTouch, Touch as EngineTouch } from '../cocos/input/types';
+import { input, Input } from '../../cocos/input';
+import { transitionActionListeners } from '../../cocos/input/transition-touch-retirement';
+import type { EventKeyboard, EventTouch, Touch as EngineTouch } from '../../cocos/input/types';
 import type { AirActionResetReason, AirActionSource, AirActionState } from './action-state';
 import { AirActionError, forgetInterruptedActionSource } from './action-state';
-import { code2KeyCode } from '../pal/input/keycodes';
-import { hasSceneStackInputBlock } from './scene-stack-input-block';
+import { code2KeyCode } from '../../pal/input/keycodes';
+import { hasSceneStackInputBlock } from '../scene-stack-input-block';
 
 export type { AirActionResetReason };
 

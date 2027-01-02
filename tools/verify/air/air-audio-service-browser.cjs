@@ -22,7 +22,7 @@ async function unlockAndMeasure (page) {
 async function main () {
     const arg = process.argv[2]; assert(arg?.startsWith('--out='), '--out=<new.json> required');
     const output = path.resolve(root, arg.slice(6)); assert(!fs.existsSync(output), 'new report required');
-    const startedAt = new Date().toISOString(), files = ['src/air/audio-service.ts', 'build/cocosair.module.js',
+    const startedAt = new Date().toISOString(), files = ['src/air/audio/audio-service.ts', 'build/cocosair.module.js',
         'test/fixtures/audio-service/main.ts', 'tools/verify/air/air-audio-service-browser.cjs', 'examples/audio-basic/assets/tone.wav'];
     const fingerprints = Object.fromEntries(files.map((file) => [file, hash(file)]));
     const results = [], server = await startExampleServer(root);

@@ -39,12 +39,12 @@
  */
 
 import { ccclass, requireComponent } from 'cc.decorator';
-import { Component } from '../cocos/scene-graph/component';
-import { NodeEventType } from '../cocos/scene-graph/node-event';
-import { UITransform } from '../cocos/2d/framework/ui-transform';
-import { Sprite } from '../cocos/2d/components/sprite';
-import { Label } from '../cocos/2d/components/label';
-import type { Node } from '../cocos/scene-graph/node';
+import { Component } from '../../cocos/scene-graph/component';
+import { NodeEventType } from '../../cocos/scene-graph/node-event';
+import { UITransform } from '../../cocos/2d/framework/ui-transform';
+import { Sprite } from '../../cocos/2d/components/sprite';
+import { Label } from '../../cocos/2d/components/label';
+import type { Node } from '../../cocos/scene-graph/node';
 
 /** @en Which size the fitter may write on one axis. @zh 单轴自适应模式。 */
 export type AirFitMode =

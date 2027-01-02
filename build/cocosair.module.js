@@ -143324,8 +143324,8 @@ function createSessionScope() {
 
 const AIR_VERSION = '1.0.0';
 const AIR_REVISION = 100;
-const AIR_BUILD_DATE = "202701021901";
-const AIR_BUILD_NUMBER = 327;
+const AIR_BUILD_DATE = "202701022127";
+const AIR_BUILD_NUMBER = 329;
 class AirAppImpl {
   get session() {
     return this._scope;

@@ -1,4 +1,4 @@
-import { createActionState } from '../../src/air/action-state';
+import { createActionState } from '../../src/air/input/action-state';
 
 describe('PG-28 caller-owned source identity', () => {
     test('queued edges and held sources retain the event-time identity after caller mutation', () => {

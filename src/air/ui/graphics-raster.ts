@@ -19,7 +19,7 @@
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  THE SOFTWARE.
 */
-import { Texture2D } from '../cocos/asset/assets/texture-2d';
+import { Texture2D } from '../../cocos/asset/assets/texture-2d';
 import { AirGraphicsBounds, AirGraphicsCommand, AirGraphicsPaint, AirAffine2D, validateAirGraphicsCommands } from './graphics-commands';
 
 export interface AirGraphicsRasterOptions {

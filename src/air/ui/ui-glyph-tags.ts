@@ -33,7 +33,7 @@
  * Sprites accept `<sprite name="n" tint=1>`, `<sprite=n>` and any attribute order; unknown
  * attributes are ignored the way TMP ignores them.
  */
-import { getSymbolLength } from '../cocos/2d/utils/text-utils';
+import { getSymbolLength } from '../../cocos/2d/utils/text-utils';
 
 function fail (message: string): never {
     const error = new Error(`AIR_E_GLYPH_TAGS: ${message}`);

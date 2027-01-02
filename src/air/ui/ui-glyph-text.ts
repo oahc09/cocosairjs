@@ -47,18 +47,18 @@
  *   逻辑，真实字形像素只在浏览器门禁里证明。
  */
 import { ccclass, requireComponent } from 'cc.decorator';
-import { cclegacy } from '../cocos/core';
-import { Rect } from '../cocos/core/math';
-import { UIRenderer } from '../cocos/2d/framework/ui-renderer';
-import { UITransform } from '../cocos/2d/framework/ui-transform';
-import { SpriteFrame } from '../cocos/2d/assets/sprite-frame';
-import { Texture2D } from '../cocos/asset/assets/texture-2d';
-import { ImageAsset } from '../cocos/asset/assets/image-asset';
-import { WrapMode } from '../cocos/asset/assets/asset-enum';
-import { isUnicodeCJK, isUnicodeSpace, getSymbolAt, getSymbolLength } from '../cocos/2d/utils/text-utils';
+import { cclegacy } from '../../cocos/core';
+import { Rect } from '../../cocos/core/math';
+import { UIRenderer } from '../../cocos/2d/framework/ui-renderer';
+import { UITransform } from '../../cocos/2d/framework/ui-transform';
+import { SpriteFrame } from '../../cocos/2d/assets/sprite-frame';
+import { Texture2D } from '../../cocos/asset/assets/texture-2d';
+import { ImageAsset } from '../../cocos/asset/assets/image-asset';
+import { WrapMode } from '../../cocos/asset/assets/asset-enum';
+import { isUnicodeCJK, isUnicodeSpace, getSymbolAt, getSymbolLength } from '../../cocos/2d/utils/text-utils';
 import { AIR_ICON_PLACEHOLDER, parseAirGlyphTags, type AirGlyphIconSlot, type AirGlyphLinkSpan, type AirGlyphTaggedText } from './ui-glyph-tags';
-import type { IAssembler } from '../cocos/2d/renderer/base';
-import type { IBatcher } from '../cocos/2d/renderer/i-batcher';
+import type { IAssembler } from '../../cocos/2d/renderer/base';
+import type { IBatcher } from '../../cocos/2d/renderer/i-batcher';
 
 const ATLAS_SIZE = 1024;
 const CELL_PAD = 2;

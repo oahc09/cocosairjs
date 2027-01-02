@@ -42,7 +42,7 @@ canvas.cameraComponent = uiCamera;                  // nothing draws until the C
 ```
 
 `createUICanvas` sets `node.layer`, `camera.visibility` and `canvas.cameraComponent` consistently
-(`src/air/ui-kit.ts:38`, `:61`, `:65`); a hand-built Canvas must do all three, because the Canvas
+(`src/air/ui/ui-kit.ts:38`, `:61`, `:65`); a hand-built Canvas must do all three, because the Canvas
 getter returns `null` until the setter links a camera (`src/cocos/2d/framework/canvas.ts:92-102`).
 
 ### [MEDIUM] Reading the manual as "RichText and LabelAtlas are unavailable"

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
 const Module = require('node:module');
-const filename = path.resolve(__dirname, '../../src/air/menu-focus.ts');
+const filename = path.resolve(__dirname, '../../src/air/input/menu-focus.ts');
 const code = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText;

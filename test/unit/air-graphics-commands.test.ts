@@ -1,4 +1,4 @@
-import { airGraphicsCommandsToSvg, drawAirGraphics, validateAirGraphicsCommands, AirGraphicsCommand } from '../../src/air/graphics-commands';
+import { airGraphicsCommandsToSvg, drawAirGraphics, validateAirGraphicsCommands, AirGraphicsCommand } from '../../src/air/ui/graphics-commands';
 import { Node } from '../../src/cocos/scene-graph/node';
 import { Graphics } from '../../src/cocos/2d/components/graphics';
 

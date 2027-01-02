@@ -19,9 +19,9 @@
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  THE SOFTWARE.
 */
-import type { Node } from '../cocos/scene-graph/node';
-import { UIRenderer } from '../cocos/2d/framework/ui-renderer';
-import { BlendFactor } from '../cocos/gfx';
+import type { Node } from '../../cocos/scene-graph/node';
+import { UIRenderer } from '../../cocos/2d/framework/ui-renderer';
+import { BlendFactor } from '../../cocos/gfx';
 
 export type AirUIBlendMode = 'normal' | 'add' | 'multiply';
 type NativeBlend = UIRenderer & { _srcBlendFactor: BlendFactor; _dstBlendFactor: BlendFactor };

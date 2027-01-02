@@ -1,8 +1,8 @@
 import { Node } from '../../src/cocos/scene-graph/node';
 import { createAirApp } from '../../src';
 import { UITransform } from '../../src/cocos/2d/framework/ui-transform';
-import { AirGlyphText } from '../../src/air/ui-glyph-text';
-import { AirTypewriter } from '../../src/air/ui-typewriter';
+import { AirGlyphText } from '../../src/air/ui/ui-glyph-text';
+import { AirTypewriter } from '../../src/air/ui/ui-typewriter';
 
 const square = (grapheme: string, fontSize: number): number => (grapheme === ' ' ? fontSize * 0.5 : fontSize);
 

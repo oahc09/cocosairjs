@@ -53,13 +53,13 @@
  */
 
 import { ccclass } from 'cc.decorator';
-import { screen } from '../cocos/core/platform/screen';
-import { UITransform } from '../cocos/2d/framework/ui-transform';
-import { Canvas } from '../cocos/2d/framework/canvas';
-import { Camera } from '../cocos/misc/camera-component';
-import { Component } from '../cocos/scene-graph/component';
-import type { Node } from '../cocos/scene-graph/node';
-import { DirectorEvent, director } from '../cocos/game/director';
+import { screen } from '../../cocos/core/platform/screen';
+import { UITransform } from '../../cocos/2d/framework/ui-transform';
+import { Canvas } from '../../cocos/2d/framework/canvas';
+import { Camera } from '../../cocos/misc/camera-component';
+import { Component } from '../../cocos/scene-graph/component';
+import type { Node } from '../../cocos/scene-graph/node';
+import { DirectorEvent, director } from '../../cocos/game/director';
 
 /** @en Rounding used when picking the automatic integer scale. @zh 自动推导整数倍率时的舍入方式。 */
 export type AirPixelRounding =

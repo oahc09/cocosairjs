@@ -30,16 +30,16 @@
  * 本文件为 Air 原创（上游 cocos4 无同名文件）。
  */
 
-import { Node } from '../cocos/scene-graph/node';
-import { UITransform } from '../cocos/2d/framework/ui-transform';
-import { Canvas } from '../cocos/2d/framework/canvas';
-import { Camera } from '../cocos/misc/camera-component';
-import { Widget } from '../cocos/ui/widget';
-import { Sprite } from '../cocos/2d/components/sprite';
-import { Label } from '../cocos/2d/components/label';
-import { Color } from '../cocos/core/math';
-import { Layers } from '../cocos/scene-graph/layers';
-import { Scene } from '../cocos/scene-graph/scene';
+import { Node } from '../../cocos/scene-graph/node';
+import { UITransform } from '../../cocos/2d/framework/ui-transform';
+import { Canvas } from '../../cocos/2d/framework/canvas';
+import { Camera } from '../../cocos/misc/camera-component';
+import { Widget } from '../../cocos/ui/widget';
+import { Sprite } from '../../cocos/2d/components/sprite';
+import { Label } from '../../cocos/2d/components/label';
+import { Color } from '../../cocos/core/math';
+import { Layers } from '../../cocos/scene-graph/layers';
+import { Scene } from '../../cocos/scene-graph/scene';
 
 /** @en Options for [[createUICanvas]]. @zh createUICanvas 选项。 */
 export interface UICanvasOptions {
@@ -160,5 +160,5 @@ export function labelNode (parent: Node, text: string, name = 'Label', options: 
  * / `refCount(url)` / `release(url)` / `size` 语义不变；新增 { ext?, signal?, onProgress? }
  * 选项、releaseAll 与 AIR_E_* 稳定错误，详见 docs/manual/asset-bank-loading.md。
  */
-export { AssetBank } from './assets/asset-bank';
-export type { AssetBankLoadOptions, AssetProgressFn, AirAssetError, AirAssetErrorCode } from './assets/asset-bank';
+export { AssetBank } from '../assets/asset-bank';
+export type { AssetBankLoadOptions, AssetProgressFn, AirAssetError, AirAssetErrorCode } from '../assets/asset-bank';

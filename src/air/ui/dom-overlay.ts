@@ -19,9 +19,9 @@
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  THE SOFTWARE.
 */
-import type { Camera } from '../cocos/misc/camera-component';
-import type { Node } from '../cocos/scene-graph/node';
-import { Vec3 } from '../cocos/core/math';
+import type { Camera } from '../../cocos/misc/camera-component';
+import type { Node } from '../../cocos/scene-graph/node';
+import { Vec3 } from '../../cocos/core/math';
 
 export interface AirDOMOverlayOptions {
     canvas: HTMLCanvasElement;

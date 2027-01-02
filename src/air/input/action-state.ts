@@ -22,7 +22,7 @@
 /**
  * Cocos Air — 输入动作纯 reducer（PG-28，port-gap-remediation §11/§12 S3）。
  *
- * `createActionState` 是与任何事件源解耦的纯状态机：适配器（src/air/action-input.ts）
+ * `createActionState` 是与任何事件源解耦的纯状态机：适配器（src/air/input/action-input.ts）
  * 或 HUD 显式调用把"某个 source 上/下"喂进来，业务侧以 held/pressed/released/axis 查询，
  * 或按业务 tick 调 consumeTick() 有序消费 transition。本文件对引擎只有类型依赖
  * （`import type { KeyCode }`），可在无引擎运行时的环境直接加载。
@@ -41,7 +41,7 @@
  *    AIR_E_* 错误；对外只读数据均冻结拷贝，不能借快照改写内部身份。
  */
 
-import type { KeyCode } from '../cocos/input/types';
+import type { KeyCode } from '../../cocos/input/types';
 
 /** @en Stable error codes thrown by the action-state runtime surface. @zh 动作状态运行面的稳定错误码。 */
 export type AirActionErrorCode =

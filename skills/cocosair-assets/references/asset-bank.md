@@ -1,6 +1,6 @@
-Derived from `src/air/assets/asset-bank.ts`, `src/air/ui-kit.ts`, `src/air/utils/load-asset.ts`, `src/cocos/asset/asset-manager/asset-manager.ts`, `src/cocos/asset/asset-manager/index.ts`, `docs/guides/asset-loading.md`, `docs/manual/asset-bank-loading.md`, `docs/manual/asset-loading-and-lifetime.md`, `build/cocosair.module.js`, `docs/evidence/examples-verified.json`, `examples/runtime-asset-release/src/main.ts`, `examples/ui-asset-loading/src/main.ts`, `test/unit/port-gap-asset-bank.test.ts`, `test/unit/port-gap-asset-bank-races.test.ts`, `test/fixtures/asset-bank-browser/main.ts` (as of 2026-10-09).
+Derived from `src/air/assets/asset-bank.ts`, `src/air/ui/ui-kit.ts`, `src/air/utils/load-asset.ts`, `src/cocos/asset/asset-manager/asset-manager.ts`, `src/cocos/asset/asset-manager/index.ts`, `docs/guides/asset-loading.md`, `docs/manual/asset-bank-loading.md`, `docs/manual/asset-loading-and-lifetime.md`, `build/cocosair.module.js`, `docs/evidence/examples-verified.json`, `examples/runtime-asset-release/src/main.ts`, `examples/ui-asset-loading/src/main.ts`, `test/unit/port-gap-asset-bank.test.ts`, `test/unit/port-gap-asset-bank-races.test.ts`, `test/fixtures/asset-bank-browser/main.ts` (as of 2026-10-09).
 
-`AssetBank` is AIR's reference-counted wrapper over the engine `assetManager.loadRemote`; it is a Promise API, not a new asset system. The class is at `src/air/assets/asset-bank.ts:146`; its re-export site is `src/air/ui-kit.ts:142`. `docs/manual/asset-bank-loading.md` is the module's own contract page, and it states the evidence boundary itself: the Jest suites at controlled `loadRemote`/`loadAny` stubs plus jsdom are not real network or browser evidence (`docs/manual/asset-bank-loading.md:5`). The engine loading contract lives in `docs/guides/asset-loading.md` and `docs/manual/asset-loading-and-lifetime.md`; read those for narrative, use this page for the exact codes and limits.
+`AssetBank` is AIR's reference-counted wrapper over the engine `assetManager.loadRemote`; it is a Promise API, not a new asset system. The class is at `src/air/assets/asset-bank.ts:146`; its re-export site is `src/air/ui/ui-kit.ts:142`. `docs/manual/asset-bank-loading.md` is the module's own contract page, and it states the evidence boundary itself: the Jest suites at controlled `loadRemote`/`loadAny` stubs plus jsdom are not real network or browser evidence (`docs/manual/asset-bank-loading.md:5`). The engine loading contract lives in `docs/guides/asset-loading.md` and `docs/manual/asset-loading-and-lifetime.md`; read those for narrative, use this page for the exact codes and limits.
 
 ## Public surface
 
@@ -47,7 +47,7 @@ Resolved by symbol name against the single `export { ... }` block of `build/coco
 
 | Symbol              | Reaches the default face by name                  |
 | ------------------- | ------------------------------------------------- |
-| `AssetBank`         | yes, via `src/air/ui-kit.ts:142`                  |
+| `AssetBank`         | yes, via `src/air/ui/ui-kit.ts:142`                  |
 | `assetManager`      | yes                                               |
 | `loadAssetAsync`    | yes                                               |
 | `ImageAsset`        | yes                                               |

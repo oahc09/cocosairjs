@@ -1,5 +1,5 @@
 import { pickBoardCell, createSeededRandom, shuffleSlidingBoard, createVisualGate } from '../../tools/recipes/board-state';
-import { labelNode } from '../../src/air/ui-kit';
+import { labelNode } from '../../src/air/ui/ui-kit';
 import { Node } from '../../src/cocos/scene-graph/node';
 import { Label } from '../../src/cocos/2d/components/label';
 const { aggregateAttempts } = require('../../tools/verify/integration-attempts.cjs');

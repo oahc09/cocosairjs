@@ -1,5 +1,5 @@
 // PG-28 可选输入检查器回归：默认关闭、80 上限、2Hz 节流、纯只读（诊断开关不改变动作计数）。
-import { createActionState } from '../../src/air/action-state';
+import { createActionState } from '../../src/air/input/action-state';
 import { createInputInspector } from '../../tools/debug/input-inspector';
 import * as fs from 'fs';
 import * as path from 'path';

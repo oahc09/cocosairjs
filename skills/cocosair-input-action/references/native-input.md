@@ -27,7 +27,7 @@ The event classes themselves carry no static event-name constants. There is no `
 
 ## Payload classes
 
-- `EventTouch` exposes `event.touch` (the changed `Touch`) and `event.getTouches()`; on the native action feed each changed contact is dispatched separately with `touch` set first (`src/air/action-input.ts:216-224`). `Touch.getID()` gives the pointer id.
+- `EventTouch` exposes `event.touch` (the changed `Touch`) and `event.getTouches()`; on the native action feed each changed contact is dispatched separately with `touch` set first (`src/air/input/action-input.ts:216-224`). `Touch.getID()` gives the pointer id.
 - `EventKeyboard` exposes `event.keyCode` (`src/cocos/input/types/event/event-keyboard.ts:47`, `:86-90`) and optionally `event.rawEvent`.
 - `EventMouse` exposes `event.getLocation()`, `event.getUILocation()` and the button; a primary mouse press is also converted into a synthetic touch so `Input.EventType.TOUCH_START` fires (`src/cocos/input/input.ts:96-98`, `_simulateEventTouch` at `src/cocos/input/input.ts:345-356`).
 

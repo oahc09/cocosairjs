@@ -9,7 +9,7 @@
 import { createAirApp, Scene, Node, Camera, Vec2, Vec3, director, DirectorEvent, game } from '../../src';
 import { UITransform } from '../../src/cocos/2d/framework/ui-transform';
 import { screen } from '../../src/cocos/core/platform/screen';
-import { AirPixelGrid, AirPixelPerfect, AirPixelViewport, resolveAirPixelRatio } from '../../src/air/ui-pixel-perfect';
+import { AirPixelGrid, AirPixelPerfect, AirPixelViewport, resolveAirPixelRatio } from '../../src/air/ui/ui-pixel-perfect';
 
 const SMALL = { width: 364, height: 384 };
 

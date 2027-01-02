@@ -7,7 +7,7 @@ async function main() {
     assert(process.argv[2]?.startsWith('--out='), '--out=<new.json> required');
     const output = path.resolve(root, process.argv[2].slice(6)); assert(!fs.existsSync(output), 'new report required');
     const artifacts = output.replace(/\.json$/, '-artifacts'); fs.mkdirSync(artifacts, { recursive: true });
-    const files = ['src/air/ui-mesh.ts', 'src/air/index.ts', 'build/cocosair.module.js',
+    const files = ['src/air/ui/ui-mesh.ts', 'src/air/index.ts', 'build/cocosair.module.js',
         'test/fixtures/ui-mesh/main.ts', 'test/fixtures/ui-mesh/index.html', 'tools/verify/air/air-ui-mesh-browser.cjs'];
     const fingerprints = Object.fromEntries(files.map((file) => [file, hash(file)])), results = [], startedAt = new Date().toISOString();
     const server = await startExampleServer(root), playwright = require('playwright');

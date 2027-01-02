@@ -19,8 +19,8 @@
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  THE SOFTWARE.
 */
-import { Graphics } from '../cocos/2d/components/graphics';
-import { Color } from '../cocos/core/math';
+import { Graphics } from '../../cocos/2d/components/graphics';
+import { Color } from '../../cocos/core/math';
 
 /** Data only; replay uses the original Cocos Graphics component. Coordinates are Y up. */
 export type AirGraphicsCommand =

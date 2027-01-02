@@ -5,9 +5,9 @@ import { UITransform } from '../../src/cocos/2d/framework/ui-transform';
 import { Sprite } from '../../src/cocos/2d/components/sprite';
 import { SpriteFrame } from '../../src/cocos/2d/assets/sprite-frame';
 import { Texture2D } from '../../src/cocos/asset/assets/texture-2d';
-import { AirGlyphText, measureAirGlyphFallback } from '../../src/air/ui-glyph-text';
-import { AirGlyphIconLayer } from '../../src/air/ui-glyph-icons';
-import { AIR_ICON_PLACEHOLDER, parseAirGlyphTags } from '../../src/air/ui-glyph-tags';
+import { AirGlyphText, measureAirGlyphFallback } from '../../src/air/ui/ui-glyph-text';
+import { AirGlyphIconLayer } from '../../src/air/ui/ui-glyph-icons';
+import { AIR_ICON_PLACEHOLDER, parseAirGlyphTags } from '../../src/air/ui/ui-glyph-tags';
 
 const square = (grapheme: string, fontSize: number): number => (grapheme === ' ' ? fontSize * 0.5 : fontSize);
 

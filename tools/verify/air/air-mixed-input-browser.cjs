@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'../../..'),hash=f=>crypto.createHash('sha256'
 async function main(){
     const out=process.argv.find(v=>v.startsWith('--out='))?.slice(6);assert(out,'--out required');const output=path.resolve(root,out);assert(!fs.existsSync(output),'new report required');
     const bundle=process.argv.find(v=>v.startsWith('--bundle='))?.slice(9)??'build/cocosair.module.js';assert(path.resolve(root,bundle).startsWith(root+path.sep));
-    const startedAt=new Date().toISOString(),files=[bundle,'src/air/action-input.ts','src/air/action-state.ts','tools/debug/test-input.ts','test/fixtures/mixed-input/main.ts','test/fixtures/mixed-input/index.html','tools/verify/air/air-mixed-input-browser.cjs','tools/verify/installed-atlas-package.cjs'];
+    const startedAt=new Date().toISOString(),files=[bundle,'src/air/input/action-input.ts','src/air/input/action-state.ts','tools/debug/test-input.ts','test/fixtures/mixed-input/main.ts','test/fixtures/mixed-input/index.html','tools/verify/air/air-mixed-input-browser.cjs','tools/verify/installed-atlas-package.cjs'];
     const fingerprints=Object.fromEntries(files.map(f=>[f,hash(f)]));
     const installed=process.argv.includes('--installed')?await require('../installed-atlas-package.cjs').prepareInstalledAtlas(root):null;
     const sdkPath=installed?'/installed/runtime.js':'/'+bundle;

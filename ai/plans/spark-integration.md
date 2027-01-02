@@ -282,7 +282,7 @@ AIR 自有 XR 管理器 `src/CocosXrManager.js`（13 566 B，`CocosXrManager ext
 ### SPK-14 文档与上游登记
 
 - `docs/UPSTREAM.md`：新增 Spark 集成与 XR 收窄的 deviation 条目（含理由与复议条件）。
-- `docs/upstream-file-map.json`：兼容层/集成层文件以 `upstreamPath: null` + `baseline` + `reason` 登记（参照现有 `src/air/dom-overlay.ts` 词条写法）。
+- `docs/upstream-file-map.json`：兼容层/集成层文件以 `upstreamPath: null` + `baseline` + `reason` 登记（参照现有 `src/air/ui/dom-overlay.ts` 词条写法）。
 - `docs/THIRD_PARTY_LICENSES.md` + `licenses/LICENSE_spark.txt`：第三方登记。
 - `ai/README.md`：新增「Spark 高斯泼溅集成 | [计划](plans/spark-integration.md) | [台账](ledgers/spark-integration.md)」索引行。
 - `README.md` / `docs/`:用户可见边界说明（Spark 为可选入口、XR 不支持、WASM 未重建）。

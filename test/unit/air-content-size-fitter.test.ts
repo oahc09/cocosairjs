@@ -7,7 +7,7 @@ import { Sprite } from '../../src/cocos/2d/components/sprite';
 import { Label } from '../../src/cocos/2d/components/label';
 import { SpriteFrame } from '../../src/cocos/2d/assets/sprite-frame';
 import { Rect, Size } from '../../src/cocos/core/math';
-import { AirContentSizeFitter, AirFitMeasure } from '../../src/air/ui-content-size-fitter';
+import { AirContentSizeFitter, AirFitMeasure } from '../../src/air/ui/ui-content-size-fitter';
 
 function makeNode(name: string, width: number, height: number, anchor = 0.5): Node {
     const node = new Node(name);

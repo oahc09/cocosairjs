@@ -6,7 +6,7 @@ async function main() {
     assert(process.argv[2]?.startsWith('--out='), '--out=<new.json> required');
     const out = path.resolve(root, process.argv[2].slice(6)); assert(!fs.existsSync(out), 'new report required');
     const playwright = require('playwright'), startedAt = new Date().toISOString(), results = [];
-    const files = ['src/air/assets/asset-bank.ts', 'src/air/ui-kit.ts', 'src/air/app.ts', 'build/cocosair.module.js',
+    const files = ['src/air/assets/asset-bank.ts', 'src/air/ui/ui-kit.ts', 'src/air/app.ts', 'build/cocosair.module.js',
         'test/fixtures/asset-bank-browser/index.html', 'test/fixtures/asset-bank-browser/main.ts', 'tools/verify/air/air-asset-bank-browser.cjs'];
     const fingerprints = Object.fromEntries(files.map((f) => [f, hash(f)]));
     const assets = [], server = await startExampleServer(root);
